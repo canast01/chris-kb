@@ -7363,7 +7363,23 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
 - [ ] storage/products/dell/vplex
 - [ ] storage/products/netapp/insightiq
 - [ ] storage/products/netapp/keystone
-- [ ] storage/products/netapp/snapcenter
+- [x] storage/products/netapp/snapcenter
+  - B1 (2026-11-29): read all 28 pages and edited them (4 are menu pages: labels only,
+    plus one card), checked against the SnapCenter 6.2 docs and cmdlet list on
+    docs.netapp.com. Replaced a repository backup that stopped a guessed service and
+    copied live files, restores with no overwrite warnings, risky LUN, vault and service
+    steps, an unsupported upgrade path, invented ONTAP permissions, 16 invented Sm and 7
+    invented SC commands, and unsafe sign-in examples. Fixed ports (9090 local; no WinRM
+    for plug-in installs; callbacks on 8146), MFA and HA. Removed unverified sizing,
+    versions and response times, and 8 diagrams. The new read-only job check passed 24
+    tests with fake commands in PowerShell 7.7; 27 examples passed a syntax check with
+    placeholders replaced. **Nothing was run on a real server.** Also fixed `event log
+    show -time-range` in the ONTAP cheat sheet and the full storage array page. Labels now
+    say SnapCenter 6.2. Follow-up: stored password encryption, ZAPI/REST by storage type
+    (from the Phase A notes, not rechecked), MFA recovery access, Linux sudo rules for
+    each plug-in, the 6.0.1 to 6.2.3 path, Linux server steps, other plug-ins' restores,
+    and custom role limits. **Site-wide follow-up:** `curl -sk` (certificate
+    checks off) is still on 63 lines in 10 reference/cheat-sheets pages.
 - [x] storage/products/netapp/snapmirror
   - B1 (2026-11-29): read all 28 pages and edited 25, checked against docs.netapp.com.
     Replaced a vault restore that used break and reverse resync (now `snapmirror

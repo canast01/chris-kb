@@ -5,7 +5,7 @@ description: "Version history and release notes for NetApp SnapCenter."
 ---
 # NetApp SnapCenter — Release Notes
 
-*Applies to: NetApp ONTAP 9.x*
+*Applies to: NetApp SnapCenter 6.2*
 
 <div class="kb-summary">
 Version history and release notes for NetApp SnapCenter.
@@ -15,18 +15,12 @@ Version history and release notes for NetApp SnapCenter.
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+The old table's unverified versions, dates and features were removed. On 29 November 2026,
+NetApp's release notes covered **6.2, 6.2.1, 6.2.2 and 6.2.3**, and it recommended 6.2.3.
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 6.0 | 2024-Q3 | SnapCenter 6.0 — ONTAP 9.15 compatibility | Not yet verified |
-| 5.0 | 2023-Q4 | SnapCenter 5.0 — REST API v3, PostgreSQL plugin | Not yet verified |
-| 4.9 | 2023-Q2 | SnapCenter 4.9 — Oracle RAC improvements | Not yet verified |
-| 4.8 | 2022-Q4 | SnapCenter 4.8 — SAP HANA System Replication support | Not yet verified |
-| 4.7 | 2022-Q2 | SnapCenter 4.7 — Kubernetes CSI plugin GA | Not yet verified |
+- [Release notes](https://docs.netapp.com/us-en/snapcenter/release-notes/release-notes.html). You need to sign in to NetApp to
+  see the known and fixed issues
+- [Upgrade paths](https://docs.netapp.com/us-en/snapcenter/release-notes/upgrade-path.html). Check these **before** you plan an upgrade
 
 ## Key Terminology
 

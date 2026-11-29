@@ -8,11 +8,11 @@ description: "NetApp SnapCenter knowledge base — architecture, operations, sec
 <div class="kb-summary">
 NetApp SnapCenter knowledge base — architecture, operations, security, and troubleshooting for application-consistent backup and recovery on ONTAP.
 
-*Applies to: SnapCenter 5.x*
+*Applies to: NetApp SnapCenter 6.2*
 </div>
 
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="architecture/"><strong>Architecture</strong><span>Topology, HA options, components, connectivity ports, plugin model, and sizing guidelines.</span></a>
+<a class="kb-card" href="architecture/"><strong>Architecture</strong><span>How SnapCenter works, ports, integrations and design checks.</span></a>
 <a class="kb-card" href="deploy/">
   <strong>Deploy</strong>
   <span>Installation, initial configuration, and deployment procedures.</span>

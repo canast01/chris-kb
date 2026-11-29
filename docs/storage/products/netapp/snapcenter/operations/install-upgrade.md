@@ -2,86 +2,70 @@
 tags:
   - netapp
   - operations
-description: "SnapCenter install and upgrade: Windows Server prerequisites, plug-in deployment to hosts, server version upgrade, and post-upgrade plugin re-validation."
+description: "How to choose a supported SnapCenter upgrade path and prepare for the upgrade."
 ---
 # SnapCenter — Install & Upgrade
 
 <div class="kb-summary">
-SnapCenter install and upgrade: Windows Server prerequisites, plug-in deployment to hosts, server version upgrade, and post-upgrade plugin re-validation.
+How to choose a supported SnapCenter upgrade path and prepare for the upgrade.
 
-*Applies to: SnapCenter 5.x*
+*Applies to: NetApp SnapCenter 6.2*
 </div>
 ![SnapCenter — Install & Upgrade](../../../../../assets/storage-netapp-snapcenter-operations-install-upgrade.svg)
 
----
-
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Version:** check NetApp's docs for your SnapCenter version and plug-in. Some commands
+  and menus may differ
+- **Access:** use your own account, with only the access you need
+- **Changes:** get approval, and make sure you have a tested backup
+- **Testing:** these steps follow NetApp's docs, but **weren't run on a real server**
 
 ---
 
-## SnapCenter Version Matrix
+## Supported upgrade paths
 
-| SnapCenter Version | Release Date | Supported ONTAP Versions | End of Support |
-|---|---|---|---|
-| SnapCenter 4.7 | Oct 2021 | ONTAP 9.7–9.10 | Oct 2023 |
-| SnapCenter 4.8 | Apr 2022 | ONTAP 9.7–9.11 | Apr 2024 |
-| SnapCenter 4.9 | Sep 2022 | ONTAP 9.7–9.12 | Sep 2024 |
-| SnapCenter 5.0 | Mar 2023 | ONTAP 9.8–9.13 | Mar 2025 |
-| SnapCenter 6.0 | Oct 2023 | ONTAP 9.10–9.14 | Oct 2025 |
-| SnapCenter 6.1 | Jun 2024 | ONTAP 9.11–9.15 | Jun 2026 |
+Check your **exact version** in [NetApp's upgrade table](https://docs.netapp.com/us-en/snapcenter/release-notes/upgrade-path.html). These were the paths on 29 November 2026:
 
-Always verify the exact compatibility matrix in the [NetApp Interoperability Matrix Tool (IMT)](https://mysupport.netapp.com/matrix) before upgrading. SnapCenter also has separate compatibility tables for each application plugin (Oracle, SQL Server, Exchange, SAP HANA, VMware).
-
-## ONTAP Compatibility
-
-- SnapCenter requires ONTAP 9.x; exact minimum version depends on features used (SnapMirror Business Continuity, vVols, etc.)
-- SnapCenter 6.x requires ONTAP 9.10.1 or later for all features; some features (SnapMirror active sync, REST-only operations) require 9.12+
-- The SnapCenter Plug-in for VMware vSphere follows its own version matrix and must be compatible with both the SnapCenter Server version and the vSphere version
-
-## Upgrade Paths
-
-SnapCenter supports in-place upgrades. Upgrade path:
-
-1. Back up the MySQL repository: `C:\Program Files\NetApp\SnapCenter\MySQL Data\`
-2. Record all resource groups, policies, schedules, and RBAC configurations (export from GUI or API)
-3. Download the new SnapCenter Server installer from [mysupport.netapp.com](https://mysupport.netapp.com)
-4. Run the installer on the SnapCenter Server — it performs an in-place upgrade
-5. After server upgrade, update all plugin packages via Settings → Hosts → select all → Update Plug-in
-6. Update SnapCenter Plug-in for VMware OVA if deployed (download new OVA, deploy, deregister old OVA, register new OVA with vCenter)
-7. Verify all resource groups, schedules, and job history are intact
-8. Run a manual backup job on a representative resource group to confirm end-to-end functionality
-
-**Never skip minor versions** — upgrade from 5.0 → 6.0 → 6.1, not 5.0 → 6.1 directly, unless the upgrade guide explicitly supports it.
-
-## EOL Tracking
-
-- SnapCenter follows roughly a 6-month release cadence
-- End-of-support typically 2 years from release date
-- Plan upgrades before end-of-support to ensure access to bug fixes and security patches
-- Application plugin EOL is tied to the SnapCenter Server version — upgrading the server implicitly requires plugin upgrades
-
-## Refresh Planning
-
-| Trigger | Action |
+| Current version | Upgrade path |
 |---|---|
-| SnapCenter version approaching end-of-support | Plan upgrade within 3 months of EOL date |
-| ONTAP upgraded beyond SnapCenter supported range | Upgrade SnapCenter before or concurrently with ONTAP upgrade |
-| Windows Server OS reaching EOL | Migrate SnapCenter Server to new Windows Server VM |
-| vSphere version upgrade | Verify SnapCenter Plug-in for VMware compatibility; upgrade OVA if needed |
-| Application plugin (Oracle/SQL) version change | Verify IMT for plugin-to-SnapCenter-Server compatibility |
+| Earlier than 6.0, or 6.0 | **6.1P3**, then **6.2.3** |
+| 6.0.1 | Directly to 6.1, 6.2, 6.2.1 or 6.2.2, but **not** 6.2.3. Check the table before you plan a second upgrade |
+| 6.1 or 6.2 | Directly to 6.2.3 |
+
+For the first path, NetApp says not to use 6.2.2 or any other version in between, unless
+you're already using it. If you're on another version, or your table is different, ask NetApp.
+**If you upgrade the server to 6.2, upgrade its plug-ins to 6.2 too.** The VMware plug-in
+has its own upgrade steps.
+
+## Before you upgrade
+
+1. Check the release notes, and that your ONTAP, operating system, application and plug-in
+   versions all work together.
+2. Check that the server has the .NET and PowerShell versions NetApp requires for **each
+   version** in your upgrade path.
+3. Install Windows updates, restart if needed, and make sure no jobs are running.
+4. [Back up the repository](../backup-restore/#protect-the-snapcenter-repository) and any
+   configuration files you've changed. Check the backups, and agree on a recovery plan.
+5. If you used several versions of a custom plug-in in 5.0, follow NetApp's cleanup steps
+   before you upgrade to 6.0 or later. **They remove old plug-in versions**, so check each
+   name and version first.
+6. Follow NetApp's [upgrade workflow](https://docs.netapp.com/us-en/snapcenter/upgrade/upgrade_workflow.html) and
+   [Windows server steps](https://docs.netapp.com/us-en/snapcenter/upgrade/task_upgrade_snapcenter.html). Linux servers use
+   different steps, so don't use the Windows ones.
+
+## After the upgrade
+
+Turn the schedules back on if they were paused. If you put the server host in maintenance
+mode yourself, select **Hosts > Activate Schedule**. Check the plug-in versions and scripts,
+then test a backup and a safe restore for each type of application.
 
 ---
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- Every server and plug-in version is supported
+- Scheduled backups have succeeded, not only ones you started by hand
 
 ---
 

@@ -6,93 +6,71 @@ tags:
   - firewall
   - ports
   - backup
-description: "Firewall port reference for NetApp SnapCenter. SnapCenter provides application-aware backup and recovery using NetApp Snapshot copies. Covers the..."
+description: "Default ports for SnapCenter Server, plug-ins, databases and ONTAP."
 ---
 # NetApp SnapCenter — Ports and Network Requirements
 
 <div class="kb-summary">
-Firewall port reference for NetApp SnapCenter. SnapCenter provides application-aware backup and recovery using NetApp Snapshot copies. Covers the SnapCenter Server, plugin hosts, and storage system connections.
+Default ports for SnapCenter Server, plug-ins, databases and ONTAP.
 
-*Applies to: SnapCenter 5.x*
+*Applies to: NetApp SnapCenter 6.2*
 </div>
 ![NetApp SnapCenter — Ports and Network Requirements](../../../../../assets/storage-netapp-snapcenter-architecture-ports.svg)
 
-## Inbound — Admin to SnapCenter Server
+## Before you begin
 
-| Port | Protocol | Source | Purpose |
+These are the **default** ports from NetApp's 6.2 docs. Use your own if you changed them.
+Allow connections only between the computers that need them.
+
+## Ports to allow
+
+| Port | From | To | Use |
 |---|---|---|---|
-| 8146 | TCP | Admin browsers | SnapCenter web UI (HTTPS) |
-| 8145 | TCP | SnapCenter plugins | SnapCenter Server → plugin host communication |
-| 22 | TCP | Jump hosts | SSH — SnapCenter Server OS access (Linux-based SnapCenter) |
+| TCP 8146 | Browsers, PowerShell, REST clients and **plug-in hosts** | SnapCenter Server | Web page, API and replies from plug-ins |
+| TCP 8145 | SnapCenter Server | Plug-in hosts | SMCore or SPL service |
+| TCP 135, 445 and 49152–65535 | SnapCenter Server | Windows plug-in hosts | Remote plug-in installs |
+| TCP 22 | SnapCenter Server | Linux and AIX plug-in hosts | Remote plug-in installs and commands |
+| TCP 443 (HTTPS), or 80 (HTTP) | SnapCenter Server and **Windows plug-in hosts** | ONTAP management LIF | Storage management. Use 443 if you can |
+| TCP 389 or 636 | SnapCenter Server | Domain controllers | LDAP or LDAPS |
+| TCP 9091 | SnapCenter Server | Linux plug-in hosts that also run SMCore | SPL service |
+| TCP 3306 | SnapCenter Server | MySQL server | Only if MySQL is on another server |
 
-## SnapCenter Server to Plugin Hosts
+SAP HANA and PostgreSQL use other ports, and some can be different for each database. Your
+storage protocol, such as NFS or iSCSI, also needs its own ports. VMware has separate
+requirements. See [NetApp's requirements](https://docs.netapp.com/us-en/snapcenter/install/requirements-to-install-snapcenter-server.html) for the full list.
 
-SnapCenter pushes plugins to managed hosts and coordinates backup jobs.
+## Local ports
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 8145 | TCP | SnapCenter Server | Windows plugin hosts | SnapCenter SMCore service on Windows |
-| 22 | TCP | SnapCenter Server | Linux plugin hosts | SSH — Linux plugin management and deployment |
-| 5985/5986 | TCP | SnapCenter Server | Windows plugin hosts | WinRM — Windows host management |
+| Port | Use |
+|---|---|
+| 8154 | Scheduler (on a standalone server) |
+| 5672 | RabbitMQ |
+| 9090 | Plug-in service |
+| 8147 | Internal web service on Linux servers |
+| 27216 | Oracle plug-in |
+| 909 | Exchange plug-in |
 
-## SnapCenter / Plugin Hosts to NetApp Storage
+These are used only on the same computer, so they **don't need a firewall rule**. The
+scheduler may need different rules with high availability.
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 443 | TCP | SnapCenter Server | ONTAP cluster management LIF | ONTAP REST API — Snapshot operations, cloning, SVM management |
-| 443 | TCP | SnapCenter Server | SVM management LIF | SVM-scoped REST API for NAS/SAN operations |
-| 2049 | TCP | Plugin hosts | ONTAP NFS data LIF | NFS mount for backup data path |
-| 3260 | TCP | Plugin hosts | ONTAP iSCSI data LIF | iSCSI LUN access for backup data path |
-
-## Plugin Host to SnapCenter Server (Result Reporting)
-
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 8145 | TCP | Windows plugin hosts | SnapCenter Server | Plugin → Server result and status reporting |
-
-## Firewall Zone Summary
-
-| From | To | Ports | Notes |
-|---|---|---|---|
-| Admin browsers | SnapCenter Server | 8146 | Web UI |
-| SnapCenter Server | Windows hosts | 8145, 5986 | Plugin management |
-| SnapCenter Server | Linux hosts | 22 | Linux plugin |
-| SnapCenter Server | ONTAP mgmt LIF | 443 | Snapshot coordination |
-| Plugin hosts | ONTAP data LIFs | 2049, 3260 | Data path for backup |
+!!! warning "Check your old firewall rules"
+    Our old pages opened **9090**, and used WinRM (**5985 and 5986**) for Windows installs.
+    NetApp's port list doesn't include WinRM. **8043** isn't on the list either. Before you
+    close any of these ports, check whether another product uses them.
 
 ## Verify
 
-```bash
-# From admin workstation — test SnapCenter web UI
-curl -sk -o /dev/null -w "%{http_code}" https://<snapcenter-server>:8146/
+Run this on a Windows plug-in host:
 
-# From SnapCenter Server — test ONTAP API
-curl -sk -o /dev/null -w "%{http_code}" https://<ontap-mgmt-lif>/api/cluster
-
-# From plugin host — test SnapCenter Server
-nc -zv <snapcenter-server> 8145
-
-# From plugin host (Windows) — test NFS to ONTAP
-showmount -e <ontap-nfs-lif>
+```powershell
+Test-NetConnection -ComputerName <snapcenter-server> -Port 8146
 ```
 
+Then follow the [network checks](../../troubleshooting/diagnostics/#step-3-check-the-network).
+An open port doesn't prove that sign-in or certificates work.
 
-```text title="Expected output"
-200
-200
-Connection to snapcenter-prod.corp.local 8145 port [tcp/*] succeeded!
-Export list for 192.168.42.50:
-/vol/backup_nfs           192.168.40.0/24
-/vol/snapcenter_logs      192.168.40.0/24
-/vol/plugin_staging       192.168.40.0/24
-```
+---
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in example, but ensure it's not removed). |
-    | `Connection refused` | Verify SnapCenter Server is running with `systemctl status snapcenter` and firewall rules allow port 8145 from plugin host. |
-    | `showmount: clnt_create: RPC: Program not registered` | Confirm NFS service is enabled on ONTAP LIF and the LIF is reachable; check `network interface show -vserver <svm>` for correct NFS LIF IP. |
 ## See also
 
 - [NetApp SnapCenter — Architecture](../how-it-works/)

@@ -3,56 +3,60 @@ tags:
   - netapp-snapcenter
   - faq
   - operations
-description: "Common questions about NetApp SnapCenter operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Answers to common questions about SnapCenter versions, backups, restores and upgrades."
 ---
 # NetApp SnapCenter — Frequently Asked Questions
 
-*Applies to: NetApp ONTAP 9.x*
-
 <div class="kb-summary">
-Common questions about NetApp SnapCenter operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Answers to common questions about SnapCenter versions, backups, restores and upgrades.
+
+*Applies to: NetApp SnapCenter 6.2*
 </div>
 ![NetApp SnapCenter — Frequently Asked Questions](../../../../../assets/storage-netapp-snapcenter-operations-faq.svg)
 
 ## General
 
-**Q: What SnapCenter version is recommended?**
-A: SnapCenter 6.0.x is the current recommendation. Check via SnapCenter UI → Settings → Software. Keep SnapCenter within 1 major version of your ONTAP version for full compatibility.
-
-**Q: How do I check the current NetApp SnapCenter version?**
-A: `SnapCenter UI → Settings → Software → Version`
+**Q: Which version should I use?**
+A: NetApp recommends **6.2.3**. Don't go straight to it without checking [NetApp's upgrade table](https://docs.netapp.com/us-en/snapcenter/release-notes/upgrade-path.html).
 
 ## Configuration
 
-**Q: What is the default retention policy and when should it change?**
-A: Default is 3 snapshots (hourly). Increase for critical workloads: hourly × 24, daily × 7, weekly × 4 is a common production baseline. Define retention policies per resource group to match recovery objectives.
+**Q: How long should I keep backups?**
+A: Use your recovery and legal requirements, and check primary and secondary copies
+separately. Don't rely on a default setting.
 
-**Q: How do I enable SnapCenter application-consistent backups for SQL Server?**
-A: Install the SnapCenter Plug-in for Microsoft SQL Server on the SQL hosts. In SnapCenter, add the SQL host under Hosts → Add. Create a resource group selecting the SQL databases. Enable VSS quiescing for application consistency.
+**Q: Does the SQL Server plug-in use VSS?**
+A: No. It uses Microsoft's VDI framework, and needs **sysadmin** rights in SQL Server.
+
+**Q: Is there a limit on how many scheduled jobs can run at once?**
+A: Not by default. Since 6.0.1, you can set `JobConcurrencyThreshold`. If you do, some
+backups may start late. See [NetApp's monitoring guide](https://docs.netapp.com/us-en/snapcenter/admin/concept_monitor_jobs_schedules_events_and_logs.html).
 
 ## Operations
 
-**Q: How do I upgrade SnapCenter without disrupting scheduled backups?**
-A: SnapCenter upgrades require a brief maintenance window (UI unavailable during upgrade). Scheduled jobs that trigger during upgrade will fail and retry. Upgrade the SnapCenter server first, then push plug-in updates to hosts.
+**Q: Will missed backups run again after an upgrade?**
+A: Don't count on it. Agree on the gap in backups first, then run and check new backups.
 
-**Q: What is the correct procedure to add a new host to SnapCenter?**
-A: SnapCenter UI → Hosts → Add Host. Provide the hostname, OS type, and credentials. SnapCenter installs the appropriate plug-in automatically. Verify the host appears with a green status before creating resource groups.
+**Q: How do I add a host?**
+A: Use the [host steps](procedures.md#add-a-host-and-install-plugin).
 
 ## Troubleshooting
 
-**Q: SnapCenter job fails with 'Snapshot operation not allowed while volume move is in progress'. What does it mean?**
-A: ONTAP is moving the volume to another aggregate. SnapCenter snapshot operations are blocked during volume move. Wait for the move to complete (`volume move show`) then retry the backup job.
-
-**Q: SnapCenter backup jobs are slow — where do I start?**
-A: Check ONTAP aggregate performance during backup windows. Review concurrent job count — reduce parallelism if ONTAP is saturated. For SQL, check VSS quiesce time. Enable SnapCenter logging for detailed timing analysis.
+**Q: Should I restart services to clear a stuck job?**
+A: Not just for that. A restart could interrupt other jobs. Since 6.0.1, a scheduled task
+cleans up jobs stuck for **more than 72 hours**.
 
 ## Backup and Recovery
 
-**Q: How often should I back up SnapCenter configuration?**
-A: Weekly via SnapCenter → Settings → Settings → Backup SnapCenter Server. Includes all policies, resource groups, and credentials. Store off-server. Test restore annually.
+**Q: How do I back up SnapCenter itself?**
+A: Use the [repository steps](backup-restore.md#protect-the-snapcenter-repository). Don't
+copy live database files.
 
-**Q: Can I restore a single file from a SnapCenter backup?**
-A: Yes — SnapCenter supports file-level restore for Windows (via SnapCenter Plug-in for Windows), Oracle, and SQL. For VMware VMs, use SnapCenter Plug-in for VMware → File Restore → browse the mounted backup.
+**Q: Can I restore just one file?**
+A: With the Windows file system plug-in, clone the backup and copy the file from the clone.
+A restore would **overwrite the whole original location**. Other plug-ins work differently.
+
+---
 
 ## See Also
 

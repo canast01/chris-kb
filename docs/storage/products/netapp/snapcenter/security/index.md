@@ -9,7 +9,7 @@ description: "NetApp SnapCenter — Security reference: Authentication, Access C
 <div class="kb-summary">
 NetApp SnapCenter — Security reference: Authentication, Access Control, Encryption, Hardening.
 
-*Applies to: SnapCenter 5.x*
+*Applies to: NetApp SnapCenter 6.2*
 </div>
 
 <div class="kb-grid kb-grid-3">

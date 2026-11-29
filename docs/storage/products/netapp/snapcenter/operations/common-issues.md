@@ -2,66 +2,55 @@
 tags:
   - netapp
   - operations
-description: "SnapCenter known issues: backup job timeout on large databases, plugin service failures, VSS quiesce errors, clone mount failures, and repository sync..."
+description: "How to check common SnapCenter problems without losing data."
 ---
 # SnapCenter — Known Issues
 
 <div class="kb-summary">
-SnapCenter known issues: backup job timeout on large databases, plugin service failures, VSS quiesce errors, clone mount failures, and repository sync issues.
+How to check common SnapCenter problems without losing data.
 
-*Applies to: SnapCenter 5.x*
+*Applies to: NetApp SnapCenter 6.2*
 </div>
 ![SnapCenter — Known Issues](../../../../../assets/storage-netapp-snapcenter-operations-common-issues.svg)
 
----
-
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Version:** check NetApp's docs for your SnapCenter version and plug-in. Some commands
+  and menus may differ
+- **Access:** use your own account, with only the access you need
+- **Changes:** get approval, and make sure you have a tested backup
+- **Testing:** these steps follow NetApp's docs, but **weren't run on a real server**
 
 ---
 
 ## Incident Triage
 
-- [ ] Navigate to SnapCenter GUI → Monitor → Jobs — identify the failing job and review the error message in the job detail
-- [ ] Check the application plugin on the target host: in Settings → Hosts, select the host and click Refresh to test connectivity
-- [ ] If plugin unreachable: log onto the target host and verify the SnapCenter agent service is running (Windows: `SnapCenter Plug-in for Windows`; Linux: check `snapcenter_linux_host_plugin` process)
-- [ ] Check ONTAP snapshot space on the source volume: `snapshot show -vserver <svm> -volume <vol>` — ensure the volume has space for new snapshots
-- [ ] If a SnapVault update is failing: check the secondary relationship from the destination cluster: `snapmirror show -destination-path <svm:vol>` — look for `broken-off` or `lag-time` issues
-- [ ] Review the SnapCenter log files on the server for detailed stack traces: `C:\Program Files\NetApp\SnapCenter\SMCore\logs\`
-- [ ] If a restore or clone is failing: check igroup membership and LUN mapping on ONTAP — ensure the target igroup matches the host's WWN/IQN
+Save the job details **before** you change or restart anything. If a restore is running,
+tell its application owner.
 
-| Question | Answer |
-|---|---|
-| Which resource group and job failed? | |
-| What is the error message in the job detail? | |
-| Is the plugin host reachable from SnapCenter? | |
-| Is the ONTAP source volume out of snapshot space? | |
-| Is the secondary SnapVault relationship healthy? | |
+```powershell
+# Enter your sign-in details when asked. Don't type a password in the command.
+Open-SmConnection -SMSbaseUrl https://snapcenter.example.com:8146
+# Use the date of the problem, in the SnapCenter Server's time zone
+Get-SmJobSummaryReport -Date "11/28/2026" | Format-List SmJobId, JobName, JobType, Status, JobError
+Get-SmHost -IncludePluginInfo $true
+```
 
 ## Common Issues Reference
 
-| Symptom | Likely Cause | Action |
+| Symptom | Check first | What to do |
 |---|---|---|
-| Plugin not connecting to host | SnapCenter Agent service stopped or firewall blocking TCP 8145 | Settings → Hosts → Refresh host; check agent service: `Get-Service SnapCenter*` (Windows) or `systemctl status spl` (Linux); verify firewall rules |
-| Backup job failing with quiesce error | Application not responding to pre-backup script; VSS writer error (SQL/Exchange) | Check application logs on the host; test script manually; on Windows, check VSS writer state: `vssadmin list writers` |
-| Clone operation failing with space error | Insufficient free space on destination aggregate; FlexClone license not present | Check aggregate capacity on ONTAP: `storage aggregate show`; verify FlexClone license: `system license show` |
-| SnapVault update failing — source snapshot missing | Source snapshot deleted before XDP transfer completed; retention policy mismatch | On destination cluster: `snapmirror show -destination-path`; run `snapmirror resync` or re-initialize the XDP relationship |
-| Restore job failing with LUN mapping error | LUN already mapped to another host; igroup mismatch during restore | Check igroup membership: `lun mapping show` on ONTAP; unmount LUN on conflicting host; remap to correct igroup |
-| Resource group stuck in running state | Agent crash or hung pre/post script on target host | Kill job from Jobs → Monitor → Cancel; restart SnapCenter agent on host (`Restart-Service SnapCenter*` or `systemctl restart spl`); investigate script exit codes |
-| SnapCenter Server unavailable (GUI 503 error) | IIS app pool crashed; SnapCenter web service stopped | On server: `iisreset`; check Windows services: `SnapCenter_WebApp`, `SchedulerSvc`; review IIS error logs |
-| Backup succeeds but no snapshot visible on ONTAP | ONTAP storage connection uses wrong SVM credentials; snapshot naming mismatch | Re-verify ONTAP credentials in Settings → Storage Systems; check `snapshot show -volume <vol>` on ONTAP directly |
+| A host isn't available | DNS, plug-in status, 8145 from the server to the host, and 8146 from the host to the server | Fix the cause. Don't remove the host to clear an error |
+| A backup failed | Job details, application logs, plug-in rights and free space | Fix the cause, then run and check a new backup |
+| A copy on secondary storage failed | The [SnapMirror checks](../../../snapmirror/operations/health-checks/) on the destination cluster | **Don't resync or initialize it just to clear the error.** Keep the snapshots and ask NetApp |
+| A restore can't map a LUN | Which hosts and applications are using the LUN now | **Don't unmount or remap it if it might be in use.** Stop and ask the application owner and NetApp |
+| SQL Server won't restore | Users, SQL Server Agent jobs, recovery path and transaction logs | Follow the [SQL Server steps](../backup-restore/#sql-server-database-restore). Don't change the database to `RESTORING` just to clear an error |
+| A job looks stuck | Whether its details change, and whether other jobs are running | Don't restart services just for this. Save the logs and ask NetApp. Since 6.0.1, jobs stuck for more than 72 hours are cleaned up on a schedule |
+| The web page isn't available | Server health, free space and recent changes | Save the logs **before** restarting anything. Plan any restart, because jobs may be running |
+
+Source: [NetApp's monitoring guide](https://docs.netapp.com/us-en/snapcenter/admin/concept_monitor_jobs_schedules_events_and_logs.html)
 
 ---
-
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
 
 ## See also
 

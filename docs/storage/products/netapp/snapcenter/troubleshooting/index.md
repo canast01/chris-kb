@@ -11,7 +11,7 @@ description: "NetApp SnapCenter — Troubleshooting navigation for Common Issues
 <div class="kb-summary">
 NetApp SnapCenter — Troubleshooting navigation for Common Issues, Diagnostics, Escalation.
 
-*Applies to: SnapCenter 5.x*
+*Applies to: NetApp SnapCenter 6.2*
 </div>
 
 <div class="kb-grid kb-grid-3">

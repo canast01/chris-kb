@@ -9,7 +9,7 @@ description: "Recommended reading order for NetApp SnapCenter. Follow these stag
 <div class="kb-summary">
 Recommended reading order for NetApp SnapCenter. Follow these stages in order to build a complete mental model before working with it in production.
 
-*Applies to: SnapCenter 5.x*
+*Applies to: NetApp SnapCenter 6.2*
 </div>
 
 ```d2
@@ -33,9 +33,9 @@ S4 -> S5
 
 **Read in this order**:
 
-- [How It Works](../architecture/how-it-works/) — SnapCenter Server, plug-in hosts, application quiesce/snapshot/unquiesce sequence; plugins for Oracle, SQL Server, VMware (SCV), and SAP HANA
-- [Design Standards](../architecture/design-standards/) — Resource group design, policy naming conventions, retention hierarchy (snapshot, SnapVault, SnapMirror), RBAC role mapping to teams
-- [Integrations](../architecture/integrations/) — ONTAP credential management, vCenter SCV plugin registration, Active Directory RBAC, SMTP alert integration
+- [How It Works](../architecture/how-it-works/) — SnapCenter Server, plug-in hosts, application quiesce/snapshot/unquiesce sequence; its repository, high availability and server size
+- [Design Standards](../architecture/design-standards/) — naming examples, design checks and a setup checklist
+- [Integrations](../architecture/integrations/) — ONTAP, VMware, SQL Server, Oracle and the REST API
 
 **Why first**: SnapCenter's value is application consistency through plugins — understanding the quiesce sequence and resource group model before deployment prevents backup data integrity gaps.
 
@@ -47,8 +47,8 @@ S4 -> S5
 
 **Read**:
 
-- [Deploy](../deploy/) — SnapCenter Server installation, storage system registration, plug-in deployment to Windows/Linux hosts, license activation
-- [Install & Upgrade](../operations/install-upgrade/) — SnapCenter Server upgrade sequence, plugin version matrix, rolling plugin upgrades without backup window loss
+- [Deploy](../deploy/) — requirements, storage, plug-ins, and your first backup and restore
+- [Install & Upgrade](../operations/install-upgrade/) — supported upgrade paths, preparation and checks
 
 ---
 
@@ -58,11 +58,11 @@ S4 -> S5
 
 **Read in this order**:
 
-- [Health Checks](../operations/health-checks/) — Run the routine first on every shift; verify all resource group jobs succeeded, check repository database health, review failed job logs
-- [CLI Reference](../operations/cli-reference/) — SnapCenter PowerShell cmdlets and REST API: `Add-SmBackup`, `Get-SmJob`, `Invoke-SmBackup`, `Remove-SmBackup`, clone and restore cmdlets
-- [Procedures](../operations/procedures/) — Clone a database for dev/test (Oracle thin clone, SQL clone), mount a snapshot for file recovery, restore a full resource group backup
-- [Backup & Restore](../operations/backup-restore/) — Application-consistent restore, single-file restore from cloned volume, SnapVault restore for long-retention recovery
-- [Scripts](../operations/scripts/) — Job status reporting, automated clone refresh for dev pipelines, capacity consumption reports per resource group
+- [Health Checks](../operations/health-checks/) — Run the routine first on every shift; check jobs, hosts, backups, secondary copies and repository backups
+- [CLI Reference](../operations/cli-reference/) — PowerShell commands, their risks, and the REST API
+- [Procedures](../operations/procedures/) — changes, hosts, backups, clones and deleting backups
+- [Backup & Restore](../operations/backup-restore/) — SQL Server, Oracle and Windows restores, and repository backups
+- [Scripts](../operations/scripts/) — a read-only check for failed, unfinished and missing jobs
 
 ---
 
@@ -72,10 +72,10 @@ S4 -> S5
 
 **Read**:
 
-- [Access Control](../security/access-control/) — Predefined roles (App Backup and Clone Admin, Backup and Clone Viewer), custom role creation, resource group scoping per user
-- [Authentication](../security/authentication/) — Active Directory integration, MFA for SnapCenter web UI, service account credential management for plugin hosts
-- [Encryption](../security/encryption/) — Encryption of SnapCenter repository database, secure credential storage, SnapMirror/SnapVault encryption for replicated backups
-- [Hardening](../security/hardening/) — HTTPS-only access, certificate replacement for the web server, restrict SnapCenter Server network exposure, audit log retention
+- [Access Control](../security/access-control/) — built-in roles, custom role limits, ONTAP permissions and audit logs
+- [Authentication](../security/authentication/) — users, MFA and how to get back in, and stored credentials
+- [Encryption](../security/encryption/) — certificates, repository protection and backup encryption
+- [Hardening](../security/hardening/) — access, network, log and recovery checks
 
 ---
 
@@ -85,11 +85,11 @@ S4 -> S5
 
 **Read**:
 
-- [Common Issues](../troubleshooting/common-issues/) — Quiesce timeout causing backup failure, plugin host disconnected, clone operation stuck, SnapVault restore failing due to policy mismatch
-- [Diagnostics](../troubleshooting/diagnostics/) — SnapCenter job logs (GUI and `%ProgramData%\NetApp\SnapCenter\SMCore\SMCoreServiceHost.log`), ONTAP EMS for snapshot failures, plugin debug logging
-- [Escalation](../troubleshooting/escalation/) — NetApp support case with SnapCenter support bundle, AutoSupport from ONTAP, plugin host diagnostic logs
+- [Common Issues](../troubleshooting/common-issues/) — safe checks for hosts, backups, restores and stuck jobs
+- [Diagnostics](../troubleshooting/diagnostics/) — job, host, log and network checks
+- [Escalation](../troubleshooting/escalation/) — what to collect for NetApp, and what to avoid
 
-**Why last**: Backup failures almost always trace back to application quiesce issues or network/credential problems established during deployment — context built in earlier stages.
+**Why last**: It helps to know how jobs, plug-ins and storage work together before you look for the cause of a problem.
 
 ---
 

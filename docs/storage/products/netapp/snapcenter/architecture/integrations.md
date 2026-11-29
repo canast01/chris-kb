@@ -2,148 +2,51 @@
 tags:
   - architecture
   - netapp
-description: "SnapCenter integrations: vSphere plugin for VM-consistent snapshots, ONTAP SnapMirror chain for DR copies, SnapVault for long-term retention, and Active..."
+description: "What to check when you connect SnapCenter to ONTAP, applications and other tools."
 ---
 # SnapCenter — Integrations
 
 <div class="kb-summary">
-SnapCenter integrations: vSphere plugin for VM-consistent snapshots, ONTAP SnapMirror chain for DR copies, SnapVault for long-term retention, and Active IQ integration.
+What to check when you connect SnapCenter to ONTAP, applications and other tools.
 
-*Applies to: SnapCenter 5.x*
+*Applies to: NetApp SnapCenter 6.2*
 </div>
 ![SnapCenter — Integrations](../../../../../assets/storage-netapp-snapcenter-architecture-integrations.svg)
 
----
-
 ## ONTAP Storage Systems
 
-Register ONTAP clusters in SnapCenter under Settings → Storage Systems. SnapCenter communicates with ONTAP via REST API (SnapCenter 6.x) or ZAPI (SnapCenter 5.x and earlier).
+Add connections for **both the source and destination** if you copy snapshots to secondary
+storage. Each storage system needs a unique name. Wait until no plug-ins are being installed
+before you add one. Follow [NetApp's steps](https://docs.netapp.com/us-en/snapcenter/install/task_add_storage_systems.html),
+and use the [ONTAP permissions](../../security/access-control/#ontap-permissions) for your setup.
 
-```powershell
-# Add ONTAP storage system via PowerShell
-Add-SmStorageConnection -StorageName <cluster-mgmt-fqdn> -Protocol HTTPS -Port 443 -Credential (Get-Credential)
-```
+SnapCenter can use different ONTAP APIs depending on the storage system and version, so
+check with NetApp before you turn one off.
 
-- Use a dedicated ONTAP service account with `vsadmin` role or a custom role scoped to the SVMs SnapCenter manages
-- Register the cluster-management LIF, not individual node management LIFs
-- SnapCenter automatically discovers SVMs, volumes, and LUNs on the registered cluster
+## VMware
 
-## vCenter / VMware Integration
+The VMware plug-in has its own installation, upgrade, backup and API guides. Check which
+SnapCenter, vCenter and ONTAP versions work together. Don't use the main server's upgrade
+steps for it.
 
-The **SnapCenter Plug-in for VMware vSphere** is deployed as a separate OVA and registered with vCenter:
+## SQL Server
 
-1. Deploy the OVA from [mysupport.netapp.com](https://mysupport.netapp.com) into vCenter
-2. After deployment, access the plugin UI at `https://<plugin-vm-ip>:8144`
-3. Register the plugin with vCenter: Settings → vCenter registration → enter vCenter credentials
-4. Add ONTAP storage systems to the plugin (separate from the SnapCenter Server connections)
-5. The plugin appears as "NetApp SnapCenter" in the vCenter HTML5 client under Plugins
+The plug-in uses **VDI** and needs **sysadmin** rights. After you restore an Availability
+Group database, you may need to add it back to the group. See
+[NetApp's restore overview](https://docs.netapp.com/us-en/snapcenter/protect-scsql/reference_restore_sql_server_resources.html).
 
-Use cases: VM-consistent snapshot backup, datastore backup, individual VMDK restore, and guest file restore without in-guest agents.
+## Oracle
 
-## Active Directory / RBAC
+Check that you have the archive logs you need. SnapCenter **doesn't restore the SPFILE or
+password file**, so back them up separately. See the
+[Oracle restore notes](../../operations/backup-restore/#oracle-database-restore).
 
-SnapCenter supports AD authentication for user accounts and group-based RBAC:
+## Sign-in, alerts and APIs
 
-```powershell
-# Add an AD user to SnapCenter with a specific role
-Add-SmUser -UserName domain\username -RoleName "Application Backup and Clone Admin"
-
-# Add an AD group
-Add-SmUser -UserName "domain\SnapCenter-Admins" -RoleName "SnapCenter Admin"
-
-# List all SnapCenter users and roles
-Get-SmUser | Select UserName, RoleName
-```
-
-## Email Notifications
-
-Configure SMTP in SnapCenter Settings → Global Settings → Email Notification:
-
-- SMTP server, port (25 or 587 with TLS), sender address, and recipient lists
-- Per-resource-group notification can override global settings: resource group → Edit → Notification tab
-- Alert on: Never / On Error / On Error or Warning / Always — recommend "On Error or Warning" for production resource groups
-
-```powershell
-# Configure global email notification
-Set-SmEmailNotification -SmtpServer mail.corp.domain.com -From snapcenter@corp.domain.com -To storage-team@corp.domain.com -NotifyWhen OnFailure
-```
-
-## REST API
-
-SnapCenter exposes a full REST API for automation. The Swagger UI is at:
-
-```text
-https://<snapcenter-server>:8146/swagger/
-```
-
-Authenticate with a token:
-```bash
-# Get an auth token
-curl -sk -X POST "https://<snapcenter-server>:8146/api/3.0/auth/login" \
-  -H "Content-Type: application/json" \
-  -d '{"UserOperationContext":{"User":{"Name":"admin","Passphrase":"<password>","Rolename":"SnapCenter Admin"}}}' \
-  | python3 -m json.tool
-
-# List all resource groups (use token from above response)
-curl -sk -X GET "https://<snapcenter-server>:8146/api/3.0/resourcegroups" \
-  -H "token: <auth-token>" | python3 -m json.tool
-```
-
-
-```text title="Expected output"
-{
-  "Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImlhdCI6MTcwMjQwMTIzNCwiZXhwIjoxNzAyNDA0ODM0fQ.kX9mZ2pL5nQ8vR3wT6yJ2aB4cD7eF9gH1iK3lM5nO7p",
-  "UserName": "admin",
-  "Rolename": "SnapCenter Admin"
-}
-{
-  "ResourceGroups": [
-    {
-      "Id": "rg-001",
-      "Name": "prod-db-backup",
-      "Description": "Production database daily backups",
-      "HostNames": ["db-server-01.corp.local", "db-server-02.corp.local"],
-      "ResourceType": "SQL Server Database"
-    },
-    {
-      "Id": "rg-002",
-      "Name": "vmware-vms",
-      "Description": "VMware virtual machines",
-      "HostNames": ["esx-host-03.corp.local"],
-      "ResourceType": "VMware"
-    },
-    {
-      "Id": "rg-003",
-      "Name": "oracle-prod",
-      "Description": "Oracle production databases",
-      "HostNames": ["oracle-db-01.corp.local"],
-      "ResourceType": "Oracle Database"
-    }
-  ],
-  "TotalResourceGroups": 3
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification (already present in the example, but ensure it's included if removed). |
-    | `{"Error":"Invalid token or token expired"}` | Regenerate the auth token by re-running the login command and ensure the token value is copied exactly without extra whitespace. |
-    | `{"Error":"User 'admin' does not have permission to access resourcegroups"}` | Verify the user account has the SnapCenter Admin role assigned in the SnapCenter UI under Settings > Users. |
-## Oracle Plugin Integration
-
-The SnapCenter Plug-in for Oracle communicates with the Oracle database via OS authentication (SYSDBA) to quiesce the database before snapshot. Requirements:
-- Oracle user running the database must be discoverable by the plugin
-- `oracle` OS user must have read access to `/etc/oratab`
-- Plugin runs as root (Linux) to access Oracle processes and RMAN for granular restore
-- RMAN catalog integration optional but recommended for tablespace and datafile-level recovery
-
-## SQL Server Plugin Integration
-
-The SnapCenter Plug-in for SQL Server uses VSS to quiesce SQL Server databases before snapshot:
-- Supports SQL Server Availability Groups (AG) — SnapCenter discovers AG replicas and can back up from a preferred replica
-- For AG, register all SQL nodes in the resource and configure preferred backup replica in the resource settings
-- Post-backup log truncation controlled by policy setting (Full/Log backup chaining for point-in-time recovery)
+- **Sign-in:** see [Authentication](../../security/authentication/).
+- **Alerts:** test that they reach someone, and include missing and unknown jobs.
+- **REST API:** use the paths on your own server's Swagger page. See the
+  [REST API notes](../../operations/cli-reference/#rest-api).
 
 ---
 

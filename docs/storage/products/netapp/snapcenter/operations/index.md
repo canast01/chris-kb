@@ -9,7 +9,7 @@ description: "NetApp SnapCenter — Operations reference: Health Checks, Procedu
 <div class="kb-summary">
 NetApp SnapCenter — Operations reference: Health Checks, Procedures, Common Issues, CLI Reference, and 3 more.
 
-*Applies to: SnapCenter 5.x*
+*Applies to: NetApp SnapCenter 6.2*
 </div>
 
 <div class="kb-grid kb-grid-3">

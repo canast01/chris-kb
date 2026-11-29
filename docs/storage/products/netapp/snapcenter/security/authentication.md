@@ -2,288 +2,74 @@
 tags:
   - netapp
   - security
-description: "SnapCenter authentication: AD/LDAP integration via Windows Authentication, service account configuration, MFA enforcement, and API token management."
+description: "How to manage SnapCenter sign-in, MFA, stored credentials and plug-in accounts."
 ---
 # SnapCenter — Authentication
 
 <div class="kb-summary">
-SnapCenter authentication: AD/LDAP integration via Windows Authentication, service account configuration, MFA enforcement, and API token management.
+How to manage SnapCenter sign-in, MFA, stored credentials and plug-in accounts.
 
-*Applies to: SnapCenter 5.x*
+*Applies to: NetApp SnapCenter 6.2*
 </div>
 ![SnapCenter — Authentication](../../../../../assets/storage-netapp-snapcenter-security-authentication.svg)
 
----
-
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Version:** check NetApp's docs for your SnapCenter version and plug-in. Some commands
+  and menus may differ
+- **Access:** use your own account, with only the access you need
+- **Changes:** get approval, and make sure you have a tested backup
+- **Testing:** these steps follow NetApp's docs, but **weren't run on a real server**
 
 ---
 
-## Authentication Methods
+## Users and roles
 
-SnapCenter supports three authentication methods for the GUI and API:
+SnapCenter uses existing Active Directory users and groups. **It doesn't create them.** Give
+them roles and access to only the resources they need. See
+[Access Control](../access-control/).
 
-| Method | Description | Recommended For |
-|---|---|---|
-| Local accounts | Accounts managed within the SnapCenter database | Break-glass admin account only |
-| Active Directory accounts | Domain accounts authenticated via AD; groups supported | All operational users |
-| SAML 2.0 / MFA | IdP-integrated SSO with MFA; SnapCenter 6.0+ | Production deployments with IdP available |
+## Multi-factor authentication (MFA)
 
-The default `admin` account is a local account created at installation. Change its password immediately post-install and store in a secrets vault. For day-to-day operations, use AD accounts or SAML SSO.
+NetApp's guide uses **AD FS** and PowerShell. Follow the whole guide for your version:
+[turn on MFA](https://docs.netapp.com/us-en/snapcenter/install/enable_multifactor_authentication.html)
 
----
+- You need a CA certificate. The SnapCenter and AD FS servers must have matching clocks.
+- The main commands are `New-SmMultifactorAuthenticationMetadata` and
+  `Set-SmMultiFactorAuthentication`. Use `Get-SmMultiFactorAuthentication` to check it.
+- NetApp's steps **turn off certificate revocation checks** for SnapCenter in AD FS. Ask
+  your security team to review this first.
+- Update both sides after certain changes, such as renewing a certificate or disaster
+  recovery. NetApp's guide explains which ones.
 
-## Active Directory Integration
+!!! danger "Plan how you'll get back in"
+    Don't count on the local `admin` account. NetApp's MFA steps **don't say it will work
+    if MFA sign-in fails**. With F5, MFA blocks access to each server's own web page.
+    Agree on a recovery plan with NetApp, and test it **before** you turn MFA on.
 
-SnapCenter integrates with Active Directory for user authentication and group-based RBAC. Configure AD integration in Settings → Global Settings → Active Directory.
+## Passwords and stored credentials
 
-```powershell
-# Connect to SnapCenter via PowerShell
-Open-SmConnection -SMSbaseurl https://snapcenter.example.com
+- Enter passwords when asked, or load them from your vault. **Don't type them in commands.**
+- Use separate accounts for ONTAP and for plug-in installs, with only the access they need.
+- If you change a storage password, update it in SnapCenter too. Otherwise, scheduled
+  backups, backups you start by hand and restores can fail.
+- The SQL Server plug-in needs **sysadmin** rights, so protect that account carefully.
 
-# Add an AD user with a specific SnapCenter role
-Add-SmUser -UserName "CORP\jsmith" -RoleName "Application Backup and Clone Admin"
+## Linux plug-in accounts
 
-# Add an AD group (all group members inherit the role)
-Add-SmUser -UserName "CORP\SnapCenter-Admins" -RoleName "SnapCenter Admin"
-Add-SmUser -UserName "CORP\DBA-Team" -RoleName "Application Backup and Clone Admin"
-Add-SmUser -UserName "CORP\Backup-Viewers" -RoleName "Backup and Clone Viewer"
+Use NetApp's guide for your plug-in and version. **Don't use the old sudo rules.** They let
+an account run `mount`, `fdisk` and other powerful commands as root without a password.
+If you added them, ask NetApp what your plug-in needs before you change them, because
+removing them could stop backups.
 
-# List all users and their assigned roles
-Get-SmUser | Select-Object UserName, RoleName, IsActive
+## REST API sign-in
 
-# Remove an AD user from SnapCenter
-Remove-SmUser -UserName "CORP\jsmith"
-```
+Keep certificate checks on. Don't put passwords or tokens in commands or logs. Use the
+[REST API notes](../../operations/cli-reference/#rest-api).
 
-### AD Authentication Troubleshooting
-
-```powershell
-# Verify the AD domain is reachable from the SnapCenter Server
-# (run on the SnapCenter Server Windows host)
-Test-ComputerSecureChannel -Server corp.example.com -Verbose
-
-# Test AD user authentication
-Test-Path "AD:CN=jsmith,OU=Users,DC=corp,DC=example,DC=com"
-
-# Check SnapCenter logs for AD authentication errors
-# Log location on SnapCenter Server:
-# C:\Program Files\NetApp\SnapCenter\SnapCenter Web App\log\
-# Look for LDAP or Kerberos errors
-```
-
----
-
-## SAML 2.0 / MFA Integration (SnapCenter 6.0+)
-
-SAML 2.0 SSO integration delegates authentication to an external IdP (Active Directory Federation Services, Okta, Azure AD, or any SAML 2.0-compliant IdP). Users authenticate to SnapCenter using their IdP credentials, enabling MFA enforcement at the IdP level.
-
-### Configure SAML in SnapCenter
-
-1. Navigate to **Settings → Global Settings → Authentication**
-2. Select **SAML Authentication** and click **Configure**
-3. Download the SnapCenter service provider metadata XML
-4. Register SnapCenter as a SAML application in your IdP using the SP metadata
-5. Copy the IdP metadata URL or XML from the IdP into SnapCenter
-6. Save and test a SAML login
-
-### ADFS Configuration Steps
-
-```powershell
-# On the ADFS server — add SnapCenter as a Relying Party Trust
-# (requires ADFS admin access)
-
-# 1. In ADFS Management, right-click "Relying Party Trusts" → Add Relying Party Trust
-# 2. Select "Import data about the relying party from a file"
-# 3. Upload the SnapCenter SP metadata XML downloaded from SnapCenter
-
-# After adding the Relying Party Trust, configure claim rules to pass
-# the UPN or SAMAccountName attribute as the NameID claim
-
-# Example claim rule (Issuance Transform Rules):
-# Rule type: Send LDAP Attributes as Claims
-# Attribute store: Active Directory
-# LDAP Attribute: User-Principal-Name
-# Outgoing Claim Type: Name ID
-```
-
-### SAML Operational Notes
-
-- After SAML is enabled, the local `admin` account retains password-based access as a fallback — this is the break-glass account
-- User roles in SnapCenter are still assigned via `Add-SmUser` even when SAML is the authentication method — the IdP handles authentication, SnapCenter handles authorisation
-- If the IdP is unavailable, SAML authentication fails; users must use the local `admin` break-glass account until the IdP is restored
-
----
-
-## Service Account Authentication — ONTAP
-
-SnapCenter connects to ONTAP storage systems using credentials stored in the SnapCenter Credential Store. These credentials are used for all API calls to create snapshots, manage SnapMirror, and access LUN mappings.
-
-### Credential Store Management
-
-```powershell
-# Add ONTAP credentials to the SnapCenter Credential Store
-Add-SmCredential \
-    -Name "ontap-svc-snapcenter" \
-    -AuthMode UseWindowsCredentials:$false \
-    -UserName svc-snapcenter \
-    -Password (ConvertTo-SecureString "password" -AsPlainText -Force)
-
-# List all credentials stored in SnapCenter
-Get-SmCredential | Select-Object Name, UserName, AuthMode
-
-# Update a credential (e.g., after password rotation)
-Set-SmCredential \
-    -Name "ontap-svc-snapcenter" \
-    -Password (ConvertTo-SecureString "new-password" -AsPlainText -Force)
-```
-
-### Best Practices for ONTAP Service Account
-
-- Use a dedicated ONTAP account (`svc-snapcenter`) with a custom least-privilege RBAC role — see the [Access Control](access-control.md) page for the recommended ONTAP role definition
-- Do not use personal admin accounts or the built-in `admin` account for ONTAP connections in SnapCenter
-- Rotate the ONTAP service account password at least annually or when personnel change; update the credential in SnapCenter Credential Store after each rotation
-- If the ONTAP account is an AD-integrated ONTAP account, ensure the AD account follows the same lifecycle as the SnapCenter SAML accounts
-
----
-
-## Plugin Host Authentication
-
-SnapCenter agents on protected hosts authenticate using OS-level credentials stored in the SnapCenter Credential Store. The SnapCenter Server pushes plugin installers and executes pre/post scripts on the host using these credentials.
-
-```powershell
-# Add Windows host credentials
-Add-SmCredential \
-    -Name "win-host-admin" \
-    -AuthMode UseWindowsCredentials \
-    -UserName "CORP\snapcenter-svc" \
-    -Password (ConvertTo-SecureString "password" -AsPlainText -Force)
-
-# Add Linux host credentials (used for Oracle, SAP HANA, UNIX plugin hosts)
-Add-SmCredential \
-    -Name "linux-host-root" \
-    -AuthMode UseSudoCredentials \
-    -UserName root \
-    -Password (ConvertTo-SecureString "password" -AsPlainText -Force)
-
-# Assign credentials to a host when adding it to SnapCenter
-Add-SmHost \
-    -HostName dbhost01.corp.example.com \
-    -HostType Windows \
-    -Credential "win-host-admin" \
-    -PluginCode SCW
-```
-
-### Linux Host sudo Configuration
-
-For Linux plugin hosts, the SnapCenter agent typically runs as a non-root user with sudo access for specific commands. Configure `/etc/sudoers` on each Linux plugin host:
-
-```bash
-# /etc/sudoers — allow the SnapCenter plugin user to run required commands without a password prompt
-# Add this entry using visudo — do not edit /etc/sudoers directly
-
-snapcenter ALL=(ALL) NOPASSWD: /bin/mount, /bin/umount, /sbin/multipath, \
-    /sbin/fdisk, /usr/sbin/dmsetup, /opt/NetApp/snapcenter/spl/bin/*
-
-# Verify the sudoers entry is valid
-sudo -l -U snapcenter
-```
-
-
-```text title="Expected output"
-Matching Entries for user snapcenter on this host:
-    RunAsUsers: ALL
-    Commands:
-	(ALL) NOPASSWD: /bin/mount, /bin/umount, /sbin/multipath, /sbin/fdisk, /usr/sbin/dmsetup, /opt/NetApp/snapcenter/spl/bin/*
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `sudo: user snapcenter does not exist in the passwd file` | Create the snapcenter user first with `useradd -m -s /bin/bash snapcenter` before adding sudoers entries. |
-    | `>>> /etc/sudoers: syntax error near line X` | Use `visudo` instead of a text editor to validate syntax, or run `sudo visudo` to fix the malformed entry. |
-    | `sudo: sorry, you must have a tty to run sudo` | Add `Defaults:snapcenter !requiretty` to the sudoers file to allow non-interactive sudo execution by the SnapCenter plugin. |
----
-
-## Session and Token Management
-
-SnapCenter REST API authentication uses tokens with a configurable session lifetime. Tokens expire after inactivity to limit the exposure window.
-
-```bash
-# Obtain an API token
-curl -sk -X POST "https://snapcenter.example.com/api/4.9/auth/login" \
-    -H "Content-Type: application/json" \
-    -d '{
-        "UserOperationContext": {
-            "User": {
-                "Name": "admin",
-                "Passphrase": "<password>",
-                "Rolename": "SnapCenter Admin"
-            }
-        }
-    }' | python3 -m json.tool
-# Returns: { "Token": "..." }
-
-# Use the token in subsequent API calls
-TOKEN="<token-from-login>"
-curl -sk -X GET "https://snapcenter.example.com/api/4.9/resourcegroups" \
-    -H "token: $TOKEN" | python3 -m json.tool
-
-# Logout — invalidate the token
-curl -sk -X POST "https://snapcenter.example.com/api/4.9/auth/logout" \
-    -H "token: $TOKEN"
-```
-
-
-```text title="Expected output"
-{
-  "Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImlhdCI6MTcwOTMxNDU2MiwiZXhwIjoxNzA5MzE4MTYyfQ.kR9mL2pQxZ8vN4jK6wL1sT5uY9aB3cD7eF8gH2iJ0kL",
-  "Expires": 3600
-}
-{
-  "ResourceGroups": [
-    {
-      "Id": "rg-001",
-      "Name": "Production-DB-Backup",
-      "Description": "Daily backups for production databases",
-      "CreatedTime": "2024-03-01T08:15:22Z"
-    },
-    {
-      "Id": "rg-002",
-      "Name": "VMware-VMs",
-      "Description": "Virtual machine snapshots",
-      "CreatedTime": "2024-02-28T14:30:45Z"
-    },
-    {
-      "Id": "rg-003",
-      "Name": "Exchange-Mailbox",
-      "Description": "Exchange database protection",
-      "CreatedTime": "2024-02-27T10:22:18Z"
-    }
-  ],
-  "Total": 3
-}
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification, or import the SnapCenter certificate into your system's trusted store. |
-    | `{"Error":"Invalid credentials","ErrorCode":401}` | Verify the username, password, and role name are correct in the UserOperationContext JSON payload. |
-    | `curl: (7) Failed to connect to snapcenter.example.com port 443: Connection refused` | Confirm the SnapCenter server hostname/IP and port are correct, and that the SnapCenter API service is running. |
-For automation scripts, always log out at the end of the script to invalidate the token. Do not hardcode credentials in scripts — retrieve them from a secrets vault at runtime.
----
-
-## Related Reference
-
-- [Standard LDAP Integration](../../../../../security/ldap-integration/index.md) — field reference, service account standards, TLS requirements, and connectivity testing
-- [Standard SAML Configuration](../../../../../security/saml-configuration/index.md) — SP/IdP setup, Azure AD and Okta steps, attribute mapping, and security requirements
+Sources: [roles and users](https://docs.netapp.com/us-en/snapcenter/get-started/rbac-snapcenter.html),
+[credentials](https://docs.netapp.com/us-en/snapcenter/install/concept_svm_connections_and_credentials.html) and
+[storage connections](https://docs.netapp.com/us-en/snapcenter/install/task_add_storage_systems.html)
 
 ---
 

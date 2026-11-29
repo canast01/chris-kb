@@ -2,98 +2,62 @@
 tags:
   - netapp
   - security
-description: "SnapCenter access control: RBAC role assignment for App Backup Admin and Backup Viewer, Get-SmRole, resource group ownership scoping, and audit trail..."
+description: "How to manage SnapCenter roles, ONTAP permissions and audit logs."
 ---
 # SnapCenter — Access Control
 
 <div class="kb-summary">
-SnapCenter access control: RBAC role assignment for App Backup Admin and Backup Viewer, `Get-SmRole`, resource group ownership scoping, and audit trail review.
+How to manage SnapCenter roles, ONTAP permissions and audit logs.
 
-*Applies to: SnapCenter 5.x*
+*Applies to: NetApp SnapCenter 6.2*
 </div>
 ![SnapCenter — Access Control](../../../../../assets/storage-netapp-snapcenter-security-access-control.svg)
 
----
-
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Version:** check NetApp's docs for your SnapCenter version and plug-in. Some commands
+  and menus may differ
+- **Access:** use your own account, with only the access you need
+- **Changes:** get approval, and make sure you have a tested backup
+- **Testing:** these steps follow NetApp's docs, but **weren't run on a real server**
 
 ---
 
 ## RBAC
 
-SnapCenter implements role-based access control at the application level, layered on top of ONTAP-level permissions.
+NetApp lists four built-in roles: **SnapCenter Admin**, **App Backup and Clone Admin**,
+**Backup and Clone Viewer** and **Infrastructure Admin**. Check what each role can do in
+your version. Give groups access to only the hosts, resource groups and storage they need.
 
-### Built-in Roles
+!!! warning "Don't rely on our old restore-only role"
+    NetApp says a custom role must include **all SnapCenterAdmin permissions**, or it
+    won't be able to do everything. This means a custom role may have far more access
+    than you expect. Ask NetApp before you use one to limit access.
 
-| Role | Access Level |
-|---|---|
-| SnapCenter Admin | Full access — all operations, settings, user management |
-| Infrastructure Admin | Storage connections, hosts, plugins — no backup/restore operations |
-| Application Backup and Clone Admin | Create/modify policies, resource groups, run backups, clones, restores |
-| Backup and Clone Viewer | Read-only view of jobs, backups, resource groups — no modifications |
+`Add-SmRole` isn't in NetApp's command reference. Source:
+[roles and users](https://docs.netapp.com/us-en/snapcenter/get-started/rbac-snapcenter.html)
 
-### Custom Roles
+## ONTAP permissions
 
-Create custom roles to delegate specific operations to application teams:
+Don't use the old role: it gave full access to whole groups of commands, and **may not
+include everything SnapCenter needs**. Use NetApp's full list for your setup:
 
-```powershell
-# Create a custom role
-Add-SmRole -RoleName "Oracle-Restore-Only" -Description "Oracle DBA can restore and clone only"
+- [Cluster role](https://docs.netapp.com/us-en/snapcenter/install/task_create_an_ontap_cluster_role_with_minimum_privileges.html)
+- [SVM role](https://docs.netapp.com/us-en/snapcenter/install/create-svm-roles-minimum-privileges.html), if you don't want to use `vsadmin`
 
-# Add permissions to the role
-Set-SmRole -RoleName "Oracle-Restore-Only" -AllowedOperations "RestoreFromBackup","Clone"
+Check the list for your version. **Don't delete an existing role or user to fix a name
+conflict**, because backups may depend on it. Test backups and restores before you switch
+accounts.
 
-# Assign an AD user to the role
-Add-SmUser -UserName "domain\ora-dba01" -RoleName "Oracle-Restore-Only"
-```
-
-Assign RBAC at the resource or resource-group level — a user can be granted access to specific resource groups without seeing all resources in SnapCenter.
-
-## ONTAP Service Account Security
-
-SnapCenter connects to ONTAP using credentials stored in the SnapCenter Credential Store. Best practices:
-
-```bash
-# On ONTAP — create a dedicated SnapCenter service account with minimum permissions
-security login role create -role sc-backup-role -cmddirname "DEFAULT" -access none -vserver <admin-svm>
-security login role create -role sc-backup-role -cmddirname "volume" -access all -vserver <admin-svm>
-security login role create -role sc-backup-role -cmddirname "snapshot" -access all -vserver <admin-svm>
-security login role create -role sc-backup-role -cmddirname "snapmirror" -access all -vserver <admin-svm>
-security login role create -role sc-backup-role -cmddirname "lun" -access all -vserver <admin-svm>
-
-# Create the service account
-security login create -username svc-snapcenter -application ontapi -authmethod password -role sc-backup-role -vserver <admin-svm>
-security login create -username svc-snapcenter -application http -authmethod password -role sc-backup-role -vserver <admin-svm>
-```
-
-
-```text title="Expected output"
-Role "sc-backup-role" created successfully.
-Role "sc-backup-role" created successfully.
-Role "sc-backup-role" created successfully.
-Role "sc-backup-role" created successfully.
-Role "sc-backup-role" created successfully.
-User "svc-snapcenter" created successfully.
-User "svc-snapcenter" created successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: Role "sc-backup-role" already exists` | Delete the existing role with `security login role delete -role sc-backup-role -vserver <admin-svm>` before recreating it. |
-    | `Error: command failed: User "svc-snapcenter" already exists` | Use `security login modify` instead of `create`, or delete the user first with `security login delete -username svc-snapcenter -vserver <admin-svm>`. |
-    | `Error: command failed: Invalid vserver name "<admin-svm>"` | Replace `<admin-svm>` with the actual admin SVM name (typically the cluster name or use `-vserver *` for cluster scope). |
 ## Audit Logging
 
-- All SnapCenter user operations (login, job trigger, policy change, restore, clone) are written to the audit log
-- Access audit log: Settings → Settings → Audit Logs in the GUI, or query via REST API
-- Export audit logs to a SIEM: configure syslog forwarding from the Windows Server (use Windows Event Forwarding or a Splunk/Elastic agent on the SnapCenter Server)
-- Audit log tampering protection: SnapCenter 6.1+ signs audit log entries with a hash chain for integrity verification
+Audit logs use signed records to help detect changes. Go to **Settings > Global Settings >
+Audit log Settings** to schedule checks and send logs to **syslog**. If you use UDP, some
+connection errors won't be reported. Use `Get-SmAuditSettings` to see the settings, and
+`Start-SmAuditIntegrityCheck` to start a check. `Get-SmAuditLog` isn't in NetApp's command
+reference.
+
+Source: [audit log settings](https://docs.netapp.com/us-en/snapcenter/install/task_configure_audit_log_settings.html)
 
 ---
 

@@ -93,25 +93,19 @@ svm-dr    vol_temp     750GB      45GB       6%             705.0GB
 
 ```bash
 # ONTAP: check recent space events
-event log show -event *vol* -severity ALERT -time-range 1h
+event log show -event *vol* -severity ALERT -time >1h
 ```
 
 
 ```text title="Expected output"
-Time                 Severity Event
--------------------- -------- -----------------------------------------------
-2024-01-15 14:32:18  ALERT    vol.nearly.full: Volume 'data_prod' is 92% full
-2024-01-15 14:28:45  ALERT    vol.nearly.full: Volume 'backup_tier' is 88% full
-2024-01-15 14:15:22  ALERT    vol.space.low: Volume 'logs_archive' space low
-2024-01-15 13:47:09  ALERT    vol.snapshot.full: Snapshot reserve exhausted on 'dr_sync'
-2024-01-15 13:22:51  ALERT    vol.nearly.full: Volume 'temp_staging' is 95% full
+Output varies. See: https://docs.netapp.com/us-en/ontap-cli/event-log-show.html
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `Error: command not found: event` | Ensure you are connected to the ONTAP cluster via SSH or the ONTAP CLI, not the local shell. |
-    | `Error: No matching events found` | Adjust the time-range parameter (e.g., `-time-range 24h`) or remove the severity filter to broaden the search. |
+    | `Error: No matching events found` | Check a longer period (for example, `-time >24h`) or remove the severity filter to broaden the search. |
 ---
 
 ## Stop the Bleeding

@@ -88,7 +88,7 @@ Essential ONTAP CLI commands for cluster, SVM, volume, aggregate, network, SnapM
 | Command | Description | Example |
 |---|---|---|
 | `system health alert show` | Show active health alerts | `system health alert show` |
-| `event log show` | Display the EMS event log | `event log show -severity ERROR -time-range 1h` |
+| `event log show` | Display the EMS event log | `event log show -severity ERROR -time >1h` |
 | `autosupport invoke` | Trigger an AutoSupport message | `autosupport invoke -node * -type all -message "test"` |
 
 ## See Also

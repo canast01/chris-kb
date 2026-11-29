@@ -2,99 +2,123 @@
 tags:
   - netapp
   - operations
-description: "SnapCenter backup and restore: creating resource groups, on-demand Protect Now, restore to original location, clone from backup, and SnapVault restore..."
+description: "How to restore with SnapCenter safely, and how to back up its own repository."
 ---
 # SnapCenter — Backup & Restore
 
 <div class="kb-summary">
-SnapCenter backup and restore: creating resource groups, on-demand Protect Now, restore to original location, clone from backup, and SnapVault restore procedure.
+How to restore with SnapCenter safely, and how to back up its own repository.
 
-*Applies to: SnapCenter 5.x*
+*Applies to: NetApp SnapCenter 6.2*
 </div>
 ![SnapCenter — Backup & Restore](../../../../../assets/storage-netapp-snapcenter-operations-backup-restore.svg)
 
----
-
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Version:** check NetApp's docs for your SnapCenter version and plug-in. Some commands
+  and menus may differ
+- **Access:** use your own account, with only the access you need
+- **Changes:** get approval, and make sure you have a tested backup
+- **Testing:** these steps follow NetApp's docs, but **weren't run on a real server**
 
 ---
 
-## Restore from SnapCenter UI
+## Before every restore
 
-1. Navigate to **Resources** → select the resource (database, file system, VM)
-2. Click **Restore**
-3. Select the backup copy (snapshot) to restore from
-4. Choose restore scope:
-   - **Complete restore** — full volume/database restore
-   - **File-level restore** — individual files or directories
-   - **Item-level** — application-specific (mailbox, database, table)
-5. Confirm and monitor via **Monitor → Jobs**
+1. Find out what will be overwritten. Save any newer data you need.
+2. Ask the application owner to confirm the backup, the recovery point and the location.
+3. If you can, restore to a different location first, and check the data there.
+4. For SnapMirror active sync with the SQL Server or Windows plug-in, use the backup on
+   the **primary** storage.
 
 ## SQL Server Database Restore
 
-1. Navigate to **Resources → Microsoft SQL Server**
-2. Select the database → **Restore**
-3. Choose backup set and log chain (for point-in-time)
-4. Select restore destination (original or alternate instance)
-5. SnapCenter quiesces, reverts snapshot, and replays logs
+- Stop users **and SQL Server Agent jobs** from using the database first. The restore
+  can't run while they're using it.
+- You can restore to a different location so that you don't replace production. This
+  doesn't work for **system databases**.
+- To restore up to the latest transaction, you need an **unbroken set of transaction
+  logs**. SnapCenter backs up the last active log before it restores the database.
+- A point-in-time restore starts a **new recovery path**. Take a new **full backup**
+  straight afterwards, and don't use its logs with the old full backup.
+- SnapCenter doesn't use volume-based SnapRestore for SQL Server.
+
+Guides: [restore types](https://docs.netapp.com/us-en/snapcenter/protect-scsql/reference_types_of_restore_operations.html),
+[restore steps](https://docs.netapp.com/us-en/snapcenter/protect-scsql/task_restore_sql_server_database_backups.html) and
+[restore from secondary storage](https://docs.netapp.com/us-en/snapcenter/protect-scsql/task_restore_a_sql_server_database_from_secondary_storage.html)
 
 ## Oracle Database Restore
 
-1. Navigate to **Resources → Oracle**
-2. Select the database → **Restore**
-3. Choose restore point (snapshot + archive log apply)
-4. SnapCenter recovers to the selected SCN or timestamp
+- Check that you have all the archive logs you need. If they aren't in the usual place,
+  mount the snapshot that has them and enter that path as external archive logs.
+- **All Datafiles** doesn't restore control files, archive logs or redo logs.
+- SnapCenter **doesn't restore the SPFILE or password file**, so back them up separately.
 
-## File System Restore
+Guides: [restore steps](https://docs.netapp.com/us-en/snapcenter/protect-sco/task_restore_an_oracle_database.html) and
+[mount a backup](https://docs.netapp.com/us-en/snapcenter/protect-sco/task_mount_and_unmount_databases_backups.html). Unmount
+any backup you mounted yourself when you finish.
 
-1. Navigate to **Resources → Windows / UNIX File Systems**
-2. Select the resource → **Restore**
-3. Choose snapshot and target path
-4. SnapCenter mounts the snapshot and restores files
+## Windows File System Restore
 
-## Single File Restore
+!!! danger "This overwrites the original location"
+    You can't restore to another location, or restore a system or boot volume. To recover
+    **one file**, clone the backup and copy the file from the clone.
 
-For granular recovery without full volume revert:
+Before you restore, stop any backup or other scheduled job that's using the file system.
+If it contains a database, **you must restore the database too**. Follow
+[NetApp's steps](https://docs.netapp.com/us-en/snapcenter/protect-scw/task_restore_windows_file_system_backups.html).
 
-1. Navigate to the backup copy
-2. Click **Mount** to temporarily mount the snapshot
-3. Copy the required file(s) from the mounted path
-4. Unmount after recovery
+## Other plug-ins
 
-## Alternate Location Restore
+Use NetApp's guide for your plug-in and version. Don't use the SQL Server, Oracle or Windows
+steps for another application.
 
-Restore to a different host or path:
-1. In the restore wizard, select **Alternate location**
-2. Specify destination host, instance, or path
-3. SnapCenter handles clone/mount operations
+---
 
-## Validate After Restore
+## Protect the SnapCenter repository
 
-- Bring the application online and verify data integrity
-- Run application-level checks (DBCC CHECKDB for SQL, RMAN validate for Oracle)
-- Confirm backup resumes on the restored resource
+The repository stores SnapCenter's jobs, policies and settings. **Don't stop MySQL and copy
+its files by hand.** The old steps used a service name that may be wrong, and they copied
+the files even if the service didn't stop.
 
-## Common Issues
+Use [`Protect-SmRepository`](https://docs.netapp.com/us-en/snapcenter-cmdlets/Protect-SmRepository.html). It sets up scheduled backups. The path must be on a
+**NetApp disk** on the repository host, and the reference says **virtual disks aren't
+supported**. Choose a schedule that meets your recovery needs:
 
-| Issue | Cause | Action |
-|---|---|---|
-| Restore fails at mount step | Array connectivity | Check ONTAP LIF and iSCSI/NFS |
-| Log replay fails | Logs missing | Restore from an earlier consistent point |
-| Plugin error during restore | Plugin stopped | Restart plugin on target host |
-| Alternate restore fails | Credentials | Verify SnapCenter credentials for destination |
+```powershell
+# Enter your sign-in details when asked. Don't type a password in the command.
+Open-SmConnection -SMSbaseUrl https://snapcenter.example.com:8146
+Protect-SmRepository -HostName sc01.example.com -Path E:\DATA -Schedule @{"ScheduleType"="hourly";"StartTime"="12/1/2026 1:00 AM"} -RetentionCount 24
+
+# Check that a scheduled backup was made
+Get-SmRepositoryBackups
+```
+
+`-RetentionCount 24` is only an example. While you restore the repository, its database
+isn't available, which affects other SnapCenter jobs. Follow [NetApp's repository guide](https://docs.netapp.com/us-en/snapcenter/admin/concept_manage_the_snapcenter_server_repository.html).
+
+### Back up the whole server
+
+This starts a job. **Wait for it to finish, and check that it worked:**
+
+```powershell
+# Enter your sign-in details when asked. Don't type a password in the command.
+Open-SmConnection -SMSbaseUrl https://snapcenter.example.com:8146
+New-SmServerBackup -TargetPath E:\Data
+```
+
+Keep a copy somewhere safe that doesn't depend on this server. The recovery server needs the
+same installation folder and port. Audit settings **aren't included**, so set them up again
+after you recover. See [`New-SmServerBackup`](https://docs.netapp.com/us-en/snapcenter-cmdlets/New-SmServerBackup.html) and
+[NetApp's recovery guide](https://docs.netapp.com/us-en/snapcenter/get-started/concept_disaster_recovery.html).
 
 ---
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- The application owner has checked the restored data
+- Users and scheduled jobs are running again, and a new backup has succeeded
+- After a SQL Server point-in-time restore, the new **full** backup has succeeded
 
 ---
 

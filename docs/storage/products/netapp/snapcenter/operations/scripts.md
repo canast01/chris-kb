@@ -2,226 +2,137 @@
 tags:
   - netapp
   - operations
-description: "SnapCenter automation scripts: PowerShell Open-SmConnection wrappers, pre-/post-backup hook scripts, and REST API integration for job status reporting."
+description: "A read-only PowerShell check for failed, unfinished or missing SnapCenter jobs."
 ---
 # SnapCenter — Scripts
 
 <div class="kb-summary">
-SnapCenter automation scripts: PowerShell `Open-SmConnection` wrappers, pre-/post-backup hook scripts, and REST API integration for job status reporting.
+A read-only PowerShell check for failed, unfinished or missing SnapCenter jobs.
 
-*Applies to: SnapCenter 5.x*
+*Applies to: NetApp SnapCenter 6.2*
 </div>
 ![SnapCenter — Scripts](../../../../../assets/storage-netapp-snapcenter-operations-scripts.svg)
 
----
-
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Version:** check NetApp's docs for your SnapCenter version and plug-in. Some commands
+  and menus may differ
+- **Access:** use your own account, with only the access you need
+- **Changes:** get approval, and make sure you have a tested backup
+- **Testing:** these steps follow NetApp's docs, but **weren't run on a real server**
 
 ---
 
-## Backup Job Status Monitor (PowerShell)
+## Daily job check (PowerShell)
 
-Connect to SnapCenter, retrieve all backup jobs from the last 24 hours, print a formatted table, and send an email alert if any jobs have failed.
+This script checks SnapCenter's job report for **one day**. It doesn't change anything. It
+passed 24 tests using fake SnapCenter commands in PowerShell 7.7, but **wasn't run with a
+real SnapCenter server**.
 
-```powershell
-# SnapCenter Backup Job Status Monitor
-# Usage: .\sc_job_monitor.ps1
-
-param(
-    [string]$SC_SERVER  = $env:SC_SERVER,
-    [string]$SC_USER    = $env:SC_USER,
-    [string]$SC_PASS    = $env:SC_PASS,
-    [string]$SmtpServer = $env:SMTP_SERVER,
-    [string]$AlertEmail = $env:ALERT_EMAIL,
-    [int]   $LookbackHours = 24
-)
-
-$SecPass = ConvertTo-SecureString $SC_PASS -AsPlainText -Force
-$Cred    = New-Object System.Management.Automation.PSCredential($SC_USER, $SecPass)
-Open-SmConnection -SMSbaseurl "https://${SC_SERVER}:8146" -Credential $Cred -ErrorAction Stop
-
-$cutoff  = (Get-Date).AddHours(-$LookbackHours)
-$allJobs = Get-SmJob -ErrorAction Stop | Where-Object { $_.StartDateTime -ge $cutoff }
-
-$allJobs | Sort-Object StartDateTime -Descending | Format-Table -AutoSize
-
-$failedJobs = $allJobs | Where-Object { $_.Status -eq "Failed" }
-if ($failedJobs.Count -gt 0) { exit 1 } else { exit 0 }
-```
-
----
-
-## Resource Health Check (PowerShell)
-
-Connect to SnapCenter, list all protected resources, check the age of the last backup for each, and flag resources that have not been backed up within the expected window.
+- **Check a finished day:** it checks yesterday by default, using the date on your computer.
+  SnapCenter uses the **server's** time zone, so set `-Date` if yours is different.
+- **Set the lowest number of completed backup jobs you expect:** use `-MinBackupJobs`. If
+  there are fewer, the script reports a problem even if none failed. Some jobs back up
+  several resources, so this isn't a count of resources.
+- **Use the right account:** people without an administrator role may see only their own
+  jobs. Check that the account can see every job.
+- **Unknown results:** errors, unfinished jobs and other statuses return 3, not OK.
+- **What it can't tell you:** it doesn't check every resource, copies on secondary storage
+  or whether a restore will work.
 
 ```powershell
-# SnapCenter Resource Health Check
-# Usage: .\sc_resource_health.ps1
-
+# snapcenter_jobs.ps1 - read-only check of one day's SnapCenter jobs
+# First run Open-SmConnection in this window. Use an account that can see every job.
+# Usage: ./snapcenter_jobs.ps1 -Date 2026-11-28 -MinBackupJobs 20
+# Exit codes: 0 = OK, 2 = problem found, 3 = UNKNOWN (don't treat it as healthy)
 param(
-    [string]$SC_SERVER = $env:SC_SERVER,
-    [string]$SC_USER   = $env:SC_USER,
-    [string]$SC_PASS   = $env:SC_PASS,
-    [int]   $DBMaxHours  = 24,
-    [int]   $FSMaxDays   = 7
+    [datetime]$Date = (Get-Date).Date.AddDays(-1),
+    [int]$MinBackupJobs = 0
 )
 
-$SecPass = ConvertTo-SecureString $SC_PASS -AsPlainText -Force
-$Cred    = New-Object System.Management.Automation.PSCredential($SC_USER, $SecPass)
-Open-SmConnection -SMSbaseurl "https://${SC_SERVER}:8146" -Credential $Cred -ErrorAction Stop
-
-$resources = Get-SmResource -ErrorAction Stop
-$now       = Get-Date
-$results   = @()
-
-foreach ($res in $resources) {
-    $isDB     = $res.PluginCode -match "SQL|Oracle|HANA|Exchange"
-    $maxHours = if ($isDB) { $DBMaxHours } else { $FSMaxDays * 24 }
-    $backups  = Get-SmBackup -ResourceName $res.ResourceName -ErrorAction SilentlyContinue |
-               Sort-Object BackupTime -Descending | Select-Object -First 1
-    $lastBackup  = if ($backups) { $backups.BackupTime } else { $null }
-    $ageHours    = if ($lastBackup) { [math]::Round(($now - $lastBackup).TotalHours, 1) } else { [double]::MaxValue }
-    $status      = if ($ageHours -gt $maxHours) { "OVERDUE" } else { "OK" }
-    $results += [PSCustomObject]@{ Resource=$res.ResourceName; Plugin=$res.PluginCode; AgeHours=$ageHours; Status=$status }
+if ($MinBackupJobs -lt 1) {
+    Write-Output 'UNKNOWN: set -MinBackupJobs to the fewest backup jobs you expect that day'
+    exit 3
+}
+try {
+    $jobs = @(Get-SmJobSummaryReport -Date $Date -ErrorAction Stop)
+}
+catch {
+    Write-Output "UNKNOWN: the job report failed: $($_.Exception.Message)"
+    exit 3
 }
 
-$results | Sort-Object AgeHours -Descending | Format-Table -AutoSize
-if (($results | Where-Object { $_.Status -eq "OVERDUE" }).Count -gt 0) { exit 1 } else { exit 0 }
-```
-
----
-
-## Secondary Backup Validation (PowerShell)
-
-For each SnapCenter-protected resource, verify that at least one secondary (SnapVault/SnapMirror) copy exists, and print a PASS/FAIL report for DR readiness validation.
-
-```powershell
-# SnapCenter Secondary Backup Validation
-# Usage: .\sc_secondary_check.ps1
-
-param(
-    [string]$SC_SERVER = $env:SC_SERVER,
-    [string]$SC_USER   = $env:SC_USER,
-    [string]$SC_PASS   = $env:SC_PASS
-)
-
-$SecPass = ConvertTo-SecureString $SC_PASS -AsPlainText -Force
-$Cred    = New-Object System.Management.Automation.PSCredential($SC_USER, $SecPass)
-Open-SmConnection -SMSbaseurl "https://${SC_SERVER}:8146" -Credential $Cred -ErrorAction Stop
-
-$resources = Get-SmResource -ErrorAction Stop
-$fail = 0
-
-foreach ($res in $resources) {
-    $backups = Get-SmBackup -ResourceName $res.ResourceName -ErrorAction SilentlyContinue
-    $hasSecondary = $backups | Where-Object { $_.IsSnapMirrorCopied -eq $true -or $_.IsSnapVaultCopied -eq $true } | Select-Object -First 1
-    $status = if ($hasSecondary) { "PASS" } else { "FAIL"; $fail++ }
-    Write-Host "$($res.ResourceName): $status"
+$problem = $false
+$unknown = $false
+$ids = @{}
+$completedBackups = 0
+foreach ($job in $jobs) {
+    $id = "$($job.SmJobId)"
+    $status = "$($job.Status)"
+    if (-not $id -or -not $status -or $ids.ContainsKey($id)) {
+        Write-Output 'UNKNOWN: a job has a missing or repeated ID, or no status'
+        $unknown = $true
+        continue
+    }
+    $ids[$id] = $true
+    if ($status -eq 'Completed') {
+        if ("$($job.JobType)" -eq 'Backup') { $completedBackups++ }
+    }
+    elseif ($status -eq 'Failed') {
+        Write-Output "PROBLEM: job $id failed: $($job.JobName) $($job.JobError)"
+        $problem = $true
+    }
+    else {
+        Write-Output "UNKNOWN: job $id has the status '$status': $($job.JobName)"
+        $unknown = $true
+    }
+}
+if ($completedBackups -lt $MinBackupJobs) {
+    Write-Output "PROBLEM: $completedBackups backup jobs completed, expected at least $MinBackupJobs"
+    $problem = $true
 }
 
-if ($fail -gt 0) { exit 1 } else { exit 0 }
+if ($problem) { exit 2 }
+if ($unknown) { exit 3 }
+Write-Output "OK: all $($jobs.Count) jobs completed, including $completedBackups backup jobs"
+exit 0
 ```
 
----
+### Run the script
 
-## Ansible SnapCenter Monitoring Playbook
-
-Use the SnapCenter REST API to authenticate, check recent job status, check resource health, and fail the playbook if any job is in a Failed state.
-
-```yaml
----
-# SnapCenter Monitoring Playbook
-# Run: ansible-playbook snapcenter_monitor.yml \
-#        -e "snapcenter_host=sc01 snapcenter_user=admin snapcenter_pass=secret"
-
-- name: SnapCenter Monitoring
-  hosts: localhost
-  gather_facts: false
-  vars:
-    snapcenter_port:   8146
-    sc_validate_certs: false
-
-  tasks:
-
-    - name: Authenticate to SnapCenter and get token
-      ansible.builtin.uri:
-        url:          "https://{{ snapcenter_host }}:{{ snapcenter_port }}/api/4.2/auth/login"
-        method:       POST
-        body_format:  json
-        body:
-          UserOperationContext:
-            User:
-              Name:       "{{ snapcenter_user }}"
-              Passphrase: "{{ snapcenter_pass }}"
-              RoleName:   "SnapCenterAdmin"
-        validate_certs: "{{ sc_validate_certs }}"
-        status_code: [200, 201]
-      register: sc_auth
-
-    - name: Extract auth token
-      ansible.builtin.set_fact:
-        sc_token: "{{ sc_auth.json.Token }}"
-
-    - name: Get recent backup jobs
-      ansible.builtin.uri:
-        url: "https://{{ snapcenter_host }}:{{ snapcenter_port }}/api/4.2/jobs"
-        method: GET
-        headers:
-          Token: "{{ sc_token }}"
-        validate_certs: "{{ sc_validate_certs }}"
-      register: sc_jobs
-
-    - name: Fail if any jobs are in Failed status
-      ansible.builtin.fail:
-        msg: "{{ failed_jobs | length }} SnapCenter job(s) failed."
-      when: (sc_jobs.json.JobList | selectattr('Status', 'equalto', 'Failed') | list) | length > 0
-```
-
----
-
-## Daily Check Script
-
-Cron-safe PowerShell script reporting service status, connected hosts count, last backup job result per resource group, and pending job count.
+Use a window that has NetApp's SnapCenter commands:
 
 ```powershell
-# sc_daily_check.ps1 — Daily SnapCenter backup job and service health check
-# Usage: $env:SC_HOST="snapcenter01"; $env:SC_USER="admin"; $env:SC_PASS="secret"; .\sc_daily_check.ps1
-
-param(
-    [string]$SC_HOST = $env:SC_HOST,
-    [string]$SC_USER = $env:SC_USER,
-    [string]$SC_PASS = $env:SC_PASS,
-    [int]   $LookbackHours = 24,
-    [int]   $Port = 8146
-)
-
-$BaseUrl   = "https://${SC_HOST}:${Port}/api/4.9"
-$LoginBody = @{ UserOperationContext = @{ User = @{ Name=$SC_USER; Passphrase=$SC_PASS; Rolename="SnapCenterAdmin" } } } | ConvertTo-Json -Depth 5
-$Token     = (Invoke-RestMethod -Uri "$BaseUrl/auth/login" -Method POST -Body $LoginBody -ContentType "application/json").Token
-$Headers   = @{ Token = $Token }
-
-$Cutoff = (Get-Date).AddHours(-$LookbackHours)
-$Jobs   = (Invoke-RestMethod -Uri "$BaseUrl/jobs" -Headers $Headers -Method GET).JobList |
-          Where-Object { [datetime]$_.StartDateTime -ge $Cutoff }
-
-$Failed  = ($Jobs | Where-Object { $_.Status -eq "Failed" }).Count
-Write-Host "Jobs last ${LookbackHours}h: $($Jobs.Count)  Failed: $Failed"
-if ($Failed -gt 0) { exit 1 } else { exit 0 }
+# Enter your sign-in details when asked. Don't type a password in the command.
+Open-SmConnection -SMSbaseUrl https://snapcenter.example.com:8146
+./snapcenter_jobs.ps1 -Date 2026-11-28 -MinBackupJobs 20
+"Exit code: $LASTEXITCODE"
 ```
+
+```text title="Example output (test data)"
+OK: all 22 jobs completed, including 20 backup jobs
+Exit code: 0
+```
+
+| Exit code | Meaning | What to do |
+|---|---|---|
+| 0 | Enough backup jobs completed, and no other jobs failed or had an unknown status | Check your most important resources separately |
+| 2 | A job failed, or too few backup jobs completed | Check each `PROBLEM` and `UNKNOWN` line |
+| 3 | UNKNOWN: the report failed, or a result isn't clear | Check by hand. **Don't treat it as healthy** |
+
+Source: [`Get-SmJobSummaryReport`](https://docs.netapp.com/us-en/snapcenter-cmdlets/Get-SmJobSummaryReport.html)
+
+## Don't use the old scripts
+
+They used commands that aren't in NetApp's reference, and could miss backups that never
+ran. One turned off certificate checks, and some kept passwords in environment variables.
 
 ---
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- Test the alerts: set `-MinBackupJobs` too high, then run the script without signing in
+- Make sure your monitoring treats exit code 3 as a problem
 
 ---
 
