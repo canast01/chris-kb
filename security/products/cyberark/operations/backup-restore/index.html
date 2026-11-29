@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/security/products/cyberark/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "The CyberArk Vault stores credentials that protect the entire organization. Loss of the Vault with no tested backup means total recovery failure.", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/security/products/cyberark/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "The CyberArk Vault stores credentials that protect the entire organization. Loss of the Vault with no tested backup means total recovery failure.", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7732,9 +7732,9 @@ The CyberArk Vault stores credentials that protect the entire organization. Loss
 *Applies to: CyberArk PAM*
 </div>
 
-<p>This page covers Vault server key backup, database-level backup via PACLI, Disaster Recovery Vault configuration, full restore procedures, and DR failover.</p>
+<p><strong>Unverified recovery steps were removed from this page.</strong> It covers what to check, what your recovery plan needs, and when to contact vendor support.</p>
 <hr />
-<p><img alt="CyberArk — Backup &amp; Restore diagram: Source (Backup Restore), Backup Engine, Target / Vault" src="kroki-generated-2105f9ab-b98d-38ca-8d87-460f9ca478bf.svg" /></p>
+<p><img alt="CyberArk — Backup &amp; Restore diagram: Source (Backup Restore), Backup Engine, Target / Vault" src="kroki-generated-cdfba625-46aa-3d11-a5cd-3ce032843b3b.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Access:</strong> Admin credentials on all affected systems</li>
@@ -7744,254 +7744,134 @@ The CyberArk Vault stores credentials that protect the entire organization. Loss
 </ul>
 <hr />
 <h2 id="backup-architecture-overview">Backup Architecture Overview<a class="headerlink" href="#backup-architecture-overview" title="Permanent link">&para;</a></h2>
-<p>CyberArk Vault backup has two distinct layers that must both be protected:</p>
-<table>
-<thead>
-<tr>
-<th>Layer</th>
-<th>What It Contains</th>
-<th>Backup Method</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Server Key (<code>recpub.key</code> / <code>server.key</code>)</td>
-<td>Encrypts all data in the Vault</td>
-<td>Manual secure extraction + offline storage</td>
-</tr>
-<tr>
-<td>Vault database (Safe data)</td>
-<td>Passwords, files, metadata, policies</td>
-<td><code>PACLIExport</code>, built-in DR replication, or VSS snapshot</td>
-</tr>
-<tr>
-<td>Vault metadata</td>
-<td>Safe permissions, user accounts, platform definitions</td>
-<td>PACLI or PVWA export</td>
-</tr>
-<tr>
-<td>DR Vault</td>
-<td>Full real-time replica</td>
-<td>Automatic replication via DR service</td>
-</tr>
-</tbody>
-</table>
-<blockquote>
-<p><strong>Critical:</strong> The server key and the database backup are useless without each other. Store them in separate, secure locations (dual-control access).</p>
-</blockquote>
+<div class="admonition danger">
+<p class="admonition-title">Check your Vault backups now</p>
+<p>Our old steps used <code>PACLI</code> safe exports as Vault backups. <strong>We can't confirm that those
+commands work, or that their files can restore a Vault.</strong> If you used them, ask vendor
+support which backup method to use. Make a new backup, then <strong>test restoring it in an
+isolated environment</strong>.</p>
+</div>
+<p>A recovery plan needs to cover all of these. Use the official guide for <strong>your exact version and setup</strong>, or contact <a href="https://support.paloaltonetworks.com/">vendor support</a>. CyberArk is now part of Palo Alto Networks, and the products are called <a href="https://www.paloaltonetworks.com/idira">Idira</a>.</p>
+<ul>
+<li>The Vault data, backed up with the vendor's supported method</li>
+<li>Every key, password and file needed to restore it</li>
+<li>Backups of PVWA, CPM, PSM and their settings</li>
+<li>A tested restore, with the time it took and the version used</li>
+<li>Emergency access that works when CyberArk is down</li>
+</ul>
+<p><strong>Replication isn't a backup.</strong> Mistakes and unwanted deletions can be copied too.</p>
 <hr />
 <h2 id="server-key-backup">Server Key Backup<a class="headerlink" href="#server-key-backup" title="Permanent link">&para;</a></h2>
 <p>The Vault Server Key (<code>server.key</code>) is the master encryption key. Without it, the Vault database is unreadable.</p>
 <h3 id="location">Location<a class="headerlink" href="#location" title="Permanent link">&para;</a></h3>
-<p><img alt="CyberArk — Backup &amp; Restore — Diagram" src="../../../../../assets/security-cyberark-operations-backup-restore-diagram.svg" /></p>
+<div class="admonition danger">
+<p class="admonition-title">Keep the recovery private key off the Vault server</p>
+<p>Our old diagram showed <code>recprv.key</code> in the same folder as the Vault's other files, so
+it was removed. <strong>Don't use it as a guide.</strong> For where each key should be kept on your
+version, ask <a href="https://support.paloaltonetworks.com/">vendor support</a>.</p>
+</div>
 <h3 id="backup-the-server-key">Backup the Server Key<a class="headerlink" href="#backup-the-server-key" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>REM From the Vault server (run as PrivateArk service account)
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>REM Stop the Vault service first if taking a cold copy
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>net stop "PrivateArk Server"
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>REM Copy key files to secure offline media
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>xcopy "C:\PrivateArk\Server\server.key"  E:\VaultKeyBackup\ /Y
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>xcopy "C:\PrivateArk\Server\recpub.key"  E:\VaultKeyBackup\ /Y
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>xcopy "C:\PrivateArk\Server\recprv.key"  E:\VaultKeyBackup\ /Y
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>xcopy "C:\PrivateArk\Server\conf\dbparm.ini" E:\VaultKeyBackup\ /Y
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>net start "PrivateArk Server"
-</code></pre></div>
-<blockquote>
-<p><strong>Security requirement:</strong> The offline media containing <code>server.key</code> must be stored in a physically separate, access-controlled location (e.g., fireproof safe, separate data center). Access requires two authorized personnel (dual-control).</p>
-</blockquote>
+<div class="admonition danger">
+<p class="admonition-title">These steps were removed</p>
+<p>We couldn't confirm them in the vendor's documentation, and a mistake here could
+<strong>lose every password in the Vault</strong>. Don't use saved or printed copies.</p>
+</div>
+<p>Our old steps copied the <strong>recovery private key</strong> (<code>recprv.key</code>) from the Vault server, onto the same drive as the other keys. Treat it as one of your most sensitive files.</p>
+<ul>
+<li><strong>If <code>recprv.key</code> is on a live Vault, or anyone followed the old steps, tell your security team.</strong> Ask vendor support what to do next. Don't move or delete it until you've confirmed that another copy works.</li>
+<li>Find every copy made with the old steps, including on drives, shares and in backups.</li>
+<li>Ask vendor support where to keep each key, and who should have access. Keep the recovery private key separate from the Vault, its other keys and its backups. Require two people to use it.</li>
+</ul>
+<p>Use the official guide for <strong>your exact version and setup</strong>, or contact <a href="https://support.paloaltonetworks.com/">vendor support</a>. CyberArk is now part of Palo Alto Networks, and the products are called <a href="https://www.paloaltonetworks.com/idira">Idira</a>.</p>
 <h3 id="verify-key-backup-integrity">Verify Key Backup Integrity<a class="headerlink" href="#verify-key-backup-integrity" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>REM Compare checksums after copy
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>certutil -hashfile "C:\PrivateArk\Server\server.key" SHA256
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>certutil -hashfile "E:\VaultKeyBackup\server.key" SHA256
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>REM Outputs must match
-</code></pre></div>
+<p>Matching checksums only show that two copies are the same. <strong>They don't prove that the keys can restore the Vault.</strong> Only a test restore in an isolated environment can do that.</p>
 <hr />
 <h2 id="safe-backup-via-pacli">Safe Backup via PACLI<a class="headerlink" href="#safe-backup-via-pacli" title="Permanent link">&para;</a></h2>
-<p>PACLI (Privileged Access Command Line Interface) is CyberArk's command-line tool for Vault operations, including data export.</p>
+<p>We can't confirm that PACLI exports can be used to restore a Vault, so <strong>don't use them as backups</strong>.</p>
 <h3 id="install-and-configure-pacli">Install and Configure PACLI<a class="headerlink" href="#install-and-configure-pacli" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>REM PACLI is installed as part of the CyberArk SDK package
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>REM Set PACLI path
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>SET PACLIPATH=C:\Program Files (x86)\CyberArk\ApplicationPasswordSdk\
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>REM Initialize PACLI session
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>PACLI INIT
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>REM Define Vault connection
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>PACLI DEFINEVAULT VAULT="ProductionVault" ADDRESS="192.168.10.10" PORT=1858 PREAUTH=YES
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>REM Logon (use a dedicated backup service account with auditor/vault admin permissions)
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>PACLI LOGON VAULT="ProductionVault" USER="BackupUser" PASSWORD="&lt;password&gt;"
-</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">These steps were removed</p>
+<p>We couldn't confirm them in the vendor's documentation, and a mistake here could
+<strong>lose every password in the Vault</strong>. Don't use saved or printed copies.</p>
+</div>
+<p>Don't use <code>PACLI</code> exports as your Vault backup. The old example also put a password in the command. Use the official guide for <strong>your exact version and setup</strong>, or contact <a href="https://support.paloaltonetworks.com/">vendor support</a>. CyberArk is now part of Palo Alto Networks, and the products are called <a href="https://www.paloaltonetworks.com/idira">Idira</a>.</p>
 <h3 id="export-a-single-safe">Export a Single Safe<a class="headerlink" href="#export-a-single-safe" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>REM Export all files and accounts from a Safe to a local directory
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>PACLI EXPORTSAFE VAULT="ProductionVault" SAFE="IT-Admins" ^
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  FOLDER="Root" LOCALFOLDER="C:\VaultBackup\Safes\IT-Admins\" ^
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  INCLUDESUBFOLDERS=YES
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>REM Logoff and terminate
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>PACLI LOGOFF VAULT="ProductionVault"
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>PACLI TERM
-</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">These steps were removed</p>
+<p>We couldn't confirm them in the vendor's documentation, and a mistake here could
+<strong>lose every password in the Vault</strong>. Don't use saved or printed copies.</p>
+</div>
+<p>Exported files can contain secrets that the Vault <strong>no longer protects</strong>. If anyone used the old steps, find the files and tell your security team. They can decide which passwords to change and how to remove the files.</p>
 <h3 id="bulk-safe-export-script">Bulk Safe Export Script<a class="headerlink" href="#bulk-safe-export-script" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Export all Safes via PACLI (PowerShell wrapper)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">$VaultName</span>    <span class="p">=</span> <span class="s2">"ProductionVault"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nv">$VaultAddress</span> <span class="p">=</span> <span class="s2">"192.168.10.10"</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nv">$BackupUser</span>   <span class="p">=</span> <span class="s2">"BackupUser"</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nv">$BackupPass</span>   <span class="p">=</span> <span class="s2">"VaultBackupPassword"</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nv">$BackupRoot</span>   <span class="p">=</span> <span class="s2">"C:\VaultBackup\</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="s1">'yyyy-MM-dd'</span><span class="p">)</span><span class="s2">"</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="p">&amp;</span> <span class="n">PACLI</span> <span class="n">INIT</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="p">&amp;</span> <span class="n">PACLI</span> <span class="n">DEFINEVAULT</span> <span class="n">VAULT</span><span class="p">=</span><span class="nv">$VaultName</span> <span class="n">ADDRESS</span><span class="p">=</span><span class="nv">$VaultAddress</span> <span class="n">PORT</span><span class="p">=</span><span class="n">1858</span> <span class="n">PREAUTH</span><span class="p">=</span><span class="n">YES</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="p">&amp;</span> <span class="n">PACLI</span> <span class="n">LOGON</span> <span class="n">VAULT</span><span class="p">=</span><span class="nv">$VaultName</span> <span class="n">USER</span><span class="p">=</span><span class="nv">$BackupUser</span> <span class="n">PASSWORD</span><span class="p">=</span><span class="nv">$BackupPass</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c"># Get list of all Safes</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="nv">$SafeList</span> <span class="p">=</span> <span class="p">&amp;</span> <span class="n">PACLI</span> <span class="n">SAFESLIST</span> <span class="n">VAULT</span><span class="p">=</span><span class="nv">$VaultName</span> <span class="n">OUTPUT</span><span class="p">=</span><span class="s2">"(NAME)"</span> <span class="p">|</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>  <span class="nb">Select-String</span> <span class="n">-Pattern</span> <span class="s1">'^\S+'</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Matches</span><span class="p">[</span><span class="n">0</span><span class="p">].</span><span class="n">Value</span> <span class="p">}</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$Safe</span> <span class="k">in</span> <span class="nv">$SafeList</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>    <span class="nv">$SafeBackupPath</span> <span class="p">=</span> <span class="nb">Join-Path</span> <span class="nv">$BackupRoot</span> <span class="s2">"Safes\$Safe"</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>    <span class="nb">New-Item</span> <span class="n">-ItemType</span> <span class="n">Directory</span> <span class="n">-Path</span> <span class="nv">$SafeBackupPath</span> <span class="n">-Force</span> <span class="p">|</span> <span class="nb">Out-Null</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>    <span class="p">&amp;</span> <span class="n">PACLI</span> <span class="n">EXPORTSAFE</span> <span class="n">VAULT</span><span class="p">=</span><span class="nv">$VaultName</span> <span class="n">SAFE</span><span class="p">=</span><span class="nv">$Safe</span> <span class="n">FOLDER</span><span class="p">=</span><span class="s2">"Root"</span> <span class="p">`</span>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>        <span class="n">LOCALFOLDER</span><span class="p">=</span><span class="nv">$SafeBackupPath</span> <span class="n">INCLUDESUBFOLDERS</span><span class="p">=</span><span class="n">YES</span>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>    <span class="nb">Write-Host</span> <span class="s2">"Exported Safe: $Safe"</span>
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="p">}</span>
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>
-<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="p">&amp;</span> <span class="n">PACLI</span> <span class="n">LOGOFF</span> <span class="n">VAULT</span><span class="p">=</span><span class="nv">$VaultName</span>
-<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="p">&amp;</span> <span class="n">PACLI</span> <span class="n">TERM</span>
-<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a>
-<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a><span class="nb">Write-Host</span> <span class="s2">"Vault backup complete: $BackupRoot"</span>
-</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">These steps were removed</p>
+<p>We couldn't confirm them in the vendor's documentation, and a mistake here could
+<strong>lose every password in the Vault</strong>. Don't use saved or printed copies.</p>
+</div>
+<p>The old script had a password in it and didn't check whether each export worked. <strong>It always said the backup was complete.</strong> Don't rely on its backups, and change the password if it was ever real.</p>
 <hr />
 <h2 id="vault-metadata-export">Vault Metadata Export<a class="headerlink" href="#vault-metadata-export" title="Permanent link">&para;</a></h2>
 <p>Platform definitions, safe templates, and LDAP/user configurations should be exported separately from CyberArk's PVWA (Password Vault Web Access).</p>
 <h3 id="export-platforms">Export Platforms<a class="headerlink" href="#export-platforms" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>PVWA → Administration → Platform Management → Export Platform → Download ZIP
-</code></pre></div>
-<p>Or via REST API:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Authenticate</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>https://pvwa.corp.example.com/PasswordVault/API/auth/CyberArk/Logon<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"username":"BackupUser","password":"VaultBackupPassword"}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span>-d<span class="w"> </span><span class="s1">'"'</span><span class="k">)</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># Get all platforms</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>curl<span class="w"> </span>-s<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">  </span>https://pvwa.corp.example.com/PasswordVault/API/Platforms?Active<span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">  </span>-o<span class="w"> </span>vault-platforms-backup.json
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1"># Logoff</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="w">  </span>https://pvwa.corp.example.com/PasswordVault/API/auth/Logoff
-</code></pre></div>
-<h2 id="expected-outputcyberarklogonresulteyjqvldhvg9rzw4ioijfqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb"><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>{"CyberArkLogonResult":"eyJQVldhVG9rZW4iOiJFQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB
-</code></pre></div><a class="headerlink" href="#expected-outputcyberarklogonresulteyjqvldhvg9rzw4ioijfqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb" title="Permanent link">&para;</a></h2>
+<p>A list of platforms <strong>isn't a backup of their settings</strong>. The old example only saved a list, and it had a password in the command. Use the official guide for <strong>your exact version and setup</strong>, or contact <a href="https://support.paloaltonetworks.com/">vendor support</a>. CyberArk is now part of Palo Alto Networks, and the products are called <a href="https://www.paloaltonetworks.com/idira">Idira</a>.</p>
+<hr />
 <h2 id="disaster-recovery-dr-vault-configuration">Disaster Recovery (DR) Vault Configuration<a class="headerlink" href="#disaster-recovery-dr-vault-configuration" title="Permanent link">&para;</a></h2>
 <p>CyberArk's built-in DR solution replicates the Vault database to a secondary Vault server in near-real-time using the DR service.</p>
 <h3 id="dr-replication-architecture">DR Replication Architecture<a class="headerlink" href="#dr-replication-architecture" title="Permanent link">&para;</a></h3>
 <p><img alt="DR Replication Architecture" src="../../../../../assets/security-cyberark-operations-backup-restore-mermaid-svg.svg" /></p>
 <h3 id="dr-vault-dbparmini-settings-primary">DR Vault dbparm.ini Settings (Primary)<a class="headerlink" href="#dr-vault-dbparmini-settings-primary" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">[Main]</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="na">VaultID</span><span class="o">=</span><span class="s">ProductionVault</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="na">Address</span><span class="o">=</span><span class="s">192.168.10.10</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="k">[DR]</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="na">EnableDR</span><span class="o">=</span><span class="s">Yes</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="na">DRUser</span><span class="o">=</span><span class="s">DR_User</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="na">DRPassword</span><span class="o">=</span><span class="s">&lt;encrypted&gt;</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="na">DRSyncInterval</span><span class="o">=</span><span class="s">60</span><span class="w">         </span><span class="c1">; seconds between sync cycles</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="na">DRRetention</span><span class="o">=</span><span class="s">168</span><span class="w">           </span><span class="c1">; hours of transaction log retention</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="na">BackupVaultAddress</span><span class="o">=</span><span class="s">192.168.20.10</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="na">BackupVaultPort</span><span class="o">=</span><span class="s">1858</span>
-</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">These steps were removed</p>
+<p>We couldn't confirm them in the vendor's documentation, and a mistake here could
+<strong>lose every password in the Vault</strong>. Don't use saved or printed copies.</p>
+</div>
+<p>Don't copy the old settings into <code>dbparm.ini</code> or any other Vault file. If anyone did, ask vendor support to check that file <strong>before the Vault is restarted</strong>. Use the official guide for <strong>your exact version and setup</strong>, or contact <a href="https://support.paloaltonetworks.com/">vendor support</a>. CyberArk is now part of Palo Alto Networks, and the products are called <a href="https://www.paloaltonetworks.com/idira">Idira</a>.</p>
 <h3 id="verify-dr-replication-status">Verify DR Replication Status<a class="headerlink" href="#verify-dr-replication-status" title="Permanent link">&para;</a></h3>
-<p>From the Vault server console or PrivateArk Client:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Administration → Vault Parameters → DR Replication
-</code></pre></div>
-<p>Or check the PrivateArk Server log:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>type "C:\PrivateArk\Server\Logs\ITALog.log" | findstr /I "DR replication"
-</code></pre></div>
+<p>Finding the words "DR replication" in a log doesn't prove that the data is current. Ask vendor support how to check that replication is working and up to date on your version. Set up alerts for delays, and test failover in a planned exercise. Use the official guide for <strong>your exact version and setup</strong>, or contact <a href="https://support.paloaltonetworks.com/">vendor support</a>. CyberArk is now part of Palo Alto Networks, and the products are called <a href="https://www.paloaltonetworks.com/idira">Idira</a>.</p>
 <hr />
 <h2 id="full-restore-procedure">Full Restore Procedure<a class="headerlink" href="#full-restore-procedure" title="Permanent link">&para;</a></h2>
 <h3 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Server key (<code>server.key</code>, <code>recpub.key</code>, <code>recprv.key</code>) from secure storage</li>
-<li>Vault backup files (PACLI export or VSS snapshot)</li>
-<li>Fresh OS installation with matching CyberArk Vault version installed</li>
+<li>Vendor support is involved, and the restore steps match your exact version</li>
+<li>A supported backup that you've test restored, with its matching keys</li>
+<li>The live or failed Vault is <strong>kept unchanged</strong> until the restored one has been checked</li>
+<li>An isolated place to restore to, so two live Vaults can't run at once</li>
 </ul>
 <h3 id="restore-steps">Restore Steps<a class="headerlink" href="#restore-steps" title="Permanent link">&para;</a></h3>
-<p><strong>Step 1 — Install CyberArk Vault Software</strong></p>
-<p>Install the same Vault version as the backed-up environment. Do not start the service yet.</p>
-<p><strong>Step 2 — Restore the Server Key</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>REM Copy key files to the Vault installation directory
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>xcopy E:\VaultKeyBackup\server.key  "C:\PrivateArk\Server\" /Y
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>xcopy E:\VaultKeyBackup\recpub.key  "C:\PrivateArk\Server\" /Y
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>xcopy E:\VaultKeyBackup\recprv.key  "C:\PrivateArk\Server\" /Y
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>xcopy E:\VaultKeyBackup\dbparm.ini  "C:\PrivateArk\Server\conf\" /Y
-</code></pre></div>
-<p><strong>Step 3 — Restore the Vault Database</strong></p>
-<p>If restoring from a VSS/filesystem snapshot:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>REM Stop PrivateArk if running
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>net stop "PrivateArk Server"
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>REM Replace Vault database directory with backup copy
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>robocopy "E:\VaultDBBackup\" "C:\PrivateArk\Server\Database\" /E /COPYALL /R:3
-</code></pre></div>
-<p>If restoring from PACLI export, start the Vault with an empty database, then re-import:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>net start "PrivateArk Server"
-</code></pre></div>
-<p>Then use PACLI IMPORTSAFE to re-import each Safe:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>PACLI INIT
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>PACLI DEFINEVAULT VAULT="ProductionVault" ADDRESS="127.0.0.1" PORT=1858
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>PACLI LOGON VAULT="ProductionVault" USER="Administrator" PASSWORD="&lt;admin-password&gt;"
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>PACLI ADDSAFE VAULT="ProductionVault" SAFE="IT-Admins" ...
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>PACLI IMPORTSAFE VAULT="ProductionVault" SAFE="IT-Admins" ^
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>  LOCALFOLDER="C:\VaultBackup\Safes\IT-Admins\" INCLUDESUBFOLDERS=YES
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>PACLI LOGOFF VAULT="ProductionVault"
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>PACLI TERM
-</code></pre></div>
-<p><strong>Step 4 — Start and Validate</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>net start "PrivateArk Server"
-</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">These steps were removed</p>
+<p>We couldn't confirm them in the vendor's documentation, and a mistake here could
+<strong>lose every password in the Vault</strong>. Don't use saved or printed copies.</p>
+</div>
+<p>The old steps copied files <strong>over the Vault's database folder</strong> without checking the backup first. They also put the recovery private key on the server and typed an administrator password in a command.</p>
+<p>If the Vault has failed:</p>
+<ol>
+<li><strong>Contact vendor support before you change anything.</strong></li>
+<li>Keep the server, disks, logs and backups as they are.</li>
+<li>Make sure only one Vault can go live.</li>
+<li>Use your approved emergency access for urgent work, and record every use.</li>
+<li>Follow support's steps for your version.</li>
+</ol>
+<p>Use the official guide for <strong>your exact version and setup</strong>, or contact <a href="https://support.paloaltonetworks.com/">vendor support</a>. CyberArk is now part of Palo Alto Networks, and the products are called <a href="https://www.paloaltonetworks.com/idira">Idira</a>.</p>
 <hr />
 <h2 id="dr-failover-procedure">DR Failover Procedure<a class="headerlink" href="#dr-failover-procedure" title="Permanent link">&para;</a></h2>
 <p>Use this procedure when the primary Vault is unrecoverable and the DR Vault must be promoted to active.</p>
 <h3 id="failover-steps">Failover Steps<a class="headerlink" href="#failover-steps" title="Permanent link">&para;</a></h3>
-<ol>
-<li>
-<p><strong>Confirm primary Vault is unreachable</strong> — check network, hypervisor, service status.</p>
-</li>
-<li>
-<p><strong>Activate the DR Vault:</strong></p>
-</li>
-</ol>
-<p>Log on to the DR Vault server. Run:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>REM From the DR Vault server
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>net stop "PrivateArk Server"
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>REM Edit dbparm.ini: change EnableDR=Yes to EnableDR=No (promote to primary)
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>notepad "C:\PrivateArk\Server\conf\dbparm.ini"
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>REM Set: EnableDR=No
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>net start "PrivateArk Server"
-</code></pre></div>
-<ol>
-<li>
-<p><strong>Update DNS / load balancer</strong> to point the Vault VIP to the DR Vault IP.</p>
-</li>
-<li>
-<p><strong>Reconnect CPM, PSM, and PVWA</strong> — update <code>Vault.ini</code> on each component to point to the DR Vault address.</p>
-</li>
-<li>
-<p><strong>Verify component connectivity:</strong></p>
-</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>REM From the PVWA server — test Vault connection
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>"C:\Program Files (x86)\CyberArk\Password Vault Web Access\Services\CyberArkIISAppPool\bin\PasswordVaultWebAccessTester.exe"
-</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">These steps were removed</p>
+<p>We couldn't confirm them in the vendor's documentation, and a mistake here could
+<strong>lose every password in the Vault</strong>. Don't use saved or printed copies.</p>
+</div>
+<p><strong>Don't edit <code>dbparm.ini</code> to fail over.</strong> The sources we found disagreed about the failover settings, so we haven't listed any. A mistake could leave you with <strong>no working Vault, or with two live Vaults</strong>.</p>
+<p>Before an emergency, get written steps for your version from vendor support, and test them. They should cover:</p>
+<ul>
+<li>How to check how current the DR data is, and what you could lose</li>
+<li>How to be <strong>certain</strong> the main Vault is offline and can't come back by itself</li>
+<li>The exact failover steps, and who approves them</li>
+<li>How to reconnect PVWA, CPM, PSM and other apps</li>
+<li><strong>How to switch back</strong> without losing changes made on the DR Vault</li>
+</ul>
+<p>Use the official guide for <strong>your exact version and setup</strong>, or contact <a href="https://support.paloaltonetworks.com/">vendor support</a>. CyberArk is now part of Palo Alto Networks, and the products are called <a href="https://www.paloaltonetworks.com/idira">Idira</a>.</p>
 <hr />
 <h2 id="post-restore-validation-checklist">Post-Restore Validation Checklist<a class="headerlink" href="#post-restore-validation-checklist" title="Permanent link">&para;</a></h2>
 <table>
@@ -8035,8 +7915,8 @@ The CyberArk Vault stores credentials that protect the entire organization. Loss
 </tr>
 <tr>
 <td>DR replication restored</td>
-<td>Check <code>ITALog.log</code> for DR sync</td>
-<td>"DR sync completed"</td>
+<td>Follow the vendor's steps for your version</td>
+<td>Working and up to date</td>
 </tr>
 <tr>
 <td>Audit log continuity</td>
@@ -8058,21 +7938,21 @@ The CyberArk Vault stores credentials that protect the entire organization. Loss
 </thead>
 <tbody>
 <tr>
-<td>Server key (cold copy)</td>
-<td>At key generation / rotation</td>
-<td>Indefinite</td>
-<td>Fireproof safe (dual-control)</td>
+<td>Keys</td>
+<td>When they change, and at each recovery test</td>
+<td>Follow vendor and company rules</td>
+<td>Separate, protected places; two-person access</td>
 </tr>
 <tr>
-<td>PACLI Safe export</td>
-<td>Daily</td>
-<td>30 days</td>
-<td>Encrypted, off-site</td>
+<td>Vault backup (vendor's method)</td>
+<td>Based on how much data you can afford to lose</td>
+<td>Follow company rules</td>
+<td>Encrypted and off-site</td>
 </tr>
 <tr>
-<td>DR Vault replication</td>
-<td>Continuous (every 60s)</td>
-<td>168 hours</td>
+<td>DR Vault replication (not a backup)</td>
+<td>Follow the vendor's guide</td>
+<td>Not a backup</td>
 <td>DR site</td>
 </tr>
 <tr>
@@ -8080,12 +7960,6 @@ The CyberArk Vault stores credentials that protect the entire organization. Loss
 <td>After any platform change</td>
 <td>6 months</td>
 <td>Encrypted archive</td>
-</tr>
-<tr>
-<td>Vault metadata (REST)</td>
-<td>Weekly</td>
-<td>90 days</td>
-<td>Encrypted, off-site</td>
 </tr>
 </tbody>
 </table>
@@ -8127,7 +8001,7 @@ The CyberArk Vault stores credentials that protect the entire organization. Loss
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 10:24:30 UTC"><span class="timeago" datetime="2026-11-29T10:24:30+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 10:24:30 UTC">2026-11-29</span>
   </span>
 
     
