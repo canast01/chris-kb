@@ -27,6 +27,8 @@ MySQL automation scripts — nightly backup, slow query report, replication lag 
 ```bash
 #!/bin/bash
 # /opt/scripts/mysql-backup.sh
+# Stop on any error, so a failed dump never reaches the cleanup step
+set -euo pipefail
 BACKUP_DIR="/backup/mysql/$(date +%F)"
 PASS="$(cat /etc/mysql-backup.pass)"
 mkdir -p "$BACKUP_DIR"
@@ -35,8 +37,8 @@ mysqldump -u backup_user -p"$PASS" \
   --single-transaction --routines --triggers \
   --all-databases | gzip > "$BACKUP_DIR/full.sql.gz"
 
-# Retain 14 days
-find /backup/mysql/ -maxdepth 1 -type d -mtime +14 -exec rm -rf {} +
+# Retain 14 days (-mindepth 1 protects /backup/mysql itself)
+find /backup/mysql/ -mindepth 1 -maxdepth 1 -type d -mtime +14 -exec rm -rf {} +
 echo "Backup complete: $BACKUP_DIR"
 ```
 

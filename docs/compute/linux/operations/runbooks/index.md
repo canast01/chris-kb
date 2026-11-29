@@ -131,7 +131,7 @@ du -sh /var/log/* | sort -rh | head -10
 journalctl --vacuum-time=7d
 
 # Find and remove old temporary files
-find /tmp -mtime +7 -exec rm -rf {} +
+find /tmp -type f -mtime +7 -delete
 ```
 
 

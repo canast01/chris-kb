@@ -26,10 +26,13 @@ PostgreSQL automation scripts — base backup, WAL archiving, replication lag mo
 
 ```bash
 #!/bin/bash
+# Stop on any error, so a failed backup never reaches the cleanup step
+set -euo pipefail
 BACKUP_DIR="/backup/postgresql/$(date +%F)"
 mkdir -p "$BACKUP_DIR"
 pg_basebackup -U replication -D "$BACKUP_DIR" -Ft -z -P -Xs
-find /backup/postgresql/ -maxdepth 1 -type d -mtime +14 -exec rm -rf {} +
+# -mindepth 1 protects /backup/postgresql itself
+find /backup/postgresql/ -mindepth 1 -maxdepth 1 -type d -mtime +14 -exec rm -rf {} +
 echo "Base backup complete: $BACKUP_DIR"
 ```
 

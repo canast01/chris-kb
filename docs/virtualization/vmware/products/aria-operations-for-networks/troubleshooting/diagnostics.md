@@ -341,7 +341,7 @@ df -h /var/log     # log partition
 # If /data is getting full, check for old config backups (safe to remove old ones)
 ls -lh /data/backup/
 # Remove backups older than 30 days
-sudo find /data/backup/ -maxdepth 1 -type d -mtime +30 -exec rm -rf {} \;
+sudo find /data/backup/ -mindepth 1 -maxdepth 1 -type d -mtime +30 -exec rm -rf {} \;
 
 # On the COLLECTOR VM
 df -h   # Check overall disk usage

@@ -391,10 +391,11 @@ Alert if usage exceeds 80%. Runner workspace directories at `_work/` accumulate 
 
 ```bash
 # List workspace directories older than 7 days
-find /home/runner/_work -maxdepth 2 -type d -mtime +7
+find /home/runner/_work -mindepth 1 -maxdepth 2 -type d -mtime +7
 
-# Remove stale workspaces (run with caution — confirm no active jobs)
-find /home/runner/_work -maxdepth 2 -type d -mtime +7 -exec rm -rf {} +
+# Stop the runner service first: a folder can look old while a job is using files inside it.
+# Remove stale workspaces
+find /home/runner/_work -mindepth 1 -maxdepth 2 -type d -mtime +7 -exec rm -rf {} +
 ```
 
 

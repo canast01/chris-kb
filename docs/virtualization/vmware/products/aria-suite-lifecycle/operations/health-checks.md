@@ -462,9 +462,9 @@ Navigate to **Locker → Binary Mappings** — identify product versions that ar
 Failed upgrade cleanup: if an upgrade failed mid-process, temp files may remain in `/data/lcm/upgrade/`. Review and delete directories older than 7 days:
 
 ```bash
-find /data/lcm/upgrade/ -maxdepth 1 -type d -mtime +7 -exec ls -lhd {} \;
+find /data/lcm/upgrade/ -mindepth 1 -maxdepth 1 -type d -mtime +7 -exec ls -lhd {} \;
 # If confirmed safe to remove:
-# find /data/lcm/upgrade/ -maxdepth 1 -type d -mtime +7 -exec rm -rf {} \;
+# find /data/lcm/upgrade/ -mindepth 1 -maxdepth 1 -type d -mtime +7 -exec rm -rf {} \;
 ```
 
 

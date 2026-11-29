@@ -2892,4 +2892,5 @@ RULES = [{'pattern': '\\bget tunnel (?:status|endpoints)\\b',
   'right': 'MMA auto-provisioning is retired',
   'scope': 'cloud/azure/',
   'source': 'https://learn.microsoft.com/en-us/azure/defender-for-cloud/prepare-deprecation-log-analytics-mma-agent',
-  'wrong': 'security auto-provisioning-setting update'}]
+  'wrong': 'security auto-provisioning-setting update'},
+ {'scope': '', 'pattern': '\\bfind\\s+(?![^|`]*-mindepth)[^|`]*-exec\\s+rm\\s+-[a-z]*r', 'wrong': 'find DIR ... -exec rm -r without -mindepth', 'right': 'add -mindepth 1 (find also tests DIR itself, so rm -r can delete the whole tree)', 'source': 'https://man7.org/linux/man-pages/man1/find.1.html'}]
