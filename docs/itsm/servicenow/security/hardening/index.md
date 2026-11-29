@@ -124,12 +124,15 @@ ipRestrict.active = true;
 ipRestrict.insert();
 ```
 ```javascript
-// Verify basic auth is disabled for REST APIs
-gs.getProperty('glide.basicauth.required')  // Should be 'false'
-
-// Per REST API endpoint — disable basic auth
-// System Web Services → Inbound → REST APIs
-// Authentication: OAuth 2.0 required (not Basic)
+// glide.basicauth.required.<type> = true means requests MUST include a login.
+// Setting it to false removes that protection. It doesn't turn basic auth off.
+// Check the types you use (such as csv, soap, wsdl, unl and jsonv2):
+['csv', 'soap', 'wsdl', 'unl', 'jsonv2'].forEach(function(type) {
+    var name = 'glide.basicauth.required.' + type;
+    gs.info(name + ' = ' + gs.getProperty(name, '(not set: check the default)'));
+});
+// See https://www.servicenow.com/docs/r/platform-security/exploring-high-security-settings.html
+// To use OAuth instead of basic auth for an API, set up its authentication separately.
 ```
 ```bash
 # Run MID Server as a non-root service account
@@ -140,10 +143,11 @@ chown -R snow-mid:snow-mid /opt/servicenow/mid/
 # <parameter name="mid.instance.url" value="https://<instance>.service-now.com"/>
 # <parameter name="mid.capabilities" value="Scripting,Discovery,Integration"/>
 
-# Firewall: MID Server outbound to ServiceNow only
-iptables -A OUTPUT -p tcp --dport 443 \
-  -d <instance>.service-now.com -j ACCEPT
-iptables -A OUTPUT -j DROP
+# Firewall: limit outbound access on your NETWORK firewall. Don't add a "drop everything"
+# rule on the server: it can cut off SSH, DNS and Discovery. Allow:
+#   - the instance on 443, plus install.service-now.com for automatic upgrades
+#   - DNS, NTP, proxy and management traffic, and replies to existing connections
+#   - the ports Discovery and Orchestration use to reach their targets (such as SSH and WMI)
 
 # Verify MID Server version is current
 cat /opt/servicenow/mid/agent/glide-agent.properties | grep "build"

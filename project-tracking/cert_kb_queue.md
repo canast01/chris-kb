@@ -7197,7 +7197,20 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     change was checked against docs only. Follow-up: full restore test; check REST paths
     (plugins, reindex) and paging on 10.3/11.3; index path and cluster reindex steps;
     MySQL requirements; split Cloud from Data Center; sample output; SVG text.
-- [ ] itsm/servicenow
+- [x] itsm/servicenow
+  - B1 (2026-11-29): targeted review against ServiceNow's docs (Brazil, read from the
+    ServiceNow/ServiceNowDocs GitHub repo). Fixed bulk close (bad date filter; ServiceNow
+    ignores invalid conditions by default) and the same risk in temporary admin cleanup;
+    glide.basicauth.required advice (it was backwards); MID Server firewall rule that
+    dropped all other outbound traffic; MID status, export, import and work note scripts
+    that hid failures; CLI commands that are not built in. Also fixed the Jira firewall
+    rules, missed in the Jira review (they blocked SSH). New REST scripts tested with
+    fakes; **nothing run on a real instance, and the server-side JavaScript was not
+    run**. Follow-up: other property names, tables and fields in security/ (cookies, SSL
+    check, sys_ip_range, syslog_transaction, encryption_type, CredentialResolver); MID
+    Server file paths; procedures/ curl calls (no -f); OAuth password grant example;
+    decommission steps (check backups and IDs before deleting); curl -k; emergency-change
+    and emergency-changes duplicates; supported releases; sample output; SVG text.
 - [x] san/brocade/fabric-os
   - B1 (2026-11-29): targeted review against the 9.2.x command reference and the 10.0.1
     release notes. Fixed health, ISL, zoning audit and backup checks that could report

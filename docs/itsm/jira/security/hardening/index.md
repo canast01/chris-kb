@@ -208,25 +208,23 @@ Jan 15 14:32:18 jira-dc-01 systemd[1]: Started System Logging Service.
     | `rsyslog: action 'action 1': could not create socket for target!` | Confirm SIEM server `siem.corp.example.com:514` is reachable and listening; test with `nc -zv siem.corp.example.com 514`. |
     | `permission denied: /var/atlassian/application-data/jira/log/atlassian-jira-audit.log` | Ensure rsyslog user (typically `syslog` or `root`) has read permissions on the Jira log directory; run `chmod 644 /var/atlassian/application-data/jira/log/atlassian-jira-audit.log`. |
 ```bash
-# Allow only required ports
-# Inbound to Jira server
-iptables -A INPUT -p tcp --dport 443 -s 0.0.0.0/0 -j ACCEPT  # HTTPS (via proxy)
-iptables -A INPUT -p tcp --dport 8080 -s 10.0.0.0/8 -j ACCEPT # Internal only (proxy)
-iptables -A INPUT -p tcp --dport 5701 -s 10.10.0.0/24 -j ACCEPT # Hazelcast cluster (nodes only)
+# DANGER: a "drop everything" rule can cut off SSH, the database and DNS.
+# Use your network firewall if you can, and have console access ready. First allow:
+#   Both ways: loopback, and replies to existing connections
+#   Inbound:   SSH from your management network
+#              443 or 8080 from the proxy only (whichever Jira uses)
+#              the cluster's cache and node ports, between Jira nodes only
+#   Outbound:  the database, shared storage, DNS, NTP, LDAPS (636), SMTP (587), syslog
+#              and any other systems Jira connects to
+# Test SSH in a NEW session and check Jira before you add any block rule.
 
-# Deny all other inbound
-iptables -A INPUT -j DROP
-
-# Outbound: LDAPS to AD
-iptables -A OUTPUT -p tcp --dport 636 -d 10.10.1.0/24 -j ACCEPT
-# Outbound: SMTP
-iptables -A OUTPUT -p tcp --dport 587 -d 10.10.2.50 -j ACCEPT
-# Deny all other outbound
-iptables -A OUTPUT -j DROP
+# Save the current rules, then review them (this changes nothing)
+iptables-save > /root/iptables.before
+iptables -L -n -v --line-numbers
 ```
 
 ```text title="Expected output"
-(no output — command completes silently)
+Output varies. See: https://man7.org/linux/man-pages/man8/iptables.8.html
 ```
 
 !!! warning "Common errors"

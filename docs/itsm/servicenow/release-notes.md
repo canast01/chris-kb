@@ -15,18 +15,11 @@ Version history and release notes for ServiceNow.
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+Checked against ServiceNow's documentation on 2026-11-29. Releases with unverified dates were removed. Many pages in this section were written for Washington DC or Xanadu, so check the steps against your release. **Check which releases are still supported** before you plan an upgrade.
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| Xanadu | 2024-Q4 | ServiceNow Xanadu — Now Assist AI GA | Not yet verified |
-| Washington | 2024-Q1 | ServiceNow Washington — CMDB auto-discovery | Not yet verified |
-| Vancouver | 2023-Q4 | ServiceNow Vancouver — ITSM AI enhancements | Not yet verified |
-| Utah | 2023-Q1 | ServiceNow Utah — proactive CSM | Not yet verified |
-| Tokyo | 2022-Q4 | ServiceNow Tokyo — App Engine studio v2 | Not yet verified |
+| Version | Docs updated | Summary | Notes |
+|---------|--------------|---------|-------|
+| Brazil | 2026-11-06 | General release, according to the documentation changelog | [Changelog](https://github.com/ServiceNow/ServiceNowDocs/blob/brazil/README.md) |
 
 ## Key Terminology
 

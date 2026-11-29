@@ -769,26 +769,38 @@ curl -u user:token -G \
     | `jq: parse error: Cannot index string with string "fieldname"` | Ensure the API response contains valid JSON by checking authentication credentials and confirming the table name is correct. |
 ```bash
 # Add the same work note to multiple incidents (e.g., all P1s during a major outage)
+# Set SN_INSTANCE (https://...), SN_USER and SN_PASS first.
+( set -uo pipefail
 INCIDENTS="INC0001 INC0002 INC0003"
-NOTE="Major outage identified — root cause is BGP flap on core-rtr-01. Bridge open in #incident-bridge."
+NOTE="Major outage identified. Bridge open in #incident-bridge."
+BODY=$(jq -n --arg n "$NOTE" '{work_notes: $n}') || exit 1
+FAILED=0
 
 for INC in $INCIDENTS; do
-  SYS_ID=$(curl -s -u user:token -G \
-    "https://your-instance.service-now.com/api/now/table/incident" \
-    --data-urlencode "sysparm_query=number=${INC}" \
-    | jq -r '.result[0].sys_id')
-  curl -s -u user:token -X PATCH \
-    "https://your-instance.service-now.com/api/now/table/incident/${SYS_ID}" \
-    -H "Content-Type: application/json" \
-    -d "{\"work_notes\": \"${NOTE}\"}"
+  # Continue only if exactly one incident comes back, and its number matches
+  if SYS_ID=$(curl -sSf --max-time 60 -u "$SN_USER:$SN_PASS" -G \
+      "$SN_INSTANCE/api/now/table/incident" \
+      --data-urlencode "sysparm_query=number=${INC}" \
+      --data "sysparm_fields=sys_id,number" --data "sysparm_limit=2" \
+      | jq -er --arg n "$INC" \
+        'if (.result | length) == 1 and .result[0].number == $n then .result[0].sys_id else empty end') \
+    && curl -sSf --max-time 60 -o /dev/null -u "$SN_USER:$SN_PASS" -X PATCH \
+      "$SN_INSTANCE/api/now/table/incident/${SYS_ID}" \
+      -H "Content-Type: application/json" -d "$BODY"; then
+    echo "OK     $INC"
+  else
+    echo "FAILED $INC" >&2; FAILED=1
+  fi
 done
+exit "$FAILED"
+)
 ```
 
 
 ```text title="Expected output"
-{"sys_id":"62d4a8f847c12110a6c1f8b3c9e2d1a4","number":"INC0001","work_notes":"Major outage identified — root cause is BGP flap on core-rtr-01. Bridge open in #incident-bridge.","updated_on":"2024-01-15 14:32:18"}
-{"sys_id":"73e5b9g958d23221b7d2g9c4d0f3e2b5","number":"INC0002","work_notes":"Major outage identified — root cause is BGP flap on core-rtr-01. Bridge open in #incident-bridge.","updated_on":"2024-01-15 14:32:19"}
-{"sys_id":"84f6c0h069e34332c8e3h0d5e1g4f3c6","number":"INC0003","work_notes":"Major outage identified — root cause is BGP flap on core-rtr-01. Bridge open in #incident-bridge.","updated_on":"2024-01-15 14:32:20"}
+OK     INC0001
+OK     INC0002
+OK     INC0003
 ```
 
 !!! warning "Common errors"

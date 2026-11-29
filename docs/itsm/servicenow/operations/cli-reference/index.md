@@ -323,93 +323,38 @@ curl -s -u "$USER:$PASS" \
     | `curl: (7) Failed to connect to instance.service-now.com port 443: Connection refused` | Verify the $INSTANCE variable is set correctly and the ServiceNow instance is accessible from your network. |
     | `jq: parse error: Invalid JSON text at line 1` | Remove the `-s` flag temporarily to see the actual response; the API may be returning an error page or HTML instead of JSON. |
     | `curl: (401) Unauthorized` | Ensure $USER and $PASS credentials are correct and the API user has the `mycompany_operations_read` role in ServiceNow. |
-```bash
-# macOS via Homebrew
-brew install servicenow-cli
 
-# Or download from developer.servicenow.com/dev.do#!/downloads
+Request the CLI from the [ServiceNow Store](https://store.servicenow.com/), then follow the install steps for your operating system. See [ServiceNow CLI](https://www.servicenow.com/docs/r/application-development/servicenow-cli/servicenow-cli.html).
+
+```bash
+# Set up the default profile first, then a named one. Both ask for the details.
+# Don't put a password in the command: the CLI saves it in your computer's keychain.
+snc configure profile set
+snc configure profile set --profile production
 ```
 
 ```text title="Expected output"
-==> Downloading https://github.com/ServiceNow/servicenow-cli/releases/download/v2.4.1/servicenow-cli-2.4.1.tar.gz
-==> Downloading from https://ghcr.io/v2/servicenow/servicenow-cli
-######################################################################## 100.0%
-==> Installing servicenow-cli
-==> Pouring servicenow-cli--2.4.1.arm64_monterey.bottle.tar.gz
-🍺  /usr/local/Cellar/servicenow-cli/2.4.1 is now installed
-servicenow-cli 2.4.1 installed successfully
-Run 'snow --version' to verify installation
+Output varies. See: https://www.servicenow.com/docs/r/application-development/servicenow-cli/create-named-profile.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: servicenow-cli: no bottle available for this macOS version` | Update Homebrew with `brew update` and try again, or install from developer.servicenow.com directly. |
-    | `Error: Permission denied @ rb_sysopen - /usr/local/Cellar/servicenow-cli` | Run the command with `sudo brew install servicenow-cli` or fix Homebrew permissions with `sudo chown -R $(whoami) /usr/local/Cellar`. |
 ```bash
-snc configure profile set \
-  --profile production \
-  --url https://mycompany.service-now.com \
-  --username api_user \
-  --password "$SN_PASS"
+# See which commands your instance supports
+snc --help
 
-snc configure profile activate --profile production
+# Read records
+snc record query --table incident --query 'active=true' --limit 5 --profile production
 ```
 
 ```text title="Expected output"
-Profile 'production' configured successfully
-  URL: https://mycompany.service-now.com
-  Username: api_user
-  Instance: mycompany
-
-Profile 'production' activated
-Active profile: production
+Output varies. See: https://www.servicenow.com/docs/r/application-development/servicenow-cli/sn-cli-commands.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid URL format. Expected https://[instance].service-now.com` | Verify the URL matches the correct ServiceNow instance domain format without trailing slashes. |
-    | `Error: Authentication failed - Invalid credentials` | Confirm the API user account exists, is active, and the password stored in $SN_PASS is correct and not expired. |
-    | `Error: Profile 'production' not found` | Ensure the profile was successfully created in the first command before attempting to activate it; check with `snc configure profile list`. |
-```bash
-# Verify connectivity
-snc instance info
+!!! warning "Commands that aren't built in"
+    ServiceNow's [command reference](https://www.servicenow.com/docs/r/application-development/servicenow-cli/sn-cli-commands.html) doesn't list `snc instance`, `plugin`,
+    `update-set`, `script` or `atf`. An instance can add its own commands, so check `snc --help`.
+    Otherwise, manage plugins, update sets and tests in ServiceNow itself. **Preview update sets
+    and fix any problems before you commit them.** Don't skip the preview in a pipeline.
 
-# List available plugin versions
-snc plugin list --available
-
-# Install a plugin
-snc plugin install com.snc.change_management
-
-# Retrieve an Update Set
-snc update-set retrieve --name "Sprint-2026-Q2"
-
-# Export Update Set to XML
-snc update-set export --name "Sprint-2026-Q2" --output ./exports/
-
-# Import an Update Set XML to a target instance
-snc update-set import --file ./exports/sprint-2026-q2.xml --profile dev
-
-# Execute a background script
-snc script run --file ./scripts/bulk_close_incidents.js
-
-# ATF test suite execution
-snc atf run --suite "ITSM Regression Suite"
-```
-```yaml
-- name: Deploy Update Set to UAT
-  run: |
-    snc configure profile set \
-      --profile uat \
-      --url ${{ secrets.SN_UAT_URL }} \
-      --username ${{ secrets.SN_USER }} \
-      --password ${{ secrets.SN_PASS }}
-    snc update-set import \
-      --file ./exports/latest.xml \
-      --profile uat \
-      --preview-only false
-```
 ```bash
 # Obtain token
 TOKEN=$(curl -s -X POST \

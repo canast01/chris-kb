@@ -35,7 +35,7 @@ HEADERS = {"Content-Type": "application/json", "Accept": "application/json"}
 # Staging table name — must have a Transform Map configured in ServiceNow
 STAGING_TABLE = "u_import_cmdb_server"
 
-def import_ci(ci: dict) -> dict:
+def import_ci(ci: dict) -> list:
     payload = {
         "u_name":          ci["name"],
         "u_ip_address":    ci.get("ip", ""),
@@ -48,10 +48,14 @@ def import_ci(ci: dict) -> dict:
     }
     r = requests.post(
         f"{INSTANCE}/api/now/import/{STAGING_TABLE}",
-        json=payload, auth=AUTH, headers=HEADERS
+        json=payload, auth=AUTH, headers=HEADERS, timeout=60
     )
     r.raise_for_status()
-    return r.json()["result"]
+    # "result" is a list, with one entry for each transform map
+    results = r.json()["result"]
+    if not isinstance(results, list) or not results:
+        raise RuntimeError("no transform result: check the import set before rerunning")
+    return results
 
 def main(json_path: str) -> None:
     with open(json_path) as f:
@@ -60,11 +64,12 @@ def main(json_path: str) -> None:
     success, failed = 0, 0
     for ci in servers:
         try:
-            result = import_ci(ci)
-            status = result.get("status", "unknown")
-            print(f"  {ci['name']}: {status}")
-            if status == "error":
-                print(f"    Error: {result.get('error_message', 'unknown')}")
+            results = import_ci(ci)
+            statuses = [x.get("status", "unknown") for x in results]
+            print(f"  {ci['name']}: {', '.join(statuses)}")
+            # Anything else needs checking, including "skipped" and "error"
+            if any(s not in ("inserted", "updated", "ignored") for s in statuses):
+                print(f"    Check this record: {results}")
                 failed += 1
             else:
                 success += 1
@@ -72,7 +77,10 @@ def main(json_path: str) -> None:
             print(f"  {ci['name']}: EXCEPTION — {e}")
             failed += 1
 
-    print(f"\nSummary: {success} imported, {failed} failed")
+    print(f"\nSummary: {success} OK, {failed} to check")
+    # A record may have been saved even if it is listed here: check before rerunning
+    if failed or not success:
+        sys.exit(1)
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
@@ -80,145 +88,202 @@ if __name__ == "__main__":
         sys.exit(1)
     main(sys.argv[1])
 ```
-```bash
-#!/bin/bash
-# sn_export_report.sh
-# Exports incident data for the past 7 days to CSV
+```python
+#!/usr/bin/env python3
+# sn_export_report.py - export incidents resolved in about the last 7 days to CSV
+# The Table API returns JSON or XML, so this script makes the CSV itself.
 
-INSTANCE="$SN_INSTANCE"
-OUTDIR="/var/exports/servicenow"
-DATE=$(date +%Y%m%d)
-OUTFILE="$OUTDIR/incidents_${DATE}.csv"
+import csv
+import os
+import sys
+from datetime import date
 
-mkdir -p "$OUTDIR"
+import requests
 
-# Build encoded query: closed in last 7 days
-QUERY="state=6^resolved_atONLast%207%20days@javascript:gs.beginningOfLast7Days()@javascript:gs.endOfLast7Days()"
+INSTANCE = os.environ["SN_INSTANCE"]
+AUTH = (os.environ["SN_USER"], os.environ["SN_PASS"])
+OUTDIR = os.environ.get("SN_EXPORT_DIR", "/var/exports/servicenow")
+LIMIT = 10000
+FIELDS = ["number", "short_description", "priority", "state", "resolved_by",
+          "resolved_at", "assignment_group", "category"]
 
-curl -s -u "$SN_USER:$SN_PASS" \
-  "$INSTANCE/api/now/table/incident" \
-  -G \
-  --data-urlencode "sysparm_query=state=6^resolved_atONLast 7 days@javascript:gs.beginningOfLast7Days()@javascript:gs.endOfLast7Days()" \
-  --data "sysparm_limit=10000" \
-  --data "sysparm_fields=number,short_description,priority,state,resolved_by,resolved_at,assignment_group,category" \
-  --data "sysparm_display_value=true" \
-  --data "sysparm_exclude_reference_link=true" \
-  -H "Accept: text/csv" \
-  -o "$OUTFILE"
 
-if [[ $? -eq 0 ]]; then
-  LINES=$(wc -l < "$OUTFILE")
-  echo "Exported $((LINES - 1)) records to $OUTFILE"
-else
-  echo "ERROR: Export failed" >&2
-  exit 1
-fi
+def cell(value):
+    """Stop spreadsheets from running text as a formula"""
+    text = str(value or "")
+    return "'" + text if text.startswith(("=", "+", "-", "@", "\t", "\r")) else text
+
+
+r = requests.get(
+    f"{INSTANCE}/api/now/table/incident",
+    params={
+        # Check that 6 is "Resolved" on your instance
+        "sysparm_query": "state=6^resolved_at>=javascript:gs.daysAgoStart(7)^ORDERBYnumber",
+        "sysparm_fields": ",".join(FIELDS),
+        "sysparm_limit": LIMIT,
+        "sysparm_display_value": "all",
+        "sysparm_exclude_reference_link": "true",
+    },
+    auth=AUTH, headers={"Accept": "application/json"}, timeout=120)
+r.raise_for_status()
+rows = r.json()["result"]
+
+if len(rows) >= LIMIT:
+    sys.exit("ERROR: the limit was reached, so the export would be incomplete")
+# ServiceNow can ignore an invalid filter, so check the results too
+if any(row["state"]["value"] != "6" or not row["resolved_at"]["value"] for row in rows):
+    sys.exit("ERROR: the filter was not applied. Nothing was saved.")
+
+os.makedirs(OUTDIR, exist_ok=True)
+outfile = os.path.join(OUTDIR, f"incidents_{date.today():%Y%m%d}.csv")
+with open(outfile + ".tmp", "w", newline="", encoding="utf-8") as f:
+    writer = csv.writer(f)
+    writer.writerow(FIELDS)
+    for row in rows:
+        writer.writerow([cell(row[name]["display_value"]) for name in FIELDS])
+os.replace(outfile + ".tmp", outfile)
+print(f"Exported {len(rows)} records to {outfile}")
 ```
 ```python
 #!/usr/bin/env python3
-# sn_bulk_close_incidents.py
+# sn_bulk_close_incidents.py - close old, unassigned P4 incidents
+# Preview (default): python3 sn_bulk_close_incidents.py
+# Make the changes:  python3 sn_bulk_close_incidents.py --execute
+# Exit codes: 0 = OK, 1 = some failed or were skipped, 2 = stopped, nothing changed
 
 import os
+import sys
+from datetime import datetime, timedelta, timezone
+
 import requests
-from requests.auth import HTTPBasicAuth
 
 INSTANCE = os.environ["SN_INSTANCE"]
-AUTH = HTTPBasicAuth(os.environ["SN_USER"], os.environ["SN_PASS"])
+AUTH = (os.environ["SN_USER"], os.environ["SN_PASS"])
 HEADERS = {"Content-Type": "application/json", "Accept": "application/json"}
+URL = f"{INSTANCE}/api/now/table/incident"
+DAYS = 90
+MAX_RECORDS = 200
+FIELDS = "sys_id,number,short_description,priority,active,assigned_to,sys_created_on"
 
-CLOSE_QUERY = (
-    "priority=4"
-    "^active=true"
-    "^sys_created_onRELATIVELT@dayofweek@last90days"  # created > 90 days ago
-    "^assigned_toISEMPTY"  # unassigned only
+# ServiceNow can IGNORE an invalid condition and return extra records,
+# so is_safe() also checks every incident.
+QUERY = (
+    "priority=4^active=true^assigned_toISEMPTY"
+    f"^sys_created_onRELATIVELT@hour@ago@{DAYS * 24}^ORDERBYsys_created_on"
 )
 
+# Check the state and close code against your instance before using --execute
 CLOSE_PAYLOAD = {
-    "state": "7",          # Closed
-    "close_code": "Closed/Resolved by Other Means",
-    "close_notes": "Auto-closed: P4 incident unassigned for >90 days. "
-                   "Raised via bulk closure script on behalf of Service Desk operations.",
+    "state": "7",
+    "close_code": "<a valid close code>",
+    "close_notes": f"Closed in bulk: P4, unassigned and more than {DAYS} days old.",
 }
 
-DRY_RUN = True  # Set to False to actually update records
 
-def get_incidents_to_close() -> list:
-    records, offset, limit = [], 0, 100
-    while True:
-        r = requests.get(
-            f"{INSTANCE}/api/now/table/incident",
-            params={
-                "sysparm_query": CLOSE_QUERY,
-                "sysparm_fields": "sys_id,number,short_description",
-                "sysparm_limit": limit,
-                "sysparm_offset": offset,
-                "sysparm_display_value": "true",
-            },
-            auth=AUTH, headers=HEADERS
-        )
-        r.raise_for_status()
-        batch = r.json()["result"]
-        if not batch:
-            break
-        records.extend(batch)
-        offset += limit
-    return records
+def is_safe(inc):
+    """Check the incident here too. Raw API dates are in UTC."""
+    created = datetime.strptime(inc["sys_created_on"], "%Y-%m-%d %H:%M:%S")
+    cutoff = datetime.now(timezone.utc) - timedelta(days=DAYS)
+    return (inc["priority"] == "4" and inc["active"] == "true"
+            and not inc["assigned_to"]
+            and created.replace(tzinfo=timezone.utc) < cutoff)
 
-def close_incident(sys_id: str) -> None:
-    r = requests.patch(
-        f"{INSTANCE}/api/now/table/incident/{sys_id}",
-        json=CLOSE_PAYLOAD, auth=AUTH, headers=HEADERS
-    )
+
+def get(url, **params):
+    r = requests.get(url, auth=AUTH, headers=HEADERS, timeout=60,
+                     params={"sysparm_fields": FIELDS, "sysparm_display_value": "false", **params})
     r.raise_for_status()
+    return r.json()["result"]
 
-def main() -> None:
-    incidents = get_incidents_to_close()
-    print(f"Found {len(incidents)} incidents to close")
-    if DRY_RUN:
-        print("DRY RUN — no changes made. Set DRY_RUN=False to execute.")
-        for inc in incidents[:20]:
-            print(f"  Would close: {inc['number']} — {inc['short_description']}")
-        return
 
-    closed, failed = 0, 0
+def main():
+    args = sys.argv[1:]
+    if args not in ([], ["--execute"]):
+        print("Usage: sn_bulk_close_incidents.py [--execute]")
+        return 2
+    try:
+        incidents = get(URL, sysparm_query=QUERY, sysparm_limit=MAX_RECORDS + 1)
+        unsafe = [i["number"] for i in incidents if not is_safe(i)]
+    except (requests.RequestException, KeyError, ValueError) as e:
+        print(f"STOPPED: could not get a valid incident list: {e}")
+        return 2
+
+    if unsafe:
+        print(f"STOPPED: the filter returned incidents that don't match: {unsafe[:10]}")
+        return 2
+    if len(incidents) > MAX_RECORDS:
+        print(f"STOPPED: more than {MAX_RECORDS} incidents. Check the filter first.")
+        return 2
+
+    print(f"Found {len(incidents)} incidents")
+    for inc in incidents:
+        print(f"  {inc['number']} ({inc['sys_created_on']} UTC): {inc['short_description']}")
+    if not args or not incidents:
+        print("Nothing was changed.")
+        return 0
+    if CLOSE_PAYLOAD["close_code"].startswith("<"):
+        print("STOPPED: set a valid close_code first")
+        return 2
+    if input(f"Type CLOSE {len(incidents)} to continue: ") != f"CLOSE {len(incidents)}":
+        print("Cancelled. Nothing was changed.")
+        return 2
+
+    closed = problems = 0
     for inc in incidents:
         try:
-            close_incident(inc["sys_id"])
+            # Check again, in case it changed since the list was made
+            if not is_safe(get(f"{URL}/{inc['sys_id']}")):
+                print(f"  SKIPPED (changed): {inc['number']}")
+                problems += 1
+                continue
+            r = requests.patch(f"{URL}/{inc['sys_id']}", json=CLOSE_PAYLOAD,
+                               auth=AUTH, headers=HEADERS, timeout=60)
+            r.raise_for_status()
             print(f"  Closed: {inc['number']}")
             closed += 1
-        except Exception as e:
-            print(f"  FAILED: {inc['number']} — {e}")
-            failed += 1
+        except (requests.RequestException, KeyError, ValueError) as e:
+            print(f"  FAILED: {inc['number']}: {e}")
+            problems += 1
 
-    print(f"\nSummary: {closed} closed, {failed} failed")
+    print(f"\nClosed: {closed} | Failed or skipped: {problems}")
+    return 1 if problems else 0
+
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
 ```
 ```bash
 #!/bin/bash
 # sn_mid_status.sh
 # Reports MID Server health from ServiceNow instance
+# Exit codes: 0 = OK, 1 = problem found, 3 = UNKNOWN (could not check)
+set -uo pipefail
 
 INSTANCE="$SN_INSTANCE"
 
 echo "MID Server Status Report — $(date -u '+%Y-%m-%d %H:%M UTC')"
 echo "================================================================"
 
-curl -s -u "$SN_USER:$SN_PASS" \
+RESPONSE=$(curl -sSf --max-time 60 -u "$SN_USER:$SN_PASS" \
   "$INSTANCE/api/now/table/ecc_agent" \
   -G \
   --data "sysparm_fields=name,status,validated,mid_version,last_refreshed,ip_address" \
   --data "sysparm_display_value=true" \
   --data "sysparm_limit=100" \
   --data "sysparm_exclude_reference_link=true" \
-  -H "Accept: application/json" | \
-  python3 -c "
-import sys, json
-from datetime import datetime, timezone
+  -H "Accept: application/json") || { echo "UNKNOWN: could not read MID Servers" >&2; exit 3; }
 
-data = json.load(sys.stdin)
-mids = data.get('result', [])
+printf '%s' "$RESPONSE" | python3 -c "
+import sys, json
+
+# No data, or no MID Servers, must never look healthy
+try:
+    mids = json.load(sys.stdin)['result']
+except (ValueError, KeyError, TypeError):
+    mids = None
+if not isinstance(mids, list) or not mids:
+    print('UNKNOWN: no MID Servers returned. Check the login and its access.', file=sys.stderr)
+    sys.exit(3)
 
 issues = 0
 for m in mids:

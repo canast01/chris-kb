@@ -109,15 +109,38 @@ gs.getProperty('glide.sys.domain.access_check') === 'true'
 })()
 ```
 ```javascript
-// Scheduled job: Remove expired temp admin access
-var tempAdmin = new GlideRecord('sys_user_grmember');
-tempAdmin.addQuery('group.name', 'SNOW-Temp-Admins');
-tempAdmin.addQuery('u_expiry_date', '<', new GlideDateTime());
-tempAdmin.query();
-while (tempAdmin.next()) {
-    gs.info('Removing temp admin: ' + tempAdmin.user.name);
-    tempAdmin.deleteRecord();
-}
+// Scheduled job: remove expired temporary admin access
+// u_expiry_date is a custom date/time field that you need to add to sys_user_grmember.
+// ServiceNow ignores an invalid field by default. Without the check below,
+// this could remove EVERY member of the group.
+(function removeExpiredAdmins() {
+    var PREVIEW = true;  // Check the log, then change to false
+    var GROUP = 'SNOW-Temp-Admins';
+    var now = new GlideDateTime();
+
+    var member = new GlideRecord('sys_user_grmember');
+    if (!member.isValidField('u_expiry_date')) {
+        gs.error('Temp admin cleanup stopped: u_expiry_date does not exist');
+        return;
+    }
+    member.addQuery('group.name', GROUP);
+    member.addNotNullQuery('u_expiry_date');
+    member.addQuery('u_expiry_date', '<', now);
+    member.query();
+    while (member.next()) {
+        // Check each record too, in case a filter was ignored
+        var expiry = member.getValue('u_expiry_date');
+        if (!expiry || member.group.name.toString() !== GROUP ||
+                !new GlideDateTime(expiry).before(now)) {
+            gs.error('Temp admin cleanup stopped: unexpected record ' + member.getUniqueValue());
+            return;
+        }
+        gs.info((PREVIEW ? 'Would remove' : 'Removing') + ' temp admin: ' + member.user.name);
+        if (!PREVIEW && !member.deleteRecord()) {
+            gs.error('Could not remove temp admin: ' + member.user.name);
+        }
+    }
+})();
 ```
 ```javascript
 // Create a custom minimal role for an integration
