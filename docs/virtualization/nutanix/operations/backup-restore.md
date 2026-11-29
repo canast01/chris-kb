@@ -140,10 +140,11 @@ ncli pd create name=<pd-name>
 ncli pd add-vms name=<pd-name> vm-names=vm1,vm2,vm3
 
 # Schedule snapshots with replication
+# Every 3600 seconds (1 hour); keep 24 local copies
 ncli pd set-schedule name=<pd-name> \
   app-consistent=false \
-  every-nth=3600 \          # every 1 hour
-  num-snaps-to-retain=24 \  # keep 24 local copies
+  every-nth=3600 \
+  num-snaps-to-retain=24 \
   remote-site-list=<dr-site-name>
 
 # Take an immediate snapshot and replicate

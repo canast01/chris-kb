@@ -7162,7 +7162,18 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     test instance, including Database Mail and an availability group; confirm event log
     source names (especially for named instances); SQL Server 2025 pass; move the copied
     MySQL/PostgreSQL content; Get-EventLog in two linux runbooks; SVG text.
-- [ ] itsm/confluence
+- [x] itsm/confluence
+  - B1 (2026-11-29): targeted review. The database backup never created a file (a comment
+    after "\\" ended the command early) but printed success and deleted old backups; also
+    fixed on 2 Nutanix pages, with a site-wide rule. Replaced the restore and rollback
+    steps that deleted the live database or install before checking the backup, the
+    page cleanup script (endless loop when Confluence was down; deletes are now from a
+    reviewed CSV), and the bcrypt password reset. Audit scripts now stop on errors.
+    Backup, restore, rollback, cleanup and audit-export logic tested with fakes; **not run
+    on a real Confluence or PostgreSQL server**. Follow-up: full restore test;
+    check REST paths (permission audit, plugins, CQL) and token rotation on 10.x/11.x;
+    plugin cache path; curl -u admin:password examples; split Cloud from Data Center
+    ("Applies to" says both); Nutanix ncli syntax; SVG text.
 - [ ] itsm/git
 - [ ] itsm/jira
 - [ ] itsm/servicenow

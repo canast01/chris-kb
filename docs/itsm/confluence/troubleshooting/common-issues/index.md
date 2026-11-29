@@ -262,9 +262,11 @@ curl -s -X PUT \
   "${CF_URL}/rest/api/plugins/1.0/plugins/com.example.problematic-plugin/enabled" \
   -d '{"enabled": false}'
 
-# Clear OSGi cache (requires restart)
-rm -rf /mnt/confluence-shared/plugins-osgi-cache/*
+# Stop Confluence on ALL nodes before touching the plugin cache (run this on each one)
 /opt/atlassian/confluence/bin/stop-confluence.sh
+
+# Move the cache aside instead of deleting it. Check the path for your version first.
+mv /mnt/confluence-shared/plugins-osgi-cache "/mnt/confluence-shared/plugins-osgi-cache.old.$(date +%s)"
 /opt/atlassian/confluence/bin/start-confluence.sh
 
 # Update plugin to latest compatible version via Admin > Manage Apps
@@ -321,32 +323,23 @@ grep -E "(sessionCookieName|sessionCookiePath|secure)" \
     | `tail: cannot open '/var/atlassian/application-data/confluence/logs/atlassian-confluence-security.log' for reading: No such file or directory` | Verify the Confluence data directory path with `echo $CONFLUENCE_HOME` and adjust the path accordingly, or check if the security log is in a different location like `/opt/atlassian/confluence/logs/`. |
     | `grep: /opt/atlassian/confluence/conf/server.xml: No such file or directory` | Confirm the Confluence installation directory by running `find / -name server.xml -path "*/confluence/*" 2>/dev/null` and update the path in the grep command. |
 ```bash
-# Reset admin password via database (emergency access)
-# 1. Generate a bcrypt hash of the new password
-python3 -c "
-import bcrypt
-pw = b'NewAdminPass123!'
-hashed = bcrypt.hashpw(pw, bcrypt.gensalt(rounds=10))
-print(hashed.decode())
-"
+# Recover admin access with Atlassian's recovery mode. Don't edit password hashes in the database.
+# https://confluence.atlassian.com/doc/restore-passwords-to-recover-admin-user-rights-158390.html
+# 1. Stop Confluence, then add this to the JVM options (use a strong temporary password):
+#      -Datlassian.recovery.password=<temporary-password>
+# 2. Start Confluence and find the generated username in atlassian-confluence-security.log
+#    (look for "Recovery admin username"). Sign in with it and the temporary password,
+#    then fix the admin account by following the steps at the link above.
+# 3. Stop Confluence, REMOVE the option, and start it again
 
-# 2. Update in the database
-psql -h "$DB_HOST" -U "$DB_USER" -d "$DB_NAME" \
-  -c "UPDATE cwd_user SET credential = '\$2a\$10\$...<hash>...'
-      WHERE user_name = 'admin'
-      AND directory_id = (
-        SELECT id FROM cwd_directory WHERE directory_name = 'Confluence Internal Directory'
-      );"
-
-# 3. For reverse proxy login loops — ensure these headers are set:
+# For reverse proxy login loops — ensure these headers are set:
 # X-Forwarded-Proto: https
 # X-Forwarded-Host: confluence.example.com
 # And server.xml has: proxyName="confluence.example.com" proxyPort="443" scheme="https"
 ```
 
 ```text title="Expected output"
-$2a$10$kL9mN2pQrStUvWxYzAbCdeFgHiJkLmNoPqRsTuVwXyZaBcDeFgHiJ
-(no output — command completes silently)
+(no output: these are manual steps)
 ```
 
 !!! warning "Common errors"

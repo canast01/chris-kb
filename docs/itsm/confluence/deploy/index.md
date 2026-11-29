@@ -50,13 +50,13 @@ Before installing Confluence, confirm the following.
 
 **JDK:**
 
-- Eclipse Temurin (AdoptOpenJDK) 11 or 17 — install separately from the system JDK
+- Use the Java version listed for **your exact Confluence version** in [Supported Platforms](https://confluence.atlassian.com/doc/supported-platforms-207488198.html). Confluence 11.0 needs Java 25.
 - Verify with `java -version` after installation
 - Set `JAVA_HOME` in the environment before running the installer
 
 **Database:**
 
-- PostgreSQL 14.x or 15.x (recommended) or MySQL 8.0.x
+- Use a database version listed for your exact Confluence version. Confluence 11.0 supports PostgreSQL 17, and MySQL 8.4 or 9.7, among others.
 - Create a dedicated database and user before running the setup wizard
 - Encoding: UTF-8; PostgreSQL collation: C
 

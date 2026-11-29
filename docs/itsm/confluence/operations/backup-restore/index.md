@@ -102,6 +102,9 @@ Run from the database server or any host with `pg_dump` installed and network ac
 ```bash
 #!/bin/bash
 # confluence-db-backup.sh
+# Stop on any error, so a failed backup never reaches the cleanup step.
+# Never put a comment after a "\" line continuation: it ends the command early.
+set -euo pipefail
 
 DB_HOST="db.internal.example.com"
 DB_PORT="5432"
@@ -117,17 +120,21 @@ PGPASSWORD="$DB_PASSWORD" pg_dump \
   --host="$DB_HOST" \
   --port="$DB_PORT" \
   --username="$DB_USER" \
-  --format=custom \           # Compressed custom format; faster restore than plain SQL
+  --format=custom \
   --blobs \
   --no-password \
   --verbose \
   --file="$BACKUP_FILE" \
   "$DB_NAME"
 
+# Make sure the file exists and pg_restore can read its contents list before deleting anything.
+# This is not a full test: do regular test restores too.
+[ -s "$BACKUP_FILE" ] || { echo "ERROR: backup is missing or empty" >&2; exit 1; }
+pg_restore --list "$BACKUP_FILE" > /dev/null
 echo "Backup completed: $BACKUP_FILE"
 
 # Retain 30 days
-find "$BACKUP_DIR" -name "*.dump" -mtime +30 -delete
+find "$BACKUP_DIR" -name "confluence_*.dump" -mtime +30 -delete
 ```
 
 
@@ -219,13 +226,18 @@ The shared home contains attachments, the search index, and plugin caches. Back 
 ```bash
 #!/bin/bash
 # confluence-shared-home-backup.sh
+set -euo pipefail
 
 SHARED_HOME="/mnt/confluence-shared"
 BACKUP_DEST="/backup/confluence/shared-home"
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 
-rsync -av --delete \
-  --exclude="index/disk-store/" \    # Exclude volatile in-memory cache dumps
+mkdir -p "$BACKUP_DEST"
+[ -d "$SHARED_HOME/attachments" ] || { echo "ERROR: shared home is not mounted" >&2; exit 1; }
+
+# Skip temporary cache files
+rsync -av \
+  --exclude="index/disk-store/" \
   "$SHARED_HOME/" \
   "${BACKUP_DEST}/${TIMESTAMP}/"
 
@@ -287,35 +299,33 @@ Shared home backup: /backup/confluence/shared-home/20240315_143027/
 ### 1. Restore the Database
 
 ```bash
-# Drop and recreate the target database (CAUTION: destructive)
-psql -U postgres -c "DROP DATABASE IF EXISTS confluencedb;"
-psql -U postgres -c "CREATE DATABASE confluencedb OWNER confluence ENCODING 'UTF8';"
+# Stop Confluence on ALL nodes first. The old database is renamed, not dropped,
+# so you can go back to it. Check that there is enough free space for both.
+( set -euo pipefail
+DB_HOST="db.internal.example.com"
+BACKUP_FILE="/backup/confluence/db/confluence_20260508_020000.dump"
+OLD_DB="confluencedb_old_$(date +%Y%m%d%H%M)"
 
-# Restore from custom-format dump
-pg_restore \
-  --host=db.internal.example.com \
-  --username=postgres \
-  --dbname=confluencedb \
-  --jobs=4 \            # Parallel restore threads
-  --verbose \
-  /backup/confluence/db/confluence_20260508_020000.dump
+# Restore into a new database first. If this fails, the current one is unchanged.
+pg_restore --list "$BACKUP_FILE" > /dev/null
+psql -v ON_ERROR_STOP=1 -h "$DB_HOST" -U postgres -d postgres \
+  -c "CREATE DATABASE confluencedb_new OWNER confluence ENCODING 'UTF8' TEMPLATE template0;"
+pg_restore --exit-on-error --host="$DB_HOST" --username=postgres \
+  --dbname=confluencedb_new --jobs=4 --verbose "$BACKUP_FILE"
+
+# Check the restored data, then switch the names
+read -r -p "Restored data checked? Type yes to switch: " OK
+[ "$OK" = "yes" ]
+psql -v ON_ERROR_STOP=1 -1 -h "$DB_HOST" -U postgres -d postgres \
+  -c "ALTER DATABASE confluencedb RENAME TO $OLD_DB;" \
+  -c "ALTER DATABASE confluencedb_new RENAME TO confluencedb;"
+echo "Old database kept as $OLD_DB. Remove it only after Confluence has been checked."
+)
 ```
 
 
 ```text title="Expected output"
-DROP DATABASE
-CREATE DATABASE
-pg_restore: connecting to database "confluencedb"
-pg_restore: creating SCHEMA "public"
-pg_restore: creating EXTENSION "plpgsql"
-pg_restore: processing data for table "public.spaces"
-pg_restore: processing data for table "public.pages"
-pg_restore: processing data for table "public.attachments"
-pg_restore: executing CONSTRAINT "fk_pages_space_id"
-pg_restore: executing INDEX "idx_pages_created_date"
-pg_restore: restoring table data for table "public.audit_log"
-pg_restore: finished main parallel loop
-pg_restore: completed successfully
+Output varies. The last line gives the name of the old database.
 ```
 
 !!! warning "Common errors"

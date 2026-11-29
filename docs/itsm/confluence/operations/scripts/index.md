@@ -31,46 +31,48 @@ export BACKUP_DIR="/backup/confluence"
 ```bash
 #!/bin/bash
 # stale-page-cleanup.sh
-# Usage: ./stale-page-cleanup.sh [--execute]
-# Without --execute: dry run (report only)
+# 1. ./stale-page-cleanup.sh                    report only: creates a CSV
+# 2. Review the CSV and remove every page you want to KEEP
+# 3. ./stale-page-cleanup.sh --execute FILE.csv  moves only the pages listed to the trash
+# Deleting a page can affect its child pages. Test on one page first.
+set -euo pipefail
 
 DAYS=730        # Pages older than 2 years
-SPACE="ARCHIVE" # Limit to one space (or remove for all spaces)
-EXECUTE=false
-[ "${1:-}" == "--execute" ] && EXECUTE=true
+SPACE="ARCHIVE"
+api() { curl -sSf --max-time 60 -H "Authorization: Bearer $CF_TOKEN" "$@"; }
 
-CQL="space=${SPACE}+AND+type=page+AND+lastModified+<%3D+-${DAYS}d"
+if [ "${1:-}" = "--execute" ]; then
+  REVIEWED="${2:?Give the reviewed CSV file}"
+  IDS=$(tail -n +2 "$REVIEWED" | cut -d, -f1 | tr -d '"\r')
+  [ -n "$IDS" ] || { echo "No pages listed in $REVIEWED"; exit 1; }
+  if grep -qvE '^[0-9]+$' <<< "$IDS"; then echo "ERROR: invalid page ID in $REVIEWED" >&2; exit 1; fi
+  echo "$(wc -l <<< "$IDS" | tr -d ' ') page(s) will be moved to the trash."
+  read -r -p "Type TRASH to continue: " OK
+  [ "$OK" = "TRASH" ] || { echo "Cancelled"; exit 1; }
+  for pid in $IDS; do
+    api -X DELETE "${CF_URL}/rest/api/content/${pid}" > /dev/null
+    echo "Trashed page: $pid"
+  done
+  exit 0
+fi
+
+CQL="space=${SPACE}+AND+type=page+AND+lastModified+<%3D+now(\"-${DAYS}d\")"
 REPORT="stale_pages_$(date +%Y%m%d).csv"
-
-echo "page_id,title,space,last_modified,url" > "$REPORT"
+TMP=$(mktemp); trap 'rm -f "$TMP"' EXIT
+echo "page_id,title,space,last_modified,url" > "$TMP"
 
 start=0; limit=50
 while true; do
-  resp=$(curl -sf \
-    -H "Authorization: Bearer $CF_TOKEN" \
-    "${CF_URL}/rest/api/content/search?cql=${CQL}&limit=${limit}&start=${start}&expand=version,space")
-  
-  count=$(echo "$resp" | jq '.results | length')
+  resp=$(api --globoff "${CF_URL}/rest/api/content/search?cql=${CQL//\"/%22}&limit=${limit}&start=${start}&expand=version,space")
+  count=$(jq -er '.results | length' <<< "$resp")
   [ "$count" -eq 0 ] && break
-
-  echo "$resp" | jq -r '.results[] | [.id, .title, .space.key, .version.when, ._links.webui] | @csv' \
-    >> "$REPORT"
-
-  if [ "$EXECUTE" == "true" ]; then
-    page_ids=$(echo "$resp" | jq -r '.results[].id')
-    for pid in $page_ids; do
-      echo "Trashing page: $pid"
-      curl -sf -X DELETE \
-        -H "Authorization: Bearer $CF_TOKEN" \
-        "${CF_URL}/rest/api/content/${pid}"
-    done
-  fi
-
-  start=$((start + limit))
+  jq -r '.results[] | [.id, (.title | gsub("[\r\n]"; " ")), .space.key, .version.when, ._links.webui] | @csv' \
+    <<< "$resp" >> "$TMP"
+  start=$((start + count))
 done
 
-echo "Report: $REPORT"
-[ "$EXECUTE" == "false" ] && echo "DRY RUN — use --execute to trash pages"
+mv "$TMP" "$REPORT"
+echo "Report: $REPORT. Review it before using --execute."
 ```
 
 ```text title="Expected output"
@@ -94,6 +96,7 @@ DRY RUN — use --execute to trash pages
 #!/bin/bash
 # audit-log-export.sh
 # Exports audit events for the past N days to CSV
+set -euo pipefail   # stop on errors instead of looping forever
 
 DAYS=30
 OUTPUT="confluence_audit_$(date +%Y%m%d).csv"
@@ -108,7 +111,7 @@ while true; do
     -H "Authorization: Bearer $CF_TOKEN" \
     "${CF_URL}/rest/api/audit?startDate=${START_MS}&limit=${limit}&start=${start}")
 
-  count=$(echo "$resp" | jq '.results | length')
+  count=$(echo "$resp" | jq -er '.results | length')
   [ "$count" -eq 0 ] && break
 
   echo "$resp" | jq -r '.results[] | [
@@ -120,7 +123,7 @@ while true; do
     (.description // "")
   ] | @csv' >> "$OUTPUT"
 
-  start=$((start + limit))
+  start=$((start + count))
 done
 
 echo "Audit log exported: $OUTPUT ($(wc -l < "$OUTPUT") records)"
@@ -259,6 +262,7 @@ print("Token rotation complete")
 ```bash
 #!/bin/bash
 # space-permission-audit.sh
+set -euo pipefail   # an incomplete audit must never look complete
 
 OUTPUT="space_permissions_$(date +%Y%m%d).csv"
 echo "space_key,space_name,principal_type,principal,permission" > "$OUTPUT"
@@ -275,11 +279,11 @@ while IFS=$'\t' read -r key name; do
 
   echo "$perms" | jq -r --arg k "$key" --arg n "$name" \
     '.permissions[] | [$k, $n, .subjects.user.results[]?.displayName, .operation.key] | @csv' \
-    >> "$OUTPUT" 2>/dev/null
+    >> "$OUTPUT"
 
   echo "$perms" | jq -r --arg k "$key" --arg n "$name" \
     '.permissions[] | [$k, $n, "group", .subjects.group.results[]?.name, .operation.key] | @csv' \
-    >> "$OUTPUT" 2>/dev/null
+    >> "$OUTPUT"
 done <<< "$spaces"
 
 echo "Permission audit: $OUTPUT ($(wc -l < "$OUTPUT") rows)"

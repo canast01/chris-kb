@@ -292,24 +292,22 @@ curl -s -X PUT -H "Authorization: Bearer $CF_TOKEN" \
     | `{"statusCode":401,"message":"Unauthorized"}` | Ensure `$CF_TOKEN` is set to a valid API token with plugin administration permissions. |
     | `{"statusCode":404,"message":"Plugin not found"}` | Confirm the plugin key `com.example.plugin` exists and is installed by checking the Plugins menu in Confluence. |
 ```bash
-# 1. Stop Confluence on all nodes
+# 1. Stop Confluence on ALL nodes (run this on each one)
 /opt/atlassian/confluence/bin/stop-confluence.sh
 
-# 2. Restore the application install directory
-rm -rf /opt/atlassian/confluence
-cp -rp /opt/atlassian/confluence_backup_${TIMESTAMP} /opt/atlassian/confluence
+# 2. Check the backup, then move the upgraded version aside (don't delete it)
+( set -euo pipefail
+INSTALL_BACKUP="/opt/atlassian/confluence_backup_<timestamp>"   # the exact folder name
+[ -x "$INSTALL_BACKUP/bin/start-confluence.sh" ]
+mv /opt/atlassian/confluence "/opt/atlassian/confluence_failed_$(date +%Y%m%d%H%M)"
+cp -a "$INSTALL_BACKUP" /opt/atlassian/confluence
+)
 
-# 3. Restore the database (if schema was mutated)
-psql -U postgres -c "DROP DATABASE confluencedb;"
-psql -U postgres -c "CREATE DATABASE confluencedb OWNER confluence ENCODING 'UTF8';"
-pg_restore \
-  --host=db.internal.example.com \
-  --username=postgres \
-  --dbname=confluencedb \
-  --jobs=4 \
-  /backup/confluence/db/confluence_pre_upgrade.dump
+# 3. Restore the pre-upgrade database with the steps on the Backup & Restore page.
+#    They keep the current database. Confirm the backup is from BEFORE the upgrade:
+#    changes made after it will be lost.
 
-# 4. Restore shared home if attachments changed (usually not needed for rollback)
+# 4. Restore the shared home (and local home folders) from the same time as the database
 # rsync /backup/confluence/shared-home/pre_upgrade/ /mnt/confluence-shared/
 
 # 5. Start Confluence on the primary node

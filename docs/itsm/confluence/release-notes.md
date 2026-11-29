@@ -15,18 +15,17 @@ Version history and release notes for Confluence.
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+Checked against Atlassian on 2026-11-29.
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 8.9 | 2024-Q3 | Confluence 8.9 — AI companion GA, editor improvements | Not yet verified |
-| 8.8 | 2024-Q2 | Confluence 8.8 — Jira integration updates | Not yet verified |
-| 8.5 | 2023-Q4 | Confluence 8.5 — drag-and-drop page tree | Not yet verified |
-| 8.0 | 2023-Q1 | Confluence 8.0 — new visual editor foundation | Not yet verified |
-| 7.19 | 2022-Q3 | Confluence 7.19 — LTS baseline release | Not yet verified |
+!!! warning "Confluence Data Center is ending"
+    Sales to new customers ended on March 30, 2026. Data Center becomes read-only on
+    **March 28, 2029**. See [Atlassian's timeline](https://www.atlassian.com/licensing/data-center-end-of-life).
+
+| Version | Support ends | Summary | Notes |
+|---------|--------------|---------|-------|
+| 11.0 | 2028-10-08 | Latest version | [Support policy](https://confluence.atlassian.com/support/atlassian-support-end-of-life-policy-201851003.html) |
+| 10.2 | 2027-12-02 | Long Term Support | [Support policy](https://confluence.atlassian.com/support/atlassian-support-end-of-life-policy-201851003.html) |
+| 9.2 | **2026-12-10** | Long Term Support: plan upgrades now | [Support policy](https://confluence.atlassian.com/support/atlassian-support-end-of-life-policy-201851003.html) |
 
 ## Key Terminology
 
