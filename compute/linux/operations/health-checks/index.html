@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — Health Checks", "url": "https://chrisanastasiadis.com/compute/linux/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Routine checks, service validation, and status verification.", "dateModified": "2026-11-23", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — Health Checks", "url": "https://chrisanastasiadis.com/compute/linux/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Routine checks, service validation, and status verification.", "dateModified": "2026-11-29", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -8701,20 +8701,20 @@ Routine checks, service validation, and status verification.
 </table>
 </div>
 <h2 id="remote-log-forwarding-rsyslog">Remote Log Forwarding (rsyslog)<a class="headerlink" href="#remote-log-forwarding-rsyslog" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># /etc/rsyslog.d/90-remote.conf — forward all logs via TCP to centralised syslog</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>*.*<span class="w"> </span>action<span class="o">(</span><span class="nv">type</span><span class="o">=</span><span class="s2">"omfwd"</span>
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="w">    </span><span class="nv">target</span><span class="o">=</span><span class="s2">"syslog.example.local"</span>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="w">    </span><span class="nv">port</span><span class="o">=</span><span class="s2">"514"</span>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="w">    </span><span class="nv">protocol</span><span class="o">=</span><span class="s2">"tcp"</span><span class="o">)</span>
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="c1"># Restart rsyslog</span>
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>rsyslog
-<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>
-<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a><span class="c1"># Verify TCP connection to syslog server</span>
-<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>ss<span class="w"> </span>-tnp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>:514
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a># /etc/rsyslog.d/90-remote.conf — forward all logs via TCP to centralised syslog
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>*.* action(type="omfwd"
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>    target="syslog.example.local"
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>    port="514"
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>    protocol="tcp")
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>tcp    ESTABLISHED 0      0      192.168.10.45:52847      203.0.113.22:514    users:(("rsyslogd",pid=2847,fd=3))
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>tcp    LISTEN      0      128    0.0.0.0:514              0.0.0.0:*
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="c1"># Restart rsyslog</span>
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>rsyslog
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>
+<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="c1"># Verify TCP connection to syslog server</span>
+<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>ss<span class="w"> </span>-tnp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>:514
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>tcp    ESTABLISHED 0      0      192.168.10.45:52847      203.0.113.22:514    users:(("rsyslogd",pid=2847,fd=3))
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>tcp    LISTEN      0      128    0.0.0.0:514              0.0.0.0:*
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8742,23 +8742,23 @@ Routine checks, service validation, and status verification.
 </table>
 </div>
 <h2 id="journal-size-management">Journal Size Management<a class="headerlink" href="#journal-size-management" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># Check journal disk usage</span>
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>journalctl<span class="w"> </span>--disk-usage
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="c1"># Vacuum to keep last 7 days</span>
-<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>journalctl<span class="w"> </span>--vacuum-time<span class="o">=</span>7d
-<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>
-<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a><span class="c1"># Vacuum to size limit</span>
-<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>journalctl<span class="w"> </span>--vacuum-size<span class="o">=</span>500M
-<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>
-<a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a><span class="c1"># Persistent journal size cap in /etc/systemd/journald.conf:</span>
-<a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a><span class="c1"># SystemMaxUse=2G</span>
-<a id="__codelineno-26-12" name="__codelineno-26-12" href="#__codelineno-26-12"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>systemd-journald
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="c1"># Check journal disk usage</span>
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>journalctl<span class="w"> </span>--disk-usage
+<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>
+<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a><span class="c1"># Vacuum to keep last 7 days</span>
+<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a>journalctl<span class="w"> </span>--vacuum-time<span class="o">=</span>7d
+<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a>
+<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a><span class="c1"># Vacuum to size limit</span>
+<a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a>journalctl<span class="w"> </span>--vacuum-size<span class="o">=</span>500M
+<a id="__codelineno-27-9" name="__codelineno-27-9" href="#__codelineno-27-9"></a>
+<a id="__codelineno-27-10" name="__codelineno-27-10" href="#__codelineno-27-10"></a><span class="c1"># Persistent journal size cap in /etc/systemd/journald.conf:</span>
+<a id="__codelineno-27-11" name="__codelineno-27-11" href="#__codelineno-27-11"></a><span class="c1"># SystemMaxUse=2G</span>
+<a id="__codelineno-27-12" name="__codelineno-27-12" href="#__codelineno-27-12"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>systemd-journald
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>Journals take up 1.2G on disk.
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>Vacuumed journals to 7 days old (removed 450M).
-<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>Vacuumed journals to 500M.
-<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>Journals take up 1.2G on disk.
+<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>Vacuumed journals to 7 days old (removed 450M).
+<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>Vacuumed journals to 500M.
+<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a>(no output — command completes silently)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8784,44 +8784,44 @@ Routine checks, service validation, and status verification.
 <hr />
 <h2 id="cpu-health">CPU Health<a class="headerlink" href="#cpu-health" title="Permanent link">&para;</a></h2>
 <p>Commands to assess CPU utilisation and identify processes causing high load.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="c1"># Load average vs. CPU count — load &gt; nCPUs indicates saturation</span>
-<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>nproc
-<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>uptime
-<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a>
-<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a><span class="c1"># Snapshot of CPU usage by process</span>
-<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a>top<span class="w"> </span>-bn1<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a>
-<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a><span class="c1"># Per-CPU utilisation over 3 samples</span>
-<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a>mpstat<span class="w"> </span>-P<span class="w"> </span>ALL<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">3</span>
-<a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a>
-<a id="__codelineno-28-11" name="__codelineno-28-11" href="#__codelineno-28-11"></a><span class="c1"># Top CPU-consuming processes</span>
-<a id="__codelineno-28-12" name="__codelineno-28-12" href="#__codelineno-28-12"></a>ps<span class="w"> </span>aux<span class="w"> </span>--sort<span class="o">=</span>-%cpu<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-15
-<a id="__codelineno-28-13" name="__codelineno-28-13" href="#__codelineno-28-13"></a>
-<a id="__codelineno-28-14" name="__codelineno-28-14" href="#__codelineno-28-14"></a><span class="c1"># Processor interrupt and context-switch rates</span>
-<a id="__codelineno-28-15" name="__codelineno-28-15" href="#__codelineno-28-15"></a>vmstat<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">5</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="c1"># Load average vs. CPU count — load &gt; nCPUs indicates saturation</span>
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>nproc
+<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>uptime
+<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>
+<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a><span class="c1"># Snapshot of CPU usage by process</span>
+<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a>top<span class="w"> </span>-bn1<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
+<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a>
+<a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a><span class="c1"># Per-CPU utilisation over 3 samples</span>
+<a id="__codelineno-29-9" name="__codelineno-29-9" href="#__codelineno-29-9"></a>mpstat<span class="w"> </span>-P<span class="w"> </span>ALL<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">3</span>
+<a id="__codelineno-29-10" name="__codelineno-29-10" href="#__codelineno-29-10"></a>
+<a id="__codelineno-29-11" name="__codelineno-29-11" href="#__codelineno-29-11"></a><span class="c1"># Top CPU-consuming processes</span>
+<a id="__codelineno-29-12" name="__codelineno-29-12" href="#__codelineno-29-12"></a>ps<span class="w"> </span>aux<span class="w"> </span>--sort<span class="o">=</span>-%cpu<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-15
+<a id="__codelineno-29-13" name="__codelineno-29-13" href="#__codelineno-29-13"></a>
+<a id="__codelineno-29-14" name="__codelineno-29-14" href="#__codelineno-29-14"></a><span class="c1"># Processor interrupt and context-switch rates</span>
+<a id="__codelineno-29-15" name="__codelineno-29-15" href="#__codelineno-29-15"></a>vmstat<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">5</span>
 </code></pre></div>
-<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>8
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a> 10:47:23 up 14 days, 3:22,  2 users,  load average: 2.14, 1.89, 1.76
-<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>top - 10:47:23 up 14 days,  3:22,  2 users,  load average: 2.14, 1.89, 1.76
-<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>Tasks: 247 total,   3 running, 244 sleeping,   0 stopped,   0 zombie
-<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>%Cpu(s):  18.2 us,  4.1 sy,  0.0 ni, 77.1 id,  0.4 wa,  0.1 hi,  0.1 si,  0.0 st
-<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a>MiB Mem :  32014.5 total,  8421.3 free,  14562.1 used,  9031.1 buff/cache
-<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a>MiB Swap:   4096.0 total,   4096.0 free,      0.0 used.  16891.2 avail Mem
-<a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a>    PID USER      PR  NI    VIRT    RES  SHR S  %CPU %MEM     TIME+ COMMAND
-<a id="__codelineno-29-9" name="__codelineno-29-9" href="#__codelineno-29-9"></a>  14782 appuser   20   0 2847364 1.2g 142m S  24.5 3.9   45:12.88 java
-<a id="__codelineno-29-10" name="__codelineno-29-10" href="#__codelineno-29-10"></a>  18934 postgres  20   0  892456 521m  48m S  12.3 1.6   28:44.21 postgres
-<a id="__codelineno-29-11" name="__codelineno-29-11" href="#__codelineno-29-11"></a>   2156 root      20   0  156248  18m   8m S   8.7 0.1    3:21.15 sshd
-<a id="__codelineno-29-12" name="__codelineno-29-12" href="#__codelineno-29-12"></a>   1847 root      20   0  245632  42m  12m S   4.2 0.1    1:09.44 systemd-journal
-<a id="__codelineno-29-13" name="__codelineno-29-13" href="#__codelineno-29-13"></a>Linux 5.15.0-91-generic (prod-app-01)   10/18/2024  _x86_64_    (8 CPU)
-<a id="__codelineno-29-14" name="__codelineno-29-14" href="#__codelineno-29-14"></a>Average:     CPU    %usr   %nice    %sys %iowait   %irq  %soft  %steal  %guest  %gnice
-<a id="__codelineno-29-15" name="__codelineno-29-15" href="#__codelineno-29-15"></a>Average:       0   19.34    0.00    4.12    0.89   0.01   0.23    0.00    0.00    0.00
-<a id="__codelineno-29-16" name="__codelineno-29-16" href="#__codelineno-29-16"></a>Average:       1   21.45    0.00    3.87    1.02   0.02   0.19    0.00    0.00    0.00
-<a id="__codelineno-29-17" name="__codelineno-29-17" href="#__codelineno-29-17"></a>Average:       2   17.89    0.00    4.34    0.76   0.00   0.31    0.00    0.00    0.00
-<a id="__codelineno-29-18" name="__codelineno-29-18" href="#__codelineno-29-18"></a>Average:       3   18.12    0.00    4.01    0.95   0.01   0.25    0.00    0.00    0.00
-<a id="__codelineno-29-19" name="__codelineno-29-19" href="#__codelineno-29-19"></a>Average:     CPU    %usr   %nice    %sys %iowait   %irq  %soft  %steal  %guest  %gnice
-<a id="__codelineno-29-20" name="__codelineno-29-20" href="#__codelineno-29-20"></a>Average:   all   19.20    0.00    4.09    0.91   0.01   0.25    0.00    0.00    0.00
-<a id="__codelineno-29-21" name="__codelineno-29-21" href="#__codelineno-29-21"></a>USER       PID %CPU %MEM    VSZ   RSS CMD
-<a id="__codelineno-29-22" name="__codelineno-29-22" href="#__codelineno-29-22"></a>appuser  14782 24.5  3.9 2847364 1265408
+<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>8
+<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a> 10:47:23 up 14 days, 3:22,  2 users,  load average: 2.14, 1.89, 1.76
+<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>top - 10:47:23 up 14 days,  3:22,  2 users,  load average: 2.14, 1.89, 1.76
+<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a>Tasks: 247 total,   3 running, 244 sleeping,   0 stopped,   0 zombie
+<a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a>%Cpu(s):  18.2 us,  4.1 sy,  0.0 ni, 77.1 id,  0.4 wa,  0.1 hi,  0.1 si,  0.0 st
+<a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a>MiB Mem :  32014.5 total,  8421.3 free,  14562.1 used,  9031.1 buff/cache
+<a id="__codelineno-30-7" name="__codelineno-30-7" href="#__codelineno-30-7"></a>MiB Swap:   4096.0 total,   4096.0 free,      0.0 used.  16891.2 avail Mem
+<a id="__codelineno-30-8" name="__codelineno-30-8" href="#__codelineno-30-8"></a>    PID USER      PR  NI    VIRT    RES  SHR S  %CPU %MEM     TIME+ COMMAND
+<a id="__codelineno-30-9" name="__codelineno-30-9" href="#__codelineno-30-9"></a>  14782 appuser   20   0 2847364 1.2g 142m S  24.5 3.9   45:12.88 java
+<a id="__codelineno-30-10" name="__codelineno-30-10" href="#__codelineno-30-10"></a>  18934 postgres  20   0  892456 521m  48m S  12.3 1.6   28:44.21 postgres
+<a id="__codelineno-30-11" name="__codelineno-30-11" href="#__codelineno-30-11"></a>   2156 root      20   0  156248  18m   8m S   8.7 0.1    3:21.15 sshd
+<a id="__codelineno-30-12" name="__codelineno-30-12" href="#__codelineno-30-12"></a>   1847 root      20   0  245632  42m  12m S   4.2 0.1    1:09.44 systemd-journal
+<a id="__codelineno-30-13" name="__codelineno-30-13" href="#__codelineno-30-13"></a>Linux 5.15.0-91-generic (prod-app-01)   10/18/2024  _x86_64_    (8 CPU)
+<a id="__codelineno-30-14" name="__codelineno-30-14" href="#__codelineno-30-14"></a>Average:     CPU    %usr   %nice    %sys %iowait   %irq  %soft  %steal  %guest  %gnice
+<a id="__codelineno-30-15" name="__codelineno-30-15" href="#__codelineno-30-15"></a>Average:       0   19.34    0.00    4.12    0.89   0.01   0.23    0.00    0.00    0.00
+<a id="__codelineno-30-16" name="__codelineno-30-16" href="#__codelineno-30-16"></a>Average:       1   21.45    0.00    3.87    1.02   0.02   0.19    0.00    0.00    0.00
+<a id="__codelineno-30-17" name="__codelineno-30-17" href="#__codelineno-30-17"></a>Average:       2   17.89    0.00    4.34    0.76   0.00   0.31    0.00    0.00    0.00
+<a id="__codelineno-30-18" name="__codelineno-30-18" href="#__codelineno-30-18"></a>Average:       3   18.12    0.00    4.01    0.95   0.01   0.25    0.00    0.00    0.00
+<a id="__codelineno-30-19" name="__codelineno-30-19" href="#__codelineno-30-19"></a>Average:     CPU    %usr   %nice    %sys %iowait   %irq  %soft  %steal  %guest  %gnice
+<a id="__codelineno-30-20" name="__codelineno-30-20" href="#__codelineno-30-20"></a>Average:   all   19.20    0.00    4.09    0.91   0.01   0.25    0.00    0.00    0.00
+<a id="__codelineno-30-21" name="__codelineno-30-21" href="#__codelineno-30-21"></a>USER       PID %CPU %MEM    VSZ   RSS CMD
+<a id="__codelineno-30-22" name="__codelineno-30-22" href="#__codelineno-30-22"></a>appuser  14782 24.5  3.9 2847364 1265408
 </code></pre></div>
 What to look for:
 - Load average 1-minute value consistently above <code>nproc</code> output indicates CPU saturation.
@@ -8831,48 +8831,48 @@ What to look for:
 <hr />
 <h2 id="memory-health">Memory Health<a class="headerlink" href="#memory-health" title="Permanent link">&para;</a></h2>
 <p>Commands to assess memory availability and detect Out-of-Memory (OOM) events.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="c1"># Summary: total / used / free / available</span>
-<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>free<span class="w"> </span>-h
-<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>
-<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a><span class="c1"># Detailed breakdown from kernel</span>
-<a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a>cat<span class="w"> </span>/proc/meminfo<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"MemTotal|MemFree|MemAvailable|SwapTotal|SwapFree|Cached|Buffers"</span>
-<a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a>
-<a id="__codelineno-30-7" name="__codelineno-30-7" href="#__codelineno-30-7"></a><span class="c1"># Top memory-consuming processes</span>
-<a id="__codelineno-30-8" name="__codelineno-30-8" href="#__codelineno-30-8"></a>ps<span class="w"> </span>aux<span class="w"> </span>--sort<span class="o">=</span>-%mem<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-15
-<a id="__codelineno-30-9" name="__codelineno-30-9" href="#__codelineno-30-9"></a>
-<a id="__codelineno-30-10" name="__codelineno-30-10" href="#__codelineno-30-10"></a><span class="c1"># OOM kill events</span>
-<a id="__codelineno-30-11" name="__codelineno-30-11" href="#__codelineno-30-11"></a>journalctl<span class="w"> </span>-k<span class="w"> </span>--since<span class="w"> </span><span class="s2">"24 hours ago"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"oom\|killed process\|out of memory"</span>
-<a id="__codelineno-30-12" name="__codelineno-30-12" href="#__codelineno-30-12"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"out of memory"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-10
-<a id="__codelineno-30-13" name="__codelineno-30-13" href="#__codelineno-30-13"></a>
-<a id="__codelineno-30-14" name="__codelineno-30-14" href="#__codelineno-30-14"></a><span class="c1"># Swap usage — high swap usage with low available RAM = memory pressure</span>
-<a id="__codelineno-30-15" name="__codelineno-30-15" href="#__codelineno-30-15"></a>swapon<span class="w"> </span>--show
+<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="c1"># Summary: total / used / free / available</span>
+<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>free<span class="w"> </span>-h
+<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>
+<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a><span class="c1"># Detailed breakdown from kernel</span>
+<a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a>cat<span class="w"> </span>/proc/meminfo<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"MemTotal|MemFree|MemAvailable|SwapTotal|SwapFree|Cached|Buffers"</span>
+<a id="__codelineno-31-6" name="__codelineno-31-6" href="#__codelineno-31-6"></a>
+<a id="__codelineno-31-7" name="__codelineno-31-7" href="#__codelineno-31-7"></a><span class="c1"># Top memory-consuming processes</span>
+<a id="__codelineno-31-8" name="__codelineno-31-8" href="#__codelineno-31-8"></a>ps<span class="w"> </span>aux<span class="w"> </span>--sort<span class="o">=</span>-%mem<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-15
+<a id="__codelineno-31-9" name="__codelineno-31-9" href="#__codelineno-31-9"></a>
+<a id="__codelineno-31-10" name="__codelineno-31-10" href="#__codelineno-31-10"></a><span class="c1"># OOM kill events</span>
+<a id="__codelineno-31-11" name="__codelineno-31-11" href="#__codelineno-31-11"></a>journalctl<span class="w"> </span>-k<span class="w"> </span>--since<span class="w"> </span><span class="s2">"24 hours ago"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"oom\|killed process\|out of memory"</span>
+<a id="__codelineno-31-12" name="__codelineno-31-12" href="#__codelineno-31-12"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"out of memory"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-10
+<a id="__codelineno-31-13" name="__codelineno-31-13" href="#__codelineno-31-13"></a>
+<a id="__codelineno-31-14" name="__codelineno-31-14" href="#__codelineno-31-14"></a><span class="c1"># Swap usage — high swap usage with low available RAM = memory pressure</span>
+<a id="__codelineno-31-15" name="__codelineno-31-15" href="#__codelineno-31-15"></a>swapon<span class="w"> </span>--show
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>total        used        free      shared  buff/cache   available
-<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>Mem:           31Gi       18Gi       2.1Gi       512Mi        10Gi       12Gi
-<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>Swap:          8.0Gi      1.2Gi       6.8Gi
-<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a>
-<a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a>MemTotal:       32768000 kB
-<a id="__codelineno-31-6" name="__codelineno-31-6" href="#__codelineno-31-6"></a>MemFree:         2211840 kB
-<a id="__codelineno-31-7" name="__codelineno-31-7" href="#__codelineno-31-7"></a>MemAvailable:   12582912 kB
-<a id="__codelineno-31-8" name="__codelineno-31-8" href="#__codelineno-31-8"></a>SwapTotal:       8388608 kB
-<a id="__codelineno-31-9" name="__codelineno-31-9" href="#__codelineno-31-9"></a>SwapFree:        7127040 kB
-<a id="__codelineno-31-10" name="__codelineno-31-10" href="#__codelineno-31-10"></a>Cached:          8912384 kB
-<a id="__codelineno-31-11" name="__codelineno-31-11" href="#__codelineno-31-11"></a>Buffers:         1048576 kB
-<a id="__codelineno-31-12" name="__codelineno-31-12" href="#__codelineno-31-12"></a>
-<a id="__codelineno-31-13" name="__codelineno-31-13" href="#__codelineno-31-13"></a>USER       PID %CPU %MEM    VSZ   RSS COMMAND
-<a id="__codelineno-31-14" name="__codelineno-31-14" href="#__codelineno-31-14"></a>root      2847 12.3 22.1 4521280 7340156 java -Xmx8g -jar application.jar
-<a id="__codelineno-31-15" name="__codelineno-31-15" href="#__codelineno-31-15"></a>postgres  1523  8.7 18.9 2891456 6291456 postgres: writer
-<a id="__codelineno-31-16" name="__codelineno-31-16" href="#__codelineno-31-16"></a>www-data  3102  3.2  9.4 1024512 3145728 python3 /opt/app/server.py
-<a id="__codelineno-31-17" name="__codelineno-31-17" href="#__codelineno-31-17"></a>root      1024  2.1  5.3  512000 1757184 /usr/sbin/mysqld
-<a id="__codelineno-31-18" name="__codelineno-31-18" href="#__codelineno-31-18"></a>root       892  1.8  3.2  256000 1048576 /usr/bin/redis-server
-<a id="__codelineno-31-19" name="__codelineno-31-19" href="#__codelineno-31-19"></a>root      4521  0.9  2.1  128000  696320 node /srv/api/index.js
-<a id="__codelineno-31-20" name="__codelineno-31-20" href="#__codelineno-31-20"></a>...
-<a id="__codelineno-31-21" name="__codelineno-31-21" href="#__codelineno-31-21"></a>
-<a id="__codelineno-31-22" name="__codelineno-31-22" href="#__codelineno-31-22"></a>Nov 18 14:32:15 prod-db-01 kernel: [2847.123456] Out of memory: Kill process 2847 (java) score 892 or sacrifice child
-<a id="__codelineno-31-23" name="__codelineno-31-23" href="#__codelineno-31-23"></a>Nov 18 14:32:16 prod-db-01 kernel: [2847.234567] Killed process 2847 (java) total-vm:4521280kB, anon-rss:7340156kB, file-rss:0kB, shmem-rss:0kB, UID:0 pgtables:18432kB oom_score_adj:0
-<a id="__codelineno-31-24" name="__codelineno-31-24" href="#__codelineno-31-24"></a>
-<a id="__codelineno-31-25" name="__codelineno-31-25" href="#__codelineno-31-25"></a>NAME      TYPE SIZE USED PRIO
-<a id="__codelineno-31-26" name="__codelineno-31-26" href="#__codelineno-31-26"></a>/dev/sda3 partition 8.0G 1.2G   -2
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>total        used        free      shared  buff/cache   available
+<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>Mem:           31Gi       18Gi       2.1Gi       512Mi        10Gi       12Gi
+<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>Swap:          8.0Gi      1.2Gi       6.8Gi
+<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a>
+<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a>MemTotal:       32768000 kB
+<a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a>MemFree:         2211840 kB
+<a id="__codelineno-32-7" name="__codelineno-32-7" href="#__codelineno-32-7"></a>MemAvailable:   12582912 kB
+<a id="__codelineno-32-8" name="__codelineno-32-8" href="#__codelineno-32-8"></a>SwapTotal:       8388608 kB
+<a id="__codelineno-32-9" name="__codelineno-32-9" href="#__codelineno-32-9"></a>SwapFree:        7127040 kB
+<a id="__codelineno-32-10" name="__codelineno-32-10" href="#__codelineno-32-10"></a>Cached:          8912384 kB
+<a id="__codelineno-32-11" name="__codelineno-32-11" href="#__codelineno-32-11"></a>Buffers:         1048576 kB
+<a id="__codelineno-32-12" name="__codelineno-32-12" href="#__codelineno-32-12"></a>
+<a id="__codelineno-32-13" name="__codelineno-32-13" href="#__codelineno-32-13"></a>USER       PID %CPU %MEM    VSZ   RSS COMMAND
+<a id="__codelineno-32-14" name="__codelineno-32-14" href="#__codelineno-32-14"></a>root      2847 12.3 22.1 4521280 7340156 java -Xmx8g -jar application.jar
+<a id="__codelineno-32-15" name="__codelineno-32-15" href="#__codelineno-32-15"></a>postgres  1523  8.7 18.9 2891456 6291456 postgres: writer
+<a id="__codelineno-32-16" name="__codelineno-32-16" href="#__codelineno-32-16"></a>www-data  3102  3.2  9.4 1024512 3145728 python3 /opt/app/server.py
+<a id="__codelineno-32-17" name="__codelineno-32-17" href="#__codelineno-32-17"></a>root      1024  2.1  5.3  512000 1757184 /usr/sbin/mysqld
+<a id="__codelineno-32-18" name="__codelineno-32-18" href="#__codelineno-32-18"></a>root       892  1.8  3.2  256000 1048576 /usr/bin/redis-server
+<a id="__codelineno-32-19" name="__codelineno-32-19" href="#__codelineno-32-19"></a>root      4521  0.9  2.1  128000  696320 node /srv/api/index.js
+<a id="__codelineno-32-20" name="__codelineno-32-20" href="#__codelineno-32-20"></a>...
+<a id="__codelineno-32-21" name="__codelineno-32-21" href="#__codelineno-32-21"></a>
+<a id="__codelineno-32-22" name="__codelineno-32-22" href="#__codelineno-32-22"></a>Nov 18 14:32:15 prod-db-01 kernel: [2847.123456] Out of memory: Kill process 2847 (java) score 892 or sacrifice child
+<a id="__codelineno-32-23" name="__codelineno-32-23" href="#__codelineno-32-23"></a>Nov 18 14:32:16 prod-db-01 kernel: [2847.234567] Killed process 2847 (java) total-vm:4521280kB, anon-rss:7340156kB, file-rss:0kB, shmem-rss:0kB, UID:0 pgtables:18432kB oom_score_adj:0
+<a id="__codelineno-32-24" name="__codelineno-32-24" href="#__codelineno-32-24"></a>
+<a id="__codelineno-32-25" name="__codelineno-32-25" href="#__codelineno-32-25"></a>NAME      TYPE SIZE USED PRIO
+<a id="__codelineno-32-26" name="__codelineno-32-26" href="#__codelineno-32-26"></a>/dev/sda3 partition 8.0G 1.2G   -2
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8907,52 +8907,52 @@ What to look for:
 <hr />
 <h2 id="disk-and-filesystem-health">Disk and Filesystem Health<a class="headerlink" href="#disk-and-filesystem-health" title="Permanent link">&para;</a></h2>
 <p>Commands to assess filesystem usage, I/O performance, and detect disk errors.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="c1"># Filesystem usage — flag anything above 85%</span>
-<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>df<span class="w"> </span>-h<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'NR==1 || $5+0 &gt; 80'</span>
-<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>
-<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a><span class="c1"># Inode usage — can fill independently of block usage</span>
-<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a>df<span class="w"> </span>-i<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'NR==1 || $5+0 &gt; 80'</span>
-<a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a>
-<a id="__codelineno-32-7" name="__codelineno-32-7" href="#__codelineno-32-7"></a><span class="c1"># I/O statistics — await (ms) and utilisation per device</span>
-<a id="__codelineno-32-8" name="__codelineno-32-8" href="#__codelineno-32-8"></a>iostat<span class="w"> </span>-xz<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">3</span>
-<a id="__codelineno-32-9" name="__codelineno-32-9" href="#__codelineno-32-9"></a>
-<a id="__codelineno-32-10" name="__codelineno-32-10" href="#__codelineno-32-10"></a><span class="c1"># Disk errors in kernel ring buffer</span>
-<a id="__codelineno-32-11" name="__codelineno-32-11" href="#__codelineno-32-11"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"error|failed|reset|timeout|I/O error"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"sd[a-z]|nvme|dm-"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-<a id="__codelineno-32-12" name="__codelineno-32-12" href="#__codelineno-32-12"></a>
-<a id="__codelineno-32-13" name="__codelineno-32-13" href="#__codelineno-32-13"></a><span class="c1"># Large files or directories consuming unexpected space</span>
-<a id="__codelineno-32-14" name="__codelineno-32-14" href="#__codelineno-32-14"></a>du<span class="w"> </span>-sh<span class="w"> </span>/var/log/*<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-h<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-10
-<a id="__codelineno-32-15" name="__codelineno-32-15" href="#__codelineno-32-15"></a>du<span class="w"> </span>-sh<span class="w"> </span>/tmp/*<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-h<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-10
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>Filesystem     Size  Used Avail Use% Mounted on
-<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>/dev/sda1       50G   43G  4.2G  87% /
-<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>/dev/sda2      200G  156G   35G  82% /home
-<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a>/dev/sdb1      500G  425G   62G  86% /data
-<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a>
-<a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a>Filesystem     Inodes IUsed IFree IUse% Mounted on
-<a id="__codelineno-33-7" name="__codelineno-33-7" href="#__codelineno-33-7"></a>/dev/sda1     3276800 2891456 385344   88% /
-<a id="__codelineno-33-8" name="__codelineno-33-8" href="#__codelineno-33-8"></a>/dev/sda2     13107200 9437184 3670016  72% /home
+<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="c1"># Filesystem usage — flag anything above 85%</span>
+<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>df<span class="w"> </span>-h<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'NR==1 || $5+0 &gt; 80'</span>
+<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>
+<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a><span class="c1"># Inode usage — can fill independently of block usage</span>
+<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a>df<span class="w"> </span>-i<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'NR==1 || $5+0 &gt; 80'</span>
+<a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a>
+<a id="__codelineno-33-7" name="__codelineno-33-7" href="#__codelineno-33-7"></a><span class="c1"># I/O statistics — await (ms) and utilisation per device</span>
+<a id="__codelineno-33-8" name="__codelineno-33-8" href="#__codelineno-33-8"></a>iostat<span class="w"> </span>-xz<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">3</span>
 <a id="__codelineno-33-9" name="__codelineno-33-9" href="#__codelineno-33-9"></a>
-<a id="__codelineno-33-10" name="__codelineno-33-10" href="#__codelineno-33-10"></a>Linux 5.15.0-91-generic (prod-db-01)    01/22/2025  _x86_64_    (16 CPU)
-<a id="__codelineno-33-11" name="__codelineno-33-11" href="#__codelineno-33-11"></a>
-<a id="__codelineno-33-12" name="__codelineno-33-12" href="#__codelineno-33-12"></a>Device            r/s     w/s     rMB/s     wMB/s   rrqm/s   wrqm/s  await svctm  %util
-<a id="__codelineno-33-13" name="__codelineno-33-13" href="#__codelineno-33-13"></a>sda             142.3   87.6      8.2      12.4     12.1     34.2   18.4   2.1  47.3
-<a id="__codelineno-33-14" name="__codelineno-33-14" href="#__codelineno-33-14"></a>sdb              89.1   156.2     5.1      24.7      8.3     28.9   22.7   1.8  43.9
-<a id="__codelineno-33-15" name="__codelineno-33-15" href="#__codelineno-33-15"></a>nvme0n1         312.4   203.1     18.6     31.2     0.0      0.0   12.1   0.9  51.6
-<a id="__codelineno-33-16" name="__codelineno-33-16" href="#__codelineno-33-16"></a>
-<a id="__codelineno-33-17" name="__codelineno-33-17" href="#__codelineno-33-17"></a>[12847.234521] sd 2:0:0:0: [sda] Assuming drive cache: write through
-<a id="__codelineno-33-18" name="__codelineno-33-18" href="#__codelineno-33-18"></a>[15234.891234] EXT4-fs error (device sda1): ext4_mb_generate_buddy:805: group 1234 block bitmap corrupted
-<a id="__codelineno-33-19" name="__codelineno-33-19" href="#__codelineno-33-19"></a>[18392.456789] I/O error, dev sda, sector 2048576 op 0x0:(READ) flags 0x0 phys_seg 1 prio class 0
-<a id="__codelineno-33-20" name="__codelineno-33-20" href="#__codelineno-33-20"></a>
-<a id="__codelineno-33-21" name="__codelineno-33-21" href="#__codelineno-33-21"></a>1.2G    /var/log/syslog
-<a id="__codelineno-33-22" name="__codelineno-33-22" href="#__codelineno-33-22"></a>856M    /var/log/auth.log
-<a id="__codelineno-33-23" name="__codelineno-33-23" href="#__codelineno-33-23"></a>234M    /var/log/kern.log
-<a id="__codelineno-33-24" name="__codelineno-33-24" href="#__codelineno-33-24"></a>128M    /var/log/apache2/access.log
-<a id="__codelineno-33-25" name="__codelineno-33-25" href="#__codelineno-33-25"></a>89M /var/log/apache2/error.log
-<a id="__codelineno-33-26" name="__codelineno-33-26" href="#__codelineno-33-26"></a>...
-<a id="__codelineno-33-27" name="__codelineno-33-27" href="#__codelineno-33-27"></a>
-<a id="__codelineno-33-28" name="__codelineno-33-28" href="#__codelineno-33-28"></a>45M /tmp/backup_20250122.tar.gz
-<a id="__codelineno-33-29" name="__codelineno-33-29" href="#__codelineno-33-29"></a>12M /tmp/cache_build_artifacts
-<a id="__codelineno-33-30" name="__codelineno-33-30" href="#__codelineno-33-30"></a>8.4M    /tmp/session_data
+<a id="__codelineno-33-10" name="__codelineno-33-10" href="#__codelineno-33-10"></a><span class="c1"># Disk errors in kernel ring buffer</span>
+<a id="__codelineno-33-11" name="__codelineno-33-11" href="#__codelineno-33-11"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"error|failed|reset|timeout|I/O error"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"sd[a-z]|nvme|dm-"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
+<a id="__codelineno-33-12" name="__codelineno-33-12" href="#__codelineno-33-12"></a>
+<a id="__codelineno-33-13" name="__codelineno-33-13" href="#__codelineno-33-13"></a><span class="c1"># Large files or directories consuming unexpected space</span>
+<a id="__codelineno-33-14" name="__codelineno-33-14" href="#__codelineno-33-14"></a>du<span class="w"> </span>-sh<span class="w"> </span>/var/log/*<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-h<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-10
+<a id="__codelineno-33-15" name="__codelineno-33-15" href="#__codelineno-33-15"></a>du<span class="w"> </span>-sh<span class="w"> </span>/tmp/*<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-h<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-10
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>Filesystem     Size  Used Avail Use% Mounted on
+<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>/dev/sda1       50G   43G  4.2G  87% /
+<a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a>/dev/sda2      200G  156G   35G  82% /home
+<a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a>/dev/sdb1      500G  425G   62G  86% /data
+<a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a>
+<a id="__codelineno-34-6" name="__codelineno-34-6" href="#__codelineno-34-6"></a>Filesystem     Inodes IUsed IFree IUse% Mounted on
+<a id="__codelineno-34-7" name="__codelineno-34-7" href="#__codelineno-34-7"></a>/dev/sda1     3276800 2891456 385344   88% /
+<a id="__codelineno-34-8" name="__codelineno-34-8" href="#__codelineno-34-8"></a>/dev/sda2     13107200 9437184 3670016  72% /home
+<a id="__codelineno-34-9" name="__codelineno-34-9" href="#__codelineno-34-9"></a>
+<a id="__codelineno-34-10" name="__codelineno-34-10" href="#__codelineno-34-10"></a>Linux 5.15.0-91-generic (prod-db-01)    01/22/2025  _x86_64_    (16 CPU)
+<a id="__codelineno-34-11" name="__codelineno-34-11" href="#__codelineno-34-11"></a>
+<a id="__codelineno-34-12" name="__codelineno-34-12" href="#__codelineno-34-12"></a>Device            r/s     w/s     rMB/s     wMB/s   rrqm/s   wrqm/s  await svctm  %util
+<a id="__codelineno-34-13" name="__codelineno-34-13" href="#__codelineno-34-13"></a>sda             142.3   87.6      8.2      12.4     12.1     34.2   18.4   2.1  47.3
+<a id="__codelineno-34-14" name="__codelineno-34-14" href="#__codelineno-34-14"></a>sdb              89.1   156.2     5.1      24.7      8.3     28.9   22.7   1.8  43.9
+<a id="__codelineno-34-15" name="__codelineno-34-15" href="#__codelineno-34-15"></a>nvme0n1         312.4   203.1     18.6     31.2     0.0      0.0   12.1   0.9  51.6
+<a id="__codelineno-34-16" name="__codelineno-34-16" href="#__codelineno-34-16"></a>
+<a id="__codelineno-34-17" name="__codelineno-34-17" href="#__codelineno-34-17"></a>[12847.234521] sd 2:0:0:0: [sda] Assuming drive cache: write through
+<a id="__codelineno-34-18" name="__codelineno-34-18" href="#__codelineno-34-18"></a>[15234.891234] EXT4-fs error (device sda1): ext4_mb_generate_buddy:805: group 1234 block bitmap corrupted
+<a id="__codelineno-34-19" name="__codelineno-34-19" href="#__codelineno-34-19"></a>[18392.456789] I/O error, dev sda, sector 2048576 op 0x0:(READ) flags 0x0 phys_seg 1 prio class 0
+<a id="__codelineno-34-20" name="__codelineno-34-20" href="#__codelineno-34-20"></a>
+<a id="__codelineno-34-21" name="__codelineno-34-21" href="#__codelineno-34-21"></a>1.2G    /var/log/syslog
+<a id="__codelineno-34-22" name="__codelineno-34-22" href="#__codelineno-34-22"></a>856M    /var/log/auth.log
+<a id="__codelineno-34-23" name="__codelineno-34-23" href="#__codelineno-34-23"></a>234M    /var/log/kern.log
+<a id="__codelineno-34-24" name="__codelineno-34-24" href="#__codelineno-34-24"></a>128M    /var/log/apache2/access.log
+<a id="__codelineno-34-25" name="__codelineno-34-25" href="#__codelineno-34-25"></a>89M /var/log/apache2/error.log
+<a id="__codelineno-34-26" name="__codelineno-34-26" href="#__codelineno-34-26"></a>...
+<a id="__codelineno-34-27" name="__codelineno-34-27" href="#__codelineno-34-27"></a>
+<a id="__codelineno-34-28" name="__codelineno-34-28" href="#__codelineno-34-28"></a>45M /tmp/backup_20250122.tar.gz
+<a id="__codelineno-34-29" name="__codelineno-34-29" href="#__codelineno-34-29"></a>12M /tmp/cache_build_artifacts
+<a id="__codelineno-34-30" name="__codelineno-34-30" href="#__codelineno-34-30"></a>8.4M    /tmp/session_data
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8988,57 +8988,57 @@ What to look for:
 <hr />
 <h2 id="network-health">Network Health<a class="headerlink" href="#network-health" title="Permanent link">&para;</a></h2>
 <p>Commands to verify interface state, connectivity, and detect errors or unexpected connections.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="c1"># Interface status and IP addresses</span>
-<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>ip<span class="w"> </span>-br<span class="w"> </span>addr
-<a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a>ip<span class="w"> </span>link<span class="w"> </span>show
-<a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a>
-<a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a><span class="c1"># Routing table</span>
-<a id="__codelineno-34-6" name="__codelineno-34-6" href="#__codelineno-34-6"></a>ip<span class="w"> </span>route<span class="w"> </span>show
-<a id="__codelineno-34-7" name="__codelineno-34-7" href="#__codelineno-34-7"></a>
-<a id="__codelineno-34-8" name="__codelineno-34-8" href="#__codelineno-34-8"></a><span class="c1"># Active listening ports</span>
-<a id="__codelineno-34-9" name="__codelineno-34-9" href="#__codelineno-34-9"></a>ss<span class="w"> </span>-tlnp
-<a id="__codelineno-34-10" name="__codelineno-34-10" href="#__codelineno-34-10"></a>
-<a id="__codelineno-34-11" name="__codelineno-34-11" href="#__codelineno-34-11"></a><span class="c1"># Interface error and drop counters</span>
-<a id="__codelineno-34-12" name="__codelineno-34-12" href="#__codelineno-34-12"></a>ip<span class="w"> </span>-s<span class="w"> </span>link<span class="w"> </span>show
-<a id="__codelineno-34-13" name="__codelineno-34-13" href="#__codelineno-34-13"></a>
-<a id="__codelineno-34-14" name="__codelineno-34-14" href="#__codelineno-34-14"></a><span class="c1"># Connection counts by state</span>
-<a id="__codelineno-34-15" name="__codelineno-34-15" href="#__codelineno-34-15"></a>ss<span class="w"> </span>-s
-<a id="__codelineno-34-16" name="__codelineno-34-16" href="#__codelineno-34-16"></a>
-<a id="__codelineno-34-17" name="__codelineno-34-17" href="#__codelineno-34-17"></a><span class="c1"># Recent network-related kernel events</span>
-<a id="__codelineno-34-18" name="__codelineno-34-18" href="#__codelineno-34-18"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"link is down|link is up|reset adapter|carrier"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-10
-<a id="__codelineno-34-19" name="__codelineno-34-19" href="#__codelineno-34-19"></a>
-<a id="__codelineno-34-20" name="__codelineno-34-20" href="#__codelineno-34-20"></a><span class="c1"># DNS resolution test</span>
-<a id="__codelineno-34-21" name="__codelineno-34-21" href="#__codelineno-34-21"></a>dig<span class="w"> </span>corp.local
+<div class="highlight"><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="c1"># Interface status and IP addresses</span>
+<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>ip<span class="w"> </span>-br<span class="w"> </span>addr
+<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>ip<span class="w"> </span>link<span class="w"> </span>show
+<a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a>
+<a id="__codelineno-35-5" name="__codelineno-35-5" href="#__codelineno-35-5"></a><span class="c1"># Routing table</span>
+<a id="__codelineno-35-6" name="__codelineno-35-6" href="#__codelineno-35-6"></a>ip<span class="w"> </span>route<span class="w"> </span>show
+<a id="__codelineno-35-7" name="__codelineno-35-7" href="#__codelineno-35-7"></a>
+<a id="__codelineno-35-8" name="__codelineno-35-8" href="#__codelineno-35-8"></a><span class="c1"># Active listening ports</span>
+<a id="__codelineno-35-9" name="__codelineno-35-9" href="#__codelineno-35-9"></a>ss<span class="w"> </span>-tlnp
+<a id="__codelineno-35-10" name="__codelineno-35-10" href="#__codelineno-35-10"></a>
+<a id="__codelineno-35-11" name="__codelineno-35-11" href="#__codelineno-35-11"></a><span class="c1"># Interface error and drop counters</span>
+<a id="__codelineno-35-12" name="__codelineno-35-12" href="#__codelineno-35-12"></a>ip<span class="w"> </span>-s<span class="w"> </span>link<span class="w"> </span>show
+<a id="__codelineno-35-13" name="__codelineno-35-13" href="#__codelineno-35-13"></a>
+<a id="__codelineno-35-14" name="__codelineno-35-14" href="#__codelineno-35-14"></a><span class="c1"># Connection counts by state</span>
+<a id="__codelineno-35-15" name="__codelineno-35-15" href="#__codelineno-35-15"></a>ss<span class="w"> </span>-s
+<a id="__codelineno-35-16" name="__codelineno-35-16" href="#__codelineno-35-16"></a>
+<a id="__codelineno-35-17" name="__codelineno-35-17" href="#__codelineno-35-17"></a><span class="c1"># Recent network-related kernel events</span>
+<a id="__codelineno-35-18" name="__codelineno-35-18" href="#__codelineno-35-18"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"link is down|link is up|reset adapter|carrier"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-10
+<a id="__codelineno-35-19" name="__codelineno-35-19" href="#__codelineno-35-19"></a>
+<a id="__codelineno-35-20" name="__codelineno-35-20" href="#__codelineno-35-20"></a><span class="c1"># DNS resolution test</span>
+<a id="__codelineno-35-21" name="__codelineno-35-21" href="#__codelineno-35-21"></a>dig<span class="w"> </span>corp.local
 </code></pre></div>
-<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>lo               UNKNOWN        127.0.0.1/8 ::1/128
-<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>eth0             UP             192.168.1.45/24 fe80::a00:27ff:fe4e:66a1/64
-<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>eth1             UP             10.0.0.12/25 fe80::a00:27ff:fe4e:66a2/64
-<a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a>1: lo: &lt;LOOPBACK,UP,LOWER_UP&gt; mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
-<a id="__codelineno-35-5" name="__codelineno-35-5" href="#__codelineno-35-5"></a>    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
-<a id="__codelineno-35-6" name="__codelineno-35-6" href="#__codelineno-35-6"></a>2: eth0: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 qdisc mq state UP mode DEFAULT group default qlen 1000
-<a id="__codelineno-35-7" name="__codelineno-35-7" href="#__codelineno-35-7"></a>    link/ether 08:00:27:4e:66:a1 brd ff:ff:ff:ff:ff:ff
-<a id="__codelineno-35-8" name="__codelineno-35-8" href="#__codelineno-35-8"></a>3: eth1: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 qdisc mq state UP mode DEFAULT group default qlen 1000
-<a id="__codelineno-35-9" name="__codelineno-35-9" href="#__codelineno-35-9"></a>    link/ether 08:00:27:4e:66:a2 brd ff:ff:ff:ff:ff:ff
-<a id="__codelineno-35-10" name="__codelineno-35-10" href="#__codelineno-35-10"></a>default via 192.168.1.1 dev eth0 proto dhcp metric 100
-<a id="__codelineno-35-11" name="__codelineno-35-11" href="#__codelineno-35-11"></a>192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.45 metric 100
-<a id="__codelineno-35-12" name="__codelineno-35-12" href="#__codelineno-35-12"></a>10.0.0.0/25 dev eth1 proto kernel scope link src 10.0.0.12 metric 256
-<a id="__codelineno-35-13" name="__codelineno-35-13" href="#__codelineno-35-13"></a>LISTEN    0      128                0.0.0.0:22              0.0.0.0:*    users:(("sshd",pid=847,fd=3))
-<a id="__codelineno-35-14" name="__codelineno-35-14" href="#__codelineno-35-14"></a>LISTEN    0      128           [::]:22                 [::]:*    users:(("sshd",pid=847,fd=4))
-<a id="__codelineno-35-15" name="__codelineno-35-15" href="#__codelineno-35-15"></a>LISTEN    0      100            127.0.0.1:25             0.0.0.0:*    users:(("master",pid=1204,fd=13))
-<a id="__codelineno-35-16" name="__codelineno-35-16" href="#__codelineno-35-16"></a>RX: bytes  packets  errors  dropped overrun mcast
-<a id="__codelineno-35-17" name="__codelineno-35-17" href="#__codelineno-35-17"></a>lo:        1234567  12456   0       0       0       0
-<a id="__codelineno-35-18" name="__codelineno-35-18" href="#__codelineno-35-18"></a>eth0:      987654321 456789  2       0       0       1245
-<a id="__codelineno-35-19" name="__codelineno-35-19" href="#__codelineno-35-19"></a>eth1:      123456789 234567  0       1       0       567
-<a id="__codelineno-35-20" name="__codelineno-35-20" href="#__codelineno-35-20"></a>TX: bytes  packets  errors  dropped carrier colls
-<a id="__codelineno-35-21" name="__codelineno-35-21" href="#__codelineno-35-21"></a>lo:        1234567  12456   0       0       0       0
-<a id="__codelineno-35-22" name="__codelineno-35-22" href="#__codelineno-35-22"></a>eth0:      654321098 345678  0       0       0       0
-<a id="__codelineno-35-23" name="__codelineno-35-23" href="#__codelineno-35-23"></a>eth1:      98765432  123456  0       0       0       0
-<a id="__codelineno-35-24" name="__codelineno-35-24" href="#__codelineno-35-24"></a>TCP:   ESTAB 12 TIME-WAIT 3 CLOSE-WAIT 1 SYN-RECV 0
-<a id="__codelineno-35-25" name="__codelineno-35-25" href="#__codelineno-35-25"></a>UDPLITE:   0
-<a id="__codelineno-35-26" name="__codelineno-35-26" href="#__codelineno-35-26"></a>IPv6-ICMP: InType3 2 OutType3 1
-<a id="__codelineno-35-27" name="__codelineno-35-27" href="#__codelineno-35-27"></a>[  145.234] e1000: eth0 NIC Link is Up 1000 Mbps Full Duplex
-<a id="__codelineno-35-28" name="__codelineno-35-28" href="#__codelineno-35-28"></a>[  156.891] systemd-udevd[512]: renamed network interface eth1 from 'enp0s8' to 'eth1'
-<a id="__codelineno-35-29" name="__codelineno-35-29" href="#__codelineno-35-29"></a>[  234.567]
+<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>lo               UNKNOWN        127.0.0.1/8 ::1/128
+<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>eth0             UP             192.168.1.45/24 fe80::a00:27ff:fe4e:66a1/64
+<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a>eth1             UP             10.0.0.12/25 fe80::a00:27ff:fe4e:66a2/64
+<a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a>1: lo: &lt;LOOPBACK,UP,LOWER_UP&gt; mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
+<a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a>    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+<a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a>2: eth0: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 qdisc mq state UP mode DEFAULT group default qlen 1000
+<a id="__codelineno-36-7" name="__codelineno-36-7" href="#__codelineno-36-7"></a>    link/ether 08:00:27:4e:66:a1 brd ff:ff:ff:ff:ff:ff
+<a id="__codelineno-36-8" name="__codelineno-36-8" href="#__codelineno-36-8"></a>3: eth1: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 qdisc mq state UP mode DEFAULT group default qlen 1000
+<a id="__codelineno-36-9" name="__codelineno-36-9" href="#__codelineno-36-9"></a>    link/ether 08:00:27:4e:66:a2 brd ff:ff:ff:ff:ff:ff
+<a id="__codelineno-36-10" name="__codelineno-36-10" href="#__codelineno-36-10"></a>default via 192.168.1.1 dev eth0 proto dhcp metric 100
+<a id="__codelineno-36-11" name="__codelineno-36-11" href="#__codelineno-36-11"></a>192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.45 metric 100
+<a id="__codelineno-36-12" name="__codelineno-36-12" href="#__codelineno-36-12"></a>10.0.0.0/25 dev eth1 proto kernel scope link src 10.0.0.12 metric 256
+<a id="__codelineno-36-13" name="__codelineno-36-13" href="#__codelineno-36-13"></a>LISTEN    0      128                0.0.0.0:22              0.0.0.0:*    users:(("sshd",pid=847,fd=3))
+<a id="__codelineno-36-14" name="__codelineno-36-14" href="#__codelineno-36-14"></a>LISTEN    0      128           [::]:22                 [::]:*    users:(("sshd",pid=847,fd=4))
+<a id="__codelineno-36-15" name="__codelineno-36-15" href="#__codelineno-36-15"></a>LISTEN    0      100            127.0.0.1:25             0.0.0.0:*    users:(("master",pid=1204,fd=13))
+<a id="__codelineno-36-16" name="__codelineno-36-16" href="#__codelineno-36-16"></a>RX: bytes  packets  errors  dropped overrun mcast
+<a id="__codelineno-36-17" name="__codelineno-36-17" href="#__codelineno-36-17"></a>lo:        1234567  12456   0       0       0       0
+<a id="__codelineno-36-18" name="__codelineno-36-18" href="#__codelineno-36-18"></a>eth0:      987654321 456789  2       0       0       1245
+<a id="__codelineno-36-19" name="__codelineno-36-19" href="#__codelineno-36-19"></a>eth1:      123456789 234567  0       1       0       567
+<a id="__codelineno-36-20" name="__codelineno-36-20" href="#__codelineno-36-20"></a>TX: bytes  packets  errors  dropped carrier colls
+<a id="__codelineno-36-21" name="__codelineno-36-21" href="#__codelineno-36-21"></a>lo:        1234567  12456   0       0       0       0
+<a id="__codelineno-36-22" name="__codelineno-36-22" href="#__codelineno-36-22"></a>eth0:      654321098 345678  0       0       0       0
+<a id="__codelineno-36-23" name="__codelineno-36-23" href="#__codelineno-36-23"></a>eth1:      98765432  123456  0       0       0       0
+<a id="__codelineno-36-24" name="__codelineno-36-24" href="#__codelineno-36-24"></a>TCP:   ESTAB 12 TIME-WAIT 3 CLOSE-WAIT 1 SYN-RECV 0
+<a id="__codelineno-36-25" name="__codelineno-36-25" href="#__codelineno-36-25"></a>UDPLITE:   0
+<a id="__codelineno-36-26" name="__codelineno-36-26" href="#__codelineno-36-26"></a>IPv6-ICMP: InType3 2 OutType3 1
+<a id="__codelineno-36-27" name="__codelineno-36-27" href="#__codelineno-36-27"></a>[  145.234] e1000: eth0 NIC Link is Up 1000 Mbps Full Duplex
+<a id="__codelineno-36-28" name="__codelineno-36-28" href="#__codelineno-36-28"></a>[  156.891] systemd-udevd[512]: renamed network interface eth1 from 'enp0s8' to 'eth1'
+<a id="__codelineno-36-29" name="__codelineno-36-29" href="#__codelineno-36-29"></a>[  234.567]
 </code></pre></div>
 What to look for:
 - Any interface showing <code>DOWN</code> state that should be <code>UP</code> requires immediate investigation.
@@ -9049,57 +9049,57 @@ What to look for:
 <hr />
 <h2 id="service-health">Service Health<a class="headerlink" href="#service-health" title="Permanent link">&para;</a></h2>
 <p>Commands to check the state of systemd services and review recent service failures.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="c1"># Failed services — should return 0 in a healthy state</span>
-<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>systemctl<span class="w"> </span>--failed
-<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a>
-<a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a><span class="c1"># Check a specific service</span>
-<a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a>systemctl<span class="w"> </span>status<span class="w"> </span>&lt;service-name&gt;
-<a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a>
-<a id="__codelineno-36-7" name="__codelineno-36-7" href="#__codelineno-36-7"></a><span class="c1"># Services that auto-started unexpectedly (restart loops)</span>
-<a id="__codelineno-36-8" name="__codelineno-36-8" href="#__codelineno-36-8"></a>journalctl<span class="w"> </span>--since<span class="w"> </span><span class="s2">"24 hours ago"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"Start request repeated"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-10
-<a id="__codelineno-36-9" name="__codelineno-36-9" href="#__codelineno-36-9"></a>
-<a id="__codelineno-36-10" name="__codelineno-36-10" href="#__codelineno-36-10"></a><span class="c1"># Recent service stop/start events</span>
-<a id="__codelineno-36-11" name="__codelineno-36-11" href="#__codelineno-36-11"></a>journalctl<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"started|stopped|failed|killed"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"^--"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-<a id="__codelineno-36-12" name="__codelineno-36-12" href="#__codelineno-36-12"></a>
-<a id="__codelineno-36-13" name="__codelineno-36-13" href="#__codelineno-36-13"></a><span class="c1"># Services enabled at boot</span>
-<a id="__codelineno-36-14" name="__codelineno-36-14" href="#__codelineno-36-14"></a>systemctl<span class="w"> </span>list-unit-files<span class="w"> </span>--type<span class="o">=</span>service<span class="w"> </span>--state<span class="o">=</span>enabled
+<div class="highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="c1"># Failed services — should return 0 in a healthy state</span>
+<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>systemctl<span class="w"> </span>--failed
+<a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a>
+<a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a><span class="c1"># Check a specific service</span>
+<a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a>systemctl<span class="w"> </span>status<span class="w"> </span>&lt;service-name&gt;
+<a id="__codelineno-37-6" name="__codelineno-37-6" href="#__codelineno-37-6"></a>
+<a id="__codelineno-37-7" name="__codelineno-37-7" href="#__codelineno-37-7"></a><span class="c1"># Services that auto-started unexpectedly (restart loops)</span>
+<a id="__codelineno-37-8" name="__codelineno-37-8" href="#__codelineno-37-8"></a>journalctl<span class="w"> </span>--since<span class="w"> </span><span class="s2">"24 hours ago"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"Start request repeated"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-10
+<a id="__codelineno-37-9" name="__codelineno-37-9" href="#__codelineno-37-9"></a>
+<a id="__codelineno-37-10" name="__codelineno-37-10" href="#__codelineno-37-10"></a><span class="c1"># Recent service stop/start events</span>
+<a id="__codelineno-37-11" name="__codelineno-37-11" href="#__codelineno-37-11"></a>journalctl<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"started|stopped|failed|killed"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"^--"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
+<a id="__codelineno-37-12" name="__codelineno-37-12" href="#__codelineno-37-12"></a>
+<a id="__codelineno-37-13" name="__codelineno-37-13" href="#__codelineno-37-13"></a><span class="c1"># Services enabled at boot</span>
+<a id="__codelineno-37-14" name="__codelineno-37-14" href="#__codelineno-37-14"></a>systemctl<span class="w"> </span>list-unit-files<span class="w"> </span>--type<span class="o">=</span>service<span class="w"> </span>--state<span class="o">=</span>enabled
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>(no output — command completes silently)
-<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>
-<a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a>● nginx.service - The NGINX HTTP and web server
-<a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a>     Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled; vendor preset: disabled)
-<a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a>     Active: active (running) since Mon 2024-01-15 09:23:47 UTC; 2 days ago
-<a id="__codelineno-37-6" name="__codelineno-37-6" href="#__codelineno-37-6"></a>       Docs: man:nginx(8)
-<a id="__codelineno-37-7" name="__codelineno-37-7" href="#__codelineno-37-7"></a>    Process: 4521 ExecStartPre=/usr/sbin/nginx -t (code=exited, status=0/SUCCESS)
-<a id="__codelineno-37-8" name="__codelineno-37-8" href="#__codelineno-37-8"></a>   Main PID: 4522 (nginx)
-<a id="__codelineno-37-9" name="__codelineno-37-9" href="#__codelineno-37-9"></a>      Tasks: 3 (limit: 2048)
-<a id="__codelineno-37-10" name="__codelineno-37-10" href="#__codelineno-37-10"></a>     Memory: 12.4M
-<a id="__codelineno-37-11" name="__codelineno-37-11" href="#__codelineno-37-11"></a>        CPU: 2min 34s
-<a id="__codelineno-37-12" name="__codelineno-37-12" href="#__codelineno-37-12"></a>     CGroup: /system.slice/nginx.service
-<a id="__codelineno-37-13" name="__codelineno-37-13" href="#__codelineno-37-13"></a>             ├─4522 nginx: master process /usr/sbin/nginx
-<a id="__codelineno-37-14" name="__codelineno-37-14" href="#__codelineno-37-14"></a>             ├─4523 nginx: worker process
-<a id="__codelineno-37-15" name="__codelineno-37-15" href="#__codelineno-37-15"></a>             └─4524 nginx: worker process
-<a id="__codelineno-37-16" name="__codelineno-37-16" href="#__codelineno-37-16"></a>
-<a id="__codelineno-37-17" name="__codelineno-37-17" href="#__codelineno-37-17"></a>Jan 15 11:42:18 prod-web-01 systemd[1]: Start request repeated too quickly for mysql.service
-<a id="__codelineno-37-18" name="__codelineno-37-18" href="#__codelineno-37-18"></a>Jan 15 11:42:19 prod-web-01 systemd[1]: Start request repeated too quickly for mysql.service
-<a id="__codelineno-37-19" name="__codelineno-37-19" href="#__codelineno-37-19"></a>Jan 15 11:42:21 prod-web-01 systemd[1]: Start request repeated too quickly for mysql.service
-<a id="__codelineno-37-20" name="__codelineno-37-20" href="#__codelineno-37-20"></a>
-<a id="__codelineno-37-21" name="__codelineno-37-21" href="#__codelineno-37-21"></a>Jan 15 14:15:33 prod-web-01 systemd[1]: Started PostgreSQL Database Server.
-<a id="__codelineno-37-22" name="__codelineno-37-22" href="#__codelineno-37-22"></a>Jan 15 14:16:02 prod-web-01 systemd[1]: Stopped The NGINX HTTP and web server.
-<a id="__codelineno-37-23" name="__codelineno-37-23" href="#__codelineno-37-23"></a>Jan 15 14:16:05 prod-web-01 systemd[1]: Started The NGINX HTTP and web server.
-<a id="__codelineno-37-24" name="__codelineno-37-24" href="#__codelineno-37-24"></a>Jan 15 14:17:44 prod-web-01 systemd[1]: Failed to start Redis In-Memory Data Store.
-<a id="__codelineno-37-25" name="__codelineno-37-25" href="#__codelineno-37-25"></a>Jan 15 14:18:12 prod-web-01 systemd[1]: Killed Docker Application Container Engine.
-<a id="__codelineno-37-26" name="__codelineno-37-26" href="#__codelineno-37-26"></a>...
-<a id="__codelineno-37-27" name="__codelineno-37-27" href="#__codelineno-37-27"></a>
-<a id="__codelineno-37-28" name="__codelineno-37-28" href="#__codelineno-37-28"></a>UNIT FILE                                  STATE    VENDOR PRESET
-<a id="__codelineno-37-29" name="__codelineno-37-29" href="#__codelineno-37-29"></a>auditd.service                             enabled  enabled
-<a id="__codelineno-37-30" name="__codelineno-37-30" href="#__codelineno-37-30"></a>chrony.service                             enabled  enabled
-<a id="__codelineno-37-31" name="__codelineno-37-31" href="#__codelineno-37-31"></a>docker.service                             enabled  enabled
-<a id="__codelineno-37-32" name="__codelineno-37-32" href="#__codelineno-37-32"></a>getty@tty1.service                         enabled  enabled
-<a id="__codelineno-37-33" name="__codelineno-37-33" href="#__codelineno-37-33"></a>nginx.service                              enabled  enabled
-<a id="__codelineno-37-34" name="__codelineno-37-34" href="#__codelineno-37-34"></a>postgresql.service                         enabled  enabled
-<a id="__codelineno-37-35" name="__codelineno-37-35" href="#__codelineno-37-35"></a>rsyslog.service                            enabled  enabled
-<a id="__codelineno-37-36" name="__codelineno-37-36" href="#__codelineno-37-36"></a>ssh.service                                enabled  enabled
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>(no output — command completes silently)
+<a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a>
+<a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a>● nginx.service - The NGINX HTTP and web server
+<a id="__codelineno-38-4" name="__codelineno-38-4" href="#__codelineno-38-4"></a>     Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled; vendor preset: disabled)
+<a id="__codelineno-38-5" name="__codelineno-38-5" href="#__codelineno-38-5"></a>     Active: active (running) since Mon 2024-01-15 09:23:47 UTC; 2 days ago
+<a id="__codelineno-38-6" name="__codelineno-38-6" href="#__codelineno-38-6"></a>       Docs: man:nginx(8)
+<a id="__codelineno-38-7" name="__codelineno-38-7" href="#__codelineno-38-7"></a>    Process: 4521 ExecStartPre=/usr/sbin/nginx -t (code=exited, status=0/SUCCESS)
+<a id="__codelineno-38-8" name="__codelineno-38-8" href="#__codelineno-38-8"></a>   Main PID: 4522 (nginx)
+<a id="__codelineno-38-9" name="__codelineno-38-9" href="#__codelineno-38-9"></a>      Tasks: 3 (limit: 2048)
+<a id="__codelineno-38-10" name="__codelineno-38-10" href="#__codelineno-38-10"></a>     Memory: 12.4M
+<a id="__codelineno-38-11" name="__codelineno-38-11" href="#__codelineno-38-11"></a>        CPU: 2min 34s
+<a id="__codelineno-38-12" name="__codelineno-38-12" href="#__codelineno-38-12"></a>     CGroup: /system.slice/nginx.service
+<a id="__codelineno-38-13" name="__codelineno-38-13" href="#__codelineno-38-13"></a>             ├─4522 nginx: master process /usr/sbin/nginx
+<a id="__codelineno-38-14" name="__codelineno-38-14" href="#__codelineno-38-14"></a>             ├─4523 nginx: worker process
+<a id="__codelineno-38-15" name="__codelineno-38-15" href="#__codelineno-38-15"></a>             └─4524 nginx: worker process
+<a id="__codelineno-38-16" name="__codelineno-38-16" href="#__codelineno-38-16"></a>
+<a id="__codelineno-38-17" name="__codelineno-38-17" href="#__codelineno-38-17"></a>Jan 15 11:42:18 prod-web-01 systemd[1]: Start request repeated too quickly for mysql.service
+<a id="__codelineno-38-18" name="__codelineno-38-18" href="#__codelineno-38-18"></a>Jan 15 11:42:19 prod-web-01 systemd[1]: Start request repeated too quickly for mysql.service
+<a id="__codelineno-38-19" name="__codelineno-38-19" href="#__codelineno-38-19"></a>Jan 15 11:42:21 prod-web-01 systemd[1]: Start request repeated too quickly for mysql.service
+<a id="__codelineno-38-20" name="__codelineno-38-20" href="#__codelineno-38-20"></a>
+<a id="__codelineno-38-21" name="__codelineno-38-21" href="#__codelineno-38-21"></a>Jan 15 14:15:33 prod-web-01 systemd[1]: Started PostgreSQL Database Server.
+<a id="__codelineno-38-22" name="__codelineno-38-22" href="#__codelineno-38-22"></a>Jan 15 14:16:02 prod-web-01 systemd[1]: Stopped The NGINX HTTP and web server.
+<a id="__codelineno-38-23" name="__codelineno-38-23" href="#__codelineno-38-23"></a>Jan 15 14:16:05 prod-web-01 systemd[1]: Started The NGINX HTTP and web server.
+<a id="__codelineno-38-24" name="__codelineno-38-24" href="#__codelineno-38-24"></a>Jan 15 14:17:44 prod-web-01 systemd[1]: Failed to start Redis In-Memory Data Store.
+<a id="__codelineno-38-25" name="__codelineno-38-25" href="#__codelineno-38-25"></a>Jan 15 14:18:12 prod-web-01 systemd[1]: Killed Docker Application Container Engine.
+<a id="__codelineno-38-26" name="__codelineno-38-26" href="#__codelineno-38-26"></a>...
+<a id="__codelineno-38-27" name="__codelineno-38-27" href="#__codelineno-38-27"></a>
+<a id="__codelineno-38-28" name="__codelineno-38-28" href="#__codelineno-38-28"></a>UNIT FILE                                  STATE    VENDOR PRESET
+<a id="__codelineno-38-29" name="__codelineno-38-29" href="#__codelineno-38-29"></a>auditd.service                             enabled  enabled
+<a id="__codelineno-38-30" name="__codelineno-38-30" href="#__codelineno-38-30"></a>chrony.service                             enabled  enabled
+<a id="__codelineno-38-31" name="__codelineno-38-31" href="#__codelineno-38-31"></a>docker.service                             enabled  enabled
+<a id="__codelineno-38-32" name="__codelineno-38-32" href="#__codelineno-38-32"></a>getty@tty1.service                         enabled  enabled
+<a id="__codelineno-38-33" name="__codelineno-38-33" href="#__codelineno-38-33"></a>nginx.service                              enabled  enabled
+<a id="__codelineno-38-34" name="__codelineno-38-34" href="#__codelineno-38-34"></a>postgresql.service                         enabled  enabled
+<a id="__codelineno-38-35" name="__codelineno-38-35" href="#__codelineno-38-35"></a>rsyslog.service                            enabled  enabled
+<a id="__codelineno-38-36" name="__codelineno-38-36" href="#__codelineno-38-36"></a>ssh.service                                enabled  enabled
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9134,67 +9134,67 @@ What to look for:
 <hr />
 <h2 id="security-health">Security Health<a class="headerlink" href="#security-health" title="Permanent link">&para;</a></h2>
 <p>Commands to verify security controls, access policy, and detect suspicious activity.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a><span class="c1"># SELinux enforcement status (RHEL/AlmaLinux)</span>
-<a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a>getenforce
-<a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a>sestatus<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"mode|status"</span>
-<a id="__codelineno-38-4" name="__codelineno-38-4" href="#__codelineno-38-4"></a>
-<a id="__codelineno-38-5" name="__codelineno-38-5" href="#__codelineno-38-5"></a><span class="c1"># AppArmor status (Ubuntu/Debian)</span>
-<a id="__codelineno-38-6" name="__codelineno-38-6" href="#__codelineno-38-6"></a>aa-status<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-5
-<a id="__codelineno-38-7" name="__codelineno-38-7" href="#__codelineno-38-7"></a>
-<a id="__codelineno-38-8" name="__codelineno-38-8" href="#__codelineno-38-8"></a><span class="c1"># Recent SELinux denials</span>
-<a id="__codelineno-38-9" name="__codelineno-38-9" href="#__codelineno-38-9"></a>ausearch<span class="w"> </span>-m<span class="w"> </span>avc<span class="w"> </span>--start<span class="w"> </span>recent<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-<a id="__codelineno-38-10" name="__codelineno-38-10" href="#__codelineno-38-10"></a>
-<a id="__codelineno-38-11" name="__codelineno-38-11" href="#__codelineno-38-11"></a><span class="c1"># Failed SSH login attempts</span>
-<a id="__codelineno-38-12" name="__codelineno-38-12" href="#__codelineno-38-12"></a>grep<span class="w"> </span><span class="s2">"Failed password"</span><span class="w"> </span>/var/log/secure<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-<a id="__codelineno-38-13" name="__codelineno-38-13" href="#__codelineno-38-13"></a><span class="c1"># Ubuntu: grep "Failed password" /var/log/auth.log | tail -20</span>
-<a id="__codelineno-38-14" name="__codelineno-38-14" href="#__codelineno-38-14"></a>
-<a id="__codelineno-38-15" name="__codelineno-38-15" href="#__codelineno-38-15"></a><span class="c1"># Currently logged-in users</span>
-<a id="__codelineno-38-16" name="__codelineno-38-16" href="#__codelineno-38-16"></a>who
-<a id="__codelineno-38-17" name="__codelineno-38-17" href="#__codelineno-38-17"></a>w
-<a id="__codelineno-38-18" name="__codelineno-38-18" href="#__codelineno-38-18"></a>
-<a id="__codelineno-38-19" name="__codelineno-38-19" href="#__codelineno-38-19"></a><span class="c1"># Recent sudo usage</span>
-<a id="__codelineno-38-20" name="__codelineno-38-20" href="#__codelineno-38-20"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>sudo<span class="w"> </span>--since<span class="w"> </span><span class="s2">"24 hours ago"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-<a id="__codelineno-38-21" name="__codelineno-38-21" href="#__codelineno-38-21"></a>
-<a id="__codelineno-38-22" name="__codelineno-38-22" href="#__codelineno-38-22"></a><span class="c1"># Open ports — verify all are expected</span>
-<a id="__codelineno-38-23" name="__codelineno-38-23" href="#__codelineno-38-23"></a>ss<span class="w"> </span>-tlnp
-<a id="__codelineno-38-24" name="__codelineno-38-24" href="#__codelineno-38-24"></a>
-<a id="__codelineno-38-25" name="__codelineno-38-25" href="#__codelineno-38-25"></a><span class="c1"># Check for accounts with empty passwords</span>
-<a id="__codelineno-38-26" name="__codelineno-38-26" href="#__codelineno-38-26"></a>awk<span class="w"> </span>-F:<span class="w"> </span><span class="s1">'($2 == "") {print $1}'</span><span class="w"> </span>/etc/shadow<span class="w"> </span><span class="m">2</span>&gt;/dev/null
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>Enforcing
-<a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>   Loaded policy name:             targeted
-<a id="__codelineno-39-3" name="__codelineno-39-3" href="#__codelineno-39-3"></a>   Current mode:                   enforcing
-<a id="__codelineno-39-4" name="__codelineno-39-4" href="#__codelineno-39-4"></a>   Mode from config file:          enforcing
-<a id="__codelineno-39-5" name="__codelineno-39-5" href="#__codelineno-39-5"></a>   Policy MLS status:              enabled
-<a id="__codelineno-39-6" name="__codelineno-39-6" href="#__codelineno-39-6"></a>   Policy deny_unknown status:     allowed
-<a id="__codelineno-39-7" name="__codelineno-39-7" href="#__codelineno-39-7"></a>   Memory protection checking:     enabled
-<a id="__codelineno-39-8" name="__codelineno-39-8" href="#__codelineno-39-8"></a>   Max kernel policy version:      31
-<a id="__codelineno-39-9" name="__codelineno-39-9" href="#__codelineno-39-9"></a>
-<a id="__codelineno-39-10" name="__codelineno-39-10" href="#__codelineno-39-10"></a>apparmor module is loaded.
-<a id="__codelineno-39-11" name="__codelineno-39-11" href="#__codelineno-39-11"></a>16 profiles are loaded.
-<a id="__codelineno-39-12" name="__codelineno-39-12" href="#__codelineno-39-12"></a>16 profiles are in enforce mode.
-<a id="__codelineno-39-13" name="__codelineno-39-13" href="#__codelineno-39-13"></a>   /sbin/dhclient
-<a id="__codelineno-39-14" name="__codelineno-39-14" href="#__codelineno-39-14"></a>   /usr/lib/snapd/snap-confine
-<a id="__codelineno-39-15" name="__codelineno-39-15" href="#__codelineno-39-15"></a>
-<a id="__codelineno-39-16" name="__codelineno-39-16" href="#__codelineno-39-16"></a>type=AVC msg=audit(1704067200.123:4567): avc: denied { read } for pid=2847 comm="sshd" name="shadow" dev="dm-0" ino=8912345 scontext=system_u:system_r:sshd_t:s0-s0:c0.c1023 tcontext=system_u:object_r:shadow_t:s0 tclass=file permissive=0
-<a id="__codelineno-39-17" name="__codelineno-39-17" href="#__codelineno-39-17"></a>
-<a id="__codelineno-39-18" name="__codelineno-39-18" href="#__codelineno-39-18"></a>Failed password for invalid user admin from 192.168.1.105 port 54321 ssh2
-<a id="__codelineno-39-19" name="__codelineno-39-19" href="#__codelineno-39-19"></a>Failed password for root from 203.0.113.42 port 38291 ssh2
-<a id="__codelineno-39-20" name="__codelineno-39-20" href="#__codelineno-39-20"></a>Failed password for ubuntu from 198.51.100.8 port 41922 ssh2
+<div class="highlight"><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a><span class="c1"># SELinux enforcement status (RHEL/AlmaLinux)</span>
+<a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>getenforce
+<a id="__codelineno-39-3" name="__codelineno-39-3" href="#__codelineno-39-3"></a>sestatus<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"mode|status"</span>
+<a id="__codelineno-39-4" name="__codelineno-39-4" href="#__codelineno-39-4"></a>
+<a id="__codelineno-39-5" name="__codelineno-39-5" href="#__codelineno-39-5"></a><span class="c1"># AppArmor status (Ubuntu/Debian)</span>
+<a id="__codelineno-39-6" name="__codelineno-39-6" href="#__codelineno-39-6"></a>aa-status<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-5
+<a id="__codelineno-39-7" name="__codelineno-39-7" href="#__codelineno-39-7"></a>
+<a id="__codelineno-39-8" name="__codelineno-39-8" href="#__codelineno-39-8"></a><span class="c1"># Recent SELinux denials</span>
+<a id="__codelineno-39-9" name="__codelineno-39-9" href="#__codelineno-39-9"></a>ausearch<span class="w"> </span>-m<span class="w"> </span>avc<span class="w"> </span>--start<span class="w"> </span>recent<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
+<a id="__codelineno-39-10" name="__codelineno-39-10" href="#__codelineno-39-10"></a>
+<a id="__codelineno-39-11" name="__codelineno-39-11" href="#__codelineno-39-11"></a><span class="c1"># Failed SSH login attempts</span>
+<a id="__codelineno-39-12" name="__codelineno-39-12" href="#__codelineno-39-12"></a>grep<span class="w"> </span><span class="s2">"Failed password"</span><span class="w"> </span>/var/log/secure<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
+<a id="__codelineno-39-13" name="__codelineno-39-13" href="#__codelineno-39-13"></a><span class="c1"># Ubuntu: grep "Failed password" /var/log/auth.log | tail -20</span>
+<a id="__codelineno-39-14" name="__codelineno-39-14" href="#__codelineno-39-14"></a>
+<a id="__codelineno-39-15" name="__codelineno-39-15" href="#__codelineno-39-15"></a><span class="c1"># Currently logged-in users</span>
+<a id="__codelineno-39-16" name="__codelineno-39-16" href="#__codelineno-39-16"></a>who
+<a id="__codelineno-39-17" name="__codelineno-39-17" href="#__codelineno-39-17"></a>w
+<a id="__codelineno-39-18" name="__codelineno-39-18" href="#__codelineno-39-18"></a>
+<a id="__codelineno-39-19" name="__codelineno-39-19" href="#__codelineno-39-19"></a><span class="c1"># Recent sudo usage</span>
+<a id="__codelineno-39-20" name="__codelineno-39-20" href="#__codelineno-39-20"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>sudo<span class="w"> </span>--since<span class="w"> </span><span class="s2">"24 hours ago"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
 <a id="__codelineno-39-21" name="__codelineno-39-21" href="#__codelineno-39-21"></a>
-<a id="__codelineno-39-22" name="__codelineno-39-22" href="#__codelineno-39-22"></a>root     pts/0        2024-01-01 14:23 (10.0.0.50)
-<a id="__codelineno-39-23" name="__codelineno-39-23" href="#__codelineno-39-23"></a>ubuntu   pts/1        2024-01-01 15:45 (10.0.0.51)
+<a id="__codelineno-39-22" name="__codelineno-39-22" href="#__codelineno-39-22"></a><span class="c1"># Open ports — verify all are expected</span>
+<a id="__codelineno-39-23" name="__codelineno-39-23" href="#__codelineno-39-23"></a>ss<span class="w"> </span>-tlnp
 <a id="__codelineno-39-24" name="__codelineno-39-24" href="#__codelineno-39-24"></a>
-<a id="__codelineno-39-25" name="__codelineno-39-25" href="#__codelineno-39-25"></a>Jan 01 14:32:15 prod-web-01 sudo: ubuntu : TTY=pts/0 ; PWD=/home/ubuntu ; USER=root ; COMMAND=/bin/systemctl restart nginx
-<a id="__codelineno-39-26" name="__codelineno-39-26" href="#__codelineno-39-26"></a>Jan 01 15:18:42 prod-web-01 sudo: admin : TTY=pts/1 ; PWD=/var/log ; USER=root ; COMMAND=/usr/bin/tail -f syslog
-<a id="__codelineno-39-27" name="__codelineno-39-27" href="#__codelineno-39-27"></a>
-<a id="__codelineno-39-28" name="__codelineno-39-28" href="#__codelineno-39-28"></a>LISTEN    0         128                0.0.0.0:22              0.0.0.0:*        users:(("sshd",pid=1247,fd=3))
-<a id="__codelineno-39-29" name="__codelineno-39-29" href="#__codelineno-39-29"></a>LISTEN    0         128                0.0.0.0:80              0.0.0.0:*        users:(("nginx",pid=5432,fd=6))
-<a id="__codelineno-39-30" name="__codelineno-39-30" href="#__codelineno-39-30"></a>LISTEN    0         128                0.0.0.0:443             0.0.0.0:*        users:(("nginx",pid=5432,fd=7))
-<a id="__codelineno-39-31" name="__codelineno-39-31" href="#__codelineno-39-31"></a>LISTEN    0         128             127.0.0.1:3306            0.0.0.0:*        users:(("mysqld",pid=2891,fd=21))
-<a id="__codelineno-39-32" name="__codelineno-39-32" href="#__codelineno-39-32"></a>LISTEN    0         128                [::]:22                 [::]:*           users:(("sshd",pid=1247,fd=4))
-<a id="__codelineno-39-33" name="__codelineno-39-33" href="#__codelineno-39-33"></a>
-<a id="__codelineno-39-34" name="__codelineno-39-34" href="#__codelineno-39-34"></a>(no output — no accounts with empty passwords found)
+<a id="__codelineno-39-25" name="__codelineno-39-25" href="#__codelineno-39-25"></a><span class="c1"># Check for accounts with empty passwords</span>
+<a id="__codelineno-39-26" name="__codelineno-39-26" href="#__codelineno-39-26"></a>awk<span class="w"> </span>-F:<span class="w"> </span><span class="s1">'($2 == "") {print $1}'</span><span class="w"> </span>/etc/shadow<span class="w"> </span><span class="m">2</span>&gt;/dev/null
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a>Enforcing
+<a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a>   Loaded policy name:             targeted
+<a id="__codelineno-40-3" name="__codelineno-40-3" href="#__codelineno-40-3"></a>   Current mode:                   enforcing
+<a id="__codelineno-40-4" name="__codelineno-40-4" href="#__codelineno-40-4"></a>   Mode from config file:          enforcing
+<a id="__codelineno-40-5" name="__codelineno-40-5" href="#__codelineno-40-5"></a>   Policy MLS status:              enabled
+<a id="__codelineno-40-6" name="__codelineno-40-6" href="#__codelineno-40-6"></a>   Policy deny_unknown status:     allowed
+<a id="__codelineno-40-7" name="__codelineno-40-7" href="#__codelineno-40-7"></a>   Memory protection checking:     enabled
+<a id="__codelineno-40-8" name="__codelineno-40-8" href="#__codelineno-40-8"></a>   Max kernel policy version:      31
+<a id="__codelineno-40-9" name="__codelineno-40-9" href="#__codelineno-40-9"></a>
+<a id="__codelineno-40-10" name="__codelineno-40-10" href="#__codelineno-40-10"></a>apparmor module is loaded.
+<a id="__codelineno-40-11" name="__codelineno-40-11" href="#__codelineno-40-11"></a>16 profiles are loaded.
+<a id="__codelineno-40-12" name="__codelineno-40-12" href="#__codelineno-40-12"></a>16 profiles are in enforce mode.
+<a id="__codelineno-40-13" name="__codelineno-40-13" href="#__codelineno-40-13"></a>   /sbin/dhclient
+<a id="__codelineno-40-14" name="__codelineno-40-14" href="#__codelineno-40-14"></a>   /usr/lib/snapd/snap-confine
+<a id="__codelineno-40-15" name="__codelineno-40-15" href="#__codelineno-40-15"></a>
+<a id="__codelineno-40-16" name="__codelineno-40-16" href="#__codelineno-40-16"></a>type=AVC msg=audit(1704067200.123:4567): avc: denied { read } for pid=2847 comm="sshd" name="shadow" dev="dm-0" ino=8912345 scontext=system_u:system_r:sshd_t:s0-s0:c0.c1023 tcontext=system_u:object_r:shadow_t:s0 tclass=file permissive=0
+<a id="__codelineno-40-17" name="__codelineno-40-17" href="#__codelineno-40-17"></a>
+<a id="__codelineno-40-18" name="__codelineno-40-18" href="#__codelineno-40-18"></a>Failed password for invalid user admin from 192.168.1.105 port 54321 ssh2
+<a id="__codelineno-40-19" name="__codelineno-40-19" href="#__codelineno-40-19"></a>Failed password for root from 203.0.113.42 port 38291 ssh2
+<a id="__codelineno-40-20" name="__codelineno-40-20" href="#__codelineno-40-20"></a>Failed password for ubuntu from 198.51.100.8 port 41922 ssh2
+<a id="__codelineno-40-21" name="__codelineno-40-21" href="#__codelineno-40-21"></a>
+<a id="__codelineno-40-22" name="__codelineno-40-22" href="#__codelineno-40-22"></a>root     pts/0        2024-01-01 14:23 (10.0.0.50)
+<a id="__codelineno-40-23" name="__codelineno-40-23" href="#__codelineno-40-23"></a>ubuntu   pts/1        2024-01-01 15:45 (10.0.0.51)
+<a id="__codelineno-40-24" name="__codelineno-40-24" href="#__codelineno-40-24"></a>
+<a id="__codelineno-40-25" name="__codelineno-40-25" href="#__codelineno-40-25"></a>Jan 01 14:32:15 prod-web-01 sudo: ubuntu : TTY=pts/0 ; PWD=/home/ubuntu ; USER=root ; COMMAND=/bin/systemctl restart nginx
+<a id="__codelineno-40-26" name="__codelineno-40-26" href="#__codelineno-40-26"></a>Jan 01 15:18:42 prod-web-01 sudo: admin : TTY=pts/1 ; PWD=/var/log ; USER=root ; COMMAND=/usr/bin/tail -f syslog
+<a id="__codelineno-40-27" name="__codelineno-40-27" href="#__codelineno-40-27"></a>
+<a id="__codelineno-40-28" name="__codelineno-40-28" href="#__codelineno-40-28"></a>LISTEN    0         128                0.0.0.0:22              0.0.0.0:*        users:(("sshd",pid=1247,fd=3))
+<a id="__codelineno-40-29" name="__codelineno-40-29" href="#__codelineno-40-29"></a>LISTEN    0         128                0.0.0.0:80              0.0.0.0:*        users:(("nginx",pid=5432,fd=6))
+<a id="__codelineno-40-30" name="__codelineno-40-30" href="#__codelineno-40-30"></a>LISTEN    0         128                0.0.0.0:443             0.0.0.0:*        users:(("nginx",pid=5432,fd=7))
+<a id="__codelineno-40-31" name="__codelineno-40-31" href="#__codelineno-40-31"></a>LISTEN    0         128             127.0.0.1:3306            0.0.0.0:*        users:(("mysqld",pid=2891,fd=21))
+<a id="__codelineno-40-32" name="__codelineno-40-32" href="#__codelineno-40-32"></a>LISTEN    0         128                [::]:22                 [::]:*           users:(("sshd",pid=1247,fd=4))
+<a id="__codelineno-40-33" name="__codelineno-40-33" href="#__codelineno-40-33"></a>
+<a id="__codelineno-40-34" name="__codelineno-40-34" href="#__codelineno-40-34"></a>(no output — no accounts with empty passwords found)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9263,7 +9263,7 @@ What to look for:
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 23, 2026 11:06:56 UTC"><span class="timeago" datetime="2026-11-23T11:06:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 23, 2026 11:06:56 UTC">2026-11-23</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 05:12:29 UTC"><span class="timeago" datetime="2026-11-29T05:12:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 05:12:29 UTC">2026-11-29</span>
   </span>
 
     

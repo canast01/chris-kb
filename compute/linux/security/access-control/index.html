@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — Access Control", "url": "https://chrisanastasiadis.com/compute/linux/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — Access Control", "url": "https://chrisanastasiadis.com/compute/linux/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7865,20 +7865,18 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># /etc/apparmor.d/usr.local.bin.myapp</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>/usr/local/bin/myapp<span class="w"> </span><span class="o">{</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span><span class="c1"># Allow read on config directory</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span>/etc/myapp/**<span class="w"> </span>r,
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span><span class="c1"># Allow read/write on data directory</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">  </span>/var/lib/myapp/**<span class="w"> </span>rw,
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">  </span><span class="c1"># Allow write on log file</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">  </span>/var/log/myapp.log<span class="w"> </span>w,
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">  </span><span class="c1"># Allow network (TCP)</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">  </span>network<span class="w"> </span>tcp,
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">  </span><span class="c1"># Deny everything else implicitly</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="o">}</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>(no output — command completes silently)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a># /etc/apparmor.d/usr.local.bin.myapp
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>/usr/local/bin/myapp {
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>  # Allow read on config directory
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>  /etc/myapp/** r,
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>  # Allow read/write on data directory
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>  /var/lib/myapp/** rw,
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>  # Allow write on log file
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>  /var/log/myapp.log w,
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>  # Allow network (TCP)
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>  network tcp,
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>  # Deny everything else implicitly
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>}
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7905,9 +7903,9 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>visudo<span class="w">   </span><span class="c1"># Always use visudo — validates syntax on save</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>visudo<span class="w">   </span><span class="c1"># Always use visudo — validates syntax on save</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>(no output — command opens /etc/sudoers in your default editor for safe editing)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>(no output — command opens /etc/sudoers in your default editor for safe editing)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7930,19 +7928,19 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Separate duty: backup operator — only rsync and tar</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>%backupops<span class="w">  </span><span class="nv">ALL</span><span class="o">=(</span>root<span class="o">)</span><span class="w"> </span>/usr/bin/rsync,<span class="w"> </span>/usr/bin/tar
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Developers — restart application services only</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>%developers<span class="w">  </span><span class="nv">ALL</span><span class="o">=(</span>root<span class="o">)</span><span class="w"> </span>/usr/bin/systemctl<span class="w"> </span>restart<span class="w"> </span>app-*,<span class="w"> </span>/usr/bin/systemctl<span class="w"> </span>status<span class="w"> </span>app-*
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Network team — only network-related commands</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>%netops<span class="w">  </span><span class="nv">ALL</span><span class="o">=(</span>root<span class="o">)</span><span class="w"> </span>/usr/sbin/ip,<span class="w"> </span>/usr/sbin/ss,<span class="w"> </span>/usr/sbin/tcpdump
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="c1"># Deny a specific command even within a permitted group</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>jsmith<span class="w">  </span><span class="nv">ALL</span><span class="o">=(</span>ALL<span class="o">)</span><span class="w"> </span>ALL,<span class="w"> </span>!/bin/su,<span class="w"> </span>!/usr/bin/passwd<span class="w"> </span>root
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>(no output — command completes silently)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a># WARNING: rsync and tar can run other commands, so as root they give full root access.
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a># Prefer a root-owned wrapper script that takes no user-supplied options.
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>%backupops  ALL=(root) /usr/bin/rsync, /usr/bin/tar
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a># Developers — restart application services only
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>%developers  ALL=(root) /usr/bin/systemctl restart app-*, /usr/bin/systemctl status app-*
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a># Network team — only network-related commands
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>%netops  ALL=(root) /usr/sbin/ip, /usr/sbin/ss, /usr/sbin/tcpdump
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a># Do not use "ALL, !command" to block commands: users can copy or rename the command
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a># to get around it. List only the commands that are allowed.
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>jsmith  ALL=(root) /usr/bin/systemctl restart app.service
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7965,23 +7963,23 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Audit who has sudo access</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"^[^#]"</span><span class="w"> </span>/etc/sudoers<span class="w"> </span>/etc/sudoers.d/*<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"^Defaults"</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># Check a specific user's sudo permissions</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>sudo<span class="w"> </span>-l<span class="w"> </span>-U<span class="w"> </span>jsmith
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Audit who has sudo access</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"^[^#]"</span><span class="w"> </span>/etc/sudoers<span class="w"> </span>/etc/sudoers.d/*<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"^Defaults"</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Check a specific user's sudo permissions</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>sudo<span class="w"> </span>-l<span class="w"> </span>-U<span class="w"> </span>jsmith
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>/etc/sudoers:root   ALL=(ALL)   ALL
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>/etc/sudoers:jsmith ALL=(ALL)   NOPASSWD: /usr/bin/systemctl
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>/etc/sudoers.d/admins:%wheel    ALL=(ALL)   ALL
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>/etc/sudoers.d/admins:%sudo ALL=(ALL)   ALL
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>/etc/sudoers.d/webops:webadmin  ALL=(ALL)   /usr/bin/nginx, /usr/bin/systemctl restart nginx
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>Matching Defaults entries for jsmith on ip-172-31-45-12:
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>    env_reset, mail_badpass, secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>User jsmith may run the following commands on ip-172-31-45-12:
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>    (ALL) NOPASSWD: /usr/bin/systemctl
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>/etc/sudoers:root   ALL=(ALL)   ALL
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>/etc/sudoers:jsmith ALL=(ALL)   NOPASSWD: /usr/bin/systemctl
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>/etc/sudoers.d/admins:%wheel    ALL=(ALL)   ALL
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>/etc/sudoers.d/admins:%sudo ALL=(ALL)   ALL
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>/etc/sudoers.d/webops:webadmin  ALL=(ALL)   /usr/bin/nginx, /usr/bin/systemctl restart nginx
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>Matching Defaults entries for jsmith on ip-172-31-45-12:
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>    env_reset, mail_badpass, secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>User jsmith may run the following commands on ip-172-31-45-12:
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>    (ALL) NOPASSWD: /usr/bin/systemctl
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8004,25 +8002,25 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># /etc/security/access.conf format:</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="c1"># permission : users/groups : origins</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="c1"># + = allow, - = deny</span>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="c1"># Allow root only from console and specific management host</span>
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>+<span class="w"> </span>:<span class="w"> </span>root<span class="w"> </span>:<span class="w"> </span>LOCAL<span class="w"> </span><span class="m">10</span>.10.10.5
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>-<span class="w"> </span>:<span class="w"> </span>root<span class="w"> </span>:<span class="w"> </span>ALL
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="c1"># Allow domain admin group from anywhere on the corporate network</span>
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>+<span class="w"> </span>:<span class="w"> </span>@linuxadmins<span class="w"> </span>:<span class="w"> </span><span class="m">10</span>.0.0.0/8<span class="w"> </span>.example.local
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>+<span class="w"> </span>:<span class="w"> </span>@linuxadmins<span class="w"> </span>:<span class="w"> </span>LOCAL
-<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>
-<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a><span class="c1"># Allow all users from internal networks</span>
-<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>+<span class="w"> </span>:<span class="w"> </span>ALL<span class="w"> </span>:<span class="w"> </span><span class="m">10</span>.0.0.0/8<span class="w"> </span><span class="m">192</span>.168.0.0/16
-<a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a>
-<a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a><span class="c1"># Deny all others</span>
-<a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a>-<span class="w"> </span>:<span class="w"> </span>ALL<span class="w"> </span>:<span class="w"> </span>ALL
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># /etc/security/access.conf format:</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="c1"># permission : users/groups : origins</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="c1"># + = allow, - = deny</span>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="c1"># Allow root only from console and specific management host</span>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>+<span class="w"> </span>:<span class="w"> </span>root<span class="w"> </span>:<span class="w"> </span>LOCAL<span class="w"> </span><span class="m">10</span>.10.10.5
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>-<span class="w"> </span>:<span class="w"> </span>root<span class="w"> </span>:<span class="w"> </span>ALL
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="c1"># Allow domain admin group from anywhere on the corporate network</span>
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>+<span class="w"> </span>:<span class="w"> </span>@linuxadmins<span class="w"> </span>:<span class="w"> </span><span class="m">10</span>.0.0.0/8<span class="w"> </span>.example.local
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>+<span class="w"> </span>:<span class="w"> </span>@linuxadmins<span class="w"> </span>:<span class="w"> </span>LOCAL
+<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>
+<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="c1"># Allow all users from internal networks</span>
+<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a>+<span class="w"> </span>:<span class="w"> </span>ALL<span class="w"> </span>:<span class="w"> </span><span class="m">10</span>.0.0.0/8<span class="w"> </span><span class="m">192</span>.168.0.0/16
+<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a>
+<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a><span class="c1"># Deny all others</span>
+<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a>-<span class="w"> </span>:<span class="w"> </span>ALL<span class="w"> </span>:<span class="w"> </span>ALL
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>(no output — command completes silently)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8049,10 +8047,10 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># /etc/pam.d/system-auth — enable pam_access</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>account<span class="w">     </span>required<span class="w">      </span>pam_access.so
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># /etc/pam.d/system-auth — enable pam_access</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>account<span class="w">     </span>required<span class="w">      </span>pam_access.so
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>(no output — command completes silently)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8075,29 +8073,29 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># Make a file immutable</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>chattr<span class="w"> </span>+i<span class="w"> </span>/etc/resolv.conf
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="c1"># Remove immutable flag</span>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>chattr<span class="w"> </span>-i<span class="w"> </span>/etc/resolv.conf
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="c1"># Make a file append-only (useful for log files)</span>
-<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>chattr<span class="w"> </span>+a<span class="w"> </span>/var/log/secure
-<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a>
-<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a><span class="c1"># View attributes</span>
-<a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a>lsattr<span class="w"> </span>/etc/resolv.conf
-<a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a>lsattr<span class="w"> </span>/var/log/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Make a file immutable</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>chattr<span class="w"> </span>+i<span class="w"> </span>/etc/resolv.conf
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="c1"># Remove immutable flag</span>
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>chattr<span class="w"> </span>-i<span class="w"> </span>/etc/resolv.conf
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>
+<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a><span class="c1"># Make a file append-only (useful for log files)</span>
+<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>chattr<span class="w"> </span>+a<span class="w"> </span>/var/log/secure
+<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>
+<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a><span class="c1"># View attributes</span>
+<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a>lsattr<span class="w"> </span>/etc/resolv.conf
+<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a>lsattr<span class="w"> </span>/var/log/
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>----i--------e-- /etc/resolv.conf
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>(no output — command completes silently)
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>(no output — command completes silently)
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>-----a-------e-- /var/log/secure
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>----i--------e-- /etc/resolv.conf
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>----i--------e-- /var/log/audit
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>-----a-------e-- /var/log/secure
-<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>----i--------e-- /var/log/messages
-<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a>-----a-------e-- /var/log/cron
-<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a>...
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>----i--------e-- /etc/resolv.conf
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>(no output — command completes silently)
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>(no output — command completes silently)
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>-----a-------e-- /var/log/secure
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>----i--------e-- /etc/resolv.conf
+<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>----i--------e-- /var/log/audit
+<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>-----a-------e-- /var/log/secure
+<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>----i--------e-- /var/log/messages
+<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a>-----a-------e-- /var/log/cron
+<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a>...
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8120,44 +8118,44 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># View capabilities on a binary</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>getcap<span class="w"> </span>/usr/bin/ping
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>getcap<span class="w"> </span>/usr/sbin/tcpdump
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="c1"># Grant a capability (instead of setuid root)</span>
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>setcap<span class="w"> </span>cap_net_raw+ep<span class="w"> </span>/usr/sbin/tcpdump
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a>
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a><span class="c1"># Remove all capabilities</span>
-<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>setcap<span class="w"> </span>-r<span class="w"> </span>/usr/sbin/tcpdump
-<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a>
-<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a><span class="c1"># View all binaries with capabilities</span>
-<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a>find<span class="w"> </span>/<span class="w"> </span>-xdev<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-exec<span class="w"> </span>getcap<span class="w"> </span><span class="o">{}</span><span class="w"> </span><span class="se">\;</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null
-<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a>
-<a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a><span class="c1"># View capabilities of a running process</span>
-<a id="__codelineno-24-15" name="__codelineno-24-15" href="#__codelineno-24-15"></a>cat<span class="w"> </span>/proc/&lt;pid&gt;/status<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>Cap
-<a id="__codelineno-24-16" name="__codelineno-24-16" href="#__codelineno-24-16"></a>capsh<span class="w"> </span>--decode<span class="o">=</span>&lt;hex-value&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># View capabilities on a binary</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>getcap<span class="w"> </span>/usr/bin/ping
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>getcap<span class="w"> </span>/usr/sbin/tcpdump
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>
+<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="c1"># Grant a capability (instead of setuid root)</span>
+<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>setcap<span class="w"> </span>cap_net_raw+ep<span class="w"> </span>/usr/sbin/tcpdump
+<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>
+<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a><span class="c1"># Remove all capabilities</span>
+<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a>setcap<span class="w"> </span>-r<span class="w"> </span>/usr/sbin/tcpdump
+<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a>
+<a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a><span class="c1"># View all binaries with capabilities</span>
+<a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a>find<span class="w"> </span>/<span class="w"> </span>-xdev<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-exec<span class="w"> </span>getcap<span class="w"> </span><span class="o">{}</span><span class="w"> </span><span class="se">\;</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null
+<a id="__codelineno-22-13" name="__codelineno-22-13" href="#__codelineno-22-13"></a>
+<a id="__codelineno-22-14" name="__codelineno-22-14" href="#__codelineno-22-14"></a><span class="c1"># View capabilities of a running process</span>
+<a id="__codelineno-22-15" name="__codelineno-22-15" href="#__codelineno-22-15"></a>cat<span class="w"> </span>/proc/&lt;pid&gt;/status<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>Cap
+<a id="__codelineno-22-16" name="__codelineno-22-16" href="#__codelineno-22-16"></a>capsh<span class="w"> </span>--decode<span class="o">=</span>&lt;hex-value&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>/usr/bin/ping = cap_net_raw+ep
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>/usr/sbin/tcpdump = cap_net_raw,cap_net_admin+ep
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>
-<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>(no output — command completes silently)
-<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>
-<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>(no output — command completes silently)
-<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>
-<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>/usr/bin/ping = cap_net_raw+ep
-<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a>/usr/sbin/tcpdump = cap_net_raw,cap_net_admin+ep
-<a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a>/usr/bin/mtr = cap_net_raw+ep
-<a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a>/usr/bin/arping = cap_net_raw+ep
-<a id="__codelineno-25-12" name="__codelineno-25-12" href="#__codelineno-25-12"></a>/usr/sbin/arpwatch = cap_net_raw+ep
-<a id="__codelineno-25-13" name="__codelineno-25-13" href="#__codelineno-25-13"></a>...
-<a id="__codelineno-25-14" name="__codelineno-25-14" href="#__codelineno-25-14"></a>
-<a id="__codelineno-25-15" name="__codelineno-25-15" href="#__codelineno-25-15"></a>CapInh: 0000000000000000
-<a id="__codelineno-25-16" name="__codelineno-25-16" href="#__codelineno-25-16"></a>CapPrm: 0000000100000000
-<a id="__codelineno-25-17" name="__codelineno-25-17" href="#__codelineno-25-17"></a>CapEff: 0000000100000000
-<a id="__codelineno-25-18" name="__codelineno-25-18" href="#__codelineno-25-18"></a>CapBnd: 0000003fffffffff
-<a id="__codelineno-25-19" name="__codelineno-25-19" href="#__codelineno-25-19"></a>CapAmb: 0000000000000000
-<a id="__codelineno-25-20" name="__codelineno-25-20" href="#__codelineno-25-20"></a>
-<a id="__codelineno-25-21" name="__codelineno-25-21" href="#__codelineno-25-21"></a> cap_net_raw+ep
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>/usr/bin/ping = cap_net_raw+ep
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>/usr/sbin/tcpdump = cap_net_raw,cap_net_admin+ep
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>(no output — command completes silently)
+<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>
+<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>(no output — command completes silently)
+<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>
+<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>/usr/bin/ping = cap_net_raw+ep
+<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a>/usr/sbin/tcpdump = cap_net_raw,cap_net_admin+ep
+<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a>/usr/bin/mtr = cap_net_raw+ep
+<a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a>/usr/bin/arping = cap_net_raw+ep
+<a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a>/usr/sbin/arpwatch = cap_net_raw+ep
+<a id="__codelineno-23-13" name="__codelineno-23-13" href="#__codelineno-23-13"></a>...
+<a id="__codelineno-23-14" name="__codelineno-23-14" href="#__codelineno-23-14"></a>
+<a id="__codelineno-23-15" name="__codelineno-23-15" href="#__codelineno-23-15"></a>CapInh: 0000000000000000
+<a id="__codelineno-23-16" name="__codelineno-23-16" href="#__codelineno-23-16"></a>CapPrm: 0000000100000000
+<a id="__codelineno-23-17" name="__codelineno-23-17" href="#__codelineno-23-17"></a>CapEff: 0000000100000000
+<a id="__codelineno-23-18" name="__codelineno-23-18" href="#__codelineno-23-18"></a>CapBnd: 0000003fffffffff
+<a id="__codelineno-23-19" name="__codelineno-23-19" href="#__codelineno-23-19"></a>CapAmb: 0000000000000000
+<a id="__codelineno-23-20" name="__codelineno-23-20" href="#__codelineno-23-20"></a>
+<a id="__codelineno-23-21" name="__codelineno-23-21" href="#__codelineno-23-21"></a> cap_net_raw+ep
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8184,45 +8182,45 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># Find world-writable files outside /tmp (should be none)</span>
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>find<span class="w"> </span>/<span class="w"> </span>-xdev<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-perm<span class="w"> </span>-0002<span class="w"> </span>-not<span class="w"> </span>-path<span class="w"> </span><span class="s2">"/tmp/*"</span><span class="w"> </span>-not<span class="w"> </span>-path<span class="w"> </span><span class="s2">"/proc/*"</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="c1"># Find setuid binaries</span>
-<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>find<span class="w"> </span>/<span class="w"> </span>-xdev<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-perm<span class="w"> </span>-4000<span class="w"> </span><span class="m">2</span>&gt;/dev/null
-<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>
-<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a><span class="c1"># Find setgid binaries</span>
-<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>find<span class="w"> </span>/<span class="w"> </span>-xdev<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-perm<span class="w"> </span>-2000<span class="w"> </span><span class="m">2</span>&gt;/dev/null
-<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>
-<a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a><span class="c1"># Find files with no owner (orphaned)</span>
-<a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a>find<span class="w"> </span>/<span class="w"> </span>-xdev<span class="w"> </span>-nouser<span class="w"> </span>-o<span class="w"> </span>-nogroup<span class="w"> </span><span class="m">2</span>&gt;/dev/null
-<a id="__codelineno-26-12" name="__codelineno-26-12" href="#__codelineno-26-12"></a>
-<a id="__codelineno-26-13" name="__codelineno-26-13" href="#__codelineno-26-13"></a><span class="c1"># Check /etc/passwd for accounts with UID 0 (should only be root)</span>
-<a id="__codelineno-26-14" name="__codelineno-26-14" href="#__codelineno-26-14"></a>awk<span class="w"> </span>-F:<span class="w"> </span><span class="s1">'$3 == 0 { print $1 }'</span><span class="w"> </span>/etc/passwd
-<a id="__codelineno-26-15" name="__codelineno-26-15" href="#__codelineno-26-15"></a>
-<a id="__codelineno-26-16" name="__codelineno-26-16" href="#__codelineno-26-16"></a><span class="c1"># Check for accounts with empty passwords</span>
-<a id="__codelineno-26-17" name="__codelineno-26-17" href="#__codelineno-26-17"></a>awk<span class="w"> </span>-F:<span class="w"> </span><span class="s1">'$2 == "" { print $1 }'</span><span class="w"> </span>/etc/shadow
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Find world-writable files outside /tmp (should be none)</span>
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>find<span class="w"> </span>/<span class="w"> </span>-xdev<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-perm<span class="w"> </span>-0002<span class="w"> </span>-not<span class="w"> </span>-path<span class="w"> </span><span class="s2">"/tmp/*"</span><span class="w"> </span>-not<span class="w"> </span>-path<span class="w"> </span><span class="s2">"/proc/*"</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="c1"># Find setuid binaries</span>
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>find<span class="w"> </span>/<span class="w"> </span>-xdev<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-perm<span class="w"> </span>-4000<span class="w"> </span><span class="m">2</span>&gt;/dev/null
+<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>
+<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="c1"># Find setgid binaries</span>
+<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>find<span class="w"> </span>/<span class="w"> </span>-xdev<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-perm<span class="w"> </span>-2000<span class="w"> </span><span class="m">2</span>&gt;/dev/null
+<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>
+<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a><span class="c1"># Find files with no owner (orphaned)</span>
+<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>find<span class="w"> </span>/<span class="w"> </span>-xdev<span class="w"> </span>-nouser<span class="w"> </span>-o<span class="w"> </span>-nogroup<span class="w"> </span><span class="m">2</span>&gt;/dev/null
+<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a>
+<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a><span class="c1"># Check /etc/passwd for accounts with UID 0 (should only be root)</span>
+<a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a>awk<span class="w"> </span>-F:<span class="w"> </span><span class="s1">'$3 == 0 { print $1 }'</span><span class="w"> </span>/etc/passwd
+<a id="__codelineno-24-15" name="__codelineno-24-15" href="#__codelineno-24-15"></a>
+<a id="__codelineno-24-16" name="__codelineno-24-16" href="#__codelineno-24-16"></a><span class="c1"># Check for accounts with empty passwords</span>
+<a id="__codelineno-24-17" name="__codelineno-24-17" href="#__codelineno-24-17"></a>awk<span class="w"> </span>-F:<span class="w"> </span><span class="s1">'$2 == "" { print $1 }'</span><span class="w"> </span>/etc/shadow
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>/usr/local/bin/backup.sh
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>/opt/scripts/deploy.sh
-<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>
-<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>/usr/bin/sudo
-<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a>/usr/bin/passwd
-<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a>/usr/bin/chsh
-<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a>/usr/bin/chfn
-<a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a>/usr/bin/newgrp
-<a id="__codelineno-27-9" name="__codelineno-27-9" href="#__codelineno-27-9"></a>/usr/sbin/unix_chkpwd
-<a id="__codelineno-27-10" name="__codelineno-27-10" href="#__codelineno-27-10"></a>/usr/sbin/usernetctl
-<a id="__codelineno-27-11" name="__codelineno-27-11" href="#__codelineno-27-11"></a>...
-<a id="__codelineno-27-12" name="__codelineno-27-12" href="#__codelineno-27-12"></a>
-<a id="__codelineno-27-13" name="__codelineno-27-13" href="#__codelineno-27-13"></a>/usr/bin/locate
-<a id="__codelineno-27-14" name="__codelineno-27-14" href="#__codelineno-27-14"></a>/usr/bin/ssh-keysign
-<a id="__codelineno-27-15" name="__codelineno-27-15" href="#__codelineno-27-15"></a>/usr/sbin/netreport
-<a id="__codelineno-27-16" name="__codelineno-27-16" href="#__codelineno-27-16"></a>/usr/sbin/usernetctl
-<a id="__codelineno-27-17" name="__codelineno-27-17" href="#__codelineno-27-17"></a>
-<a id="__codelineno-27-18" name="__codelineno-27-18" href="#__codelineno-27-18"></a>root
-<a id="__codelineno-27-19" name="__codelineno-27-19" href="#__codelineno-27-19"></a>admin
-<a id="__codelineno-27-20" name="__codelineno-27-20" href="#__codelineno-27-20"></a>
-<a id="__codelineno-27-21" name="__codelineno-27-21" href="#__codelineno-27-21"></a>(no output — no accounts with empty passwords detected)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>/usr/local/bin/backup.sh
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>/opt/scripts/deploy.sh
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>
+<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>/usr/bin/sudo
+<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>/usr/bin/passwd
+<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>/usr/bin/chsh
+<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>/usr/bin/chfn
+<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>/usr/bin/newgrp
+<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a>/usr/sbin/unix_chkpwd
+<a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a>/usr/sbin/usernetctl
+<a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a>...
+<a id="__codelineno-25-12" name="__codelineno-25-12" href="#__codelineno-25-12"></a>
+<a id="__codelineno-25-13" name="__codelineno-25-13" href="#__codelineno-25-13"></a>/usr/bin/locate
+<a id="__codelineno-25-14" name="__codelineno-25-14" href="#__codelineno-25-14"></a>/usr/bin/ssh-keysign
+<a id="__codelineno-25-15" name="__codelineno-25-15" href="#__codelineno-25-15"></a>/usr/sbin/netreport
+<a id="__codelineno-25-16" name="__codelineno-25-16" href="#__codelineno-25-16"></a>/usr/sbin/usernetctl
+<a id="__codelineno-25-17" name="__codelineno-25-17" href="#__codelineno-25-17"></a>
+<a id="__codelineno-25-18" name="__codelineno-25-18" href="#__codelineno-25-18"></a>root
+<a id="__codelineno-25-19" name="__codelineno-25-19" href="#__codelineno-25-19"></a>admin
+<a id="__codelineno-25-20" name="__codelineno-25-20" href="#__codelineno-25-20"></a>
+<a id="__codelineno-25-21" name="__codelineno-25-21" href="#__codelineno-25-21"></a>(no output — no accounts with empty passwords detected)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8286,7 +8284,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 05:12:29 UTC"><span class="timeago" datetime="2026-11-29T05:12:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 05:12:29 UTC">2026-11-29</span>
   </span>
 
     
