@@ -155,9 +155,11 @@ ceph-node3
 
 ```bash
 # On the first host (becomes initial MON + MGR)
-# Download cephadm for the target release (Reef = current stable)
-curl --silent --remote-name --location \
-  https://github.com/ceph/ceph/raw/quincy/src/cephadm/cephadm
+# Choose an active release, and check which Linux and Python versions it needs:
+# https://docs.ceph.com/en/latest/cephadm/install/
+CEPH_RELEASE=<release>
+curl --fail --silent --show-error --remote-name --location \
+  "https://download.ceph.com/rpm-${CEPH_RELEASE}/el9/noarch/cephadm"
 chmod +x cephadm
 ./cephadm install   # installs cephadm into /usr/sbin/cephadm
 
@@ -167,8 +169,7 @@ chmod +x cephadm
 cephadm bootstrap \
   --mon-ip 10.0.1.10 \
   --cluster-network 10.0.2.0/24 \
-  --initial-dashboard-user admin \
-  --initial-dashboard-password 'ChangeMe!'
+  --initial-dashboard-user admin
 
 # Output includes:
 #   Ceph Dashboard: https://10.0.1.10:8443
@@ -182,28 +183,7 @@ ls /etc/ceph/
 
 
 ```text title="Expected output"
-% Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
-100   68.2M  100   68.2M    0     0  12.5M      0  0:00:05  0:00:05 --:--:--  0:00:05
-Verifying GPG signature of cephadm binary...
-Installing cephadm to /usr/sbin/cephadm...
-Detected podman, using podman instead of docker
-Pulling container image quay.io/ceph/ceph:v17.2.6...
-Extracting ceph version from container...
-Ceph version: v17.2.6 (quincy)
-
-Bootstrapping initial MON + MGR on host ceph-node-01...
-Creating initial monmap with fsid: a7f3c2e1-9d4b-4a8f-b2c9-5e8d1f6a3b4c
-Deploying mon.ceph-node-01 on 10.0.1.10:6789
-Deploying mgr.ceph-node-01.abcd1234 on 10.0.1.10:6800-7300
-Waiting for mon to reach quorum...
-mon.ceph-node-01 is now up
-Dashboard is available at https://10.0.1.10:8443
-Grafana is available at https://10.0.1.10:3000
-Prometheus is available at http://10.0.1.10:9095
-Bootstrap complete.
-
-ceph.conf  ceph.client.admin.keyring  ceph.pub
+Output varies. See: https://docs.ceph.com/en/latest/cephadm/install/
 ```
 
 !!! warning "Common errors"
@@ -262,8 +242,9 @@ Applying mon deployment requested...
 ## Add OSDs
 
 ```bash
-# Option A — auto-detect and claim all available (empty, unpartitioned) devices
-ceph orch apply osd --all-available-devices
+# Option A - use EVERY available disk on every host. It can also use disks you add or
+# erase LATER. This only shows a preview. Check every disk before running it without --dry-run.
+ceph orch apply osd --all-available-devices --dry-run
 
 # Option B — add specific devices per host
 ceph orch daemon add osd ceph-node1:/dev/sdb
@@ -288,40 +269,14 @@ ceph osd df
 
 
 ```text title="Expected output"
-Deploying OSDs with ceph-node1, ceph-node2, ceph-node3...
-Scheduled osd.4 for ceph-node1:/dev/sdb
-Scheduled osd.5 for ceph-node1:/dev/sdc
-Scheduled osd.6 for ceph-node2:/dev/sdb
-Scheduled osd.7 for ceph-node2:/dev/sdc
-Scheduled osd.8 for ceph-node3:/dev/sdb
-
-HOST          PATH      TYPE  SIZE    DEVICE ID             AVAIL
-ceph-node1    /dev/sdd  hdd   1.0T   QEMU_QEMU_HARDDISK_1  True
-ceph-node2    /dev/sdc  hdd   2.0T   QEMU_QEMU_HARDDISK_2  True
-ceph-node3    /dev/sdd  hdd   1.0T   QEMU_QEMU_HARDDISK_3  True
-
-ID  CLASS  WEIGHT   REWEIGHT  SIZE     RAW USE  %RAW USE  TYPE NAME
--1         10.00000  1.00000  10.0T   2.1T     21.00   root default
--3         3.00000   1.00000  3.0T    0.7T     23.33   host ceph-node1
- 4   hdd    1.00000   1.00000  1.0T    0.2T     20.00    osd.4
- 5   hdd    1.00000   1.00000  1.0T    0.2T     20.00    osd.5
- 6   hdd    1.00000   1.00000  1.0T    0.3T     30.00    osd.6
--5         4.00000   1.00000  4.0T    1.1T     27.50   host ceph-node2
- 7   hdd    2.00000   1.00000  2.0T    0.6T     30.00    osd.7
- 8   hdd    1.00000   1.00000  1.0T    0.2T     20.00    osd.8
-
- 9 osds: 9 up (since 2m), 9 in (since 2m)
-
-DEVICE CLASS  WEIGHT  REWEIGHT  SIZE     RAW USE  %RAW USE  KB/OSD  CRUSH WEIGHT
-hdd          10.00000  1.00000  10.0T   2.1T     21.00    227328      10.00000
-TOTAL        10.00000  1.00000  10.0T   2.1T     21.00    227328      10.00000
+Output varies. See: https://docs.ceph.com/en/latest/cephadm/install/
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error EINVAL: osd.X: OSD does not have bluestore backend` | Ensure devices are unpartitioned and empty; run `ceph-volume lvm zap /dev/sdX` to clear any existing LVM metadata before deployment. |
-    | `Error: device /dev/sdb is not available on ceph-node1` | Verify the device exists and is visible to cephadm by running `ceph orch device ls` and confirm the device is marked as `avail: True` (wipe old partitions with `ceph orch device zap <host> /dev/sdb --force` if needed). |
+    | `Error EINVAL: osd.X: OSD does not have bluestore backend` | Find out what the disk is used for before changing anything. **Don't zap it to clear an error: that erases it.** |
+    | `Error: device /dev/sdb is not available on ceph-node1` | Verify the device exists and is visible to cephadm by running `ceph orch device ls` and confirm the device is marked as `avail: True`. **Don't zap it unless you're sure nothing needs its data**. |
 ## Enable RBD Pool
 
 ```bash
@@ -350,7 +305,7 @@ pool rbd id 4
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error EEXIST: pool 'rbd' already exists` | Drop the existing pool with `ceph osd pool delete rbd rbd --yes-i-really-really-mean-it` before recreating it. |
+    | `Error EEXIST: pool 'rbd' already exists` | **Don't delete it: that would delete all of its data.** Find out who uses it, then use it if that's right, or choose a new name. |
     | `Error EINVAL: pg_num 128 invalid, must be power of 2` | Use a power-of-2 value for PG count such as 64, 128, or 256 instead of 128 if your cluster rejects it due to autoscale rules. |
     | `Error ENOENT: pool 'rbd' does not exist` | Ensure the pool creation command completed successfully and check cluster quorum with `ceph status` before running pool stats. |
 ## Enable CephFS
@@ -555,7 +510,7 @@ osd.3    2850.1 MB/s
     | Error | Fix |
     |---|---|
     | `Error ENOENT: pool does not exist` | Ensure the rbd pool exists by running `ceph osd pool create rbd 128 128` before running rados bench. |
-    | `rbd: error: image still has watchers` | Wait 10–15 seconds after the rbd bench completes before attempting `rbd rm`, or force removal with `rbd rm --force`. |
+    | `rbd: error: image still has watchers` | Wait 10–15 seconds after the rbd bench completes before attempting `rbd rm`. Check which client is using it, and don't force it. |
     | `HEALTH_WARN: 1 pg incomplete` | Verify all OSDs are up and in with `ceph osd tree` and wait for recovery to complete before running benchmarks. |
 ---
 

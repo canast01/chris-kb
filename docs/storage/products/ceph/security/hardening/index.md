@@ -309,31 +309,14 @@ for host in $(ceph orch host ls -f json | python3 -c \
   ssh "$host" "ls /etc/ceph/ceph.client.admin.keyring 2>/dev/null && echo PRESENT || echo absent"
 done
 
-# Rotate keyrings quarterly: create new entity, distribute, verify, delete old
-ceph auth del client.myapp        # delete old
-ceph auth get-or-create client.myapp mon 'allow r' osd 'allow rw pool=myapp-pool'
+# To replace a key safely, create a NEW user first. Move every app to it and test them.
+# Delete the old user only when nothing uses it: deleting a live one can cause an outage.
+ceph auth get-or-create client.myapp-v2 mon 'allow r' osd 'allow rw pool=myapp-pool'
 ```
 
 
 ```text title="Expected output"
-[client.myapp]
-	key = AQC7vZdnK3p4ExAAr8vL9Z2m8K9vQ1p2K3K4Kw==
-	caps mon = "allow r"
-	caps osd = "allow rw pool=myapp-pool"
-
-ceph-admin-01: PRESENT
-ceph-admin-02: PRESENT
-ceph-mon-01: absent
-ceph-mon-02: absent
-ceph-osd-01: absent
-ceph-osd-02: absent
-ceph-osd-03: absent
-
-updated caps for client.myapp
-[client.myapp]
-	key = AQC7vZdnK3p4ExAAr8vL9Z2m8K9vQ1p2K3K4Kw==
-	caps mon = "allow r"
-	caps osd = "allow rw pool=myapp-pool"
+Output varies. See: https://docs.ceph.com/en/latest/rados/operations/user-management/
 ```
 
 !!! warning "Common errors"

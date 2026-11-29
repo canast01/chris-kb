@@ -357,7 +357,7 @@ ID CLASS WEIGHT  REWEIGHT SIZE    RAW USE %USE  VAR  PGS STATUS
 ```bash
 # Check cluster compatibility before upgrade
 ceph versions                     # lists all daemon versions in cluster
-ceph osd require-osd-release quincy  # set minimum OSD release gate
+ceph osd dump | grep require_osd_release   # only check it: it can't be lowered again
 
 # Drain OSDs on a node before maintenance (graceful)
 ceph osd set noout               # prevent OSDs from being marked out during maint
@@ -375,28 +375,7 @@ ceph osd unset nobackfill
 
 
 ```text title="Expected output"
-{
-  "mon": {
-    "ceph version 17.2.6 (quincy)": 2
-  },
-  "mgr": {
-    "ceph version 17.2.6 (quincy)": 2
-  },
-  "osd": {
-    "ceph version 17.2.6 (quincy)": 24,
-    "ceph version 17.2.5 (quincy)": 2
-  },
-  "mds": {}
-}
-set require_osd_release = quincy
-noout is set
-(no output — command completes silently)
-norecover is set
-norebalance is set
-nobackfill is set
-norecover is unset
-norebalance is unset
-nobackfill is unset
+Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
 ```
 
 !!! warning "Common errors"

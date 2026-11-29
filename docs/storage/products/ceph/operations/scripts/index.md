@@ -17,14 +17,14 @@ direction: right
 
 S: "S" {shape: rectangle}
 HS: "ceph-health-check.sh · daily cluster health" {shape: rectangle}
-OR: "osd-replace.sh · safe OSD replacement" {shape: rectangle}
+OR: "OSD replacement · see Procedures" {shape: rectangle}
 CR: "capacity-report.sh · pool usage report" {shape: rectangle}
 SS: "ceph-health-snapshot.sh · full state capture" {shape: rectangle}
-UR: "osd-utilization-report.sh · OSD over-threshold check" {shape: rectangle}
-RS: "rbd-snapshot-rotate.sh · daily snap + 7-day retention" {shape: rectangle}
-O1: "exit 0 = HEALTH_OK · exit 1 = degraded" {shape: rectangle}
-O2: "exit 0 = all within bounds · exit 1 = OSD over\nthreshold" {shape: rectangle}
-O3: "creates daily snap · removes snaps older than 7 days" {shape: rectangle}
+UR: "OSD space · ceph osd df" {shape: rectangle}
+RS: "rbd-snapshot-rotate.sh · snapshot + list old ones" {shape: rectangle}
+O1: "0 = OK · 2 = problem · 3 = unknown" {shape: rectangle}
+O2: "Shows how full each OSD is" {shape: rectangle}
+O3: "creates and checks a snapshot · deletes nothing" {shape: rectangle}
 O4: "/tmp/ceph-snapshot-DATE.txt · full cluster state dump" {shape: rectangle}
 
 S -> HS
@@ -52,135 +52,35 @@ SS -> O4
 
 ```bash
 #!/bin/bash
-set -euo pipefail
+# ceph-health-check.sh - make sure Ceph reports HEALTH_OK, with no muted alerts
+# Read-only. Exit codes: 0 = OK, 2 = problem or muted alert, 3 = UNKNOWN. Alert on 2 AND 3.
+# This relies on Ceph's own health checks. It doesn't test your backups.
 
-PASS=0; WARN=0; FAIL=0
-ok()   { echo "  [OK]   $1"; ((PASS++)); }
-warn() { echo "  [WARN] $1"; ((WARN++)); }
-fail() { echo "  [FAIL] $1"; ((FAIL++)); }
-
-echo "=== Ceph Health Check $(date +%F-%H%M) ==="
-
-HEALTH=$(ceph health 2>/dev/null)
-if echo "$HEALTH" | grep -q "^HEALTH_OK"; then
-    ok "Overall: HEALTH_OK"
-elif echo "$HEALTH" | grep -q "^HEALTH_WARN"; then
-    warn "Overall: HEALTH_WARN — $(ceph health detail 2>/dev/null | head -2)"
-else
-    fail "Overall: $(echo $HEALTH)"
+if ! OUT=$(timeout 60 ceph --connect-timeout 20 health detail); then
+    echo "UNKNOWN: couldn't get the cluster's health" >&2
+    exit 3
 fi
+printf '%s\n' "$OUT"
+FIRST=${OUT%%$'\n'*}
 
-read -r TOTAL UP IN <<< $(ceph osd stat 2>/dev/null | awk '{print $1; gsub(/[^0-9]/,"",$3); print $3; gsub(/[^0-9]/,"",$6); print $6}' | tr '\n' ' ')
-[[ "$UP" == "$TOTAL" ]] && ok "OSDs up: $UP/$TOTAL" || fail "OSDs: only $UP/$TOTAL up"
-[[ "$IN" == "$TOTAL" ]] && ok "OSDs in: $IN/$TOTAL" || warn "OSDs: only $IN/$TOTAL in"
-
-UNCLEAN=$(ceph pg stat 2>/dev/null | grep -oP '\d+(?= unclean)' || echo "0")
-INACTIVE=$(ceph pg stat 2>/dev/null | grep -oP '\d+(?= inactive)' || echo "0")
-[[ "$UNCLEAN" -eq 0 ]] && ok "PGs: no unclean" || warn "PGs: $UNCLEAN unclean"
-[[ "$INACTIVE" -eq 0 ]] && ok "PGs: no inactive" || fail "PGs: $INACTIVE inactive — I/O blocked"
-
-TOTAL_USAGE=$(ceph df 2>/dev/null | awk '/TOTAL/{print $(NF)}' | tr -d '%')
-if   [[ "$TOTAL_USAGE" -ge 85 ]]; then fail "Capacity: ${TOTAL_USAGE}% CRITICAL nearfull"
-elif [[ "$TOTAL_USAGE" -ge 75 ]]; then warn "Capacity: ${TOTAL_USAGE}% warning"
-else                                    ok   "Capacity: ${TOTAL_USAGE}%"
-fi
-
-MONS=$(ceph mon stat 2>/dev/null | grep -oP '\d+ mons')
-ok "MON quorum: $MONS"
-
-echo ""
-echo "=== PASS=$PASS  WARN=$WARN  FAIL=$FAIL ==="
-[[ "$FAIL" -eq 0 ]] && exit 0 || exit 1
+case "$FIRST" in
+    HEALTH_OK) exit 0 ;;
+    "HEALTH_OK "*|HEALTH_WARN*|HEALTH_ERR*) exit 2 ;;
+    *) echo "UNKNOWN: unexpected result" >&2; exit 3 ;;
+esac
 ```
 
-
-```text title="Expected output"
-=== Ceph Health Check 2024-01-15-1447 ===
-  [OK]   Overall: HEALTH_OK
-  [OK]   OSDs up: 12/12
-  [OK]   OSDs in: 12/12
-  [OK]   PGs: no unclean
-  [OK]   PGs: no inactive
-  [WARN] Capacity: 78% warning
-  [OK]   MON quorum: 3 mons
-
-=== PASS=6  WARN=1  FAIL=0 ===
+```text title="Example output (test data)"
+HEALTH_OK (muted: OSD_DOWN)
+(MUTED) [WRN] OSD_DOWN: 1 osds down
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `command not found: ceph` | Ensure Ceph CLI tools are installed and the ceph-common package is available on the monitoring host. |
-    | `Error initializing cluster client: ('error connecting to the cluster', -2)` | Verify the Ceph cluster is running, the monitor nodes are reachable, and /etc/ceph/ceph.conf is properly configured. |
-    | `grep: invalid option -- 'P'` | Replace `grep -oP` with `grep -oE` if using a system without PCRE support in grep (e.g., macOS or older Linux distributions). |
+The example exits with code 2, because a muted alert can hide a real problem.
+
 ## osd-replace.sh
 
-```bash
-#!/bin/bash
-set -euo pipefail
+Don't use our old script. It forced the removal and skipped Ceph's safety check. It could also move on if its recovery check failed. Follow [Replace a Failed OSD](../procedures/#replace-a-failed-osd) instead.
 
-OSD_ID="${1:?Usage: $0 <osd-id> <host> <device>}"
-HOST="${2:?}"
-DEVICE="${3:?}"
-
-echo "Replacing OSD $OSD_ID on $HOST device $DEVICE"
-
-echo "[1] Marking OSD out"
-ceph osd out "osd.$OSD_ID"
-
-echo "[2] Waiting for PGs to recover..."
-while ceph -s | grep -qE "degraded|recovering|backfilling"; do
-    echo "  Still recovering — waiting 30s..."
-    sleep 30
-done
-echo "  Recovery complete."
-
-echo "[3] Removing daemon"
-ceph orch daemon rm "osd.$OSD_ID" --force
-
-echo "[4] Purging OSD from cluster"
-ceph osd purge "$OSD_ID" --yes-i-really-mean-it
-
-echo "[5] (Replace physical disk now — press Enter when done)"
-read -r
-
-echo "[6] Adding new OSD"
-ceph orch daemon add osd "$HOST:$DEVICE"
-
-echo "[7] Verifying new OSD is up+in"
-sleep 30
-ceph osd tree | grep "$HOST"
-echo "Done. Monitor: ceph -s"
-```
-
-
-```text title="Expected output"
-Replacing OSD 3 on ceph-node-02 device /dev/sdd
-[1] Marking OSD out
-marked out osd.3
-[2] Waiting for PGs to recover...
-  Still recovering — waiting 30s...
-  Still recovering — waiting 30s...
-  Recovery complete.
-[3] Removing daemon
-Removed osd.3
-[4] Purging OSD from cluster
-purged osd.3
-[5] (Replace physical disk now — press Enter when done)
-
-[6] Adding new OSD
-Created osd(s) 3 on host ceph-node-02
-[7] Verifying new OSD is up+in
- 3   hdd   10.0  1.00000  10.0G  9.8G  200M  1 up
-Done. Monitor: ceph -s
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error EINVAL: invalid osd id 3` | Verify the OSD ID exists with `ceph osd ls` before running the script. |
-    | `Error: No orchestrator backend configured` | Ensure Ceph Orchestrator (cephadm) is deployed with `ceph orch status`. |
-    | `Error: device /dev/sdd is already in use` | Wipe the disk with `ceph-volume lvm zap /dev/sdd --destroy` before re-adding the OSD. |
 ## capacity-report.sh
 
 ```bash
@@ -330,113 +230,50 @@ Snapshot written to: /tmp/ceph-snapshot-2024-01-15-1430.txt
     | `Error: error connecting to the cluster` | Verify Ceph config and keyring: confirm `/etc/ceph/ceph.conf` lists reachable `mon_host` addresses and the client keyring is readable by the user running the script. |
 ## osd-utilization-report.sh
 
-```bash
-#!/bin/bash
-set -euo pipefail
+The old script could say every OSD was fine even if it couldn't reach the cluster. Use `ceph osd df` to see how full each OSD is. `ceph-health-check.sh` reports Ceph's own warnings when OSDs get too full. See [OSD_NEARFULL and OSD_FULL](https://docs.ceph.com/en/latest/rados/operations/health-checks/).
 
-THRESHOLD="${1:-80}"
-OVER=0
-
-echo "=== OSD Utilization Report $(date +%F) — threshold: ${THRESHOLD}% ==="
-echo ""
-printf "  %-12s %-8s %-8s %s\n" "HOST" "OSD" "USE%" "STATUS"
-echo "  $(printf '%0.s-' {1..50})"
-
-while IFS= read -r line; do
-    osd_id=$(echo "$line" | awk '{print $1}')
-    use_pct=$(echo "$line" | awk '{print $8}' | tr -d '%')
-    host=$(ceph osd find "$osd_id" 2>/dev/null | python3 -m json.tool | grep '"host"' | awk -F'"' '{print $4}')
-
-    if [[ "$use_pct" -ge "$THRESHOLD" ]]; then
-        printf "  %-12s osd.%-5s %5s%%  [OVER THRESHOLD]\n" "$host" "$osd_id" "$use_pct"
-        ((OVER++))
-    fi
-done < <(ceph osd df 2>/dev/null | awk 'NR>1 && $1 ~ /^[0-9]/')
-
-echo ""
-if [[ "$OVER" -gt 0 ]]; then
-    echo "RESULT: $OVER OSD(s) above ${THRESHOLD}% utilization"
-    exit 1
-else
-    echo "RESULT: all OSDs within ${THRESHOLD}% threshold"
-    exit 0
-fi
-```
-
-
-```text title="Expected output"
-=== OSD Utilization Report 2024-01-15 — threshold: 80% ===
-
-  HOST         OSD      USE%     STATUS
-  --------------------------------------------------
-  ceph-node-03 osd.7     82%  [OVER THRESHOLD]
-  ceph-node-01 osd.12    85%  [OVER THRESHOLD]
-  ceph-node-02 osd.19    81%  [OVER THRESHOLD]
-
-RESULT: 3 OSD(s) above 80% utilization
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `command not found: ceph` | Ensure the Ceph CLI tools are installed and the user has access to the Ceph cluster configuration files in /etc/ceph/. |
-    | `jq: command not found` | Replace the `python3 -m json.tool` pipeline with `jq -r '.host'` or install python3 if JSON parsing is required. |
-    | `error: osd.X does not exist` | Verify the OSD IDs in `ceph osd df` output are valid; if OSDs have been removed, run `ceph osd purge-new` to clean up stale entries. |
 ## rbd-snapshot-rotate.sh
 
+This script creates a snapshot, checks that it exists, and lists old ones. **It doesn't delete anything.** The old one deleted any snapshot with an old date in its name, including ones made by other tools.
+
+Snapshots are on the same cluster, so **they aren't backups**. Pause I/O first if your application needs it.
+
 ```bash
 #!/bin/bash
-set -euo pipefail
+# rbd-snapshot-rotate.sh POOL IMAGE [DAYS] - create a daily snapshot and list old ones
+# Nothing is deleted. Exit codes: 0 = OK, 2 = old snapshots to review, 3 = UNKNOWN.
 
-POOL="${1:?Usage: $0 <pool> <image> [retain-days]}"
-IMAGE="${2:?}"
-RETAIN="${3:-7}"
-SNAP_NAME="daily-$(date +%F)"
+fail() { echo "UNKNOWN: $1" >&2; exit 3; }
 
-echo "=== RBD Snapshot Rotate: ${POOL}/${IMAGE} ==="
+POOL="$1"; IMAGE="$2"; KEEP="${3:-7}"
+[[ -n "$POOL" && -n "$IMAGE" && "$KEEP" =~ ^[1-9][0-9]{0,3}$ ]] || fail "usage: $0 POOL IMAGE [DAYS]"
+CUTOFF=$(date -d "$KEEP days ago" +%F) || fail "couldn't work out the date"
+NAME="daily-$(date +%F)"
 
-echo "Creating snapshot: @${SNAP_NAME}"
-rbd snap create "${POOL}/${IMAGE}@${SNAP_NAME}"
-echo "  Created: ${POOL}/${IMAGE}@${SNAP_NAME}"
+rbd snap create "$POOL/$IMAGE@$NAME" || fail "couldn't create $NAME"
+LIST=$(rbd snap ls "$POOL/$IMAGE") || fail "couldn't list snapshots"
+NAMES=$(awk 'NR > 1 {print $2}' <<< "$LIST")
+grep -qxF -- "$NAME" <<< "$NAMES" || fail "$NAME isn't in the list"
+echo "Created $POOL/$IMAGE@$NAME"
 
-CUTOFF=$(date -d "-${RETAIN} days" +%F 2>/dev/null || date -v -"${RETAIN}"d +%F)
-
-echo "Checking for snapshots older than ${RETAIN} days (before ${CUTOFF})..."
-while IFS= read -r snap; do
-    snap_date=$(echo "$snap" | grep -oP '\d{4}-\d{2}-\d{2}' || true)
-    if [[ -n "$snap_date" && "$snap_date" < "$CUTOFF" ]]; then
-        echo "  Removing: ${POOL}/${IMAGE}@${snap}"
-        rbd snap rm "${POOL}/${IMAGE}@${snap}"
+OLD=0
+while IFS= read -r SNAP; do
+    [[ "$SNAP" =~ ^daily-([0-9]{4}-[0-9]{2}-[0-9]{2})$ ]] || continue
+    if [[ "${BASH_REMATCH[1]}" < "$CUTOFF" ]]; then
+        echo "REVIEW: $POOL/$IMAGE@$SNAP"
+        OLD=1
     fi
-done < <(rbd snap ls "${POOL}/${IMAGE}" | awk 'NR>1 {print $2}')
+done <<< "$NAMES"
 
-echo "Done. Current snapshots:"
-rbd snap ls "${POOL}/${IMAGE}"
+[[ "$OLD" -eq 0 ]] || exit 2
 ```
 
-
-```text title="Expected output"
-=== RBD Snapshot Rotate: backups/vm-disk-01 ===
-Creating snapshot: @daily-2024-01-15
-  Created: backups/vm-disk-01@daily-2024-01-15
-Checking for snapshots older than 7 days (before 2024-01-08)...
-  Removing: backups/vm-disk-01@daily-2024-01-07
-  Removing: backups/vm-disk-01@daily-2024-01-06
-Done. Current snapshots:
-SNAPID                                 NAME                 SIZE   PROTECTED TIMESTAMP
-     4 daily-2024-01-15                 2048 MB        false      Mon Jan 15 09:42:31 2024
-     3 daily-2024-01-14                 2048 MB        false      Sun Jan 14 09:41:22 2024
-     2 daily-2024-01-13                 2048 MB        false      Sat Jan 13 09:40:15 2024
-     1 daily-2024-01-12                 2048 MB        false      Fri Jan 12 09:39:08 2024
+```text title="Example output (test data)"
+Created rbd/vm1@daily-2026-11-29
+REVIEW: rbd/vm1@daily-2026-11-01
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error: image not found` | Verify the pool and image name exist with `rbd ls <pool>` and check for typos. |
-    | `error: snapshot already exists` | The script ran twice on the same day; either wait until tomorrow or manually remove the duplicate snapshot with `rbd snap rm`. |
-    | `date: invalid date 'now'` | Use GNU date syntax (`date -d`) on Linux or BSD date syntax (`date -v`) on macOS; the script attempts both but may fail if neither is available. |
----
+Before you delete a snapshot, check that nothing needs it, including clones, mirroring and incremental backups. Make sure you have a newer backup that **has been tested**.
 
 ## See also
 

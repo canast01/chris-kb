@@ -22,7 +22,7 @@ D: "Restart OSD or\nreplace disk" {shape: rectangle}
 F: "ceph pg dump_stuck\nFind affected OSDs" {shape: rectangle}
 G: "Bring OSD back up\nor replace" {shape: rectangle}
 A: "Start: ceph -s shows unhealthy" {shape: rectangle}
-I: "ceph osd set nofull\nor delete/expand" {shape: rectangle}
+I: "Stop heavy writes\nthen add OSDs" {shape: rectangle}
 K: "SSH to MON hosts\nrestart failed MONs" {shape: rectangle}
 M: "ceph osd perf\niostat on OSD host" {shape: rectangle}
 N: "Escalate to diagnostics/" {shape: rectangle}
@@ -72,8 +72,8 @@ A1: "A1" {shape: rectangle}
 A2: "Replace OSD disk — see OSD Down" {shape: rectangle}
 A3: "Restart OSD daemon and check OOM or network issue" {shape: rectangle}
 B1: "B1" {shape: rectangle}
-B2: "Bring OSD back up or reweight to 0 — see PG\nDegraded / Undersized / Stuck" {shape: rectangle}
-B3: "Run ceph pg repair and check CRUSH map" {shape: rectangle}
+B2: "Bring OSD back up or replace it — see PG\nDegraded / Undersized / Stuck" {shape: rectangle}
+B3: "Find the cause before any repair — see Procedures" {shape: rectangle}
 C1: "C1" {shape: rectangle}
 C2: "Check PG state — may be inactive; resolve OSD\nfirst — see OSD Down" {shape: rectangle}
 C3: "Run rados stat on object and check for deletion or\nnaming mismatch" {shape: rectangle}
@@ -172,81 +172,26 @@ osd.6: commit_latency_ms 12.1 apply_latency_ms 34.5
 
 When the cluster hits the `full ratio` (default 95%), all writes are blocked including replication and recovery.
 
+!!! danger "Don't fill the last bit of free space"
+    Ceph stops writes to **protect your data**. Don't go around that limit, and don't
+    change `min_size` to free space. That doesn't free any, and it can put data at risk.
+
 ```bash
-# Confirm full state
-ceph health detail | grep -E "OSD_FULL|FULL"
-ceph osd df | sort -k8 -rn | head -20  # find highest-utilisation OSDs
-
-# Immediate override — allows writes past 100% temporarily (DANGEROUS)
-# Only use to free space, then unset immediately
-ceph osd set nofull
-
-# Buy time by raising the full threshold
-ceph osd set-full-ratio 0.97          # temporary; reset after fix
-ceph osd set-nearfull-ratio 0.92
-
-# Find large objects contributing to usage
-rados df | sort -k2 -rn | head -20
-
-# Find large RBD images
-rbd ls rbd | while read img; do
-  SIZE=$(rbd info rbd/$img | grep disk_usage | awk '{print $2}')
-  echo "$SIZE $img"
-done | sort -h -r | head -20
-
-# Permanent fix options:
-# 1. Delete data or expired snapshots
-# 2. Add more OSDs (see Procedures)
-# 3. Increase pool min_size temporarily only in genuine emergency
-
-# After freeing space: unset override flags
-ceph osd unset nofull
-ceph osd set-full-ratio 0.95   # reset to default
+ceph health detail
+ceph df
+ceph osd df
+ceph osd dump | grep full_ratio
 ```
-
 
 ```text title="Expected output"
-HEALTH_WARN [WRN] OSD_FULL: 1 osds have reached or exceeded full threshold
-    osd.7 is full at 100.5%
-
-HEALTH_WARN [WRN] OSD_NEARFULL: 2 osds are approaching full
-    osd.5 is near full at 94.2%
-    osd.9 is near full at 91.8%
-
- id  weight  reweight  size   raw use  %RAW_USE  %USED  %AVAIL
-  7   1.00000  1.00000  10.0T   10.1T  100.50   100.50    0.00
-  5   1.00000  1.00000  10.0T    9.4T   94.20    94.20    5.80
-  9   1.00000  1.00000  10.0T    9.2T   91.80    91.80    8.20
-  3   1.00000  1.00000  10.0T    8.7T   87.10    87.10   12.90
-  1   1.00000  1.00000  10.0T    7.2T   72.10    72.10   27.90
-
-set nofull
-set-full-ratio 0.97
-set-nearfull-ratio 0.92
-
-pool name                 KB
-rbd                  5242880000
-cinder-volumes       3145728000
-images               1048576000
-...
-
-2684354560 prod-vm-disk-001
-1610612736 backup-archive-image
-805306368 test-snapshot-v2
-536870912 old-export-vol
-268435456 temp-workspace
-...
-
-unset nofull
-set-full-ratio 0.95
+Output varies. See: https://docs.ceph.com/en/latest/rados/operations/health-checks/
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error ENOSPC: no space left on device` | Run `ceph osd set nofull` immediately to allow writes, then delete data or add OSDs urgently. |
-    | `Error: pool 'rbd' does not exist` | Replace `rbd` with the correct pool name from `ceph osd pool ls`. |
-    | `Error EINVAL: invalid full ratio 0.97: must be between 0.0 and 1.0` | Use decimal notation (0.97) not percentage; ensure the value is less than set-full-ratio. |
+1. Stop or slow down the workloads that are writing data. Find out if one OSD is much fuller than the others, or if an OSD has failed.
+2. **Add space by adding OSDs.** This is what Ceph recommends. See [No Free Drive Space](https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-osd/).
+3. Ceph says you can raise the full ratio by **a small amount** as a **short-term** fix. Get expert help first, write down the current value, and put it back when you've added space.
+4. Don't delete images, pools or snapshots unless their owner agrees and you have a tested backup.
+
 ## Slow Ops / High Latency
 
 ```bash
@@ -340,50 +285,19 @@ ceph pg dump_stuck unclean | head -20  # identify PGs and their OSDs
 # Find which OSDs are mapped to a specific PG
 ceph pg map 1.5a    # shows: osd.[primary] [osd.secondary, ...]
 
-# Force repair on a specific PG
-ceph pg repair 1.5a
+# Don't start with "ceph pg repair". Find out what's wrong first (see Procedures).
 
 # Identify which OSDs are down causing undersized PGs
 ceph osd tree | grep -E "down|out"
 
-# If one OSD is permanently lost: reweight to 0 and let cluster rebalance
-ceph osd reweight osd.5 0
+# If an OSD is lost and any PG is inactive or incomplete, STOP and get help. Keep the disk.
 
-# Emergency only: temporarily reduce min_size (DANGEROUS — data loss risk)
-# ceph osd pool set rbd min_size 1   # use only if you have no other option, unset immediately
+# Don't lower min_size to get writes working again: it can cause data loss.
 ```
 
 
 ```text title="Expected output"
-PG stat v 1234567: 2048 pgs: 2000 active+clean; 48 active+degraded
-PG summary: 2000 active+clean, 48 active+degraded
-
-stuck pg query returned 48 results:
-1.5a ( [osd.2,osd.7,osd.11] ) [2,7,11] 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-1.8c ( [osd.4,osd.9] ) [4,9] 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-2.1f ( [osd.3,osd.6,osd.10] ) [3,6,10] 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-3.2b ( [osd.1,osd.8] ) [1,8] 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-...
-
-osd.2 [osd.2,osd.7,osd.11] l lb 0 0.04999 1.0 up
-osd.7 [osd.2,osd.7,osd.11] l lb 0 0.04999 1.0 up
-osd.11 [osd.2,osd.7,osd.11] l lb 0 0.04999 1.0 down
-
-instructing pg 1.5a on osd.2 to repair
-
- -1 root default
-  -3 host ceph-node-01
-   2 osd.2 up 1.0 1.0
-   7 osd.7 up 1.0 1.0
-  -5 host ceph-node-02
-   4 osd.4 down 0.0 1.0
-   9 osd.9 down 0.0 1.0
-  -7 host ceph-node-03
-   3 osd.3 out 0.0 1.0
-   6 osd.6 up 1.0 1.0
-  11 osd.11 down 0.0 1.0
-
-reweighted osd.5 to 0.0
+Output varies. See: https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-pg/
 ```
 
 !!! warning "Common errors"
@@ -475,88 +389,16 @@ HEALTH_OK
 
 A MON quorum loss blocks all writes and most reads. Minimum 2 of 3 MONs (or 3 of 5) must be up.
 
-```bash
-# Symptoms: ceph -s hangs or returns Error ENOENT
-# All writes blocked
+!!! danger "Keep every monitor's data"
+    If most monitors are down, normal `ceph` commands won't work. **Don't delete or rebuild
+    a monitor.** Back up each monitor's data first, and get expert help if you can.
 
-# 1. SSH to each MON host and check daemon status
-systemctl status ceph-mon@<id>
+1. Check the power, network, disk space and clocks on **every** monitor host.
+2. Check each monitor's status and logs on its own host. With cephadm, run `cephadm ls` to find its service name, then `cephadm logs --name mon.<id>`.
+3. Try to bring the existing monitors back first. **Most of them must be running** for the cluster to work.
+4. If you can't, follow [Removing Monitors from an Unhealthy Cluster](https://docs.ceph.com/en/latest/rados/operations/add-or-rm-mons/). You must stop **all** monitors, then edit a copy of the monitor map taken from a surviving one. Those commands are for package installs, so ask for help if you use cephadm.
+5. If every monitor's data is lost, see [Troubleshooting Monitors](https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-mon/). **Stop and get expert help.**
 
-# 2. Restart failed MONs
-systemctl restart ceph-mon@<id>
-# Or via cephadm:
-ceph orch daemon restart mon.<hostname>
-
-# 3. Verify quorum restored
-ceph quorum_status
-# Output shows: "quorum_names" containing all expected MON hostnames
-
-# 4. If one MON host permanently failed:
-ceph mon rm <id>    # run from a healthy MON host
-# Then deploy a replacement MON:
-ceph orch apply mon --placement="host1,host2,host3-new"
-
-# 5. Check MON log for split-brain or election issues
-journalctl -u ceph-mon@<id> -n 200 | grep -E "election|quorum|paxos"
-```
-
-
-```text title="Expected output"
-● ceph-mon@mon0.service - Ceph monitor daemon
-     Loaded: loaded (/lib/systemd/ceph-mon@.service; enabled; vendor preset: enabled)
-     Active: failed (Result: exit-code) since Thu 2024-01-18 14:32:15 UTC; 2min 43s ago
-     Process: 8421 ExecStart=/usr/bin/ceph-mon -f --cluster ${CLUSTER} --id %i --setuser ceph --setgroup ceph (code=exited, status=1)
-
-Jan 18 14:32:15 ceph-mon1 systemd[1]: ceph-mon@mon0.service: Main process exited, code=exited, status=1/FAILURE
-
-{
-  "election_epoch": 156,
-  "quorum": [
-    1,
-    2
-  ],
-  "quorum_names": [
-    "mon1",
-    "mon2"
-  ],
-  "quorum_leader_name": "mon1",
-  "monmap": {
-    "epoch": 3,
-    "fsid": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-    "modified": "2024-01-18T14:15:22.123456+0000",
-    "created": "2024-01-17T09:42:10.987654+0000",
-    "mons": [
-      {
-        "rank": 0,
-        "name": "mon0",
-        "public_addr": "10.20.30.41:6789/0"
-      },
-      {
-        "rank": 1,
-        "name": "mon1",
-        "public_addr": "10.20.30.42:6789/0"
-      },
-      {
-        "rank": 2,
-        "name": "mon2",
-        "public_addr": "10.20.30.43:6789/0"
-      }
-    ]
-  }
-}
-
-Jan 18 14:35:22 ceph-mon1 ceph-mon[8901]: election(156): mon.mon1 is new leader
-Jan 18 14:35:23 ceph-mon1 ceph-mon[8902]: paxos(paxos): commit 12456 at 156
-Jan 18 14:35:24 ceph-mon1 ceph-mon[8903]: quorum 1,2 quorum_names mon1,mon2
-Jan 18 14:35:25 ceph-mon1 ceph-mon[8904]: WARNING: mon0 not responding to heartbeat
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error ENOENT: error calling conf_read_file` | Verify the MON's data directory exists at `/var/lib/ceph/mon/ceph-<id>` and has correct ownership (`chown -R ceph:ceph /var/lib/ceph/mon/ceph-<id>`). |
-    | `unable to bind monitor socket: Address already in use` | Kill any orphaned ceph-mon processes with `pkill -9 ceph-mon` before restarting, or check if port 6789 is blocked by a firewall rule. |
-    **`mon.X is down (
 ---
 
 ## See also

@@ -439,10 +439,9 @@ ceph pg <pgid> query | python3 -m json.tool
 rados list-inconsistent-pg <pool>
 
 # Find which objects are inconsistent within a specific PG
-rados list-inconsistent-obj <pgid> <pool>
+rados list-inconsistent-obj <pgid> --format=json-pretty
 
-# Force a PG repair (Ceph will attempt to fix the inconsistency)
-ceph pg repair <pgid>
+# Don't repair it yet: "ceph pg repair" can keep the damaged copy. See Procedures.
 
 # Check PG states across all pools
 ceph pg dump_stuck inconsistent
@@ -451,47 +450,7 @@ ceph pg dump | awk '$1 ~ /^[0-9]+\.[0-9a-f]+/ && $9 != "active+clean" {print $1,
 
 
 ```text title="Expected output"
-{
-  "state": "inconsistent",
-  "snap_trimq": "[]",
-  "epoch": 2847,
-  "up": [
-    3,
-    1,
-    2
-  ],
-  "acting": [
-    3,
-    1,
-    2
-  ],
-  "info": {
-    "pgid": "12.4a",
-    "last_update": "2847'45821",
-    "last_complete": "2847'45821",
-    "log_tail": "2840'0"
-  }
-}
-
-pool: rbd
-12.4a inconsistent
-15.2c inconsistent
-
-12.4a [3,1,2] 12 objects, 0 B, 0 B, 0 B, 0 B
-  shard 1: [3,1,2] 12 objects, 0 B, 0 B, 0 B, 0 B
-  shard 2: [3,1,2] 11 objects, 0 B, 0 B, 0 B, 0 B
-
-instructing pg 12.4a on osd.3 to repair
-
-12.4a inconsistent
-15.2c inconsistent
-18.1f peering
-24.ab active+clean
-
-12.4a active+clean
-15.2c active+clean
-18.1f peering
-24.ab active+clean
+Output varies. See: https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-pg/
 ```
 
 !!! warning "Common errors"

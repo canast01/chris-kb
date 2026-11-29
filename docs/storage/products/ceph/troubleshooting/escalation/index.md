@@ -270,61 +270,18 @@ Creating SOS report...
     | `Permission denied` | Run the grep and sed commands with sudo or as root since keyring files are typically readable only by root. |
 ## Emergency Recovery Commands
 
-```bash
-# Cluster completely unresponsive — emergency recovery steps:
+!!! danger "Keep every monitor's data"
+    If most monitors are down, normal `ceph` commands won't work. **Don't delete or rebuild
+    a monitor.** Back up each monitor's data first, and get expert help if you can.
 
-# 1. Check MON quorum (minimum 2 of 3 must be up)
-ceph mon stat
-ceph quorum_status
+1. Check the power, network, disk space and clocks on **every** monitor host.
+2. Check each monitor's status and logs on its own host. With cephadm, run `cephadm ls` to find its service name, then `cephadm logs --name mon.<id>`.
+3. Try to bring the existing monitors back first. **Most of them must be running** for the cluster to work.
+4. If you can't, follow [Removing Monitors from an Unhealthy Cluster](https://docs.ceph.com/en/latest/rados/operations/add-or-rm-mons/). You must stop **all** monitors, then edit a copy of the monitor map taken from a surviving one. Those commands are for package installs, so ask for help if you use cephadm.
+5. If every monitor's data is lost, see [Troubleshooting Monitors](https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-mon/). **Stop and get expert help.**
 
-# 2. If no quorum: check MON services on each host
-for host in ceph-node1 ceph-node2 ceph-node3; do
-  ssh $host "systemctl status ceph-mon@$host"
-done
+Don't use `ceph osd set pause` just to investigate. It **stops all client reads and writes**.
 
-# 3. Restart failed MONs
-systemctl restart ceph-mon@<id>
-ceph orch daemon restart mon.<hostname>
-
-# 4. Cluster full stop (halt all writes for investigation)
-ceph osd set pause   # pause all OSD I/O
-# Resume:
-ceph osd unset pause
-
-# 5. Recover MON from monmap (advanced — contact support first)
-# ceph-mon --extract-monmap /tmp/monmap --mon-data /var/lib/ceph/mon/ceph-$host
-```
-
-
-```text title="Expected output"
-$ ceph mon stat
-e3: 3 mons at {ceph-node1=10.0.1.42:6789/0,ceph-node2=10.0.1.43:6789/0,ceph-node3=10.0.1.44:6789/0}, election epoch 156, quorum 0,1,2 ceph-node1,ceph-node2,ceph-node3, out of quorum since 0.000000
-
-$ ceph quorum_status
-{"quorum": [0, 1, 2], "quorum_names": ["ceph-node1", "ceph-node2", "ceph-node3"], "quorum_leader_name": "ceph-node1", "quorum_leader_rank": 0, "monmap": {"epoch": 3, "fsid": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "modified": "2024-01-15T09:22:14.123456+0000", "created": "2024-01-10T14:33:22.987654+0000", "mons": [{"rank": 0, "name": "ceph-node1", "public_addr": "10.0.1.42:6789/0"}, {"rank": 1, "name": "ceph-node2", "public_addr": "10.0.1.43:6789/0"}, {"rank": 2, "name": "ceph-node3", "public_addr": "10.0.1.44:6789/0"}]}}
-
-$ ssh ceph-node1 "systemctl status ceph-mon@ceph-node1"
-● ceph-mon@ceph-node1.service - Ceph cluster monitor daemon
-     Loaded: loaded (/etc/systemd/system/ceph-mon@.service; enabled; vendor preset: enabled)
-     Active: active (running) since Mon 2024-01-15 09:18:33 UTC; 4min 22s ago
-     Process: 4521 ExecStartPre=/usr/lib/ceph/ceph-mon-pre-start.sh ceph-node1 (code=exited, status=0/SUCCESS)
-    Main PID: 4589 (ceph-mon)
-       Tasks: 18 (limit: 4915)
-      Memory: 287.3M
-      CGroup: /system.slice/system-ceph\x2dmon@ceph\x2dnode1.service
-              └─4589 /usr/bin/ceph-mon -f --cluster ceph --id ceph-node1 --setuser ceph --setgroup ceph
-
-$ ceph osd set pause
-PauseRequested
-$ ceph osd unset pause
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: error connecting to the cluster` | Verify MON quorum with `ceph mon stat`; if quorum is lost, restart failed MON services with `systemctl restart ceph-mon@<hostname>` on down nodes. |
-    | `Error: ENOENT: error reading /var/lib/ceph/mon/ceph-<hostname>/store.db` | The MON data directory is corrupted; restore it from a backup or remove the monitor and redeploy it so it resyncs from the remaining quorum. |
 ## Pre-Case Self-Service Checklist
 
 Before opening a support case, check the Red Hat Knowledge Base for known solutions:
@@ -354,29 +311,12 @@ ceph version
 ceph versions
 
 # RHCS support lifecycle:
-# RHCS 5 (Octopus-based): check access.redhat.com for EOL date
-# RHCS 6 (Quincy-based):  current; full support
-# RHCS 7 (Reef-based):    current; full support
+# Red Hat Ceph Storage: check the dates for your exact version at access.redhat.com
 ```
 
 
 ```text title="Expected output"
-ceph version 16.2.14 (3fa80b905f538541846fb43e8db18cf3e9e1d054) pacific
-{
-  "mon": {
-    "ceph version 16.2.14 (3fa80b905f538541846fb43e8db18cf3e9e1d054) pacific": 3
-  },
-  "mgr": {
-    "ceph version 16.2.14 (3fa80b905f538541846fb43e8db18cf3e9e1d054) pacific": 2
-  },
-  "osd": {
-    "ceph version 16.2.14 (3fa80b905f538541846fb43e8db18cf3e9e1d054) pacific": 18,
-    "ceph version 16.2.13 (7b695f68eb2f1b5e8e2c9a1d4f6g7h8i9j0k1l2m) pacific": 2
-  },
-  "rgw": {
-    "ceph version 16.2.14 (3fa80b905f538541846fb43e8db18cf3e9e1d054) pacific": 4
-  }
-}
+Output varies. See: https://docs.ceph.com/en/latest/rados/operations/monitoring/
 ```
 
 !!! warning "Common errors"

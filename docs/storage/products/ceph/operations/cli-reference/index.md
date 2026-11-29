@@ -150,11 +150,11 @@ ceph osd dump | grep osd                             # full OSD map entries
 ceph osd set noout                                   # prevent OSDs going out during maintenance
 ceph osd unset noout
 ceph osd reweight <id> <weight>                      # adjust OSD weight (0.0–1.0); default 1.0
-ceph osd crush reweight-all                          # reweight all OSDs to match current capacity
+ceph osd test-reweight-by-utilization                # preview only: changes nothing
 ceph osd out <id>                                    # mark OSD out — starts data migration away
 ceph osd in <id>                                     # mark OSD in — triggers rebalance back onto OSD
 ceph osd down <id>                                   # mark OSD down (stops it if running)
-ceph osd purge <id> --yes-i-really-mean-it           # fully remove OSD: crush entry, auth key, map
+ceph orch osd rm <id> --replace                      # starts now: see Procedures first
 
 # Config at runtime
 ceph config show osd.0
@@ -163,62 +163,14 @@ ceph tell osd.0 config show
 
 
 ```text title="Expected output"
-0
-1
-2
-3
-4
-
-ID WEIGHT  TYPE NAME             UP/DOWN REWEIGHT PRI-AFF 
--1       root default           
--2   3.00     host ceph-node-01  
- 0   1.00         osd.0              up  1.00000 1.00000 
- 1   1.00         osd.1              up  1.00000 1.00000 
- 2   1.00         osd.2              up  1.00000 1.00000 
--3   3.00     host ceph-node-02  
- 3   1.00         osd.3              up  1.00000 1.00000 
- 4   1.00         osd.4              up  1.00000 1.00000 
-
-    5 osds: 5 up, 5 in
-
-{
-  "osd": 2,
-  "host": "ceph-node-01",
-  "rack": "rack-a",
-  "datacenter": "us-west-2a",
-  "root": "default"
-}
-
-osd.0 up   in weight 1.0 at [192.168.1.10]:6800/2567
-osd.1 up   in weight 1.0 at [192.168.1.11]:6800/2568
-osd.2 up   in weight 1.0 at [192.168.1.12]:6800/2569
-
-noout flag(s) set
-noout flag(s) unset
-reweighted osd.1 to 0.5
-reweighted all osds
-marked down osd.3
-marked in osd.3
-marked down osd.2
-purged osd.4
-
-[osd.0]
-  admin_socket = /var/run/ceph/ceph-osd.0.asok
-  osd_memory_target = 4294967296
-  osd_max_backfills = 1
-
-{
-  "admin_socket": "/var/run/ceph/ceph-osd.0.asok",
-  "osd_memory_target": 4294967296,
-  "osd_max_backfills": 1
-}
+Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `Error ENOENT: osd.99 does not exist` | Verify the OSD ID exists with `ceph osd ls` before running commands against it. |
-    | `Error EINVAL: invalid weight` | Ensure reweight values are between 0.0 and 1.0, or use `ceph osd crush reweight-all` to auto-reweight based on capacity. |
+    | `Error EINVAL: invalid weight` | Ensure reweight values are between 0.0 and 1.0, Changing weights moves data, so check free space first. |
     | `Error EPERM: insufficient permissions` | Run ceph commands with appropriate privileges (typically as root or with sudo) or ensure your user is in the ceph group. |
 ## Pool Management
 
@@ -229,7 +181,7 @@ ceph osd pool set <pool> size 3                      # replica count
 ceph osd pool set <pool> min_size 2                  # minimum replicas for I/O
 ceph osd pool set <pool> pg_autoscale_mode on        # enable automatic PG scaling
 ceph osd pool rename <old> <new>
-ceph osd pool delete <pool> <pool> --yes-i-really-really-mean-it
+# Deleting a pool permanently deletes ALL of its data. Get approval and test a backup first.
 
 # PG count (manual — only increase; plan ahead)
 ceph osd pool set rbd pg_num 256
@@ -242,21 +194,7 @@ ceph osd pool set-quota rbd max_bytes 10737418240    # 10 GiB
 
 
 ```text title="Expected output"
-NAME                     ID     PIGP      PGS STATE    TYPE REP CLASS RBYTES RBYTES RBYTES MINSIZE DCACHE AUID COMPRESSION
-rbd                      0      32        128 active+clean replicated   3   0        0        0       2       -1 none
-metadata                 1      32        32  active+clean replicated   3   0        0        0       2       -1 none
-cephfs_data              2      32        64  active+clean replicated   3   0        0        0       2       -1 none
-cephfs_metadata          3      32        32  active+clean replicated   3   0        0        0       2       -1 none
-
-size 3
-min_size 2
-pg_autoscale_mode on
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
+Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
 ```
 
 !!! warning "Common errors"
@@ -264,18 +202,18 @@ pg_autoscale_mode on
     |---|---|
     | `Error ENOENT: pool 'rbd' does not exist` | Verify the pool name with `ceph osd pool ls` before running pool commands. |
     | `Error EINVAL: pg_num 256 <= current pg_num 256` | Only increase pg_num to a higher value; decreasing PGs is not allowed. |
-    | `Error EPERM: pool deletion not confirmed; use --yes-i-really-really-mean-it flag` | Include both pool name arguments and the confirmation flag exactly as shown in the command. |
+    | `Error EPERM: pool deletion not confirmed` | **Stop.** This check protects all of the pool's data. Check the name, owner and backups before going any further. |
 ## PG Management
 
 ```bash
 ceph pg stat                                         # PG count and state summary
 ceph pg dump_stuck                                   # list stuck/unclean PGs
 ceph pg <pgid> query                                 # detailed PG state, acting set, history
-ceph pg repair <pgid>                                # trigger repair on inconsistent PG
+rados list-inconsistent-obj <pgid> --format=json-pretty   # look first: see Procedures
 ceph pg scrub <pgid>                                 # scrub specific PG on demand
 
-ceph osd pool set <pool> noscrub true                # disable scrub for pool (maintenance)
-ceph osd pool set <pool> nodeep-scrub true           # disable deep-scrub for pool
+ceph osd pool set <pool> noscrub 1                   # disable scrub for pool (maintenance)
+ceph osd pool set <pool> nodeep-scrub 1              # disable deep-scrub for pool
 
 # Cluster-wide scrub control
 ceph osd set noscrub
@@ -289,35 +227,7 @@ ceph osd pool autoscale-status
 
 
 ```text title="Expected output"
-PG_STAT OBJECTS MISSING_ON_PRIMARY DEGRADED MISPLACED UNFOUND BYTES LOG STATE_PERF_MOD
-       1234567          0           0        0        0       0 8.2G      ok
-pgs: 256 active+clean; 0 B data, 12 GiB used, 488 GiB / 500 GiB avail
-
-stuck pg query (empty)
-
-{
-  "state": "active+clean",
-  "snap_trimq": "[]",
-  "acting": [0, 2, 1],
-  "acting_primary": 0,
-  "up": [0, 2, 1],
-  "up_primary": 0,
-  "epoch": 1847,
-  "last_epoch_clean": 1847,
-  "last_deep_scrub_stamp": "2024-01-15T09:22:14.123456+0000"
-}
-
-set pool 'rbd' property noscrub to true
-set pool 'rbd' property nodeep-scrub to true
-noscrub set
-noscrub unset
-nodeep-scrub set
-nodeep-scrub unset
-
-POOL                 SIZE  TARGET_SIZE  RATE  RAW_USED  RAW_USED_PCT  EFFECTIVE_BYTES_USED  AUTOSCALE  BULK
-rbd                    32           32  1.0   2.1 GiB         0.42           2.1 GiB  on         False
-cephfs_data            64           64  1.0   4.8 GiB         0.76           4.8 GiB  on         False
-cephfs_metadata         8            8  1.0   512 MiB         0.80           512 MiB  on         False
+Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
 ```
 
 !!! warning "Common errors"
@@ -332,7 +242,7 @@ cephfs_metadata         8            8  1.0   512 MiB         0.80           512
 rados ls -p <pool>                                   # list all objects in a pool
 rados stat -p <pool> <object>                        # object metadata: size and mtime
 rados get -p <pool> <object> /tmp/out                # download object to file
-rados put -p <pool> <object> /tmp/in                 # upload file as object
+# rados put OVERWRITES an object that already exists. Only use it in a test pool.
 
 # Benchmarking
 rados bench -p <pool> 30 write --no-cleanup          # write benchmark for 30 seconds
@@ -343,35 +253,7 @@ rados cleanup -p <pool>                              # remove bench objects afte
 
 
 ```text title="Expected output"
-$ rados ls -p rbd
-rbd_data.1a2b3c4d5e6f7g8h.0000000000000001
-rbd_data.1a2b3c4d5e6f7g8h.0000000000000002
-rbd_data.1a2b3c4d5e6f7g8h.0000000000000003
-vm-disk-backup.snap
-metadata.json
-...
-
-$ rados stat -p rbd rbd_data.1a2b3c4d5e6f7g8h.0000000000000001
-size 4194304
-mtime 2024-01-15T09:42:17.123456+0000
-
-$ rados get -p rbd metadata.json /tmp/out
-$ rados put -p rbd metadata.json /tmp/in
-(no output — command completes silently)
-
-$ rados bench -p rbd 30 write --no-cleanup
-  sec Cur ops   started  finished  avg MB/s  cur MB/s last lat(ms) avg lat(ms)
-    0       0         0         0         0         0           -           0
-   10      16       512       496    16.53    16.53      124.5      128.3
-   20      12       768       756    12.67    12.67      156.2      142.1
-   30       0      1024      1024    11.42    11.42      148.9      139.7
-Total time run:       30.245
-Total writes made:    1024
-Write size:           4194304
-Bandwidth (MB/sec):   135.42
-
-$ rados cleanup -p rbd
-(no output — command completes silently)
+Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
 ```
 
 !!! warning "Common errors"
@@ -391,8 +273,8 @@ rbd resize <pool>/<image> --size 200G
 # Snapshots
 rbd snap create <pool>/<image>@<snapname>
 rbd snap ls <pool>/<image>
-rbd snap rollback <pool>/<image>@<snapname>          # in-place revert
-rbd snap rm <pool>/<image>@<snapname>
+# A rollback OVERWRITES the image: stop all clients first, or restore to a new image.
+# Deleting a snapshot can't be undone. Check that nothing needs it first.
 
 # Clone (thin provision from snapshot)
 rbd snap protect <pool>/<image>@<snapname>
@@ -401,10 +283,10 @@ rbd clone <pool>/<image>@<snapname> <pool>/<clone>
 # Export / import
 rbd export <pool>/<image> /tmp/export.img
 rbd export-diff --from-snap <prev> <pool>/<image>@<snap> /tmp/diff.img
-rbd import /tmp/export.img <pool>/<image>
-rbd import-diff /tmp/diff.img <pool>/<image>
+rbd import /tmp/export.img <pool>/<new-image>
+rbd import-diff /tmp/diff.img <pool>/<new-image>
 
-rbd rm <pool>/<image>
+# Deleting an image (rbd rm) permanently deletes its data. Get approval first.
 
 # Map on Linux
 rbd map <pool>/<image>                               # returns /dev/rbdX
@@ -414,39 +296,7 @@ rbd showmapped
 
 
 ```text title="Expected output"
-$ rbd ls -p volumes
-volume-001
-volume-002
-vm-backup-prod
-test-image
-
-$ rbd info volumes/volume-001
-rbd image 'volume-001':
-	size 100 GiB
-	objects 25600
-	order 22 (4 MiB objects)
-	snapshot_count 2
-	id: 1a2b3c4d5e6f7g8h
-	block_name_prefix: rbd_data.1a2b3c4d5e6f7g8h
-	format: 2
-	features: layering, striping, exclusive-lock, object-map, fast-diff, deep-flatten
-	op_features: 
-	flags: 
-	create_timestamp: Thu Jan 12 14:23:45 2024
-	access_timestamp: Thu Jan 12 16:45:12 2024
-	modify_timestamp: Thu Jan 12 16:45:12 2024
-
-$ rbd snap ls volumes/volume-001
-SNAPID NAME                 SIZE TIMESTAMP
-     4 daily-2024-01-12  100 GiB Thu Jan 12 14:30:00 2024
-     5 daily-2024-01-11  100 GiB Wed Jan 11 14:30:00 2024
-
-$ rbd map volumes/volume-001
-/dev/rbd0
-
-$ rbd showmapped
-id pool      image        snap dev    
-0  volumes   volume-001   -    /dev/rbd0
+Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
 ```
 
 !!! warning "Common errors"
@@ -454,7 +304,7 @@ id pool      image        snap dev
     |---|---|
     | `rbd: error opening image volume-001: (2) No such file or directory` | Verify the pool name and image name are correct with `rbd ls -p <pool>`. |
     | `rbd: snap 'daily-backup' is not protected` | Protect the snapshot before cloning with `rbd snap protect <pool>/<image>@<snapname>`. |
-    | `rbd: error: image still has 2 snapshots` | Delete all snapshots before removing the image using `rbd snap rm <pool>/<image>@<snapname>` for each snapshot. |
+    | `rbd: error: image still has 2 snapshots` | Don't delete them just to clear the error. Find out who needs the image and its snapshots first. |
 ## radosgw-admin (Object Gateway)
 
 ```bash
@@ -594,7 +444,7 @@ ceph orch host rm <hostname>
 
 # Upgrade
 ceph orch upgrade status
-ceph orch upgrade start --image quay.io/ceph/ceph:v18.2.0
+ceph orch upgrade start --image quay.io/ceph/ceph:v<version>   # read its release notes first
 
 # Crash reports
 ceph crash ls                                        # list recorded daemon crashes
@@ -605,30 +455,7 @@ ceph crash archive-all                               # clear all crash alerts
 
 
 ```text title="Expected output"
-NAME                 PORTS   RUNNING  REFRESHED  AGE  VERSION  IMAGE NAME                                IMAGE ID      
-osd                  -       12/12    2m ago     8d   18.2.0   quay.io/ceph/ceph:v18.2.0               a1b2c3d4e5f6  
-mon                  -       3/3      2m ago     8d   18.2.0   quay.io/ceph/ceph:v18.2.0               a1b2c3d4e5f6  
-mgr                  -       2/2      2m ago     8d   18.2.0   quay.io/ceph/ceph:v18.2.0               a1b2c3d4e5f6  
-
-NAME                 HOST           DAEMON         ID    VERSION  STATUS      REFRESHED  AGE  MEM USE  MEM LIM  PORTS  
-osd.0                ceph-node-01   osd            0     18.2.0   running     2m ago     8d   512M     4G      6800-6820  
-osd.1                ceph-node-02   osd            1     18.2.0   running     2m ago     8d   498M     4G      6800-6820  
-osd.2                ceph-node-03   osd            2     18.2.0   running     2m ago     8d   521M     4G      6800-6820  
-...
-
-HOSTNAME      STATUS  LABELS  CEPH_VERSION  
-ceph-node-01  online  -       18.2.0        
-ceph-node-02  online  -       18.2.0        
-ceph-node-03  online  -       18.2.0        
-new-node      online  -       18.2.0        
-
-Scheduled upgrade to quay.io/ceph/ceph:v18.2.0
-Progress: 8/12 daemons upgraded
-Remaining: mon.a, osd.4, osd.5, osd.11
-
-ID                                    TIMESTAMP           ENTITY      MESSAGE  
-20240115_143022_a1b2c3d4-e5f6-7890   2024-01-15 14:30:22  osd.3       Segmentation fault in BlueStore::_do_write_small  
-20240114_091547_b2c3d4e5-f6a7-8901   2024-01-14 09:15:47  mon.b       Assertion `!m_lock.is_locked()' failed
+Output varies. See: https://docs.ceph.com/en/latest/cephadm/upgrade/
 ```
 
 !!! warning "Common errors"
@@ -645,32 +472,13 @@ ceph auth get client.admin                           # show key and caps for a u
 ceph auth get-or-create client.rbd mon 'allow r' osd 'allow rwx pool=rbd'
 ceph auth caps client.rbd mon 'allow r' osd 'allow rw pool=rbd'   # update caps
 ceph auth del client.rbd                             # remove user
-ceph auth export client.admin > /backup/admin.keyring
-ceph auth import -i /backup/admin.keyring
+# The admin key gives full access. Keep it in a password vault, not a shared folder.
+# Importing an old keyring can replace current keys, so don't use it as a routine restore.
 ```
 
 
 ```text title="Expected output"
-installed auth entries:
-
-client.admin
-	key: AQC7VPdnK8J3ExAA1b2Z9mK4vL5pQ6rS7tU8Vw==
-	caps mon: "allow *"
-	caps osd: "allow *"
-	caps mds: "allow *"
-
-client.rbd
-	key: AQDmWQdoL9K2FxBB2c3a0nL5wM6qR7sT8uV9Wx==
-	caps mon: "allow r"
-	caps osd: "allow rwx pool=rbd"
-
-[client.admin]
-	key = AQC7VPdnK8J3ExAA1b2Z9mK4vL5pQ6rS7tU8Vw==
-	caps mon = "allow *"
-	caps osd = "allow *"
-	caps mds = "allow *"
-
-imported keyring
+Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
 ```
 
 !!! warning "Common errors"

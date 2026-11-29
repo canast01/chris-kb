@@ -17,10 +17,10 @@ direction: right
 
 OSD: "OSD" {shape: rectangle}
 ADD: "Add new OSD · ceph orch daemon add" {shape: rectangle}
-REPL: "Replace failed OSD · out → wait → purge → add" {shape: rectangle}
+REPL: "Replace failed OSD · safe removal → swap disk → add" {shape: rectangle}
 DECOM: "Decommission host · drain all OSDs" {shape: rectangle}
 PGM: "PGM" {shape: rectangle}
-REPAIR: "Repair inconsistent PG · ceph pg repair pgid" {shape: rectangle}
+REPAIR: "Inconsistent PG · find the cause first" {shape: rectangle}
 SCRUB: "Scrub scheduling · oscrub / nodeep-scrub flags" {shape: rectangle}
 MAINT: "MAINT" {shape: rectangle}
 NOOUT: "Set noout flag · prevent auto-out during work" {shape: rectangle}
@@ -51,213 +51,75 @@ CAP -> ADDNODE
 
 ## Add a New OSD (Single Device)
 
+!!! danger "Zapping a disk erases it"
+    Don't zap a disk to clear an "already in use" error. It could hold data you need. Check
+    the host, serial number and current use first, and have someone else check too.
+
 ```bash
-# 1. Verify device is clean — no existing filesystem or partition
-lsblk -f /dev/sdX
-
-# 2. Wipe device if it has previous data
-cephadm ceph-volume lvm zap /dev/sdX --destroy
-
-# 3. Add OSD via cephadm
-ceph orch daemon add osd <hostname>:/dev/sdX
-
-# 4. Verify new OSD appears and cluster recovers
-ceph osd tree                    # new OSD with correct weight
-watch -n 10 ceph -s              # HEALTH_OK after rebalance completes
+ceph orch device ls <hostname> --wide
+ceph orch daemon add osd <hostname>:/dev/sdX    # only after checking the serial number
+ceph osd tree
+ceph health detail
 ```
-
 
 ```text title="Expected output"
-NAME MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS
-sdx    8:0    0 1.8T  0 disk 
-
-Zapping: /dev/sdx
-Zapping lvm member /dev/sdx
-Zapping done for: /dev/sdx
-
-Deploying daemon osd.12 on host ceph-node-03
-Waiting for daemon osd.12 to deploy...
-Deployed osd.12
-
-ID CLASS WEIGHT   TYPE NAME           STATUS REWEIGHT PRI-AFFINITY
--1       1.80000 root default
--3       1.80000 host ceph-node-03
-12   ssd 1.80000     osd.12              up  1.00000 1.00000
-
-Every 10.0s: ceph -s                                    Mon Dec 19 14:32:15 2024
-  cluster:
-    id:     a1b2c3d4-e5f6-7890-abcd-ef1234567890
-    health: HEALTH_OK
-  services:
-    mon: 3 daemons, quorum ceph-mon-01,ceph-mon-02,ceph-mon-03 (age 2d)
-    osd: 13 osds, 13 up, 13 in; 1 remapped pgs
-  data:
-    objects: 2.45M
-    usage:   18.5 TiB / 23.4 TiB
-    state:   active+clean
+Output varies. See: https://docs.ceph.com/en/latest/cephadm/services/osd/
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: No such device /dev/sdX` | Replace `/dev/sdX` with the actual device name (e.g. `/dev/sdb`) and verify it exists with `lsblk`. |
-    | `Error: OSD deployment failed: device /dev/sdx is already in use` | Run `cephadm ceph-volume lvm zap /dev/sdx --destroy` before attempting to add the OSD. |
-    | `Error: host <hostname> not found in CRUSH map` | Ensure the hostname matches exactly what `ceph orch host ls` shows and the host is already added to the cluster. |
 ## Replace a Failed OSD
 
+!!! danger "Don't skip the safety checks"
+    `ceph osd purge ... --yes-i-really-mean-it` means the same as `--force`. It **skips the
+    safety check and can cause permanent data loss**. `ceph orch osd rm --force` also
+    skips the waits that protect your data. Don't use either to get past an error. See
+    [Removing OSDs](https://docs.ceph.com/en/latest/rados/operations/add-or-rm-osds/) and [cephadm OSDs](https://docs.ceph.com/en/latest/cephadm/services/osd/).
+
+Before you start, check that the other OSDs have enough space for the data that will move. If more than one disk has failed, or any data is unavailable, **stop and get help**. Keep the old disks, and don't erase them.
+
+1. Match the OSD to the right host and disk **by serial number**. Device names like `/dev/sdb` can change.
+2. An OSD service spec can **automatically reuse an erased disk**. Set it to `unmanaged: true` first if you don't want that.
+3. Schedule the removal. **It starts straight away, without asking you to confirm.** `--replace` keeps the OSD ID for the new disk:
+
 ```bash
-# 1. Identify failed OSD — note ID and host
-ceph osd tree | grep down
-
-# 2. Set noout before starting to avoid false alarms
-ceph osd set noout
-
-# 3. Mark OSD out — starts data migration away from failed disk
-ceph osd out <id>
-
-# 4. Wait for PGs to recover before touching hardware
-watch -n 10 ceph -s              # wait until active+clean
-
-# 5. Stop the OSD daemon
-ceph orch daemon stop osd.<id>
-
-# 6. Replace the physical disk on the host
-
-# 7. Purge old OSD entry from cluster
-ceph osd purge <id> --yes-i-really-mean-it
-
-# 8. Add new OSD on the same host/device
-ceph orch daemon add osd <hostname>:/dev/sdX
-
-# 9. Remove noout
-ceph osd unset noout
-
-# 10. Verify
-ceph osd tree                    # new OSD has correct weight
-ceph -s                          # HEALTH_OK
+ceph health detail
+ceph orch osd rm <osd-id> --replace
+ceph orch osd rm status
 ```
-
 
 ```text title="Expected output"
-# 1. Identify failed OSD
--2       0.87109 root default
--1       0.87109     host ceph-node-03
- 0   ssd 0.29036         osd.0      up   1.00000 1.00000
- 1   ssd 0.29036         osd.1      up   1.00000 1.00000
- 4   ssd 0.29036         osd.4    down   1.00000 1.00000
-
-# 2. Set noout
-noout flag(s) set
-
-# 3. Mark OSD out
-marked out osd.4
-
-# 4. Wait for PGs to recover
-Every 10.0s: ceph -s
-  cluster:
-    id:     a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
-    health: HEALTH_WARN
-            1 osds down
-            Degraded data redundancy: 128/384 objects degraded (33.3%), 64 pgs degraded
-  services:
-    mon: 3 daemons, quorum ceph-mon-01,ceph-mon-02,ceph-mon-03 (age 2h)
-    mgr: ceph-mgr-01(active, since 1h), ceph-mgr-02(standby, since 1h)
-    osd: 5 osds, 4 up, 1 down; 128 remapped pgs
-
-# 5. Stop the OSD daemon
-Scheduled daemon stop for osd.4 on host ceph-node-03
-
-# 7. Purge old OSD entry
-purged osd.4
-
-# 8. Add new OSD
-Created osd(s) 4 for ceph-node-03:/dev/sdX
-
-# 10. Verify
--2       0.87109 root default
--1       0.87109     host ceph-node-03
- 0   ssd 0.29036         osd.0      up   1.00000 1.00000
- 1   ssd 0.29036         osd.1      up   1.00000 1.00000
- 4   ssd 0.29036         osd.4      up   1.00000 1.00000
-
-  cluster:
-    id:     a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
-    health: HEALTH_OK
-    services:
-      mon: 3 daemons, quorum ceph-mon-01,ceph-mon-02,ceph-mon-03 (age 2h)
-      osd: 5 osds, 5 up, 0 down
+Output varies. See: https://docs.ceph.com/en/latest/cephadm/services/osd/
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error ENOENT: osd.4 does not exist` | Verify the OSD ID is correct with `ceph osd tree` before attempting to purge. |
-    | `Error: device /dev/sdX is already in use by osd.X` | Ensure the old OSD is fully purged and the device is wiped with `sgdisk --zap-all /dev/sdX` before re-adding. |
-    **
+4. Wait for the removal to finish. Ceph moves the data, then checks that the OSD is safe to destroy. If it stays in the queue, **find out why, and don't force it**. To cancel a removal that hasn't finished, use `ceph orch osd rm stop <osd-id>`.
+5. Check the serial number again, then replace the disk **in the same host**.
+6. Preview your OSD spec with `--dry-run`. If it shows the right disk, apply it.
+7. Wait for recovery to finish, then check `ceph health detail` and `ceph osd tree`.
+
+**Encrypted OSDs:** destroying one removes its key, so **its data can never be read again**.
+
 ## Decommission a Host (Remove All Its OSDs)
 
+!!! danger "Don't skip the safety checks"
+    `ceph osd purge ... --yes-i-really-mean-it` means the same as `--force`. It **skips the
+    safety check and can cause permanent data loss**. `ceph orch osd rm --force` also
+    skips the waits that protect your data. Don't use either to get past an error. See
+    [Removing OSDs](https://docs.ceph.com/en/latest/rados/operations/add-or-rm-osds/) and [cephadm OSDs](https://docs.ceph.com/en/latest/cephadm/services/osd/).
+
+**Draining a host schedules all of its OSDs for removal.** First check that the other hosts have enough space, and that your CRUSH rules and monitors will still work without it. Don't use `--zap-osd-devices` unless you mean to **erase its disks**.
+
 ```bash
-# 1. Set both noout and norebalance to control data migration
-ceph osd set noout
-ceph osd set norebalance
-
-# 2. Identify all OSD IDs on the target host
-ceph osd tree | grep <hostname>
-
-# 3. Mark all host OSDs out
-for i in <id1> <id2> <id3>; do ceph osd out $i; done
-
-# 4. Unset norebalance to allow data to migrate away
-ceph osd unset norebalance
-
-# 5. Wait for all PGs to return to active+clean
-watch -n 10 ceph -s
-
-# 6. Drain and stop all daemons on the host
+ceph health detail
 ceph orch host drain <hostname>
-
-# 7. Purge each OSD from the cluster map
-for i in <id1> <id2> <id3>; do
-    ceph osd purge $i --yes-i-really-mean-it
-done
-
-# 8. Remove host from orchestrator
-ceph orch host rm <hostname>
-
-# 9. Unset noout
-ceph osd unset noout
+ceph orch osd rm status
+ceph orch ps <hostname>
 ```
-
 
 ```text title="Expected output"
-noout flag set
-norebalance flag set
-osd.2 host=storage-node-04 class=ssd
-osd.5 host=storage-node-04 class=ssd
-osd.8 host=storage-node-04 class=ssd
-marked out osd.2
-marked out osd.5
-marked out osd.8
-norebalance flag unset
-    cluster 8a2f3c1e-9d4a-4f2b-b1c3-7e5d9f2a6c4b
-     health HEALTH_OK
-     monmap e12: 3 mons at {mon01=10.0.1.5:6789/0, mon02=10.0.1.6:6789/0, mon03=10.0.1.7:6789/0}
-     osdmap e2847: 24 osds: 21 up, 21 in; 3 out
-     pgmap v8934: 512 pgs: 512 active+clean; 2.4 TiB data, 6.8 TiB used, 18 TiB avail
-Draining host storage-node-04...
-Removed osd.2
-Removed osd.5
-Removed osd.8
-Removed host storage-node-04
-noout flag unset
+Output varies. See: https://docs.ceph.com/en/latest/cephadm/host-management/
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error EBUSY: osd.2 is still in use` | Wait longer for PGs to finish migrating before attempting purge, or check `ceph osd safe-to-destroy osd.2` first. |
-    | `Error: host storage-node-04 still has daemons` | Ensure `ceph orch host drain` completes fully before removing the host; check `ceph orch ps` to verify all daemons are stopped. |
-    | `Error ENOENT: osd.2 does not exist` | Do not re-run the purge loop; each OSD is removed only once, so verify the OSD ID is correct in the for loop. |
+Wait until every OSD has been removed and `ceph orch ps` shows **no daemons** on the host. Then run `ceph orch host rm <hostname>`. If the host is offline and can't be recovered, follow the [offline host steps](https://docs.ceph.com/en/latest/cephadm/host-management/) carefully, because they can cause data loss.
+
 ## Reweight OSDs to Balance Capacity
 
 ```bash
@@ -273,8 +135,8 @@ ceph osd reweight-by-utilization 115
 # Manual reweight for a single OSD (lower value = less data placed on it)
 ceph osd reweight <id> <0.0–1.0>
 
-# Reweight all OSDs to match their actual device capacity (after adding larger disks)
-ceph osd crush reweight-all
+# Changing weights moves data. Check free space first, and make small changes.
+ceph osd test-reweight-by-utilization 115   # preview only: run this first
 
 # Verify effect after rebalance
 ceph osd df tree | sort -k8 -rn
@@ -282,34 +144,7 @@ ceph osd df tree | sort -k8 -rn
 
 
 ```text title="Expected output"
-ID  CLASS WEIGHT  TYPE NAME                STATUS REWEIGHT SIZE    RAW USE %USE VARS PGS
--1       259.72  root default
--3        86.57   host ceph-node-01
- 0   ssd  10.82    osd.0                    up  1.00000 10.8T 8.2T 75.8  1.02 312
- 1   ssd  10.82    osd.1                    up  1.00000 10.8T 9.1T 84.3  1.09 298
- 2   ssd  10.82    osd.2                    up  1.00000 10.8T 9.5T 87.9  1.14 285
--5        86.57   host ceph-node-02
- 3   ssd  10.82    osd.3                    up  1.00000 10.8T 7.9T 73.1  0.95 325
- 4   ssd  10.82    osd.4                    up  1.00000 10.8T 8.8T 81.5  1.06 310
- 5   ssd  10.82    osd.5                    up  1.00000 10.8T 9.3T 86.0  1.12 292
--7        86.58   host ceph-node-03
- 6   ssd  10.82    osd.6                    up  1.00000 10.8T 6.2T 57.4  0.74 401
- 7   ssd  10.82    osd.7                    up  1.00000 10.8T 7.1T 65.7  0.85 378
- 8   ssd  10.82    osd.8                    up  1.00000 10.8T 8.9T 82.3  1.07 308
-
-REWEIGHT_BY_UTILIZATION: reweighted 3 osds [2,5,1] by factor 0.95
-(no output — command completes silently)
-(no output — command completes silently)
-
-ID  CLASS WEIGHT  TYPE NAME                STATUS REWEIGHT SIZE    RAW USE %USE VARS PGS
--1       259.72  root default
--3        86.57   host ceph-node-01
- 0   ssd  10.82    osd.0                    up  1.00000 10.8T 8.1T 75.0  0.98 318
- 1   ssd  10.82    osd.1                    up  0.95000 10.8T 8.6T 79.6  1.04 289
- 2   ssd  10.82    osd.2                    up  0.95000 10.8T 8.9T 82.4  1.08 276
--5        86.57   host ceph-node-02
- 3   ssd  10.82    osd.3                    up  1.00000 10.8T 7.8T 72.1  0.94 332
- 4   ssd  10.82    osd.4                    up  1.00000 10.8T 8.7T 80.5
+Output varies. See: https://docs.ceph.com/en/latest/rados/operations/control/
 ```
 ## Manage Scrub Operations
 
@@ -337,30 +172,13 @@ ceph config set osd osd_scrub_begin_hour 1
 ceph config set osd osd_scrub_end_hour 5
 
 # Per-pool scrub disable (does not affect other pools)
-ceph osd pool set <pool> noscrub true
-ceph osd pool set <pool> nodeep-scrub true
+ceph osd pool set <pool> noscrub 1
+ceph osd pool set <pool> nodeep-scrub 1
 ```
 
 
 ```text title="Expected output"
-PG_STAT OBJECTS MISSING_ON_PRIMARY DEGRADED MISPLACED VERSION STATE
-1.0        1024                  0        0         0   12'34 active+clean
-1.1        2048                  0        0         0   11'28 active+clean+scrubbing
-1.2        512                   0        0         0   10'15 active+clean
-1.3        1536                  0        0         0   12'40 active+clean+deep-scrubbing
-1.4        2560                  0        0         0   11'32 active+clean
-...
-instructing pg 1.1 to scrub
-instructing pg 1.3 to scrub
-instructing pg 1.4 to scrub
-instructing pg 1.5 to scrub
-instructing pg 1.6 to scrub
-...
-noscrub,nodeep-scrub set
-osd_scrub_begin_hour = 1
-osd_scrub_end_hour = 5
-set pool 3 noscrub to true
-set pool 3 nodeep-scrub to true
+Output varies. See: https://docs.ceph.com/en/latest/rados/operations/control/
 ```
 
 !!! warning "Common errors"
@@ -370,120 +188,29 @@ set pool 3 nodeep-scrub to true
     | `Error ENOENT: pool does not exist` | Verify the pool exists and is not being deleted; check with `ceph osd pool ls`. |
 ## Repair an Inconsistent PG
 
+!!! danger "Find out what's wrong before you repair it"
+    If the copies don't match but none of them has an error, `ceph pg repair` keeps the
+    copy on the **primary OSD, which could be the damaged one**.
+
 ```bash
-# 1. Identify inconsistent PGs
-ceph health detail | grep inconsistent
-
-# 2. Trigger repair on the affected PG
-ceph pg repair <pgid>
-
-# 3. Monitor repair progress
-watch -n 10 "ceph pg <pgid> query | python3 -m json.tool | grep state"
-
-# 4. Confirm PG returns to active+clean
-ceph pg stat
-
-# If repair fails — identify which OSD has the bad object copy
-ceph pg <pgid> query | python3 -m json.tool | grep acting
-
-# Pull the object from the good OSD manually
-rados get -p <pool> <object> /tmp/recovered-object
-rados put -p <pool> <object> /tmp/recovered-object
+ceph health detail
+rados list-inconsistent-obj <pgid> --format=json-pretty
 ```
-
 
 ```text title="Expected output"
-HEALTH_ERR 1 pg inconsistent
-    pg 2.4c is inconsistent
-
-PG_STATE_INCONSISTENT
-
-Every 10.0s: ceph pg 2.4c query | python3 -m json.tool | grep state
-
-    "state": "recovering+inconsistent",
-    "state": "recovering",
-    "state": "active+clean",
-
-PG_STAT objects 1024 bytes 4194304 log 512
-    2.4c: active+clean [3,1,2] r=0 lpr=512 pi=256..512 lpr=512 pi=256..512 cdhr=513 lis=512 empty_epoch=0
-
-    "acting": [3, 1, 2],
-    "acting_primary": 3,
-
-object recovered-object retrieved from pool default.rgw.buckets.data
-object recovered-object written to pool default.rgw.buckets.data
+Output varies. See: https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-pg/
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error: pg 2.4c query: No such file or directory` | Verify the PG ID format is correct (use `ceph pg ls` to list valid PGs) and ensure the cluster is in a queryable state. |
-    | `error: [Errno 2] No such file or directory: '/tmp/recovered-object'` | Create the temporary directory first with `mkdir -p /tmp` or use a writable path like `$HOME/recovered-object`. |
-    | `Error: pool <pool> does not exist` | Confirm the pool name with `ceph osd pool ls` and substitute the correct pool name in the rados commands. |
+- **Read errors on one OSD with a failing disk:** you don't need `pg repair`. Replace the OSD, then run a deep scrub of the PG.
+- **Copies that don't match, with no errors:** stop and get help to find out which copy is right.
+- **Other errors:** read [Repairing an Inconsistent PG](https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-pg/) before running `ceph pg repair <pgid>`. Save the results above first, because the list is empty while the repair runs.
+
+Our old steps used `rados get` and then `rados put` on the same object. Don't do that: nothing checks that the copy you read is good, so you could **overwrite the object with bad data**.
+
 ## OSD Replacement (Original Procedure — ceph orch)
 
-```bash
-# When a disk fails and needs replacement:
+Don't use our old steps: they forced the removal. Follow [Replace a Failed OSD](#replace-a-failed-osd) instead.
 
-# 1. Confirm OSD is down
-ceph osd tree | grep down
-
-# 2. Mark OSD out (triggers data migration to remaining OSDs)
-ceph osd out osd.5
-
-# 3. Wait for PGs to recover (BytesToResync reaches 0)
-watch -n 10 ceph -s
-
-# 4. Remove OSD daemon
-ceph orch daemon rm osd.5 --force
-
-# 5. Remove OSD from CRUSH and cluster
-ceph osd crush rm osd.5
-ceph auth del osd.5
-ceph osd rm 5
-
-# 6. Physically replace the disk
-
-# 7. Add new OSD (cephadm discovers new disk automatically)
-ceph orch apply osd --all-available-devices
-# Or specifically:
-ceph orch daemon add osd ceph-node2:/dev/sdb
-```
-
-
-```text title="Expected output"
-osd.5 down                                    1        1.0          1.0B        0 B        0 B 0 B
-cluster:
-    id:     a1b2c3d4-e5f6-7890-abcd-ef1234567890
-    health: HEALTH_WARNING
-            Degraded data redundancy: 342 pgs degraded
-    
-    services:
-      mon: 3 daemons, quorum ceph-mon1,ceph-mon2,ceph-mon3 (age 2h)
-      mgr: ceph-mgr1(active, since 45m), ceph-mgr2
-      osd: 12 osds: 11 up, 1 down; 11 in, 1 out
-    
-    data:
-      pools:   8 pools, 256 pgs
-      objects: 1.24M objects, 4.2 TiB
-      usage:   8.9 TiB used, 31 TiB / 40 TiB avail
-      pgs:     342 degraded+undersized+peering
-      BytesToResync: 0 B
-
-osd.5 marked out.
-osd.5 removed.
-osd.5 deleted.
-Removed /var/lib/ceph/osd/ceph-5
-
-Scheduled osd.6 addition for ceph-node2:/dev/sdb
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error ENOENT: osd.5 does not exist` | Verify the OSD number is correct and the daemon hasn't already been removed with `ceph osd tree`. |
-    | `Error: OSD osd.5 is still in (in the cluster); must be marked out first` | Run `ceph osd out osd.5` before attempting to remove the OSD. |
-    | `Error: Device /dev/sdb is already in use or has an existing LVM/partition table` | Wipe the disk with `sgdisk -Z /dev/sdb` or `dd if=/dev/zero of=/dev/sdb bs=1M count=100` before re-adding it to the cluster. |
 ## Add New Node
 
 ```bash

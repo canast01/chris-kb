@@ -452,7 +452,7 @@ ceph-fuse[12847]: starting fuse
     |---|---|
     | `mount.ceph: mount failed: (1) Operation not permitted` | Verify the admin keyring exists at `/etc/ceph/admin.secret` with correct permissions (mode 0400) and the Ceph cluster is healthy with `ceph status`. |
     | `ceph-fuse[PID]: error connecting to cluster` | Ensure the monitor address is resolvable and port 6789 is accessible; check `/etc/ceph/ceph.conf` has correct `mon_host` entries. |
-    | `ceph fs new: Error EINVAL: filesystem name already exists` | Drop the existing filesystem with `ceph fs rm myfs --yes-i-really-mean-it` before recreating it. |
+    | `ceph fs new: Error EINVAL: filesystem name already exists` | **Don't remove the existing file system: you could lose its data.** Find out who uses it, then choose a new name. |
 ## NFS / Ganesha
 
 NFS-Ganesha provides an NFS v4.1 export layer over CephFS, enabling non-Linux clients (ESXi, Windows via NFS client) to access Ceph storage.

@@ -33,7 +33,7 @@ A: Enable the dashboard module: `ceph mgr module enable dashboard`. Set credenti
 ## Operations
 
 **Q: How do I perform a rolling Ceph upgrade without downtime?**
-A: Upgrade monitors first (one at a time), then managers, then OSDs. Use `ceph orch upgrade start --ceph-version <version>` with cephadm. Monitor progress with `ceph orch upgrade status`. Set `noout` flag before OSD upgrades: `ceph osd set noout`.
+A: Read the release notes and security notices first. With cephadm, run `ceph orch upgrade start --ceph-version <version>`, and it will upgrade everything in the right order. Check progress with `ceph orch upgrade status`. See [Install and Upgrade](../install-upgrade/).
 
 **Q: What is the correct procedure to add a new OSD node?**
 A: Add the node to cephadm: `ceph orch host add <hostname> <ip>`. Deploy OSDs: `ceph orch daemon add osd <hostname>:/dev/sdX`. Verify OSD joins the cluster: `ceph osd tree`. Remove `noout` flag if set.
@@ -49,7 +49,7 @@ A: Check `ceph osd perf` for per-OSD latency. Verify network bandwidth between O
 ## Backup and Recovery
 
 **Q: How often should I back up Ceph cluster configuration?**
-A: Back up monitor config: `ceph config-key dump > ceph-config-backup.json` weekly. With cephadm, back up `/etc/ceph/` and the cephadm spec files. Test restore to a lab cluster annually.
+A: Save the settings with `ceph-config-export.sh` on the [Backup and Restore](../backup-restore/) page, and encrypt the files because they contain secrets. **They don't contain your data**, so back that up separately and test restoring it.
 
 **Q: Can I recover a single lost OSD's data without full cluster restore?**
 A: If replication factor >= 2 and the remaining OSDs are healthy, Ceph automatically re-replicates lost data to surviving OSDs. Simply replace the failed OSD and Ceph backfills it. No manual restore needed for single-OSD failures.

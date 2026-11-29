@@ -370,7 +370,8 @@ ceph auth ls
 ceph auth ls | grep -B1 "allow \*"
 
 # Export full auth state for offline review
-ceph auth export > /tmp/ceph-auth-audit-$(date +%F).txt
+# Don't save this in /tmp: it contains EVERY login key. To review permissions, use
+# "ceph auth ls" on a secure admin host. It shows keys too, so don't save or share it.
 
 # Check for entities with rw on all pools (should be pool-scoped)
 ceph auth ls | grep "allow rw$"   # flag: no pool restriction
@@ -378,21 +379,7 @@ ceph auth ls | grep "allow rw$"   # flag: no pool restriction
 
 
 ```text title="Expected output"
-entity auid cap mon cap osd cap mds cap mgr
-client.admin 0 allow * allow * allow * allow *
-client.rbd-pool-user 1 allow r pool=rbd allow rwx pool=rbd
-client.cephfs-user 2 allow r pool=cephfs_data,cephfs_metadata allow rwx pool=cephfs_data,cephfs_metadata
-client.backup 3 allow profile rbd pool=backups allow rwx pool=backups
-mgr.ceph-node1 4 allow profile mgr allow rwx
-osd.0 5 allow rwx allow rwx
-osd.1 5 allow rwx allow rwx
-
-entity auid cap mon cap osd cap mds cap mgr
-client.admin 0 allow * allow * allow * allow *
-
-Exported auth state to /tmp/ceph-auth-audit-2024-01-15.txt
-
-(no output — command completes silently)
+Output varies. See: https://docs.ceph.com/en/latest/rados/operations/user-management/
 ```
 
 !!! warning "Common errors"

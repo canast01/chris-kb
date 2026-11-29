@@ -7319,7 +7319,18 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     other scripts listed on the scripts page (only the expiry report has code); SQL
     Server Agent alerts and job schedules; other vcert examples, menu names and REST
     calls; "Applies to" names; sample output; the architecture diagram.
-- [ ] storage/products/ceph
+- [x] storage/products/ceph
+  - B1 (2026-11-29): targeted review against docs.ceph.com (latest): releases, OSD
+    removal, PG repair, monitors, full disks, cephadm upgrades and hosts, RBD, mirroring,
+    pools, and 3 security notices fixed in 20.2.4/19.2.6. Replaced forced OSD removal
+    (`purge --yes-i-really-mean-it` skips the safety check), unsafe PG, full-disk, monitor
+    and restore steps, and tips to delete pools, images or file systems to clear errors.
+    Fixed releases, upgrade rules and the cephadm download, and replaced old sample output
+    under changed commands. New scripts (health, snapshots, settings export) passed 28
+    tests with fake commands; **nothing was run on a real cluster**. Follow-up: Red
+    Hat/IBM versions, security notices and support; the made-up keys and other sample
+    output; other commands, scripts and thresholds; client key replacement steps;
+    encryption, RGW, CephFS and mirroring setup; and the "Applies to: Reef" labels.
 - [ ] storage/products/dell/apex-storage-as-a-service
 - [ ] storage/products/dell/cloudiq
 - [ ] storage/products/dell/cod

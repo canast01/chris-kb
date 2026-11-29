@@ -20,10 +20,10 @@ RBD: "RBD Snapshots · VM / block volumes" {shape: rectangle}
 CFS: "CephFS Snapshots · file data" {shape: rectangle}
 RGW: "RGW Bucket Replication · object data cross-cluster" {shape: rectangle}
 CFG: "cephadm config export · cluster configuration" {shape: rectangle}
-RBDR: "Restore: rbd import · or snap rollback" {shape: rectangle}
+RBDR: "Restore: rbd import to a NEW image" {shape: rectangle}
 CFSR: "Restore: cp from .snap/ · snapshot subtree" {shape: rectangle}
 RGWR: "Restore: sync pull · or re-enable zone" {shape: rectangle}
-CFGR: "Restore: ceph auth import · ceph osd setcrushmap" {shape: rectangle}
+CFGR: "Settings: compare first, change only what you need" {shape: rectangle}
 
 CLUSTER -> RBD
 CLUSTER -> CFS
@@ -97,8 +97,8 @@ rbd export-diff --from-snap <prev-snap> <pool>/<image>@<snap> /mnt/backup/diff.i
 # Restore: import as new image
 rbd import /mnt/backup/image.img <pool>/<new-image>
 
-# Restore: in-place rollback to snapshot (discards all writes since snap)
-rbd snap rollback <pool>/<image>@<snap>
+# A rollback OVERWRITES the image. Restoring to a NEW image is safer. If you must roll
+# back, stop every client first: Ceph might not stop you if the image is in use.
 
 # Apply incremental diff to existing image
 rbd import-diff /mnt/backup/diff.img <pool>/<image>
@@ -106,20 +106,7 @@ rbd import-diff /mnt/backup/diff.img <pool>/<image>
 
 
 ```text title="Expected output"
-Snapshot created: rbd/vm-disk@backup-2025-01-15
-SNAPID NAME                 SIZE PROTECTED TIMESTAMP
-     4 backup-2025-01-15   50 GiB      false 2025-01-15T09:42:17.123456Z
-     3 backup-2025-01-14   50 GiB      false 2025-01-14T09:40:02.987654Z
-
-Exporting image: 100% complete...done.
-
-Exporting image diff: 100% complete...done.
-
-Importing image: 100% complete...done.
-
-Image rollback: 100% complete...done.
-
-Applying diff: 100% complete...done.
+Output varies. See: https://docs.ceph.com/en/latest/rbd/
 ```
 
 !!! warning "Common errors"
@@ -127,7 +114,7 @@ Applying diff: 100% complete...done.
     |---|---|
     | `rbd: error: image rbd/vm-disk@backup-2025-01-15 is not protected` | Add `rbd snap protect <pool>/<image>@<snap>` before export-diff to prevent snapshot deletion during incremental operations. |
     | `rbd: error: failed to open /mnt/backup/image.img: No such file or directory` | Verify the backup file path exists and the mount point is accessible with `ls -lh /mnt/backup/`. |
-    | `rbd: error: image rbd/new-image already exists` | Use a unique image name or delete the existing image with `rbd rm <pool>/<new-image>` before importing. |
+    | `rbd: error: image rbd/new-image already exists` | Use a new image name. **Don't delete the existing one to make room.** |
 ## CephFS Snapshots
 
 ```bash
@@ -265,34 +252,17 @@ rbd mirror pool peer bootstrap import rbd bootstrap-token
 rbd mirror pool status rbd
 rbd mirror image status rbd/my-volume
 
-# DR failover: promote secondary image to writable
-rbd mirror image promote rbd/my-volume          # on DR site
-rbd mirror image demote rbd/my-volume           # on primary (if accessible)
+# Planned failover: stop all clients, then demote the image on the PRIMARY site first.
+#   rbd mirror image demote rbd/my-volume       # on the primary site
+# Check that the DR site has caught up, THEN promote it there:
+#   rbd mirror image promote rbd/my-volume      # on the DR site
+# If the primary site is down, make sure it can't be used before forcing a promotion.
+# Forcing it causes split-brain. A resync replaces the out-of-date copy, so choose carefully.
 ```
 
 
 ```text title="Expected output"
-Mirroring enabled on pool rbd (mode: image)
-Mirroring enabled on pool rbd (mode: pool)
-Journaling feature enabled on rbd/my-volume
-Bootstrap import successful for peer rbd-cluster-dr
-health: WARNING
-  rbd-mirror: 1 pools have peer connectivity issues
-  
-pool rbd:
-  peer: rbd-cluster-dr (UUID: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d)
-    direction: rx-tx
-    mirror mode: image
-    leader: rbd-mirror-primary-1
-    
-image rbd/my-volume:
-  global_id: 12345678-abcd-ef01-2345-6789abcdef01
-  state: up+replaying
-  description: remote image replicated
-  last_snapshot_sync_time: 2024-01-15T14:32:18Z
-  
-Image rbd/my-volume promoted to primary
-Image rbd/my-volume demoted to non-primary
+Output varies. See: https://docs.ceph.com/en/latest/rbd/
 ```
 
 !!! warning "Common errors"
@@ -303,162 +273,81 @@ Image rbd/my-volume demoted to non-primary
     | `rbd: error: image rbd/my-volume is not mirrored` | Enable mirroring on the image or pool with `rbd mirror pool enable rbd image` or `rbd mirror image enable rbd/my-volume journaling`. |
 ## Cluster Configuration Backup
 
+!!! danger "These files contain secrets"
+    They can include **admin keys, disk encryption passphrases and cephadm's SSH key**.
+    Encrypt them, limit who can read them, and store them away from the cluster.
+    **They don't contain your data**, and they can't rebuild the cluster on their own.
+
 ```bash
-# Export all monitor key-value store entries (includes config flags and settings)
-ceph config-key dump > ceph-config-backup-$(date +%F).json
+#!/bin/bash
+# ceph-config-export.sh DIR - save a copy of the cluster's settings for reference
+# Each run makes a new folder. Exit codes: 0 = OK, 3 = failed. Alert on 3.
+umask 077
+fail() { echo "FAILED: $1" >&2; exit 3; }
+[[ -d "$1" ]] || fail "usage: $0 EXISTING_FOLDER"
+DIR=$(mktemp -d "$1/ceph-$(date +%F).XXXXXX") || fail "couldn't create a folder"
 
-# List all running daemon state
-cephadm ls > cephadm-ls-$(date +%F).json
-
-# Export auth keys for all CephX users
-ceph auth list > /backup/ceph-auth-$(date +%F).txt
-ceph auth export > /backup/ceph-auth-$(date +%F).keyring
-
-# Export CRUSH map — binary and human-readable text
-ceph osd getcrushmap -o crushmap.bin
-crushtool -d crushmap.bin -o crushmap.txt
-
-# OSD map
-ceph osd dump > /backup/osd-dump-$(date +%F).txt
-
-# Copy ceph.conf from admin node
-cp /etc/ceph/ceph.conf /backup/ceph.conf.$(date +%F)
+save() {
+    local file="$DIR/$1"; shift
+    "$@" > "$file" || fail "$* (don't use $DIR)"
+    [[ -s "$file" ]] || fail "$* gave no output (don't use $DIR)"
+}
+save config.json      ceph config dump --format json
+save config-key.json  ceph config-key dump
+save auth.keyring     ceph auth export
+save osd.json         ceph osd dump --format json
+save specs.yaml       ceph orch ls --export
+ceph osd getcrushmap -o "$DIR/crush.bin" || fail "couldn't save the CRUSH map (don't use $DIR)"
+[[ -s "$DIR/crush.bin" ]] || fail "the CRUSH map is empty (don't use $DIR)"
+echo "Saved: $DIR"
 ```
 
-
-```text title="Expected output"
-exported config-key dump
-exported auth keys
-exported auth keyring
-got crush map
-decompiled crush map
-dumped osd map
-ceph.conf backed up to /backup/ceph.conf.2025-01-15
+```text title="Example output (test data)"
+Saved: /secure/ceph-2026-11-29.Ab12Cd
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error EACCES: access denied` | Ensure the user running these commands has sudo privileges or is part the ceph group (`sudo usermod -a -G ceph $USER`). |
-    | `No such file or directory` | Create the `/backup` directory with write permissions before running the export commands (`sudo mkdir -p /backup && sudo chmod 755 /backup`). |
-    | `ceph: command not found` | Install the ceph-common package on the admin node (`sudo apt install ceph-common` or `sudo yum install ceph-common`). |
 ## Restore from Configuration Backup
 
-```bash
-# Restore CRUSH map
-ceph osd setcrushmap -i /backup/crush-2026-06-07.bin
+!!! danger "Don't load old settings into a working cluster"
+    An old CRUSH map can **move a lot of data or make it unavailable**. Old login keys can
+    replace current ones or bring back deleted accounts. Compare the differences first,
+    and change only what you need.
 
-# Restore auth keys for all users
-ceph auth import -i /backup/ceph-auth-2026-06-07.keyring
+- **A lost or damaged RBD image:** restore it to a **new** image, then check it before anything uses it.
+- **A lost cluster:** settings files can't bring your data back. **Keep all of the OSD disks and monitor data unchanged**, don't create a new cluster on those hosts, and get expert help. If the data can't be recovered, restore it from backups to a new cluster.
 
-# Restore a single auth key
-ceph auth get-or-create client.rbd > /etc/ceph/ceph.client.rbd.keyring
+Running `ceph pg repair` isn't a way to recover a cluster. See [Troubleshooting PGs](https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-pg/).
 
-# Restore RBD image from exported file
-rbd import /backup/my-volume-2026-06-07.img rbd/my-volume-restored
+---
 
-# Full cluster recovery from scratch:
-# 1. Deploy new cluster with cephadm bootstrap (same cluster FSID required)
-# 2. Import auth keys
-# 3. Re-add OSDs (existing data may be recoverable if disks intact)
-# 4. Restore CRUSH map
-# 5. Run: ceph pg repair; ceph osd repair
-```
-
-
-```text title="Expected output"
-# Crush map restore
-set crush map from /backup/crush-2026-06-07.bin
-
-# Auth keys import
-imported keyring
-
-# Single auth key restore
-[client.rbd]
-	key = AQDvF8Zl7K9sERAAx8mK3pL2vQ4rT5uW6xYzAb==
-	caps mds = "allow rw"
-	caps mon = "allow r"
-	caps osd = "allow rwx pool=rbd"
-
-# RBD image import
-Importing image: 100% complete...done.
-
-# Cluster recovery verification
-pg repair started on pg 1.0
-pg repair started on pg 1.1
-pg repair started on pg 1.2
-...
-osd repair: 47 PGs repaired
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error ENOENT: unable to open /backup/crush-2026-06-07.bin` | Verify the backup file path exists and the ceph-mon container/service has read permissions to the backup directory. |
-    | `Error EINVAL: imported 0 keys` | Ensure the keyring file is valid and not corrupted; try `ceph auth list` to confirm current keys before import. |
-    | `Error: image already exists` | Use `rbd rm rbd/my-volume-restored` to remove the existing image first, or change the restored image name. |
 ## MON Data Recovery (Loss of Quorum)
 
-```bash
-# If monitors lose quorum and cannot be recovered normally:
+!!! danger "Keep every monitor's data"
+    If most monitors are down, normal `ceph` commands won't work. **Don't delete or rebuild
+    a monitor.** Back up each monitor's data first, and get expert help if you can.
 
-# Rebuild MON store from OSD data (last resort)
-ceph-monstore-tool /var/lib/ceph/mon/ceph-<id>/store.db rebuild \
-    --keyring /etc/ceph/ceph.client.admin.keyring
+1. Check the power, network, disk space and clocks on **every** monitor host.
+2. Check each monitor's status and logs on its own host. With cephadm, run `cephadm ls` to find its service name, then `cephadm logs --name mon.<id>`.
+3. Try to bring the existing monitors back first. **Most of them must be running** for the cluster to work.
+4. If you can't, follow [Removing Monitors from an Unhealthy Cluster](https://docs.ceph.com/en/latest/rados/operations/add-or-rm-mons/). You must stop **all** monitors, then edit a copy of the monitor map taken from a surviving one. Those commands are for package installs, so ask for help if you use cephadm.
+5. If every monitor's data is lost, see [Troubleshooting Monitors](https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-mon/). **Stop and get expert help.**
 
-# Inject a new MON map if the map is corrupted
-ceph-mon --inject-monmap /tmp/monmap --id <mon-id>
+!!! danger "Don't use our old rebuild command"
+    It skipped the step that collects the cluster maps from **every OSD host**. OSDs must
+    be stopped for that step. The official steps also rebuild the login keys, and back up
+    each monitor's old data before replacing it. See "Recovery using OSDs" in
+    [Troubleshooting Monitors](https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-mon/).
 
-# Export MON map for inspection
-ceph mon getmap -o /tmp/monmap
-monmaptool --print /tmp/monmap
+---
 
-# Check MON store integrity
-ceph-kvstore-tool rocksdb /var/lib/ceph/mon/ceph-<id>/store.db check
-
-# Stop all MONs before running store rebuild
-systemctl stop ceph-mon@<id>
-```
-
-
-```text title="Expected output"
-Rebuilding monstore from OSD data...
-Recovered 1247 objects from OSD metadata
-Rebuilt monitor store successfully
-(no output — command completes silently)
-epoch 42
-fsid 8a4c8d7f-2b91-4e8a-9c3d-5f6e7a8b9c0d
-election_strategy: 3
-mon.ceph-mon01
-mon.ceph-mon02
-mon.ceph-mon03
-monmaptool v17.2.5 (8a4c8d7f2b914e8a9c3d5f6e7a8b9c0d)
-epoch 42
-fsid 8a4c8d7f-2b91-4e8a-9c3d-5f6e7a8b9c0d
-election_strategy: 3
-mon.ceph-mon01 10.0.1.45:6789/0
-mon.ceph-mon02 10.0.1.46:6789/0
-mon.ceph-mon03 10.0.1.47:6789/0
-Checking monitor store integrity...
-Store check passed: 1247 objects verified
-Stopping ceph-mon@ceph-mon01...
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: unable to open monitor store at /var/lib/ceph/mon/ceph-<id>/store.db` | Verify the monitor ID is correct and the store directory exists before running rebuild. |
-    | `Error: failed to inject monmap: no such file or directory` | Export the monmap first using `ceph mon getmap -o /tmp/monmap` before attempting injection. |
-    | `Error: failed to stop ceph-mon@<id>: Unit not loaded` | Ensure the monitor service name matches your cluster configuration; check with `systemctl list-units | grep ceph-mon`. |
 ## Backup Schedule Recommendations
 
 | Data type | Method | Frequency | Retention |
 |-----------|--------|-----------|-----------|
 | RBD images (VM disks) | `rbd snap create` + `rbd export-diff` | Daily | 7 days |
-| CephFS directories | `.snap/` snapshot | Daily | 7–14 days |
-| Cluster config (auth, CRUSH) | `ceph auth export` + `getcrushmap` | Weekly | 4 weeks |
-| config-key store | `ceph config-key dump` | Weekly | 4 weeks |
-| RGW object data (DR) | RBD mirroring or zone sync | Continuous | N/A — async replication |
+| CephFS directories | `.snap/` snapshot, **plus a copy on another system** | Daily | 7–14 days |
+| Cluster settings, keys and config-key store | `ceph-config-export.sh`, encrypted and stored elsewhere | Weekly, and after changes | Set by your security policy |
+| RGW object data (DR) | Multisite sync, **plus separate backups**: syncing can copy deletions too | Continuous | Set by your backup policy |
 
 Snapshots are cheap (copy-on-write) and do not require cluster downtime. Full image exports consume storage equal to the image size; use `export-diff` for incremental backups after the first full export.
 
@@ -470,43 +359,10 @@ Snapshots are cheap (copy-on-write) and do not require cluster downtime. Full im
 
 ## Verify Backup Integrity
 
-```bash
-# Verify exported RBD image is readable
-qemu-img check /mnt/backup/image-2026-06-07.img
+Being able to open or import a file doesn't prove you can use its data. The old example also **showed a login key on screen**.
 
-# Check RBD image can be imported cleanly (into a test pool)
-rbd import /mnt/backup/image-2026-06-07.img rbd/restore-test && echo "Import OK"
+1. Restore to a **new image in a test pool**. For incremental backups, restore the full backup first, then each change in order.
+2. Connect it to an isolated test system. Check the file system and the application's data.
+3. Note how long it took and how recent the data was, then have the test copy safely removed.
 
-# Verify CRUSH map is decompilable
-crushtool -d /backup/crushmap.bin -o /tmp/crush-verify.txt && echo "CRUSH OK"
-
-# Verify auth keyring is parseable
-ceph-authtool --print-key /backup/ceph-auth-2026-06-07.keyring && echo "Keyring OK"
-```
-
-
-```text title="Expected output"
-image: /mnt/backup/image-2026-06-07.img
-file format: raw
-virtual size: 100 GiB (107374182400 bytes)
-disk size: 87 GiB
-cluster_size: 65536
-Format specific information:
-    compat: 0x0
-    incompatible mask: 0x0
-    autoclear mask: 0x0
-    refcount bits: 16
-    refcount order: 4
-Check complete, image is OK
-Import OK
-CRUSH OK
-AQDvK2dmFxJ8ExAAq7vL9Z3nK8pQ2m7vK9K8Dw==
-Keyring OK
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `qemu-img: Could not open '/mnt/backup/image-2026-06-07.img': No such file or directory` | Verify the backup path is mounted and the image filename matches exactly with `ls -lh /mnt/backup/`. |
-    | `error: pool does not exist` | Create the test pool first with `ceph osd pool create restore-test 128 128` or use an existing pool name. |
-    | `Error reading crushmap from /backup/crushmap.bin` | Ensure the crushmap binary file exists and is readable with `file /backup/crushmap.bin` to confirm it's a valid compiled CRUSH map. |
+Snapshots are only crash-consistent unless you pause I/O first. They're also on the same cluster, so **they aren't backups**. See [RBD snapshots](https://docs.ceph.com/en/latest/rbd/rbd-snapshot/).

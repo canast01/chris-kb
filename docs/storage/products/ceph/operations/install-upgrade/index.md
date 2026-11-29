@@ -44,18 +44,34 @@ postupgrade_validation -> validate
 
 ## Version Compatibility
 
-| Codename | Major Version | Status | EOL | Kernel RBD Client (min) |
-|---|---|---|---|---|
-| Squid | 19 | Current development | TBD | kernel 6.x |
-| Reef | 18 | Current stable (LTS) | 2026+ | kernel 5.15+ |
-| Quincy | 17 | Maintenance (LTS) | 2024 | kernel 5.10+ |
-| Pacific | 16 | EOL | 2023 | kernel 5.4+ |
-| Octopus | 15 | EOL | 2022 | kernel 4.15+ |
+!!! danger "Security: upgrade to 20.2.4 or 19.2.6, or a later update in the same release"
+    **Every earlier version of Ceph is affected**, and Ceph says to upgrade immediately:
+
+    - [CVE-2025-30156](https://docs.ceph.com/en/latest/security/CVE-2025-30156/): an attacker with a basic login and network access can become an admin.
+    - [CVE-2026-50152](https://docs.ceph.com/en/latest/security/CVE-2026-50152/): anyone with `mon allow r` can read **disk encryption
+      passphrases and cephadm's SSH key**, which can give them root access to your hosts.
+      Ceph strongly recommends **replacing cephadm's SSH key**.
+    - [CVE-2026-54330](https://docs.ceph.com/en/latest/security/CVE-2026-54330/): a presigned upload link can be misused to read or change
+      objects. The fix blocks some badly signed requests, so **test your S3 apps first**.
+
+    **Read each notice's upgrade steps first.** New health warnings about login keys are
+    normal. cephadm replaces the cluster's own keys, but **you must replace client keys**.
+    Red Hat and other vendors use different version numbers, so check their notices.
+
+These dates come from [Ceph Releases](https://docs.ceph.com/en/latest/releases/) (checked 2026-11-29). Check again before you upgrade:
+
+| Release | Latest version | Status | Estimated end of life |
+|---|---|---|---|
+| Umbrella | 21.2.0 (2026-10-28) | Active | 2028-06-01 |
+| Tentacle | 20.2.5 | Active | 2027-06-01 |
+| Squid | 19.2.7 | Active, **ending soon** | **2026-12-02** |
+| Reef, Quincy, Pacific and older | - | **No longer supported** | Ended |
 
 **Rules:**
-- Never skip a major version. Pacific → Reef requires an intermediate Quincy upgrade.
-- On each OSD node, `ceph osd require-osd-release` must match the current release before starting the next upgrade.
-- Client kernels below the minimum may not support RBD features enabled post-upgrade; test before upgrading.
+
+- Follow the release notes for the version you're upgrading **to**, because they list the versions you can upgrade from. For example, you can upgrade to [Reef](https://docs.ceph.com/en/latest/releases/reef/) from Pacific or Quincy, to [Squid](https://docs.ceph.com/en/latest/releases/squid/) from Quincy or Reef, and to [Tentacle](https://docs.ceph.com/en/latest/releases/tentacle/) from Reef or Squid.
+- **You can't go back to an earlier major release.**
+- Check that your Linux kernel and other clients work with the new version before you upgrade.
 
 ## Pre-Upgrade Checklist
 
@@ -86,13 +102,13 @@ ceph osd set noscrub
 ceph osd set nodeep-scrub
 
 # 5. Back up cluster configuration and auth keys
-ceph config-key dump > ceph-config-backup-$(date +%F).json
-ceph auth list > ceph-auth-backup-$(date +%F).txt
+# These files contain secrets: use ceph-config-export.sh on the Backup and Restore page.
 
 # 6. Check current version and what require-osd-release is set to
 ceph version
 ceph osd dump | grep require_osd_release
-# These must agree; if not, update require-osd-release first
+# Don't change this just to make them match. cephadm updates it after a major upgrade,
+# and it can't be lowered again.
 
 # 7. Check manager module health
 ceph mgr module ls | grep -E "enabled_modules|disabled_modules"
@@ -100,17 +116,7 @@ ceph mgr module ls | grep -E "enabled_modules|disabled_modules"
 
 
 ```text title="Expected output"
-HEALTH_OK
-x osds: 12 up, 12 in
-recovering 0 B/s, 0 objects/s
-noscrub is set
-nodeep-scrub is set
-dumped all config-keys
-exported auth(s)
-ceph version 16.2.10 (45ac8adee3d3226cc9dd0850e2cd9150b4d60ed5) pacific (stable)
-require_osd_release 16
-enabled_modules: [balancer, status, prometheus, pg_stat]
-disabled_modules: [dashboard, influx, insights, iostat, nfs, orchestrator, rbd_support, selftest, snap_schedule, telegraf, telemetry, test_orchestrator, volumes]
+Output varies. See: https://docs.ceph.com/en/latest/cephadm/upgrade/
 ```
 
 !!! warning "Common errors"
@@ -118,49 +124,22 @@ disabled_modules: [dashboard, influx, insights, iostat, nfs, orchestrator, rbd_s
     |---|---|
     | `HEALTH_WARN` | Address the warning with `ceph health detail` and resolve underlying issues (e.g., slow requests, misplaced objects) before proceeding. |
     | `error: (2) No such file or directory` | Verify the Ceph cluster is initialized and the monitor is running with `ceph -s`; check `/etc/ceph/ceph.conf` exists and `CEPH_ARGS` environment variable is not overriding the cluster name. |
-    | `require_osd_release mismatch detected` | Set the require-osd-release flag to match the current cluster version with `ceph osd set-require-osd-release <version>` before upgrading OSDs. |
 ## Upgrade with cephadm
 
 ### Step 1 — Update cephadm itself
 
-```bash
-# Check cephadm version on bootstrap node
-cephadm version
+Check both versions: `cephadm version` shows the tool on this host, and `ceph versions` shows what the cluster is running. Update the tool from the same source you used to install it. See [Installing cephadm](https://docs.ceph.com/en/latest/cephadm/install/).
 
-# Update cephadm to the latest build for the target release
-# Disable and re-enable the mgr module to pick up the new binary
-ceph mgr module disable cephadm
-cephadm install          # re-downloads and installs latest cephadm binary
-ceph mgr module enable cephadm
+Don't turn off the `cephadm` manager module to update the tool. Ceph needs it to run the upgrade.
 
-# Verify the mgr module is running
-ceph mgr module ls | grep cephadm
-```
-
-
-```text title="Expected output"
-cephadm version 16.2.11.45-1-g1a2b3c4d (octopus)
-(no output — command completes silently)
-(no output — command completes silently)
-cephadm                           on  ceph-mgr.node-01.abc123def456
-(no output — command completes silently)
-cephadm                           on  ceph-mgr.node-01.abc123def456
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: No module named 'cephadm'` | Ensure cephadm is installed on the bootstrap node with `curl --silent --remote-name --location https://github.com/ceph/ceph/raw/octopus/src/cephadm/cephadm && chmod +x cephadm`. |
-    | `Error: mgr module 'cephadm' is not available` | Verify the Ceph cluster is healthy with `ceph health` and check that the mgr daemon is running with `ceph mgr stat`. |
-    | `command not found: cephadm` | Add cephadm to your PATH or use the full path `/usr/sbin/cephadm` if installed via package manager. |
 ### Step 2 — Start the rolling upgrade
 
 ```bash
 # Specify the exact version or a container image tag
 # quay.io/ceph/ceph:vX.Y.Z is the canonical source
-ceph orch upgrade start --ceph-version 18.2.4
+ceph orch upgrade start --ceph-version <version>   # read its release notes first
 # Or specify image directly:
-# ceph orch upgrade start --image quay.io/ceph/ceph:v18.2.4
+# ceph orch upgrade start --image quay.io/ceph/ceph:v<version>
 
 # Upgrade daemon order (automatic, orchestrated by cephadm):
 #   1. MGR daemons — active MGR fails over; standby becomes active
@@ -172,18 +151,7 @@ ceph orch upgrade start --ceph-version 18.2.4
 
 
 ```text title="Expected output"
-Upgrading to ceph version 18.2.4
-Pulling image quay.io/ceph/ceph:v18.2.4
-Image pulled successfully
-Starting upgrade...
-Upgrade started: 6a8f2c1e-9d4b-42f1-8c3a-7b2e5f9d1a4c
-Upgrade progress:
-  MGR: 2/2 daemons upgraded
-  MON: 3/3 daemons upgraded
-  OSD: 8/12 daemons upgraded (in progress)
-  MDS: 1/1 daemons upgraded
-  RGW: 2/2 daemons upgraded
-Overall progress: 16/20 daemons complete (80%)
+Output varies. See: https://docs.ceph.com/en/latest/cephadm/upgrade/
 ```
 
 !!! warning "Common errors"
@@ -316,68 +284,12 @@ Upgrade stopped
 
 ## Major-Version Upgrade Requirements
 
-```bash
-# After completing all daemon upgrades (e.g., Pacific → Quincy):
-# 1. Confirm all daemons are on the new version
-ceph versions
-# All entries must show the new major version
+1. Check that `ceph versions` shows the new version for **every** daemon, and that the upgrade has finished.
+2. Check `ceph health detail`, and follow the release notes to fix any warnings about login keys.
+3. cephadm updates `require_osd_release` for you. **It can't be lowered again**, so you don't need to change it yourself. See [Upgrading Ceph](https://docs.ceph.com/en/latest/cephadm/upgrade/).
+4. Don't change the oldest client version allowed (`require-min-compat-client`) unless you need to. Check **every** client first, because older ones could lose access.
+5. If you turned off scrubbing or the PG autoscaler for the upgrade, turn them back on.
 
-# 2. Update the OSD release flag to unlock new features
-ceph osd require-osd-release quincy
-# Replace "quincy" with the codename for your target version
-
-# 3. Enable new CRUSH features (if applicable)
-ceph osd set-require-min-compat-client reef
-# Only run this if all clients (RBD, CephFS, RGW) support the new release
-
-# 4. Re-enable scrubs
-ceph osd unset noscrub
-ceph osd unset nodeep-scrub
-```
-
-
-```text title="Expected output"
-{
-  "mon": [
-    {
-      "version": "ceph version 17.2.5 (quincy)",
-      "release": "quincy",
-      "num": 3
-    }
-  ],
-  "mgr": [
-    {
-      "version": "ceph version 17.2.5 (quincy)",
-      "release": "quincy",
-      "num": 2
-    }
-  ],
-  "osd": [
-    {
-      "version": "ceph version 17.2.5 (quincy)",
-      "release": "quincy",
-      "num": 12
-    }
-  ],
-  "rgw": [
-    {
-      "version": "ceph version 17.2.5 (quincy)",
-      "release": "quincy",
-      "num": 2
-    }
-  ]
-}
-set require-osd-release to quincy
-set-require-min-compat-client reef
-noscrub is unset
-nodeep-scrub is unset
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error EPERM: insufficient caps` | Run the commands with appropriate admin privileges (e.g., as root or with `sudo ceph`) and ensure your keyring has `osd` capability. |
-    | `Error EINVAL: invalid release name 'quincy'` | Verify the release codename matches your target version exactly (e.g., `reef`, `squid`) and that all daemons have already been upgraded to that version. |
 ## Post-Upgrade Validation
 
 | Check | Command | Expected Result |
@@ -469,28 +381,11 @@ Ceph does **not** support automatic rollback. Key points:
 
 - Daemons that have already been upgraded to the new image cannot be automatically reverted without manual intervention.
 - If the upgrade is paused or stopped mid-way, the cluster will run a mixed-version state, which is stable for short periods but should be resolved promptly.
-- To manually revert a specific daemon to the old image:
+- Don't move one daemon back to an older version. **Ceph doesn't support going back to an earlier major release.** Pause the upgrade and get help.
 
-```bash
-# Pin a specific daemon to an older image (emergency use only)
-ceph orch daemon redeploy <daemon-type>.<id> --image quay.io/ceph/ceph:v18.2.2
+See [Upgrading Ceph](https://docs.ceph.com/en/latest/cephadm/upgrade/) for how to pause, resume or stop an upgrade. Stopping doesn't undo the changes already made.
 
-# Example: revert a specific MGR
-ceph orch daemon redeploy mgr.ceph-node1 --image quay.io/ceph/ceph:v18.2.2
-```
-
-
-```text title="Expected output"
-Scheduled mgr.ceph-node1 redeploy with image quay.io/ceph/ceph:v18.2.2
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error EINVAL: unknown daemon type <daemon-type>` | Replace `<daemon-type>` with a valid daemon type (mon, mgr, osd, mds, rgw, etc.). |
-    | `Error: No such daemon mgr.ceph-node1` | Verify the daemon exists by running `ceph orch ps` and use the correct daemon name from the output. |
-    | `Error pulling image quay.io/ceph/ceph:v18.2.2: image not found` | Ensure the image tag exists in the registry and the host has network access to quay.io. |
-- Major version rollback (e.g., Reef → Quincy) is not supported and will corrupt OSD data if attempted after `ceph osd require-osd-release` has been updated.
+- Major version rollback (e.g., Reef → Quincy) is not supported. After `require_osd_release` is raised, OSDs from the earlier release can no longer start.
 
 ---
 

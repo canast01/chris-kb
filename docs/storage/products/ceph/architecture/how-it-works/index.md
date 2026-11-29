@@ -194,52 +194,22 @@ ceph osd crush show-tunables
 # straw2: current default algorithm; provides best-balanced distribution
 
 # Set optimal tunables for Luminous+
-ceph osd crush tunables optimal
+# This can move a lot of data and lock out older clients. Check every client first:
+#   ceph osd crush tunables optimal
 
 # Compile/decompile for manual CRUSH map editing
 ceph osd getcrushmap -o crush.bin
 crushtool -d crush.bin -o crush.txt
 # Edit crush.txt to add/modify buckets and rules
 crushtool -c crush.txt -o crush-new.bin
-ceph osd setcrushmap -i crush-new.bin
+# Applying a new CRUSH map can move a lot of data. Test it with crushtool --test, keep
+# crush.bin, and get the change approved before you run:
+#   ceph osd setcrushmap -i crush-new.bin
 ```
 
 
 ```text title="Expected output"
-ID    CLASS WEIGHT  TYPE NAME
--1           10.80 root default
--2            3.60   host node-01
- 0    ssd  1.80       osd.0
- 1    ssd  1.80       osd.1
--3            3.60   host node-02
- 2    ssd  1.80       osd.2
- 3    ssd  1.80       osd.3
--4            3.60   host node-03
- 4    ssd  1.80       osd.4
- 5    ssd  1.80       osd.5
-
-reweighted item id 5 to weight 3.6
-chooseleaf_descend_once: 1
-straw2: 1
-chooseleaf_vary_r: 0
-chooseleaf_stable: 1
-adjusted tunables to optimal values
-got crush map from cluster
-# begin crush map
-tunable choose_local_tries 0
-tunable choose_local_fallback_tries 0
-tunable choose_total_tries 50
-tunable chooseleaf_descend_once 1
-tunable chooseleaf_vary_r 1
-tunable chooseleaf_stable 1
-tunable straw_calc_version 1
-tunable allowed_bucket_algs 54
-# devices
-# types
-# buckets
-# rules
-# end crush map
-updated crush map
+Output varies. See: https://docs.ceph.com/en/latest/rados/operations/crush-map/
 ```
 
 !!! warning "Common errors"

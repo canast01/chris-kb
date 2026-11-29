@@ -115,13 +115,13 @@ cephadm generates a unique random LUKS key per OSD. Keys are stored in the MON K
 
 ```bash
 # Retrieve LUKS key for a specific OSD (requires admin caps)
-ceph config-key get dm-crypt/osd/<id>/luks
+# Never show or log the key itself. It unlocks the disk.
 
-# List all stored dm-crypt keys
-ceph config-key dump | grep dm-crypt
+# List the key names only, not the keys
+ceph config-key ls | grep dm-crypt
 
-# Back up all dm-crypt keys for escrow (store in vault or secure offline storage)
-ceph config-key dump | grep dm-crypt > /secure-backup/ceph-luks-keys-$(date +%F).json
+# To save the keys, use ceph-config-export.sh on the Backup and Restore page, then
+# encrypt the files. The old command could save an empty file or leave it readable.
 
 # Verify encryption is active on a running OSD
 cryptsetup status /dev/mapper/ceph-<uuid>
@@ -130,17 +130,7 @@ cryptsetup status /dev/mapper/ceph-<uuid>
 
 
 ```text title="Expected output"
-dm-crypt/osd/0/luks: AQDvK2Zl7x9mFRAAp8q3Z+Kw9L2m4vQ8xY5nJg==
-dm-crypt/osd/1/luks: AQDvK2Zl7x9mFRAAp8q3Z+Kw9L2m4vQ8xY5nJh==
-dm-crypt/osd/2/luks: AQDvK2Zl7x9mFRAAp8q3Z+Kw9L2m4vQ8xY5nJi==
-dm-crypt/osd/3/luks: AQDvK2Zl7x9mFRAAp8q3Z+Kw9L2m4vQ8xY5nJj==
-(no output — command completes silently)
-/secure-backup/ceph-luks-keys-2024-01-15.json
-/dev/mapper/ceph-a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6 is active.
-  type:    LUKS2
-  cipher:  aes-xts-plain64
-  keysize: 512 bits
-  mode:    rw
+Output varies. See: https://docs.ceph.com/en/latest/cephadm/services/osd/
 ```
 
 !!! warning "Common errors"
@@ -222,7 +212,7 @@ rbd: open 2024-01-15 10:23:47.654321 7f8a9c2d1e4b INFO: image opened successfull
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `rbd: error: image rbd/encrypted-vol already exists` | Delete the existing image with `rbd rm rbd/encrypted-vol` or use a different image name. |
+    | `rbd: error: image rbd/encrypted-vol already exists` | **Don't delete it.** Find out who owns it, then choose a different name. |
     | `rbd: error: unable to read passphrase file /root/secret.key: No such file or directory` | Create the passphrase file first with `echo 'your-passphrase' > /root/secret.key && chmod 600 /root/secret.key`. |
     | `rbd: error: image rbd/encrypted-vol is not encrypted or encryption format not recognized` | Ensure the image was formatted with `rbd encryption format` before attempting to open it. |
 ## RGW Server-Side Encryption (SSE)
@@ -354,7 +344,7 @@ secure
 | Step | Check | Command |
 |---|---|---|
 | OSD encryption enabled at creation | `--data-encrypt` flag in OSD spec | `ceph orch ls --service-type osd -f yaml \| grep encrypted` |
-| LUKS key backup exists | dm-crypt keys exported to escrow | `ceph config-key dump \| grep dm-crypt` |
+| LUKS key backup exists | dm-crypt keys exported to escrow | Test a saved key on a test system (don't show it) |
 | LUKS headers present on devices | `isLuks` check on OSD disks | `cryptsetup isLuks /dev/sdb` |
 | msgr2 secure mode active | All modes set to secure | `ceph config get mon ms_cluster_mode` |
 | msgr1 disabled | No legacy port binding | `ceph config get global ms_bind_msgr1` |

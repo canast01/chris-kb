@@ -44,101 +44,8 @@ capacity_thresholds -> generate_report
 
 ## Run This Routine
 
-```bash
-#!/bin/bash
-# Ceph Daily Health Check
-# Usage: ./ceph-health-check.sh
+Run `ceph-health-check.sh` from the [Scripts](../scripts/#ceph-health-checksh) page. Alert on exit codes 2 (problem or muted alert) and 3 (UNKNOWN). **The old check always passed its monitor check**, even if it couldn't reach the cluster.
 
-PASS=0; FAIL=0; WARN=0
-
-check_ok() { echo "  [OK]  $1"; ((PASS++)); }
-check_warn() { echo "  [WARN] $1"; ((WARN++)); }
-check_fail() { echo "  [FAIL] $1"; ((FAIL++)); }
-
-echo "=== Ceph Health Check $(date +%F) ==="
-
-echo ""
-echo "[Overall Status]"
-HEALTH=$(ceph health)
-if echo "$HEALTH" | grep -q "^HEALTH_OK"; then
-    check_ok "Cluster health: HEALTH_OK"
-elif echo "$HEALTH" | grep -q "^HEALTH_WARN"; then
-    check_warn "Cluster health: HEALTH_WARN → $(ceph health detail | head -3)"
-else
-    check_fail "Cluster health: $(echo $HEALTH | head -1)"
-fi
-
-echo ""
-echo "[OSD Status]"
-TOTAL=$(ceph osd stat | awk '{print $1}')
-UP=$(ceph osd stat | grep -oP '\d+ up' | awk '{print $1}')
-IN=$(ceph osd stat | grep -oP '\d+ in' | awk '{print $1}')
-[[ "$UP" == "$TOTAL" ]] && check_ok "OSDs up: $UP/$TOTAL" || check_fail "OSDs not all up: $UP/$TOTAL"
-[[ "$IN" == "$TOTAL" ]] && check_ok "OSDs in: $IN/$TOTAL" || check_warn "OSDs not all in: $IN/$TOTAL"
-
-echo ""
-echo "[PG Status]"
-UNCLEAN=$(ceph pg stat | grep -oP '\d+ unclean')
-INACTIVE=$(ceph pg stat | grep -oP '\d+ inactive')
-[[ -z "$UNCLEAN" ]] && check_ok "No unclean PGs" || check_warn "PGs unclean: $UNCLEAN"
-[[ -z "$INACTIVE" ]] && check_ok "No inactive PGs" || check_fail "PGs inactive: $INACTIVE — I/O may be impacted"
-
-echo ""
-echo "[Capacity]"
-USAGE=$(ceph df | awk '/TOTAL/{print $NF}' | tr -d '%')
-[[ "$USAGE" -lt 75 ]] && check_ok "Total usage: ${USAGE}%" \
-  || ([[ "$USAGE" -lt 85 ]] && check_warn "Total usage: ${USAGE}% — approaching nearfull" \
-  || check_fail "Total usage: ${USAGE}% — NEARFULL or FULL; writes may stop")
-
-echo ""
-echo "[MON Quorum]"
-QUORUM=$(ceph mon stat | grep -oP '\d+ mons')
-check_ok "MON quorum: $QUORUM"
-
-echo ""
-echo "[Recovery Progress]"
-RECOVERING=$(ceph -s | grep -c "recovering" || true)
-[[ "$RECOVERING" -eq 0 ]] && check_ok "No recovery in progress" \
-  || check_warn "Recovery in progress — $(ceph -s | grep recovering)"
-
-echo ""
-echo "=== Summary: PASS=$PASS WARN=$WARN FAIL=$FAIL ==="
-[[ "$FAIL" -eq 0 ]] && exit 0 || exit 1
-```
-
-
-```text title="Expected output"
-=== Ceph Health Check 2024-01-15 ===
-
-[Overall Status]
-  [OK]  Cluster health: HEALTH_OK
-
-[OSD Status]
-  [OK]  OSDs up: 12/12
-  [OK]  OSDs in: 12/12
-
-[PG Status]
-  [OK]  No unclean PGs
-  [OK]  No inactive PGs
-
-[Capacity]
-  [WARN] Total usage: 78% — approaching nearfull
-
-[MON Quorum]
-  [OK]  MON quorum: 3 mons
-
-[Recovery Progress]
-  [OK]  No recovery in progress
-
-=== Summary: PASS=7 WARN=1 FAIL=0 ===
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `command not found: ceph` | Ensure the Ceph CLI tools are installed and the `ceph` command is in your PATH, or run the script on a Ceph admin node. |
-    | `Error: error connecting to the cluster` | Verify your Ceph cluster is running and `/etc/ceph/ceph.conf` exists with correct permissions, or set `CEPH_ARGS` environment variable. |
-    | `grep: (standard input) is empty` | Some `ceph` commands may return empty output if the cluster is severely degraded; add error handling with `|| true` to prevent script failure on edge cases. |
 ## Comprehensive Manual Checks
 
 ```bash
@@ -231,7 +138,7 @@ ID  CLASS
 | `MON_DISK_LOW` | MON host disk < 30% free | Expand disk or clean old logs under `/var/lib/ceph/mon/` |
 | `POOL_NO_REDUNDANCY` | Pool replicated with size=1 | `ceph osd pool set <pool> size 3` |
 | `SLOW_OPS` | OSD or MON slow request latency | Check OSD disk health; see OSD-specific checks below |
-| `PG_NOT_SCRUBBED` | PG has not been scrubbed in >2 weeks | `ceph osd pool set <pool> noscrub false` then trigger manually |
+| `PG_NOT_SCRUBBED` | PG has not been scrubbed in >2 weeks | Find out why: check for `noscrub` flags, OSD health and load |
 | `AUTH_INSECURE_GLOBAL_ID_RECLAIM` | Clients using old auth protocol | Upgrade clients; then `ceph config set mon auth_allow_insecure_global_id_reclaim false` |
 
 ## OSD-Specific Checks
@@ -252,53 +159,12 @@ ceph daemon osd.<id> config show | grep -E "osd_op_timeout|osd_disk_threads"
 ceph device get-health-metrics <device-id>
 ceph device ls    # list device IDs known to the cluster
 
-# Mark an OSD out manually before replacing it
-ceph osd out osd.<id>
-# Wait for rebalance to complete, then:
-ceph osd down osd.<id>
-ceph osd purge osd.<id> --yes-i-really-mean-it
+# To replace an OSD, follow the steps on the Procedures page. Don't force it.
 ```
 
 
 ```text title="Expected output"
-osd  commit_latency  apply_latency  commit_latency_ns  apply_latency_ns
-       5        0.045821       0.031245          45821000         31245000
-       2        0.038912       0.027654          38912000         27654000
-       8        0.032156       0.024891          32156000         24891000
-       1        0.028743       0.021567          28743000         21567000
-       7        0.019234       0.015432          19234000         15432000
-       4        0.015678       0.012345          15678000         12345000
-       3        0.012456       0.009876          12456000          9876000
-       6        0.008932       0.007123           8932000          7123000
-
-{
-  "ops": [
-    {
-      "description": "osd_op(client.12345.0:1 rbd_data.1a2b3c4d5e6f7g8h9i0j_0000000000000001 [write 0~4194304] snapc 0=[] ack+commit e12345:1234 0.000000)",
-      "initiated_at": "2024-01-15T14:32:18.456789+0000",
-      "age": 2.345,
-      "type": "write"
-    }
-  ]
-}
-
-osd_op_timeout = 30
-osd_disk_threads = 4
-
-Health metrics for device nvme-SAMSUNG_PM1735_S6XNNS0R700000_1:
-  life_expectancy_min: 100
-  predicted_life_expectancy_min: 100
-  wear_level: 5
-
-DEVICE                                                                DAEMONS  SIZE
-nvme-SAMSUNG_PM1735_S6XNNS0R700000_1                                 osd.5    1.7T
-nvme-SAMSUNG_PM1735_S6XNNS0R700000_2                                 osd.2    1.7T
-sda                                                                   osd.8    2.0T
-...
-
-osd.5 marked out.
-osd.5 marked down.
-purged osd.5
+Output varies. See: https://docs.ceph.com/en/latest/rados/operations/health-checks/
 ```
 
 !!! warning "Common errors"
@@ -306,7 +172,7 @@ purged osd.5
     |---|---|
     | `Error ENOENT: osd.<id> does not exist` | Verify the OSD ID exists with `ceph osd tree` before running daemon commands. |
     | `Error: unable to get device health metrics: (22) Invalid argument` | Ensure smartmontools is installed on the OSD host and the device ID matches output from `ceph device ls`. |
-    | `Error EBUSY: osd.<id> is still in use` | Wait for the rebalance to fully complete after `ceph osd out` using `ceph -w` before attempting `ceph osd purge`. |
+    | `Error EBUSY: osd.<id> is still in use` | **Don't force it.** Find out why Ceph still needs the OSD. See [Procedures](../procedures/). |
 ## Recovery Monitoring
 
 ```bash
@@ -318,9 +184,7 @@ ceph pg dump_stuck degraded
 ceph pg dump_stuck unclean
 ceph pg dump_stuck inactive
 
-# Force recovery priority (speeds up recovery at cost of client I/O)
-ceph osd set nobackfill        # pause backfill, keep recovery
-ceph osd recovery_priority 10  # increase (default 5)
+# Don't set nobackfill to speed up recovery: it PAUSES backfill.
 
 # Throttle recovery if impacting client I/O
 ceph tell osd.* injectargs '--osd-max-backfills 1'
@@ -332,33 +196,7 @@ watch -n10 "ceph -s | grep -E 'misplaced|degraded|recovering'"
 
 
 ```text title="Expected output"
-Every 5.0s: ceph -s | grep -E 'health|pgs|recover|backfill'                                    Mon Dec 18 14:32:47 2023
-
-    health: HEALTH_WARN 1 pg degraded; 1 pg stuck degraded
-    pgs:     1 active+degraded
-    recovery io 12 MB/s, 847 GB/s avg, 2.3 GB remaining
-    backfill io 0 B/s, 0 B/s avg
-
-PG_STUCK DEGRADED
-PG             STATE           UP      ACTING  OBJECTS  BYTES
-1.a2           active+degraded [0,2]   [0,2]   4521     18 GB
-
-PG_STUCK UNCLEAN
-(no unclean PGs)
-
-PG_STUCK INACTIVE
-(no inactive PGs)
-
-(no output — command completes silently)
-(no output — command completes silently)
-osd.0: injectargs: osd-max-backfills = '1'
-osd.1: injectargs: osd-max-backfills = '1'
-osd.2: injectargs: osd-max-backfills = '1'
-
-Every 10.0s: ceph -s | grep -E 'misplaced|degraded|recovering'                                 Mon Dec 18 14:33:02 2023
-
-    1 pg degraded
-    847 GB/s avg, 1.9 GB remaining
+Output varies. See: https://docs.ceph.com/en/latest/rados/operations/health-checks/
 ```
 
 !!! warning "Common errors"
@@ -379,10 +217,8 @@ Every 10.0s: ceph -s | grep -E 'misplaced|degraded|recovering'                  
 # Check current threshold settings
 ceph osd dump | grep -E "nearfull|full_ratio|backfillfull"
 
-# Adjust nearfull threshold (example: lower to 80% for earlier warning)
-ceph osd set-nearfull-ratio 0.80
-ceph osd set-full-ratio 0.90
-ceph osd set-backfillfull-ratio 0.85
+# Don't lower the full ratio just to get earlier warnings. Writes stop when an OSD
+# goes over it, so this could stop writes straight away.
 
 # View per-OSD utilisation sorted by % used
 ceph osd df | sort -k7 -rn | head -20
@@ -391,19 +227,7 @@ ceph osd df | sort -k7 -rn | head -20
 
 
 ```text title="Expected output"
-nearfull_ratio 0.85
-full_ratio 0.95
-backfillfill_ratio 0.90
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-ID  CLASS WEIGHT  REWEIGHT SIZE    RAW USE %USE  %AVAIL PG_NUM STATUS
- 0   ssd  1.00000  1.00000 1099.5G 879.6G 80.0  20.0   256   up
- 1   ssd  1.00000  1.00000 1099.5G 912.3G 82.9  17.1   256   up
- 2   ssd  1.00000  1.00000 1099.5G 845.2G 76.8  23.2   256   up
- 3   hdd  3.00000  1.00000 3298.6G 2847.1G 86.3  13.7   512   up
- 4   hdd  3.00000  1.00000 3298.6G 2756.4G 83.5  16.5   512   up
- 5   hdd  3.00000  1.00000 3298.6G 2934.8G 89.0  11.0   512   up
+Output varies. See: https://docs.ceph.com/en/latest/rados/operations/health-checks/
 ```
 
 !!! warning "Common errors"
