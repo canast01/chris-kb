@@ -48,8 +48,8 @@ firstconnection_validation -> validate
 ## Install on RHEL / Rocky
 
 ```bash
-# MySQL 8.0 from official repo
-sudo dnf install -y https://dev.mysql.com/get/mysql80-community-release-el9-1.noarch.rpm
+# MySQL 8.4 LTS from the official repo (RHEL 9)
+sudo dnf install -y https://dev.mysql.com/get/mysql84-community-release-el9-4.noarch.rpm
 sudo dnf install -y mysql-community-server
 sudo systemctl enable --now mysqld
 
@@ -59,32 +59,7 @@ sudo grep 'temporary password' /var/log/mysqld.log
 
 
 ```text title="Expected output"
-Last metadata expiration check: 0:00:15 ago on Thu Dec 19 14:32:18 2024.
-mysql80-community-release-el9-1.noarch.rpm                                   45 kB/s |  18 kB     00:00
-Dependencies resolved.
-================================================================================
- Package                    Architecture  Version              Repository  Size
-================================================================================
-Installing:
- mysql-community-server     x86_64        8.0.35-0.el9         mysql80-c  500 MB
-
-Transaction Summary
-================================================================================
-Install  1 Package
-
-Total download size: 500 MB
-Installed size: 2.2 GB
-Downloading Packages:
-mysql-community-server-8.0.35-0.el9.x86_64.rpm              2.3 MB/s | 500 MB     03:42
-Running transaction
-Preparing        :                                                        1/1
-Installing       : mysql-community-server-8.0.35-0.el9.x86_64             1/1
-Verifying        : mysql-community-server-8.0.35-0.el9.x86_64             1/1
-
-Complete!
-Created symlink /etc/systemd/system/multi-user.target.wants/mysqld.service → /usr/lib/systemd/system/mysqld.service.
-2024-12-19T14:35:22.847392Z 0 [System] [MY-013169] [Server] /usr/sbin/mysqld (mysqld 8.0.35) initializing of server in progress as process 4521
-2024-12-19T14:35:28.392847Z 6 [Note] [MY-000000] [Server] A temporary password is generated for root@localhost: Kx#mP9$vL2wQ
+Output varies. See: https://dev.mysql.com/doc/refman/8.4/en/linux-installation-yum-repo.html
 ```
 
 !!! warning "Common errors"
@@ -179,7 +154,7 @@ All done!
 bind-address            = 127.0.0.1   # or specific IP; never 0.0.0.0 without firewall
 max_connections         = 200
 innodb_buffer_pool_size = 2G          # adjust to 70% of RAM
-innodb_log_file_size    = 512M
+innodb_redo_log_capacity = 1G
 slow_query_log          = 1
 slow_query_log_file     = /var/log/mysql/slow.log
 long_query_time         = 2

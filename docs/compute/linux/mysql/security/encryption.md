@@ -24,13 +24,7 @@ MySQL encryption — InnoDB tablespace encryption (TDE), SSL/TLS for connections
 
 ## InnoDB Tablespace Encryption (TDE)
 
-Requires a keyring plugin. MySQL 8.0+ includes `component_keyring_file`.
-
-```ini
-# /etc/mysql/mysql.conf.d/mysqld.cnf
-early-plugin-load = keyring_file.so
-keyring_file_data = /var/lib/mysql-keyring/keyring
-```
+Requires a keyring component. MySQL 8.4 removed the `keyring_file` plugin, so use `component_keyring_file`. Back up the keyring separately: without it, encrypted tables can't be read. Follow [the component setup guide](https://dev.mysql.com/doc/refman/8.4/en/keyring-file-component.html), including when moving keys from the old plugin.
 
 ```sql
 -- Enable encryption for a table
@@ -51,12 +45,9 @@ SET GLOBAL default_table_encryption = ON;
 ## SSL/TLS for Client Connections
 
 ```bash
-# Generate CA and server certs (if not auto-generated)
-mysql_ssl_rsa_setup --datadir=/var/lib/mysql
-
-# Verify SSL is active
-mysql -u root -p -e "SHOW VARIABLES LIKE 'have_ssl';"
-# Expect: have_ssl = YES
+# MySQL creates missing certificates at startup by default (mysql_ssl_rsa_setup was removed in 8.4)
+# Confirm this connection is encrypted: the value must not be empty
+mysql -h 127.0.0.1 -u root -p -e "SHOW SESSION STATUS LIKE 'Ssl_cipher';"
 ```
 
 ```sql

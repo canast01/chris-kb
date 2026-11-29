@@ -88,7 +88,7 @@ sudo dnf upgrade mysql-community-server
 
 # Start and run upgrade
 sudo systemctl start mysqld
-sudo mysql_upgrade -u root -p     # MySQL 5.7 only; 8.0+ auto-upgrades
+# MySQL 8.0.16 and later upgrades its system tables at startup
 
 # Verify
 mysql -u root -p -e "SELECT version();"
@@ -140,7 +140,7 @@ Enter password:
 sudo systemctl stop mysql
 sudo apt-get install -y mysql-server   # upgrades to latest in configured repo
 sudo systemctl start mysql
-sudo mysql_upgrade -u root -p          # if 5.7 → 8.0
+# MySQL 8.0.16 and later upgrades its system tables at startup
 ```
 
 
@@ -192,7 +192,7 @@ mysql -u root -p -e "SHOW VARIABLES LIKE 'slow_query%';"
 
              Replica_IO_Running: Yes
              Replica_SQL_Running: Yes
-        Seconds_Behind_Master: 0
+        Seconds_Behind_Source: 0
           Last_IO_Error_Timestamp: 
           Last_SQL_Error_Timestamp: 
 

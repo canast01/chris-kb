@@ -64,7 +64,7 @@ S4 -> S5
 **Read**:
 
 - [Deploy](../deploy/) — RHEL/Ubuntu package installation from MySQL APT/YUM repository, `mysql_secure_installation` walkthrough, `my.cnf` baseline settings (buffer pool size, redo log size, `max_connections`, `character-set-server=utf8mb4`), and initial GTID replication setup (primary → replica)
-- [Install & Upgrade](../operations/install-upgrade/) — in-place minor version upgrade (upgrade packages → restart → run `mysql_upgrade`), major version upgrade procedure (dump → upgrade server → import), and replica promotion during planned primary maintenance
+- [Install & Upgrade](../operations/install-upgrade/) — in-place minor version upgrade (upgrade packages → restart; the server upgrades its own tables), major version upgrade procedure (dump → upgrade server → import), and replica promotion during planned primary maintenance
 
 **Deployment principles**:
 
@@ -82,7 +82,7 @@ S4 -> S5
 
 - [Health Checks](../operations/health-checks/) — run the routine first on every shift; `SHOW REPLICA STATUS\G` for replication lag and error, buffer pool hit ratio (`Innodb_buffer_pool_reads / Innodb_buffer_pool_read_requests`), long-running queries in `information_schema.processlist`, and data directory disk usage
 - [CLI Reference](../operations/cli-reference/) — `mysql` client, `mysqladmin status/processlist`, `mysqlcheck --auto-repair`, `mysqlbinlog` for binary log inspection, `mysqldump`, `pt-query-digest` for slow log analysis, and `pt-online-schema-change` for live schema changes
-- [Procedures](../operations/procedures/) — adding a replica from XtraBackup clone, promoting a replica to primary (stop replica → `RESET SLAVE ALL` → point app to new primary), binary log purge (`PURGE BINARY LOGS BEFORE DATE(NOW())`), and schema change with minimal locking
+- [Procedures](../operations/procedures/) — adding a replica from XtraBackup clone, promoting a replica to primary (stop replica → `RESET REPLICA ALL` → point app to new primary), binary log purge (`PURGE BINARY LOGS BEFORE DATE(NOW())`), and schema change with minimal locking
 - [Backup & Restore](../operations/backup-restore/) — `mysqldump` daily logical backup schedule, Percona XtraBackup weekly full + daily incremental physical backup, binary log backup to S3 for PITR, and full restore testing on a separate instance monthly
 - [Scripts](../operations/scripts/) — replication lag alerting script, slow query log digest cron via `pt-query-digest`, disk growth projection report, and user privilege audit via `information_schema.USER_PRIVILEGES`
 

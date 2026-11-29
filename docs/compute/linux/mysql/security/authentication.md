@@ -27,15 +27,15 @@ MySQL authentication — auth plugins (caching_sha2, mysql_native_password, auth
 | Plugin | MySQL version | Notes |
 |---|---|---|
 | `caching_sha2_password` | 8.0+ default | SHA-256 with RSA key exchange; requires SSL or RSA key |
-| `mysql_native_password` | Legacy default | SHA1; weaker; still supported; required for older clients |
+| `mysql_native_password` | Legacy default | SHA1; weaker; off by default in 8.4 and removed in 9.0 |
 | `auth_socket` | Linux only | Authenticates by OS socket user; no password; `root@localhost` |
 
 ```sql
 -- Check which plugin a user uses
 SELECT user, host, plugin FROM mysql.user;
 
--- Change plugin for compatibility with old clients
-ALTER USER 'appuser'@'%' IDENTIFIED WITH mysql_native_password BY 'Pass1!';
+-- Move an account to the current default plugin (check that its clients support it)
+ALTER USER 'appuser'@'%' IDENTIFIED WITH caching_sha2_password BY '<new-password>';
 
 -- Use socket auth for root (password-free from OS root)
 ALTER USER 'root'@'localhost' IDENTIFIED WITH auth_socket;

@@ -2,12 +2,12 @@
 tags:
   - linux
   - operations
-description: "MySQL/MariaDB health checks: SHOW SLAVE STATUS, SHOW PROCESSLIST, SHOW ENGINE INNODB STATUS, mysqlcheck, and replication lag monitoring queries."
+description: "MySQL/MariaDB health checks: SHOW REPLICA STATUS, SHOW PROCESSLIST, SHOW ENGINE INNODB STATUS, mysqlcheck, and replication lag monitoring queries."
 ---
 # MySQL / MariaDB — Health Checks
 
 <div class="kb-summary">
-MySQL/MariaDB health checks: `SHOW SLAVE STATUS`, `SHOW PROCESSLIST`, `SHOW ENGINE INNODB STATUS`, `mysqlcheck`, and replication lag monitoring queries.
+MySQL/MariaDB health checks: `SHOW REPLICA STATUS`, `SHOW PROCESSLIST`, `SHOW ENGINE INNODB STATUS`, `mysqlcheck`, and replication lag monitoring queries.
 
 *Applies to: RHEL / Ubuntu LTS*
 </div>
@@ -39,11 +39,14 @@ mysql -u root -e "SHOW STATUS LIKE 'Threads_connected'; SHOW VARIABLES LIKE 'max
 mysql -u root -e "SELECT id, user, host, db, command, time, state, info FROM information_schema.processlist WHERE command != 'Sleep' AND time > 300 ORDER BY time DESC;"
 
 # 5. Replication lag (replica only)
-mysql -u root -e "SHOW SLAVE STATUS\G" 2>/dev/null | grep -E "Slave_(IO|SQL)_Running|Seconds_Behind_Master"
+# MariaDB: run SHOW SLAVE STATUS and look for Slave_IO_Running, Slave_SQL_Running
+# and Seconds_Behind_Master instead.
+# MySQL: no output means replication is not set up or the command failed: treat it as a failure
+mysql -u root -e "SHOW REPLICA STATUS\G" | grep -E "Replica_(IO|SQL)_Running:|Seconds_Behind_Source"
 
 # 6. Binary log / disk space
 df -h /var/lib/mysql
-mysql -u root -e "SHOW BINARY LOGS;" 2>/dev/null | tail -5
+mysql -u root -e "SHOW BINARY LOGS;" | tail -5
 ```
 
 
@@ -65,9 +68,9 @@ Variable_name	Value
 max_connections	500
 id	1247	user	app_user	host	10.42.18.9:54821	db	production	command	Query	time	847	state	Sending data	info	SELECT * FROM orders WHERE status='pending' LIMIT 1000000
 id	1089	user	reports	host	10.42.18.11:38472	db	analytics	command	Query	time	612	state	Sorting result	info	SELECT COUNT(*) FROM events WHERE created_at > DATE_SUB(NOW(), INTERVAL 7 DAY)
-Slave_IO_Running: Yes
-Slave_SQL_Running: Yes
-Seconds_Behind_Master: 0
+Replica_IO_Running: Yes
+Replica_SQL_Running: Yes
+Seconds_Behind_Source: 0
 Filesystem     Size  Used Avail Use% Mounted on
 /dev/sda1       500G  287G  213G  58% /var/lib/mysql
 Log_name	File_size
@@ -81,7 +84,7 @@ mysql-bin.000849	536870912
     |---|---|
     | `ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: NO)` | Add `-p` flag or set `MYSQL_PWD` environment variable if root requires a password. |
     | `ERROR 2002 (HY000): Can't connect to local MySQL server through socket '/var/run/mysqld/mysqld.sock' (2)` | Verify mysqld is running with `systemctl status mysqld` and socket path exists at `/var/run/mysqld/mysqld.sock`. |
-    | `Slave_IO_Running: No` | Check replica connectivity to primary with `SHOW SLAVE STATUS\G` and verify network/firewall rules and primary binary logging is enabled. |
+    | `Replica_IO_Running: No` | Check replica connectivity to primary with `SHOW REPLICA STATUS\G` and verify network/firewall rules and primary binary logging is enabled. |
 **Pass criteria:** service active, connectivity returns `1`, no threads blocked >300s, replication lag <30s, disk <80%.
 
 ---
@@ -250,7 +253,7 @@ du: cannot access '/var/lib/mysql/mysql-bin.*': No such file or directory
     | Error | Fix |
     |---|---|
     | `du: cannot access '/var/lib/mysql/mysql-bin.*': No such file or directory` | MySQL binary logging may be disabled; check `SHOW VARIABLES LIKE 'log_bin';` to verify if binary logs are enabled. |
-    | `Permission denied` | Run the script with `sudo` or ensure the user has read permissions on database directories with `sudo chmod +r /var/lib/mysql /var/lib/postgresql`. |
+    | `Permission denied` | Run the command with `sudo`. Do not loosen permissions on the database directories. |
 ```bash
 # Weekly snapshots — capture to track growth
 psql -U postgres -Atc "SELECT pg_database_size('mydb');" >> /var/log/db-size-mydb.log
@@ -269,6 +272,7 @@ SELECT indexname, idx_scan FROM pg_stat_user_indexes
 WHERE idx_scan = 0 ORDER BY pg_relation_size(indexname::regclass) DESC;
 
 -- MySQL: purge old binary logs
+-- First confirm every replica (including stopped ones) and point-in-time recovery no longer need them
 PURGE BINARY LOGS BEFORE DATE_SUB(NOW(), INTERVAL 7 DAY);
 
 -- SQL Server: shrink log file (use sparingly — not routine maintenance)
@@ -299,8 +303,8 @@ FROM pg_replication_slots;
 ```
 
 ```bash
-# Quick one-liner — show lag and thread status
-mysql -u root -e "SHOW SLAVE STATUS\G" | grep -E "Slave_(IO|SQL)_Running|Seconds_Behind|Last_(IO|SQL)_Error"
+# Quick one-liner — show lag and thread status (MySQL; see the MariaDB note above)
+mysql -u root -e "SHOW REPLICA STATUS\G" | grep -E "Replica_(IO|SQL)_Running:|Seconds_Behind|Last_(IO|SQL)_Error"
 ```
 ```sql
 -- Check GTID position on replica vs primary
@@ -342,12 +346,15 @@ pt-table-sync --sync-to-master h=<replica>,u=root,p=<pass> --print  # --execute 
 ```
 ```sql
 -- Check error
-SHOW SLAVE STATUS\G
--- If duplicate key / skip error (use with caution)
-STOP SLAVE;
-SET GLOBAL sql_slave_skip_counter = 1;
-START SLAVE;
-SHOW SLAVE STATUS\G
+SHOW REPLICA STATUS\G
+-- WARNING: skipping an event can leave the replica with different data.
+-- Find the cause first. Rebuild the replica if you are not sure.
+-- This method does not work with GTIDs on. See:
+-- https://dev.mysql.com/doc/refman/8.4/en/replication-administration-skip.html
+STOP REPLICA;
+SET GLOBAL sql_replica_skip_counter = 1;
+START REPLICA;
+SHOW REPLICA STATUS\G
 ```
 ```bash
 # If replay lag is huge and WAL is no longer available on primary,

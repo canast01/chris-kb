@@ -7106,7 +7106,15 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     (the "Applies to" lines are unchanged), command options, other hand-edited system-auth
     snippets, veeamconfig and recovery-media commands, known-issues rows, mcelog, sample
     output, SVG text.
-- [ ] compute/linux/mysql
+- [x] compute/linux/mysql
+  - B1 (2026-11-29): targeted review against the MySQL 8.4 manual. Replaced the lag alert,
+    which missed stopped replicas (tested with fakes: healthy, late, stopped, server down, not
+    configured). Fixed unsafe innodb_force_recovery, replication-skip, GRANT ALL and chmod
+    advice, features removed in 8.4/9.0, the 8.0 install package, and release data. The backup
+    script was fixed in a03e206eb4. Not run on a live MySQL or MariaDB server. Follow-up:
+    move the PostgreSQL and SQL Server content out of mysql/operations (health-checks,
+    backup-restore); split out MariaDB; check every command on 8.4 and 9.7; sample output;
+    XtraBackup versions; pt-table-sync safety; SVG text.
 - [ ] compute/linux/postgresql
 - [ ] compute/windows-server
 - [ ] compute/windows-server/active-directory

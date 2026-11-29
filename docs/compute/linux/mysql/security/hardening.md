@@ -130,7 +130,7 @@ drwxr-x---  2 mysql mysql  4096 Jan 15 10:30 performance_schema
 ## Audit Logging
 
 ```sql
--- MySQL Enterprise Audit (commercial) or MariaDB Audit Plugin
+-- MariaDB only. For MySQL, use MySQL Enterprise Audit (commercial).
 INSTALL PLUGIN server_audit SONAME 'server_audit.so';
 SET GLOBAL server_audit_logging = ON;
 SET GLOBAL server_audit_events = 'CONNECT,QUERY_DDL,QUERY_DML';
@@ -145,7 +145,7 @@ SET GLOBAL server_audit_file_path = '/var/log/mysql/audit.log';
 | No remote root | `SELECT host FROM mysql.user WHERE user='root' AND host != 'localhost'` → 0 rows |
 | `local_infile = OFF` | `SHOW VARIABLES LIKE 'local_infile'` → OFF |
 | `log_error` set | `SHOW VARIABLES LIKE 'log_error'` → path set |
-| SSL enabled | `SHOW VARIABLES LIKE 'have_ssl'` → YES |
+| TLS in use | Over TCP: `SHOW SESSION STATUS LIKE 'Ssl_cipher'` → not empty |
 
 ---
 

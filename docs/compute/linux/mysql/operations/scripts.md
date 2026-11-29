@@ -57,25 +57,44 @@ Backup complete: /backup/mysql/2024-01-15
 
 ```bash
 #!/bin/bash
-# Alert if replica lag > 30 seconds
-LAG=$(mysql -u monitor -p"$PASS" -Nse \
-  "SHOW REPLICA STATUS" 2>/dev/null | awk '{print $43}')
-if [ -n "$LAG" ] && [ "$LAG" -gt 30 ]; then
-  echo "CRITICAL: Replication lag ${LAG}s on $(hostname)" | \
-    mail -s "MySQL Replication Alert" dba@example.com
-fi
+# Run on a replica (MySQL 8.0.22+, not MariaDB). Alerts if replication is late, stopped or can't be read.
+# Store the monitor login in this file (mode 600), under [client]
+CNF=/etc/mysql/monitor.cnf
+MAX_LAG=30
+
+alert() {
+  echo "CRITICAL: $1 on $(hostname)"
+  echo "CRITICAL: $1 on $(hostname)" | mail -s "MySQL Replication Alert" dba@example.com
+  exit 2
+}
+
+STATUS=$(mysql --defaults-extra-file="$CNF" -e "SHOW REPLICA STATUS\G") \
+  || alert "Cannot read replication status"
+[ -n "$STATUS" ] || alert "Replication is not configured"
+
+# Multi-source replicas return one row per channel, so check every row
+IO=$(awk '$1=="Replica_IO_Running:"{print $2}' <<< "$STATUS")
+SQL=$(awk '$1=="Replica_SQL_Running:"{print $2}' <<< "$STATUS")
+LAGS=$(awk '$1=="Seconds_Behind_Source:"{print $2}' <<< "$STATUS")
+[ -n "$IO" ] && [ -n "$SQL" ] && [ -n "$LAGS" ] || alert "Replication status is incomplete"
+grep -qvx 'Yes' <<< "$IO"  && alert "Replica I/O thread is not running"
+grep -qvx 'Yes' <<< "$SQL" && alert "Replica SQL thread is not running"
+for LAG in $LAGS; do
+  [[ "$LAG" =~ ^[0-9]+$ ]] || alert "Replication lag is unknown ($LAG)"
+  [ "$LAG" -le "$MAX_LAG" ] || alert "Replication lag is ${LAG}s"
+done
+echo "OK: replication running"
 ```
 
 
 ```text title="Expected output"
-(no output — command completes silently)
+OK: replication running
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `ERROR 1227 (42000) at line 1: Access denied; you need (at least one of) the REPLICATION CLIENT privilege(s) for this operation` | Grant the monitor user REPLICATION CLIENT privilege with `GRANT REPLICATION CLIENT ON *.* TO 'monitor'@'localhost';` |
-    | `awk: fatal: not enough fields (NF=0)` | The SHOW REPLICA STATUS output format differs between MySQL versions; use `SHOW REPLICA STATUS\G` and parse with grep instead of awk positional fields. |
     | `sh: mail: command not found` | Install mailutils with `apt-get install mailutils` or replace mail command with your monitoring system's alert mechanism. |
 ## Connection Count Report
 

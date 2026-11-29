@@ -2,12 +2,12 @@
 tags:
   - linux
   - operations
-description: "MySQL/MariaDB backup: mysqldump --single-transaction, mysqlpump, xtrabackup full and incremental, binary log point-in-time restore, and retention..."
+description: "MySQL/MariaDB backup: mysqldump --single-transaction, xtrabackup full and incremental, binary log point-in-time restore, and retention..."
 ---
 # MySQL / MariaDB — Backup Restore
 
 <div class="kb-summary">
-MySQL/MariaDB backup: `mysqldump --single-transaction`, `mysqlpump`, xtrabackup full and incremental, binary log point-in-time restore, and retention management.
+MySQL/MariaDB backup: `mysqldump --single-transaction`, xtrabackup full and incremental, binary log point-in-time restore, and retention management.
 
 *Applies to: RHEL / Ubuntu LTS*
 </div>

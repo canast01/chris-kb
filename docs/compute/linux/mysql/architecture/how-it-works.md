@@ -44,7 +44,7 @@ InnoDB is the default storage engine. Key components:
 | Component | Role |
 |---|---|
 | Buffer pool | In-memory cache of data and index pages; target 70–80% of available RAM |
-| Redo log (iblogfile) | Write-ahead log for crash recovery; circular; controlled by `innodb_log_file_size` |
+| Redo log | Write-ahead log for crash recovery; size set by `innodb_redo_log_capacity` |
 | Undo log | Stores old row versions for MVCC and rollback |
 | Change buffer | Caches secondary index changes when the index page is not in buffer pool |
 | Doublewrite buffer | Prevents partial-page writes on crash; enabled by default |
@@ -79,7 +79,7 @@ Replica: relay log → SQL thread applies → committed to replica data files
 | Parameter | Default | Notes |
 |---|---|---|
 | `innodb_buffer_pool_size` | 128M | Set to 70–80% of RAM |
-| `innodb_log_file_size` | 48M | Larger = faster writes, slower recovery; 1–4 GB typical |
+| `innodb_redo_log_capacity` | Version-dependent | A larger log can reduce flushing but use more disk space |
 | `max_connections` | 151 | Each connection uses ~1 MB RAM |
 | `innodb_flush_log_at_trx_commit` | 1 | `1` = full ACID; `2` = risk 1 sec data loss on crash |
 | `sync_binlog` | 1 | `1` = binlog flushed per commit; safest |

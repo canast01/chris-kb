@@ -77,7 +77,7 @@ Run these before opening the case.
 |---|---|---|
 | MySQL service status | `systemctl status mysqld` or `mysqld_safe` | Active (running) |
 | MySQL version | `mysqld --version` or `SELECT version()` | Note full version |
-| Replication status | `SHOW REPLICA STATUS\G` | `Slave_SQL_Running: Yes`; `Last_Errno: 0` |
+| Replication status | `SHOW REPLICA STATUS\G` | `Replica_SQL_Running: Yes`; `Last_Errno: 0` |
 | Replication lag | `SHOW REPLICA STATUS\G` → `Seconds_Behind_Source` | Close to 0 |
 | InnoDB status | `SHOW ENGINE INNODB STATUS\G` | No deadlock section; no corruption messages |
 | Disk space | `df -h /var/lib/mysql` | Below 80% used |
@@ -181,8 +181,8 @@ mysql: [Warning] Using a password on the command line interface can be insecure.
 # On the replica server
 mysql -u root -p -e "SHOW REPLICA STATUS\G" > /tmp/replica-status-$(date +%Y%m%d%H%M).txt
 
-# On the primary: check binary log position
-mysql -u root -p -e "SHOW MASTER STATUS\G" > /tmp/master-status.txt
+# On the primary: check binary log position (MySQL 8.0: SHOW MASTER STATUS)
+mysql -u root -p -e "SHOW BINARY LOG STATUS\G" > /tmp/binlog-status.txt
 
 # Binary log list
 mysql -u root -p -e "SHOW BINARY LOGS;" > /tmp/binlog-list.txt
@@ -204,11 +204,11 @@ Enter password:
                  Relay_Log_File: relay-bin.000089
                   Relay_Log_Pos: 156284504
           Relay_Master_Log_File: mysql-bin.000047
-               Slave_IO_Running: Yes
-              Slave_SQL_Running: Yes
-                 Seconds_Behind_Master: 0
+               Replica_IO_Running: Yes
+              Replica_SQL_Running: Yes
+                 Seconds_Behind_Source: 0
 
-# /tmp/master-status.txt contains:
+# /tmp/binlog-status.txt contains:
 *************************** 1. row ***************************
              File: mysql-bin.000047
          Position: 156284391
@@ -418,7 +418,7 @@ LOG
 2024-01-17T16:45:12.345678Z 0 [Note] InnoDB: Shutdown initiated
 2024-01-17T16:45:15.234567Z 0 [Note] InnoDB: Shutdown completed; log sequence number 98765432
 ---REPLICA STATUS---
-             Slave_IO_State: Waiting for master to send event
+             Replica_IO_State: Waiting for source to send event
                   Master_Host: db-primary-01.local
                   Master_User: repl_user
               Master_Log_File: mysql-bin.000847
@@ -426,8 +426,8 @@ LOG
                Relay_Log_File: db-prod-01-relay-bin.000512
                 Relay_Log_Pos: 154328614
         Relay_Master_Log_File: mysql-bin.000847
-             Slave_IO_Running: Yes
-            Slave_SQL_Running: Yes
+             Replica_IO_Running: Yes
+            Replica_SQL_Running: Yes
               Replicate_Do_DB: 
           Replicate_Ignore_DB: mysql,sys,performance_schema
              Second_Behind_Master: 0
@@ -467,7 +467,7 @@ Command: Query
 
 - Run `systemctl status mysqld` and confirm the service is `active (running)`
 - Run `SHOW ENGINE INNODB STATUS\G` and confirm no deadlock or corruption section in the output
-- Run `SHOW REPLICA STATUS\G` on each replica and confirm `Slave_SQL_Running: Yes`, `Last_Errno: 0`, and `Seconds_Behind_Source` close to 0
+- Run `SHOW REPLICA STATUS\G` on each replica and confirm `Replica_SQL_Running: Yes`, `Last_Errno: 0`, and `Seconds_Behind_Source` close to 0
 - Run `df -h /var/lib/mysql` and confirm disk usage is below 80%
 - Run `SHOW FULL PROCESSLIST` and confirm no sessions stuck in `Waiting for lock` for more than 10 seconds
 - Test the previously failing application operation and confirm it succeeds

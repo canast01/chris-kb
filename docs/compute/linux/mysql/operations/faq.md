@@ -33,10 +33,10 @@ A: Add `log_bin = /var/log/mysql/mysql-bin.log` and `server_id = 1` to `my.cnf`.
 ## Operations
 
 **Q: How do I perform a MySQL minor version upgrade without downtime?**
-A: For replicated setups: upgrade the replica first, promote it, then upgrade the old primary. Use `CHANGE MASTER TO` to re-establish replication. For standalone, schedule a maintenance window.
+A: For replicated setups: upgrade the replica first, promote it, then upgrade the old primary. Use `CHANGE REPLICATION SOURCE TO` to re-establish replication. For standalone, schedule a maintenance window.
 
 **Q: What is the correct procedure to add a new MySQL replica?**
-A: Take a consistent dump with `mysqldump --single-transaction --master-data=2`, restore to new host, then run `CHANGE MASTER TO` with the binary log position. Verify with `SHOW SLAVE STATUS\G`.
+A: Take a consistent dump with `mysqldump --single-transaction --source-data=2`, restore to new host, then run `CHANGE REPLICATION SOURCE TO` with the binary log position. Verify with `SHOW REPLICA STATUS\G`.
 
 ## Troubleshooting
 

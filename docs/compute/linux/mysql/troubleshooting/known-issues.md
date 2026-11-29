@@ -48,22 +48,22 @@ group_replication -> resolution
 
 | Error Code | Description | Cause | Fix |
 |---|---|---|---|
-| Error 1045 | `Access denied for user` | Wrong password or no remote login grant | `GRANT ALL ON db.* TO 'user'@'%'; FLUSH PRIVILEGES;` |
+| Error 1045 | `Access denied for user` | Wrong password or no remote login grant | Check the password and the account's host in `mysql.user`. Create the account for the specific host, and grant only the privileges it needs |
 | Error 2003 | `Can't connect to MySQL server` | MySQL not listening or port 3306 blocked | Check: `systemctl status mysql`; verify TCP 3306 |
-| Error 1129 | `Host blocked due to many connection errors` | Too many failed logins from host | `FLUSH HOSTS;` or set `max_connect_errors` higher |
+| Error 1129 | `Host blocked due to many connection errors` | Too many failed logins from host | Fix the cause, then run `TRUNCATE TABLE performance_schema.host_cache;` |
 
 ## Replication
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| Replication stopped: `Error 1062 Duplicate entry` | MySQL 8.x | Row already exists on replica; replayed out of order | Skip: `SET GLOBAL SQL_SLAVE_SKIP_COUNTER=1; START SLAVE;`; or use GTID-based skip | N/A |
-| `Slave SQL thread stopped — Error 1032: Row not found` | MySQL 8.x | Row exists on source but not replica (inconsistency) | Re-sync replica from source dump; or use `pt-table-sync` | N/A |
+| Replication stopped: `Error 1062 Duplicate entry` | MySQL 8.x | Row already exists on replica; replayed out of order | Find out why the data differs before skipping anything; rebuild the replica if unsure. See [skipping transactions](https://dev.mysql.com/doc/refman/8.4/en/replication-administration-skip.html) | N/A |
+| `Replica SQL thread stopped — Error 1032: Row not found` | MySQL 8.x | Row exists on source but not replica (inconsistency) | Re-sync replica from source dump; or use `pt-table-sync` | N/A |
 
 ## InnoDB
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| `InnoDB: Tablespace corrupt` on startup | MySQL 8.x | Unclean shutdown; disk error | Start with `innodb_force_recovery=1` (increment up to 6 if needed); export data; rebuild | N/A |
+| `InnoDB: Tablespace corrupt` on startup | MySQL 8.x | Unclean shutdown; disk error | Copy the data directory first. Start with `innodb_force_recovery=1`, export the data and rebuild. **4 or higher can permanently corrupt data files:** test on a separate copy first. See [forcing recovery](https://dev.mysql.com/doc/refman/8.4/en/forcing-innodb-recovery.html) | N/A |
 | `Table locked` preventing writes | MySQL 8.x | Long-running transaction holding lock | `SHOW PROCESSLIST;` identify long query; `KILL <id>` | N/A |
 
 ## Group Replication
