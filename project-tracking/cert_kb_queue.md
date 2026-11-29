@@ -7304,7 +7304,21 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     release versions and the Idira rename; sample output; the DR overview diagram
     (unverified). The diagram showing recprv.key on the Vault was deleted; SVG text on
     the recovery page was checked.
-- [ ] security/products/venafi
+- [x] security/products/venafi
+  - B1 (2026-11-29): targeted review against the vendor's 26.1 Administration and
+    Installation Guides (Venafi TPP is now Trust Protection Foundation), the vcert README
+    and source code, and Microsoft docs. Added the encryption key, which the backup list
+    left out (the data can't be accessed without it), and HSM keys. Fixed a nightly SQL
+    job that couldn't make backups. Replaced recovery steps that copied files over a new
+    install, edited a connection file, skipped the service broker check and used a
+    service name not in the guide. Deleted an outdated backup diagram. Fixed advice to
+    revoke live certificates, an admin role that isn't in the guide, skipped certificate
+    checks, passwords in commands and vcert commands. The new expiry report passed 22
+    tests with a fake API; **no SQL or PowerShell was run, and nothing was run on a real
+    server**. Follow-up: newer guides (26.2); the other roles and permissions; the
+    other scripts listed on the scripts page (only the expiry report has code); SQL
+    Server Agent alerts and job schedules; other vcert examples, menu names and REST
+    calls; "Applies to" names; sample output; the architecture diagram.
 - [ ] storage/products/ceph
 - [ ] storage/products/dell/apex-storage-as-a-service
 - [ ] storage/products/dell/cloudiq

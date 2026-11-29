@@ -126,16 +126,8 @@ Venafi TPP monitors certificate validity and triggers renewal at the configured 
 5. Venafi stores the new certificate and (if an agent/driver is configured) pushes the certificate to the target system automatically.
 6. If automatic installation is not configured, a notification is sent to the certificate owner.
 
-```powershell
-# Trigger an immediate renewal via REST API
-$apiKey = "<your-api-key>"
-$certDN = "\\VED\\Policy\\Internal\\Production\\Servers\\app01.corp.example.com"
+Renew one certificate in the web interface, or with `vcert renew` (run `vcert renew -h` first). Find out where it's used, and how the new certificate will be installed. **After renewing it, check that each service is using the new one.** See the [vcert guide](https://github.com/Venafi/vcert/blob/master/README-CLI-PLATFORM.md).
 
-$body = @{ CertificateDN = $certDN } | ConvertTo-Json
-Invoke-RestMethod -Uri "https://venafi.corp.example.com/vedsdk/Certificates/Renew" `
-  -Headers @{ "X-Venafi-API-Key" = $apiKey } `
-  -Method Post -ContentType "application/json" -Body $body
-```
 
 ---
 
@@ -149,25 +141,8 @@ Default alert schedule (configured in Administration > Notification Rules):
 - 7 days before expiry: escalation to manager + security team
 - Day of expiry: critical alert
 
-```powershell
-# Query certificates expiring within 30 days via REST API
-$body = @{
-    Limit  = 200
-    Filter = @{
-        ValidTo = @{
-            Value    = (Get-Date).AddDays(30).ToString("yyyy-MM-ddTHH:mm:ss")
-            Operator = "Less"
-        }
-    }
-} | ConvertTo-Json -Depth 5
+Use `venafi-expiry-report.py` on the [Scripts](../scripts/) page. It reads every page, and reports UNKNOWN if anything is missing. Also check the certificate that each service is **using**, because it can be different from the one in Venafi.
 
-Invoke-RestMethod -Uri "https://venafi.corp.example.com/vedsdk/Certificates" `
-  -Headers @{ "X-Venafi-API-Key" = $apiKey } `
-  -Method Post -ContentType "application/json" -Body $body |
-  Select-Object -ExpandProperty Certificates |
-  Select-Object DN, CN, ValidTo, Issuer |
-  Sort-Object ValidTo
-```
 
 ---
 

@@ -48,41 +48,23 @@ certFiles -> deploy
 
 ## vcert CLI — Authentication
 
+Get a token with only the access it needs, and store it in a password vault. Don't type passwords or tokens in commands: other users may be able to see them. `vcert` can read them from these settings instead:
+
 ```bash
-# Authenticate to Venafi as a Service (VaaS)
-vcert getcred --platform vaas --apiKey <api_key>
+# Example: your password vault sets VCERT_TOKEN for this job only
+export VCERT_URL="https://<server>"
+export VCERT_TRUST_BUNDLE="<ca-file>"   # only needed for a private CA
+: "${VCERT_TOKEN:?get a token from your password vault}"
 
-# Authenticate to Trust Protection Platform (TPP)
-vcert getcred --platform tpp --url https://<tpp_fqdn>/vedsdk   --username <user> --password <pass>
-
-# Verify credentials
-vcert checkcred --platform tpp --url https://<tpp_fqdn>/vedsdk   -t <token>
+vcert enroll -h
 ```
-
 
 ```text title="Expected output"
-Successfully authenticated to Venafi as a Service
-Credentials saved to: /home/admin/.vcert/credentials.json
-Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-
-Successfully authenticated to Trust Protection Platform
-Credentials saved to: /home/admin/.vcert/credentials.json
-Session established with tpp.example.com
-Token expires: 2025-02-15T14:32:00Z
-
-Credentials verified successfully
-Platform: Trust Protection Platform
-User: admin@example.com
-Status: Valid
-Token expiration: 2025-02-15T14:32:00Z
+Output varies. See: https://github.com/Venafi/vcert/blob/master/README-CLI-PLATFORM.md
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: invalid API key format` | Verify the API key is correctly copied from the Venafi console and contains no extra whitespace. |
-    | `Error: unable to connect to https://<tpp_fqdn>/vedsdk: connection refused` | Confirm the TPP FQDN is correct, the server is running, and network connectivity exists from your client to the TPP instance. |
-    | `Error: authentication failed: invalid credentials` | Verify the username and password are correct and the user account has not been locked or disabled in TPP. |
+`--tpp-user` and `--tpp-password` are **deprecated**. Revoke a token as soon as it's no longer needed. See the [vcert guide](https://github.com/Venafi/vcert/blob/master/README-CLI-PLATFORM.md).
+
 ---
 
 ## Certificate Requests
@@ -152,64 +134,16 @@ Certificate details:
 
 ## Certificate Retrieval
 
-```bash
-# Retrieve an existing certificate
-vcert retrieve --platform tpp --url https://<tpp_fqdn>/vedsdk   -t <token>   --id "\VED\Policy\Certificates\<folder>\<cn>"   --cert-file cert.pem --key-file key.pem --chain-file chain.pem
+Use `vcert pickup` to get a certificate, and run `vcert pickup -h` to see the options. If it includes a private key, let `vcert` ask for the password, or read it from a protected file. Protect the file until you can delete it safely. See the [vcert guide](https://github.com/Venafi/vcert/blob/master/README-CLI-PLATFORM.md).
 
-# Retrieve in PKCS#12 format
-vcert retrieve --platform tpp --url https://<tpp_fqdn>/vedsdk   -t <token>   --id "\VED\Policy\Certificates\<folder>\<cn>"   --format pkcs12 --file cert.p12 --password <p12_pass>
-```
-
-
-```text title="Expected output"
-Successfully retrieved certificate.
-Certificate: cert.pem
-Private Key: key.pem
-Chain: chain.pem
-Successfully retrieved certificate.
-Certificate: cert.p12
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: invalid credentials` | Verify the token is valid and has not expired by checking TPP token management or regenerating a new token. |
-    | `Error: certificate not found at path \VED\Policy\Certificates\<folder>\<cn>` | Confirm the certificate path exists in TPP by navigating to the policy folder and checking the exact certificate object name. |
-    | `Error: permission denied writing to cert.pem` | Ensure the output directory is writable and the user running vcert has write permissions to the target location. |
 ---
 
 ## TPP REST API
 
 The TPP REST API base URL is `https://<tpp_fqdn>/vedsdk`.
 
-```bash
-# Authenticate and get token
-curl -X POST https://<tpp_fqdn>/vedauth/authorize/integrated   -H "Content-Type: application/json"   -d '{"Username":"<user>","Password":"<pass>","client_id":"vcert-cli","scope":"certificate:manage,delete,discover"}'
+Use the API guide for your exact version. `vcert` sends the token as `Authorization: Bearer <token>`. Don't put passwords in commands, and **keep certificate checks on**. For a tested read-only example, see [Scripts](../../operations/scripts/).
 
-# List certificates in a policy folder
-curl -X POST https://<tpp_fqdn>/vedsdk/certificates/retrieve   -H "X-Venafi-Api-Key: <token>"   -H "Content-Type: application/json"   -d '{"PolicyDN":"\\VED\\Policy\\Certificates\\<folder>"}'
-
-# Get certificate details
-curl -X GET "https://<tpp_fqdn>/vedsdk/certificates/<cert_guid>"   -H "X-Venafi-Api-Key: <token>"
-
-# Request a new certificate
-curl -X POST https://<tpp_fqdn>/vedsdk/certificates/request   -H "X-Venafi-Api-Key: <token>"   -H "Content-Type: application/json"   -d '{"PolicyDN":"\\VED\\Policy\\Certificates\\<folder>","Subject":"CN=<cn>"}'
-```
-
-
-```text title="Expected output"
-{"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImV4cCI6MTcwOTMxNjgwMH0.x7K9mN2pQ5vW8zL1","token_type":"Bearer","expires_in":3600}
-{"Certificates":[{"Guid":"a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6","Name":"web-prod-01.example.com","Subject":"CN=web-prod-01.example.com","Issuer":"CN=Internal CA","ValidFrom":"2024-01-15T10:30:00Z","ValidUntil":"2025-01-15T10:30:00Z"},{"Guid":"b2c3d4e5-f6g7-48h9-i0j1-k2l3m4n5o6p7","Name":"api-staging.example.com","Subject":"CN=api-staging.example.com","Issuer":"CN=Internal CA","ValidFrom":"2024-02-01T14:22:00Z","ValidUntil":"2025-02-01T14:22:00Z"}],"Count":2}
-{"Guid":"a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6","Name":"web-prod-01.example.com","Subject":"CN=web-prod-01.example.com,O=Example Corp,C=US","Issuer":"CN=Internal CA,O=Example Corp,C=US","ValidFrom":"2024-01-15T10:30:00Z","ValidUntil":"2025-01-15T10:30:00Z","Thumbprint":"3F2504E0A27EA1D01D4F0368B0EE4B92E94C57D8","Status":"Active"}
-{"Guid":"c3d4e5f6-g7h8-49i0-j1k2-l3m4n5o6p7q8","CertificateRequestId":"req-2024-031847","Status":"Pending","Subject":"CN=newapp.example.com","CreatedDate":"2024-03-18T09:45:22Z"}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `{"Error":"Unauthorized","Code":401}` | Verify credentials are correct and the user account has API access permissions in Venafi TPP. |
-    | `{"Error":"Invalid policy path","Code":400}` | Ensure the PolicyDN path uses correct escaping (double backslashes) and the folder exists in the certificate policy tree. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl or configure proper CA certificates if using self-signed TPP certificates in non-production environments. |
 ---
 
 ## Certificate Inspection (openssl)

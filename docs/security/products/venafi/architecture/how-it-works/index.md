@@ -200,24 +200,4 @@ Test-NetConnection -ComputerName sql01.corp.example.com -Port 1433
 
 Venafi TPP exposes a REST API at `https://<tpp-fqdn>/vedsdk/`.
 
-```powershell
-# Authenticate and get API key
-$body = @{ Username = "svc-venafi-api"; Password = "password" } | ConvertTo-Json
-$response = Invoke-RestMethod -Uri "https://venafi.corp.example.com/vedauth/authorize" `
-  -Method Post -ContentType "application/json" -Body $body
-$apiKey = $response.APIKey
-
-# Request a certificate
-$certRequest = @{
-    PolicyDN = "\\VED\\Policy\\Internal\\Production\\Servers"
-    Subject  = "app01.corp.example.com"
-    SubjectAltNames = @(
-        @{ TypedName = "dns:app01.corp.example.com" },
-        @{ TypedName = "dns:app01-internal.corp.example.com" }
-    )
-} | ConvertTo-Json -Depth 5
-
-Invoke-RestMethod -Uri "https://venafi.corp.example.com/vedsdk/Certificates/Request" `
-  -Headers @{ "X-Venafi-API-Key" = $apiKey } `
-  -Method Post -ContentType "application/json" -Body $certRequest
-```
+Use the API guide for your exact version. `vcert` sends the token as `Authorization: Bearer <token>`. Don't put passwords in commands, and **keep certificate checks on**. For a tested read-only example, see [Scripts](../../operations/scripts/).

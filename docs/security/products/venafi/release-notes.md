@@ -19,18 +19,11 @@ No special prerequisites — review the version table and cross-reference your d
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+The old version list was removed because it hadn't been checked against the vendor's documentation. Venafi Trust Protection Platform is now called **Trust Protection Foundation**. These are the guides we used, and **there may be a newer version**. Check which versions are supported before you upgrade.
 
 | Version | Released | Summary | Notes |
 |---------|----------|---------|-------|
-| 24.3 | 2024-Q3 | Venafi 24.3 — TLS Protect Cloud improvements | Not yet verified |
-| 24.1 | 2024-Q1 | Venafi 24.1 — Kubernetes cert-manager integration | Not yet verified |
-| 23.4 | 2023-Q4 | Venafi 23.4 — CodeSign Protect updates | Not yet verified |
-| 23.2 | 2023-Q2 | Venafi 23.2 — machine identity firewall | Not yet verified |
-| 22.4 | 2022-Q4 | Venafi 22.4 — TrustNet improvements | Not yet verified |
+| 26.1 | Not listed | Guides used to check the recovery steps | [Administration](https://docs.paloaltonetworks.com/trust-protection-foundation/Docs/26.1PDF/Administration_Guide.pdf), [Installation](https://docs.paloaltonetworks.com/trust-protection-foundation/Docs/26.1PDF/Installation_Guide.pdf) |
 
 ## Key Terminology
 

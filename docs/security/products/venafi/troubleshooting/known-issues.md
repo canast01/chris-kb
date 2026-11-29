@@ -48,7 +48,7 @@ satellite_and_agents -> resolution
 |---|---|---|---|---|
 | Certificate request fails: `CA unavailable` | TPP 22.x | TPP cannot reach ADCS CA on port 135 | Verify TCP 135 + dynamic RPC (49152-65535) from TPP to CA server | N/A |
 | `Policy violation — key length too short` | TPP 22.x | Certificate template requesting 1024-bit RSA vs policy minimum | Update certificate request to use 2048/4096 RSA or P-256 ECC | N/A |
-| `Certificate already exists in CA` | TPP 22.x | Duplicate CN in CA; TPP trying to re-issue without revoke | Revoke existing certificate in CA before re-issuing; or use `Force Reissue` option | N/A |
+| `Certificate already exists in CA` | TPP 22.x | Duplicate CN in CA; TPP trying to re-issue without revoke | Don't revoke the existing certificate to fix this. If a service is using it, revoking it can cause an outage. Find out who owns it and where it's used. Then renew it, or get and install a replacement, and check the service **before** you decide whether to revoke the old one. | N/A |
 
 ## Discovery
 

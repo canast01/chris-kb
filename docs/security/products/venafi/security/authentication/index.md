@@ -1,12 +1,12 @@
 ---
 tags:
   - security
-description: "Venafi RBAC is managed through built-in roles: Policy Master (full policy tree control), Certificate Manager (issue, renew, revoke within assigned..."
+description: "Venafi RBAC is managed through built-in roles: Master Admin (full access to **everything**, including private keys and credentials), Certificate Manager (issue, renew, revoke within assigned..."
 ---
 # Venafi — Authentication
 
 <div class="kb-summary">
-Venafi RBAC is managed through built-in roles: Policy Master (full policy tree control), Certificate Manager (issue, renew, revoke within assigned folders), and Approver (approve or reject certificate requests without issuing).
+Venafi RBAC is managed through built-in roles: Master Admin (full access to **everything**, including private keys and credentials), Certificate Manager (issue, renew, revoke within assigned folders), and Approver (approve or reject certificate requests without issuing).
 
 *Applies to: Venafi TLS Protect*
 </div>
@@ -15,7 +15,7 @@ Venafi RBAC is managed through built-in roles: Policy Master (full policy tree c
 
 | Control | Detail |
 |---|---|
-| RBAC roles | Policy Master, Certificate Manager, Approver — scoped to policy folders |
+| RBAC roles | Use system roles and folder permissions, with only the access each person needs |
 | API key rotation | Rotate on schedule and on personnel change; store in secrets manager |
 | Admin account review | Quarterly review of Venafi admin and service accounts |
 

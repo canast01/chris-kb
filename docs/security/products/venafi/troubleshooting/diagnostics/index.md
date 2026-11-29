@@ -26,7 +26,7 @@ G: "G" {shape: rectangle}
 H: "Check policy folder settings\nTPP → Policy → Certificate" {shape: rectangle}
 I: "Check VenafiEngine log\nfor queue and renewal state" {shape: rectangle}
 J: "Check SQL connectivity\nTest-SqlConnection + Open" {shape: rectangle}
-K: "Check IIS status\niisreset and event log" {shape: rectangle}
+K: "Check IIS status\nand the event log" {shape: rectangle}
 L: "L" {shape: rectangle}
 M: "Test-NetConnection to CA endpoint\nCheck ADCS CES URL or API URL" {shape: rectangle}
 N: "Check CA template credentials\nService account or API key" {shape: rectangle}
@@ -148,55 +148,19 @@ Test-NetConnection -ComputerName <sql-server-fqdn> -Port 1433
 
 ## Step 3 — Check the certificate object for errors
 
-```powershell
-# Query a certificate object via the REST API
-$headers = @{ Authorization = "Bearer <access-token>" }
-$cert = Invoke-RestMethod -Uri "https://<tpp-server>/vedsdk/certificates/<certificate-dn>" `
-  -Headers $headers -SkipCertificateCheck
-$cert | Select-Object CertificateDN, Status, Error, RenewalDetails
+Find the certificate in the web interface, then check its status and error messages.
 
-# Get an access token first
-$body = @{
-  client_id    = "vcert-sdk"
-  username     = "<service-account>"
-  password     = "<password>"
-  scope        = "certificate:manage"
-} | ConvertTo-Json
-$token = (Invoke-RestMethod -Uri "https://<tpp-server>/vedauth/authorize/integrated" `
-  -Method Post -Body $body -ContentType "application/json" -SkipCertificateCheck).access_token
+Use the API guide for your exact version. `vcert` sends the token as `Authorization: Bearer <token>`. Don't put passwords in commands, and **keep certificate checks on**. For a tested read-only example, see [Scripts](../../operations/scripts/).
 
-# List certificates with errors
-Invoke-RestMethod -Uri "https://<tpp-server>/vedsdk/certificates?Status=Enrollment+Failed&Limit=50" `
-  -Headers @{ Authorization = "Bearer $token" } -SkipCertificateCheck |
-  Select-Object CertificateDN, Status, Error
-```
 
 ---
 
 ## Step 4 — Check CA connector status
 
-```powershell
-# Test CA connectivity via REST API (queries the CA Templates object)
-Invoke-RestMethod -Uri "https://<tpp-server>/vedsdk/Config/FindObjectsOfClass" `
-  -Method Post `
-  -Headers @{ Authorization = "Bearer $token" } `
-  -Body (@{ Class = "CA"; ObjectDN = "\VED\Policy" } | ConvertTo-Json) `
-  -ContentType "application/json" -SkipCertificateCheck |
-  Select-Object -ExpandProperty Objects | Select-Object DN, Name
+Test the CA connection in the web interface. Don't turn off certificate checks to make a test pass: that can hide the real problem.
 
-# Via TPP UI (the Test Connection button hits the CA API directly):
-# Navigate to: Configuration → CA Templates → select the CA → Test Connection
-# Result: "Connection Successful" or the specific error from the CA
+Use the API guide for your exact version. `vcert` sends the token as `Authorization: Bearer <token>`. Don't put passwords in commands, and **keep certificate checks on**. For a tested read-only example, see [Scripts](../../operations/scripts/).
 
-# Test ADCS CES endpoint reachability (if using Microsoft ADCS)
-$cesUrl = "https://<adcs-server>/certsrv/mscep_admin/"
-Invoke-WebRequest -Uri $cesUrl -UseDefaultCredentials -SkipCertificateCheck
-# Expected: HTTP 200 (may show certificate enrollment form)
-
-# Test DigiCert API reachability (if using DigiCert)
-Invoke-RestMethod -Uri "https://www.digicert.com/services/v2/order/certificate" `
-  -Headers @{ "X-DC-DEVKEY" = "<api-key>" }
-```
 
 ---
 
@@ -229,28 +193,8 @@ Select-String -Path "$logDir\VdcLogFile*.log" -Pattern $certCommonName |
 
 ## Step 6 — Test certificate issuance via REST API
 
-```powershell
-# Request a new certificate via Venafi REST API (quick issuance test)
-$body = @{
-  PolicyDN   = "\VED\Policy\Org\Test"
-  ObjectName = "test-cert-$(Get-Date -Format yyyyMMddHHmm)"
-  Subject    = "CN=test.corp.example.com"
-  CertificateType = "Server Certificate"
-} | ConvertTo-Json
+Use the API guide for your exact version. `vcert` sends the token as `Authorization: Bearer <token>`. Don't put passwords in commands, and **keep certificate checks on**. For a tested read-only example, see [Scripts](../../operations/scripts/).
 
-$response = Invoke-RestMethod -Uri "https://<tpp-server>/vedsdk/certificates/request" `
-  -Method Post `
-  -Headers @{ Authorization = "Bearer $token" } `
-  -Body $body -ContentType "application/json" -SkipCertificateCheck
-
-Write-Host "Certificate DN: $($response.CertificateDN)"
-Write-Host "Request ID: $($response.CertId)"
-
-# Poll for issuance (check status)
-$status = Invoke-RestMethod -Uri "https://<tpp-server>/vedsdk/certificates/$($response.CertificateDN)" `
-  -Headers @{ Authorization = "Bearer $token" } -SkipCertificateCheck
-Write-Host "Status: $($status.CertificateStatus)"
-```
 
 ---
 

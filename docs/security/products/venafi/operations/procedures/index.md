@@ -166,9 +166,9 @@ Subject: CN=api.corp.example.com,O=Corp Inc,C=US
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: failed to authenticate: invalid token` | Verify the `$VENAFI_TOKEN` environment variable is set and has not expired by running `echo $VENAFI_TOKEN`. |
+    | `Error: failed to authenticate: invalid token` | Verify the `$VENAFI_TOKEN` environment variable is set and has not expired with `vcert checkcred -h` (don't print the token). |
     | `Error: zone "Production\\Web" not found` | Confirm the zone path exists in TPP and use the correct escape sequence (try single quotes or double backslashes: `--zone 'Production\Web'`). |
-    | `Error: certificate already exists for api.corp.example.com` | Revoke the existing certificate in TPP or use `--force` flag to request a replacement. |
+    | `Error: certificate already exists for api.corp.example.com` | Don't revoke the existing certificate to fix this. If a service is using it, revoking it can cause an outage. Find out who owns it and where it's used. Then renew it, or get and install a replacement, and check the service **before** you decide whether to revoke the old one. |
 ---
 
 ## Renew an Expiring Certificate

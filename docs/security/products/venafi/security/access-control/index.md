@@ -30,7 +30,7 @@ Least-privilege role assignment must be enforced, with service account permissio
 
 | Role | Capabilities | Typical Assignees |
 |---|---|---|
-| **Policy Master** | Create and modify CA configurations, define certificate policies, manage policy folder hierarchy, assign permissions to other roles, import and trust CA certificates | PKI team leads, security architects |
+| **Master Admin** | **Full access to everything**, including certificates, private keys, credentials and permissions. The vendor says to assign it with extreme caution. See "Understanding system roles" in the [Administration Guide](https://docs.paloaltonetworks.com/trust-protection-foundation/Docs/26.1PDF/Administration_Guide.pdf) | As few people as possible, plus emergency access |
 | **Certificate Manager** | Request, renew, revoke, and retire certificates within assigned policy folders; manage CSRs; trigger manual validation; push certificates to target systems | PKI operations, platform engineers managing certificate lifecycle |
 | **Certificate Approver** | Review and approve or reject pending certificate requests; cannot request or revoke directly | Security team, compliance officers |
 | **Viewer** | Read-only access to certificate inventory, expiry status, and policy configuration; cannot request, approve, or modify anything | Audit staff, monitoring tool service accounts, helpdesk |
@@ -43,7 +43,7 @@ Venafi TPP permissions are scoped to **policy folders** — the organizational u
 |---|---|
 | **Inheritance** | Permissions granted at a parent folder automatically propagate to all sub-folders unless explicitly overridden at the child level. |
 | **Scoping** | Assign Certificate Manager or Approver roles at the lowest folder that covers the team's scope — never grant permissions at the root policy folder unless required. |
-| **Isolation** | Separate policy folders per environment (production, non-production) and per business unit. Cross-folder access requires explicit justification and Policy Master approval. |
+| **Isolation** | Separate policy folders per environment (production, non-production) and per business unit. Cross-folder access requires explicit justification and approval from the policy owner. |
 | **CA binding** | Each policy folder binds to one or more CA templates. A Certificate Manager cannot request from a CA template outside their assigned folder's binding. |
 
 **Recommended folder structure:**
@@ -87,7 +87,7 @@ API keys are scoped to the permissions of the TPP user account that generated th
    - The assigned role matches the current job function or integration requirement.
    - Policy folder scope is no broader than needed.
 4. Revoke or disable accounts with no activity in the past 90 days.
-5. Escalate any account with Policy Master access that is not documented in the PKI RACI.
+5. Escalate any account with Master Admin access that is not documented in the PKI RACI.
 6. Record findings and sign-off in the quarterly PKI access review document in the CMDB.
 
 ## See also

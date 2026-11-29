@@ -132,7 +132,7 @@ Satellites initiate outbound connections to TPP — no inbound to Satellite requ
 
 ```bash
 # From admin workstation — test TPP Aperture UI
-curl -sk -o /dev/null -w "%{http_code}" https://<tpp-server>/aperture/
+curl -sS -o /dev/null -w "%{http_code}" https://<tpp-server>/aperture/
 
 # From TPP server — test AD connectivity
 nc -zv <dc-ip> 636
@@ -144,7 +144,7 @@ Test-NetConnection -ComputerName <adcs-ca-hostname> -Port 443
 nc -zv <linux-web-server> 22
 
 # From Satellite — test TPP connectivity (443)
-curl -sk -o /dev/null -w "%{http_code}" https://<tpp-server>/vedauth/authorize/
+curl -sS -o /dev/null -w "%{http_code}" https://<tpp-server>/vedauth/authorize/
 
 # From TPP server — test SQL DB
 Test-NetConnection -ComputerName <sql-server> -Port 1433
