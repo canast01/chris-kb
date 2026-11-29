@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Diagnostics", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Active Directory diagnostic commands: run dcdiag tests on domain controllers, check replication health with repadmin, find FSMO role holders, test secure...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Diagnostics", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Active Directory diagnostic commands: run dcdiag tests on domain controllers, check replication health with repadmin, find FSMO role holders, test secure...", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -8029,7 +8029,7 @@ Active Directory diagnostic commands: run dcdiag tests on domain controllers, ch
 *Applies to: Windows Server 2019 / 2022 AD DS*
 </div>
 <p><img alt="Active Directory — Diagnostics" src="../../../../../assets/compute-windows-server-active-directory-troubleshooting-diag.svg" /></p>
-<p><img alt="Active Directory — Diagnostics diagram: nltest /scquery domain Test-ComputerSecureChannel -Server DC, repadmin /replsummary repadmin /showrepl" src="kroki-generated-06bea0d7-fcc7-3746-b894-d828de35488a.svg" /></p>
+<p><img alt="Active Directory — Diagnostics diagram: nltest /scquery domain Test-ComputerSecureChannel -Server DC, repadmin /replsummary repadmin /showrepl" src="kroki-generated-d4e1a91e-9031-33b5-8a11-f33f51c708e8.svg" /></p>
 <p><img alt="Active Directory — Diagnostics diagram: Step 1 — Run dcdiag on the affected DC, Step 2 — Check replication health" src="kroki-generated-38c02a09-2376-33e9-b73a-acb619c374e0.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8040,7 +8040,7 @@ Active Directory diagnostic commands: run dcdiag tests on domain controllers, ch
 <hr />
 <h2 id="step-1-run-dcdiag-on-the-affected-dc">Step 1 — Run dcdiag on the affected DC<a class="headerlink" href="#step-1-run-dcdiag-on-the-affected-dc" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>:: Run ALL dcdiag tests — always start here
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>dcdiag /test:all /v /s:&lt;dc-fqdn&gt; /f:C:\Logs\dcdiag.log
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>dcdiag /c /v /s:&lt;dc-fqdn&gt; /f:C:\Logs\dcdiag.log
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>:: Review output: look for "FAILED" lines
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>:: Quick focused run: most common failure sources
@@ -8050,7 +8050,7 @@ Active Directory diagnostic commands: run dcdiag tests on domain controllers, ch
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>dcdiag /test:DNS /DnsBasic /DnsForwarders /DnsDelegation /DnsRecordRegistration /v
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>:: Run against a remote DC from your workstation (requires RSAT)
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>dcdiag /s:&lt;remote-dc-fqdn&gt; /test:all /v
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>dcdiag /s:&lt;remote-dc-fqdn&gt; /c /v
 </code></pre></div>
 <p>Common dcdiag failures:</p>
 <table>
@@ -8098,11 +8098,12 @@ Active Directory diagnostic commands: run dcdiag tests on domain controllers, ch
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>:: Look for: FAILED lines with error codes
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>:: Force sync of all naming contexts from all partners
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>repadmin /syncall /AdeP
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>:: Flags: A=all partitions, d=DN format, e=enterprise, P=push
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>:: Show failed replication operations stuck in cache
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>repadmin /failcache
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>repadmin /syncall /Ade
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>:: Flags: A=all partitions, d=DN format, e=enterprise
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>:: WARNING: adding P pushes this DC's changes OUT. Never push from a DC that may have bad data.
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>:: Show failed replication operations stuck in cache
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>repadmin /failcache
 </code></pre></div>
 <p>Common replication error codes:</p>
 <table>
@@ -8182,20 +8183,17 @@ Active Directory diagnostic commands: run dcdiag tests on domain controllers, ch
 <hr />
 <h2 id="step-5-review-directory-services-and-security-event-logs">Step 5 — Review Directory Services and Security event logs<a class="headerlink" href="#step-5-review-directory-services-and-security-event-logs" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Directory Services log — primary AD error source</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-EventLog</span> <span class="n">-LogName</span> <span class="s2">"Directory Services"</span> <span class="n">-Newest</span> <span class="n">100</span> <span class="p">|</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">EntryType</span> <span class="o">-match</span> <span class="s2">"Error|Warning"</span><span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  <span class="nb">Select </span><span class="n">TimeGenerated</span><span class="p">,</span> <span class="n">EventID</span><span class="p">,</span> <span class="n">Source</span><span class="p">,</span> <span class="n">Message</span> <span class="p">|</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  <span class="nb">Format-List</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c"># Key replication event IDs</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="nb">Get-EventLog</span> <span class="n">-LogName</span> <span class="s2">"Directory Services"</span> <span class="n">-Newest</span> <span class="n">200</span> <span class="p">|</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>  <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">EventID</span> <span class="n">-in</span> <span class="p">@(</span><span class="n">1311</span><span class="p">,</span><span class="n">1388</span><span class="p">,</span><span class="n">1864</span><span class="p">,</span><span class="n">2042</span><span class="p">,</span><span class="n">1722</span><span class="p">,</span><span class="n">1925</span><span class="p">)}</span> <span class="p">|</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>  <span class="nb">Select </span><span class="n">TimeGenerated</span><span class="p">,</span> <span class="n">EventID</span><span class="p">,</span> <span class="n">Message</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c"># Auth failures in Security log</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="nb">Get-EventLog</span> <span class="n">-LogName</span> <span class="n">Security</span> <span class="n">-Newest</span> <span class="n">100</span> <span class="p">|</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>  <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">EventID</span> <span class="n">-in</span> <span class="p">@(</span><span class="n">4625</span><span class="p">,</span><span class="n">4771</span><span class="p">,</span><span class="n">4769</span><span class="p">,</span><span class="n">4768</span><span class="p">)}</span> <span class="p">|</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>  <span class="nb">Select </span><span class="n">TimeGenerated</span><span class="p">,</span> <span class="n">EventID</span><span class="p">,</span> <span class="n">Message</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">'Directory Service'</span><span class="p">;</span> <span class="n">Level</span> <span class="p">=</span> <span class="n">1</span><span class="p">,</span> <span class="n">2</span><span class="p">,</span> <span class="n">3</span> <span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">100</span> <span class="p">|</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">ProviderName</span><span class="p">,</span> <span class="n">Message</span> <span class="p">|</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  <span class="nb">Format-List</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c"># Key replication event IDs</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">'Directory Service'</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="n">1311</span><span class="p">,</span> <span class="n">1388</span><span class="p">,</span> <span class="n">1864</span><span class="p">,</span> <span class="n">2042</span><span class="p">,</span> <span class="n">1925</span> <span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">200</span> <span class="p">|</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>  <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">Message</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c"># Auth failures in Security log</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">'Security'</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="n">4625</span><span class="p">,</span> <span class="n">4771</span><span class="p">,</span> <span class="n">4769</span><span class="p">,</span> <span class="n">4768</span> <span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">100</span> <span class="p">|</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>  <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">Message</span>
 </code></pre></div>
 <p>Key event IDs:</p>
 <table>
@@ -8267,11 +8265,11 @@ Active Directory diagnostic commands: run dcdiag tests on domain controllers, ch
 <a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>nltest /dbflag:0x0
 <a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
 <a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>:: Export Directory Services event log
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>wevtutil epl "Directory Services" C:\Logs\DirectoryServices.evtx
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>wevtutil epl "Directory Service" C:\Logs\DirectoryServices.evtx
 <a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>wevtutil epl Security C:\Logs\Security.evtx
 <a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
 <a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>:: Full dcdiag to file
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>dcdiag /test:all /v /s:&lt;dc-fqdn&gt; /f:C:\Logs\dcdiag-full.log
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>dcdiag /c /v /s:&lt;dc-fqdn&gt; /f:C:\Logs\dcdiag-full.log
 <a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>
 <a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>:: Replication state
 <a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>repadmin /replsummary &gt; C:\Logs\replsummary.txt
@@ -8296,7 +8294,7 @@ Active Directory diagnostic commands: run dcdiag tests on domain controllers, ch
 <tbody>
 <tr>
 <td>DC health</td>
-<td><code>dcdiag /test:all /v</code></td>
+<td><code>dcdiag /c /v</code></td>
 <td>FAILED test entries</td>
 </tr>
 <tr>
@@ -8334,11 +8332,11 @@ Active Directory diagnostic commands: run dcdiag tests on domain controllers, ch
 </ul>
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>dcdiag /test:all /v /s:&lt;dc-fqdn&gt;</code> returns no FAILED tests</li>
+<li><code>dcdiag /c /v /s:&lt;dc-fqdn&gt;</code> returns no FAILED tests</li>
 <li><code>repadmin /replsummary</code> shows 0 failures and delta &lt; 15 minutes for all DC pairs</li>
 <li><code>nltest /sc_query:&lt;domain&gt;</code> returns <code>Status = 0 0x0 NERR_Success</code></li>
 <li><code>klist purge</code> then re-authenticate the affected user — login succeeds</li>
-<li><code>Get-EventLog -LogName "Directory Services" -Newest 20</code> shows no new Error events</li>
+<li><code>Get-WinEvent -LogName 'Directory Service' -MaxEvents 20</code> shows no new Error events</li>
 </ul>
 
 
@@ -8362,7 +8360,7 @@ Active Directory diagnostic commands: run dcdiag tests on domain controllers, ch
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 06:04:34 UTC"><span class="timeago" datetime="2026-11-29T06:04:34+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 06:04:34 UTC">2026-11-29</span>
   </span>
 
     

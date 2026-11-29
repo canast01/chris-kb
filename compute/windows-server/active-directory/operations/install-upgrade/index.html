@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Active Directory domain and forest functional levels determine which features are available and which DC OS versions are supported. Raising functional...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Active Directory domain and forest functional levels determine which features are available and which DC OS versions are supported. Raising functional...", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -8105,7 +8105,7 @@ Active Directory domain and forest functional levels determine which features ar
 </ul>
 <hr />
 <h2 id="domain-functional-level-upgrade-flow">Domain Functional Level Upgrade Flow<a class="headerlink" href="#domain-functional-level-upgrade-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Domain Functional Level Upgrade Flow diagram: Plan DFL / FFL upgrade, Inventory all DCs Get-ADDomainController -Filter, All DCs running target OS version?" src="kroki-generated-daa29eb7-321c-3c65-aa16-22da70740e1f.svg" /></p>
+<p><img alt="Domain Functional Level Upgrade Flow diagram: Plan DFL / FFL upgrade, Inventory all DCs Get-ADDomainController -Filter, All DCs running target OS version?" src="kroki-generated-7148027c-470a-3a2a-aa92-3d84980df301.svg" /></p>
 <hr />
 <h2 id="domain-and-forest-functional-levels">Domain and Forest Functional Levels<a class="headerlink" href="#domain-and-forest-functional-levels" title="Permanent link">&para;</a></h2>
 <table>
@@ -8123,17 +8123,13 @@ Active Directory domain and forest functional levels determine which features ar
 <td>Privileged Access Management, PAC compression</td>
 </tr>
 <tr>
-<td>Windows Server 2019</td>
-<td>Server 2019</td>
-<td>Feature parity with 2016</td>
-</tr>
-<tr>
-<td>Windows Server 2022</td>
-<td>Server 2022</td>
-<td>AES encryption improvements</td>
+<td>Windows Server 2025</td>
+<td>Server 2025</td>
+<td>Optional 32k database pages</td>
 </tr>
 </tbody>
 </table>
+<p>Windows Server 2019 and 2022 have no new functional levels: they use the 2016 level. Every DC must run Server 2025 before you raise to the 2025 level. See <a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-functional-levels">functional levels</a>.</p>
 <p>Raise domain functional level after confirming all DCs are running the target OS version:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Verify all DC OS versions before raising DFL</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-ADDomainController</span> <span class="n">-Filter</span> <span class="p">*</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">OperatingSystem</span><span class="p">,</span> <span class="n">OperatingSystemVersion</span>
@@ -8150,13 +8146,19 @@ Active Directory domain and forest functional levels determine which features ar
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Check current SYSVOL replication state</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">dfsrmig</span> <span class="p">/</span><span class="n">GetMigrationState</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Advance through migration states: Prepared -&gt; Redirected -&gt; Eliminated</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">dfsrmig</span> <span class="p">/</span><span class="n">SetGlobalState</span> <span class="n">1</span>   <span class="c"># Prepared</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">dfsrmig</span> <span class="p">/</span><span class="n">SetGlobalState</span> <span class="n">2</span>   <span class="c"># Redirected</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">dfsrmig</span> <span class="p">/</span><span class="n">SetGlobalState</span> <span class="n">3</span>   <span class="c"># Eliminated</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Run ONE stage at a time. Before each new stage, /GetMigrationState must say</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c"># that all DCs have reached the current one.</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">dfsrmig</span> <span class="p">/</span><span class="n">SetGlobalState</span> <span class="n">1</span>   <span class="c"># Prepared</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">dfsrmig</span> <span class="p">/</span><span class="n">GetMigrationState</span>  <span class="c"># wait until every DC is done</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c"># Verify completion</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">dfsrmig</span> <span class="p">/</span><span class="n">GetMigrationState</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c"># Only after every DC is Prepared:</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c"># dfsrmig /SetGlobalState 2   # Redirected</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c"># dfsrmig /GetMigrationState</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c"># Only after every DC is Redirected, with backups and SYSVOL checked.</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="c"># WARNING: you cannot roll back after Eliminated.</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="c"># dfsrmig /SetGlobalState 3   # Eliminated</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c"># dfsrmig /GetMigrationState</span>
 </code></pre></div>
 <hr />
 <h2 id="ad-schema-updates">AD Schema Updates<a class="headerlink" href="#ad-schema-updates" title="Permanent link">&para;</a></h2>
@@ -8171,7 +8173,7 @@ Active Directory domain and forest functional levels determine which features ar
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">Get-ADObject</span> <span class="p">(</span><span class="nb">Get-ADRootDSE</span><span class="p">).</span><span class="n">schemaNamingContext</span> <span class="n">-Property</span> <span class="n">objectVersion</span> <span class="p">|</span>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>  <span class="nb">Select-Object</span> <span class="n">objectVersion</span>
 </code></pre></div>
-<p>Schema version reference: Server 2016 = 87, Server 2019 = 88, Server 2022 = 91.</p>
+<p>Schema version reference: Server 2016 = 87, Server 2019 = 88, Server 2022 = 88, Server 2025 = 91.</p>
 <hr />
 <h2 id="fsmo-role-management">FSMO Role Management<a class="headerlink" href="#fsmo-role-management" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Show current FSMO role holders</span>
@@ -8181,16 +8183,20 @@ Active Directory domain and forest functional levels determine which features ar
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">Move-ADDirectoryServerOperationMasterRole</span> <span class="n">-Identity</span> <span class="s2">"DC02"</span> <span class="n">-OperationMasterRole</span> <span class="p">`</span>
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  <span class="n">PDCEmulator</span><span class="p">,</span> <span class="n">RIDMaster</span><span class="p">,</span> <span class="n">InfrastructureMaster</span><span class="p">,</span> <span class="n">SchemaMaster</span><span class="p">,</span> <span class="n">DomainNamingMaster</span>
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c"># Seize FSMO roles (only when old DC is permanently offline)</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="n">ntdsutil</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>  <span class="n">roles</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>  <span class="n">connections</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="n">connect</span> <span class="n">to</span> <span class="n">server</span> <span class="n">DC02</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    <span class="n">quit</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>  <span class="n">seize</span> <span class="n">PDC</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>  <span class="n">seize</span> <span class="n">RID</span> <span class="n">master</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>  <span class="n">quit</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="n">quit</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c"># Seize FSMO roles (only if they can't be transferred and the old DC is permanently offline)</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c"># WARNING: never reconnect the old DC with its old roles. Rebuild it or forcibly demote it,</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c"># and clean up its metadata.</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c"># https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/transfer-or-seize-operation-master-roles-in-ad-ds</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c"># Seize only the roles the failed DC held. These are ntdsutil prompts, not a script.</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="n">ntdsutil</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>  <span class="n">roles</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>  <span class="n">connections</span>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>    <span class="n">connect</span> <span class="n">to</span> <span class="n">server</span> <span class="n">DC02</span>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>    <span class="n">quit</span>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>  <span class="n">seize</span> <span class="n">PDC</span>
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>  <span class="n">seize</span> <span class="n">RID</span> <span class="n">master</span>
+<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>  <span class="n">quit</span>
+<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="n">quit</span>
 </code></pre></div>
 <hr />
 <h2 id="dc-decommission-procedure">DC Decommission Procedure<a class="headerlink" href="#dc-decommission-procedure" title="Permanent link">&para;</a></h2>
@@ -8208,26 +8214,21 @@ Active Directory domain and forest functional levels determine which features ar
 <ol>
 <li>If the DC is offline and cannot be demoted, clean up AD metadata:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>ntdsutil
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  metadata cleanup
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  remove selected server CN=DC01,OU=Domain Controllers,DC=corp,DC=example,DC=com
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  quit
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>quit
-</code></pre></div>
+<p>Confirm the DC is permanently offline, then follow Microsoft's <a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-metadata-cleanup">metadata cleanup steps</a>. Check the server name carefully: removing the wrong DC can break replication.</p>
 <ol>
 <li>Remove the associated DNS records and computer account from AD after demotion.</li>
 </ol>
 <hr />
 <h2 id="ad-recycle-bin">AD Recycle Bin<a class="headerlink" href="#ad-recycle-bin" title="Permanent link">&para;</a></h2>
 <p>Enable once per forest; requires DFL 2008 R2 or higher. Cannot be disabled after enabling.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># Enable AD Recycle Bin</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">Enable-ADOptionalFeature</span> <span class="s1">'Recycle Bin Feature'</span> <span class="p">`</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>  <span class="n">-Scope</span> <span class="n">ForestOrConfigurationSet</span> <span class="p">`</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>  <span class="n">-Target</span> <span class="s2">"example.com"</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c"># Restore a deleted object (default tombstone lifetime: 180 days)</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="nb">Get-ADObject</span> <span class="n">-Filter</span> <span class="p">{</span><span class="n">DisplayName</span> <span class="o">-eq</span> <span class="s2">"John Smith"</span><span class="p">}</span> <span class="n">-IncludeDeletedObjects</span> <span class="p">|</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>  <span class="nb">Restore-ADObject</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># Enable AD Recycle Bin</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">Enable-ADOptionalFeature</span> <span class="s1">'Recycle Bin Feature'</span> <span class="p">`</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  <span class="n">-Scope</span> <span class="n">ForestOrConfigurationSet</span> <span class="p">`</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  <span class="n">-Target</span> <span class="s2">"example.com"</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c"># Find the deleted object and confirm its GUID, then restore only that one</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="nb">Get-ADObject</span> <span class="n">-Filter</span> <span class="p">{</span><span class="n">DisplayName</span> <span class="o">-eq</span> <span class="s2">"John Smith"</span> <span class="o">-and</span> <span class="n">isDeleted</span> <span class="o">-eq</span> <span class="nv">$true</span><span class="p">}</span> <span class="n">-IncludeDeletedObjects</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="nb">Restore-ADObject</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">ObjectGUID</span><span class="p">&gt;</span>
 </code></pre></div>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
@@ -8265,7 +8266,7 @@ Active Directory domain and forest functional levels determine which features ar
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 06:04:34 UTC"><span class="timeago" datetime="2026-11-29T06:04:34+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 06:04:34 UTC">2026-11-29</span>
   </span>
 
     

@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Protecting Active Directory requires regular System State backups of every Domain Controller, a tested restore procedure, and familiarity with AD-specific...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Protecting Active Directory requires regular System State backups of every Domain Controller, a tested restore procedure, and familiarity with AD-specific...", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -8392,11 +8392,13 @@ Protecting Active Directory requires regular System State backups of every Domai
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>wbadmin start systemstaterecovery ^
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  -version:MM/DD/YYYY-HH:MM ^
 <a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>  -backupTarget:\\backup-srv\DC-Backups ^
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>  -authSysvol ^
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>  -quiet
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>  -quiet
 </code></pre></div>
+<blockquote>
+<p><strong>Warning:</strong> Do not add <code>-authSysvol</code> to a non-authoritative restore. It makes the SYSVOL in the backup authoritative, so old Group Policy files and scripts can replace the current ones on every DC. Use it only in a planned SYSVOL recovery.</p>
+</blockquote>
 <ol>
-<li>Reboot normally. Replication will bring AD data current from other DCs.</li>
+<li>If you used <code>bcdedit</code>, run <code>bcdedit /deletevalue safeboot</code>. Then reboot normally. Replication will bring AD data current from other DCs.</li>
 </ol>
 <hr />
 <h2 id="authoritative-restore-deleted-object-recovery">Authoritative Restore (Deleted Object Recovery)<a class="headerlink" href="#authoritative-restore-deleted-object-recovery" title="Permanent link">&para;</a></h2>
@@ -8410,7 +8412,7 @@ Protecting Active Directory requires regular System State backups of every Domai
 <p>Disconnect the DC from the network (or block AD replication ports).</p>
 </li>
 <li>
-<p>Boot into DSRM and run a non-authoritative restore (steps above).</p>
+<p>Boot into DSRM and follow <strong>only steps 1 and 2</strong> of the non-authoritative restore above. <strong>Do not do step 3.</strong> If you reboot before marking the objects in step 3 below, the deletions can replicate back and remove them again. Do not use <code>-autoReboot</code>.</p>
 </li>
 <li>
 <p>After restore completes, <strong>do not reboot yet</strong>. Open a command prompt in DSRM:</p>
@@ -8433,7 +8435,7 @@ Protecting Active Directory requires regular System State backups of every Domai
 </code></pre></div>
 <ol>
 <li>
-<p>Reconnect the DC to the network and reboot normally.</p>
+<p>Check that <code>ntdsutil</code> reported success. If you used <code>bcdedit</code> to start DSRM, run <code>bcdedit /deletevalue safeboot</code>. Then reconnect the DC to the network and reboot normally.</p>
 </li>
 <li>
 <p>The restored objects will replicate outbound with a higher USN, overriding the deletion on all other DCs.</p>
@@ -8450,19 +8452,24 @@ Protecting Active Directory requires regular System State backups of every Domai
 <a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>  <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
 </code></pre></div>
 <h3 id="recover-deleted-objects">Recover Deleted Objects<a class="headerlink" href="#recover-deleted-objects" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c"># Find deleted objects by name</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">Get-ADObject</span> <span class="n">-Filter</span> <span class="p">{</span><span class="n">DisplayName</span> <span class="o">-eq</span> <span class="s2">"John Smith"</span><span class="p">}</span> <span class="n">-IncludeDeletedObjects</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c"># Restore a single object</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="nb">Get-ADObject</span> <span class="n">-Filter</span> <span class="p">{</span><span class="n">DisplayName</span> <span class="o">-eq</span> <span class="s2">"John Smith"</span><span class="p">}</span> <span class="n">-IncludeDeletedObjects</span> <span class="p">|</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>  <span class="nb">Restore-ADObject</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c"># Restore an entire deleted OU and its contents</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="nb">Get-ADObject</span> <span class="n">-Filter</span> <span class="p">{</span><span class="n">Name</span> <span class="o">-eq</span> <span class="s2">"Marketing"</span><span class="p">}</span> <span class="n">-IncludeDeletedObjects</span> <span class="p">|</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>  <span class="nb">Restore-ADObject</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="c"># Restore to an alternate parent OU</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="nb">Restore-ADObject</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">ObjectGUID</span><span class="p">&gt;</span> <span class="n">-TargetPath</span> <span class="s2">"OU=Users,DC=corp,DC=example,DC=com"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c"># Find deleted objects, and confirm which one you need</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">Get-ADObject</span> <span class="n">-Filter</span> <span class="p">{</span><span class="n">DisplayName</span> <span class="o">-eq</span> <span class="s2">"John Smith"</span> <span class="o">-and</span> <span class="n">isDeleted</span> <span class="o">-eq</span> <span class="nv">$true</span><span class="p">}</span> <span class="p">`</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>  <span class="n">-IncludeDeletedObjects</span> <span class="n">-Properties</span> <span class="n">lastKnownParent</span><span class="p">,</span> <span class="n">whenChanged</span> <span class="p">|</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">ObjectGUID</span><span class="p">,</span> <span class="n">lastKnownParent</span><span class="p">,</span> <span class="n">whenChanged</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c"># Restore one object by the GUID you confirmed above.</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c"># Never pipe a name search into Restore-ADObject: it restores every match.</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="nb">Restore-ADObject</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">ObjectGUID</span><span class="p">&gt;</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c"># Restore a deleted OU: restore the OU first, then its child objects.</span>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="c"># Review the list of children before you restore each one by GUID.</span>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="nb">Restore-ADObject</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">OU-ObjectGUID</span><span class="p">&gt;</span>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="nb">Get-ADObject</span> <span class="n">-IncludeDeletedObjects</span> <span class="n">-Properties</span> <span class="n">lastKnownParent</span> <span class="p">`</span>
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>  <span class="n">-Filter</span> <span class="p">{</span><span class="n">lastKnownParent</span> <span class="o">-eq</span> <span class="s2">"OU=Marketing,DC=corp,DC=example,DC=com"</span> <span class="o">-and</span> <span class="n">isDeleted</span> <span class="o">-eq</span> <span class="nv">$true</span><span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">ObjectClass</span><span class="p">,</span> <span class="n">ObjectGUID</span>
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>
+<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="c"># Restore to an alternate parent OU</span>
+<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="nb">Restore-ADObject</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">ObjectGUID</span><span class="p">&gt;</span> <span class="n">-TargetPath</span> <span class="s2">"OU=Users,DC=corp,DC=example,DC=com"</span>
 </code></pre></div>
 <hr />
 <h2 id="tombstone-lifetime">Tombstone Lifetime<a class="headerlink" href="#tombstone-lifetime" title="Permanent link">&para;</a></h2>
@@ -8508,7 +8515,7 @@ Protecting Active Directory requires regular System State backups of every Domai
 <li>Complete the recovery wizard — the full volume is restored.</li>
 <li>After first boot, verify AD DS service starts, then validate replication (see below).</li>
 </ol>
-<p>For a <strong>critical DC</strong> (e.g., PDC Emulator, only DC in site), restore from BMR rather than promoting a new DC from scratch to preserve all FSMOs and site-specific settings.</p>
+<p>For a <strong>critical DC</strong> (e.g., PDC Emulator, only DC in site), choose between BMR and a new DC based on how old the backup is and whether another DC is healthy. If one is, promoting a new DC is often safer. If any FSMO roles have been seized from the failed DC, <strong>do not bring it back online with those roles</strong>.</p>
 <hr />
 <h2 id="post-restore-validation">Post-Restore Validation<a class="headerlink" href="#post-restore-validation" title="Permanent link">&para;</a></h2>
 <h3 id="replication-health">Replication Health<a class="headerlink" href="#replication-health" title="Permanent link">&para;</a></h3>
@@ -8519,7 +8526,7 @@ Protecting Active Directory requires regular System State backups of every Domai
 <a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>repadmin /replsummary
 <a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
 <a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>REM Force replication from all partners
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>repadmin /syncall /AdeP
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>repadmin /syncall /Ade
 <a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
 <a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>REM Check for replication errors
 <a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>repadmin /showrepl * /errorsonly
@@ -8529,7 +8536,7 @@ Protecting Active Directory requires regular System State backups of every Domai
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nb">Get-Service</span> <span class="n">ADWS</span><span class="p">,</span> <span class="n">NTDS</span><span class="p">,</span> <span class="n">Netlogon</span><span class="p">,</span> <span class="n">KDC</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Status</span>
 <a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
 <a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c"># Check event logs for AD errors</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="nb">Get-EventLog</span> <span class="n">-LogName</span> <span class="s2">"Directory Service"</span> <span class="n">-EntryType</span> <span class="n">Error</span><span class="p">,</span> <span class="n">Warning</span> <span class="n">-Newest</span> <span class="n">20</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">'Directory Service'</span><span class="p">;</span> <span class="n">Level</span> <span class="p">=</span> <span class="n">1</span><span class="p">,</span> <span class="n">2</span><span class="p">,</span> <span class="n">3</span> <span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">20</span>
 <a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
 <a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="c"># Verify SYSVOL is shared</span>
 <a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="n">net</span> <span class="n">share</span> <span class="p">|</span> <span class="n">findstr</span> <span class="n">SYSVOL</span>
@@ -8627,7 +8634,7 @@ Protecting Active Directory requires regular System State backups of every Domai
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 06:04:34 UTC"><span class="timeago" datetime="2026-11-29T06:04:34+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 06:04:34 UTC">2026-11-29</span>
   </span>
 
     
