@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FabricOS — Hardening", "url": "https://chrisanastasiadis.com/san/brocade/fabric-os/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "FabricOS hardening: disabling unused services (Telnet, HTTP), enforcing HTTPS management, SAN zoning strict mode, and security audit policy baseline.", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FabricOS — Hardening", "url": "https://chrisanastasiadis.com/san/brocade/fabric-os/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "FabricOS hardening: disabling unused services (Telnet, HTTP), enforcing HTTPS management, SAN zoning strict mode, and security audit policy baseline.", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7830,51 +7830,29 @@ FabricOS hardening: disabling unused services (Telnet, HTTP), enforcing HTTPS ma
 <p>Severity levels map to standard syslog levels: <code>CRITICAL</code>, <code>ERROR</code>, <code>WARNING</code>, <code>INFO</code>, <code>DEBUG</code>.</p>
 <hr />
 <h2 id="default-zone-enforcement">Default Zone Enforcement<a class="headerlink" href="#default-zone-enforcement" title="Permanent link">&para;</a></h2>
-<p>The default zone controls what happens to devices that are not in any active zone. It must be disabled (set to <code>off</code>) in all production fabrics. If the default zone is <code>on</code>, devices not in any zone can see all other unzoned devices — a significant security risk.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Check default zone state</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>defzone<span class="w"> </span>--show
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Disable the default zone (recommended for all production fabrics)</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>defzone<span class="w"> </span>--noaccess
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Activate and save</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>cfgenable<span class="w"> </span>&lt;active-zoneset&gt;
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>cfgsave
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="c1"># Verify</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>defzone<span class="w"> </span>--show<span class="w">    </span><span class="c1"># Expected: Default Zone: OFF (no access)</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Default Zone: ON (all access)
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>Default Zone: OFF (no access)
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>(no output — command completes silently)
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>(no output — command completes silently)
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>Default Zone: OFF (no access)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>defzone: command not found</code></td>
-<td>Ensure you are logged into the Brocade switch via SSH or telnet and have administrative privileges; defzone is a switch-native command, not a Linux utility.</td>
-</tr>
-<tr>
-<td><code>Error: Active zone configuration not found</code></td>
-<td>Run <code>cfgshow</code> to list available zone configurations and replace <code>&lt;active-zoneset&gt;</code> with a valid configuration name (e.g., <code>cfgenable production-zones</code>).</td>
-</tr>
-<tr>
-<td><code>Permission denied: cannot modify zone configuration</code></td>
-<td>Verify your user account has admin or zone-admin role by running <code>userconfig --show</code> and request elevated privileges if needed.</td>
-</tr>
-</tbody>
-</table>
+<p>The default zone only applies when <strong>no zoning configuration is active</strong>. When one is active, it overrides the default zone. Set the default to <strong>No Access</strong>, so that devices can't all reach each other if zoning is turned off.</p>
+<div class="admonition danger">
+<p class="admonition-title">Check the active configuration first</p>
+<p>If no zoning configuration is active, or the active one is later turned off, No Access <strong>stops
+all devices on the fabric from reaching each other</strong>. Do this in a maintenance window, one
+fabric at a time, and check that hosts have working paths through the other fabric.
+<code>cfgsave</code> and <code>cfgenable</code> also commit any other zoning changes in the open transaction.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Check the default zone, the active configuration and any open transactions</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>defzone<span class="w"> </span>--show
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>cfgactvshow
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>cfgtransshow
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="c1"># Continue only if cfgactvshow lists the right configuration and no other changes are open</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>defzone<span class="w"> </span>--noaccess
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>cfgsave
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c1"># Verify both</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>defzone<span class="w"> </span>--show
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>cfgactvshow
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/defZone.html
+</code></pre></div>
 <hr />
 <h2 id="security-baselines-summary">Security Baselines Summary<a class="headerlink" href="#security-baselines-summary" title="Permanent link">&para;</a></h2>
 <table>
@@ -8034,7 +8012,7 @@ FabricOS hardening: disabling unused services (Telnet, HTTP), enforcing HTTPS ma
 </div>
 <p>Take a configuration backup after completing verification:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>cfgsave
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>configupload<span class="w"> </span>-all<span class="w"> </span>-scp<span class="w"> </span>-host<span class="w"> </span>&lt;backup-server&gt;<span class="w"> </span>-u<span class="w"> </span>&lt;user&gt;<span class="w"> </span>-f<span class="w"> </span>/backups/brocade/&lt;switch&gt;_post-hardening.cfg
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>configupload<span class="w"> </span>-all<span class="w"> </span>-scp<span class="w"> </span><span class="s2">"&lt;backup-server&gt;,&lt;user&gt;,/backups/brocade/&lt;switch&gt;_post-hardening.cfg"</span>
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Saving configuration to flash memory...
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>Configuration saved successfully.
@@ -8142,7 +8120,7 @@ FabricOS hardening: disabling unused services (Telnet, HTTP), enforcing HTTPS ma
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 08:02:42 UTC"><span class="timeago" datetime="2026-11-29T08:02:42+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 08:02:42 UTC">2026-11-29</span>
   </span>
 
     

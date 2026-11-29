@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade Fabric OS — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/san/brocade/fabric-os/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Brocade Fabric OS operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-22", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade Fabric OS — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/san/brocade/fabric-os/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Brocade Fabric OS operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-29", "datePublished": "2026-06-21"}</script>
   
 
   
@@ -7671,7 +7671,7 @@ A: Soft zoning (WWN-based) is the default but provides no enforcement at the ASI
 A: Run <code>fipscfg --enable</code> after verifying all connected devices support FIPS-compliant algorithms. Note: FIPS mode disables older SSH/TLS cipher suites — test connectivity first. Reboot required after enabling.</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
 <p><strong>Q: How do I perform a non-disruptive firmware upgrade on a Brocade switch?</strong>
-A: Use <code>firmwaredownload -s</code> (single reboot) for non-disruptive upgrade on supported platforms. For chassis switches, upgrade one blade at a time using <code>firmwaredownload -b</code>. Verify ISL stability post-upgrade with <code>islshow</code>.</p>
+A: Run <code>firmwaredownload</code> without <code>-s</code>, and upgrade one switch at a time. By default, directors update both CPs in turn to avoid disruption, which needs working High Availability (<code>hashow</code>). <code>-s</code> is single-CP mode, not a "non-disruptive" option. See <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/firmwareDownload_922.html">firmwareDownload</a>.</p>
 <p><strong>Q: What is the correct procedure to add a new host to an existing zone?</strong>
 A: Get the host HBA WWN with <code>nsshow</code>. Add to the zone: <code>zoneadd zonename --member &lt;wwn&gt;</code>. Save config: <code>cfgsave</code>. Enable: <code>cfgenable configname</code>. Verify with <code>zoneshow</code>.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
@@ -7683,7 +7683,7 @@ A: Run <code>perfshow</code> or <code>toptalkers</code> to identify congested po
 <p><strong>Q: How often should I back up Fabric OS switch configuration?</strong>
 A: Weekly via <code>configupload</code> to a SFTP server. Back up before any firmware upgrade or zoning change. Store named configs with date stamps. Test restore on a lab switch annually.</p>
 <p><strong>Q: Can I restore a single zone without a full configuration restore?</strong>
-A: Yes — export the zone database with <code>configupload -all</code>, edit the zone file, then <code>configdownload</code> the modified file. Alternatively, re-create the zone manually with <code>zonecreate</code> and <code>zoneadd</code> commands.</p>
+A: Don't edit an exported file by hand. Broadcom warns that this skips safety checks and can cause unpredictable behavior. Make the changes with zoning commands such as <code>zonecreate</code> and <code>zoneadd</code> instead. See <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/configUpload_922.html">configUpload</a>.</p>
 <h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../">Brocade Fabric OS Operations</a></li>
@@ -7711,7 +7711,7 @@ A: Yes — export the zone database with <code>configupload -all</code>, edit th
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 22, 2026 18:38:48 UTC"><span class="timeago" datetime="2026-11-22T18:38:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 22, 2026 18:38:48 UTC">2026-11-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 08:02:42 UTC"><span class="timeago" datetime="2026-11-29T08:02:42+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 08:02:42 UTC">2026-11-29</span>
   </span>
 
     

@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FabricOS — Procedures", "url": "https://chrisanastasiadis.com/san/brocade/fabric-os/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "FabricOS procedures: switchshow, fabricshow, zone configuration with cfgadd/cfgsave/cfgenable, ISL management, and port enable/disable.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FabricOS — Procedures", "url": "https://chrisanastasiadis.com/san/brocade/fabric-os/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "FabricOS procedures: switchshow, fabricshow, zone configuration with cfgadd/cfgsave/cfgenable, ISL management, and port enable/disable.", "dateModified": "2026-11-29", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -8168,9 +8168,9 @@ FabricOS procedures: `switchshow`, `fabricshow`, zone configuration with `cfgadd
 <td>Delete and recreate alias with correct WWN</td>
 </tr>
 <tr>
-<td>Change not persisted after reboot</td>
+<td>Change missing after reboot</td>
 <td></td>
-<td>Run <code>cfgsave</code> after every change</td>
+<td>Check it was committed with <code>cfgsave</code> or <code>cfgenable</code>, then look for merges or restores in <code>errdump</code></td>
 </tr>
 </tbody>
 </table>
@@ -8388,10 +8388,13 @@ FabricOS procedures: `switchshow`, `fabricshow`, zone configuration with `cfgadd
 <a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>portshow
 <a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>
 <a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="c1"># After replacement: restore config from backup</span>
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>configdownload<span class="w"> </span>-all<span class="w"> </span>-P<span class="w"> </span>ftp<span class="w"> </span>-h<span class="w"> </span>&lt;server&gt;<span class="w"> </span>-u<span class="w"> </span>&lt;user&gt;<span class="w"> </span>-f<span class="w"> </span>&lt;filename&gt;
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a><span class="c1"># Verify fabric topology is restored</span>
-<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>fabricshow
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="c1"># Only on the isolated replacement switch. Read the Restore Notes on the Backup &amp; Restore page first.</span>
+<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a><span class="c1"># With Virtual Fabrics, restore the -vf file first. Always reboot afterwards, before connecting ISLs.</span>
+<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>switchdisable
+<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>configdownload<span class="w"> </span>-all<span class="w"> </span>-scp<span class="w"> </span><span class="s2">"&lt;server&gt;,&lt;user&gt;,&lt;path&gt;"</span>
+<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a>
+<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a><span class="c1"># Verify fabric topology is restored</span>
+<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a>fabricshow
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Fabric Information
 <a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>    Name:   SanFabric01
@@ -8550,41 +8553,15 @@ FabricOS procedures: `switchshow`, `fabricshow`, zone configuration with `cfgadd
 </table>
 </div>
 <h2 id="back-up-switch-configuration">Back Up Switch Configuration<a class="headerlink" href="#back-up-switch-configuration" title="Permanent link">&para;</a></h2>
-<p><code>configupload -all -P ftp -h &lt;server&gt; -u &lt;user&gt; -f &lt;filename&gt;</code> — saves running configuration for DR.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>configupload<span class="w"> </span>-all<span class="w"> </span>-P<span class="w"> </span>ftp<span class="w"> </span>-h<span class="w"> </span>&lt;server&gt;<span class="w"> </span>-u<span class="w"> </span>&lt;user&gt;<span class="w"> </span>-f<span class="w"> </span>&lt;filename&gt;
+<p>Save the configuration to a backup server with SCP. FTP isn't encrypted, so don't use it.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># Success shows "configUpload complete"</span>
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>configupload<span class="w"> </span>-all<span class="w"> </span>-scp<span class="w"> </span><span class="s2">"&lt;server&gt;,&lt;user&gt;,&lt;path&gt;"</span>
+<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>
+<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="c1"># With Virtual Fabrics, also save the separate Virtual Fabric file (it asks for the details)</span>
+<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>configupload<span class="w"> </span>-vf
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>Uploading configuration from switch...
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>FTP connection established to 192.168.1.50
-<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>Uploading file: fabric_config_backup_20240115.txt
-<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>Transfer progress: 100%
-<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a>Configuration upload completed successfully
-<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a>Elapsed time: 12 seconds
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/configUpload_922.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>FTP connection failed: Connection timed out</code></td>
-<td>Verify the FTP server is reachable and the hostname/IP in <code>-h</code> parameter is correct.</td>
-</tr>
-<tr>
-<td><code>Authentication failed for user '&lt;user&gt;'</code></td>
-<td>Confirm the FTP username and password are correct, and the user has write permissions on the FTP server.</td>
-</tr>
-<tr>
-<td><code>File not found: &lt;filename&gt;</code></td>
-<td>Ensure the configuration file exists in the current directory or provide the full path to the file.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h3 id="enable-and-disable-ports">Enable and Disable Ports<a class="headerlink" href="#enable-and-disable-ports" title="Permanent link">&para;</a></h3>
 <p><img alt="Enable and Disable Ports" src="../../../../../assets/fabric-os-proc-enable-and-disable-ports.svg" /></p>
@@ -8713,61 +8690,21 @@ FabricOS procedures: `switchshow`, `fabricshow`, zone configuration with `cfgadd
 <p>The port column in <code>switchshow</code> must show <code>E-Port</code> before enabling trunking. Fabric parameters (BB credit, speed, distance) must match on both ends.</p>
 <h3 id="firmware-upgrade">Firmware Upgrade<a class="headerlink" href="#firmware-upgrade" title="Permanent link">&para;</a></h3>
 <p><img alt="Firmware Upgrade" src="../../../../../assets/fabric-os-proc-firmware-upgrade.svg" /></p>
-<p>Download and apply a Fabric OS upgrade one switch at a time. Never upgrade both fabric planes simultaneously.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="c1"># Step 1: Download firmware — -b triggers HA boot to standby CP first</span>
-<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>firmwaredownload<span class="w"> </span>-s<span class="w"> </span>-b<span class="w"> </span>-n<span class="w"> </span>&lt;ftp-or-sftp-host&gt;<span class="w"> </span>&lt;path/to/FOS_image&gt;
+<p>Upgrade one switch at a time, and never upgrade both fabrics at once. Check Broadcom's supported upgrade path, and that hosts have working paths through the other fabric.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="c1"># Directors: check that both CPs are healthy and in sync</span>
+<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>hashow
 <a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>
-<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a><span class="c1"># Step 2: Monitor download and install progress</span>
-<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a>firmwaredownloadstatus
-<a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a>
-<a id="__codelineno-32-7" name="__codelineno-32-7" href="#__codelineno-32-7"></a><span class="c1"># Step 3: Confirm both CPs are on the new version</span>
-<a id="__codelineno-32-8" name="__codelineno-32-8" href="#__codelineno-32-8"></a>firmwareshow
+<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a><span class="c1"># Start the upgrade and answer the prompts. Don't use -s for a normal upgrade.</span>
+<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a><span class="c1"># By default, a director updates both CPs in turn to avoid disruption.</span>
+<a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a>firmwaredownload
+<a id="__codelineno-32-7" name="__codelineno-32-7" href="#__codelineno-32-7"></a>
+<a id="__codelineno-32-8" name="__codelineno-32-8" href="#__codelineno-32-8"></a><span class="c1"># Check progress, then the version</span>
+<a id="__codelineno-32-9" name="__codelineno-32-9" href="#__codelineno-32-9"></a>firmwaredownloadstatus
+<a id="__codelineno-32-10" name="__codelineno-32-10" href="#__codelineno-32-10"></a>firmwareshow
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>Downloading firmware image from 10.20.30.40:/firmware/FOS_v9.1.0_prod.bin
-<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>Download in progress: 45%
-<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>Download in progress: 89%
-<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a>Download completed successfully
-<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a>Installing on Control Processor 1... 
-<a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a>Installation completed on CP1
-<a id="__codelineno-33-7" name="__codelineno-33-7" href="#__codelineno-33-7"></a>Initiating HA failover to CP2...
-<a id="__codelineno-33-8" name="__codelineno-33-8" href="#__codelineno-33-8"></a>CP2 boot to standby mode initiated
-<a id="__codelineno-33-9" name="__codelineno-33-9" href="#__codelineno-33-9"></a>
-<a id="__codelineno-33-10" name="__codelineno-33-10" href="#__codelineno-33-10"></a>Download Status: COMPLETED
-<a id="__codelineno-33-11" name="__codelineno-33-11" href="#__codelineno-33-11"></a>Installation Status: IN_PROGRESS on CP2
-<a id="__codelineno-33-12" name="__codelineno-33-12" href="#__codelineno-33-12"></a>Estimated time remaining: 3 minutes
-<a id="__codelineno-33-13" name="__codelineno-33-13" href="#__codelineno-33-13"></a>
-<a id="__codelineno-33-14" name="__codelineno-33-14" href="#__codelineno-33-14"></a>Firmware Information
-<a id="__codelineno-33-15" name="__codelineno-33-15" href="#__codelineno-33-15"></a>====================
-<a id="__codelineno-33-16" name="__codelineno-33-16" href="#__codelineno-33-16"></a>Control Processor 1: v9.1.0 (Build 547.0.0.0)
-<a id="__codelineno-33-17" name="__codelineno-33-17" href="#__codelineno-33-17"></a>Control Processor 2: v9.1.0 (Build 547.0.0.0)
-<a id="__codelineno-33-18" name="__codelineno-33-18" href="#__codelineno-33-18"></a>Status: Both CPs synchronized
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/firmwareDownload_922.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Download failed: Connection timeout to 10.20.30.40</code></td>
-<td>Verify the FTP/SFTP host is reachable and the path is correct using <code>ping</code> and <code>telnet &lt;host&gt; 21</code> or <code>22</code>.</td>
-</tr>
-<tr>
-<td><code>Error: HA failover not permitted — system in non-redundant mode</code></td>
-<td>Remove the <code>-b</code> flag if the switch lacks a standby CP, or restore HA configuration before attempting firmware update.</td>
-</tr>
-<tr>
-<td><code>Insufficient space on flash: required 512MB, available 256MB</code></td>
-<td>Delete old firmware images with <code>firmwaredelete &lt;old-version&gt;</code> to free space before retrying the download.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>The <code>-b</code> flag causes the standby CP to upgrade and reboot first; the active CP follows automatically. Verify all ISLs are healthy and no alarms are present before starting.</p>
+<p><code>-s</code> is single-CP mode. It turns off automatic reboots unless you add <code>-b</code>. <code>-n</code> turns off auto-commit; it doesn't set the host. Read the messages before you confirm, because they explain how the restart affects traffic.</p>
 <h3 id="switch-health-check">Switch Health Check<a class="headerlink" href="#switch-health-check" title="Permanent link">&para;</a></h3>
 <p><img alt="Switch Health Check" src="../../../../../assets/fabric-os-proc-switch-health-check.svg" /></p>
 <p>Full health snapshot to run before any change window.</p>
@@ -9033,7 +8970,7 @@ FabricOS procedures: `switchshow`, `fabricshow`, zone configuration with `cfgadd
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 08:02:42 UTC"><span class="timeago" datetime="2026-11-29T08:02:42+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 08:02:42 UTC">2026-11-29</span>
   </span>
 
     

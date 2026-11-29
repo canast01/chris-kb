@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FabricOS — Common Issues", "url": "https://chrisanastasiadis.com/san/brocade/fabric-os/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "FabricOS troubleshooting: porterrshow, portlogdump, errshow, ISL link bounce causes, zone merge conflicts, and escalation to Brocade TAC.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FabricOS — Common Issues", "url": "https://chrisanastasiadis.com/san/brocade/fabric-os/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "FabricOS troubleshooting: porterrshow, portlogdump, errshow, ISL link bounce causes, zone merge conflicts, and escalation to Brocade TAC.", "dateModified": "2026-11-29", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -8144,62 +8144,22 @@ FabricOS troubleshooting: `porterrshow`, `portlogdump`, `errshow`, ISL link boun
 <hr />
 <h2 id="zone-change-not-persisting-after-reboot">Zone Change Not Persisting After Reboot<a class="headerlink" href="#zone-change-not-persisting-after-reboot" title="Permanent link">&para;</a></h2>
 <p><strong>Symptom:</strong> Zoning changes made during a maintenance window are missing after a switch reboot.</p>
-<p><strong>Cause:</strong> <code>cfgenable</code> was run to activate the zone set, but <code>cfgsave</code> was not run to persist the zone database to flash storage.</p>
-<p><strong>Fix:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Confirm what is currently active</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>cfgshow<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># Re-apply the correct zone set from the working buffer</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>cfgenable<span class="w"> </span>&lt;zoneset-name&gt;
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="c1"># Save to flash — mandatory after every cfgenable</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>cfgsave
+<p><strong>Possible causes:</strong> the change was never committed, another switch's zoning transaction cancelled it, or zoning changed when fabrics merged or a configuration was restored. <code>cfgenable</code> commits the change and updates flash itself, so a missing <code>cfgsave</code> after it doesn't explain the loss. See <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/cfgEnable.html">cfgEnable</a>.</p>
+<p><strong>Fix:</strong> find out what changed first. Don't enable a configuration until you've compared it with your approved zoning, because it replaces the active zoning across the fabric.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Compare the saved and active zoning with your approved configuration</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>cfgshow
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>cfgactvshow
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="c1"># Check for open zoning changes on this switch and others</span>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>cfgtransshow
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>cfgtransshow<span class="w"> </span>--opentrans
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="c1"># Look for zoning, merge and restart messages</span>
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>errdump
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Fabric OS (Brocade) v9.1.1a
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>Effective configuration:
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a> cfg-name: PROD_ZONES_v2
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a> number of zones: 24
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a> number of members: 156
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a> cfg-size: 8192
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a> number of zone aliases: 12
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a> number of port aliases: 8
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a> number of lsan zones: 0
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>Defined configuration:
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a> cfg-name: PROD_ZONES_v2
-<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a> number of zones: 24
-<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a> number of members: 156
-<a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a>
-<a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a>You are about to enable a new Defined zoning configuration.
-<a id="__codelineno-17-17" name="__codelineno-17-17" href="#__codelineno-17-17"></a>This action will cause all devices to re-login.
-<a id="__codelineno-17-18" name="__codelineno-17-18" href="#__codelineno-17-18"></a>Do you want to continue? (y/n): y
-<a id="__codelineno-17-19" name="__codelineno-17-19" href="#__codelineno-17-19"></a>
-<a id="__codelineno-17-20" name="__codelineno-17-20" href="#__codelineno-17-20"></a>Zoning configuration PROD_ZONES_v2 has been enabled.
-<a id="__codelineno-17-21" name="__codelineno-17-21" href="#__codelineno-17-21"></a>
-<a id="__codelineno-17-22" name="__codelineno-17-22" href="#__codelineno-17-22"></a>Configuration saved successfully to flash.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/cfgEnable.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Zoning configuration not found</code></td>
-<td>Verify the zoneset name matches exactly with <code>cfgshow</code> output and check for typos in the zoneset-name parameter.</td>
-</tr>
-<tr>
-<td><code>Error: Configuration save failed - flash memory full</code></td>
-<td>Delete old configuration backups using <code>cfgdelete &lt;old-config-name&gt;</code> to free space before retrying cfgsave.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Prevent this in future: always include <code>cfgsave</code> in zoning SOPs and verify the zone database was saved before closing the change window.</p>
+<p><code>cfgsave</code> saves changes without enabling them. After <code>cfgenable</code>, check <code>cfgactvshow</code> and the hosts' paths before you close the change.</p>
 <hr />
 <h2 id="maps-alert-firing">MAPS Alert Firing<a class="headerlink" href="#maps-alert-firing" title="Permanent link">&para;</a></h2>
 <p><strong>Symptoms:</strong> SANnav or SNMP trap shows a MAPS threshold alert — typically for port errors, ISL utilization, or switch health.</p>
@@ -8551,7 +8511,7 @@ FabricOS troubleshooting: `porterrshow`, `portlogdump`, `errshow`, ISL link boun
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 08:02:42 UTC"><span class="timeago" datetime="2026-11-29T08:02:42+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 08:02:42 UTC">2026-11-29</span>
   </span>
 
     
