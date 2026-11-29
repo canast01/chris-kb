@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Backup and Restore", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Backup and Restore", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7690,57 +7690,28 @@
 <h1 id="cisco-dcnm-backup-and-restore">Cisco DCNM — Backup and Restore<a class="headerlink" href="#cisco-dcnm-backup-and-restore" title="Permanent link">&para;</a></h1>
 <p><em>Applies to: Cisco MDS / NX-OS</em>
 <img alt="Cisco DCNM — Backup and Restore" src="../../../../../assets/san-cisco-cisco-dcnm-operations-backup-restore.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ssh<span class="w"> </span>root@dcnm-dc1.corp.example.com
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Full database dump (all DCNM databases)</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>pg_dumpall<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-f<span class="w"> </span>/var/backup/dcnm/dcnm-db-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d-%H%M<span class="k">)</span>.sql
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Compress the dump</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>gzip<span class="w"> </span>/var/backup/dcnm/dcnm-db-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d-%H%M<span class="k">)</span>.sql
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Transfer to remote backup server</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>scp<span class="w"> </span>/var/backup/dcnm/dcnm-db-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d-%H%M<span class="k">)</span>.sql.gz<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span>bkp@backup-server.corp.example.com:/backups/dcnm/db/
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># List backups</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>ls<span class="w"> </span>-lh<span class="w"> </span>/var/backup/dcnm/
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>root@dcnm-dc1:~# pg_dumpall -U postgres -f /var/backup/dcnm/dcnm-db-20240115-1430.sql
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>root@dcnm-dc1:~# gzip /var/backup/dcnm/dcnm-db-20240115-1430.sql
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>root@dcnm-dc1:~# scp /var/backup/dcnm/dcnm-db-20240115-1430.sql.gz \
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>&gt;     bkp@backup-server.corp.example.com:/backups/dcnm/db/
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>dcnm-db-20240115-1430.sql.gz                100%  2847MB   45.2MB/s   01:03
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>root@dcnm-dc1:~# ls -lh /var/backup/dcnm/
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>total 5.6G
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>-rw-r--r-- 1 postgres postgres 2.8G Jan 15 14:30 dcnm-db-20240115-1430.sql.gz
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>-rw-r--r-- 1 postgres postgres 3.2G Jan 14 09:15 dcnm-db-20240114-0915.sql.gz
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>-rw-r--r-- 1 postgres postgres 2.9G Jan 13 22:45 dcnm-db-20240113-2245.sql.gz
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>pg_dumpall: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: No such file or directory</code></td>
-<td>Verify PostgreSQL is running with <code>systemctl status postgresql</code> and start it if needed.</td>
-</tr>
-<tr>
-<td><code>scp: /var/backup/dcnm/dcnm-db-20240115-1430.sql.gz: No such file or directory</code></td>
-<td>Ensure the gzip command completed successfully and the backup directory exists with <code>mkdir -p /var/backup/dcnm/</code>.</td>
-</tr>
-<tr>
-<td><code>Permission denied (publickey,password).</code></td>
-<td>Verify SSH key is configured for the <code>bkp</code> user on backup-server or add password authentication to the scp command.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">DCNM is no longer supported</p>
+<p>Cisco support ended on <strong>April 30, 2026</strong> for DCNM <a href="https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html">11.5(1)-11.5(4)</a>, and on
+<strong>October 31, 2025</strong> for <a href="https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-manager-11-0x-11-4x-eol.html">11.0-11.4</a>. Cisco names Nexus Dashboard Fabric
+Controller (NDFC) as the replacement. Plan your move, and use these pages only to run
+DCNM until then.</p>
 </div>
+<p><strong>Back up (DCNM 11.x appliance):</strong> use Cisco's <code>appmgr backup</code>, not <code>pg_dumpall</code>. For the steps, see <a href="https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/disaster_recovery.html">Disaster Recovery</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Run on the appliance. In a cluster, run it on every node (active, standby and compute).</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>appmgr<span class="w"> </span>backup
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Or schedule it, and send each backup to another server (11.4(1) and later)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>appmgr<span class="w"> </span>backup<span class="w"> </span>schedule<span class="w"> </span>&lt;hh&gt;:&lt;mm&gt;<span class="w"> </span>destination<span class="w"> </span>&lt;user&gt;@&lt;host&gt;:&lt;dir&gt;
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/disaster_recovery.html
+</code></pre></div>
+<ul>
+<li>Copy each backup to another server, and check that the copy has the same checksum.</li>
+<li>Keep a record of the DCNM version, the deployment type and each node's name.</li>
+<li><strong>SAN Insights:</strong> Cisco's upgrade steps say not to run <code>appmgr backup</code> if you use it. Read <a href="https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/upgrading_cisco_dcnm.html">Upgrading DCNM</a> first.</li>
+<li><strong>Windows and RHEL installs</strong> are different. Follow Cisco's guide for your install type.</li>
+</ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Key configuration directories</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>tar<span class="w"> </span>-czf<span class="w"> </span>/var/backup/dcnm/dcnm-config-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.tar.gz<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>/usr/local/cisco/dcm/dcnm/conf/<span class="w"> </span><span class="se">\</span>
@@ -7784,122 +7755,25 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Get auth cookie</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-c<span class="w"> </span>dcnm-cookie.txt<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>https://dcnm-dc1.corp.example.com/rest/logon<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"expirationTime": 3600}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>-u<span class="w"> </span><span class="s2">"svc-automation:&lt;password&gt;"</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Export zone configuration for a fabric</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-b<span class="w"> </span>dcnm-cookie.txt<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span><span class="s2">"https://dcnm-dc1.corp.example.com/rest/san/zoning?fabricName=DC1-FABRIC-A"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span>-o<span class="w"> </span>DC1-FABRIC-A-zones-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.json
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-b<span class="w"> </span>dcnm-cookie.txt<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">  </span>https://dcnm-dc1.corp.example.com/rest/logout
+<p><strong>Zoning:</strong> save this from the switches too, so you don't need DCNM to recover it. On one switch in each fabric, for every VSAN:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>show zoneset active vsan &lt;vsan-id&gt;
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>show zoneset vsan &lt;vsan-id&gt;
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>show device-alias database
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>show running-config
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>{"StatusCode":200,"StatusMessage":"Authentication successful","Reason":"User svc-automation authenticated"}
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>                                 Dload  Upload   Total   Spent    Left  Speed
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>100  2847  100  2847    0     0   8234      0 --:--:-- --:--:-- --:--:-- --:--:-- 100%
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>{"StatusCode":200,"StatusMessage":"Logout successful","Reason":"Session terminated"}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add <code>-k</code> flag to skip certificate verification (already present; if error persists, verify DCNM hostname resolves correctly).</td>
-</tr>
-<tr>
-<td><code>{"StatusCode":401,"StatusMessage":"Authentication failed"}</code></td>
-<td>Verify the svc-automation service account credentials and that the account has SAN zoning API permissions in DCNM.</td>
-</tr>
-<tr>
-<td><code>curl: (7) Failed to connect to dcnm-dc1.corp.example.com port 443: Connection refused</code></td>
-<td>Confirm DCNM appliance is running and accessible on the network; check firewall rules and DNS resolution of the hostname.</td>
-</tr>
-</tbody>
-</table>
+<p>Save the output on another server, and check that it's complete. <code>show running-config</code> can include sensitive information. See Cisco's <a href="https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/fabric/cisco-mds-9000-nx-os-fabric-configuration-guide-9x.html">Fabric Configuration Guide</a>.</p>
+<div class="admonition danger">
+<p class="admonition-title">Don't delete the DCNM databases to restore them</p>
+<p>Our old steps ran <code>DROP DATABASE</code> before checking the backup. If the backup was bad,
+the data was lost. Use Cisco's steps, and keep the old system until you've checked
+the new one. Never run both with the same IP address.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>ssh<span class="w"> </span>root@dcnm-dc1.corp.example.com
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Stop DCNM services first</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>/usr/local/cisco/dcm/dcnm/sbin/dcnm-server<span class="w"> </span>stop
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># Drop and recreate databases</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>psql<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-c<span class="w"> </span><span class="s2">"DROP DATABASE IF EXISTS sane;"</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>psql<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-c<span class="w"> </span><span class="s2">"CREATE DATABASE sane;"</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>psql<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-c<span class="w"> </span><span class="s2">"DROP DATABASE IF EXISTS pmdb;"</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>psql<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-c<span class="w"> </span><span class="s2">"CREATE DATABASE pmdb;"</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># Restore from full dump</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>gunzip<span class="w"> </span>-c<span class="w"> </span>/var/backup/dcnm/dcnm-db-20260506-0200.sql.gz<span class="w"> </span><span class="p">|</span><span class="w"> </span>psql<span class="w"> </span>-U<span class="w"> </span>postgres
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="c1"># Start DCNM services</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>/usr/local/cisco/dcm/dcnm/sbin/dcnm-server<span class="w"> </span>start
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="c1"># Monitor startup</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>tail<span class="w"> </span>-f<span class="w"> </span>/var/log/dcnm/server.log
+<p><strong>One server:</strong> install a <strong>new</strong> appliance, and choose the backup file in the web installer. Then check the services:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>appmgr<span class="w"> </span>status<span class="w"> </span>all
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>root@dcnm-dc1.corp.example.com's password: 
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Stopping DCNM services...
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>DCNM Server stopped successfully.
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>DROP DATABASE
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>CREATE DATABASE
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>DROP DATABASE
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>CREATE DATABASE
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>SET
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>SET
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>CREATE SCHEMA
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>CREATE TABLE
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>CREATE TABLE
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>CREATE INDEX
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>CREATE INDEX
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>...
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>ALTER TABLE
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>(1247 rows affected)
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>Starting DCNM services...
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>DCNM Server started successfully. PID: 8742
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>2026-05-06 02:15:33 [INFO] DCNM Server initialization started
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>2026-05-06 02:15:45 [INFO] Loading fabric inventory from database
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>2026-05-06 02:15:52 [INFO] Initializing policy engine
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>2026-05-06 02:16:08 [INFO] DCNM Server ready to accept connections on port 8443
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>2026-05-06 02:16:12 [INFO] All services online
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/disaster_recovery.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>psql: error: connection to server at "localhost" (127.0.0.1), port 5432 failed: FATAL: Ident authentication failed for user "postgres"</code></td>
-<td>Run psql commands as the postgres system user or configure pg_hba.conf to allow password authentication.</td>
-</tr>
-<tr>
-<td><code>gunzip: /var/backup/dcnm/dcnm-db-20260506-0200.sql.gz: No such file or directory</code></td>
-<td>Verify the backup file path and date match an existing dump in /var/backup/dcnm/ using <code>ls -lh /var/backup/dcnm/</code>.</td>
-</tr>
-<tr>
-<td><code>ERROR: database "sane" is being accessed by other users</code></td>
-<td>Ensure all DCNM services and client connections are fully stopped before dropping databases, or use <code>SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='sane';</code> first.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p><strong>Clusters:</strong> install new nodes with the <strong>same hostnames</strong>, then restore each one from <strong>its own backup</strong> in Cisco's order: active, standby, then compute. Follow all of Cisco's <a href="https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/disaster_recovery.html">cluster steps</a>. They use a special restore setting, and telemetry must be stopped first. Check each file name, because Cisco's example for the third compute node uses the standby node's backup. DCNM isn't supported any more, so <strong>practice the restore first</strong>.</p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
@@ -7944,7 +7818,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 08:59:21 UTC"><span class="timeago" datetime="2026-11-29T08:59:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 08:59:21 UTC">2026-11-29</span>
   </span>
 
     

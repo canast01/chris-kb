@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Known Issues", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/operations/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Cisco DCNM known issues: inventory sync failures, zone push errors, fabric discovery timeouts, database corruption recovery, and version upgrade caveats.", "dateModified": "2026-11-23", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Known Issues", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/operations/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Cisco DCNM known issues: inventory sync failures, zone push errors, fabric discovery timeouts, database corruption recovery, and version upgrade caveats.", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7978,48 +7978,7 @@ Cisco DCNM known issues: inventory sync failures, zone push errors, fabric disco
 <a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>dcnm#<span class="w"> </span>appmgr<span class="w"> </span>stop<span class="w"> </span>all
 <a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>dcnm#<span class="w"> </span>appmgr<span class="w"> </span>start<span class="w"> </span>all
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>dcnm# appmgr status all
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>Application                 Status      Version         
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>elasticsearch               running     7.10.2          
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>postgres                    running     12.8            
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>dcnm-server                 running     12.1.2.1234     
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>dcnm-ui                     running     12.1.2.1234     
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>kafka                       running     2.8.0           
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>zookeeper                   running     3.4.14          
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>Filesystem     Size  Used Avail Use% Mounted on
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>/dev/sda1       50G   38G   12G  76% /
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>Filesystem     Size  Used Avail Use% Mounted on
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>/dev/sda2      100G   87G   13G  87% /var
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>dcnm# appmgr show container-logs elasticsearch 100
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>[2024-01-15T09:42:18.234Z][INFO ] [elasticsearch] Node started successfully
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>[2024-01-15T09:42:19.567Z][INFO ] [elasticsearch] Cluster health: GREEN
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>[2024-01-15T09:42:20.891Z][INFO ] [elasticsearch] Active shards: 24/24
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>[2024-01-15T09:42:21.123Z][WARN ] [elasticsearch] Heap usage at 78%
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>dcnm# appmgr show container-logs postgres 100
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>[2024-01-15T09:43:05.456Z][INFO ] [postgres] Database started
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>[2024-01-15T09:43:06.789Z][INFO ] [postgres] Connections: 42/100
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>[2024-01-15T09:43:07.012Z][INFO ] [postgres] Cache hit ratio: 98.5%
-<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a>
-<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a>dcnm# appmgr stop all
-<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a>Stopping elasticsearch... done
-<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a>Stopping postgres... done
-<a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a>Stopping dcnm-server... done
-<a id="__codelineno-4-31" name="__codelineno-4-31" href="#__codelineno-4-31"></a>Stopping dcnm-ui... done
-<a id="__codelineno-4-32" name="__codelineno-4-32" href="#__codelineno-4-32"></a>Stopping kafka... done
-<a id="__codelineno-4-33" name="__codelineno-4-33" href="#__codelineno-4-33"></a>Stopping zookeeper... done
-<a id="__codelineno-4-34" name="__codelineno-4-34" href="#__codelineno-4-34"></a>
-<a id="__codelineno-4-35" name="__codelineno-4-35" href="#__codelineno-4-35"></a>dcnm# appmgr start all
-<a id="__codelineno-4-36" name="__codelineno-4-36" href="#__codelineno-4-36"></a>Starting zookeeper... done
-<a id="__codelineno-4-37" name="__codelineno-4-37" href="#__codelineno-4-37"></a>Starting kafka... done
-<a id="__codelineno-4-38" name="__codelineno-4-38" href="#__codelineno-4-38"></a>Starting postgres... done
-<a id="__codelineno-4-39" name="__codelineno-4-39" href="#__codelineno-4-39"></a>Starting elasticsearch... done
-<a id="__codelineno-4-40" name="__codelineno-4-40" href="#__codelineno-4-40"></a>Starting dcnm-server... done
-<a id="__codelineno-4-41" name="__codelineno-4-41" href="#__codelineno-4-41"></a>Starting dcnm-ui... done
-<a id="__codelineno-4-42" name="__codelineno-4-42" href="#__codelineno-4-42"></a>All services started successfully in 45 seconds
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/managing_applications_after_dcnm_deployment.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8403,7 +8362,7 @@ Cisco DCNM known issues: inventory sync failures, zone push errors, fabric disco
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 23, 2026 10:48:15 UTC"><span class="timeago" datetime="2026-11-23T10:48:15+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 23, 2026 10:48:15 UTC">2026-11-23</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 08:59:21 UTC"><span class="timeago" datetime="2026-11-29T08:59:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 08:59:21 UTC">2026-11-29</span>
   </span>
 
     

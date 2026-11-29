@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Escalation", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to escalate Cisco DCNM (Data Center Network Manager) issues to Cisco TAC: what data to collect, how to generate the DCNM support bundle and MDS show...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Escalation", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to escalate Cisco DCNM (Data Center Network Manager) issues to Cisco TAC: what data to collect, how to generate the DCNM support bundle and MDS show...", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7770,13 +7770,8 @@ How to escalate Cisco DCNM (Data Center Network Manager) issues to Cisco TAC: wh
 </tr>
 <tr>
 <td>Service state</td>
-<td><code>appmgr status</code></td>
+<td><code>appmgr status all</code></td>
 <td>All services Running</td>
-</tr>
-<tr>
-<td>Database state</td>
-<td><code>appmgr database-status</code></td>
-<td>Database running; no errors</td>
 </tr>
 <tr>
 <td>Disk space</td>
@@ -7814,22 +7809,12 @@ How to escalate Cisco DCNM (Data Center Network Manager) issues to Cisco TAC: wh
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>cat<span class="w"> </span>/var/dcnm/version
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># For Native HA: check which node is primary</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>appmgr<span class="w"> </span>ha-status
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>appmgr<span class="w"> </span>show<span class="w"> </span>ha-role
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># DCNM deployment mode</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>appmgr<span class="w"> </span>show-deployment-mode
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>DCNM Version: 12.1.2.0 (Build 12.1.2.0.20231015)
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Primary Node: dcnm-node-01.example.com (192.168.1.100)
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Secondary Node: dcnm-node-02.example.com (192.168.1.101)
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>HA Status: HEALTHY
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Sync Status: IN_SYNC
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Last Sync Time: 2024-01-15 14:32:18 UTC
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Deployment Mode: Native HA
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Active Controller: dcnm-node-01
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Standby Controller: dcnm-node-02
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/managing_applications_after_dcnm_deployment.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7908,25 +7893,22 @@ How to escalate Cisco DCNM (Data Center Network Manager) issues to Cisco TAC: wh
 </div>
 <h3 id="3-capture-dcnm-service-state-and-resource-snapshot">3. Capture DCNM service state and resource snapshot<a class="headerlink" href="#3-capture-dcnm-service-state-and-resource-snapshot" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># All DCNM service states</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>appmgr<span class="w"> </span>status<span class="w"> </span>&gt;<span class="w"> </span>/tmp/dcnm-services-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>appmgr<span class="w"> </span>status<span class="w"> </span>all<span class="w"> </span>&gt;<span class="w"> </span>/tmp/dcnm-services-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Database health</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>appmgr<span class="w"> </span>database-status<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/dcnm-services-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># OS resources (disk, memory, CPU)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>df<span class="w"> </span>-h<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/dcnm-services-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>free<span class="w"> </span>-h<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/dcnm-services-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>uptime<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/dcnm-services-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># Java heap utilization for the DCNM server process</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="nv">DCNM_PID</span><span class="o">=</span><span class="k">$(</span>ps<span class="w"> </span>aux<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"[d]cnm-server"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $2}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="k">)</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$DCNM_PID</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">  </span>jstat<span class="w"> </span>-gcutil<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">DCNM_PID</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>1s<span class="w"> </span><span class="m">10</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/dcnm-services-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="k">fi</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="c1"># DCNM application log tail (most recent errors)</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>tail<span class="w"> </span>-500<span class="w"> </span>/var/log/dcnm/dcnm.log<span class="w"> </span>&gt;<span class="w"> </span>/tmp/dcnm-log-tail-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="w">  </span>journalctl<span class="w"> </span>-u<span class="w"> </span>dcnm<span class="w"> </span>--since<span class="w"> </span><span class="s2">"4 hours ago"</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/dcnm-log-tail-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># OS resources (disk, memory, CPU)</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>df<span class="w"> </span>-h<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/dcnm-services-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>free<span class="w"> </span>-h<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/dcnm-services-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>uptime<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/dcnm-services-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Java heap utilization for the DCNM server process</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="nv">DCNM_PID</span><span class="o">=</span><span class="k">$(</span>ps<span class="w"> </span>aux<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"[d]cnm-server"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $2}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="k">)</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$DCNM_PID</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">  </span>jstat<span class="w"> </span>-gcutil<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">DCNM_PID</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>1s<span class="w"> </span><span class="m">10</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/dcnm-services-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="k">fi</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="c1"># DCNM application log tail (most recent errors)</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>tail<span class="w"> </span>-500<span class="w"> </span>/var/log/dcnm/dcnm.log<span class="w"> </span>&gt;<span class="w"> </span>/tmp/dcnm-log-tail-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="w">  </span>journalctl<span class="w"> </span>-u<span class="w"> </span>dcnm<span class="w"> </span>--since<span class="w"> </span><span class="s2">"4 hours ago"</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/dcnm-log-tail-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>S.No  Service Name                    Admin State    Oper State
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>1     dcnm-server                     UP             UP
@@ -8142,7 +8124,7 @@ How to escalate Cisco DCNM (Data Center Network Manager) issues to Cisco TAC: wh
 <p>In the <strong>Description</strong> field, paste:</p>
 </li>
 <li>DCNM version and deployment type (Step 1)</li>
-<li><code>appmgr status</code> output (Step 3)</li>
+<li><code>appmgr status all</code> output (Step 3)</li>
 <li>Key log errors from the DCNM log (Step 3)</li>
 <li>Database size findings if relevant (Step 4)</li>
 <li>
@@ -8219,44 +8201,15 @@ How to escalate Cisco DCNM (Data Center Network Manager) issues to Cisco TAC: wh
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># SSH to DCNM VM — paste into every case update</span>
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>
 <a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="c1"># DCNM service states</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>appmgr<span class="w"> </span>status
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>appmgr<span class="w"> </span>status<span class="w"> </span>all
 <a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>
 <a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="c1"># Disk utilization (watch for /var/lib/pgsql filling up)</span>
 <a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>df<span class="w"> </span>-h
 <a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>
 <a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="c1"># DCNM service log tail (last 100 lines)</span>
 <a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/dcnm/dcnm.log<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>dcnm<span class="w"> </span>--since<span class="w"> </span><span class="s2">"30 min ago"</span>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="c1"># Database running check</span>
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>appmgr<span class="w"> </span>database-status
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>[dcnm@dcnm-prod-01 ~]$ appmgr status
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>dcnm-web: running
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>dcnm-backend: running
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>dcnm-database: running
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>dcnm-scheduler: running
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>dcnm-messaging: running
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>[dcnm@dcnm-prod-01 ~]$ df -h
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>Filesystem      Size  Used Avail Use% Mounted on
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>/dev/sda1        50G   32G   15G  68% /
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>/dev/sda2       100G   87G   10G  89% /var/lib/pgsql
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>/dev/sda3       200G  145G   48G  74% /opt/dcnm
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>tmpfs            16G     0   16G   0% /dev/shm
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>[dcnm@dcnm-prod-01 ~]$ tail -100 /var/log/dcnm/dcnm.log 2&gt;/dev/null || journalctl -u dcnm --since "30 min ago"
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>2024-01-15 14:32:18 [INFO] DCNM backend initialized successfully
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>2024-01-15 14:32:45 [INFO] Database connection pool established: 25 connections
-<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>2024-01-15 14:33:02 [INFO] Scheduler started: 12 jobs queued
-<a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a>2024-01-15 14:35:17 [WARN] Fabric sync delayed for fabric-prod-dc1 (retry 2/5)
-<a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a>2024-01-15 14:36:01 [INFO] Fabric sync completed for fabric-prod-dc1 in 2847ms
-<a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a>
-<a id="__codelineno-12-22" name="__codelineno-12-22" href="#__codelineno-12-22"></a>[dcnm@dcnm-prod-01 ~]$ appmgr database-status
-<a id="__codelineno-12-23" name="__codelineno-12-23" href="#__codelineno-12-23"></a>Database Status: HEALTHY
-<a id="__codelineno-12-24" name="__codelineno-12-24" href="#__codelineno-12-24"></a>PostgreSQL Version: 12.8
-<a id="__codelineno-12-25" name="__codelineno-12-25" href="#__codelineno-12-25"></a>Active Connections: 18/25
-<a id="__codelineno-12-26" name="__codelineno-12-26" href="#__codelineno-12-26"></a>Replication Status: STREAMING
-<a id="__codelineno-12-27" name="__codelineno-12-27" href="#__codelineno-12-27"></a>Last Backup: 2024-01-15 02:00:15 UTC
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/managing_applications_after_dcnm_deployment.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8336,12 +8289,12 @@ How to escalate Cisco DCNM (Data Center Network Manager) issues to Cisco TAC: wh
 <hr />
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Run <code>appmgr status</code> and confirm all DCNM services are Running</li>
+<li>Run <code>appmgr status all</code> and confirm all DCNM services are Running</li>
 <li>Verify the DCNM UI is accessible and all managed MDS switches show Manageable state in the fabric view</li>
 <li>Run a test zone push to a non-production VSAN to confirm zone distribution is working</li>
 <li>Check DCNM UI → Fabrics and confirm all fabrics are in normal sync state</li>
 <li>Run <code>df -h</code> and confirm disk utilization is below 80% on all DCNM volumes</li>
-<li>Monitor <code>appmgr status</code> over 15 minutes to confirm no services cycle back to a stopped state</li>
+<li>Monitor <code>appmgr status all</code> over 15 minutes to confirm no services cycle back to a stopped state</li>
 </ul>
 
 
@@ -8365,7 +8318,7 @@ How to escalate Cisco DCNM (Data Center Network Manager) issues to Cisco TAC: wh
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 08:59:21 UTC"><span class="timeago" datetime="2026-11-29T08:59:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 08:59:21 UTC">2026-11-29</span>
   </span>
 
     
