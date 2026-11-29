@@ -17,7 +17,7 @@ Common questions about Brocade SANnav operations, configuration, and troubleshoo
 ## General
 
 **Q: What SANnav version is recommended?**
-A: SANnav 2.3.x is the current release. Check via SANnav UI → Administration → About SANnav. SANnav runs as a Docker-based appliance — update via `sannav upgrade` CLI.
+A: Check Broadcom's support and compatibility pages for your switches. As of 2026-11-29, the newest release notes we checked were for [3.0.1](https://docs.broadcom.com/doc/sannav-management-portal-v3.0.1-release-notes). SANnav 3.0.x uses Podman and the `sannavcc` menu. To see your version, use **About SANnav**.
 
 **Q: How do I check the current Brocade SANnav version?**
 A: `sannav --version`
@@ -33,7 +33,7 @@ A: Flow Vision is enabled per-fabric under Fabric → Flow Vision → Enable. Re
 ## Operations
 
 **Q: How do I upgrade SANnav without losing historical data?**
-A: Back up the SANnav database before upgrade (`sannav backup`). Run the upgrade via `sannav upgrade <image>`. Historical data is preserved in the PostgreSQL backend. Verify fabric connectivity post-upgrade.
+A: Check the supported path first: 2.4.0, 2.4.0a and earlier must go to 3.0.0 before 3.0.1. **2.4.0b, and some patches released later, can't be upgraded to 3.0.x yet**, so check before you install a patch. Make a backup with the history options selected, then follow the install guide and `sannavcc`. See the [release notes](https://docs.broadcom.com/doc/sannav-management-portal-v3.0.1-release-notes).
 
 **Q: What is the correct procedure to add a new fabric to SANnav?**
 A: Navigate to Fabrics → Add Fabric. Provide the seed switch IP and credentials. SANnav discovers the entire fabric via SNMP and REST. Verify all switches appear under the fabric view within 5 minutes.
@@ -49,10 +49,10 @@ A: Check SANnav server resource usage (`docker stats`). Increase JVM heap if und
 ## Backup and Recovery
 
 **Q: How often should I back up SANnav?**
-A: Weekly automated backup via `sannav backup --schedule`. Store backups off the SANnav host. Include the backup in your overall infrastructure backup strategy. Test restore to a secondary SANnav instance annually.
+A: Broadcom recommends a full backup every week. Schedule it in **SANnav > Services > SANnav Backup**, keep copies on another server, and test a restore. See [Backup and Restore](https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal/3-0-1x/v24521918/v26349434.html).
 
 **Q: Can I restore SANnav to a previous version if an upgrade fails?**
-A: Yes — if the upgrade fails and a rollback is needed, restore from the pre-upgrade backup using `sannav restore <backup-file>`. This restores both the application and database to the pre-upgrade state.
+A: Only on a server with the **same SANnav version, build and CSI patches** as the backup. A pre-upgrade backup can't be restored to the new version. Plan how you'd rebuild the old version before you upgrade. See [Broadcom's restore steps](https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal/3-0-1x/v24521918/v26349434/v26349490.html).
 
 ## See Also
 

@@ -40,8 +40,8 @@ This page is a quick-reference for operational issues encountered during day-to-
 
 1. **HTTPS reachable?** — From the SANnav appliance, test:
    ```bash
-   curl -sk -o /dev/null -w "%{http_code}" https://<switch-ip>/rest/loginresult
-   # Expected: 200 or 401; anything else = network/firewall issue
+   nc -zv <switch-ip> 443
+   # If it fails, check the network, the firewall and HTTPS on the switch
    ```
 2. **Credentials correct?** — Navigate to **Discovery > Switches**, select the switch, and click **Test Connection**. Both HTTPS and SNMP tests must pass.
 3. **Switch in correct resource group?** — Switches left in the default resource group may not be visible to role-scoped users. Assign it to the correct fabric under **Discovery > Switches > Assign to Fabric**.
@@ -85,13 +85,9 @@ This page is a quick-reference for operational issues encountered during day-to-
 2. Activate manually: select the switch and click **Activate**.
 3. If activation already completed but SANnav still shows the old version: force an inventory refresh:
    ```bash
-   # REST API — trigger switch re-poll
-   TOKEN=$(curl -sk -X POST https://sannav-dc1.corp.example.com/rest/login \
-     -H "Content-Type: application/json" \
-     -d '{"credentials":{"loginName":"admin","password":"<pass>"}}' \
-     | python3 -c "import sys,json; print(json.load(sys.stdin)['authToken'])")
-   curl -sk -X POST "https://sannav-dc1.corp.example.com/rest/resourcegroups/all/switches/<switchId>/rediscover" \
-     -H "Authorization: Bearer $TOKEN"
+   # On the switch: check the version and progress, then refresh it in SANnav's Discovery pages
+   firmwareshow
+   firmwaredownloadstatus
    ```
 4. Verify on the switch directly: `firmwareshow` — if the active partition shows the new version, the upgrade was successful and SANnav will catch up on next poll.
 
@@ -127,7 +123,7 @@ This page is a quick-reference for operational issues encountered during day-to-
 
 **Resolution:**
 
-1. Navigate to **Administration > Backup > History** and check for failed backup jobs and error messages.
+1. Go to **SANnav > Services > SANnav Backup**, open the **Outputs** tab, and check for failed backup jobs and error messages.
 2. If the remote SCP/SFTP target is failing, test from the SANnav appliance:
    ```bash
    scp /tmp/testfile sannav-bkp@backup-server.corp.example.com:/backups/sannav/
@@ -142,7 +138,7 @@ This page is a quick-reference for operational issues encountered during day-to-
    ```bash
    grep -i "backup\|error\|failed" /opt/sannav/logs/server.log | tail -50
    ```
-5. Run a manual backup to confirm the issue: **Administration > Backup > Backup Now**.
+5. Run a manual backup to confirm the issue: **SANnav > Services > SANnav Backup > Backup Now**.
 
 ---
 
@@ -157,7 +153,7 @@ This page is a quick-reference for operational issues encountered during day-to-
 | SAN Analytics license not applied on switch | `sanAnalyticsShow` on switch | Apply SAN Analytics license to the switch |
 | NTP drift between switch and SANnav | `timedatectl status` on SANnav | Sync NTP on both SANnav and switch |
 | InfluxDB disk full | `du -sh /opt/sannav/data/influxdb/` | Reduce retention or expand disk |
-| InfluxDB not healthy | `curl -sk http://localhost:8086/health` | `sannav restart` |
+| A SANnav service is down | `sannavcc` menu, as `sannavmgr` | Check the status in `sannavcc`, then restart from its menu if needed |
 | SAN Analytics feature not enabled on switch | `sanAnalyticsShow` | Enable via FOS: `sananalytics --enable` |
 
 ---

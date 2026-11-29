@@ -22,7 +22,8 @@ sudo keytool -import -trustcacerts -alias corp-ldap-ca \
   -storepass changeit -noprompt
 
 # Restart SANnav to pick up new truststore
-sudo sannav restart
+# Use the sannavcc menu as sannavmgr: cd <install_home>/bin && ./sannavcc
+# and choose the restart option
 ```
 
 

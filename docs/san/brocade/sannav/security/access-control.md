@@ -78,7 +78,7 @@ Service accounts are local accounts used by automation scripts, monitoring tools
 | Role | Minimum required: `SAN Viewer` for read-only; `SAN Operator` for config pushes |
 | Password | Stored in vault only; never in scripts or configuration files |
 | Password rotation | Every 90 days; coordinated with automation owners |
-| Session tokens | Scripts must call `/rest/logout` at completion to release sessions |
+| Session tokens | Scripts must call `POST /external-api/v1/logout/` at completion to release sessions |
 
 ### Creating a Service Account
 

@@ -8,62 +8,38 @@ tags:
 *Applies to: Brocade FOS 9.x*
 ![Brocade SANnav — Backup and Restore](../../../../assets/san-brocade-sannav-operations-backup-restore.svg)
 
+**Back up (SANnav 3.0.1):** go to **SANnav > Services > SANnav Backup > Backup Now**. You can also schedule daily or weekly backups. Make sure the notification says it worked, then copy the `.tar.gz` file to another server. See [Backup and Restore](https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal/3-0-1x/v24521918/v26349434.html).
+
+- **Not included:** imported firmware files and CSI patches. Performance, event and report history is only included if you select it.
+- Don't run a backup while support data is being collected. Check the free space and look for unusual file sizes.
+- Keep a record of the **exact SANnav version, build and CSI patches** with each backup.
+
+!!! danger "Before you restore"
+    - A restore **stops SANnav**, and you can't interrupt it. Ask everyone to log out first.
+    - Both servers need the **same version, build and CSI patches**. The license type and
+      IP type (IPv4 or IPv6) must match too. A backup from a 96 GB server can't be restored
+      to a 48 GB one.
+    - With disaster recovery on, **you can't restore to the primary or standby server**.
+    - On a different server, **the license isn't restored**.
+    - After a restore or failover, unmonitor and then monitor the data-streaming switches
+      again, or some performance data won't be collected.
+    - **Restoring a chassis configuration is different.** SANnav 3.0.1 lists a known issue,
+      "The chassis is disabled after config restore" (SANN-164122). Read the
+      [release notes](https://docs.broadcom.com/doc/sannav-management-portal-v3.0.1-release-notes) first.
+
+**Restore:** check that `sannavmgr` can read the file, and can read and open its folder. Then log in to the server as `sannavmgr`, run the menu below and choose the restore option. Follow [Broadcom's restore steps](https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal/3-0-1x/v24521918/v26349434/v26349490.html).
+
 ```bash
-ssh admin@sannav-dc1.corp.example.com
-
-# Trigger a manual backup
-sannav backup --type full --destination /opt/sannav/backups/
-
-# Monitor backup progress
-sannav backup --status
-
-# List available local backups
-ls -lh /opt/sannav/backups/
-
-# Copy backup to remote server (if not using SANnav's built-in remote transfer)
-scp /opt/sannav/backups/sannav-backup-20260506.tar.gz \
-    bkp-user@backup-server.corp.example.com:/backups/sannav/dc1/
+# SANnav 3.0.x: log in as sannavmgr and use the sannavcc menu
+# (it can start, stop, restart, restore and show the status of SANnav)
+cd <install_home>/bin
+./sannavcc
 ```
-
 
 ```text title="Expected output"
-admin@sannav-dc1.corp.example.com's password: 
-Welcome to Brocade SANnav Management System v9.2.1
-Last login: Mon May 6 10:34:22 2026 from 203.0.113.45
-
-sannav-dc1> sannav backup --type full --destination /opt/sannav/backups/
-[INFO] Starting full backup of SANnav configuration and database
-[INFO] Backup ID: bkp-20260506-143052-a7f2c9e1
-[INFO] Destination: /opt/sannav/backups/
-[INFO] Estimated time: 8-12 minutes
-Backup initiated successfully. Job ID: a7f2c9e1
-
-sannav-dc1> sannav backup --status
-Backup Job Status Report
-Job ID: a7f2c9e1
-Status: IN_PROGRESS
-Progress: 67%
-Elapsed Time: 5m 23s
-Estimated Remaining: 2m 45s
-Current Phase: Database export (table 12 of 18)
-
-sannav-dc1> ls -lh /opt/sannav/backups/
-total 2.3G
--rw-r--r-- 1 sannav sannav 1.2G May  5 18:22 sannav-backup-20260505.tar.gz
--rw-r--r-- 1 sannav sannav 1.1G May  6 14:30 sannav-backup-20260506.tar.gz
-drwxr-xr-x 2 sannav sannav 4.0K May  6 14:35 staging
-
-sannav-dc1> scp /opt/sannav/backups/sannav-backup-20260506.tar.gz \
->     bkp-user@backup-server.corp.example.com:/backups/sannav/dc1/
-sannav-backup-20260506.tar.gz          100%  1.1GB   45.2MB/s   00:24
+Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-installation-and-migration/3-0-1x/managing-the-sannav-server---sannav-command-center.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `sannav backup --type full --destination /opt/sannav/backups/: command not found` | Verify the SANnav CLI is in your PATH by running `which sannav` or source the SANnav environment setup script. |
-    | `Permission denied (publickey,password).` | Ensure the SSH key or credentials for `bkp-user@backup-server.corp.example.com` are configured correctly and the user has write permissions to `/backups/sannav/dc1/`. |
-    | `sannav backup --status: Job not found or expired` | Run `sannav backup --list` to retrieve the correct active job ID and ensure the backup hasn't already completed or timed out. |
 ## Before you begin
 
 - **Access:** Storage admin credentials (cluster admin or equivalent)

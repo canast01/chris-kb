@@ -15,18 +15,19 @@ Version history and release notes for Brocade SANnav.
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+Checked against Broadcom on 2026-11-29. Versions without a verified date were removed.
+
+!!! danger "Check your upgrade path first"
+    - **2.4.0, 2.4.0a and earlier:** go to 3.0.0 first, then 3.0.1.
+    - **2.4.0b, and 2.4.0x patches released after 3.0.0:** can't go to 3.0.0.
+      They can't go to 3.0.1 either.
+    - **2.4.0x or 3.0.0x patches released after 3.0.1:** can't go to 3.0.1.
+    - Check this **before you install a patch**. Broadcom says future releases will
+      include guidance for these versions.
 
 | Version | Released | Summary | Notes |
 |---------|----------|---------|-------|
-| 2.3.1 | 2024-Q3 | SANnav 2.3.1 — FOS 9.2.2 discovery support | Not yet verified |
-| 2.3.0 | 2024-Q1 | SANnav 2.3.0 — health dashboard improvements | Not yet verified |
-| 2.2.2 | 2023-Q3 | SANnav 2.2.2 — REST API v2 analytics | Not yet verified |
-| 2.2.1 | 2023-Q1 | SANnav 2.2.1 — scalability patch release | Not yet verified |
-| 2.2.0 | 2022-Q3 | SANnav 2.2.0 — Supportsave automation | Not yet verified |
+| 3.0.1 | 2026-03-26 | `sannavcc` no longer needs options. The OVA uses Rocky Linux 9.7, with SELinux enforced on new installs | [Release notes](https://docs.broadcom.com/doc/sannav-management-portal-v3.0.1-release-notes) |
 
 ## Key Terminology
 

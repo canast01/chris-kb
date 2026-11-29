@@ -12,8 +12,8 @@ tags:
 ssh admin@sannav-dc1.corp.example.com
 
 # Check service status
-sannav status
-# Expected: all services: running
+# Use the sannavcc menu as sannavmgr: cd <install_home>/bin && ./sannavcc
+# Choose the status option. Expected: every service is running
 
 # Check disk usage
 df -h /opt/sannav

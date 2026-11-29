@@ -4,12 +4,12 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "SANnav diagnostic commands: check service health with sannav-admin and journalctl, test the REST API health endpoint, check PostgreSQL and InfluxDB..."
+description: "SANnav diagnostic commands: check service health with sannavcc and journalctl, test the REST API health endpoint, check PostgreSQL and InfluxDB..."
 ---
 # Brocade SANnav — Diagnostics
 
 <div class="kb-summary">
-SANnav diagnostic commands: check service health with sannav-admin and journalctl, test the REST API health endpoint, check PostgreSQL and InfluxDB database status, diagnose switch discovery failures, verify SNMP trap reception, and export the SANnav support bundle for Broadcom TAC cases.
+SANnav diagnostic commands: check service health with sannavcc and journalctl, test the REST API health endpoint, check PostgreSQL and InfluxDB database status, diagnose switch discovery failures, verify SNMP trap reception, and export the SANnav support bundle for Broadcom TAC cases.
 
 *Applies to: Brocade SANnav 2.x*
 </div>
@@ -19,15 +19,15 @@ SANnav diagnostic commands: check service health with sannav-admin and journalct
 direction: right
 
 B: "B" {shape: rectangle}
-C: "sannav-admin status\ncurl /api/v1/health" {shape: rectangle}
-D: "grep switch-ip /opt/sannav/logs/discovery.log\ncurl -sk switch-ip/rest/loginresult" {shape: rectangle}
-E: "curl localhost:8086/health\nCheck InfluxDB disk usage" {shape: rectangle}
+C: "Check services\nin sannavcc" {shape: rectangle}
+D: "grep switch-ip /opt/sannav/logs/discovery.log\nnc -zv switch-ip 443" {shape: rectangle}
+E: "Check services in sannavcc\nand free disk space" {shape: rectangle}
 F: "tcpdump -i eth0 udp port 162\nCheck SNMP trap reception" {shape: rectangle}
-G: "sannav-admin db-status\nCheck PostgreSQL health" {shape: rectangle}
+G: "Check services\nin sannavcc" {shape: rectangle}
 H: "H" {shape: rectangle}
 I: "journalctl -u sannav --since 1h\nFind failing service" {shape: rectangle}
 J: "top + free -h\nCheck CPU and RAM" {shape: rectangle}
-K: "Test HTTPS to switch\ncurl -sk switch-ip/rest/loginresult" {shape: rectangle}
+K: "Test HTTPS port\nnc -zv switch-ip 443" {shape: rectangle}
 L: "L" {shape: rectangle}
 M: "Check switch credentials\nin SANnav Discover menu" {shape: rectangle}
 N: "Check network and firewall\nto switch management IP on HTTPS" {shape: rectangle}
@@ -99,178 +99,56 @@ step_6_collect_support_bundle_for_br -> resolution
 
 ## Step 1 — Check SANnav service health
 
+Check every service in the `sannavcc` menu as `sannavmgr`, then check the server:
+
 ```bash
-# SSH to the SANnav VM
-ssh admin@<sannav-ip>
-
-# Check all SANnav micro-services
-sannav-admin status
-# Expected: all services showing "running" or "healthy"
-# Problem: any service in "stopped", "error", or "unhealthy"
-
-# REST API health check (run from SANnav VM or any host that can reach it)
-curl -sk https://<sannav-ip>/api/v1/health | python3 -m json.tool
-# Expected: HTTP 200 with each service status = "UP"
-
-# SANnav systemd journal (service start/stop and crash events)
-journalctl -u sannav --since "1 hour ago" | tail -100
-
-# System resources
-top -b -n 1 | head -20
-free -h
-df -h /opt/sannav /var
-# Alert if RAM < 20% free or disk > 80% used on /opt/sannav
+cd <install_home>/bin
+./sannavcc
 ```
-
 
 ```text title="Expected output"
-admin@sannav-01:~$ sannav-admin status
-sannav-api                 RUNNING
-sannav-collector           RUNNING
-sannav-db                  RUNNING
-sannav-ui                  RUNNING
-sannav-scheduler           RUNNING
-sannav-alerting            RUNNING
-
-admin@sannav-01:~$ curl -sk https://192.168.1.50/api/v1/health | python3 -m json.tool
-{
-  "status": "UP",
-  "services": {
-    "api": "UP",
-    "database": "UP",
-    "collector": "UP",
-    "scheduler": "UP"
-  },
-  "timestamp": "2024-01-15T14:32:18Z"
-}
-
-admin@sannav-01:~$ journalctl -u sannav --since "1 hour ago" | tail -100
-Jan 15 14:15:22 sannav-01 sannav[2847]: INFO: Collector sync completed for fabric-01
-Jan 15 14:20:45 sannav-01 sannav[2847]: INFO: Health check passed for all switches
-Jan 15 14:31:10 sannav-01 sannav[2847]: INFO: Database backup completed
-
-admin@sannav-01:~$ top -b -n 1 | head -20
-top - 14:35:22 up 45 days, 3:22, 1 user, load average: 1.24, 1.18, 1.15
-Tasks: 187 total, 2 running, 185 sleeping, 0 stopped, 0 zombie
-%Cpu(s): 18.3 us, 4.2 sy, 0.0 ni, 77.1 id, 0.2 wa, 0.1 hi, 0.1 si, 0.0 st
-MiB Mem : 32768.0 total, 26144.2 free, 5120.8 used, 1503.0 buff/cache
-MiB Swap: 8192.0 total, 8192.0 free, 0.0 used. 25600.0 avail Mem
-
-admin@sannav-01:~$ free -h
-              total        used        free      shared  buff/cache   available
-Mem:           31Gi       5.0Gi        25Gi       512Mi       1.5Gi        25Gi
-Swap:          8.0Gi          0B       8.0Gi
-
-admin@sannav-01:~$ df -h /opt/sannav /var
-Filesystem      Size  Used Avail Use% Mounted on
-/dev/sda3       500G  285G  215G  57% /opt/sannav
-/dev/sda2       100G   42G   58G  42% /var
+Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-installation-and-migration/3-0-1x/managing-the-sannav-server---sannav-command-center.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to curl to skip SSL verification, or import the SANnav CA certificate into your system's trust store. |
-    | `sannav-admin: command not found` | Ensure you are logged in as the `admin` user and `/opt/sannav/` (the SANnav install directory) contains the script, or run it by its full path. |
+```bash
+free -h
+df -h
+uptime
+```
+
+```text title="Expected output"
+Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-installation-and-migration/3-0-1x/managing-the-sannav-server---sannav-command-center.html
+```
+
 ---
 
 ## Step 2 — Check database health
 
+Check the service status in the `sannavcc` menu. Don't restart, change or delete database files yourself: collect support data and contact Broadcom support. Check the free space:
+
 ```bash
-# PostgreSQL database status (stores SANnav config, topology, events)
-sannav-admin db-status
-# Expected: "PostgreSQL is running and healthy"
-
-# InfluxDB health (stores SAN performance metrics: IOPS, throughput, latency)
-curl -sk http://localhost:8086/health
-# Expected: {"name":"influxdb","status":"pass","message":"ready for queries and writes",...}
-
-# Check InfluxDB disk usage (largest common cause of performance data loss)
-du -sh /opt/sannav/data/influxdb/
-df -h /opt/sannav/data
-# If InfluxDB is > 80% of the disk: reduce retention policy
-
-# Reduce InfluxDB retention to free space
-# Navigate to: SANnav UI → Administration → System → Data Retention
-# Set "SAN Analytics" retention to 14 days (default: 30)
-# This runs asynchronously; reclaimed space appears after compaction (may take hours)
+df -h
 ```
-
 
 ```text title="Expected output"
-PostgreSQL is running and healthy
-{"name":"influxdb","status":"pass","message":"ready for queries and writes","checks":[],"output":""}
-1.2G	/opt/sannav/data/influxdb/
-Filesystem     Size  Used Avail Use% Mounted on
-/dev/sda1      100G   87G   13G  87% /opt/sannav/data
-tmpfs          7.8G     0  7.8G   0% /dev/shm
-/dev/sda2      500G  412G   88G  83% /var
+Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-installation-and-migration/3-0-1x/managing-the-sannav-server---sannav-command-center.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (7) Failed to connect to localhost port 8086: Connection refused` | Verify InfluxDB is running with `systemctl status influxdb` and check firewall rules allowing localhost:8086. |
-    | `du: cannot access '/opt/sannav/data/influxdb/': No such file or directory` | Confirm InfluxDB data directory path matches your installation; check actual path with `find /opt -name influxdb -type d 2>/dev/null`. |
 ---
 
 ## Step 3 — Diagnose switch discovery failures
 
 ```bash
-# Check discovery log for the affected switch IP
-grep "<switch-ip>" /opt/sannav/logs/discovery.log | tail -50
-# Look for: connection refused, authentication failed, SSL error
-
-# Test HTTPS connectivity to the switch management port
-curl -sk -o /dev/null -w "HTTP status: %{http_code}\n" https://<switch-ip>/rest/loginresult
-# Expected: 200 (unauthenticated) or 401 (HTTPS works; credentials needed)
-# If curl fails with connection refused or SSL error: fix at network level
-
-# Test switch REST API authentication
-curl -sk -X POST https://<switch-ip>/rest/login \
-  -H "Content-Type: application/json" \
-  -d '{"credentials":{"loginName":"<sannav-svc-user>","password":"<password>"}}'
-# Expected: { "authToken": "..." }
-# If you get 401: the password for the service account on the switch needs resetting
-# If you get a connection error: firewall or HTTPS on the switch is disabled
-
-# Check the switch has FOS HTTPS management enabled
-# On the switch via SSH:
-#   switchshow (verify switch is online)
-#   httpcfg --show (verify HTTPS REST API is enabled)
+# From the SANnav server: check that the switch's HTTPS port is reachable
+nc -zv <switch-ip> 443
 ```
-
 
 ```text title="Expected output"
-2024-01-15 10:23:47 [INFO] Discovery initiated for switch 10.50.12.45
-2024-01-15 10:23:52 [DEBUG] Attempting HTTPS connection to 10.50.12.45:443
-2024-01-15 10:24:01 [ERROR] Connection refused on attempt 1, retrying...
-2024-01-15 10:24:15 [WARN] SSL certificate validation skipped (self-signed detected)
-2024-01-15 10:24:22 [INFO] Discovery completed with 1 warning
-
-HTTP status: 401
-
-{
-  "errors": [
-    {
-      "errorCode": 401,
-      "errorMessage": "Authentication required"
-    }
-  ]
-}
-
-SSH connection to 10.50.12.45 port 22 successful
-FOS Version: v9.1.0
-HTTPS REST API: Enabled
-Management Port: 443
+Output varies. See: https://man7.org/linux/man-pages/man1/ncat.1.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (7) Failed to connect to 10.50.12.45 port 443: Connection refused` | Verify the switch management IP is correct and HTTPS is enabled on the switch via `httpcfg --show`. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Use the `-k` flag to skip certificate verification (already included in the example), or import the switch's certificate into your CA bundle. |
-    | `{"errorCode": 401, "errorMessage": "Authentication required"}` | Reset the SANnav service account password on the switch and update the credentials in SANnav's configuration file. |
+If it's reachable, check the switch's login details in SANnav, and its certificate. Don't send a password with `curl -k`: that skips the check that you're talking to the right switch.
+
 ---
 
 ## Step 4 — Check SNMP trap reception
@@ -349,11 +227,9 @@ iostat -x 2 5
 ip -s link show eth0
 # RX errors or drops = network issue, not SANnav
 
-# REST API response time (should be < 2 seconds for login)
-time curl -sk -X POST https://<sannav-ip>/rest/login \
-  -H "Content-Type: application/json" \
-  -d '{"credentials":{"loginName":"<admin>","password":"<pass>"}}'
-# > 5 seconds: SANnav server under load or PostgreSQL is slow
+# Response time of the login page (no password needed).
+# Compare it with normal. For a private CA, add --cacert <file>.
+curl -sS -o /dev/null -w "%{http_code} %{time_total}s\n" https://<sannav-ip>/
 ```
 
 
@@ -399,10 +275,8 @@ real
 # Navigate to: Administration → Support → Export Support Bundle
 # Wait for download (5–15 minutes)
 
-# Via CLI (if GUI is unavailable)
-sannav-admin support-bundle --output /tmp/sannav-support-$(date +%F).tar.gz
-# Then download from the VM:
-scp admin@<sannav-ip>:/tmp/sannav-support-*.tar.gz ./
+# If SANnav is down, use the sannavcc menu as sannavmgr
+# (cd <install_home>/bin && ./sannavcc). Don't run this during a backup.
 
 # Also collect supportsave from each affected Brocade switch (run on each switch via SSH)
 supportsave
@@ -418,30 +292,12 @@ supportsave
 
 
 ```text title="Expected output"
-admin@sannav-prod:~$ sannav-admin support-bundle --output /tmp/sannav-support-$(date +%F).tar.gz
-Generating support bundle...
-Collecting system logs (syslog, audit, application)...
-Collecting database state and configuration...
-Collecting service status (nginx, postgresql, elasticsearch)...
-Collecting network diagnostics...
-Bundle created: /tmp/sannav-support-2024-01-15.tar.gz (487 MB)
-Completed in 8 minutes 42 seconds
-
-admin@workstation:~$ scp admin@192.168.1.45:/tmp/sannav-support-*.tar.gz ./
-sannav-support-2024-01-15.tar.gz                    100%  487MB   12.3MB/s   00:40
-
-switch-fab1:admin> supportsave
-Saving system information...
-Saving configuration and logs...
-Saving fabric state and performance data...
-Support save file: /var/log/supportsave_20240115_143022.tar.gz (156 MB)
-Completed successfully
+Output varies. See: https://docs.broadcom.com/doc/sannav-management-portal-v3.0.1-release-notes
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `sannav-admin: command not found` | Ensure you are logged in as the admin user on the SANnav VM and the sannav-admin CLI tool is in your PATH (typically pre-installed). |
     | `Permission denied (publickey)` | Verify SSH key is configured for the admin user on the SANnav VM, or use password authentication with `scp -o PubkeyAuthentication=no`. |
     | `supportsave: command not found` | SSH directly to the Brocade switch (not the SANnav VM) and run supportsave with admin or root privileges. |
 ---
@@ -454,8 +310,7 @@ Completed successfully
 | Discovery | `/opt/sannav/logs/discovery.log` | Switch discovery connection and auth errors |
 | Event engine | `/opt/sannav/logs/event-engine.log` | Trap processing, event rule matching |
 | Application | `/opt/sannav/logs/application.log` | General application errors |
-| InfluxDB | `curl localhost:8086/health` | Metric DB health and query status |
-| PostgreSQL | `sannav-admin db-status` | Database health and replication |
+| Services | `sannavcc` menu | Database health and replication |
 
 ---
 
@@ -467,8 +322,8 @@ Completed successfully
 
 ## Verify resolution
 
-- `sannav-admin status` shows all services running
-- `curl -sk https://<sannav-ip>/api/v1/health` returns `"status": "UP"` for all services
+- `sannavcc` shows every service running
+- The SANnav login page loads without a certificate warning
 - The previously missing switch appears in SANnav UI → Inventory with a green health icon
 - SNMP trap test: trigger a manual MAPS alert on the switch and confirm it appears in SANnav Alerts within 60 seconds
-- `curl localhost:8086/health` shows InfluxDB `"status": "pass"`; performance charts show current data
+- Performance charts show current data

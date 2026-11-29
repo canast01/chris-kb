@@ -10,15 +10,14 @@ tags:
 
 ```bash
 # After VM powers on, access the console or SSH with default credentials
-# Default credentials: admin / passw0rd (change on first login)
+# Use the login from your own setup. Never leave a default password in place
 ssh admin@<sannav-ip>
 
 # Verify network connectivity
 ping 8.8.8.8       # or internal NTP/DNS server
 hostname           # should return configured FQDN
 
-# Check service startup
-sannav status
+# Check service startup: cd <install_home>/bin && ./sannavcc (as sannavmgr)
 # Wait 5-10 minutes for all services to start on first boot
 
 # Change default admin password
@@ -27,37 +26,14 @@ passwd admin
 
 
 ```text title="Expected output"
-admin@192.168.1.50's password: 
-Last login: Thu Jan 16 10:23:47 2025 from 10.0.0.15
-Welcome to Brocade SANnav Management Server
-admin@sannav-prod-01:~$ ping 8.8.8.8
-PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
-64 bytes from 8.8.8.8: icmp_seq=1 ttl=119 time=12.4 ms
-64 bytes from 8.8.8.8: icmp_seq=2 ttl=119 time=11.8 ms
---- 8.8.8.8 statistics ---
-2 packets transmitted, 2 received, 0% packet loss, time 1001ms
-admin@sannav-prod-01:~$ hostname
-sannav-prod-01.corp.local
-admin@sannav-prod-01:~$ sannav status
-SANnav Platform Services Status:
-  sannav-platform: running (PID 2847)
-  sannav-database: running (PID 2891)
-  sannav-web: running (PID 2934)
-  sannav-snmp: running (PID 2978)
-admin@sannav-prod-01:~$ passwd admin
-Changing password for user admin.
-Current password: 
-New password: 
-Retype new password: 
-passwd: password updated successfully
+Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-installation-and-migration/3-0-1x/managing-the-sannav-server---sannav-command-center.html
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `ssh: connect to host <sannav-ip> port 22: Connection refused` | Wait 2–3 minutes for SSH daemon to start after VM powers on, then retry. |
-    | `sannav status: command not found` | Source the SANnav environment or add `/opt/sannav/bin` to PATH with `export PATH=$PATH:/opt/sannav/bin`. |
-    | `Permission denied (publickey,password)` | Verify default credentials are `admin`/`passw0rd` and that the admin account has not been locked; reset via console if needed. |
+    | `Permission denied (publickey,password)` | Check the login from your own setup and that the admin account has not been locked; reset via console if needed. |
 ```bash
 # On each switch (FOS CLI)
 snmpconfig --set trapdest -index <n> -trapdest 0.0.0.0   # clear trap destination

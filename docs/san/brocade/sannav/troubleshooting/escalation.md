@@ -61,10 +61,10 @@ Run these before opening the case.
 
 | Check | Command / Location | Expected result |
 |---|---|---|
-| SANnav version | SSH: `sannav version` | Note full version (e.g. 2.3.0a) |
+| SANnav version | **About SANnav** in the web interface | Note full version (e.g. 2.3.0a) |
 | SANnav UI accessibility | Browse to `https://<sannav-ip>/` | Login page loads |
-| SANnav services | SSH: `sannav-admin status` | All services Running |
-| Database status | SSH: `sannav-admin db-status` | PostgreSQL service running |
+| SANnav services | `sannavcc` (as `sannavmgr`) | All services Running |
+| Database status | `sannavcc` (as `sannavmgr`) | PostgreSQL service running |
 | Disk space | SSH: `df -h /opt/brocade/sannav` | Below 80% used |
 | Switch discovery | SANnav UI → Inventory → Switches | All expected switches shown as Reachable |
 | FOS version per switch | SANnav UI → Inventory → Switches → [switch] → Details | Note FOS version; check compatibility matrix |
@@ -76,112 +76,22 @@ Run these before opening the case.
 
 ### 1. Get the SANnav version and appliance health
 
+Write down the SANnav version from **About SANnav** in the web interface. Then check the services in the `sannavcc` menu as `sannavmgr`, and check the server:
+
 ```bash
-# SSH to the SANnav appliance as admin
-ssh admin@<sannav-ip>
-
-# SANnav version
-sannav version
-
-# Service status
-sannav-admin status
-
-# Database status
-sannav-admin db-status
-
-# Disk space (SANnav data and log partitions)
-df -h /opt/brocade/sannav
 df -h
-
-# Memory and CPU
 free -h
 uptime
 ```
 
-
 ```text title="Expected output"
-admin@sannav-prod-01:~$ sannav version
-SANnav Version: 2.3.1.0
-Build: 20240115-143022
-Release Date: January 15, 2024
-
-admin@sannav-prod-01:~$ sannav-admin status
-SANnav Services Status:
-  sannav-core         : RUNNING (PID: 4521)
-  sannav-db           : RUNNING (PID: 4389)
-  sannav-api          : RUNNING (PID: 4612)
-  sannav-collector    : RUNNING (PID: 4701)
-  sannav-web          : RUNNING (PID: 4823)
-
-admin@sannav-prod-01:~$ sannav-admin db-status
-Database Status: HEALTHY
-Connected Clients: 12
-Replication Status: IN_SYNC
-Last Backup: 2024-01-18 03:45:22 UTC
-
-admin@sannav-prod-01:~$ df -h /opt/brocade/sannav
-Filesystem      Size  Used Avail Use% Mounted on
-/dev/sda3       500G  387G  113G  78% /opt/brocade/sannav
-
-admin@sannav-prod-01:~$ df -h
-Filesystem      Size  Used Avail Use% Mounted on
-/dev/sda1       100G   45G   55G  45% /
-/dev/sda2        50G   28G   22G  56% /var
-/dev/sda3       500G  387G  113G  78% /opt/brocade/sannav
-tmpfs            32G     0   32G   0% /dev/shm
-
-admin@sannav-prod-01:~$ free -h
-              total        used        free      shared  buff/cache   available
-Mem:           64Gi        48Gi        8Gi       512Mi        8Gi        15Gi
-Swap:          16Gi       2.1Gi        14Gi
-
-admin@sannav-prod-01:~$ uptime
- 14:32:18 up 187 days, 14:22,  2 users,  load average: 2.14, 2.08, 1.97
+Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-installation-and-migration/3-0-1x/managing-the-sannav-server---sannav-command-center.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Connection refused` | Verify SANnav appliance is reachable with `ping <sannav-ip>` and SSH service is running with `systemctl status ssh`. |
-    | `sannav-admin: command not found` | Ensure you are logged in as the admin user and `/opt/brocade/sannav/bin` is in your PATH, or use the full path `/opt/brocade/sannav/bin/sannav-admin`. |
-    | `Database Status: UNHEALTHY` | Check database logs with `sannav-admin db-logs` and restart the database service using `sannav-admin restart db`. |
 ### 2. Generate the SANnav support bundle
 
-```bash
-# SSH to the SANnav appliance
-ssh admin@<sannav-ip>
+Create a **SANnav support data collection** in the web interface. If SANnav is down, use `sannavcc` as `sannavmgr`. Don't run it during a backup. See the [release notes](https://docs.broadcom.com/doc/sannav-management-portal-v3.0.1-release-notes). The file can contain sensitive information, so only share it through Broadcom's support site.
 
-# Generate the support bundle — this is mandatory for any TAC case
-sannav support-bundle --output /tmp/sannav-diag-$(date +%Y%m%d).tar.gz
-
-# Verify and check file size
-ls -lh /tmp/sannav-diag-*.tar.gz
-
-# Copy to a local workstation for upload
-scp admin@<sannav-ip>:/tmp/sannav-diag-*.tar.gz /tmp/
-```
-
-
-```text title="Expected output"
-admin@<sannav-ip>'s password: 
-Last login: Wed Jan 15 14:32:18 2025 from 10.45.12.89
-SANnav> sannav support-bundle --output /tmp/sannav-diag-20250115.tar.gz
-Collecting system logs...
-Collecting configuration data...
-Collecting performance metrics...
-Collecting fabric topology...
-Support bundle generated successfully: /tmp/sannav-diag-20250115.tar.gz
--rw-r--r-- 1 admin admin 487M Jan 15 14:35 /tmp/sannav-diag-20250115.tar.gz
-admin@10.45.67.23's password: 
-sannav-diag-20250115.tar.gz                           100%  487MB   8.2MB/s   00:59
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `sannav: command not found` | Verify you are logged into the SANnav appliance itself (not a switch) and that the sannav CLI is in your PATH; check with `which sannav`. |
-    | `Permission denied (publickey,password)` | Ensure the admin account credentials are correct and SSH key-based authentication is configured, or use `ssh -v` to debug the connection. |
-    | `No such file or directory` | The support-bundle command may have failed silently; re-run the command and check `/tmp/` for any partial `.tar.gz` files or error logs in `/var/log/sannav/`. |
 ### 3. Collect the SANnav service log (journalctl)
 
 ```bash
@@ -326,7 +236,7 @@ Changes in 24h before the issue:
   - 11:30: SANnav upgrade 2.2.0 to 2.3.0a initiated via VAMI
   - 12:00: Upgrade completed; SANnav UI shows "Services Starting..."
   - 13:00: SANnav UI returns 502 Bad Gateway; login page not loading
-  - 13:05: SSH: sannav-admin status shows "sannav-api" service in "Stopped" state
+  - 13:05: sannavcc shows a SANnav service in "Stopped" state
 Steps already taken:
   - Did NOT restart the sannav-api service (awaiting TAC guidance)
   - Did NOT make any zone changes
@@ -396,64 +306,18 @@ Blast radius: SANnav UI completely unavailable; zone changes not possible; fabri
 
 ## Useful Commands for Case Updates
 
+Include the version from **About SANnav**, and the service status from the `sannavcc` menu (as `sannavmgr`). Also run:
+
 ```bash
-# SSH to SANnav appliance as admin — paste these into every case update
-
-# SANnav version
-sannav version
-
-# All service states
-sannav-admin status
-
-# Database status
-sannav-admin db-status
-
-# Disk space
-df -h /opt/brocade/sannav
-
-# Recent journal errors
-sudo journalctl -u sannav --no-pager -n 200 | grep -i "error\|fatal\|exception"
-
-# Resource state
-free -h && uptime
+df -h
+free -h
+uptime
 ```
-
 
 ```text title="Expected output"
-SANnav Version: 2.3.1 Build 2024.01.15
-SANnav Admin Version: 2.3.1
-
-Service Status:
-  sannav-core         RUNNING (pid 4821)
-  sannav-api          RUNNING (pid 4823)
-  sannav-collector    RUNNING (pid 4825)
-  sannav-postgres     RUNNING (pid 4819)
-  sannav-elasticsearch RUNNING (pid 4827)
-
-Database Status:
-  PostgreSQL: HEALTHY
-  Last Backup: 2024-01-18 03:45:22 UTC
-  Replication Status: SYNCED
-  Connection Pool: 45/100 active
-
-Filesystem     Size  Used Avail Use% Mounted on
-/dev/sda3      500G  287G  213G  58% /opt/brocade/sannav
-
-Jan 18 14:32:11 sannav-prod sannav-collector[4825]: ERROR Failed to connect to fabric switch 10.20.15.44
-Jan 18 14:28:03 sannav-prod sannav-api[4823]: EXCEPTION NullPointerException in fabric discovery task
-Jan 18 13:55:47 sannav-prod sannav-core[4821]: ERROR Timeout waiting for elasticsearch cluster health
-
-              total        used        free      shared  buff/cache   available
-Mem:            31Gi       18Gi       8.2Gi      512Mi       4.8Gi       12Gi
-Swap:           16Gi      2.1Gi       14Gi
- 14:45:22 up 47 days, 3:22, 2 users, load average: 2.14, 1.87, 1.92
+Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-installation-and-migration/3-0-1x/managing-the-sannav-server---sannav-command-center.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `sudo: journalctl: command not found` | Use `journalctl` without `sudo` prefix or verify the user has passwordless sudo configured in `/etc/sudoers`. |
-    | `df: /opt/brocade/sannav: No such file or directory` | Verify SANnav is installed in the correct path with `ls -d /opt/brocade/sannav` or check mount points with `mount | grep brocade`. |
 ---
 
 ## Support SLA Reference
@@ -479,6 +343,6 @@ Swap:           16Gi      2.1Gi       14Gi
 - Browse to the SANnav UI at `https://<sannav-ip>/` and confirm the login page loads
 - Log in and navigate to **Inventory → Switches** — all previously discovered switches appear as Reachable
 - Navigate to **Zoning** and confirm zone changes can be pushed to the fabric (test with a non-production fabric or create a dummy zone)
-- Run `sannav-admin status` on the appliance and confirm all services show Running
+- Check in `sannavcc` (as `sannavmgr`) that every service is running
 - Check the **Alerts** view for any critical alerts on the SANnav appliance itself
 - Monitor for 15 minutes to confirm discovery remains active and no services enter a failed state

@@ -7223,7 +7223,17 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     tables; RADIUS/TACACS+ pages for 10.x (both block the upgrade); restore order on
     Virtual Fabrics; 10.x command differences; SVG text. Host-key checks are also turned
     off on MDS, DCNM, Ceph and NetApp pages (NetApp is outside this batch).
-- [ ] san/brocade/sannav
+- [x] san/brocade/sannav
+  - B1 (2026-11-29): targeted review against the 3.0.1 release notes, user guide,
+    install guide and REST API guide. Replaced the sannav and sannav-admin commands
+    (3.0.x uses sannavcc) and the /rest/ API paths (now /external-api/v1/). Replaced
+    the zone export, which saved errors and still deleted old exports, with snapshots
+    that stay in SANnav. Fixed the firmware check, which read Fabric OS patch letters as
+    pre-releases. Rewrote backup, restore, rollback, OS update and upgrade path advice.
+    Scripts tested with a fake API; **nothing run on a real SANnav server, and TLS
+    was not tested**. Follow-up: "Applies to" labels (23 say FOS 9.x); log paths and
+    service names; keytool/cacerts steps in security/authentication; other web
+    interface menu names; ports and architecture (Podman); sample output; SVG text.
 - [ ] san/cisco/cisco-dcnm
 - [ ] san/cisco/mds
 - [ ] san/cisco/nexus-dashboard

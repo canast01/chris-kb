@@ -82,48 +82,10 @@ maxauthtries 3
     | `sshd: no hostkeys available -- exiting.` | Ensure `/etc/ssh/ssh_host_*_key` files exist; regenerate with `sudo ssh-keygen -A` if missing. |
     | `Job for sshd.service failed because the control process exited with error code.` | Check syntax errors in sshd_config with `sudo sshd -t` before restarting the service. |
     | `sshd_config: line X: Bad configuration option: "AllowUsers"` | Verify the directive name is correct (should be `AllowUsers`, not `AllowUser`) and check for typos in usernames. |
-```bash
-# Check for available security updates
-sudo yum updateinfo list security
+**SANnav OVA:** don't run a general `yum update`. Broadcom provides **OS update packages for SANnav**, each with its own release notes. To go from 3.0.0 to 3.0.1 on an OVA, update the OS **first**, then run the 3.0.1 prerequisites as root. Follow the [release notes](https://docs.broadcom.com/doc/sannav-management-portal-v3.0.1-release-notes) and the install guide. Make a SANnav backup first.
 
-# Apply security patches only (does not touch SANnav application packages)
-sudo yum update --security -y
+**Your own RHEL or Rocky server:** check which OS versions your SANnav release supports before you update. Test it on another server first, and check every service in `sannavcc` afterwards.
 
-# Verify SANnav services still running after OS update
-sannav status
-```
-
-```text title="Expected output"
-Loading "fastestmirror" plugin
-Loading "security" plugin
-Possible security updates
-RHEL-7.9-Security-Update | kernel-3.10.0-1160.80.1.el7 | security
-RHEL-7.9-Security-Update | openssl-1.0.2k-21.el7_9 | security
-RHEL-7.9-Security-Update | glibc-2.17-317.el7 | security
-RHEL-7.9-Security-Update | systemd-219-78.el7_9.5 | security
-RHEL-7.9-Security-Update | bash-4.2.46-34.el7_9 | security
-
-Updated:
-  kernel.x86_64 0:3.10.0-1160.80.1.el7
-  openssl.x86_64 1:1.0.2k-21.el7_9
-  glibc.x86_64 0:2.17-317.el7
-  systemd.x86_64 0:219-78.el7_9.5
-  bash.x86_64 0:4.2.46-34.el7_9
-
-Complete! 5 packages updated.
-
-SANnav-WebServer (pid 4821) is running...
-SANnav-EventServer (pid 4834) is running...
-SANnav-DataCollector (pid 4847) is running...
-All SANnav services operational.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `sudo: yum: command not found` | Verify the system uses yum (RHEL/CentOS) and not apt (Debian/Ubuntu); use `apt update && apt install -y unattended-upgrades` on Debian-based systems instead. |
-    | `Error: Package kernel requires a reboot` | Reboot the SANnav appliance with `sudo reboot` after kernel updates complete, then verify services restart automatically. |
-    | `SANnav-WebServer is not running` | Restart SANnav services with `sudo systemctl restart sannav` and check logs with `sudo tail -f /var/log/sannav/sannav.log` to diagnose startup failures. |
 ```bash
 # Check NTP synchronization
 timedatectl status
