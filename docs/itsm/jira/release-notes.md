@@ -15,18 +15,16 @@ Version history and release notes for Jira.
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+Checked against Atlassian on 2026-11-29.
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 9.17 | 2024-Q3 | Jira Software 9.17 — Backlog import improvements | Not yet verified |
-| 9.15 | 2024-Q2 | Jira Software 9.15 — roadmap planning update | Not yet verified |
-| 9.12 | 2024-Q1 | Jira Software 9.12 — plan capacity enhancements | Not yet verified |
-| 9.4 | 2023-Q1 | Jira Software 9.4 — LTS baseline | Not yet verified |
-| 9.0 | 2022-Q3 | Jira Software 9.0 — project template updates | Not yet verified |
+!!! warning "Jira Data Center is ending"
+    Sales to new customers ended on March 30, 2026. Data Center becomes read-only on
+    **March 28, 2029**. See [Atlassian's timeline](https://www.atlassian.com/licensing/data-center-end-of-life).
+
+| Version | Support ends | Summary | Notes |
+|---------|--------------|---------|-------|
+| 11.3 | 2027-12-03 | Long Term Support. Needs Java 21 | [Support policy](https://confluence.atlassian.com/support/atlassian-support-end-of-life-policy-201851003.html) |
+| 10.3 | **2026-12-05** | Long Term Support: upgrade now | [Support policy](https://confluence.atlassian.com/support/atlassian-support-end-of-life-policy-201851003.html) |
 
 ## Key Terminology
 

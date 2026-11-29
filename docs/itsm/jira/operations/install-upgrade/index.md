@@ -380,22 +380,19 @@ curl -u "${JIRA_USER}:${JIRA_TOKEN}" -X POST \
     | `{"errorMessages":["Authentication failed"]}` | Confirm JIRA_USER and JIRA_TOKEN are valid and have API access permissions in Jira. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Ensure the Jira REST API endpoint is accessible; check firewall rules and that the `/rest/api/2/plugins/1.0/plugin` path exists in your Jira version. |
 ```bash
-# 1. Stop Jira
+# 1. Stop Jira on ALL nodes (run this on each one)
 systemctl stop jira
 
-# 2. Restore application files (installer created backup in .old directory)
-mv /opt/atlassian/jira /opt/atlassian/jira-failed
+# 2. Check that the old version is there, then swap them (nothing is deleted)
+( set -euo pipefail
+[ -x /opt/atlassian/jira.old/bin/start-jira.sh ]
+mv /opt/atlassian/jira "/opt/atlassian/jira-failed-$(date +%Y%m%d%H%M)"
 mv /opt/atlassian/jira.old /opt/atlassian/jira
+)
 
-# 3. Restore database (only if DB schema was modified)
-psql -h db.example.com -U postgres \
-  -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'jiradb';"
-psql -h db.example.com -U postgres \
-  -c "DROP DATABASE jiradb; CREATE DATABASE jiradb OWNER jira ENCODING 'UTF8';"
-
-PGPASSWORD="${JIRA_DB_PASSWORD}" pg_restore \
-  -h db.example.com -U jira -d jiradb --jobs 4 \
-  /backup/jira/db/jira_pre_upgrade_$(date +%Y%m%d).pgdump
+# 3. Restore the database, shared home and local homes from the SAME pre-upgrade backup.
+#    Follow the Backup & Restore page, which keeps the current database.
+#    Choose the exact file: anything changed after that backup will be lost.
 
 # 4. Start Jira
 systemctl start jira

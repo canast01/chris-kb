@@ -50,7 +50,7 @@ Before installing Jira, confirm the following are in place.
 
 **JDK:**
 
-- Jira Data Center requires Eclipse Temurin (formerly AdoptOpenJDK) 11 or 17
+- Use the Java version listed for **your exact Jira version** in [Supported Platforms](https://confluence.atlassian.com/adminjiraserver/supported-platforms-938846830.html). Jira 11.3 needs Java 21.
 - Do not use the system JDK — install Temurin in a dedicated path
 - Verify: `java -version` must return the correct version after installation
 
@@ -58,7 +58,7 @@ Before installing Jira, confirm the following are in place.
 
 | Component | Requirement |
 |---|---|
-| PostgreSQL | 14.x or 15.x (check Jira compatibility matrix) |
+| PostgreSQL | 16 or 17 for Jira 11.3. For other versions, check [Supported Platforms](https://confluence.atlassian.com/adminjiraserver/supported-platforms-938846830.html) |
 | MySQL | 8.0.x (with specific driver — check Atlassian docs) |
 | Database name | `jira` (or as preferred) |
 | Database user | Dedicated `jira` user with CREATE/ALTER/DROP on the `jira` database |

@@ -270,11 +270,14 @@ drwxr-xr-x  2 jira jira  4096 Jan 15 14:28 change_history
     | `CorruptIndexException: _0.cfs (No such file or directory)` | Delete the corrupted index directory and trigger a full re-index via JIRA Administration > System > Indexing > Re-Index All Issues. |
     | `Permission denied` when listing indexes directory | Ensure the jira user owns the indexes directory with `sudo chown -R jira:jira /var/atlassian/application-data/jira/caches/indexes/`. |
 ```bash
-# 1. Stop Jira
+# WARNING: rebuilding the index can take hours, and a foreground reindex blocks users.
+# Plan downtime. In a cluster, first check whether another node has a healthy index to copy.
+# 1. Stop Jira on the affected node
 systemctl stop jira
 
-# 2. Delete index (safe — regenerated from DB)
-rm -rf /var/atlassian/application-data/jira/caches/indexes/*
+# 2. Move the index aside instead of deleting it
+mv /var/atlassian/application-data/jira/caches/indexes \
+  "/var/atlassian/application-data/jira/caches/indexes.old.$(date +%s)"
 
 # 3. Start Jira
 systemctl start jira
@@ -290,7 +293,7 @@ watch -n30 "curl -s -u ${JIRA_USER}:${JIRA_TOKEN} \
 
 ```text title="Expected output"
 $ systemctl stop jira
-$ rm -rf /var/atlassian/application-data/jira/caches/indexes/*
+$ mv /var/atlassian/application-data/jira/caches/indexes indexes.old.<time>
 $ systemctl start jira
 $ curl -u "${JIRA_USER}:${JIRA_TOKEN}" -X POST \
 >   "${JIRA_URL}/rest/api/2/reindex?type=FOREGROUND"

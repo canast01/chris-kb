@@ -28,73 +28,59 @@ ORDER BY last_login ASC NULLS FIRST;
 ```
 ```bash
 #!/bin/bash
-# jira-bulk-transition.sh — Transition all matching issues
-# Usage: ./jira-bulk-transition.sh "project=PROJ AND status='To Do'" "In Progress"
+# jira-bulk-transition.sh — move matching issues to another status
+# Preview (default): ./jira-bulk-transition.sh "project=PROJ AND status='To Do'" "In Progress"
+# Make the changes:  add --execute at the end
+# Exit codes: 0 = all OK, 1 = an issue was skipped or failed, 2 = nothing was changed
+set -euo pipefail
 
-JQL="$1"
-TARGET_STATUS="$2"
-DRY_RUN="${3:-false}"
+JQL="${1:?Usage: $0 <jql> <target-status> [--execute]}"
+export TARGET_STATUS="${2:?Usage: $0 <jql> <target-status> [--execute]}"
+MODE="${3:-preview}"
+MAX=500
+case "$MODE" in preview|--execute) ;; *) echo "Unknown option: $MODE" >&2; exit 2;; esac
+api() { curl -sSf --max-time 60 -u "${JIRA_USER}:${JIRA_TOKEN}" "$@"; }
 
-if [ -z "${JQL}" ] || [ -z "${TARGET_STATUS}" ]; then
-  echo "Usage: $0 <jql> <target-status> [dry-run=true]"
-  exit 1
+# Stop if Jira can't be reached, or if there are too many issues to process in one run
+KEYS=$(api -G "${JIRA_URL}/rest/api/2/search" \
+  --data-urlencode "jql=${JQL}" --data-urlencode "fields=key" \
+  --data-urlencode "maxResults=${MAX}" | python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+keys = [i["key"] for i in d["issues"]]
+if d.get("total", len(keys)) > len(keys):
+    sys.exit("ERROR: too many issues for one run. Narrow the JQL.")
+print("\n".join(keys))') || { echo "ERROR: could not get the issue list" >&2; exit 2; }
+[ -n "$KEYS" ] || { echo "No matching issues"; exit 0; }
+echo "Issues: $(wc -l <<< "$KEYS" | tr -d ' ') | Target: ${TARGET_STATUS} | Mode: ${MODE}"
+
+if [ "$MODE" = "--execute" ]; then
+  read -r -p "Type CHANGE to update these issues: " OK
+  [ "$OK" = "CHANGE" ] || { echo "Cancelled"; exit 2; }
 fi
 
-echo "JQL:    ${JQL}"
-echo "Target: ${TARGET_STATUS}"
-echo "Dry run: ${DRY_RUN}"
-
-# Fetch issue keys
-KEYS=$(curl -s -u "${JIRA_USER}:${JIRA_TOKEN}" \
-  -G "${JIRA_URL}/rest/api/2/search" \
-  --data-urlencode "jql=${JQL}" \
-  --data-urlencode "fields=key,status" \
-  --data-urlencode "maxResults=500" \
-  | python3 -c "
-import sys, json
-for i in json.load(sys.stdin)['issues']:
-    print(i['key'])
-")
-
-TOTAL=$(echo "${KEYS}" | wc -l)
-echo "Issues to transition: ${TOTAL}"
-
-for KEY in ${KEYS}; do
-  # Get available transitions for this issue
-  TRANSITION_ID=$(curl -s -u "${JIRA_USER}:${JIRA_TOKEN}" \
-    "${JIRA_URL}/rest/api/2/issue/${KEY}/transitions" \
-    | python3 -c "
-import sys, json
-transitions = json.load(sys.stdin)['transitions']
-for t in transitions:
-    if t['to']['name'].lower() == '${TARGET_STATUS}'.lower():
-        print(t['id'])
-        break
-")
-
-  if [ -z "${TRANSITION_ID}" ]; then
-    echo "  SKIP ${KEY} — transition to '${TARGET_STATUS}' not available"
-    continue
-  fi
-
-  if [ "${DRY_RUN}" = "true" ]; then
-    echo "  DRY-RUN: Would transition ${KEY} using transition ID ${TRANSITION_ID}"
+DONE=0; PROBLEMS=0
+for KEY in $KEYS; do
+  if ! ID=$(api "${JIRA_URL}/rest/api/2/issue/${KEY}/transitions" | python3 -c '
+import json, os, sys
+want = os.environ["TARGET_STATUS"].lower()
+ids = [t["id"] for t in json.load(sys.stdin)["transitions"] if t["to"]["name"].lower() == want]
+print(ids[0] if len(ids) == 1 else "")'); then
+    echo "  FAIL ${KEY}: could not read its transitions"; PROBLEMS=$((PROBLEMS + 1))
+  elif [ -z "$ID" ]; then
+    echo "  SKIP ${KEY}: no single matching transition"; PROBLEMS=$((PROBLEMS + 1))
+  elif [ "$MODE" = "preview" ]; then
+    echo "  PREVIEW ${KEY}: would use transition ${ID}"; DONE=$((DONE + 1))
+  elif api -o /dev/null -X POST -H "Content-Type: application/json" \
+      -d "{\"transition\": {\"id\": \"${ID}\"}}" \
+      "${JIRA_URL}/rest/api/2/issue/${KEY}/transitions"; then
+    echo "  OK ${KEY}"; DONE=$((DONE + 1))
   else
-    HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" \
-      -u "${JIRA_USER}:${JIRA_TOKEN}" \
-      -X POST \
-      -H "Content-Type: application/json" \
-      "${JIRA_URL}/rest/api/2/issue/${KEY}/transitions" \
-      -d "{\"transition\": {\"id\": \"${TRANSITION_ID}\"}}")
-
-    if [ "${HTTP_CODE}" = "204" ]; then
-      echo "  OK ${KEY} → ${TARGET_STATUS}"
-    else
-      echo "  FAIL ${KEY} — HTTP ${HTTP_CODE}"
-    fi
+    echo "  FAIL ${KEY}"; PROBLEMS=$((PROBLEMS + 1))
   fi
 done
-echo "Done."
+echo "Mode: ${MODE} | OK: ${DONE} | Skipped or failed: ${PROBLEMS}"
+[ "$PROBLEMS" -eq 0 ] || exit 1
 ```
 
 ```text title="Expected output"
@@ -126,12 +112,12 @@ Done.
 ```bash
 #!/bin/bash
 # jira-project-cleanup.sh — Report stale projects and issues
+set -euo pipefail   # stop on errors, so a partial report never looks complete
 
-OUTPUT_DIR="/tmp/jira-cleanup-$(date +%Y%m%d)"
-mkdir -p "${OUTPUT_DIR}"
+export OUTPUT_DIR="$(mktemp -d "${TMPDIR:-/tmp}/jira-cleanup.XXXXXX")"
 
 echo "=== Projects with no issues updated in 180+ days ==="
-curl -s -u "${JIRA_USER}:${JIRA_TOKEN}" \
+curl -sSf -u "${JIRA_USER}:${JIRA_TOKEN}" \
   "${JIRA_URL}/rest/api/2/project" \
   | python3 -c "
 import sys, json
@@ -145,7 +131,7 @@ for p in projects:
 # For each project, check last activity date
 while IFS=',' read -r KEY NAME LEAD; do
   [ "${KEY}" = "project_key" ] && continue
-  LAST_UPDATED=$(curl -s -u "${JIRA_USER}:${JIRA_TOKEN}" \
+  LAST_UPDATED=$(curl -sSf -u "${JIRA_USER}:${JIRA_TOKEN}" \
     -G "${JIRA_URL}/rest/api/2/search" \
     --data-urlencode "jql=project = ${KEY} ORDER BY updated DESC" \
     --data-urlencode "fields=updated" \
@@ -165,12 +151,13 @@ done < "${OUTPUT_DIR}/all-projects.csv"
 # Filter stale (no activity in 180 days)
 python3 << 'PYEOF'
 import csv
+import os
 from datetime import datetime, timedelta
 
 stale_threshold = datetime.now() - timedelta(days=180)
 stale = []
 
-with open('/tmp/jira-cleanup-$(date +%Y%m%d)/project-activity.csv') as f:
+with open(os.path.join(os.environ['OUTPUT_DIR'], 'project-activity.csv')) as f:
     for row in csv.reader(f):
         if len(row) < 4:
             continue
@@ -249,11 +236,9 @@ echo "Disabled: $(grep -c ',False,' ${OUTPUT})"
     delaycompress
     missingok
     notifempty
-    sharedscripts
-    postrotate
-        # Signal Tomcat to reopen log file (not required for most Linux configs)
-        /bin/kill -HUP $(cat /opt/atlassian/jira/work/catalina.pid 2>/dev/null) 2>/dev/null || true
-    endscript
+    # Never send HUP to Jira: Java normally shuts down when it gets it.
+    # copytruncate needs no signal, but a few log lines can be lost.
+    copytruncate
 }
 
 /opt/atlassian/jira/logs/atlassian-jira*.log {

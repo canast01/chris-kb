@@ -6,21 +6,10 @@ tags:
 # Jira — Backup and Restore
 
 ```bash
-#!/bin/bash
-# xml-backup.sh — Trigger Jira XML backup via REST API
-JIRA_URL="https://jira.example.com"
-USER="admin"
-TOKEN="your-api-token"
-TIMESTAMP=$(date +%Y%m%d-%H%M%S)
-
-curl -s -u "${USER}:${TOKEN}" \
-  -X POST \
-  -H "Content-Type: application/json" \
-  "${JIRA_URL}/rest/api/2/plugins/1.0/resource/com.atlassian.jira.ext.backup%3AbackupService/data" \
-  --data '{"cbAttachments": "false", "exportToCloud": "false"}' \
-  -o /dev/null -w "%{http_code}\n"
-
-echo "XML backup triggered at ${TIMESTAMP}"
+# Jira Data Center makes XML backups with its built-in backup service.
+# Set it up in the Jira admin area, and check that new files are being created:
+# https://confluence.atlassian.com/adminjiraserver/backing-up-data-938847673.html
+# XML backups don't include attachments, so also back up the database and shared home.
 ```
 
 ```cron
@@ -30,14 +19,18 @@ echo "XML backup triggered at ${TIMESTAMP}"
 ```bash
 #!/bin/bash
 # filesystem-backup.sh
+# Stop on any error, so a failed copy never becomes "latest"
+set -euo pipefail
 SHARED_HOME="/var/atlassian/application-data/jira/shared"
 BACKUP_DIR="/backup/jira/filesystem"
 TIMESTAMP=$(date +%Y%m%d-%H%M%S)
 
+# If the shared home is not mounted, stop instead of backing up an empty folder
+[ -d "${SHARED_HOME}/data" ] || { echo "ERROR: shared home is not mounted" >&2; exit 1; }
 mkdir -p "${BACKUP_DIR}"
 
-# Incremental rsync to staging area
-rsync -av --delete \
+# Unchanged files are hard links to the previous backup (rsync warns on the first run)
+rsync -av \
   --link-dest="${BACKUP_DIR}/latest" \
   "${SHARED_HOME}/" \
   "${BACKUP_DIR}/${TIMESTAMP}/"
@@ -76,46 +69,56 @@ Filesystem backup complete: /backup/jira/filesystem/20240315-143022
 ![Jira — Backup and Restore — Diagram](../../../../assets/itsm-jira-operations-backup-restore-diagram.svg)
 ```bash
 #!/bin/bash
-# snapshot-backup.sh — Coordinated LVM snapshot backup
+# snapshot-backup.sh — database + LVM snapshot backup (run as root)
+# For a matching database and files, stop Jira on ALL nodes first.
+# Watch the snapshot's free space: if it fills up, it can't be used.
+set -euo pipefail
 
 DB_HOST="db.example.com"
-LV_PATH="/dev/vg_jira/lv_shared"
-SNAP_NAME="lv_shared_snap"
+VG="vg_jira"
+LV="lv_shared"
+SNAP_NAME="lv_shared_snap_$(date +%Y%m%d%H%M%S)"
 SNAP_SIZE="50G"
 MOUNT_POINT="/mnt/jira-snap"
+STAMP=$(date +%Y%m%d-%H%M%S)
+DB_FILE="/backup/jira/db/jira_${STAMP}.pgdump"
+FS_FILE="/backup/jira/fs/jira_fs_${STAMP}.tar.gz"
+SNAP_CREATED=false; MOUNTED=false
 
-# 1. Create DB backup (consistent point-in-time)
-PGPASSWORD="${JIRA_DB_PASSWORD}" pg_dump \
-  -h "${DB_HOST}" -U jira -Fc jiradb \
-  -f /backup/jira/db/jira_$(date +%Y%m%d).pgdump &
-DB_PID=$!
+# Always remove the snapshot, even after an error
+cleanup() {
+  rc=$?
+  if $MOUNTED; then umount "$MOUNT_POINT" || rc=1; fi
+  if $SNAP_CREATED; then
+    lvremove -f "/dev/${VG}/${SNAP_NAME}" || { echo "ERROR: remove snapshot ${SNAP_NAME} by hand" >&2; rc=1; }
+  fi
+  exit "$rc"
+}
+trap cleanup EXIT
 
-# 2. Create LVM snapshot (near-instant)
-lvcreate -L "${SNAP_SIZE}" -s -n "${SNAP_NAME}" "${LV_PATH}"
+mkdir -p "$MOUNT_POINT" "$(dirname "$DB_FILE")" "$(dirname "$FS_FILE")"
 
-# 3. Wait for DB dump to complete
-wait "${DB_PID}"
+# 1. Snapshot the files
+lvcreate -L "$SNAP_SIZE" -s -n "$SNAP_NAME" "/dev/${VG}/${LV}"
+SNAP_CREATED=true
 
-# 4. Mount snapshot and archive
-mkdir -p "${MOUNT_POINT}"
-mount "/dev/${VG}/${SNAP_NAME}" "${MOUNT_POINT}"
-tar -czf "/backup/jira/fs/jira_fs_$(date +%Y%m%d).tar.gz" \
-  -C "${MOUNT_POINT}" .
+# 2. Back up the database, and check that the file can be read
+PGPASSWORD="${JIRA_DB_PASSWORD}" pg_dump -h "$DB_HOST" -U jira -Fc -f "$DB_FILE" jiradb
+[ -s "$DB_FILE" ]
+pg_restore --list "$DB_FILE" > /dev/null
 
-# 5. Clean up snapshot
-umount "${MOUNT_POINT}"
-lvremove -f "/dev/${VG}/${SNAP_NAME}"
+# 3. Archive the snapshot (XFS also needs "-o ro,nouuid")
+mount -o ro "/dev/${VG}/${SNAP_NAME}" "$MOUNT_POINT"
+MOUNTED=true
+[ -n "$(ls -A "$MOUNT_POINT")" ] || { echo "ERROR: snapshot is empty" >&2; exit 1; }
+tar -czf "$FS_FILE" -C "$MOUNT_POINT" .
+tar -tzf "$FS_FILE" > /dev/null
+
+echo "Backup files created: $DB_FILE and $FS_FILE"
 ```
 
 ```text title="Expected output"
-Starting PostgreSQL dump of jiradb...
-  Logical volume "lv_shared_snap" created.
-PostgreSQL dump completed successfully.
-Logical volume "vg_jira/lv_shared_snap" mounted at /mnt/jira-snap
-tar: ./lost+found: Permission denied
-jira_fs_20240115.tar.gz created (12.4 GB)
-  Logical volume "vg_jira/lv_shared_snap" successfully removed.
-Backup completed: jira_20240115.pgdump (2.1 GB), jira_fs_20240115.tar.gz (12.4 GB)
+Output varies. The last line gives the two backup files.
 ```
 
 !!! warning "Common errors"
@@ -142,33 +145,32 @@ ps aux | grep -i jira | grep -v grep
     | `Unit jira.service not found.` | Verify the correct systemd service name with `systemctl list-units --type=service | grep jira`. |
     | `Failed to stop jira.service: Access denied` | Run the command with `sudo` or as a user with systemctl privileges. |
 ```bash
-# Drop and recreate the database
-psql -h db.example.com -U postgres -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'jiradb';"
-psql -h db.example.com -U postgres -c "DROP DATABASE jiradb;"
-psql -h db.example.com -U postgres -c "CREATE DATABASE jiradb OWNER jira ENCODING 'UTF8';"
+# Jira must be stopped on ALL nodes. The old database is renamed, not dropped,
+# so you can go back to it. Check that there is enough free space for both.
+( set -euo pipefail
+DB_HOST="db.example.com"
+BACKUP_FILE="/backup/jira/db/<backup-file>.pgdump"
+OLD_DB="jiradb_old_$(date +%Y%m%d%H%M)"
 
-# Restore from custom-format dump
-PGPASSWORD="${JIRA_DB_PASSWORD}" pg_restore \
-  -h db.example.com \
-  -U jira \
-  -d jiradb \
-  --jobs 4 \
-  --no-acl \
-  --no-owner \
-  /backup/jira/db/jira_db_20260101-010000.pgdump
+# Restore into a new database first. If this fails, the current one is unchanged.
+pg_restore --list "$BACKUP_FILE" > /dev/null
+psql -v ON_ERROR_STOP=1 -h "$DB_HOST" -U postgres -d postgres \
+  -c "CREATE DATABASE jiradb_new OWNER jira ENCODING 'UTF8' TEMPLATE template0;"
+PGPASSWORD="${JIRA_DB_PASSWORD}" pg_restore --exit-on-error -h "$DB_HOST" -U jira \
+  -d jiradb_new --jobs 4 --no-acl --no-owner "$BACKUP_FILE"
+
+# Check the restored data, then switch the names
+read -r -p "Restored data checked? Type yes to switch: " OK
+[ "$OK" = "yes" ]
+psql -v ON_ERROR_STOP=1 -1 -h "$DB_HOST" -U postgres -d postgres \
+  -c "ALTER DATABASE jiradb RENAME TO $OLD_DB;" \
+  -c "ALTER DATABASE jiradb_new RENAME TO jiradb;"
+echo "Old database kept as $OLD_DB. Remove it only after Jira has been checked."
+)
 ```
 
 ```text title="Expected output"
-SELECT pg_terminate_backend
-------------------------
-                      0
-(1 row)
-
-DROP DATABASE
-psql: error: database "jiradb" does not exist
-CREATE DATABASE
-psql: error: role "jira" does not exist
-pg_restore: error: could not connect to database "jiradb": FATAL: database "jiradb" does not exist
+Output varies. The last line gives the name of the old database.
 ```
 
 !!! warning "Common errors"
@@ -178,21 +180,32 @@ pg_restore: error: could not connect to database "jiradb": FATAL: database "jira
     | `pg_restore: error: could not connect to database "jiradb": FATAL: database "jiradb" does not exist` | Verify the CREATE DATABASE command succeeded and the database is accessible before running pg_restore. |
     | `pg_restore: error: input file appears to be a text format dump. Use psql.` | Use `psql` instead of `pg_restore` if the dump file is in plain SQL format (not custom format). |
 ```bash
-# Clear existing shared home
-rm -rf /var/atlassian/application-data/jira/shared/*
+# Jira must be stopped on ALL nodes. Use files from the same backup as the database.
+# The new files are unpacked and checked before the current ones are moved aside.
+( set -euo pipefail
+HOME_DIR="/var/atlassian/application-data/jira"
+ARCHIVE="/backup/jira/fs/<backup-file>.tar.gz"
+NEW="$HOME_DIR/shared_new"
+OLD="$HOME_DIR/shared_old_$(date +%Y%m%d%H%M)"
 
-# Restore from archive
-tar -xzf /backup/jira/fs/jira_fs_20260101.tar.gz \
-  -C /var/atlassian/application-data/jira/shared/
-
-# Fix ownership
-chown -R jira:jira /var/atlassian/application-data/jira/shared/
+if mountpoint -q "$HOME_DIR/shared"; then
+  echo "The shared home is a mount, so it can't be renamed. Restore it with your storage tools." >&2
+  exit 1
+fi
+[ ! -e "$NEW" ] || { echo "ERROR: $NEW already exists" >&2; exit 1; }
+tar -tzf "$ARCHIVE" > /dev/null
+mkdir "$NEW"
+tar -xzf "$ARCHIVE" -C "$NEW"
+[ -d "$NEW/data" ] || { echo "ERROR: no data folder in the backup" >&2; exit 1; }
+chown -R jira:jira "$NEW"
+mv "$HOME_DIR/shared" "$OLD"
+mv "$NEW" "$HOME_DIR/shared"
+echo "Old files kept in $OLD"
+)
 ```
 
 ```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
+Output varies. The last line shows where the old files are.
 ```
 
 !!! warning "Common errors"

@@ -7187,7 +7187,16 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     Also fixed the PowerStore snapshot cleanup (always reported "Deleted: 0" and ignored
     failed deletions; tested with fakes). For the powerstore item: check whether
     /volume_snapshot is a real API path, and remove curl -k.
-- [ ] itsm/jira
+- [x] itsm/jira
+  - B1 (2026-11-29): targeted review. Replaced the snapshot backup (it archived an empty
+    folder and left the snapshot behind), log rotation that sent HUP to Java (which starts
+    a shutdown), bulk changes that ran by default and hid failures, the stale report that
+    always failed, and restore and rollback steps that deleted live data before checking
+    the backup. Removed an unverified XML backup API call. Script logic tested with
+    fakes; **not run on a real Jira, PostgreSQL or LVM server**, and the logrotate
+    change was checked against docs only. Follow-up: full restore test; check REST paths
+    (plugins, reindex) and paging on 10.3/11.3; index path and cluster reindex steps;
+    MySQL requirements; split Cloud from Data Center; sample output; SVG text.
 - [ ] itsm/servicenow
 - [ ] san/brocade/fabric-os
 - [ ] san/brocade/sannav
