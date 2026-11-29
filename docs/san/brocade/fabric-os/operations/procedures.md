@@ -250,7 +250,7 @@ Zone Member Access for 50:00:14:40:5c:2a:b1:23:
 | Zone set not active | `cfgshow` — no asterisk | Run `cfgenable "<zset>"` then `cfgsave` |
 | Two hosts in same zone | `zoneshow` | Split into single-initiator zones immediately |
 | Alias WWN is wrong | `alishow` | Delete and recreate alias with correct WWN |
-| Change not persisted after reboot | | Run `cfgsave` after every change |
+| Change missing after reboot | | Check it was committed with `cfgsave` or `cfgenable`, then look for merges or restores in `errdump` |
 
 ## Add a New Switch to an Existing Fabric
 
@@ -421,7 +421,10 @@ fabricshow
 portshow
 
 # After replacement: restore config from backup
-configdownload -all -P ftp -h <server> -u <user> -f <filename>
+# Only on the isolated replacement switch. Read the Restore Notes on the Backup & Restore page first.
+# With Virtual Fabrics, restore the -vf file first. Always reboot afterwards, before connecting ISLs.
+switchdisable
+configdownload -all -scp "<server>,<user>,<path>"
 
 # Verify fabric topology is restored
 fabricshow
@@ -548,28 +551,20 @@ Total Ports: 48
     | `porterrshow: Permission denied` | Ensure your user account has administrative privileges on the fabric switch; contact your SAN administrator to grant the necessary role. |
 ## Back Up Switch Configuration
 
-`configupload -all -P ftp -h <server> -u <user> -f <filename>` — saves running configuration for DR.
+Save the configuration to a backup server with SCP. FTP isn't encrypted, so don't use it.
 
 ```bash
-configupload -all -P ftp -h <server> -u <user> -f <filename>
-```
+# Success shows "configUpload complete"
+configupload -all -scp "<server>,<user>,<path>"
 
+# With Virtual Fabrics, also save the separate Virtual Fabric file (it asks for the details)
+configupload -vf
+```
 
 ```text title="Expected output"
-Uploading configuration from switch...
-FTP connection established to 192.168.1.50
-Uploading file: fabric_config_backup_20240115.txt
-Transfer progress: 100%
-Configuration upload completed successfully
-Elapsed time: 12 seconds
+Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/configUpload_922.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `FTP connection failed: Connection timed out` | Verify the FTP server is reachable and the hostname/IP in `-h` parameter is correct. |
-    | `Authentication failed for user '<user>'` | Confirm the FTP username and password are correct, and the user has write permissions on the FTP server. |
-    | `File not found: <filename>` | Ensure the configuration file exists in the current directory or provide the full path to the file. |
 ---
 
 ### Enable and Disable Ports
@@ -681,48 +676,26 @@ The port column in `switchshow` must show `E-Port` before enabling trunking. Fab
 
 ![Firmware Upgrade](../../../../assets/fabric-os-proc-firmware-upgrade.svg)
 
-Download and apply a Fabric OS upgrade one switch at a time. Never upgrade both fabric planes simultaneously.
+Upgrade one switch at a time, and never upgrade both fabrics at once. Check Broadcom's supported upgrade path, and that hosts have working paths through the other fabric.
 
 ```bash
-# Step 1: Download firmware — -b triggers HA boot to standby CP first
-firmwaredownload -s -b -n <ftp-or-sftp-host> <path/to/FOS_image>
+# Directors: check that both CPs are healthy and in sync
+hashow
 
-# Step 2: Monitor download and install progress
+# Start the upgrade and answer the prompts. Don't use -s for a normal upgrade.
+# By default, a director updates both CPs in turn to avoid disruption.
+firmwaredownload
+
+# Check progress, then the version
 firmwaredownloadstatus
-
-# Step 3: Confirm both CPs are on the new version
 firmwareshow
 ```
 
-
 ```text title="Expected output"
-Downloading firmware image from 10.20.30.40:/firmware/FOS_v9.1.0_prod.bin
-Download in progress: 45%
-Download in progress: 89%
-Download completed successfully
-Installing on Control Processor 1... 
-Installation completed on CP1
-Initiating HA failover to CP2...
-CP2 boot to standby mode initiated
-
-Download Status: COMPLETED
-Installation Status: IN_PROGRESS on CP2
-Estimated time remaining: 3 minutes
-
-Firmware Information
-====================
-Control Processor 1: v9.1.0 (Build 547.0.0.0)
-Control Processor 2: v9.1.0 (Build 547.0.0.0)
-Status: Both CPs synchronized
+Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/firmwareDownload_922.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Download failed: Connection timeout to 10.20.30.40` | Verify the FTP/SFTP host is reachable and the path is correct using `ping` and `telnet <host> 21` or `22`. |
-    | `Error: HA failover not permitted — system in non-redundant mode` | Remove the `-b` flag if the switch lacks a standby CP, or restore HA configuration before attempting firmware update. |
-    | `Insufficient space on flash: required 512MB, available 256MB` | Delete old firmware images with `firmwaredelete <old-version>` to free space before retrying the download. |
-The `-b` flag causes the standby CP to upgrade and reboot first; the active CP follows automatically. Verify all ISLs are healthy and no alarms are present before starting.
+`-s` is single-CP mode. It turns off automatic reboots unless you add `-b`. `-n` turns off auto-commit; it doesn't set the host. Read the messages before you confirm, because they explain how the restart affects traffic.
 
 ### Switch Health Check
 

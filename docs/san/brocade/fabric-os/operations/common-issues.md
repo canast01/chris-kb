@@ -67,7 +67,7 @@ Known Issues reference covering Incident Triage, Port Issues, Zoning Issues, Swi
 | Zone set not active | `cfgshow` — no asterisk | Run `cfgenable "<zset>"` then `cfgsave` |
 | Two hosts in same zone | `zoneshow` | Split into single-initiator zones immediately |
 | Alias WWN is wrong | `alishow` | Delete and recreate alias with correct WWN |
-| Change not persisted after reboot | | Run `cfgsave` after every change |
+| Change missing after reboot | | Check it was committed with `cfgsave` or `cfgenable`, then look for merges or restores in `errdump` |
 
 ---
 

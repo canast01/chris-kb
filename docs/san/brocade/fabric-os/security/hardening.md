@@ -232,38 +232,33 @@ Severity levels map to standard syslog levels: `CRITICAL`, `ERROR`, `WARNING`, `
 
 ## Default Zone Enforcement
 
-The default zone controls what happens to devices that are not in any active zone. It must be disabled (set to `off`) in all production fabrics. If the default zone is `on`, devices not in any zone can see all other unzoned devices — a significant security risk.
+The default zone only applies when **no zoning configuration is active**. When one is active, it overrides the default zone. Set the default to **No Access**, so that devices can't all reach each other if zoning is turned off.
+
+!!! danger "Check the active configuration first"
+    If no zoning configuration is active, or the active one is later turned off, No Access **stops
+    all devices on the fabric from reaching each other**. Do this in a maintenance window, one
+    fabric at a time, and check that hosts have working paths through the other fabric.
+    `cfgsave` and `cfgenable` also commit any other zoning changes in the open transaction.
 
 ```bash
-# Check default zone state
+# Check the default zone, the active configuration and any open transactions
 defzone --show
+cfgactvshow
+cfgtransshow
 
-# Disable the default zone (recommended for all production fabrics)
+# Continue only if cfgactvshow lists the right configuration and no other changes are open
 defzone --noaccess
-
-# Activate and save
-cfgenable <active-zoneset>
 cfgsave
 
-# Verify
-defzone --show    # Expected: Default Zone: OFF (no access)
+# Verify both
+defzone --show
+cfgactvshow
 ```
-
 
 ```text title="Expected output"
-Default Zone: ON (all access)
-Default Zone: OFF (no access)
-(no output — command completes silently)
-(no output — command completes silently)
-Default Zone: OFF (no access)
+Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/defZone.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `defzone: command not found` | Ensure you are logged into the Brocade switch via SSH or telnet and have administrative privileges; defzone is a switch-native command, not a Linux utility. |
-    | `Error: Active zone configuration not found` | Run `cfgshow` to list available zone configurations and replace `<active-zoneset>` with a valid configuration name (e.g., `cfgenable production-zones`). |
-    | `Permission denied: cannot modify zone configuration` | Verify your user account has admin or zone-admin role by running `userconfig --show` and request elevated privileges if needed. |
 ---
 
 ## Security Baselines Summary
@@ -360,7 +355,7 @@ Take a configuration backup after completing verification:
 
 ```bash
 cfgsave
-configupload -all -scp -host <backup-server> -u <user> -f /backups/brocade/<switch>_post-hardening.cfg
+configupload -all -scp "<backup-server>,<user>,/backups/brocade/<switch>_post-hardening.cfg"
 ```
 
 

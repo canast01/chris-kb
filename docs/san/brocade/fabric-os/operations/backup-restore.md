@@ -37,7 +37,7 @@ failure: "Switch Failure / Rollback" {shape: rectangle}
 newSwitch: "Boot replacement switch\nin isolation" {shape: rectangle}
 domainId: "Set static domain ID\n(match original" {shape: rectangle}
 download: "configdownload -all -scp\n(restore from backup" {shape: rectangle}
-reboot: "Reboot if prompted\n(VF changes" {shape: rectangle}
+reboot: "Reboot\n(always)" {shape: rectangle}
 connectISL: "Connect ISL cables\nto core switch" {shape: rectangle}
 verify: "Verify: fabricshow\nnsshow · cfgshow" {shape: rectangle}
 activate: "cfgenable zoneset-name\ncfgsave" {shape: rectangle}
@@ -58,16 +58,19 @@ activate -> done
 
 ### Restore Notes
 
-- The switch must be running a compatible FOS version before restoring a config — do not restore a FOS 9.x config onto a switch running FOS 8.x.
-- After restore, some settings require a reboot to take effect (Virtual Fabric changes, for example).
-- Zone configuration is restored but the zone set is not automatically activated. Run `cfgenable <zoneset-name>` manually after confirming the zone database looks correct.
-- If restoring to a replacement switch, set the correct static domain ID before connecting to the fabric to avoid domain conflicts.
+- **Disable the switch first.** This is needed for everything except SNMP and MAPS settings, and it stops traffic. See [configDownload](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/configDownload_922.html).
+- **Always reboot afterwards.** Broadcom strongly recommends it, even if you aren't asked to.
+- **Existing zoning may remain.** It's only replaced if the file has `clear:` just before its zoning lines. Restore to an isolated replacement switch with no old zoning. Don't edit the file by hand.
+- **With Virtual Fabrics, you need two files:** the Virtual Fabric file (`-vf`) and the system file (`-all`). Restore the `-vf` file first.
+- **Some settings need separate steps.** F_Port trunking isn't saved, and the switch name, IP address and security settings aren't restored. Check the list on Broadcom's page.
+- Check which Fabric OS versions the backup can be restored to.
+- Set the right domain ID before connecting a replacement switch to the fabric.
 
 ---
 
 ## Zone Database Backup (cfgsave)
 
-`cfgsave` writes the current in-memory zone configuration (including any unsaved changes) to the switch's persistent flash storage. Without `cfgsave`, zone changes are lost on reboot.
+`cfgsave` writes the current in-memory zone configuration (including any unsaved changes) to the switch's persistent flash storage. It commits the open transaction without enabling a different configuration. `cfgenable` also commits it and updates flash. Uncommitted changes can be lost.
 
 ```bash
 # Save zone database to flash
@@ -109,7 +112,7 @@ Zone Configuration:
     | Error | Fix |
     |---|---|
     | `cfgsave: command not found` | Verify you are logged into the Brocade switch CLI (not the Linux shell) by checking the prompt shows `switch>` or `switch#`. |
-    | `Configuration save failed: Flash memory full` | Free up flash space by removing old configuration backups using `cfgdelete` or contact support if persistent. |
+    | `Configuration save failed: Flash memory full` | Run `cfgsize` to check the zoning database size. Don't use `cfgdelete` to free up space: it deletes zoning configurations, not backups. |
 The zone database is included in the `configupload` archive. However, always run `cfgsave` immediately after any zoning change — before running `configupload` — so that the backup captures the latest zone state.
 
 ---
@@ -192,7 +195,9 @@ fabricshow
 cfgsave
 
 # Step 3 — Upload configuration to backup server
-configupload -all -scp -host 10.0.0.5 -u svcbackup -f /backups/brocade/dc1-san-sw01_pre-change_20250507.cfg
+configupload -all -scp "10.0.0.5,svcbackup,/backups/brocade/dc1-san-sw01_pre-change_20250507.cfg"
+# Success shows "configUpload complete". With Virtual Fabrics, also run configupload -vf
+# and save it to a separate file (vf-conf_xx.txt, where xx is the platform ID).
 
 # Step 4 — Note the filename and timestamp in the change record
 # Step 5 — Confirm the file exists on the backup server before proceeding
@@ -229,7 +234,7 @@ Upload Progress:
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `cfgsave: Configuration save failed - insufficient flash space` | Run `spaceshow` to verify available flash memory and delete old configs with `cfgdelete` if needed. |
+    | `cfgsave: Configuration save failed - insufficient flash space` | Run `cfgsize` to check the zoning database size. Don't use `cfgdelete` to free up space: it deletes zoning configurations, not backups. |
     | `configupload: Connection timeout to 10.0.0.5` | Verify network connectivity to the backup server and confirm the SCP service is running with `netstat -an | grep 22`. |
     | `configupload: Authentication failed for user svcbackup` | Confirm the backup server credentials are correct and the svcbackup user has write permissions on the `/backups/brocade/` directory. |
 ---
@@ -314,9 +319,11 @@ When replacing a failed switch with the same model:
    ```
 3. Restore the configuration from the most recent backup:
    ```bash
-   configdownload -all -scp -host 10.0.0.5 -u svcbackup -f /backups/brocade/dc1-san-sw01_config_20250507.cfg
+   # Only on the isolated replacement switch. With Virtual Fabrics, restore the -vf file first.
+   switchdisable
+   configdownload -all -scp "10.0.0.5,svcbackup,/backups/brocade/dc1-san-sw01_config_20250507.cfg"
    ```
-4. After configdownload completes, reboot the switch if prompted.
+4. Check for `configDownload complete`, then **always reboot**. Before you connect any ISLs, check the domain ID, zoning (`cfgshow`) and that the switch is enabled.
 5. Connect ISL cables to the core switch.
 6. Verify the switch joins the fabric:
    ```bash

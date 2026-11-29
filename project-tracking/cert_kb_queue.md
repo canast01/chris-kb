@@ -7198,7 +7198,18 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     (plugins, reindex) and paging on 10.3/11.3; index path and cluster reindex steps;
     MySQL requirements; split Cloud from Data Center; sample output; SVG text.
 - [ ] itsm/servicenow
-- [ ] san/brocade/fabric-os
+- [x] san/brocade/fabric-os
+  - B1 (2026-11-29): targeted review against the 9.2.x command reference and the 10.0.1
+    release notes. Fixed health, ISL, zoning audit and backup checks that could report
+    success after a failure (the health check also cleared port counters); invalid backup
+    and restore commands; restore steps (disable, reboot, existing zoning, Virtual Fabric
+    file); firmware `-s`, wrongly called non-disruptive; default zone, `cfgdisable`,
+    `cfgsave` and `cfgdelete` advice. Scripts tested with fakes, and the zoning audit on
+    Broadcom's sample output; **nothing run on a real switch, and the Ansible change was
+    not run**. Follow-up: the batch and PowerShell scripts; other sample output and error
+    tables; RADIUS/TACACS+ pages for 10.x (both block the upgrade); restore order on
+    Virtual Fabrics; 10.x command differences; SVG text. Host-key checks are also turned
+    off on MDS, DCNM, Ceph and NetApp pages (NetApp is outside this batch).
 - [ ] san/brocade/sannav
 - [ ] san/cisco/cisco-dcnm
 - [ ] san/cisco/mds

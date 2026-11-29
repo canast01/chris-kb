@@ -34,7 +34,7 @@ sequenceDiagram
     participant Fabric
 
     Admin->>Admin: Pre-checks: configupload, porterrshow, fabricshow
-    Admin->>StandbyCp: firmwaredownload -s -b (non-disruptive)
+    Admin->>StandbyCp: firmwaredownload (default mode, not -s)
     StandbyCp->>StandbyCp: Download and install firmware
     StandbyCp-->>Admin: firmwaredownloadstatus — complete
     Note over StandbyCp,ActiveCp: CP failover — non-disruptive to fabric I/O

@@ -535,53 +535,28 @@ RAS Log (100 most recent events):
 
 **Symptom:** Zoning changes made during a maintenance window are missing after a switch reboot.
 
-**Cause:** `cfgenable` was run to activate the zone set, but `cfgsave` was not run to persist the zone database to flash storage.
+**Possible causes:** the change was never committed, another switch's zoning transaction cancelled it, or zoning changed when fabrics merged or a configuration was restored. `cfgenable` commits the change and updates flash itself, so a missing `cfgsave` after it doesn't explain the loss. See [cfgEnable](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/cfgEnable.html).
 
-**Fix:**
+**Fix:** find out what changed first. Don't enable a configuration until you've compared it with your approved zoning, because it replaces the active zoning across the fabric.
 
 ```bash
-# Confirm what is currently active
-cfgshow | head -20
+# Compare the saved and active zoning with your approved configuration
+cfgshow
+cfgactvshow
 
-# Re-apply the correct zone set from the working buffer
-cfgenable <zoneset-name>
+# Check for open zoning changes on this switch and others
+cfgtransshow
+cfgtransshow --opentrans
 
-# Save to flash — mandatory after every cfgenable
-cfgsave
+# Look for zoning, merge and restart messages
+errdump
 ```
-
 
 ```text title="Expected output"
-Fabric OS (Brocade) v9.1.1a
-Effective configuration:
- cfg-name: PROD_ZONES_v2
- number of zones: 24
- number of members: 156
- cfg-size: 8192
- number of zone aliases: 12
- number of port aliases: 8
- number of lsan zones: 0
-
-Defined configuration:
- cfg-name: PROD_ZONES_v2
- number of zones: 24
- number of members: 156
-
-You are about to enable a new Defined zoning configuration.
-This action will cause all devices to re-login.
-Do you want to continue? (y/n): y
-
-Zoning configuration PROD_ZONES_v2 has been enabled.
-
-Configuration saved successfully to flash.
+Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/cfgEnable.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Zoning configuration not found` | Verify the zoneset name matches exactly with `cfgshow` output and check for typos in the zoneset-name parameter. |
-    | `Error: Configuration save failed - flash memory full` | Delete old configuration backups using `cfgdelete <old-config-name>` to free space before retrying cfgsave. |
-Prevent this in future: always include `cfgsave` in zoning SOPs and verify the zone database was saved before closing the change window.
+`cfgsave` saves changes without enabling them. After `cfgenable`, check `cfgactvshow` and the hosts' paths before you close the change.
 
 ---
 

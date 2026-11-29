@@ -10,302 +10,198 @@ tags:
 
 ```bash
 #!/bin/bash
-# brocade_fabric_health.sh
-# Usage: ./brocade_fabric_health.sh
-# Requires: sshpass (or pre-shared SSH key)
+# brocade_fabric_health.sh — read-only check; it never clears port counters
+# Usage: SWITCH_HOST=<ip> SWITCH_USER=<user> ./brocade_fabric_health.sh
+# Needs SSH key login, and the switch's host key already in known_hosts.
+# Exit codes: 0 = OK, 2 = problem found, 3 = UNKNOWN (could not check)
+set -u
 
-SWITCH_HOST="${SWITCH_HOST:-192.168.1.10}"
-SWITCH_USER="${SWITCH_USER:-admin}"
-SSH_OPTS="-o StrictHostKeyChecking=no -o ConnectTimeout=10"
-PASS=0; WARN=1; CRIT=2
+SWITCH_HOST="${SWITCH_HOST:?set SWITCH_HOST}"
+SWITCH_USER="${SWITCH_USER:?set SWITCH_USER}"
 
+# Usage: run_cmd <command> <text that must be in valid output>
 run_cmd() {
-  ssh $SSH_OPTS "${SWITCH_USER}@${SWITCH_HOST}" "$1" 2>/dev/null
+  local out
+  if ! out=$(ssh -n -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 \
+      -o ServerAliveInterval=10 -o ServerAliveCountMax=3 \
+      "${SWITCH_USER}@${SWITCH_HOST}" "$1") || ! grep -q "$2" <<< "$out"; then
+    echo "UNKNOWN: no valid output from '$1' on ${SWITCH_HOST}" >&2
+    return 1
+  fi
+  printf '%s\n' "$out"
 }
 
-status_label() {
-  case $1 in
-    0) echo "PASS"   ;;
-    1) echo "WARNING";;
-    2) echo "CRITICAL";;
-  esac
-}
+SW=$(run_cmd "switchshow" "switchState:") || exit 3
+ISL=$(run_cmd "islshow" ".") || exit 3
+ERR=$(run_cmd "porterrshow" "enc") || exit 3
+PROBLEMS=0
 
-overall=0
+if grep -Eq 'switchState:[[:space:]]+Online' <<< "$SW"; then
+  echo "[OK]      Switch is Online"
+else
+  echo "[PROBLEM] Switch is not Online"; PROBLEMS=1
+fi
 
-echo "=============================="
-echo " Brocade Fabric Health Check"
-echo " Host : ${SWITCH_HOST}"
-echo " $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
-echo "=============================="
+# No_Module only means that no module is present, so it is not a fault
+FAULTS=$(grep -E 'Port_Flt|Hard_Flt|Laser_Flt|Mod_Inv|Mod_Uns' <<< "$SW")
+if [ -n "$FAULTS" ]; then
+  echo "[PROBLEM] Port faults:"; echo "$FAULTS"; PROBLEMS=1
+else
+  echo "[OK]      No port fault states"
+fi
 
-# --- switchshow ---
-ss_out=$(run_cmd "switchshow")
-faulty_ports=$(echo "$ss_out" | awk '$NF ~ /Faulty|No_Module|In_Sync==No/' | wc -l | tr -d ' ')
-if   [ "$faulty_ports" -gt 5 ]; then s=$CRIT
-elif [ "$faulty_ports" -gt 0 ]; then s=$WARN
-else s=$PASS; fi
-[ $s -gt $overall ] && overall=$s
-printf "[%-8s] switchshow  — %d port(s) in error/faulty state\n" "$(status_label $s)" "$faulty_ports"
+if grep -q '(incompatible)' <<< "$ISL"; then
+  echo "[PROBLEM] Incompatible ISL:"; grep '(incompatible)' <<< "$ISL"; PROBLEMS=1
+else
+  echo "[OK]      No incompatible ISLs"
+fi
 
-# --- fabricshow ---
-fab_out=$(run_cmd "fabricshow")
-seg=$(echo "$fab_out" | grep -ic "segmented") || seg=0
-if   [ "$seg" -gt 0 ]; then s=$CRIT
-else s=$PASS; fi
-[ $s -gt $overall ] && overall=$s
-printf "[%-8s] fabricshow  — %d segmented domain(s)\n" "$(status_label $s)" "$seg"
-
-# --- islshow ---
-isl_out=$(run_cmd "islshow")
-isl_down=$(echo "$isl_out" | grep -ic " down ") || isl_down=0
-if   [ "$isl_down" -gt 1 ]; then s=$CRIT
-elif [ "$isl_down" -gt 0 ]; then s=$WARN
-else s=$PASS; fi
-[ $s -gt $overall ] && overall=$s
-printf "[%-8s] islshow     — %d ISL(s) down\n" "$(status_label $s)" "$isl_down"
-
-# --- port error delta (clear, wait, collect) ---
-run_cmd "portstatsclear" > /dev/null
-sleep 30
-ps_out=$(run_cmd "portstatsshow")
-enc_total=$(echo "$ps_out" | awk '/enc_in|enc_out/{sum+=$2} END{print sum+0}')
-losync=$(echo "$ps_out" | awk '/loss_sync/{sum+=$2} END{print sum+0}')
-if   [ "$enc_total" -gt 500 ] || [ "$losync" -gt 50 ]; then s=$CRIT
-elif [ "$enc_total" -gt 100 ] || [ "$losync" -gt 10 ];  then s=$WARN
-else s=$PASS; fi
-[ $s -gt $overall ] && overall=$s
-printf "[%-8s] portstats   — enc_total=%d  loss_sync=%d (30 s delta)\n" \
-       "$(status_label $s)" "$enc_total" "$losync"
-
-# --- errshow ---
-err_out=$(run_cmd "errshow")
-err_lines=$(echo "$err_out" | grep -c "Error") || err_lines=0
-if   [ "$err_lines" -gt 10 ]; then s=$CRIT
-elif [ "$err_lines" -gt 0  ]; then s=$WARN
-else s=$PASS; fi
-[ $s -gt $overall ] && overall=$s
-printf "[%-8s] errshow     — %d error log line(s)\n" "$(status_label $s)" "$err_lines"
-
-# --- sfpshow ---
-sfp_out=$(run_cmd "sfpshow")
-sfp_warn=$(echo "$sfp_out" | grep -ic "Warning\|Alarm") || sfp_warn=0
-if   [ "$sfp_warn" -gt 3 ]; then s=$CRIT
-elif [ "$sfp_warn" -gt 0 ]; then s=$WARN
-else s=$PASS; fi
-[ $s -gt $overall ] && overall=$s
-printf "[%-8s] sfpshow     — %d SFP warning/alarm(s)\n" "$(status_label $s)" "$sfp_warn"
-
-echo "=============================="
-printf " Overall: %s\n" "$(status_label $overall)"
-echo "=============================="
-
-exit $overall
+echo
+echo "Compare these counters with the last run. Rising numbers matter more than totals:"
+echo "$ERR"
+echo "Also compare fabricshow and islshow with your design: a missing link isn't listed."
+[ "$PROBLEMS" -eq 0 ] || exit 2
 ```
 
 ```python
 #!/usr/bin/env python3
 """
-brocade_isl_utilization.py
-Usage: python3 brocade_isl_utilization.py
+brocade_isl_utilization.py - show ISLs and one port throughput reading
+Usage: SWITCH_HOSTS=sw1,sw2 SWITCH_USER=<user> python3 brocade_isl_utilization.py
+Compare each ISL's port in portperfshow with its speed in islshow.
+Exit codes: 0 = all switches answered, 3 = at least one could not be checked
 """
 
-import os, re, sys
-import paramiko
+import os
+import subprocess
+import sys
 
-SWITCH_HOSTS = os.environ.get("SWITCH_HOSTS", "192.168.1.10,192.168.1.11").split(",")
-SWITCH_USER  = os.environ.get("SWITCH_USER", "admin")
-SSH_KEY      = os.environ.get("SSH_KEY", os.path.expanduser("~/.ssh/id_rsa"))
-WARN_PERCENT = 70
+HOSTS = [h.strip() for h in os.environ["SWITCH_HOSTS"].split(",") if h.strip()]
+USER = os.environ["SWITCH_USER"]
+if not HOSTS:
+    sys.exit("SWITCH_HOSTS is empty")
 
-SPEED_MAP = {"1G": 1, "2G": 2, "4G": 4, "8G": 8, "16G": 16, "32G": 32, "64G": 64}
+# "-t 0" shows one reading. Without it, portperfshow runs until it is stopped.
+COMMANDS = ["islshow", "portperfshow -tx -rx -t 0"]
+
 
 def ssh_run(host, cmd):
-    client = paramiko.SSHClient()
-    client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    client.connect(host, username=SWITCH_USER, key_filename=SSH_KEY, timeout=15)
-    _, stdout, stderr = client.exec_command(cmd)
-    out = stdout.read().decode()
-    client.close()
-    return out
+    result = subprocess.run(
+        ["ssh", "-n", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
+         "-o", "ConnectTimeout=10", f"{USER}@{host}", cmd],
+        capture_output=True, text=True, timeout=60)
+    if result.returncode != 0 or not result.stdout.strip():
+        raise RuntimeError(f"no output from '{cmd}': {result.stderr.strip()}")
+    return result.stdout
 
-def get_isl_ports(islshow_out):
-    ports = []
-    for line in islshow_out.splitlines():
-        m = re.match(r'^\s*\d+:\s+(\d+)', line)
-        if m:
-            ports.append(m.group(1))
-    return ports
 
-def parse_portperf(portperf_out):
-    result = {}
-    for line in portperf_out.splitlines():
-        m = re.search(r'port\s+(\d+):\s+tx\s+(\d+)\s+KB/s\s+rx\s+(\d+)\s+KB/s', line)
-        if m:
-            result[m.group(1)] = (int(m.group(2)), int(m.group(3)))
-    return result
-
-def get_port_speed(switchshow_out, port):
-    for line in switchshow_out.splitlines():
-        if re.match(rf'^\s*{port}\s+', line):
-            for sp in sorted(SPEED_MAP.keys(), key=lambda x: -len(x)):
-                if sp in line:
-                    return SPEED_MAP[sp]
-    return 16
-
-def util_pct(kbps, speed_gbps):
-    capacity_kbps = speed_gbps * 1024 * 1024 / 8
-    return round(kbps / capacity_kbps * 100, 2)
-
-print(f"{'Switch':<20} {'Port':<6} {'Speed':>6} {'TX MB/s':>9} {'TX%':>7} {'RX MB/s':>9} {'RX%':>7} {'Status':<10}")
-print("-" * 85)
-
-any_warn = False
-
-for host in SWITCH_HOSTS:
-    host = host.strip()
+failed = False
+for host in HOSTS:
+    print(f"=== {host} ===")
     try:
-        islshow    = ssh_run(host, "islshow")
-        portperf   = ssh_run(host, "portperfshow")
-        switchshow = ssh_run(host, "switchshow")
-    except Exception as e:
-        print(f"{host:<20}  ERROR: {e}")
-        continue
+        for cmd in COMMANDS:
+            print(f"--- {cmd}\n{ssh_run(host, cmd)}")
+    except (OSError, RuntimeError, subprocess.TimeoutExpired) as e:
+        print(f"UNKNOWN: {host}: {e}", file=sys.stderr)
+        failed = True
 
-    isl_ports = get_isl_ports(islshow)
-    perf_data = parse_portperf(portperf)
-
-    for port in isl_ports:
-        tx_kbps, rx_kbps = perf_data.get(port, (0, 0))
-        speed = get_port_speed(switchshow, port)
-        tx_mbps = round(tx_kbps / 1024, 1)
-        rx_mbps = round(rx_kbps / 1024, 1)
-        tx_pct  = util_pct(tx_kbps, speed)
-        rx_pct  = util_pct(rx_kbps, speed)
-        status  = "OK"
-        if tx_pct > WARN_PERCENT or rx_pct > WARN_PERCENT:
-            status = "WARNING"
-            any_warn = True
-        print(f"{host:<20} {port:<6} {str(speed)+'G':>6} {tx_mbps:>9} {tx_pct:>7} {rx_mbps:>9} {rx_pct:>7} {status:<10}")
-
-print()
-sys.exit(1 if any_warn else 0)
+sys.exit(3 if failed else 0)
 ```
 ```perl
 #!/usr/bin/env perl
-# brocade_zoning_audit.pl
-# Usage: SWITCH_HOST=sw1 SWITCH_USER=admin perl brocade_zoning_audit.pl
+# brocade_zoning_audit.pl — read-only zoning check
+# Usage: SWITCH_HOST=sw1 SWITCH_USER=<user> perl brocade_zoning_audit.pl
+# Needs SSH key login, and the switch's host key already in known_hosts.
+# Exit codes: 0 = no findings, 1 = warnings, 2 = critical, 3 = UNKNOWN (could not check)
 
 use strict;
 use warnings;
 
-my $SWITCH_HOST   = $ENV{SWITCH_HOST}  // '192.168.1.10';
-my $SWITCH_USER   = $ENV{SWITCH_USER}  // 'admin';
-my $SSH_OPTS      = '-o StrictHostKeyChecking=no -o ConnectTimeout=10 -o BatchMode=yes';
-
-sub ssh_cmd {
-    my ($cmd) = @_;
-    return `ssh $SSH_OPTS ${SWITCH_USER}\@${SWITCH_HOST} "$cmd" 2>/dev/null`;
+my $host = $ENV{SWITCH_HOST} // '';
+my $user = $ENV{SWITCH_USER} // '';
+unless ($host =~ /^[\w.:-]+$/ && $user =~ /^[\w.-]+$/) {
+    print STDERR "UNKNOWN: set a valid SWITCH_HOST and SWITCH_USER\n";
+    exit 3;
 }
 
-my $cfgshow  = ssh_cmd('cfgshow');
-my $zoneshow = ssh_cmd('zoneshow');
+# Stop if there is no zoning data, so a failed check never looks clean
+my $out = `ssh -n -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 $user\@$host cfgshow`;
+if ($? != 0 || $out !~ /Defined configuration:/) {
+    print STDERR "UNKNOWN: no valid output from cfgshow on $host\n";
+    exit 3;
+}
 
-# --- Parse active config member zones ---
-my %active_zones;
-if ($cfgshow =~ /Effective configuration:\s*\n.*?cfg:\s*\S+\s*\n(.*?)(?:\n\s*\n|\z)/s) {
-    my $block = $1;
-    while ($block =~ /^\s+(\S+)/mg) {
-        $active_zones{$1} = 1;
+# Read both sections. Lines may be indented, and members may be on the
+# same line as the name or on the lines after it.
+my (%data, $section, $list);
+for my $line (split /\n/, $out) {
+    if ($line =~ /^\s*(Defined|Effective) configuration:/) {
+        ($section, $list) = ($1, undef);
+        next;
     }
-}
-
-# --- Parse alias definitions ---
-my %aliases;
-my $cur_alias;
-for my $line (split /\n/, $zoneshow) {
-    if ($line =~ /^alias:\s+(\S+)/) {
-        $cur_alias = $1;
-        $aliases{$cur_alias} = [];
-    } elsif ($cur_alias && $line =~ /^\s+(\S.+)$/) {
-        push @{$aliases{$cur_alias}}, split(/;\s*/, $1);
-    } elsif ($line =~ /^\S/ && $line !~ /^alias:/) {
-        $cur_alias = undef;
+    next unless $section;
+    my $rest = $line;
+    if ($line =~ /^\s*(cfg|zone|alias):\s*(\S+)\s*(.*)$/) {
+        $rest = $3;
+        $list = $data{$section}{$1}{$2} = [];
     }
+    next unless $list;
+    $rest =~ s/\\\s*$//;
+    push @$list, grep { length } map { s/^\s+|\s+$//gr } split /;/, $rest;
 }
 
-# --- Parse zone definitions ---
-my %zones;
-my $cur_zone;
-for my $line (split /\n/, $zoneshow) {
-    if ($line =~ /^zone:\s+(\S+)/) {
-        $cur_zone = $1;
-        $zones{$cur_zone} = [];
-    } elsif ($cur_zone && $line =~ /^\s+(\S.+)$/) {
-        push @{$zones{$cur_zone}}, split(/;\s*/, $1);
-    } elsif ($line =~ /^\S/ && $line !~ /^zone:/) {
-        $cur_zone = undef;
-    }
-}
-
+my %zones   = %{ $data{Defined}{zone}   // {} };
+my %aliases = %{ $data{Defined}{alias}  // {} };
+my %active  = %{ $data{Effective}{zone} // {} };
+my $wwn = qr/^[0-9a-fA-F]{2}(:[0-9a-fA-F]{2}){7}$/;
+my $dp  = qr/^\d+,\s*\d+$/;
 my @findings;
-my $zone_count = scalar keys %zones;
 
-print "=== Brocade Zoning Audit: $SWITCH_HOST ===\n";
-printf "Zones defined: %d  |  Active-config zones: %d\n\n", $zone_count, scalar keys %active_zones;
+push @findings, "CRIT  No active zoning configuration" unless %{ $data{Effective}{cfg} // {} };
+push @findings, "WARN  No zones found: check the cfgshow output by hand" unless %zones;
+
+print "=== Brocade Zoning Audit: $host ===\n";
+printf "Zones defined: %d  |  Active zones: %d\n\n", scalar(keys %zones), scalar(keys %active);
 
 for my $zone (sort keys %zones) {
-    my @members = @{$zones{$zone}};
-    my $member_count = scalar @members;
+    my @members = @{ $zones{$zone} };
+    push @findings, "WARN  Zone '$zone' has fewer than 2 members listed" if @members < 2;
+    push @findings, "INFO  Zone not active: $zone" unless exists $active{$zone};
 
-    if ($member_count < 2) {
-        push @findings, "WARN  Single-member zone: $zone ($member_count member)";
-    }
-
-    unless (exists $active_zones{$zone}) {
-        push @findings, "INFO  Zone not in active config: $zone";
-    }
-
-    my $dp_count  = grep { /^\d+,\d+$/ } @members;
-    my $wwn_count = grep { /^[0-9a-fA-F]{2}(:[0-9a-fA-F]{2}){7}$/ } @members;
-    if ($dp_count > 0 && $wwn_count > 0) {
-        push @findings, "WARN  Mixed d,p and WWN zoning in zone: $zone";
-    } elsif ($dp_count > 0) {
-        push @findings, "INFO  Domain,Port (d,p) zoning in zone: $zone — consider WWN zoning";
+    my $dp_count  = grep { $_ =~ $dp } @members;
+    my $wwn_count = grep { $_ =~ $wwn } @members;
+    if ($dp_count && $wwn_count) {
+        push @findings, "WARN  Zone '$zone' mixes domain,port and WWN members";
+    } elsif ($dp_count) {
+        push @findings, "INFO  Zone '$zone' uses domain,port members";
     }
 
     for my $member (@members) {
-        if ($member !~ /^\d+,\d+$/ && $member !~ /^[0-9a-fA-F]{2}(:[0-9a-fA-F]{2}){7}$/) {
-            unless (exists $aliases{$member}) {
-                push @findings, "CRIT  Zone '$zone' references undefined alias: $member";
-            }
-        }
+        next if $member =~ $dp || $member =~ $wwn || exists $aliases{$member};
+        push @findings, "CRIT  Zone '$zone' uses an undefined alias: $member";
     }
 }
 
-if (@findings) {
-    print "$_\n" for @findings;
-} else {
-    print "No issues found.\n";
-}
+print @findings ? map { "$_\n" } @findings : "No issues found.\n";
 
-print "\nDone.\n";
-exit scalar(grep { /^CRIT/ } @findings) ? 2
-     : scalar(grep { /^WARN/ } @findings) ? 1
-     : 0;
+# Work out the exit code first: "exit scalar(...) ? 2 : 0" would exit with the count
+my $rc = (grep { /^CRIT/ } @findings) ? 2
+       : (grep { /^WARN/ } @findings) ? 1
+       : 0;
+exit $rc;
 ```
 ```yaml
 ---
 # brocade_backup.yml
 # Usage: ansible-playbook -i inventory brocade_backup.yml
 # Inventory group: brocade_switches
-# Required vars: switch_user, backup_server, backup_path
+# Required vars: backup_user, backup_server, backup_path
 
 - name: Brocade Fabric OS — Configuration Backup
   hosts: brocade_switches
   gather_facts: false
   vars:
-    switch_user: admin
+    backup_user: svcbackup
     backup_server: 10.0.0.5
     backup_path: /backups/brocade
     date_stamp: "{{ lookup('pipe', 'date +%Y%m%d_%H%M%S') }}"
@@ -315,9 +211,13 @@ exit scalar(grep { /^CRIT/ } @findings) ? 2
     - name: Upload switch configuration via configupload (SCP)
       ansible.builtin.raw: >
         configupload -all -scp
-        {{ switch_user }}@{{ backup_server }}:{{ backup_path }}/{{ inventory_hostname }}_config_{{ date_stamp }}.txt
+        "{{ backup_server }},{{ backup_user }},{{ backup_path }}/{{ inventory_hostname }}_config_{{ date_stamp }}.txt"
       register: configupload_result
-      failed_when: "'ERROR' in configupload_result.stdout"
+      # Success needs Broadcom's success message. Needs SSH key login to the backup server.
+      # With Virtual Fabrics, also back up the separate file (configupload -vf).
+      failed_when: >-
+        configupload_result.rc != 0 or
+        'configUpload complete' not in configupload_result.stdout
 
     - name: Capture firmware version
       ansible.builtin.raw: firmwareshow
@@ -352,54 +252,31 @@ exit scalar(grep { /^CRIT/ } @findings) ? 2
 ```
 ```bash
 #!/bin/bash
-# brocade_daily_check.sh
-# Usage: SWITCH_HOST=<ip> SSH_USER=admin ./brocade_daily_check.sh
+# brocade_daily_check.sh — run the health check, and keep the result and error log
+# Usage: SWITCH_HOST=<ip> SWITCH_USER=<user> REPORT_DIR=<folder> ./brocade_daily_check.sh
+# Keep it in the same folder as brocade_fabric_health.sh.
+# Exit codes: 0 = OK, 2 = problem found, 3 = UNKNOWN (could not check)
+set -u
 
-SWITCH_HOST="${SWITCH_HOST:-192.168.1.10}"
-SSH_USER="${SSH_USER:-admin}"
-SSH_OPTS="-o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=10"
-FAIL=0
+: "${SWITCH_HOST:?set SWITCH_HOST}" "${SWITCH_USER:?set SWITCH_USER}" "${REPORT_DIR:?set REPORT_DIR}"
+DIR=$(cd "$(dirname "$0")" && pwd) || exit 3
+REPORT="${REPORT_DIR}/${SWITCH_HOST}_$(date +%Y%m%d_%H%M%S).txt"
+mkdir -p "$REPORT_DIR" && : > "$REPORT" || { echo "UNKNOWN: cannot write $REPORT" >&2; exit 3; }
 
-ssh_cmd() { ssh $SSH_OPTS "$SSH_USER@$SWITCH_HOST" "$1" 2>/dev/null; }
-check() {
-  local label="$1"; local result="$2"; local expect="$3"
-  if echo "$result" | grep -qiE "$expect"; then
-    echo "[FAIL] $label"; FAIL=$((FAIL+1))
-  else
-    echo "[OK]   $label"
-  fi
-}
+bash "$DIR/brocade_fabric_health.sh" > "$REPORT" 2>&1
+RC=$?
+case $RC in 0|2) ;; *) RC=3;; esac
 
-echo "=== Brocade Daily Check: $SWITCH_HOST — $(date) ==="
-
-SS=$(ssh_cmd "switchshow")
-if echo "$SS" | grep -qi "switchState.*Online"; then
-  echo "[OK]   Switch is Online"
-else
-  echo "[FAIL] Switch is NOT Online"; FAIL=$((FAIL+1))
+# Save the error log too. Review it by severity: not every entry is a fault.
+if ! ssh -n -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 \
+    "${SWITCH_USER}@${SWITCH_HOST}" "errdump" >> "$REPORT" 2>&1; then
+  echo "UNKNOWN: could not read errdump" >> "$REPORT"
+  [ "$RC" -eq 2 ] || RC=3
 fi
 
-FAULT_PORTS=$(echo "$SS" | awk '$NF ~ /Faulty|No_Module/' | wc -l | tr -d ' ')
-if [ "$FAULT_PORTS" -gt 0 ]; then
-  echo "[FAIL] $FAULT_PORTS port(s) in Faulty/No_Module state"; FAIL=$((FAIL+1))
-else
-  echo "[OK]   No faulty ports"
-fi
-
-FAB=$(ssh_cmd "fabricshow")
-SEG=$(echo "$FAB" | grep -ic "segmented" || true)
-check "Fabric not segmented" "$SEG" "^[1-9]"
-
-ERRS=$(ssh_cmd "errdump" | grep -c "Error" || true)
-if [ "$ERRS" -gt 0 ]; then
-  echo "[FAIL] $ERRS error(s) in errdump"; FAIL=$((FAIL+1))
-else
-  echo "[OK]   No errors in errdump"
-fi
-
-echo ""
-echo "Daily check: $FAIL failure(s)"
-[ "$FAIL" -gt 0 ] && exit 2 || exit 0
+cat "$REPORT"
+echo "Saved: $REPORT"
+exit "$RC"
 ```
 ```batch
 @echo off

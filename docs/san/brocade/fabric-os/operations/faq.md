@@ -33,7 +33,7 @@ A: Run `fipscfg --enable` after verifying all connected devices support FIPS-com
 ## Operations
 
 **Q: How do I perform a non-disruptive firmware upgrade on a Brocade switch?**
-A: Use `firmwaredownload -s` (single reboot) for non-disruptive upgrade on supported platforms. For chassis switches, upgrade one blade at a time using `firmwaredownload -b`. Verify ISL stability post-upgrade with `islshow`.
+A: Run `firmwaredownload` without `-s`, and upgrade one switch at a time. By default, directors update both CPs in turn to avoid disruption, which needs working High Availability (`hashow`). `-s` is single-CP mode, not a "non-disruptive" option. See [firmwareDownload](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/firmwareDownload_922.html).
 
 **Q: What is the correct procedure to add a new host to an existing zone?**
 A: Get the host HBA WWN with `nsshow`. Add to the zone: `zoneadd zonename --member <wwn>`. Save config: `cfgsave`. Enable: `cfgenable configname`. Verify with `zoneshow`.
@@ -52,7 +52,7 @@ A: Run `perfshow` or `toptalkers` to identify congested ports. Check BB credit z
 A: Weekly via `configupload` to a SFTP server. Back up before any firmware upgrade or zoning change. Store named configs with date stamps. Test restore on a lab switch annually.
 
 **Q: Can I restore a single zone without a full configuration restore?**
-A: Yes — export the zone database with `configupload -all`, edit the zone file, then `configdownload` the modified file. Alternatively, re-create the zone manually with `zonecreate` and `zoneadd` commands.
+A: Don't edit an exported file by hand. Broadcom warns that this skips safety checks and can cause unpredictable behavior. Make the changes with zoning commands such as `zonecreate` and `zoneadd` instead. See [configUpload](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/configUpload_922.html).
 
 ## See Also
 

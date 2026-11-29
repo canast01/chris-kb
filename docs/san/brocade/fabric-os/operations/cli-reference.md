@@ -501,10 +501,12 @@ cfgremove "<cfg_name>","<zone_name>"
 # Activate a zone config (makes zoning live — disrupts traffic in changed zones)
 cfgenable "<cfg_name>"
 
-# Save zone config to persistent storage (required — otherwise lost on reboot)
+# Save zoning changes without enabling a configuration (cfgenable also updates flash)
 cfgsave
 
-# Deactivate all zoning (emergency only — all devices see each other)
+# DANGER: turns off the active zoning. The default zone then applies to the whole fabric:
+# No Access stops all device access; All Access lets every device reach every other.
+# Run "defzone --show" first.
 cfgdisable
 
 # Abort uncommitted zone transaction
