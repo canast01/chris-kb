@@ -2,75 +2,59 @@
 tags:
   - dell
   - security
-description: "Access Control reference covering APEX Console RBAC Roles, API Token Management, SSO and SAML Integration, SCG Access Controls, General Controls."
+description: "Access basics for APEX storage: deployment type, account reviews, API keys and the support gateway."
 ---
 # APEX Storage as a Service — Access Control
 
 <div class="kb-summary">
-Access Control reference covering APEX Console RBAC Roles, API Token Management, SSO and SAML Integration, SCG Access Controls, General Controls.
+Access basics for APEX storage: deployment type, account reviews, API keys and the support gateway.
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
 ![APEX Storage as a Service — Access Control](../../../../../assets/storage-dell-apex-storage-as-a-service-security-access-contr.svg)
 
-> Part of the [APEX Storage as a Service](../index.md) reference.
-
----
+!!! warning "Check who does each task"
+    Dell publishes separate guides for **customer-managed** and **Dell-managed**
+    deployments. Use the guide for your deployment, and ask Dell to confirm any task
+    that isn't clear: [customer-managed block storage](https://www.dell.com/support/manuals/en-us/apex-data-storage-service/roles_response_cust_mgmd_adss_pub/block-storage-activities?guid=guid-657a6276-bae2-4a82-8f73-4f2f9c2f7051&lang=en-us) or
+    [Dell-managed system management](https://www.dell.com/support/manuals/en-in/apex-data-storage-service/roles_responsibilities_adss_colo_onprem_pub/system-management-activities?guid=guid-232c6c9c-5697-4e6a-b0eb-b57fd180829e&lang=en-us).
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** use your own account, with only the access you need
+- **Agreement:** check your Dell agreement for who does each task, and for response times
+- **Changes:** get approval before you change firewalls, hosts or storage
 
 ---
 
-## APEX Console RBAC Roles
+## Who has access
 
-| Role | Capabilities | Recommended Use |
-|---|---|---|
-| **Account Admin** | Full subscription management, user provisioning, service request creation, billing access | One or two named storage leads per account |
-| **Storage Admin** | Manage storage resources, view and acknowledge alerts, access performance and capacity dashboards | Day-to-day storage operations team |
-| **Viewer** | Read-only access to dashboards, capacity reports, consumption data, and health summaries | Capacity monitoring automation, finance teams, auditors |
+1. List who can use the Dell portals, SCG, the arrays and the hosts.
+2. Record the owner, reason and role for each account. Copy role names from each
+   product, because they differ between products and versions.
+3. Give each person and tool only the access it needs.
+4. Agree with Dell on who controls access to the arrays, including SSH and CLI access.
+5. Review access regularly, and remove it quickly when someone leaves or changes jobs.
 
-Assign the Viewer role to all non-operational accounts including monitoring integrations. Elevated roles should be assigned to named individuals only — avoid shared or generic accounts.
+## API keys
 
-## API Token Management
+- Use a separate key for each tool, and keep it in a password vault.
+- Use the lowest role that works, and check what that role allows in Dell AIOps.
+- Find out what uses a key before you revoke it, unless it may have leaked.
 
-| Control | Detail |
-|---|---|
-| **One service account per integration** | Create a dedicated APEX API service account for each consuming system (monitoring, automation, chargeback reporting). Never share credentials between integrations or teams. |
-| **Minimum role assignment** | Bind each service account to the Viewer role unless the integration explicitly requires write operations. Document and justify any service account with Storage Admin or Account Admin rights. |
-| **Token lifecycle** | APEX API tokens are short-lived OAuth 2.0 bearer tokens. Integrations must implement the client credentials flow to refresh tokens automatically. Do not cache tokens beyond their expiry. |
-| **Client secret rotation** | Rotate API client secrets every 90 days. Store client IDs and secrets in a secrets vault (HashiCorp Vault, AWS Secrets Manager, CyberArk, or equivalent). Never store credentials in source code, config files, or CI/CD environment variables in plaintext. |
-| **Revocation on staff change** | Revoke API credentials for service accounts tied to a departing team member's ownership immediately upon offboarding. Reassign ownership documentation to the team. |
+## Support gateway
 
-## SSO and SAML Integration
+- Limit the SCG web page (port 5700) to your admin network.
+- Use named accounts where they're supported, and review sign-ins and changes.
+- Don't open SCG to the internet. See [Network Requirements](../../architecture/ports/).
 
-APEX Console supports federated authentication via SAML 2.0. When SSO is configured:
+---
 
-| Control | Detail |
-|---|---|
-| **Identity provider integration** | Configure the APEX Console as a SAML service provider in your IdP (Okta, Azure AD, Ping Identity, etc.). Map IdP groups to APEX Console roles using attribute-based role assignment. |
-| **MFA enforcement** | MFA is enforced at the IdP level when SSO is active. Ensure your IdP policy requires MFA for all users accessing APEX. |
-| **Local account fallback** | Disable or restrict local (non-SSO) accounts after SSO is configured. Maintain one break-glass local admin account with a complex password stored in the vault, for use only when SSO is unavailable. |
-| **Session timeout** | Configure idle session timeout at the IdP to a maximum of 8 hours. APEX Console does not independently manage session lifetime when SSO is active. |
+## Verify
 
-## SCG Access Controls
-
-| Control | Detail |
-|---|---|
-| **Local admin password** | Change the SCG appliance default admin password at deployment. Rotate on a 90-day cycle aligned with other privileged credentials. |
-| **Network access restriction** | Restrict SCG management interface access to the storage management VLAN. The SCG does not require inbound connections from the internet — deny all inbound at the perimeter. |
-| **Gateway audit log** | Review SCG and CloudIQ gateway event logs monthly for unexpected registration, deregistration, or failed connectivity events. |
-
-## General Controls
-
-- Audit APEX Console user access quarterly. Remove accounts for personnel who have left or changed roles.
-- Enforce MFA for all human user accounts, either via SSO policy or the APEX Console's built-in MFA setting.
-- Do not use shared or team-named accounts for APEX Console access — all access should be attributable to a named individual.
-- Log and alert on Account Admin role assignment changes.
+- Every account and key has an owner and a reason
+- People who left no longer have access
+- Emergency access works, and each use is reviewed
 
 ---
 

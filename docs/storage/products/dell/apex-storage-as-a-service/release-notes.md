@@ -1,47 +1,33 @@
 ---
 tags:
   - dell
-description: "Version history and release notes for Dell Apex Storage-as-a-Service."
+description: "Where to find release notes for the products used with APEX storage."
 ---
 # Dell Apex Storage-as-a-Service — Release Notes
 
-*Applies to: Dell EMC Storage*
+*Applies to: APEX Storage-as-a-Service*
 
 <div class="kb-summary">
-Version history and release notes for Dell Apex Storage-as-a-Service.
+Where to find release notes for the products used with APEX storage.
 </div>
 
 ![Release Notes](../../../../assets/apex-storage-as-a-service-release-notes.svg)
 
-## Version History
+## Where to look
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+APEX storage is a service, so this page doesn't give it a version history. The old
+version table was removed because we couldn't find a Dell source for it.
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 2024.3 | 2024-Q3 | Apex STaaS 2024.3 — PowerMax NVMe tier addition | Not yet verified |
-| 2024.1 | 2024-Q1 | Apex STaaS 2024.1 — sustainability SLA module | Not yet verified |
-| 2023.3 | 2023-Q3 | Apex STaaS 2023.3 — PowerStore flex tier GA | Not yet verified |
-| 2023.1 | 2023-Q1 | Apex STaaS 2023.1 — burst capacity on-demand | Not yet verified |
-| 2022.3 | 2022-Q3 | Apex STaaS 2022.3 — PowerScale object tier | Not yet verified |
-
-## Key Terminology
-
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
-
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
+| Product | Where to find its version and changes |
+|---|---|
+| Storage array | Its management page, and Dell's release notes for that exact version |
+| Secure Connect Gateway | Its web page, and Dell's release notes for that exact version |
+| Dell AIOps | Dell's current release information |
+| Your APEX service | Notices from Dell, and your agreement |
 
 ## Upgrade Path
 
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+1. Read the release notes for the current version, the new version and any step between them.
+2. Check the supported upgrade path, and that your hosts, drivers and other products are compatible.
+3. Make sure your backups can be restored. A snapshot on the same array isn't a full backup.
+4. Follow [Install & Upgrade](operations/install-upgrade.md) to confirm who does each task.

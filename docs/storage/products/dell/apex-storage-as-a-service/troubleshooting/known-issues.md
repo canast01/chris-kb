@@ -4,52 +4,39 @@ tags:
   - apex
   - dell
   - known-issues
-description: "Dell APEX Storage is a Dell-managed STaaS offering. Hardware operational issues are handled by Dell directly. This page covers tenant-side issues such as..."
+description: "Connection and data problems with APEX storage, safe checks, and where to find official known issues."
 ---
 # Dell APEX Storage as a Service — Known Issues and Error Codes
 
 <div class="kb-summary">
-Dell APEX Storage is a Dell-managed STaaS offering. Hardware operational issues are handled by Dell directly. This page covers tenant-side issues such as portal access, data access, and connectivity requirements.
+Connection and data problems with APEX storage, safe checks, and where to find official known issues.
 
 *Applies to: Dell APEX Block Storage / File Storage / Object Storage*
 </div>
 ![Dell APEX Storage as a Service — Known Issues and Error Codes](../../../../../assets/storage-dell-apex-storage-as-a-service-troubleshooting-known.svg)
 
-
-
-
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-portal_and_management: "Portal and Management" {shape: rectangle}
-data_access: "Data Access" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> portal_and_management: investigate
-symptom -> data_access: investigate
-portal_and_management -> resolution
-data_access -> resolution
-```
-
 ## Before you begin
 
-- For hardware faults or array failures, contact **Dell APEX support** — Dell manages the hardware lifecycle.
-- Tenant responsibilities: maintain TCP 443 outbound to `apex.dell.com` and `cloudiq.dell.com`, and manage data access credentials.
+- **Access:** use your own account, with only the access you need
+- **Agreement:** check your Dell agreement for who does each task, and for response times
+- **Changes:** get approval before you change firewalls, hosts or storage
 
-## Portal and Management
+---
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| APEX portal shows `Array offline` | APEX | TCP 443 blocked from array management IP to apex.dell.com | Open outbound 443 from array management network; check `status.dell.com` for outage | N/A |
-| `Order not visible` in APEX portal after purchase | APEX | Order provisioning takes 24–72 hours after contract execution | Wait 72 hours; contact Dell APEX support if still missing | N/A |
+This page lists common situations, not official Dell defects. For known issues, check
+the release notes for your exact array, software and SCG versions, or ask Dell.
 
-## Data Access
+## Connections and data
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Storage not accessible after APEX delivery | APEX | Host zoning or masking not configured by customer | Configure FC zoning or iSCSI connectivity per underlying array type | N/A |
+| Situation | Possible cause | Safe check |
+|---|---|---|
+| SCG can't connect | One of its two main ports is blocked | Check outbound 443 **and** 8443 to every server in the [network rules](../../architecture/ports/) |
+| SCG can't connect through a proxy | The proxy decrypts its traffic | Add the Dell servers to the proxy's exclusion list |
+| A new API key doesn't work | It isn't ready yet | Wait 5 to 10 minutes, then check the key and its role |
+| A system isn't in the API results | Not every system was returned, or your key may not be able to see it | Compare the results with the portal. The health check reports UNKNOWN if the total doesn't match |
+| A host can't see its storage | Host access, zoning, network or path problem | Check who does each task, then follow [Diagnostics](../diagnostics/) |
+
+---
 
 ## See also
 

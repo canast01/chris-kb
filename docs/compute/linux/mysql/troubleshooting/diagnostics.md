@@ -350,8 +350,10 @@ SHOW BINARY LOG STATUS\G
 ## Step 7 — Collect diagnostic snapshot for escalation
 
 ```bash
-# All-in-one diagnostic capture
-{
+# Save the results in a new private file. Errors and prompts stay on the screen, so
+# check them. The file can contain query text and data, so review it before sharing.
+umask 077
+out=$(mktemp "$HOME/mysql-diag.XXXXXX") && {
   echo "=== MySQL version ==="
   mysql -u root -p -e "SELECT VERSION();"
   echo "=== Active processes ==="
@@ -370,7 +372,7 @@ SHOW BINARY LOG STATUS\G
   echo "=== Error log (last 100 lines) ==="
   sudo tail -100 /var/log/mysqld.log 2>/dev/null || \
     sudo tail -100 /var/log/mysql/error.log
-} 2>&1 > /tmp/mysql-diag-$(date +%F-%H%M).txt
+} > "$out" && echo "Results: $out (check the screen for errors)"
 ```
 
 

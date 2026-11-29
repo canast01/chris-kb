@@ -3,56 +3,55 @@ tags:
   - dell-apex-saas
   - faq
   - operations
-description: "Common questions about Dell APEX Storage as a Service operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations..."
+description: "Common questions about APEX storage: health, upgrades, capacity, encryption, backups and support."
 ---
 # Dell APEX Storage as a Service — Frequently Asked Questions
 
-*Applies to: Dell EMC Storage*
-
 <div class="kb-summary">
-Common questions about Dell APEX Storage as a Service operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Common questions about APEX storage: health, upgrades, capacity, encryption, backups and support.
+
+*Applies to: APEX Storage-as-a-Service*
 </div>
 ![Dell APEX Storage as a Service — Frequently Asked Questions](../../../../../assets/storage-dell-apex-storage-as-a-service-operations-faq.svg)
 
 ## General
 
-**Q: How do I check the current APEX Storage firmware version?**
-A: Log in to the APEX Console at console.apex.dell.com. Navigate to your storage service → Details → Software Version. Dell manages firmware updates automatically for APEX services.
+**Q: Which API can I use to check system health?**
+A: Dell's AIOps REST API can list systems and their health. See [API Reference](../cli-reference/). The guide used for that page doesn't cover APEX billing or subscriptions.
 
-**Q: How do I check the current Dell APEX Storage as a Service version?**
-A: `APEX Console → Storage Service → Details → Software Version`
-
-## Configuration
-
-**Q: What is the default performance tier for new APEX Storage volumes?**
-A: Performance tier is selected during service configuration. For most workloads, select 'Performance' (NVMe-backed). Use 'Standard' only for archival or low-IOPS workloads. Tier changes require a service reconfiguration request.
-
-**Q: How do I enable data-at-rest encryption for an APEX Storage service?**
-A: Encryption is enabled by default for all APEX Storage services. Dell manages the encryption keys unless you configure Customer-Managed Keys (CMK) via the APEX Console → Security → Encryption Settings.
+**Q: Is Dell AIOps the same as CloudIQ?**
+A: Dell AIOps is the new name for CloudIQ. Some Dell guides still use the old name.
 
 ## Operations
 
-**Q: How does Dell handle firmware upgrades for APEX Storage?**
-A: Dell handles all firmware upgrades as part of the APEX managed service. You receive advance notification of planned maintenance windows. APEX upgrades are non-disruptive for supported configurations. You cannot manually trigger or defer upgrades.
+**Q: Does Dell do all the upgrades?**
+A: Don't assume so. It depends on your deployment and agreement. Check the tasks in [Install & Upgrade](../install-upgrade/), and ask Dell to confirm them before any upgrade.
 
-**Q: What is the correct procedure to expand APEX Storage capacity?**
-A: In APEX Console, navigate to your service → Manage → Expand. Select additional capacity increment. Expansion is elastic — no hardware intervention required. Capacity is available within minutes for all-flash tiers.
+**Q: How do I add capacity?**
+A: Follow the steps in your Dell agreement, or ask your Dell contact. Confirm the cost, timing and any work needed on your hosts.
+
+**Q: How do I check usage and charges?**
+A: Use the reports named in your agreement. Don't work out a bill from array or health data, because it may be measured differently.
+
+## Security
+
+**Q: Is my data encrypted at rest?**
+A: Don't assume so. Check the settings and guide for your array, and find out who manages the keys and their backups.
 
 ## Troubleshooting
 
-**Q: APEX Console shows 'Service Health: Degraded'. What does it mean?**
-A: One or more components of your APEX service have reduced redundancy. Dell Support is automatically notified and a case is created. Review the alert details for estimated resolution time. Contact Dell Support if no case appears within 30 minutes.
+**Q: The health check returned 3. Is the system healthy?**
+A: That's unknown. Something failed, or some data is missing or too old. Check the system by hand.
 
-**Q: APEX Storage performance is below contracted SLA — where do I start?**
-A: Review APEX Console performance metrics. If below SLA, open a support case via the APEX Console — Dell will investigate infrastructure health. Review host-side I/O patterns (queue depth, block size) that may be limiting throughput.
+**Q: Where do I start if storage is slow?**
+A: Check the host paths, recent changes and the array. Then collect the details in [Diagnostics](../../troubleshooting/diagnostics/). Use the performance targets in your agreement.
 
 ## Backup and Recovery
 
-**Q: How is APEX Storage data protected?**
-A: APEX Storage includes built-in redundancy (RAID/erasure coding). For backup, you configure your own solution (Veeam, Commvault) targeting the APEX volumes. Dell does not manage application-level backups within the APEX service.
+**Q: Are snapshots enough?**
+A: No. Keep another copy away from the array, and test restoring it. See [Backup & Restore](../backup-restore/).
 
-**Q: Can I request a point-in-time restore for APEX Storage?**
-A: APEX Storage supports native snapshots (configure via APEX Console or REST API). Restore from a snapshot via the APEX Console → Storage → Snapshots → Restore. Restores are volume-level, not file-level.
+---
 
 ## See Also
 

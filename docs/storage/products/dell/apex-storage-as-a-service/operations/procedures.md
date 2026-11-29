@@ -2,12 +2,12 @@
 tags:
   - dell
   - operations
-description: "Procedures reference covering Incident Triage, Maintenance Window, Operational Tasks."
+description: "Safe steps for APEX incidents, maintenance, capacity requests, data protection and migrations."
 ---
 # APEX Storage as a Service — Procedures
 
 <div class="kb-summary">
-Procedures reference covering Incident Triage, Maintenance Window, Operational Tasks.
+Safe steps for APEX incidents, maintenance, capacity requests, data protection and migrations.
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
@@ -19,114 +19,74 @@ Procedures reference covering Incident Triage, Maintenance Window, Operational T
 ```d2
 direction: right
 
-incident_triage: "Incident Triage" {shape: rectangle}
-maintenance_window: "Maintenance Window" {shape: rectangle}
-operational_tasks: "Operational Tasks" {shape: rectangle}
-request_capacity_expansion: "Request Capacity Expansion" {shape: rectangle}
-open_a_support_case_from_apex_consol: "Open a Support Case from APEX Console" {shape: rectangle}
-configure_data_protection_policy: "Configure Data Protection Policy" {shape: rectangle}
+check: "Check hosts and health" {shape: rectangle}
+owner: "Confirm who does the task" {shape: rectangle}
+act: "Make the agreed change" {shape: rectangle}
+verify: "Test the result" {shape: rectangle}
 
-incident_triage -> maintenance_window
-maintenance_window -> operational_tasks
-operational_tasks -> request_capacity_expansion
-request_capacity_expansion -> open_a_support_case_from_apex_consol
-open_a_support_case_from_apex_consol -> configure_data_protection_policy
+check -> owner
+owner -> act
+act -> verify
 ```
+
+!!! warning "Check who does each task"
+    Dell publishes separate guides for **customer-managed** and **Dell-managed**
+    deployments. Use the guide for your deployment, and ask Dell to confirm any task
+    that isn't clear: [customer-managed block storage](https://www.dell.com/support/manuals/en-us/apex-data-storage-service/roles_response_cust_mgmd_adss_pub/block-storage-activities?guid=guid-657a6276-bae2-4a82-8f73-4f2f9c2f7051&lang=en-us) or
+    [Dell-managed system management](https://www.dell.com/support/manuals/en-in/apex-data-storage-service/roles_responsibilities_adss_colo_onprem_pub/system-management-activities?guid=guid-232c6c9c-5697-4e6a-b0eb-b57fd180829e&lang=en-us).
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** use your own account, with only the access you need
+- **Agreement:** check your Dell agreement for who does each task, and for response times
+- **Changes:** get approval before you change firewalls, hosts or storage
 
 ---
 
 ## Incident Triage
 
-**On alert or issue:**
-1. Log in to CloudIQ and check the health score and active alerts for the affected APEX system
-2. Review the anomaly timeline in CloudIQ to identify when the degradation began and correlate with any change activity
-3. Check the APEX console for any active Dell-managed maintenance or known service incidents
-4. If performance degradation is confirmed and not tied to a Dell maintenance window, open a Dell support case directly from the CloudIQ alert — Dell is responsible for infrastructure remediation
-5. If capacity is approaching the contracted limit, log in to the APEX console and initiate a capacity increase request
-
-| Symptom | Likely Cause | Action |
-|---|---|---|
-| APEX system performance degradation | Infrastructure fault (Dell-managed) or workload surge | Check CloudIQ health score and anomaly timeline; open Dell support case if hardware/infra fault |
-| Capacity alert: approaching contracted limit | Workload growth exceeding contracted amount | Log in to APEX console, review consumed capacity, contact Dell account team to amend contract |
-| System shows offline or unreachable | Dell-managed infrastructure outage or network issue | Check APEX console for service status, open P1 support case with Dell if not a planned window |
-| SLA breach concern (IOPS below SLA) | Workload exceeds SLA tier commitment | Collect CloudIQ performance data, open support case with Dell SLA breach evidence |
-| CloudIQ showing "Not Reporting" for APEX system | SCG connectivity failure | Check SCG appliance: `dsagw status`, `dsagw list-devices`, `dsagw connectivity-check` |
+1. Check whether applications and hosts can still use the storage.
+2. Run the [health check](../health-checks/). Treat exit code 3 as UNKNOWN.
+3. Review recent changes and planned maintenance.
+4. Collect the host details on the [Escalation](../../troubleshooting/escalation/) page **before** you change anything.
+5. Contact Dell using the support method and severity levels in your agreement.
 
 ## Maintenance Window
 
-Dell is responsible for APEX infrastructure maintenance. Customer responsibilities during Dell-scheduled windows:
-
-1. Confirm receipt of Dell's maintenance notification and acknowledge the scheduled window
-2. Assess potential workload impact during the window — notify application owners if I/O disruption is possible
-3. Confirm no customer-side changes (provisioning, workload migrations) are scheduled to overlap with the Dell window
-4. Monitor the APEX system in CloudIQ and the APEX console during the window
-5. After the window: confirm the system health score has returned to pre-maintenance baseline
-6. If the system did not recover automatically after the Dell window, open a Dell support case immediately
-
-## Operational Tasks
-
-| Task | Notes |
-|---|---|
-| Raise a capacity increase request | APEX Console → Subscriptions → Request Capacity |
-| Review monthly usage report | APEX Console → Billing & Usage; export for finance |
-| Add or modify user access | Administration → Users & Roles in APEX Console |
-| Open a support case | APEX Console → Support |
-| Review underlying platform health | Check PowerStore/PowerScale/PowerFlex management UI directly if needed |
-
----
+1. Confirm the time, the owner, the expected interruption and the rollback plan with Dell.
+2. Tell the application owners, and avoid other changes at the same time.
+3. Check host paths, health and backups before you start.
+4. Afterwards, check host paths and applications, and run the health check with new data.
+5. If something isn't right, stop and contact Dell.
 
 ## Request Capacity Expansion
 
-1. Log in to the APEX Console (console.dell.com/apex)
-2. Navigate to **Services** and select the relevant APEX service
-3. Click **Request Expansion** and specify the additional capacity required (in TB) and the desired tier
-4. Submit the request — Dell will review and provision the additional capacity within the contracted SLA (typically measured in days)
-5. Monitor the request status in **APEX Console → Support → Cases**
-6. After provisioning is confirmed by Dell, verify the new capacity is visible in **Services → Capacity** and update the CMDB
-
-## Open a Support Case from APEX Console
-
-1. Log in to the APEX Console and navigate to **Support → New Case**
-2. Select the affected service from the dropdown
-3. Enter a clear description of the issue, including symptoms, start time, and any steps already taken
-4. Attach relevant logs or screenshots to accelerate triage
-5. Set the severity level appropriate to the business impact (P1 for outage, P2 for degraded, P3/P4 for non-urgent)
-6. Submit — Dell support will acknowledge within the contracted response SLA and begin engagement
+1. Check current use, expected growth and the limits in your agreement.
+2. Ask Dell about the cost, delivery time, work involved and any interruption.
+3. Get approval, then send the request the way your agreement says.
+4. Afterwards, check the capacity on the array and in the report named in your agreement.
 
 ## Configure Data Protection Policy
 
-1. Log in to the APEX Console and navigate to **Data Protection**
-2. Select the service or volume group to protect
-3. Click **Assign Snapshot Policy** and choose or create a policy specifying:
-   - Snapshot frequency (hourly, daily, weekly)
-   - Retention count or period
-4. Apply the policy — snapshots begin on the next scheduled interval
-5. Verify the policy is active in **Data Protection → Policies** and confirm the first snapshot completes successfully
+1. Agree on what to protect, how often and how long to keep copies.
+2. Confirm who sets it up and which product manages it, then follow that product's guide.
+3. Check that old copies aren't removed until a newer copy has been checked.
+4. Test a restore to a new location. See [Backup & Restore](../backup-restore/).
 
-## Review SLA Compliance Report
+## Review Service Levels
 
-1. Log in to the APEX Console and navigate to **Reports → SLA Compliance**
-2. Set the reporting period (typically the previous calendar month)
-3. Review the report: available capacity, IOPS SLA met/missed, latency against SLA targets
-4. Export the report (PDF or CSV) for management distribution or finance review
-5. If any SLA breaches are identified, cross-reference with open support cases and request a Root Cause Analysis from Dell if applicable
+1. Use the service levels and reports in your agreement.
+2. Check the dates, units and how each number is measured.
+3. Send any differences to Dell, and keep copies of the evidence.
 
-## Initiate Service Migration (APEX Data Migration)
+## Plan a Migration
 
-1. Contact the Dell account team to request a formal migration plan — migrations between APEX service tiers or infrastructure platforms are Dell-managed
-2. Dell provides a migration assessment: data volume, estimated duration, and any downtime requirements
-3. Within the approved change window, Dell uses the APEX migration tooling to copy data from the source service to the destination service tier
-4. Monitor migration progress via the APEX Console and via the Dell support case
-5. After migration completes, validate: mount points accessible, data integrity confirmed, performance metrics within expected range
-6. Perform application-level validation with the application owners, then confirm cutover is complete
-7. Decommission the old service after a post-migration soak period (typically 5–10 business days)
+1. Agree on the method, owners, timing, downtime and rollback plan with Dell.
+2. Make a separate backup and test restoring it.
+3. Test the migration with a small workload first.
+4. Before the final switch, stop changes to the source and copy any remaining changes, as your migration plan says.
+5. Ask application owners to check the new copy.
+6. Keep the old copy until the owners approve its removal. Don't wipe anything because a set number of days has passed.
 
 ---
 

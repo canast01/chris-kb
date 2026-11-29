@@ -2,49 +2,55 @@
 tags:
   - dell
   - security
-description: "Encryption reference covering Encryption Controls, Key Points."
+description: "Encryption basics for APEX storage: check the array, its keys, host traffic and support connections."
 ---
 # APEX Storage as a Service — Encryption
 
 <div class="kb-summary">
-Encryption reference covering Encryption Controls, Key Points.
+Encryption basics for APEX storage: check the array, its keys, host traffic and support connections.
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
 ![APEX Storage as a Service — Encryption](../../../../../assets/storage-dell-apex-storage-as-a-service-security-encryption.svg)
 
-> Part of the [APEX Storage as a Service](../index.md) reference.
-
----
+!!! warning "Check who does each task"
+    Dell publishes separate guides for **customer-managed** and **Dell-managed**
+    deployments. Use the guide for your deployment, and ask Dell to confirm any task
+    that isn't clear: [customer-managed block storage](https://www.dell.com/support/manuals/en-us/apex-data-storage-service/roles_response_cust_mgmd_adss_pub/block-storage-activities?guid=guid-657a6276-bae2-4a82-8f73-4f2f9c2f7051&lang=en-us) or
+    [Dell-managed system management](https://www.dell.com/support/manuals/en-in/apex-data-storage-service/roles_responsibilities_adss_colo_onprem_pub/system-management-activities?guid=guid-232c6c9c-5697-4e6a-b0eb-b57fd180829e&lang=en-us).
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** use your own account, with only the access you need
+- **Agreement:** check your Dell agreement for who does each task, and for response times
+- **Changes:** get approval before you change firewalls, hosts or storage
 
 ---
 
-## Encryption Controls
+## Data on the array
 
-| Control | Detail |
-|---|---|
-| **APEX Console TLS** | The APEX Console web UI and REST API are served exclusively over HTTPS (TLS 1.2+). Certificate management is handled by Dell's cloud infrastructure. Customers do not manage these certificates. |
-| **SCG telemetry transmission** | The Secure Connect Gateway (SCG) forwards telemetry from on-premises hardware to CloudIQ over TLS 1.2 or higher. The SCG initiates all outbound connections; no inbound connectivity from Dell's cloud to the SCG is required. |
-| **API authentication encryption** | All APEX API requests use OAuth 2.0 client credentials. The token exchange and all subsequent API calls are protected by the same TLS layer as the console — credentials are never transmitted in plaintext. |
-| **Data-in-transit (replication / host I/O)** | Host I/O between servers and APEX-managed storage uses standard block or file protocols (FC, iSCSI, NFS, SMB). Encryption of these I/O paths is a network and host configuration concern — enable IPsec or in-flight encryption at the fabric or host level if required by policy. |
-| **PowerStore data-at-rest** | PowerStore supports Drive Encryption (D@RE) using self-encrypting drives managed through Unisphere. APEX does not alter this configuration — it is set during array deployment and follows the PowerStore security hardening guide. |
-| **PowerScale data-at-rest** | PowerScale supports DARE using the Self-Encrypting Drive (SED) feature. Key management can be delegated to an external KMIP server. APEX does not manage this — configure it per the PowerScale Security Configuration Guide. |
-| **PowerFlex data-at-rest** | PowerFlex supports volume-level encryption through the PowerFlex Data Security feature. Volumes can be individually encrypted with AES-256. APEX subscription does not change the encryption configuration — apply it via the PowerFlex Manager or REST API as part of storage provisioning. |
-| **Management network path** | Communication between on-premises hardware and the SCG appliance travels over the management VLAN. Isolate this path from untrusted networks. If a proxy is used for SCG outbound access, ensure TLS inspection is not applied to Dell cloud endpoints — certificate pinning will reject inspected connections. |
+APEX can use different arrays, so don't assume that data is encrypted or that keys
+are handled the same way. For each array:
 
-## Key Points
+1. Check the encryption status in the array's own tools, and save the result.
+2. Record where the keys are kept, who manages them and how they're backed up.
+3. Follow that array's guide to back up the keys. Keep them apart from the data.
+4. Test key recovery with Dell's help, not for the first time during an emergency.
 
-- APEX is a subscription and management overlay; it does not own or encrypt stored data.
-- Data-at-rest encryption is a platform-level control on the underlying hardware (PowerStore, PowerScale, PowerFlex).
-- Telemetry transmitted via SCG contains capacity metrics only — no user data or file content leaves the array through this path.
-- TLS 1.0 and 1.1 are not accepted by Dell's cloud endpoints.
+**Never reset, delete or replace keys to clear an error. You could lose access to the data.**
+
+## Data on the network
+
+- Check each protocol. Don't assume that Fibre Channel, iSCSI, NFS or SMB traffic is encrypted.
+- Check that the hosts, network and array all support an option before you turn it on.
+- Keep certificate checks on for all management and API connections.
+- Don't decrypt traffic between SCG and Dell. See [Network Requirements](../../architecture/ports/).
+
+## When a system is removed
+
+Before the system leaves, agree in writing on who wipes the data, how it's done and what
+proof you'll get. Don't wipe anything until the data owners confirm that they have
+working copies of everything they need.
 
 ---
 

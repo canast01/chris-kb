@@ -4,350 +4,170 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Dell APEX Storage-as-a-Service escalation: how to collect multipath, SCG, and CloudIQ diagnostics, open a support case via the APEX Console or Dell..."
+description: "How to collect host details safely and open a Dell support case for APEX storage."
 ---
 # APEX Storage as a Service — Escalation
 
 <div class="kb-summary">
-Dell APEX Storage-as-a-Service escalation: how to collect multipath, SCG, and CloudIQ diagnostics, open a support case via the APEX Console or Dell support portal, set severity, and follow the escalation path for storage outages and SLA-impacting events.
+How to collect host details safely and open a Dell support case for APEX storage.
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
 ![APEX Storage as a Service — Escalation](../../../../../assets/storage-dell-apex-storage-as-a-service-troubleshooting-escal.svg)
 
-
-
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-severity_levels: "Severity Levels" {shape: rectangle}
-preescalation_triage_checklist: "Pre-Escalation Triage Checklist" {shape: rectangle}
-stepbystep_data_collection: "Step-by-Step Data Collection" {shape: rectangle}
-how_to_open_an_apex_support_case: "How to Open an APEX Support Case" {shape: rectangle}
-escalation_path: "Escalation Path" {shape: rectangle}
-what_not_to_do: "What NOT to Do" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> severity_levels: investigate
-symptom -> preescalation_triage_checklist: investigate
-symptom -> stepbystep_data_collection: investigate
-symptom -> how_to_open_an_apex_support_case: investigate
-symptom -> escalation_path: investigate
-symptom -> what_not_to_do: investigate
-severity_levels -> resolution
-preescalation_triage_checklist -> resolution
-stepbystep_data_collection -> resolution
-how_to_open_an_apex_support_case -> resolution
-escalation_path -> resolution
-what_not_to_do -> resolution
-```
+!!! warning "Check who does each task"
+    Dell publishes separate guides for **customer-managed** and **Dell-managed**
+    deployments. Use the guide for your deployment, and ask Dell to confirm any task
+    that isn't clear: [customer-managed block storage](https://www.dell.com/support/manuals/en-us/apex-data-storage-service/roles_response_cust_mgmd_adss_pub/block-storage-activities?guid=guid-657a6276-bae2-4a82-8f73-4f2f9c2f7051&lang=en-us) or
+    [Dell-managed system management](https://www.dell.com/support/manuals/en-in/apex-data-storage-service/roles_responsibilities_adss_colo_onprem_pub/system-management-activities?guid=guid-232c6c9c-5697-4e6a-b0eb-b57fd180829e&lang=en-us).
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (for the array management interface); APEX Console admin role; Dell support portal account with ProSupport Plus contract linked to the APEX STaaS agreement
-- **Gather first:** affected volume names, host names, error messages from the host OS, and whether the issue is a connectivity failure, performance degradation, or a capacity/billing concern
-- **Scope:** confirm whether the issue affects a single host, all hosts in a cluster, or all volumes in the APEX STaaS pool
-- **Dell responsibility:** under APEX STaaS, Dell is responsible for infrastructure remediation. For hardware failures, drive replacements, and firmware updates, Dell dispatches a field engineer. Your role is to provide host-side diagnostics and coordinate access
+- **Access:** use your own account, with only the access you need
+- **Agreement:** check your Dell agreement for who does each task, and for response times
+- **Changes:** get approval before you change firewalls, hosts or storage
+
+- **Response times:** use the severity levels and response times in your Dell agreement
 
 ---
 
-## Severity Levels
+## Before you open a case
 
-| Severity | Criteria | Response SLA | Contact |
-|---|---|---|---|
-| P1 — Critical | Production storage completely unavailable; all hosts I/O blocked; no paths to array | 4 hours (24×7) | Open SR via APEX Console + call Dell support phone |
-| P2 — Major | Degraded: one path lost; slow I/O; some volumes inaccessible; workaround in place | 8 hours (24×7) | Open SR online |
-| P3 — Limited | Non-production issue; isolated volume; performance below expectations but data accessible | Next business day | Open SR online |
-| P4 — General | Billing query; usage report; capacity forecast; feature question | Best effort | APEX Console + Dell account team |
+- [ ] Note when the problem started and which applications, hosts and volumes it affects
+- [ ] Note any recent changes or maintenance
+- [ ] Save the host details below **before** you restart or change anything
+- [ ] Find your agreement details and the array's serial number or service tag
 
-## Pre-Escalation Triage Checklist
+## Collect details from a Linux host
 
-| Check | Command | Expected |
-|---|---|---|
-| Multipath paths available | `multipath -ll` (Linux) | At least one path per volume `active ready` |
-| SCSI errors in kernel log | `dmesg \| grep -i "scsi\|sd\|i2o"` | No `I/O error` or `path failure` messages |
-| iSCSI sessions established (if iSCSI) | `iscsiadm -m session` | Sessions for all target IPs |
-| FC HBA ports online (if FC) | `cat /sys/class/fc_host/host*/port_state` | `Online` for all HBA ports |
-| Array management accessible | Browse to array management IP | Login page loads |
-| SCG connected | SCG web UI → Status | Service: Running; Connection: Connected |
-| CloudIQ data current | CloudIQ → Monitoring | Last data < 15 min ago |
-| APEX Console status | APEX Console → Subscriptions → <your subscription> | Status: Active |
-
----
-
-## Step-by-Step Data Collection
-
-### 1. Collect host-side storage diagnostics (Linux)
+Save this as `host-storage-diag.sh`. It was tested with fake commands, not on a host
+connected to a Dell array. It changes no storage settings.
 
 ```bash
-# Multipath topology — shows all paths and their current state
-multipath -ll 2>&1 | tee /tmp/multipath-$(date +%F-%H%M%S).txt
+#!/bin/bash
+# host-storage-diag.sh - collect read-only storage details from a Linux host
+# Run it as root. It changes no storage settings. It saves files in a new private folder.
+# The files can contain host names, addresses and disk IDs, so review them before sharing.
+# Exit codes: 0 = everything was collected, 3 = something is missing (see the list)
 
-# kernel SCSI errors and path events (last 500 lines)
-dmesg | grep -iE "scsi|sd[a-z]|dm-|path|i2o|fail|error|reset" | tail -500 \
-  > /tmp/dmesg-storage-$(date +%F-%H%M%S).txt
+set -u
+umask 077
+out=$(mktemp -d "${HOME:?}/host-storage-diag.XXXXXX") || { echo "UNKNOWN: can't create a private folder"; exit 3; }
+missing=0
 
-# System log for SCSI / storage events
-grep -E "scsi|multipathd|iscsid|fcoe|HBA" /var/log/syslog | tail -200 \
-  > /tmp/syslog-storage-$(date +%F-%H%M%S).txt
+collect() {
+  local name=$1
+  shift
+  if ! command -v "$1" >/dev/null 2>&1; then
+    echo "NOT COLLECTED: $name ($1 is not installed)"
+    missing=1
+    return
+  fi
+  "$@" >"$out/$name.txt" 2>&1
+  local rc=$?
+  if [ "$rc" -ne 0 ]; then
+    echo "NOT COLLECTED: $name (exit code $rc, see $name.txt)"
+    missing=1
+  elif [ ! -s "$out/$name.txt" ]; then
+    echo "NOT COLLECTED: $name (no output)"
+    missing=1
+  fi
+}
 
-# iSCSI session details (if iSCSI)
-iscsiadm -m session -P 3 2>&1 > /tmp/iscsi-sessions.txt
+collect multipath multipath -ll
+collect multipath-paths multipathd show paths
+collect iscsi-sessions iscsiadm -m session
+collect disks lsblk -o NAME,SIZE,TYPE,TRAN,MODEL
+collect kernel-log dmesg
 
-# FC HBA state (if FC)
-for hba in /sys/class/fc_host/host*; do
-  echo "=== $hba ==="
-  cat $hba/port_name $hba/port_state $hba/speed 2>/dev/null
-done > /tmp/fc-hba-state.txt
+# Fibre Channel: record every port, whatever its state
+found=0
+for port in "${FC_ROOT:-/sys/class/fc_host}"/host*; do
+  [ -d "$port" ] || continue
+  found=1
+  if ! state=$(cat "$port/port_state" 2>/dev/null) || [ -z "$state" ]; then
+    echo "NOT COLLECTED: Fibre Channel state for ${port##*/}"
+    missing=1
+    state=UNKNOWN
+  fi
+  echo "${port##*/} $state" >>"$out/fc-ports.txt" || missing=1
+done
+[ "$found" -eq 1 ] || { echo "NOT COLLECTED: no Fibre Channel ports found"; missing=1; }
 
-# Disk error count from SMART (if accessible)
-for disk in /dev/sd*; do
-  smartctl -A $disk 2>/dev/null | grep -E "Reallocated|Uncorrectable|Pending" \
-    && echo "Checked: $disk"
-done > /tmp/smart-errors.txt
+echo "Files saved in: $out"
+if [ "$missing" -ne 0 ]; then
+  echo "INCOMPLETE: check each line above (iSCSI or Fibre Channel may not be used here)"
+  exit 3
+fi
+echo "OK: everything was collected. This does not mean the storage is healthy."
 ```
 
-
-```text title="Expected output"
-mpatha (360014056b2d45e00001000000010001) dm-0 DELL,COMPELLENT
-size=2.0T features='1 queue_if_no_path' hwhandler='1 alua' wp=rw
-|-+- policy='service-time 0' prio=50 status=active
-| |- 2:0:0:0 sda 8:0   active ready running
-| `- 3:0:0:0 sdb 8:16  active ready running
-`-+- policy='service-time 0' prio=10 status=enabled
-  |- 4:0:0:0 sdc 8:32  active ready running
-  `- 5:0:0:0 sdd 8:48  active ready running
-mpathb (360014056b2d45e00001000000010002) dm-1 DELL,COMPELLENT
-size=1.5T features='1 queue_if_no_path' hwhandler='1 alua' wp=rw
-|-+- policy='service-time 0' prio=50 status=active
-| `- 2:0:1:0 sde 8:64  active ready running
-`-+- policy='service-time 0' prio=10 status=enabled
-  `- 3:0:1:0 sdf 8:80  active ready running
-[  142.556234] sd 2:0:0:0: [sda] Assuming drive cache: write through
-[  156.234891] device-mapper: core: 4.47.0-ioctl (2023-03-01) initialised: dm-devel@redhat.com
-[  201.445123] scsi 4:0:0:0: Direct-Access-RDisk DELL COMPELLENT 0001 PQ: 0 ANSI: 5
-[ 2847.123456] multipathd: sdc: path reinstated
-[ 3021.987654] iscsid: Connection1:0: detected conn error (1011)
-Nov 15 10:23:45 storage-node-01 multipathd[1234]: dm-0: size change detected: old 2097152000 new 2097152000
-Nov 15 10:24:12 storage-node-01 iscsid: Connection1:0: login negotiation failed
-Nov 15 10:25:33 storage-node-01 kernel: [scsi_eh_0]: scsi_eh_0 timed out after 180 seconds
-Nov 15 10:26:01 storage-node-01 multipathd[1234]: mpatha: load table [0 4194304000 multipath 1 queue_if_no_path 0 1 1 service-time 0 1 1 8:0 1 1]
-Nov 15 10:27:15 storage-node-01 fcoe: [fcoe_ctlr_mode_set]: ENABLED
-=== /sys/class/fc_host/host2 ===
-0x500143800012a4b1
-Online
-16 Gbit
-=== /sys/class/fc_host/host3 ===
-0x500143800012a4
+```text title="Example output (test data)"
+Files saved in: /root/host-storage-diag.Ab12Cd
+OK: everything was collected. This does not mean the storage is healthy.
 ```
-### 2. Collect host-side diagnostics (Windows)
+
+Exit code 3 means something wasn't collected. That can be normal if the host doesn't
+use both iSCSI and Fibre Channel, but check every line.
+
+## Collect details from a Windows host
+
+Only the syntax of this example was checked. **It wasn't run on Windows.**
 
 ```powershell
-# Multipath status
-mpclaim -s -d | Out-File C:\Temp\mpclaim-$(Get-Date -Format yyyyMMdd-HHmmss).txt
+# Run as administrator. Use a new private folder, not a shared one.
+$out = Join-Path $env:USERPROFILE ("storage-diag-" + (Get-Date -Format yyyyMMdd-HHmmss))
+New-Item -ItemType Directory -Path $out -ErrorAction Stop | Out-Null
 
-# Disk management state
-Get-Disk | Select-Object Number, FriendlyName, OperationalStatus, HealthStatus | \
-  Export-Csv C:\Temp\disks.csv -NoTypeInformation
+# Multipath disks (needs the Multipath I/O feature)
+mpclaim -s -d | Out-File "$out\mpclaim.txt"
+if ($LASTEXITCODE -ne 0) { Write-Warning "mpclaim failed: the multipath details are missing" }
 
-# Event log for disk errors (last 4 hours)
+# Disks
+Get-Disk -ErrorAction Stop |
+  Select-Object Number, FriendlyName, OperationalStatus, HealthStatus |
+  Export-Csv "$out\disks.csv" -NoTypeInformation
+
+# Disk events from the last 4 hours. "No events were found" is different from an access error.
 $start = (Get-Date).AddHours(-4)
-Get-WinEvent -LogName System -StartTime $start |
-  Where-Object { $_.Id -in 7,11,15,51,52 -and $_.ProviderName -like "*Disk*" } |
-  Select-Object TimeCreated, Id, Message | Export-Csv C:\Temp\disk-events.csv -NoTypeInformation
+Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'disk'; StartTime = $start } -ErrorAction Continue |
+  Select-Object TimeCreated, Id, LevelDisplayName, Message |
+  Export-Csv "$out\disk-events.csv" -NoTypeInformation
 
-# iSCSI sessions (if iSCSI)
-Get-IscsiSession | Format-List | Out-File C:\Temp\iscsi-sessions.txt
+# iSCSI sessions (if you use iSCSI)
+Get-IscsiSession -ErrorAction Continue |
+  Select-Object InitiatorNodeAddress, TargetNodeAddress, IsConnected |
+  Export-Csv "$out\iscsi-sessions.csv" -NoTypeInformation
+
+"Files saved in: $out. Check every warning and error above before you rely on them."
 ```
 
-### 3. Collect SCG and CloudIQ diagnostics
+## Open the case
 
-```bash
-# SCG log bundle (SSH to SCG appliance)
-ssh admin@<scg-hostname>
-scg logs collect --output /tmp/scg-logs-$(date +%F).zip
-# OR: SCG web UI → Admin → Support Bundle → Download
+1. Contact Dell using the support method in your agreement. If production is down, call
+   Dell as well, using the number in your agreement.
+2. Describe the effect, the start time, recent changes and what you've checked.
+3. Remove passwords, keys and private details from the files. Upload them only to the
+   location Dell gives you for this case.
+4. Ask for the case number, the next step and the time of the next update.
+5. If the case isn't moving, follow the escalation steps in your agreement.
 
-# CloudIQ diagnostic bundle
-# Navigate to: CloudIQ → Monitoring → select the affected system → Actions → Download Diagnostics
-# Save as: cloudiq-diagnostics-<system-name>-<date>.zip
+## What NOT to do
 
-# APEX Console events
-# Navigate to: APEX Console → Subscriptions → <your subscription> → Events
-# Export the last 7 days of events as CSV
-```
-
-
-```text title="Expected output"
-admin@scg-prod-01's password: 
-Collecting SCG logs...
-Gathering system logs from /var/log/scg/
-Collecting configuration data...
-Compressing diagnostic bundle...
-Log bundle created successfully: /tmp/scg-logs-2024-01-15.zip
-Bundle size: 287 MB
-Timestamp: 2024-01-15T14:32:18Z
-SCG Version: 2.4.1.0
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Permission denied (publickey,password).` | Verify the SCG hostname is correct and your SSH credentials are valid; check with your infrastructure team if the admin account is locked. |
-    | `scg: command not found` | Ensure you are logged into the SCG appliance itself (not a different host) and that the scg CLI tool is installed in the PATH. |
-    | `Disk space insufficient for log collection (need 500 MB, have 120 MB available).` | Increase available space on the SCG appliance or specify an alternate output path on a mounted external volume. |
-### 4. Write the timeline
-
-```text
-APEX STaaS subscription: APEX-SUB-12345 (from APEX Console)
-Affected storage system: PowerStore 1000T SN: PST00xxxxxxxx
-SCG version: 5.18.0.1
-
-Affected hosts:
-  - linux-host-01.corp.local (RHEL 8.6) — 4 volumes
-  - linux-host-02.corp.local (RHEL 8.6) — 4 volumes
-
-Issue first observed: 2026-06-15 06:00 UTC
-Last known good I/O: 2026-06-15 05:45 UTC
-
-Error observed:
-  - multipath -ll shows all paths "faulty" for dm-2 and dm-3 (volumes prod-vol-01 and prod-vol-02)
-  - dmesg shows: "sd 2:0:0:0: [sdb] tag#0 FAILED Result: hostbyte=DID_NO_CONNECT driverbyte=DRIVER_OK"
-  - CloudIQ shows port NAS-A offline since 06:02 UTC
-
-Steps already taken:
-  - Verified SFP cables seated on both host HBAs
-  - Confirmed array management IP reachable from host
-  - Confirmed iSCSI target IP reachable (ping OK; iSCSI login failing)
-
-Changes in prior 24h:
-  - No host changes
-  - Dell notified us of a scheduled firmware update window — update was applied at 05:30 UTC
-
-Blast radius:
-  - 2 volumes inaccessible to 2 production hosts
-  - Database on prod-vol-01 offline
-```
-
----
-
-## How to Open an APEX Support Case
-
-**Via APEX Console** (preferred for STaaS issues):
-
-1. Sign in to **apex.dell.com** and navigate to **Subscriptions** → your STaaS subscription.
-2. Click **Create Support Request** (top right of the subscription page).
-3. Select the affected storage system and issue category.
-4. Under **Severity**, select P1 for production I/O blocked, P2 for degraded.
-5. Paste the timeline and host diagnostic summary.
-6. Upload attachments: multipath output, dmesg, SCG logs, CloudIQ diagnostics.
-
-**Via support.dell.com** (if APEX Console is unavailable):
-
-1. Go to **support.dell.com** and sign in.
-2. Click **Create Service Request** and search for your PowerStore / PowerFlex array by serial number.
-3. Under **Category**, select **Storage — Connectivity** or **APEX — STaaS SLA**.
-4. Complete the description with the timeline and host diagnostics.
-
-5. **For P1:** On the case confirmation page, use the phone number shown for your region. Call immediately — do not wait for email response. Tell the agent: "This is a P1 APEX STaaS production outage; case number [case-id]".
-
----
-
-## Escalation Path
-
-![APEX Storage as a Service — Escalation — Diagram](../../../../../assets/storage-dell-apex-storage-as-a-service-troubleshooting-escalation-diagram.svg)
-
----
-
-## What NOT to Do
-
-| Do NOT do this | Why | What to do instead |
+| Don't | Why | Do this instead |
 |---|---|---|
-| Remove and re-add failed multipath devices on the host before Dell diagnosis | Removes the evidence needed to identify whether the failure was I/O path, fabric, or array-side | Keep the failed paths in multipath; capture `multipath -ll` before any changes |
-| Reboot the affected hosts before collecting dmesg | dmesg output is lost on reboot | Save dmesg to a file first; reboot only after collection is complete or with Dell guidance |
-| Perform any firmware or driver updates on production hosts during the incident | Adds variables; can mask the root cause | Freeze all host changes during P1; communicate with Dell before any host-side action |
-| Contact Dell directly on the hardware serial number instead of the APEX subscription | Dell may route to the wrong team (hardware support vs STaaS service team) | Always open cases via APEX Console → your STaaS subscription; reference the subscription ID |
+| Remove failed paths or restart hosts first | You could lose evidence or more paths | Collect the details, then ask Dell |
+| Update firmware or drivers during the incident | It can hide the cause | Wait until you and Dell agree on a plan |
+| Delete data, volumes or snapshots to clear an error | You may not be able to get the data back | Ask Dell for a safe fix |
+| Send passwords or keys | Anyone who can read the case could use them | Remove them, and replace any that were shared |
 
----
-
-## Useful Commands for Case Updates
-
-```bash
-# Quick state snapshot — paste into every case update
-multipath -ll 2>&1 | head -40
-dmesg | grep -i "fail\|error\|path" | tail -20
-iscsiadm -m session 2>&1 || echo "Not using iSCSI"
-
-# CloudIQ: get system health via API
-TOKEN="<your-cloudiq-api-key>"
-curl -sk "https://cloudiq.dell.com/cloudiq/api/v1/systems" \
-  -H "Authorization: Bearer $TOKEN" | python3 -c "
-import sys, json
-for s in json.load(sys.stdin).get('results', []):
-    print(f\"{s['system_name']}: health={s.get('system_health_score')} last_seen={s.get('last_seen_timestamp')}\")
-"
-
-# Test connectivity to iSCSI target IP
-ping -c 4 <iscsi-target-ip>
-nc -zv <iscsi-target-ip> 3260
-
-# Test FC path connectivity
-systool -c fc_host -v | grep -E "node_name|port_name|port_state|speed"
-```
-
-
-```text title="Expected output"
-mpatha (36006016054d024002688c37e8e2e911) dm-0 DELL,APEX Storage
-size=2.0T features='1 queue_if_no_path' hwhandler='1 alua' wp=rw
-|-+- policy='service-time 0' prio=50 status=active
-| |- 2:0:0:0 sda 8:0  active ready running
-| `- 3:0:0:0 sdb 8:16 active ready running
-`-+- policy='service-time 0' prio=10 status=enabled
-  |- 4:0:0:0 sdc 8:32 active ready running
-  `- 5:0:0:0 sdd 8:48 active ready running
-[  245.123456] sd 2:0:0:0: [sda] Assuming drive cache: write through
-[  512.987654] scsi 3:0:0:0: Device offlined - not ready after error recovery
-[  1024.456789] Path sdb reinstated: fc_host3
-[  2048.112233] iSCSI: connection restored to 10.50.12.44:3260
-iscsi: iscsid is running
-iscsiadm: No active sessions.
-system-prod-01: health=95 last_seen=2024-01-15T14:32:18Z
-system-dr-02: health=78 last_seen=2024-01-15T14:28:05Z
-PING 10.50.12.44 (10.50.12.44) 56(84) bytes of data.
-64 bytes from 10.50.12.44: icmp_seq=1 time=2.14 ms
-64 bytes from 10.50.12.44: icmp_seq=2 time=2.08 ms
-64 bytes from 10.50.12.44: icmp_seq=3 time=2.11 ms
-64 bytes from 10.50.12.44: icmp_seq=4 time=2.09 ms
---- 10.50.12.44 statistics ---
-4 packets transmitted, 4 received, 0% packet loss, time 3004ms
-Connection to 10.50.12.44 3260 port [tcp/*] succeeded!
-node_name=0x5001405abcd12345
-port_name=0x5001405abcd12346
-port_state=Online
-speed=16Gbit
-node_name=0x5001405abcd12347
-port_name=0x5001405abcd12348
-port_state=Online
-speed=16Gbit
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag (already present) or import the CloudIQ CA certificate into your system trust store. |
-    | `iscsiadm: No active sessions.` | Verify iSCSI discovery is configured with `iscsiadm -m discovery -t sendtargets -p <target-ip>` and log in with `iscsiadm -m node --login`. |
-    **`nc: connect to 10.50.12.44 port 3260 (tcp) failed: No route to host`**
 ---
 
 ## Verify resolution
 
-- Confirm `multipath -ll` shows all expected paths `active ready` for all volumes
-- Verify application can write to the storage: write a small test file to each affected volume
-- Check CloudIQ dashboard — system health score returned to expected level; no offline ports
-- Monitor host syslog and dmesg for 30 minutes after resolution for any residual path errors
-- Request RCA from Dell for any P1 or P2 event (standard under ProSupport Plus)
+- Every expected host path is working
+- Applications can read and write their data
+- Dell explained the cause and any follow-up work, and it's all in the case notes
 
 ---
 

@@ -2,58 +2,58 @@
 tags:
   - dell
   - security
-description: "Hardening reference covering Hardening Checklist, Network Requirements Summary."
+description: "Security checklist for APEX storage: accounts, API keys, the support gateway, encryption and logs."
 ---
 # APEX Storage as a Service — Hardening
 
 <div class="kb-summary">
-Hardening reference covering Hardening Checklist, Network Requirements Summary.
+Security checklist for APEX storage: accounts, API keys, the support gateway, encryption and logs.
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
 ![APEX Storage as a Service — Hardening](../../../../../assets/storage-dell-apex-storage-as-a-service-security-hardening.svg)
 
-> Part of the [APEX Storage as a Service](../index.md) reference.
-
----
+!!! warning "Check who does each task"
+    Dell publishes separate guides for **customer-managed** and **Dell-managed**
+    deployments. Use the guide for your deployment, and ask Dell to confirm any task
+    that isn't clear: [customer-managed block storage](https://www.dell.com/support/manuals/en-us/apex-data-storage-service/roles_response_cust_mgmd_adss_pub/block-storage-activities?guid=guid-657a6276-bae2-4a82-8f73-4f2f9c2f7051&lang=en-us) or
+    [Dell-managed system management](https://www.dell.com/support/manuals/en-in/apex-data-storage-service/roles_responsibilities_adss_colo_onprem_pub/system-management-activities?guid=guid-232c6c9c-5697-4e6a-b0eb-b57fd180829e&lang=en-us).
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** use your own account, with only the access you need
+- **Agreement:** check your Dell agreement for who does each task, and for response times
+- **Changes:** get approval before you change firewalls, hosts or storage
 
 ---
 
 ## Hardening Checklist
 
-| Control | Standard | Action |
-|---|---|---|
-| **SCG software version** | Current GA release | Update the SCG appliance whenever Dell releases a new version. Outdated SCG versions may break telemetry delivery and SupportAssist connectivity, causing metering gaps that require manual correction. Check the SCG admin console for available updates at least monthly. |
-| **SCG redundancy** | Two SCG appliances per site | Deploy two SCG appliances and register each monitored array to both. A single SCG is a metering and support single point of failure. Both appliances should be on separate physical hosts to survive a host-level failure. |
-| **SCG network isolation** | Management VLAN only | Place SCG appliances on the storage management VLAN. Block access from general server VLANs. The SCG requires outbound HTTPS (443) to Dell cloud endpoints only — no inbound connections are required from external networks. |
-| **SCG outbound allowlist** | Dell cloud endpoints only | Permit SCG outbound TCP 443 to `esrs.dell.com`, `cloudiq.dell.com`, and `api.dell.com` (or the regional equivalents listed in the SCG deployment guide). Deny all other outbound destinations at the perimeter firewall. |
-| **API credential rotation** | Every 90 days | Rotate all APEX API client secrets on a 90-day cycle. Automate rotation where possible. Store credentials in a secrets vault — never in config files or version control. |
-| **MFA enforcement** | Enforced for all human users | Enable MFA on all Dell account users with APEX Console access. This is configured under account identity settings and applies to all users in the tenancy. Emergency break-glass accounts are exempt but must be logged and reviewed monthly. |
-| **IP allowlisting** | Corporate egress IPs only | Restrict APEX Console access to known corporate egress IP ranges or VPN exit nodes under account security settings. Review and prune stale CIDRs quarterly. |
-| **Audit log review** | Monthly | Review the APEX Console audit log monthly for unexpected access, failed authentication attempts, unscheduled configuration changes, and unexpected SCG registration or deregistration events. |
-| **SCG TLS validation** | Certificate pinning enabled | Do not deploy a TLS-inspecting proxy between the SCG and Dell cloud endpoints. Certificate pinning on the SCG will reject inspected connections, silently breaking telemetry delivery. Use a split-tunnel or allowlist exemption for SCG traffic. |
-| **Named service accounts per integration** | One account per consuming system | Create a dedicated APEX API service account for each consuming system (monitoring tool, CMDB, automation pipeline). Assign the Viewer role unless write access is explicitly required. Never share credentials between integrations. |
-| **Access review cadence** | Quarterly | Review all APEX Console user roles and service accounts on a quarterly basis. Revoke access for departed staff and contractors immediately; recertify remaining accounts annually at minimum. Document the review outcome in the CMDB. |
-| **Platform-level encryption** | Enabled at deployment | Verify that Dell-managed encryption is enabled on all APEX storage pools. Confirm encryption status is visible in the APEX Console under the storage pool details view. Do not disable encryption for performance testing without a formal change record. |
+| Area | What to do |
+|---|---|
+| Accounts | Use named accounts, the lowest role that works, and MFA where it's supported |
+| API keys | Use a separate key for each tool, and keep it in a vault. Replace keys on your security team's schedule, and revoke a leaked key straight away |
+| SCG web page | Limit port 5700 to your admin network |
+| SCG traffic to Dell | Allow outbound 443 **and** 8443 to the servers in Dell's guide |
+| TLS inspection | Don't decrypt traffic between SCG and Dell |
+| SCG updates | Follow Dell's guide for your version. Plan for a short gap in monitoring |
+| Encryption | Check each array, and test key recovery. See [Encryption](../encryption/) |
+| Logs | Find out which logs each product keeps, then send them to your log system if that's supported |
+| Scripts | Keep certificate checks on, and never put passwords in commands or files |
 
 ## Network Requirements Summary
 
-| Destination | Port | Direction | Purpose |
-|---|---|---|---|
-| `esrs.dell.com` | TCP 443 | Outbound from SCG | Secure Connect Gateway telemetry upload |
-| `cloudiq.dell.com` | TCP 443 | Outbound from SCG | CloudIQ metric ingestion |
-| `api.dell.com` | TCP 443 | Outbound from management hosts | APEX API access |
-| Array management interface | TCP 443 / 8443 | SCG to array | Array registration and metric collection |
-| SCG admin console | TCP 443 | Management hosts to SCG | SCG configuration and update management |
+Use the full [Network Requirements](../../architecture/ports/) page, and check it against
+the current Dell guide before you change a firewall. Allowing only 443 isn't enough for
+SCG 5.x Virtual Edition, because it also needs **8443**.
 
-All other inbound connections to the SCG should be denied by default. SCG appliances do not require inbound access from the internet.
+---
+
+## Verify
+
+- SCG is connected, and Dell AIOps shows recent data
+- Port 5700 can be reached only from the admin network
+- No script turns off certificate checks or contains a password
 
 ---
 

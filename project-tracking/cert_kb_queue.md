@@ -7331,7 +7331,21 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     Hat/IBM versions, security notices and support; the made-up keys and other sample
     output; other commands, scripts and thresholds; client key replacement steps;
     encryption, RGW, CephFS and mirroring setup; and the "Applies to: Reef" labels.
-- [ ] storage/products/dell/apex-storage-as-a-service
+- [x] storage/products/dell/apex-storage-as-a-service
+  - B1 (2026-11-29): read all 26 pages and edited 23. Removed unsupported APIs (5
+    hosts), billing scripts, roles, menu steps, response times, versions, made-up output
+    and 3 diagrams. Dell's AIOps API guide 1.1.0 doesn't mention APEX billing. Used Dell's
+    SCG 5.x VE port list (443 and 8443 out, 5700 in). Removed `scg`, `dsagw` and `dcicli`
+    as UNVERIFIED (not proven invalid). New scripts: AIOps health (43 tests), host details
+    (14 tests) and a Windows example (syntax only). **Nothing was run on real systems.**
+    Also fixed: `Get-WinEvent -StartTime` (CyberArk, Veeam), redirect order (Nutanix, FoD,
+    MySQL), and Nutanix NCC reporting success when it didn't run (9 tests).
+    **Dell's sites refuse automated requests (403): don't fetch them with any tool.** No
+    rule uses a Dell source, so Dell-only facts have no Check 73 rule. Follow-up: who does
+    each upgrade task (Dell's table columns were lost), Dell's current docs, APEX public
+    cloud services, `esrs.dell.com` on other Dell pages (check each product's docs), and
+    the secure-connect-gateway section (not in this queue; it uses `dsagw` throughout,
+    including stop and update).
 - [ ] storage/products/dell/cloudiq
 - [ ] storage/products/dell/cod
 - [ ] storage/products/dell/data-domain

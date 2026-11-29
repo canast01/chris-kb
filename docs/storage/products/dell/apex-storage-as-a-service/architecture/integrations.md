@@ -2,41 +2,36 @@
 tags:
   - architecture
   - dell
-description: "Integrations reference covering Notes on APEX Management Boundaries."
+description: "How APEX storage connects to Dell AIOps, the support gateway, the arrays and your own tools."
 ---
 # APEX Storage as a Service — Integrations
 
 <div class="kb-summary">
-Integrations reference covering Notes on APEX Management Boundaries.
+How APEX storage connects to Dell AIOps, the support gateway, the arrays and your own tools.
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
 ![APEX Storage as a Service — Integrations](../../../../../assets/storage-dell-apex-storage-as-a-service-architecture-integrat.svg)
 
-> Part of the [APEX Storage as a Service](../index.md) reference.
-
----
-
-| Integration | Notes |
+| Connection | What to know |
 |---|---|
-| APEX Console | Primary management interface for subscriptions, billing, capacity requests, and support cases |
-| APEX REST API | `https://api.dell.com` — programmatic access to systems, subscriptions, capacity, and metrics |
-| CloudIQ | Health scoring and alerting for APEX systems; APEX systems appear in CloudIQ by underlying hardware model |
-| Secure Connect Gateway (SCG) | Telemetry pipeline from on-premises hardware to CloudIQ and Dell support |
-| Dell field service | Hardware replacement and capacity additions are Dell-managed via APEX Console service requests |
+| Dell AIOps (formerly CloudIQ) | Shows system health, and has a [REST API](../../operations/cli-reference/) |
+| Secure Connect Gateway (SCG) | Connects supported products to Dell for alerts, remote support and inventory. See [Network Requirements](../ports/) |
+| APEX Console | Check your agreement for which tasks and reports it includes |
+| Storage arrays | Use each array's own guide for host and management settings |
+| Your own tools | Use documented APIs only. The AIOps guide used here doesn't cover APEX billing or subscriptions |
 
 ## Notes on APEX Management Boundaries
 
-| Task | Interface |
-|---|---|
-| Order / provision new APEX system | APEX Console (console.dell.com) |
-| Resize contracted capacity | APEX Console → Subscription → Modify |
-| Create / delete volumes | APEX Console or APEX Block API |
-| Monitor health and alerts | CloudIQ (console.dell.com/cloudiq) |
-| View billing / consumption | APEX Console → Billing or Subscription API |
-| Performance metrics | APEX Block API or CloudIQ API |
-| Firmware upgrades | Dell-managed (SaaS — no customer action required) |
-| Hardware replacement | Dell field service — no customer CLI |
+!!! warning "Check who does each task"
+    Dell publishes separate guides for **customer-managed** and **Dell-managed**
+    deployments. Use the guide for your deployment, and ask Dell to confirm any task
+    that isn't clear: [customer-managed block storage](https://www.dell.com/support/manuals/en-us/apex-data-storage-service/roles_response_cust_mgmd_adss_pub/block-storage-activities?guid=guid-657a6276-bae2-4a82-8f73-4f2f9c2f7051&lang=en-us) or
+    [Dell-managed system management](https://www.dell.com/support/manuals/en-in/apex-data-storage-service/roles_responsibilities_adss_colo_onprem_pub/system-management-activities?guid=guid-232c6c9c-5697-4e6a-b0eb-b57fd180829e&lang=en-us).
+
+Agree on who does each of these tasks **before** you go live: volumes and host access,
+zoning, upgrades, snapshots, backups, key backups, user access, monitoring, capacity,
+hardware repairs and secure removal.
 
 ---
 

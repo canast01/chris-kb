@@ -210,7 +210,7 @@ Method 2: Manual log collection
 
 ```powershell
 # Windows Event log for Veeam errors (last 24 hours)
-Get-WinEvent -LogName Application -StartTime (Get-Date).AddHours(-24) |
+Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = (Get-Date).AddHours(-24) } |
   Where-Object { $_.ProviderName -like "Veeam*" -and $_.LevelDisplayName -in "Error","Warning" } |
   Select-Object TimeCreated, LevelDisplayName, Message | Format-List
 ```

@@ -118,8 +118,8 @@ Copy-Item "$logPath\PrivateArk.log" C:\Temp\
 
 # Windows Event logs from Vault server (Application + System, last 48h)
 $start = (Get-Date).AddHours(-48)
-Get-WinEvent -LogName Application -StartTime $start | Export-Csv C:\Temp\AppEventLog.csv -NoTypeInformation
-Get-WinEvent -LogName System    -StartTime $start | Export-Csv C:\Temp\SysEventLog.csv -NoTypeInformation
+Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = $start } | Export-Csv C:\Temp\AppEventLog.csv -NoTypeInformation
+Get-WinEvent -FilterHashtable @{ LogName = 'System'; StartTime = $start } | Export-Csv C:\Temp\SysEventLog.csv -NoTypeInformation
 
 # PVWA logs
 $pvwaLog = "C:\inetpub\wwwroot\PasswordVault\Logs"

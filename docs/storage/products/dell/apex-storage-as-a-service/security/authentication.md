@@ -2,39 +2,53 @@
 tags:
   - dell
   - security
-description: "APEX STaaS authentication: CloudIQ portal SSO with SAML 2.0, API OAuth2 token generation, MFA enforcement policy, and service account credential rotation."
+description: "Sign-in basics for APEX storage: named accounts, MFA and safe handling of Dell AIOps API keys."
 ---
 # APEX Storage as a Service — Authentication
 
 <div class="kb-summary">
-APEX STaaS authentication: CloudIQ portal SSO with SAML 2.0, API OAuth2 token generation, MFA enforcement policy, and service account credential rotation.
+Sign-in basics for APEX storage: named accounts, MFA and safe handling of Dell AIOps API keys.
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
 ![APEX Storage as a Service — Authentication](../../../../../assets/storage-dell-apex-storage-as-a-service-security-authenticati.svg)
 
-> Part of the [APEX Storage as a Service](../index.md) reference.
-
----
-
-- **APEX Console**: Dell account-based authentication with optional SSO/federation via Azure AD or Okta configured under Console Settings
-- **APEX REST API**: OAuth2 client credentials (client ID + client secret) generated in APEX Console → Settings → API Keys; access tokens valid for 3600 seconds
-- **Underlying platforms**: PowerStore/PowerScale/PowerFlex management authentication is separate and follows each platform's local or LDAP configuration
----
-
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** use your own account, with only the access you need
+- **Agreement:** check your Dell agreement for who does each task, and for response times
+- **Changes:** get approval before you change firewalls, hosts or storage
+
+---
+
+## People
+
+- Use named accounts, and turn on multifactor authentication (MFA) wherever it's supported.
+- The Dell portals and the arrays may use separate accounts. Check each product's guide
+  before you set up single sign-on (SSO).
+- Test SSO with a second account before you change the main sign-in method.
+- Keep emergency access in a vault, limit who can use it, and review every use.
+
+## Dell AIOps API keys
+
+1. Create the key in Dell AIOps under **Admin / Integrations / API**.
+2. Put the client ID and secret straight into a password vault.
+3. Wait 5 to 10 minutes before you use the key.
+4. Use a separate key for each tool, with only the access it needs.
+5. When you replace a key, test the new one before you remove the old one. If a key may
+   have leaked, revoke it straight away.
+
+Tokens expire, but Dell's guide doesn't say when, so don't assume a set time. Keep
+certificate checks on, because the token request contains the secret.
+
+Source: [Dell AIOps: make your first calls](https://developer.dell.com/apis/807bd70d-d125-4ee6-9a41-4f61af66cffa/versions/1.1.0/docs/First-API-call.md)
 
 ---
 
 ## Related Reference
 
-- [Standard LDAP Integration](../../../../../security/ldap-integration/index.md) — field reference, service account standards, TLS requirements, and connectivity testing
-- [Standard SAML Configuration](../../../../../security/saml-configuration/index.md) — SP/IdP setup, Azure AD and Okta steps, attribute mapping, and security requirements
+- [Standard LDAP Integration](../../../../../security/ldap-integration/index.md)
+- [Standard SAML Configuration](../../../../../security/saml-configuration/index.md)
 
 ---
 

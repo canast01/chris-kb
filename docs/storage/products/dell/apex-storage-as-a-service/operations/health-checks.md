@@ -2,34 +2,33 @@
 tags:
   - dell
   - operations
-description: "APEX STaaS health checks: CloudIQ health score review, capacity threshold alerts, latency trending, and dcicli command verification from SCG."
+description: "Health checks for APEX storage: Dell AIOps health, recent contact, host paths and your agreement."
 ---
 # APEX Storage as a Service — Health Checks
 
 <div class="kb-summary">
-APEX STaaS health checks: CloudIQ health score review, capacity threshold alerts, latency trending, and `dcicli` command verification from SCG.
+Health checks for APEX storage: Dell AIOps health, recent contact, host paths and your agreement.
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
+![Daily Checks](../../../../../assets/storage-dell-apex-storage-as-a-service-hc-daily-checks.svg)
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** use your own account, with only the access you need
+- **Agreement:** check your Dell agreement for who does each task, and for response times
+- **Changes:** get approval before you change firewalls, hosts or storage
 
 ---
 
 ## Run This Routine
 
-1. **Service health:** APEX Console → Services — all services Active
-2. **Capacity consumption:** APEX Console → Consumption — check against committed capacity
-3. **Performance metrics:** review IOPS and latency trends in APEX Console
-4. **Support case status:** check any open support cases related to service health
-5. **Billing alerts:** review any billing or consumption threshold alerts
-6. **SLA compliance:** verify uptime metrics meet contracted SLA in APEX Console
-7. **Data protection status:** verify snapshots and replication are completing per schedule
+1. **Health:** run `aiops_health.py`, and look into exit codes 2 and 3
+2. **Recent contact:** check that each system reported recently
+3. **Host paths:** check the multipath, iSCSI or Fibre Channel status on your hosts
+4. **Maintenance:** check for planned work with your Dell contact
+5. **Capacity and billing:** use the reports named in your Dell agreement
+6. **Support cases:** review any open cases
 
 ---
 
@@ -37,118 +36,60 @@ APEX STaaS health checks: CloudIQ health score review, capacity threshold alerts
 
 ![Daily Checks](../../../../../assets/storage-dell-apex-storage-as-a-service-hc-daily-checks.svg)
 
-| Check | Command | Notes |
-|---|---|---|
-| [ ] Log in to the Dell APEX console and review the Dashboard for any active service alerts | | |
-| [ ] Check current committed vs. consumed capacity | | flag if consumed capacity exceeds 80% of the contracted amount |
-| [ ] Confirm all APEX systems are showing healthy in CloudIQ | | health score >= 80 |
-| [ ] Confirm no Dell-scheduled maintenance windows are active or pending | | |
+| Check | What to look for |
+|---|---|
+| [ ] System health | Every system is listed and "Good" |
+| [ ] Last contact | Every system reported recently. An old "Good" result proves nothing about today |
+| [ ] Host paths | Every path you expect is working |
+| [ ] Capacity | Usage is within the limits in your agreement |
 
 ## Health Check Commands
 
 ![Health Check Commands](../../../../../assets/storage-dell-apex-storage-as-a-service-hc-health-check-commands.svg)
 
+Get the script from the [Scripts](../scripts/) page.
+
 ```bash
-# Authenticate to Dell APEX API
-APEX_TOKEN="<your_apex_api_token>"
-APEX_BASE="https://apigw.dell.com/apex/v1"
-
-# List all APEX storage systems and their health scores
-curl -s -H "Authorization: Bearer ${APEX_TOKEN}" \
-  "${APEX_BASE}/storage-systems" | \
-  jq '.results[] | {name: .name, health_score: .health_score, status: .status, type: .type}'
-
-# Check capacity consumed vs contracted for each system
-curl -s -H "Authorization: Bearer ${APEX_TOKEN}" \
-  "${APEX_BASE}/storage-systems" | \
-  jq '.results[] | {name: .name, contracted_tb: .contracted_capacity_tb, consumed_tb: .consumed_capacity_tb, percent_consumed: (.consumed_capacity_tb / .contracted_capacity_tb * 100)}'
-
-# Check for any active alerts on APEX systems via CloudIQ API
-CLOUDIQ_TOKEN="<your_cloudiq_api_token>"
-curl -s -H "Authorization: Bearer ${CLOUDIQ_TOKEN}" \
-  "https://apigw.dell.com/cloudiq/v1/alerts?filter=state%20eq%20%22ACTIVE%22" | \
-  jq '.results[] | select(.severity == "CRITICAL") | {resource: .resource_name, description: .description}'
+# Load AIOPS_CLIENT_ID and AIOPS_CLIENT_SECRET from your password vault first.
+# Don't type the secret in a command: it can be saved in your shell history.
+python3 aiops_health.py
+echo "Exit code: $?"
 ```
 
-
-```text title="Expected output"
-{
-  "name": "APEX-SYS-001",
-  "health_score": 95,
-  "status": "HEALTHY",
-  "type": "PowerFlex"
-}
-{
-  "name": "APEX-SYS-002",
-  "health_score": 87,
-  "status": "HEALTHY",
-  "type": "PowerStore"
-}
-{
-  "name": "APEX-SYS-003",
-  "health_score": 72,
-  "status": "DEGRADED",
-  "type": "Unity"
-}
-{
-  "name": "APEX-SYS-001",
-  "contracted_tb": 500,
-  "consumed_tb": 385.2,
-  "percent_consumed": 77.04
-}
-{
-  "name": "APEX-SYS-002",
-  "contracted_tb": 1000,
-  "consumed_tb": 642.8,
-  "percent_consumed": 64.28
-}
-{
-  "name": "APEX-SYS-003",
-  "contracted_tb": 250,
-  "consumed_tb": 248.5,
-  "percent_consumed": 99.4
-}
-{
-  "resource": "APEX-SYS-003-NODE-04",
-  "description": "Drive failure detected on enclosure 2, slot 8"
-}
-{
-  "resource": "APEX-SYS-001-CONTROLLER-B",
-  "description": "Controller temperature threshold exceeded"
-}
+```text title="Example output (test data)"
+OK: all 2 systems are Good and reported recently
+Exit code: 0
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (401) Unauthorized` | Verify the APEX_TOKEN and CLOUDIQ_TOKEN are valid and not expired by regenerating them in the Dell APEX console. |
-    | `jq: error (at <stdin>:1): Cannot index null with string "results"` | Confirm the API endpoint URLs are correct and the API gateway is reachable; check for typos in APEX_BASE and CloudIQ URLs. |
+| Exit code | Meaning | What to do |
+|---|---|---|
+| 0 | Every system was returned, reported recently and is "Good" | No action |
+| 2 | At least one system isn't "Good" | Check it in Dell AIOps and contact Dell if needed |
+| 3 | UNKNOWN: an error, or data that's missing, incomplete, repeated or out of date | Check by hand. **Don't treat it as healthy** |
+
 ## Change Readiness
 
-- [ ] Contracted capacity headroom is sufficient for the planned workload increase (consumed < 80% of contracted)
-- [ ] The current SLA tier is appropriate for the planned workload's performance requirements
-- [ ] Check the APEX console for any Dell-scheduled maintenance windows that overlap with the planned change
-- [ ] If the workload increase is expected to exceed contracted capacity, contact Dell account team before the change to initiate a contract amendment
-- [ ] Confirm CloudIQ is reporting the APEX system as healthy before proceeding
+- [ ] You know who does each part of the change, and Dell has confirmed anything unclear
+- [ ] The change doesn't overlap with planned maintenance
+- [ ] There's enough capacity under your agreement
+- [ ] The health check returned 0
+- [ ] You've saved the current host path status to compare later
 
 ## Post-Change Validation
 
 ![Post-Change Validation](../../../../../assets/storage-dell-apex-storage-as-a-service-hc-post-change-validation.svg)
 
-- [ ] APEX system health score in CloudIQ has returned to the pre-change baseline (>= 80)
-- [ ] No new CRITICAL alerts generated after the change
-- [ ] Capacity consumption is within the expected range — no unexpected increase
-- [ ] SLA tier remains appropriate and IOPS commitments are being met
-- [ ] SCG is reporting the APEX system as CONNECTED
-- [ ] Application owners confirm no user-visible impact following the change
+- [ ] The health check returned 0, using data from **after** the change
+- [ ] Every expected host path is working
+- [ ] Application owners confirmed that their applications work
+- [ ] Capacity changed only as expected
 
 ---
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- Save the results and exit code in the change record
+- Treat missing or old data as UNKNOWN, not as healthy
 
 ---
 

@@ -4,101 +4,47 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Common APEX Storage as a Service issues — provisioning failures, connectivity errors, and service-level degradation."
+description: "Common APEX storage problems and safe first checks for health data, paths, capacity and billing."
 ---
 # APEX Storage as a Service — Common Issues
 
 <div class="kb-summary">
-Common APEX Storage as a Service issues — provisioning failures, connectivity errors, and service-level degradation.
+Common APEX storage problems and safe first checks for health data, paths, capacity and billing.
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
 ![APEX Storage as a Service — Common Issues](../../../../../assets/storage-dell-apex-storage-as-a-service-troubleshooting-commo.svg)
 
-> Part of the [APEX Storage as a Service](../index.md) reference.
-
----
-
-| Symptom | Likely Cause | Action |
-|---|---|---|
-| Infrastructure health warning in APEX Console | On-premises hardware fault or connectivity loss from Secure Connect Gateway | Check SCG connectivity; review hardware alerts on the underlying platform (PowerStore/PowerScale/PowerFlex) |
-| Burst capacity charges unexpected | Workload growth or snapshot/backup accumulation pushing usage above committed tier | Review consumed capacity trend in APEX Console; identify growth sources; raise committed tier if sustained |
-| APEX Console shows infrastructure as offline | Secure Connect Gateway appliance down or network path to Dell blocked | Check SCG appliance health and outbound HTTPS connectivity on port 443 to Dell APEX endpoints |
-| Capacity request delayed | Service request not raised in APEX Console, or SLA window not yet elapsed | Raise a capacity increase request via APEX Console; review the contracted SLA response time |
-| Billing discrepancy | Consumed capacity reported differently between on-premises platform and APEX Console | Allow 24 hours for telemetry sync; open a support case via APEX Console if discrepancy persists |
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-diagnostic_flow: "Diagnostic Flow" {shape: rectangle}
-verify_resolution: "Verify resolution" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> diagnostic_flow: investigate
-symptom -> verify_resolution: investigate
-diagnostic_flow -> resolution
-verify_resolution -> resolution
-```
-
-## Diagnostic Flow
-
-```d2
-direction: right
-
-D1: "D1" {shape: rectangle}
-R1: "See Issue Reference —\nAPEX Console shows infrastructure as offline" {shape: rectangle}
-R2: "See Issue Reference —\nInfrastructure health warning in APEX Console" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "See Issue Reference —\nBurst capacity charges unexpected" {shape: rectangle}
-R4: "See Portal Issues —\nSnap failure: check available burst capacity" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R5: "See Issue Reference —\nCapacity request delayed: raise SR in console" {shape: rectangle}
-R6: "See Issue Reference —\nCapacity request delayed: review SLA response" {shape: rectangle}
-D4: "D4" {shape: rectangle}
-R7: "See Issue Reference —\nBilling discrepancy: open support case" {shape: rectangle}
-R8: "See Portal Issues —\nCloudIQ gap: check SCG and telemetry" {shape: rectangle}
-D5: "D5" {shape: rectangle}
-R9: "See Issue Reference —\nInfrastructure health warning: check platform" {shape: rectangle}
-R10: "See Block Issues —\nPath offline: fix physical then rescan" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "B2" {shape: rectangle}
-B3: "B3" {shape: rectangle}
-B4: "B4" {shape: rectangle}
-B5: "B5" {shape: rectangle}
-
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-D3 -> R5
-D3 -> R6
-D4 -> R7
-D4 -> R8
-D5 -> R9
-D5 -> R10
-```
-
----
+!!! warning "Check who does each task"
+    Dell publishes separate guides for **customer-managed** and **Dell-managed**
+    deployments. Use the guide for your deployment, and ask Dell to confirm any task
+    that isn't clear: [customer-managed block storage](https://www.dell.com/support/manuals/en-us/apex-data-storage-service/roles_response_cust_mgmd_adss_pub/block-storage-activities?guid=guid-657a6276-bae2-4a82-8f73-4f2f9c2f7051&lang=en-us) or
+    [Dell-managed system management](https://www.dell.com/support/manuals/en-in/apex-data-storage-service/roles_responsibilities_adss_colo_onprem_pub/system-management-activities?guid=guid-232c6c9c-5697-4e6a-b0eb-b57fd180829e&lang=en-us).
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- **Access:** use your own account, with only the access you need
+- **Agreement:** check your Dell agreement for who does each task, and for response times
+- **Changes:** get approval before you change firewalls, hosts or storage
 
 ---
+
+| Problem | Check first | What to do |
+|---|---|---|
+| A system looks offline or out of date | Host access, then the SCG connection | If hosts can still use the storage, look at the support connection. See [Diagnostics](../diagnostics/) |
+| SCG can't reach Dell | DNS, the proxy, ports **443 and 8443**, and TLS inspection | Compare them with the [network rules](../../architecture/ports/) |
+| The health check returns 3 | The message it shows | Check the system by hand, and don't treat it as healthy |
+| A host loses paths | Other hosts, recent changes, cables, zoning and the network | Collect the details before you change anything |
+| Usage or charges look wrong | The dates, units and rules in your agreement | Ask Dell how the number was worked out |
+| More capacity is needed | Growth, the agreement's limits and the delivery time | Ask Dell early. Don't delete data or snapshots unless the owner agrees |
+| Performance is poor | Host paths, recent changes, and the workload | Compare it with your agreement, then contact Dell with the details |
 
 ---
 
 ## Verify resolution
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+- Applications work, and every expected host path is working
+- Health data is recent, and the health check returns 0
 
 ---
 

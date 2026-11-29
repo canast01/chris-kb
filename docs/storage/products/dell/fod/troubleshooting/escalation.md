@@ -179,7 +179,7 @@ symlicense -sid <SID> list
 # Export: list of active FoD features and their status
 
 # Export license state for the case
-symlicense -sid <SID> list 2>&1 > /tmp/fod-active-licenses.txt
+symlicense -sid <SID> list > /tmp/fod-active-licenses.txt 2>&1
 ```
 
 

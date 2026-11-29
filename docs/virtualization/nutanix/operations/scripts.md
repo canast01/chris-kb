@@ -129,31 +129,38 @@ Snapshot saved to: /tmp/nutanix-health-2024-01-15_1430.txt
 
 ```bash
 #!/usr/bin/env bash
-# run-ncc.sh — Run NCC and alert on failures
+# run-ncc.sh - run NCC and alert on failures
+# Exit codes: 0 = no failures found, 1 = failures found, 3 = UNKNOWN (check by hand)
 
+set -u
+umask 077
 ALERT_EMAIL="infra-team@corp.local"
-LOG="/tmp/ncc-$(date +%Y%m%d).txt"
+LOG=$(mktemp "${HOME:?}/ncc.XXXXXX") || { echo "UNKNOWN: can't create a log file"; exit 3; }
 
-ncc --health_checks run_all 2>&1 > "$LOG"
+ncc --health_checks run_all > "$LOG" 2>&1
+RC=$?
 
 FAILURES=$(grep -c "FAIL" "$LOG" || true)
 WARNINGS=$(grep -c "WARN" "$LOG" || true)
 
 if [[ "$FAILURES" -gt 0 ]]; then
-    echo "NCC FAILURES detected: $FAILURES" | mail -s "[ALERT] Nutanix NCC FAILURES" "$ALERT_EMAIL" < "$LOG"
-    echo "FAILED: $FAILURES failures found. Check ${LOG}"
+    echo "FAILED: $FAILURES lines mention FAIL. Check ${LOG}"
+    echo "NCC FAILURES detected: see ${LOG}" | mail -s "[ALERT] Nutanix NCC FAILURES" "$ALERT_EMAIL" ||
+        echo "WARNING: the alert email wasn't sent"
     exit 1
-elif [[ "$WARNINGS" -gt 0 ]]; then
-    echo "NCC warnings: $WARNINGS. See ${LOG}"
-    # Optionally send warning email
 fi
 
-echo "NCC completed: 0 failures, $WARNINGS warnings"
+# No "FAIL" text isn't proof of a good run: NCC may be missing, or may have stopped early
+if [[ "$RC" -ne 0 ]] || ! grep -qi "pass" "$LOG"; then
+    echo "UNKNOWN: NCC exit code $RC, or no PASS results. Check ${LOG}"
+    exit 3
+fi
+
+echo "NCC: no FAIL lines, $WARNINGS lines mention WARN. Check that the run finished: ${LOG}"
 ```
 
-
-```text title="Expected output"
-NCC completed: 0 failures, 3 warnings
+```text title="Example output (test data)"
+NCC: no FAIL lines, 1 lines mention WARN. Check that the run finished: /home/nutanix/ncc.Ab12Cd
 ```
 
 !!! warning "Common errors"
@@ -161,7 +168,7 @@ NCC completed: 0 failures, 3 warnings
     |---|---|
     | `ncc: command not found` | Ensure the NCC utility is installed on the Nutanix cluster node and the PATH includes its binary directory, or use the full path `/opt/nutanix/bin/ncc`. |
     | `mail: command not found` | Install the `mailutils` package (`apt-get install mailutils` on Debian/Ubuntu or `yum install mailx` on RHEL) or configure an alternative mail transport. |
-    | `cannot open mail file /tmp/ncc-20240115.txt: Permission denied` | Run the script with sufficient privileges (sudo) or ensure the user has write permissions to `/tmp`. |
+    | `UNKNOWN: can't create a log file` | Check that your home folder exists, has free space and can be written to. |
 ---
 
 ## Storage Utilisation Report
