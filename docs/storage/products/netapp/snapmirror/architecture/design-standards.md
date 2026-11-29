@@ -29,10 +29,10 @@ SnapMirror design standards: async vs. sync policy selection, RPO and retention 
 
 - All Tier-1 production volumes must have an active SnapMirror relationship; no Tier-1 volume may be unprotected
 - RPO must be documented per application and aligned with the SnapMirror schedule configured for that volume
-- SnapMirror schedule (transfer frequency) must be set to achieve the documented RPO with margin — schedule at twice the frequency of the RPO where bandwidth allows
+- SnapMirror schedule (transfer frequency) must be set to achieve the documented RPO with margin — allow for transfer time, and check the lag you actually get
 - XDP relationships with `MirrorAndVault` policy are preferred for DR volumes that also require independent snapshot retention on the destination
 - Consistency groups (CGs) must be used for multi-volume workloads (database data + log volumes) to ensure crash-consistent replication across related volumes
-- SnapMirror Sync or SMBC required for Tier-0 workloads where zero data loss is a hard requirement
+- If a workload needs zero data loss, use a supported synchronous or active sync design. Synchronous replication protects against data loss only while it is `InSync`, so monitor its status
 
 ## Configuration Checklist
 
@@ -41,10 +41,10 @@ SnapMirror design standards: async vs. sync policy selection, RPO and retention 
 - [ ] Intercluster LIFs configured on a dedicated replication network (separate from data traffic)
 - [ ] Destination volume created as type DP (not RW) with equal or greater size than source
 - [ ] SnapMirror policy created with correct rules, schedule, and retention settings
-- [ ] Relationship created with `snapmirror create` specifying correct `-type` (XDP for async, StrictSync/Sync for synchronous)
+- [ ] Relationship created with `snapmirror create` with type `XDP` and the right policy (`Sync` and `StrictSync` are policies, not types)
 - [ ] Baseline transfer completed with `snapmirror initialize` and confirmed healthy
-- [ ] Lag monitoring alert configured in ONTAP EMS (`snapmirror.lag.warn` threshold set per RPO)
-- [ ] Relationship documented with `-comment` field: owner, RPO tier, last DR test date
+- [ ] Lag and missing relationships are monitored, using your own RPO (see the [health check](../../operations/scripts/))
+- [ ] Relationship recorded in your inventory: owner, RPO tier, last DR test date
 - [ ] DR test scheduled within 90 days of relationship creation
 
 ---

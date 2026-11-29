@@ -2,71 +2,64 @@
 tags:
   - netapp
   - operations
-description: "SnapMirror install and upgrade: ONTAP cluster peering prerequisites, intercluster LIF creation, and SnapMirror policy migration between ONTAP major..."
+description: "What to check in SnapMirror before and after an ONTAP upgrade."
 ---
 # SnapMirror — Install & Upgrade
 
 <div class="kb-summary">
-SnapMirror install and upgrade: ONTAP cluster peering prerequisites, intercluster LIF creation, and SnapMirror policy migration between ONTAP major versions.
+What to check in SnapMirror before and after an ONTAP upgrade.
 
 *Applies to: SnapMirror*
 </div>
 ![SnapMirror — Install & Upgrade](../../../../../assets/storage-netapp-snapmirror-operations-install-upgrade.svg)
 
----
-
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** use your own account, with only the access you need
+- **Names:** replace the example names, and check **both paths and the cluster** before each command
+- **Changes:** get approval, and save the current settings before you change anything
+- **Testing:** these steps follow NetApp's docs, but **weren't run on a real cluster**
 
 ---
 
 ## ONTAP Version Compatibility
 
-SnapMirror requires the destination cluster to run an ONTAP version equal to or newer than the source. Replication to an older ONTAP version is not supported and will fail at initialization.
+SnapMirror is part of ONTAP, so it isn't installed separately. Before you upgrade either
+cluster:
 
-| Source ONTAP | Minimum Destination | Notes |
-|---|---|---|
-| ONTAP 9.14 | ONTAP 9.14 | Same version recommended for SMBC |
-| ONTAP 9.12 | ONTAP 9.12 | Destination-first upgrade required |
-| ONTAP 9.10 | ONTAP 9.10 | Check IMT for feature compatibility |
-| ONTAP 9.8 | ONTAP 9.8 | XDP policy features vary by minor version |
-
-Always consult the [NetApp Interoperability Matrix Tool (IMT)](https://mysupport.netapp.com/matrix) before upgrading either cluster in a SnapMirror relationship.
+1. Check **every** SnapMirror partner in NetApp's
+   [version table](https://docs.netapp.com/us-en/ontap/data-protection/compatible-ontap-versions-snapmirror-concept.html).
+   For XDP, it works in both directions, so **the destination doesn't have to be newer**.
+   Other types have their own rules. Check each step of the upgrade.
+2. List old DP relationships: `snapmirror show -type DP`. ONTAP 9.12.1 and later don't
+   support them, so [convert them to XDP](https://docs.netapp.com/us-en/ontap/data-protection/convert-snapmirror-version-flexible-task.html)
+   **before** you upgrade to one of those versions.
+3. For active sync, follow its
+   [upgrade guide](https://docs.netapp.com/us-en/ontap/snapmirror-active-sync/upgrade-revert-task.html)
+   and check that your Mediator is compatible. NetApp recommends its automated upgrade
+   (ANDU). Before and after, check that the relationships are in sync, both clusters can
+   reach the Mediator, and every host can see its paths. **Don't quiesce active sync
+   relationships.**
+4. If the clusters were peered on ONTAP 9.5 or earlier, check their
+   [encryption](../../security/encryption/) after both run 9.6 or later.
 
 ## Policy and Relationship Management
 
-- Review all SnapMirror relationships annually; retire stale relationships for volumes that no longer exist or are no longer in active use
-- Document the purpose of each relationship: DR relationship, vault/backup, dev-refresh, or cloud replication
-- Confirm that the SnapMirror policy schedule still aligns with the documented RPO — business requirements can change without the replication configuration being updated
-- Annual DR test validates relationship health; any relationship not tested within 12 months should be flagged for review and testing before renewal
-- Remove relationships before decommissioning source volumes: `snapmirror quiesce`, `snapmirror break`, `snapmirror delete`; then delete the destination volume
-
-## SMBC / SnapMirror Sync Mediator
-
-ONTAP Mediator provides the out-of-band witness for SMBC automatic failover decisions. Mediator version must be compatible with the ONTAP version on both clusters.
-
-- Mediator VM requires updates when ONTAP is upgraded — check the [SMBC Mediator compatibility matrix](https://mysupport.netapp.com/matrix) before any ONTAP upgrade
-- Mediator must remain reachable from both clusters at all times; loss of mediator connectivity does not stop I/O but disables automatic failover
-- Mediator runs as a Linux VM; patch the OS independently of ONTAP upgrade cycles
+- Keep a list of every relationship, with its owner, RPO and policy
+- Before you delete a relationship, confirm that nobody still needs its data. Then follow
+  the [deletion steps](../procedures/#delete-a-relationship)
 
 ## Retention Cleanup
 
-- SnapVault / XDP vault retained copies consume destination volume capacity independent of the source; retention rules must be reviewed to prevent destination from filling
-- Review retention policies annually; prune excess retained copies using `snapshot delete` on the destination volume when snapshots exceed the documented retention window
-- Set destination volume autogrow thresholds and alerts to detect capacity creep before it causes transfer failures
-- When retiring a SnapVault relationship, decide whether to retain existing destination snapshots for compliance before deleting the relationship
+Use the retention rules in your SnapMirror policy, and check your legal and backup rules.
+Don't delete snapshots by hand to clear an error.
 
 ---
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- The [health checks](../health-checks/) pass on both clusters
+- A scheduled update has succeeded for every relationship that uses a schedule
 
 ---
 

@@ -1469,8 +1469,10 @@ ssh_cmd "system node show -fields node,health,uptime" || true
 hdr "System Health Alerts"
 ssh_cmd "system health alert show -fields node,monitor,alert-id,severity,description" || true
 
-hdr "Cluster EMS Event Log (last 50 CRITICAL/ERROR)"
-ssh_cmd "event log show -severity CRITICAL,ERROR -max 50" || true
+hdr "Cluster EMS Event Log (last 24 hours: EMERGENCY, ALERT, ERROR)"
+for sev in EMERGENCY ALERT ERROR; do
+  ssh_cmd "event log show -severity $sev -time >24h" || echo "NOT COLLECTED: $sev events"
+done
 
 hdr "Aggregate Status"
 ssh_cmd "storage aggregate show -fields aggregate,state,used-percent,size,type" || true

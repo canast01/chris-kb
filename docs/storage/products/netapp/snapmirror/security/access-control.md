@@ -2,93 +2,62 @@
 tags:
   - netapp
   - security
-description: "SnapMirror access control: ONTAP RBAC role with snapmirror-* privileges, SVM admin scoping, intercluster peer authentication, and audit trail review."
+description: "How to limit and review who can change SnapMirror relationships."
 ---
 # SnapMirror — Access Control
 
 <div class="kb-summary">
-SnapMirror access control: ONTAP RBAC role with `snapmirror-*` privileges, SVM admin scoping, intercluster peer authentication, and audit trail review.
+How to limit and review who can change SnapMirror relationships.
 
 *Applies to: SnapMirror*
 </div>
 ![SnapMirror — Access Control](../../../../../assets/storage-netapp-snapmirror-security-access-control.svg)
 
----
-
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** use your own account, with only the access you need
+- **Names:** replace the example names, and check **both paths and the cluster** before each command
+- **Changes:** get approval, and save the current settings before you change anything
+- **Testing:** these steps follow NetApp's docs, but **weren't run on a real cluster**
 
 ---
 
 ## RBAC
 
-- SnapMirror operations (`update`, `initialize`, `resync`, `show`) require `vsadmin` or cluster admin role
-- `snapmirror break` and `snapmirror resync` must be restricted to designated DR admins — these operations change data access and replication direction
-- Create a custom ONTAP role scoped to SnapMirror-only operations for teams that need monitoring access without the ability to break or resync relationships:
+Give DR administrators their own accounts. Limit who can run `break`, `resync`, `restore`,
+`delete`, `release`, `initialize`, `abort` and `quiesce`. Any of these can affect data or
+protection.
+
+This example adds read access to three commands. Create a **new** role, and check that its
+other access is set to `none`. Don't delete an existing role to fix a name conflict,
+because other accounts may use it.
 
 ```bash
 security login role create -role snapmirror-monitor -cmddirname "snapmirror show" -access readonly
 security login role create -role snapmirror-monitor -cmddirname "snapmirror show-history" -access readonly
+security login role create -role snapmirror-monitor -cmddirname "snapmirror list-destinations" -access readonly
+security login role show -role snapmirror-monitor
 ```
-
 
 ```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
+Output varies. See: https://docs.netapp.com/us-en/ontap-cli/security-login-role-create.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: "snapmirror-monitor" already exists.` | Delete the existing role with `security login role delete -role snapmirror-monitor` before recreating it, or use a different role name. |
-    | `Error: Invalid command directory name "snapmirror show"` | Use the correct command directory name `snapmirror` instead of `snapmirror show`, then assign specific command restrictions via `security login role create -role snapmirror-monitor -cmddirname "snapmirror" -access readonly`. |
+Test the role with a separate account. Make sure it **can't** change a relationship. This
+example is for the command line, so check REST API access separately. See
+[ONTAP Access Control](../../../ontap/security/access-control/).
+
 ## Destination Volume Protection
 
-Destination (DP) volumes are read-only by design — the replication engine enforces this at the WAFL layer. No client or user can write to a destination volume while a SnapMirror relationship is active. This eliminates the risk of accidental data modification on the replication target. Access to the destination volume is restricted to the replication engine and cluster admin operations; no data LIFs serve the destination volume until a `snapmirror break` is explicitly run.
+A DP volume is read-only to clients, but administrators can still break, overwrite or
+delete it. Replication can also copy deletions and damage, so keep a separate backup.
 
 ## Audit Logging
 
-- All SnapMirror relationship changes (create, modify, delete, break, resync) are recorded in the ONTAP audit log
-- EMS generates events for all transfer completions, failures, and lag threshold breaches — route these to your SIEM or syslog server
-- Review audit logs after any DR test to confirm only authorized operations were performed
+Event logs don't show everything an administrator does. Send ONTAP's audit logs to a
+separate system, using the steps in
+[ONTAP Access Control](../../../ontap/security/access-control/#audit-logging).
 
-```bash
-# Show recent SnapMirror-related EMS events
-event log show -message-name snapmirror.*
-
-# Show security audit log for relationship changes
-security audit log show
-```
-
-
-```text title="Expected output"
-Time                             Source           Event
--------------------------------- ---------------- ---------------------------
-2024-01-15 14:32:18 -05:00       cluster1-01      snapmirror.resync.complete
-2024-01-15 14:28:45 -05:00       cluster1-02      snapmirror.transfer.start
-2024-01-15 14:15:22 -05:00       cluster1-01      snapmirror.abort.success
-2024-01-15 13:52:10 -05:00       cluster1-02      snapmirror.initialize.complete
-2024-01-15 13:41:33 -05:00       cluster1-01      snapmirror.policy.change
-...
-
-Vserver     User              Timestamp                  Event
------------ ----------------- -------------------------- --------------------------------
-cluster1    admin             2024-01-15 14:32:18 -05:00 snapmirror_relationship_create
-cluster1    backup_user       2024-01-15 14:28:45 -05:00 snapmirror_relationship_modify
-cluster1    admin             2024-01-15 14:15:22 -05:00 snapmirror_policy_update
-cluster1    replication_svc   2024-01-15 13:52:10 -05:00 snapmirror_relationship_delete
-cluster1    admin             2024-01-15 13:41:33 -05:00 snapmirror_schedule_change
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command not found: event` | Ensure you are connected to the ONTAP cluster with `cluster show` and have appropriate admin privileges. |
-    | `Error: No matching events found` | Expand the search pattern or check event log retention settings with `event log show -fields message-name | grep snapmirror`. |
 ---
 
 ## See also

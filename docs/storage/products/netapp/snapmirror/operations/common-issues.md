@@ -2,66 +2,60 @@
 tags:
   - netapp
   - operations
-description: "SnapMirror known issues: lagging relationships, abort after transfer, source volume offline, missing common snapshot causing initialize failure, and ONTAP..."
+description: "How to check common SnapMirror problems without losing data."
 ---
 # SnapMirror — Known Issues
 
 <div class="kb-summary">
-SnapMirror known issues: lagging relationships, abort after transfer, source volume offline, missing common snapshot causing initialize failure, and ONTAP version mismatch.
+How to check common SnapMirror problems without losing data.
 
 *Applies to: SnapMirror*
 </div>
 ![SnapMirror — Known Issues](../../../../../assets/storage-netapp-snapmirror-operations-common-issues.svg)
 
----
-
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** use your own account, with only the access you need
+- **Names:** replace the example names, and check **both paths and the cluster** before each command
+- **Changes:** get approval, and save the current settings before you change anything
+- **Testing:** these steps follow NetApp's docs, but **weren't run on a real cluster**
 
 ---
 
 ## Incident Triage
 
-- [ ] Run `snapmirror show -fields lag-time,healthy,state` — identify which relationships are affected
-- [ ] Check the `reason` field on unhealthy relationships: `snapmirror show -destination-path <svm:vol>` for full detail
-- [ ] Check network bandwidth between source and destination — large lag increases often point to bandwidth saturation: `network port show` and review inter-cluster LIF stats
-- [ ] Check destination volume space: `volume show -vserver <dst-svm> -volume <dst-vol> -fields used-percent` — a full destination volume blocks transfers
-- [ ] For `broken-off` state: determine if this was an intentional DR test or an unplanned break; do not resync without confirming data direction first
-- [ ] For SnapMirror Synchronous `Out-of-Sync`: check inter-cluster LIF connectivity; relationship will attempt auto-resync once connectivity is restored
-- [ ] For SMBC: run `snapmirror mediator show` to verify mediator health; check pod state with the source-cluster `snapmirror show` command
+1. Find out which copy clients are using, and which one has the latest data. If you aren't
+   sure, **don't run break, resync, restore or delete**.
+2. Save the output below and the snapshot lists from both volumes.
+3. Use the table to choose your next check.
 
-| Question | Answer |
-|---|---|
-| Which relationships are unhealthy or lagging? | |
-| What is the reason field showing? | |
-| Is this broken-off intentional (DR test) or unplanned? | |
-| Is the destination volume full? | |
-| Is the network path between sites healthy? | |
+```bash
+# Destination cluster
+snapmirror show -fields state,status,healthy,unhealthy-reason,lag-time,last-transfer-error
+snapmirror show-history
+```
+
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html
+```
 
 ## Common Issues Reference
 
-| Symptom | Likely Cause | Action |
+| Symptom | Check first | What to do |
 |---|---|---|
-| Relationship in `broken-off` state | `snapmirror quiesce` + `snapmirror break` was run manually for a DR test or failover and was never resynced | Resync with `snapmirror resync -destination-path svm_dst:vol_dst`; confirm data direction before running |
-| Lag time exceeding RPO | Network congestion, high source change rate, or transfer schedule too infrequent | Check `snapmirror show -fields lag-time,transfer-bytes`; increase schedule frequency or investigate network bandwidth |
-| Transfer stuck in progress | Network interruption mid-transfer or source snapshot deleted before transfer completed | Run `snapmirror abort -destination-path svm_dst:vol_dst`; wait for abort to complete; restart with `snapmirror update` |
-| Destination volume full | SnapVault/XDP retention policy not pruning old snapshots; autogrow not configured | Check destination volume space with `volume show -fields size,used`; review SnapVault retention rules; delete excess snapshots |
-| SMBC mediator unreachable | Network connectivity issue to mediator VM or mediator service not running | Check mediator connectivity from both clusters: `snapmirror mediator show`; verify mediator VM status and network path |
-| Initialize failing: destination not DP type | Destination volume created as RW instead of DP | Delete and recreate destination volume with `-type DP`; rerun `snapmirror initialize` |
-| SnapMirror Sync showing `Out-of-Sync` | Inter-site latency exceeded threshold or network interruption | Check intercluster LIF connectivity; relationship auto-resyncs when connectivity restores within the resync window |
-| SVM-DR update failing | SVM configuration change on source not yet reflected on destination | Run `snapmirror update -destination-path svm_dst:` at the SVM level to force a configuration sync |
+| `Broken-off` | Which copy has the latest data, and whether clients are using it | **Don't resync yet.** Follow the [resync steps](../procedures/#resync-procedure) only after the application owner agrees |
+| Lag is above your RPO | Last error, schedule, throttle, network and free space | Fix the cause, then run an update. Don't resync just to lower lag |
+| A transfer looks stuck | Whether the status or progress changes over time. `Preparing` can take a long time | Don't abort it just because it's slow. Save the details and ask NetApp Support |
+| The destination is full | Volume and aggregate space, and the retention rules | Add space or follow your retention policy. **Don't delete `snapmirror*` snapshots** |
+| There's no common snapshot | Snapshots on both volumes | Keep both copies. **Resync will fail**, and initializing copies everything, so ask NetApp Support |
+| The destination volume isn't type DP | Whether it contains data you need | Create a **new** DP volume. Don't delete the existing one to clear the error |
+| Synchronous replication is `OutOfSync` | Last error, network and latency. Latency must be 10 ms or less | Fix the cause and check that it returns to `InSync`. Until then, you don't have zero-RPO protection |
+| The Mediator is unreachable | `snapmirror mediator show` on both clusters, and TCP 31784 | Fix the connection. **Automatic failover may not work.** Don't remove the Mediator during an incident |
+| An SVM update fails | Last error, and the differences between the SVMs | Fix the error before you update again |
+
+Sources: [resync](https://docs.netapp.com/us-en/ontap/data-protection/resynchronize-relationship-task.html), [command reference](https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html)
 
 ---
-
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
 
 ## See also
 

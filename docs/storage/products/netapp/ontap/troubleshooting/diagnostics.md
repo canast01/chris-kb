@@ -9,7 +9,7 @@ description: "ONTAP diagnostic commands: check cluster and HA health with cluste
 # ONTAP — Diagnostics
 
 <div class="kb-summary">
-ONTAP diagnostic commands: check cluster and HA health with <code>cluster show</code> and <code>storage failover show</code>, inspect aggregate and disk state with <code>storage aggregate show-status</code> and <code>storage disk show -broken</code>, check volume state and capacity with <code>volume show -state !online</code>, diagnose NFS/CIFS/iSCSI/FC protocols with per-protocol statistics, trace SnapMirror lag with <code>snapmirror show -healthy false</code>, analyse EMS events with <code>event log show -severity CRITICAL</code>, and generate an AutoSupport bundle before calling NetApp support.
+ONTAP diagnostic commands: check cluster and HA health with <code>cluster show</code> and <code>storage failover show</code>, inspect aggregate and disk state with <code>storage aggregate show-status</code> and <code>storage disk show -broken</code>, check volume state and capacity with <code>volume show -state !online</code>, diagnose NFS/CIFS/iSCSI/FC protocols with per-protocol statistics, find unhealthy SnapMirror relationships with <code>snapmirror show -healthy false</code>, analyse EMS events with <code>event log show -severity ERROR</code>, and generate an AutoSupport bundle before calling NetApp support.
 
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
@@ -87,7 +87,7 @@ step_6_protocolspecific_diagnostics -> resolution
 
 - **Access:** SSH to cluster management IP or node management IP as admin; node shell (`system node run -node <node>`) for advanced per-node commands; SP/BMC console for unresponsive nodes
 - **Gather first:** `cluster show` (node count and health), `system health status show` (overall health), the affected SVM and volume or protocol, and the specific symptom (error message, offline resource, slow response time)
-- **Scope:** confirm whether the issue is cluster-wide (all SVMs affected), node-specific (one node or aggregate), SVM-specific (one protocol or tenant), or volume-specific — `event log show -severity CRITICAL` and `system health alert show` give the fastest cross-component view
+- **Scope:** confirm whether the issue is cluster-wide (all SVMs affected), node-specific (one node or aggregate), SVM-specific (one protocol or tenant), or volume-specific — `event log show` (check `EMERGENCY`, `ALERT` and `ERROR`) and `system health alert show` give the fastest cross-component view
 - **AutoSupport:** always trigger an AutoSupport before calling NetApp — `system node autosupport invoke -node * -type all -message "case <SR> - <description>"`
 
 ---
@@ -117,8 +117,9 @@ volume show -state !online
 # Check network interfaces that are down
 network interface show -status-oper down
 
-# Recent CRITICAL and ERROR events
-event log show -severity CRITICAL
+# Serious events from the last hour
+event log show -severity EMERGENCY -time >1h
+event log show -severity ALERT -time >1h
 event log show -severity ERROR -time >1h
 ```
 
@@ -1009,7 +1010,6 @@ High latency root causes to investigate:
 # Recent events by severity
 event log show -severity EMERGENCY
 event log show -severity ALERT
-event log show -severity CRITICAL
 event log show -severity ERROR
 
 # Events in the last hour
@@ -1032,62 +1032,7 @@ event log show -message-name <message_name> -detail
 
 
 ```text title="Expected output"
-cluster1::> event log show -severity EMERGENCY
-There are no entries matching your query.
-
-cluster1::> event log show -severity ALERT
- Time                Node             Severity      Event
- ------------------- ---------------- ------------- ---------------------------
- 2024-01-15 14:32:18 node-01          ALERT         ntp.sync.lost
- 2024-01-15 09:15:42 node-02          ALERT         cifs.vserver.auth.failed
-
-cluster1::> event log show -severity CRITICAL
- Time                Node             Severity      Event
- ------------------- ---------------- ------------- ---------------------------
- 2024-01-14 22:47:05 node-01          CRITICAL      wafl.vol.full
- 2024-01-14 18:23:19 node-02          CRITICAL      raid.disk.failed
-
-cluster1::> event log show -severity ERROR
- Time                Node             Severity      Event
- ------------------- ---------------- ------------- ---------------------------
- 2024-01-15 16:52:33 node-01          ERROR         snapmirror.xfer.failed
- 2024-01-15 15:18:47 node-02          ERROR         disk.shelf.offline
- 2024-01-15 14:05:22 node-01          ERROR         nfs.export.denied
- ...
-
-cluster1::> event log show -severity ERROR -time >1h
- Time                Node             Severity      Event
- ------------------- ---------------- ------------- ---------------------------
- 2024-01-15 16:52:33 node-01          ERROR         snapmirror.xfer.failed
-
-cluster1::> event log show -node node-01 -severity ERROR
- Time                Node             Severity      Event
- ------------------- ---------------- ------------- ---------------------------
- 2024-01-15 16:52:33 node-01          ERROR         snapmirror.xfer.failed
- 2024-01-15 14:05:22 node-01          ERROR         nfs.export.denied
-
-cluster1::> event log show -message-name wafl.vol.full
- Time                Node             Severity      Event
- ------------------- ---------------- ------------- ---------------------------
- 2024-01-14 22:47:05 node-01          CRITICAL      wafl.vol.full
-
-cluster1::> event log show -message-name raid.*
- Time                Node             Severity      Event
- ------------------- ---------------- ------------- ---------------------------
- 2024-01-14 18:23:19 node-02          CRITICAL      raid.disk.failed
- 2024-01-13 10:15:44 node-01          ERROR         raid.rebuild.started
-
-cluster1::> event log show -message-name disk.*
- Time                Node             Severity      Event
- ------------------- ---------------- ------------- ---------------------------
- 2024-01-15 15:18:47 node-02          ERROR         disk.shelf.offline
- 2024-01-14 18:23:19 node-02          CRITICAL      raid.disk.failed
-
-cluster1::> event log show -message-name snapmirror.*
- Time                Node             Severity      Event
- ------------------- ---------------- ------------- ---------------------------
- 2024-01-15 16:52:33 node-01          ERROR         snapmirror.xfer.failed
- 2024-01-
+Output varies. See: https://docs.netapp.com/us-en/ontap-cli/event-log-show.html
 ```
 Common EMS messages and their meaning:
 
@@ -1288,4 +1233,4 @@ Node: cluster1-02
 - `volume show -state !online` returns no unexpectedly offline volumes
 - `network interface show -status-oper down` returns no operationally-down LIFs
 - For SnapMirror: `snapmirror show -healthy false` returns no unhealthy relationships
-- `event log show -severity CRITICAL -time >1h` shows no new critical events after the fix was applied
+- `event log show -severity EMERGENCY -time >1h`, then the same with `ALERT` and `ERROR`, shows no new critical events after the fix was applied

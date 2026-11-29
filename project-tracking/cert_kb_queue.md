@@ -7364,7 +7364,24 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
 - [ ] storage/products/netapp/insightiq
 - [ ] storage/products/netapp/keystone
 - [ ] storage/products/netapp/snapcenter
-- [ ] storage/products/netapp/snapmirror
+- [x] storage/products/netapp/snapmirror
+  - B1 (2026-11-29): read all 28 pages and edited 25, checked against docs.netapp.com.
+    Replaced a vault restore that used break and reverse resync (now `snapmirror
+    restore`), failback that left clients writing, forced breaks, deleting SnapMirror
+    snapshots, a "normal update" API call that resyncs a broken relationship, checks that
+    used invalid options, an "hourly" schedule that ran daily, and invented encryption
+    and token commands. Fixed ports, versions, latency and Mediator steps. Deleted 10
+    diagrams (4 wrong or unsupported, 6 with no steps). The old lag script reported
+    "healthy" with no rows and with no lag value (reproduced). The new read-only REST
+    health check passed 91 checks with test data. **Nothing was run on a real cluster.**
+    Also fixed: `-severity critical` isn't a valid event severity (12 lines, 9 of them in
+    the ONTAP section, which was already marked done; one script loop tested with fakes).
+    **HIGH follow-up:** 4 ONTAP script helpers (`ontap/operations/scripts.md`) hide errors,
+    put passwords in commands (sshpass) and turn off SSH host key checks. Other follow-up:
+    `-role intercluster` on other NetApp pages (NetApp now shows service policies), the
+    SnapMirror Cloud network path, whether changing peer encryption interrupts replication,
+    what SVM replication copies, SnapCenter failover claims, ASA r2 steps, and the
+    "Applies to" labels.
 - [ ] storage/products/netapp/superna-eyeglass
 - [ ] storage/products/pure/evergreen
 - [ ] storage/products/pure/evergreen-one

@@ -29,13 +29,13 @@ S4 -> S5
 
 ## Stage 1 — Architecture
 
-**Goal**: Understand the SnapMirror relationship model, transfer mechanics, and the difference between DP (data protection) and XDP (extended data protection) before configuring any replication.
+**Goal**: Understand the SnapMirror relationship model, transfer mechanics, and how policies change what an XDP relationship does, before configuring any replication.
 
 **Read in this order**:
 
-- [How It Works](../architecture/how-it-works/) — DP vs XDP relationship types, schedule-based vs policy-based replication, transfer snapshots, baseline and incremental transfers
+- [How It Works](../architecture/how-it-works/) — replication types, policies, schedules, common snapshots, first copies and updates
 - [Design Standards](../architecture/design-standards/) — Peering prerequisites, intercluster LIF placement, RPO/RTO mapping to SnapMirror policies, fan-out and cascade topologies
-- [Integrations](../architecture/integrations/) — SnapMirror to Cloud (SMTC) for object store targets, SVM-DR for entire SVM failover, SnapVault integration for long-term retention
+- [Integrations](../architecture/integrations/) — SnapCenter, SVM recovery, active sync, cloud storage and the REST API
 
 **Why first**: SnapMirror relationships depend on cluster-peer and SVM-peer trust established at design time; understanding these before deployment prevents common misconfiguration.
 
@@ -47,10 +47,10 @@ S4 -> S5
 
 **Read**:
 
-- [Install & Upgrade](../operations/install-upgrade/) — Cluster peering, SVM peering, intercluster LIF creation, SnapMirror license verification
-- [Deploy](../deploy/) — Relationship creation (`snapmirror create`), initialize, schedule assignment, policy selection (MirrorAllSnapshots, MirrorLatest, XDPDefault)
+- [Install & Upgrade](../operations/install-upgrade/) — version, relationship type and active sync checks before an ONTAP upgrade
+- [Deploy](../deploy/) — cluster and SVM peering, then creating, initializing and testing a relationship
 
-**Why second**: Proper peering and LIF design at deployment avoids split-brain scenarios during failover.
+**Why second**: Replication between clusters needs working peer connections and intercluster LIFs.
 
 ---
 
@@ -61,10 +61,10 @@ S4 -> S5
 **Read in this order**:
 
 - [Health Checks](../operations/health-checks/) — Run the routine first on every shift; check relationship state, last transfer time, lag duration, and transfer errors
-- [CLI Reference](../operations/cli-reference/) — `snapmirror show`, `snapmirror update`, `snapmirror break`, `snapmirror resync`, `snapmirror reverse-resync` command reference
-- [Procedures](../operations/procedures/) — Planned failover sequence, unplanned failover recovery, re-establish after DR test, SMTC restore from object store
-- [Backup & Restore](../operations/backup-restore/) — SnapVault restore path from secondary, restoring a specific labeled snapshot, NAS file-level restore from vault
-- [Scripts](../operations/scripts/) — Lag monitoring scripts, bulk relationship status, scheduled update verification
+- [CLI Reference](../operations/cli-reference/) — common commands, which cluster to run them on, and their risks
+- [Procedures](../operations/procedures/) — failover, failback, test failover and deletion steps
+- [Backup & Restore](../operations/backup-restore/) — restore files with a clone, or a full volume with `snapmirror restore`
+- [Scripts](../operations/scripts/) — a read-only check for health, lag and missing relationships
 
 ---
 
@@ -75,8 +75,8 @@ S4 -> S5
 **Read**:
 
 - [Access Control](../security/access-control/) — Restricting `snapmirror` command set to dedicated replication accounts; SVM-scoped vs cluster-level permissions
-- [Authentication](../security/authentication/) — Certificate-based cluster peering (SSL), intercluster LIF firewall rules, peer authentication validation
-- [Encryption](../security/encryption/) — SnapMirror traffic encryption (TLS 1.2+), encryption policy on XDP relationships, KMIP integration for encrypted volumes
+- [Authentication](../security/authentication/) — cluster peer passphrases, automation accounts and Mediator sign-in
+- [Encryption](../security/encryption/) — encryption on cluster peer connections, and links for volume encryption
 - [Hardening](../security/hardening/) — Restrict peering to known intercluster IPs, audit relationship changes, alert on unexpected break or resync
 
 ---
@@ -88,7 +88,7 @@ S4 -> S5
 **Read**:
 
 - [Common Issues](../troubleshooting/common-issues/) — Transfer stuck in progress, relationship in broken-off state, lag exceeding RPO threshold, initialize failure on large volumes
-- [Diagnostics](../troubleshooting/diagnostics/) — `snapmirror show -fields transfer-error`, EMS events for msid mismatch, intercluster connectivity tests, `network ping-cluster`
+- [Diagnostics](../troubleshooting/diagnostics/) — read-only checks for relationships, peers, network, events and the Mediator
 - [Escalation](../troubleshooting/escalation/) — NetApp support case for persistent transfer errors, AutoSupport bundle from both source and destination cluster
 
 **Why last**: Troubleshooting SnapMirror failures requires knowing the expected relationship state and transfer sequence — both covered in earlier stages.

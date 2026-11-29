@@ -45,8 +45,9 @@ alert_triage_priority -> resolving_health_alerts: uses
 system health alert show
 
 # Show recent critical/error events
-event log show -severity critical
-event log show -severity error -time ">24h"
+event log show -severity EMERGENCY -time ">24h"
+event log show -severity ALERT -time ">24h"
+event log show -severity ERROR -time ">24h"
 
 # Show subsystem health
 system health subsystem show

@@ -76,11 +76,12 @@ volume show -fields percent-used | awk '$2 > 85'
 network interface show -status-oper down
 
 # 7. EMS critical events (last 24 hours)
-event log show -severity critical -time ">24h"
-event log show -severity error -time ">24h"
+event log show -severity EMERGENCY -time ">24h"
+event log show -severity ALERT -time ">24h"
+event log show -severity ERROR -time ">24h"
 
 # 8. SnapMirror health
-snapmirror show -health false
+snapmirror show -healthy false
 ```
 
 
@@ -173,8 +174,8 @@ Confirm last successful delivery is recent (within 24 hours for daily AutoSuppor
 | Capacity | `storage aggregate show` | < 80% |
 | Volumes | `volume show -state !online` | No output |
 | LIFs | `network interface show -status-oper down` | No output |
-| EMS | `event log show -severity critical` | No output |
-| SnapMirror | `snapmirror show -health false` | No output |
+| EMS | `event log show -severity EMERGENCY`, then the same with `ALERT` and `ERROR` | No events listed. A command error isn't a pass |
+| SnapMirror | `snapmirror show -healthy false` | No relationships listed. Also check the full list and lag with the [SnapMirror health checks](../../snapmirror/operations/health-checks.md) |
 
 ---
 

@@ -3,56 +3,68 @@ tags:
   - netapp-snapmirror
   - faq
   - operations
-description: "Common questions about NetApp SnapMirror operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Answers to common questions about SnapMirror health, schedules, maintenance and failover."
 ---
 # NetApp SnapMirror — Frequently Asked Questions
 
-*Applies to: NetApp ONTAP 9.x · SnapMirror*
-
 <div class="kb-summary">
-Common questions about NetApp SnapMirror operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Answers to common questions about SnapMirror health, schedules, maintenance and failover.
+
+*Applies to: NetApp ONTAP 9.x · SnapMirror*
 </div>
 ![NetApp SnapMirror — Frequently Asked Questions](../../../../../assets/storage-netapp-snapmirror-operations-faq.svg)
 
 ## General
 
-**Q: How do I check SnapMirror relationship status across all volumes?**
-A: `snapmirror show -fields state,lag-time,health` from ONTAP CLI. Use SnapCenter or BlueXP for a GUI view. All relationships should show `Snapmirrored` state with lag below the RPO target.
+**Q: How do I check every relationship?**
+A: Use the [health checks](health-checks.md) on every **destination** cluster, and compare
+the full list with your records. `healthy: true` doesn't mean that lag is within your RPO.
 
-**Q: How do I check the current NetApp SnapMirror version?**
-A: `snapmirror show -fields state,lag-time,health`
+**Q: How do I check the version?**
+A: SnapMirror is part of ONTAP, so run `cluster image show` on each cluster.
 
 ## Configuration
 
-**Q: What is the default SnapMirror schedule and when should it change?**
-A: No default schedule is set — you define the schedule per relationship. Typical baseline: hourly for critical volumes, daily for standard. For near-zero RPO, use SnapMirror Synchronous (SM-S).
+**Q: Does a relationship have a schedule by default?**
+A: It depends on the policy. Some include a schedule, such as the hourly one in
+`Asynchronous`. Check both the relationship and its policy. If neither has a schedule, you
+have to update it yourself. When you create a schedule, `-hour 0 -minute 0` runs once
+a day. For an hourly schedule, use `-hour all -minute 0`.
 
-**Q: How do I enable SnapMirror throttling to avoid WAN saturation?**
-A: `snapmirror modify -destination-path <path> -max-transfer-rate 100MB`. Throttle during business hours and release overnight. Use `snapmirror show -fields transfer-size` to monitor transfer rates.
+**Q: How do I limit the transfer rate?**
+A: `snapmirror modify -destination-path <path> -throttle <KB/s>`. A low limit can increase
+lag, so check your RPO.
+
+**Q: How do I turn on network compression?**
+A: Set it in the SnapMirror **policy**, not the relationship. Check the command reference
+for your ONTAP version. Changing the policy affects every relationship that uses it.
 
 ## Operations
 
-**Q: How do I pause SnapMirror during an ONTAP upgrade and resume without resync?**
-A: Quiesce before upgrade: `snapmirror quiesce -destination-path <path>`. After upgrade, resume: `snapmirror resume -destination-path <path>`. Resync is not needed unless the relationship is broken.
+**Q: How do I pause SnapMirror for maintenance?**
+A: See [Quiesce and Resume](procedures.md#quiesce-and-resume). **Don't use quiesce with
+active sync**, and follow NetApp's upgrade steps for your version.
 
-**Q: What is the correct procedure to set up a new SnapMirror relationship?**
-A: Create destination volume (DP type): `volume create -vserver dst -volume dst_vol -type DP`. Initialize relationship: `snapmirror create -source-path src:src_vol -destination-path dst:dst_vol -type XDP -policy MirrorAllSnapshots`. `snapmirror initialize`.
+**Q: How do I create a relationship?**
+A: Use [Deploy](../deploy/index.md).
 
 ## Troubleshooting
 
-**Q: SnapMirror shows 'lag-time > RPO target'. What does it mean?**
-A: The replica is behind the defined recovery point objective. Check transfer status: `snapmirror show -instance`. Look for errors. Manually trigger update: `snapmirror update -destination-path <path>`. Check network bandwidth.
-
-**Q: SnapMirror transfers are not completing within the schedule interval — where do I start?**
-A: Check transfer rate vs data change rate. Increase throttle limit or reduce change rate. Enable compression: `snapmirror modify -compression true`. Switch to XDP with `MirrorAndVault` policy to reduce initial baseline transfers.
+**Q: Why is lag above my RPO?**
+A: Check the last transfer error, schedule, throttle, network and free space. For a vault,
+also check that its policy has new matching snapshots to copy.
 
 ## Backup and Recovery
 
-**Q: How often should I verify SnapMirror relationship health?**
-A: Daily automated check via `snapmirror show -health false` in a monitoring script. Alert on any unhealthy relationship. Test failover quarterly by breaking and resyncing a non-production relationship.
+**Q: The source is gone. Should I run a resync?**
+A: **No.** Make sure nothing can write to the old source, then follow the
+[unplanned failover](procedures.md#failover-procedure) steps. Resync later, only after
+you've confirmed which copy has the data you need.
 
-**Q: How do I restore from SnapMirror when the source volume is lost?**
-A: Break the SnapMirror relationship on the destination: `snapmirror break -destination-path <path>`. The destination becomes read-write. Mount it on the target host. After source recovery, reverse-resync: `snapmirror resync -source-path dst:dst_vol -destination-path src:src_vol`.
+**Q: How do I restore an older copy?**
+A: Use [Backup & Restore](backup-restore.md). Don't break or reverse a vault.
+
+---
 
 ## See Also
 

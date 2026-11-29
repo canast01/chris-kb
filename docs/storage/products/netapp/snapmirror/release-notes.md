@@ -15,18 +15,24 @@ Version history and release notes for NetApp SnapMirror.
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+This list covers only some changes, not every release. The old table's unverified dates
+and features were removed.
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 9.15.1 | 2024-Q4 | SnapMirror active sync — asymmetric access GA | Not yet verified |
-| 9.14.1 | 2024-Q1 | SnapMirror cloud — S3 endpoint expansion | Not yet verified |
-| 9.13.1 | 2023-Q3 | FlexGroup SnapMirror active sync support | Not yet verified |
-| 9.12.1 | 2023-Q1 | SnapMirror business continuity v2 enhancements | Not yet verified |
-| 9.11.1 | 2022-Q3 | SnapMirror active sync — VMFS datastores GA | Not yet verified |
+| ONTAP version | Change |
+|---|---|
+| 9.20.1 | Some async relationships can send data over Fibre Channel |
+| 9.19.1 | Active sync supports NAS |
+| 9.15.1 | Active sync replaces the name SM-BC, and adds symmetric active/active protection |
+| 9.14.1 | System Manager can test failover with a clone |
+| 9.12.1 | Type `DP` relationships are no longer supported, so convert them **before** you upgrade |
+| 9.6 | New cluster peer connections are encrypted by default |
+
+Sources: [Fibre Channel](https://docs.netapp.com/us-en/ontap/data-protection/create-replication-relationship-task.html),
+[active sync requirements](https://docs.netapp.com/us-en/ontap/snapmirror-active-sync/prerequisites-reference.html) and
+[setup](https://docs.netapp.com/us-en/ontap/snapmirror-active-sync/protect-task.html),
+[test failover](https://docs.netapp.com/us-en/ontap/data-protection/create-delete-snapmirror-failover-test-task.html),
+[DP conversion](https://docs.netapp.com/us-en/ontap/data-protection/convert-snapmirror-version-flexible-task.html),
+[encryption](https://docs.netapp.com/us-en/ontap/peering/enable-cluster-peering-encryption-existing-task.html)
 
 ## Key Terminology
 

@@ -402,24 +402,14 @@ svm_nfs         e0e             172.16.8.20     up/down
 ![EMS Events (Recent Errors)](../../../../../assets/storage-netapp-ontap-hc-ems-events-recent-errors.svg)
 
 ```bash
+event log show -severity EMERGENCY -time >1h
+event log show -severity ALERT -time >1h
 event log show -severity ERROR -time >1h
-event log show -severity CRITICAL
 ```
 
 
 ```text title="Expected output"
-Time                Severity Event
-------------------- -------- -----------------------------------------------
-2024-01-15 14:32:18 ERROR    WAFL: Low free space on aggregate aggr_ssd_01
-2024-01-15 14:28:45 ERROR    CIFS: Failed to authenticate user domain\admin01
-2024-01-15 14:15:22 ERROR    NFS: Mount request denied from 192.168.1.50
-2024-01-15 13:47:09 ERROR    Replication: SnapMirror transfer lag exceeded threshold
-
-Time                Severity Event
-------------------- -------- -----------------------------------------------
-2024-01-15 10:22:33 CRITICAL HA: Takeover initiated on node-02
-2024-01-15 09:15:47 CRITICAL Storage: Disk shelf ps2-shelf-01 power supply failure
-2024-01-15 08:44:12 CRITICAL Network: Cluster interconnect link down on e0e
+Output varies. See: https://docs.netapp.com/us-en/ontap-cli/event-log-show.html
 ```
 
 !!! warning "Common errors"
@@ -445,7 +435,7 @@ Time                Severity Event
 | Disks | `storage disk show -broken` | No output |
 | Aggregates | `storage aggregate show -state !online` | No output |
 | Volumes | `volume show -state !online` | No output |
-| EMS | `event log show -severity CRITICAL` | No output |
+| EMS | `event log show -severity EMERGENCY`, then the same with `ALERT` and `ERROR` | No events listed. A command error isn't a pass |
 
 ---
 

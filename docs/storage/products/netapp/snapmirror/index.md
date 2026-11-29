@@ -1,12 +1,12 @@
 ---
 tags:
   - netapp
-description: "NetApp SnapMirror knowledge base — replication architecture, operations, security, and troubleshooting for async, synchronous, SMBC, and XDP relationships."
+description: "NetApp SnapMirror knowledge base — replication architecture, operations, security, and troubleshooting for async, synchronous, active sync and vault relationships."
 ---
 # NetApp SnapMirror
 
 <div class="kb-summary">
-NetApp SnapMirror knowledge base — replication architecture, operations, security, and troubleshooting for async, synchronous, SMBC, and XDP relationships.
+NetApp SnapMirror knowledge base — replication architecture, operations, security, and troubleshooting for async, synchronous, active sync and vault relationships.
 
 *Applies to: SnapMirror*
 </div>

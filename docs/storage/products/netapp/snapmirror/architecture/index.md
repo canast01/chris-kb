@@ -2,17 +2,16 @@
 tags:
   - architecture
   - netapp
-description: "SnapMirror architecture reference — replication types (Async, Sync, SMBC, XDP), components, connectivity requirements, and DR failover procedures."
+description: "SnapMirror architecture reference — replication types (async, synchronous, active sync and vault), components, connectivity requirements, and links to the DR failover steps."
 ---
 # SnapMirror — Architecture
 
 <div class="kb-summary">
-SnapMirror architecture reference — replication types (Async, Sync, SMBC, XDP), components, connectivity requirements, and DR failover procedures.
+SnapMirror architecture reference — replication types (async, synchronous, active sync and vault), components, connectivity requirements, and links to the DR failover steps.
 
 *Applies to: SnapMirror*
 </div>
 
-![SnapMirror — Architecture — Diagram](../../../../../assets/storage-netapp-snapmirror-architecture-diagram.svg)
 
 ```d2
 direction: right
@@ -26,7 +25,6 @@ SRC -> DST
 SRC -> SNAP
 DST -> DRACT
 ```
-![SnapMirror Architecture](../../../../../assets/snapmirror-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">
 <a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Replication types, components, connectivity, CLI commands, DR failover sequence, and SVM-level replication.</span></a>
@@ -34,10 +32,4 @@ DST -> DRACT
 <a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Naming conventions, policy baseline, and configuration checklist.</span></a>
 </div>
 
-| Type | RPO | Description |
-|---|---|---|
-| SnapMirror Async | Configurable, minutes to hours | Standard volume replication; transfers run on a schedule; destination read-only DP volume |
-| SnapMirror Sync | Zero RPO | Every write acknowledged on both source and destination; requires <5ms RTT |
-| SMBC (AutomatedFailOver) | Zero RPO, transparent failover | Consistency group-based; mediator-assisted automatic failover; no host reconfiguration |
-| SnapVault / XDP | Daily/weekly backup copies | Extended data protection; independent retention on destination |
-
+See [How It Works](how-it-works/) for the replication types and their limits.
