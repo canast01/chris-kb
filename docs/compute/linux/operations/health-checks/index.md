@@ -683,13 +683,15 @@ admin                1
     | `audit: type=1130 audit(1702475122.445:8934): pid=1 uid=0 auid=4294967295 ses=4294967295 msg='audit: rate limit exceeded'` | Increase the audit buffer size in `/etc/audit/audit.rules` with `buffer_size = 8192` and reload with `service auditd restart`. |
 ## Remote Log Forwarding (rsyslog)
 
-```bash
+```text
 # /etc/rsyslog.d/90-remote.conf — forward all logs via TCP to centralised syslog
 *.* action(type="omfwd"
     target="syslog.example.local"
     port="514"
     protocol="tcp")
+```
 
+```bash
 # Restart rsyslog
 systemctl restart rsyslog
 

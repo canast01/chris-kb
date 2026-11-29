@@ -523,6 +523,7 @@ Edit `/etc/ssh/sshd_config` to restrict SSH access:
 PermitRootLogin no
 
 # Disable password authentication (key-based only)
+# First confirm key login works, run "sshd -t", and keep a session open
 PasswordAuthentication no
 
 # Restrict to specific users or groups

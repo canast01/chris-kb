@@ -238,7 +238,7 @@ Nov 15 09:40:12 web-prod-01 kernel: apparmor="DENIED" operation="mknod" profile=
     | `apparmor module is not loaded.` | Load AppArmor with `sudo systemctl start apparmor` and verify with `sudo systemctl enable apparmor`. |
     | `Error: Could not open '/etc/apparmor.d/usr.sbin.nginx' for reading: No such file or directory` | Verify the profile path exists with `ls -la /etc/apparmor.d/` and use the correct filename. |
     | `apparmor_parser: Error while loading application profiles. Skipping /etc/apparmor.d/usr.sbin.nginx` | Check for syntax errors in the profile with `apparmor_parser -d /etc/apparmor.d/usr.sbin.nginx` and fix any rule violations. |
-```bash
+```text
 # /etc/apparmor.d/usr.local.bin.myapp
 /usr/local/bin/myapp {
   # Allow read on config directory
@@ -251,10 +251,6 @@ Nov 15 09:40:12 web-prod-01 kernel: apparmor="DENIED" operation="mknod" profile=
   network tcp,
   # Deny everything else implicitly
 }
-```
-
-```text title="Expected output"
-(no output — command completes silently)
 ```
 
 !!! warning "Common errors"
@@ -276,8 +272,9 @@ visudo   # Always use visudo — validates syntax on save
     |---|---|
     | `visudo: /etc/sudoers.d/50-cloud-init: syntax error near line 3` | Fix the syntax error in the specified file (check for missing colons, invalid usernames, or malformed rules) and save again. |
     | `visudo: no changes made to /etc/sudoers` | This is informational when you exit the editor without making changes; no action needed unless you intended to modify sudoers. |
-```bash
-# Separate duty: backup operator — only rsync and tar
+```text
+# WARNING: rsync and tar can run other commands, so as root they give full root access.
+# Prefer a root-owned wrapper script that takes no user-supplied options.
 %backupops  ALL=(root) /usr/bin/rsync, /usr/bin/tar
 
 # Developers — restart application services only
@@ -286,12 +283,9 @@ visudo   # Always use visudo — validates syntax on save
 # Network team — only network-related commands
 %netops  ALL=(root) /usr/sbin/ip, /usr/sbin/ss, /usr/sbin/tcpdump
 
-# Deny a specific command even within a permitted group
-jsmith  ALL=(ALL) ALL, !/bin/su, !/usr/bin/passwd root
-```
-
-```text title="Expected output"
-(no output — command completes silently)
+# Do not use "ALL, !command" to block commands: users can copy or rename the command
+# to get around it. List only the commands that are allowed.
+jsmith  ALL=(root) /usr/bin/systemctl restart app.service
 ```
 
 !!! warning "Common errors"

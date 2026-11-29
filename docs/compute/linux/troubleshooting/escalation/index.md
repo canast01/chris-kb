@@ -157,7 +157,7 @@ tail: cannot open '/var/log/messages' for reading: No such file or directory
 dnf install -y sos
 
 # Run sosreport — takes 2–10 minutes
-sosreport --batch --no-report
+sos report --batch --no-report
 
 # The report is saved to /var/tmp/
 ls -lh /var/tmp/sosreport-*.tar.xz
@@ -226,7 +226,7 @@ Your sosreport has been successfully generated and saved in:
 apt-get install -y apport
 
 # Collect diagnostics
-sosreport --batch --no-report 2>/dev/null || \
+sos report --batch --no-report 2>/dev/null || \
   apport-collect --output /tmp/ubuntu-diag-$(date +%Y%m%d).tgz
 ```
 

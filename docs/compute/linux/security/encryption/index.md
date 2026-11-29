@@ -146,7 +146,8 @@ mount /mnt/secure-data
 # Backup header to a secure location
 cryptsetup luksHeaderBackup /dev/sdb --header-backup-file /secure-backup/sdb-luks-header.bak
 
-# Restore header if needed
+# WARNING: restoring replaces every keyslot. Only passphrases in the backup will work after.
+# Check the device name and back up the current header first.
 cryptsetup luksHeaderRestore /dev/sdb --header-backup-file /secure-backup/sdb-luks-header.bak
 ```
 

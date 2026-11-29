@@ -6,14 +6,8 @@ tags:
 # Linux — Backup & Restore
 
 ```bash
-# Add Veeam repository (RHEL/CentOS)
-curl -o /etc/yum.repos.d/veeam.repo https://repository.veeam.com/backup/linux/rhel/x86_64/veeam.repo
-dnf install -y veeam
-
-# Ubuntu/Debian
-curl -s https://repository.veeam.com/backup/linux/dpkg/x86_64/Packages.key | apt-key add -
-echo "deb https://repository.veeam.com/backup/linux/dpkg/x86_64 focal veeam" > /etc/apt/sources.list.d/veeam.list
-apt update && apt install -y veeam
+# Add the Veeam repository and install the agent by following:
+# https://helpcenter.veeam.com/docs/agentforlinux/userguide/installation_process.html
 
 # Verify installation
 veeam --version
@@ -22,24 +16,13 @@ veeamconfig ui   # Opens text-based configuration UI
 
 
 ```text title="Expected output"
-% Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
-100  1247  100  1247    0     0   8934      0 --:--:-- --:--:-- --:--:-- --:--:--  0
-Updating Subscription Management repositories.
-Last metadata expiration check: 0:12:34 ago on Thu 14 Dec 2024 10:45:22 AM UTC.
-Dependencies resolved.
-Installing:
- veeam                                    x86_64    12.1.2.1234-1.el8    veeam    487 MB
-Complete! Installed product version: 12.1.2.1234
-Veeam Backup & Replication v12.1.2 (build 1234)
-Copyright (c) 2024 Veeam Software
+Output varies. See: https://helpcenter.veeam.com/docs/agentforlinux/userguide/installation_process.html
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (7) Failed to connect to repository.veeam.com port 443: Connection timed out` | Verify network connectivity and firewall rules allow HTTPS outbound to repository.veeam.com, or use a proxy with `curl -x proxy:port`. |
-    | `Error: Unable to find a match: veeam` | Ensure the veeam.repo file was downloaded successfully and the repository URL is accessible; check `/etc/yum.repos.d/veeam.repo` exists and contains valid content. |
     | `veeam: command not found` | Verify the installation completed without errors and the veeam package is in your PATH; run `which veeam` or reinstall with `dnf install -y veeam --verbose`. |
 ```bash
 # Start a backup job immediately
@@ -169,7 +152,7 @@ lost+found/
 # Create Veeam Recovery Media (run on a working system)
 # Requires veeam-nosnap package
 veeam --create-recovery-media --output /tmp/veeam-recovery.iso
-# Write to USB
+# WARNING: dd overwrites the whole target. Confirm the USB device with lsblk first.
 dd if=/tmp/veeam-recovery.iso of=/dev/sdX bs=4M status=progress
 
 # Bare metal restore process (from Recovery Media boot):

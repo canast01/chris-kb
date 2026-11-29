@@ -146,7 +146,7 @@ pvcreate /dev/sdb
 vgcreate vg_name /dev/sdb
 lvcreate -L 50G -n lv_name vg_name
 lvextend -L +20G /dev/vg/lv
-xfs_growfs /dev/vg/lv               # Grow XFS online
+xfs_growfs /mount/point             # Grow XFS online
 resize2fs /dev/vg/lv                # Grow ext4 online
 ```
 

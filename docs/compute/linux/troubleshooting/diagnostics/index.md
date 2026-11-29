@@ -30,7 +30,7 @@ K: "lsof -p PID at startup\nCheck paths in unit file" {shape: rectangle}
 L: "journalctl -b -1 -p err | grep coreclr\nCheck dmesg for OOM kill" {shape: rectangle}
 M: "Check DIMM errors\ndmesg memory\|MCE" {shape: rectangle}
 N: "sesearch -A -s process_type -t file_type\nAudit2allow to create policy or relabel" {shape: rectangle}
-O: "grep Failed /var/log/secure\nCheck pam_tally lockout" {shape: rectangle}
+O: "grep Failed /var/log/secure\nCheck faillock lockout" {shape: rectangle}
 P: "perf top --sort comm\nCheck WCHAN for blocked threads: ps -eo pid,wchan\n| grep D" {shape: rectangle}
 Q: "iostat -x 1 sda: await > 20ms = issue\nCheck dmesg for SCSI timeouts" {shape: rectangle}
 R: "Check /proc/PID/fd count vs ulimit -n\nstrace -c -p PID for syscall summary" {shape: rectangle}
@@ -280,8 +280,8 @@ journalctl _SYSTEMD_UNIT=sshd.service | grep "Failed password" | tail -30
 # Successful SSH logins
 journalctl _SYSTEMD_UNIT=sshd.service | grep "Accepted" | tail -20
 
-# Account lockouts (pam_tally or pam_faillock)
-journalctl | grep "pam_tally\|account locked\|pam_unix.*authentication failure" | tail -20
+# Account lockouts (pam_faillock)
+journalctl | grep "pam_faillock\|account locked\|pam_unix.*authentication failure" | tail -20
 
 # Check current pam_faillock lockout state (RHEL 8/9)
 faillock --user <username>
@@ -468,13 +468,13 @@ sda               8.2    12.4
 ## Step 7 — Collect diagnostic bundle for escalation
 
 ```bash
-# RHEL — generate sosreport (full diagnostic bundle)
-sosreport
+# RHEL — generate an sos report (full diagnostic bundle)
+sos report
 # Output: /var/tmp/sosreport-<hostname>-<date>.tar.xz
 # Prompts for a case number to embed in the filename
 
 # Include specific plugins for targeted analysis
-sosreport --only-plugins=networking,storage,systemd
+sos report --only-plugins=networking,storage,systemd
 
 # Ubuntu — generate support bundle
 ubuntu-advantage collect-logs 2>/dev/null || \

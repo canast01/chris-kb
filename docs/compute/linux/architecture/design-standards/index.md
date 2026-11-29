@@ -32,15 +32,10 @@ os_component_stack -> software_installation_policy: hardens
 ## Naming Convention
 
 Sudo access granted via AD group membership:
-```bash
+```text
 # /etc/sudoers.d/infra-admins
 %infra_admins ALL=(ALL) ALL
 # No NOPASSWD — all privileged operations require password confirmation
-```
-
-
-```text title="Expected output"
-(no output — command completes silently)
 ```
 
 !!! warning "Common errors"
@@ -247,17 +242,14 @@ SSH daemon configuration is enforced via the `ssh_baseline` Ansible role.
 
 sudo is configured via `/etc/sudoers.d/` drop-in files only. The base `/etc/sudoers` must not be modified directly. Engineers receive sudo via AD group membership; service accounts get targeted command whitelists.
 
-```bash
+```text
 # /etc/sudoers.d/ops-admins
 %ops-admins ALL=(ALL) NOPASSWD: ALL
 
 # /etc/sudoers.d/svc-backup
-svc-backup ALL=(root) NOPASSWD: /usr/bin/rsync, /usr/bin/tar
-```
-
-
-```text title="Expected output"
-(no output — command completes silently)
+# WARNING: rsync and tar can run other commands, so this gives svc-backup full root access.
+# Prefer a root-owned wrapper script that takes no user-supplied options.
+svc-backup ALL=(root) NOPASSWD: /usr/local/sbin/run-backup ""
 ```
 
 !!! warning "Common errors"

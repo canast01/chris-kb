@@ -7097,7 +7097,15 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     release-notes.md table still unverified; sample output under already-valid commands,
     PowerShell/KQL blocks, "Azure AD" naming, SVG text, and whether `security assessment
     create` really exempts built-in recommendations.
-- [ ] compute/linux
+- [x] compute/linux
+  - B1 (2026-11-29): targeted review, not a line-by-line check. All 243 bash blocks pass
+    `bash -n` (placeholders substituted); config and PowerCLI blocks relabelled. Fixed unsafe
+    find/rm cleanup, PAM (authselect), sudo rules that give full root, SSH lockout risk, LUKS
+    header and dd warnings, Veeam install steps, sos report, and release versions. Commands
+    were not run on live RHEL or Ubuntu systems. Follow-up: RHEL 10 and Ubuntu 26.04 checks
+    (the "Applies to" lines are unchanged), command options, other hand-edited system-auth
+    snippets, veeamconfig and recovery-media commands, known-issues rows, mcelog, sample
+    output, SVG text.
 - [ ] compute/linux/mysql
 - [ ] compute/linux/postgresql
 - [ ] compute/windows-server

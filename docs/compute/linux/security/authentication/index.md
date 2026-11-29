@@ -84,24 +84,25 @@ password    requisite     pam_pwquality.so try_first_pass local_users_only retry
     | `/etc/pam.d/system-auth: Permission denied` | Run the command with `sudo` or edit the file as root using `sudo nano /etc/pam.d/system-auth`. |
     | `pam_pwquality.so: cannot open shared object file: No such file or directory` | Install the libpwquality package with `sudo apt-get install libpwquality0` (Debian/Ubuntu) or `sudo yum install libpwquality` (RHEL/CentOS). |
 ```bash
-# /etc/pam.d/system-auth — auth section (RHEL 8+)
-auth        required      pam_faillock.so preauth silent deny=5 unlock_time=900
-auth        sufficient    pam_unix.so nullok
-auth        [default=die] pam_faillock.so authfail deny=5 unlock_time=900
+# Don't edit /etc/pam.d/system-auth by hand: authselect manages it.
+# Keep a root session open and test a new login before you close it.
+authselect current
+authselect enable-feature with-faillock
+authselect enable-feature without-nullok    # no blank-password logins
 
-# account section
-account     required      pam_faillock.so
+# Set the lockout policy in /etc/security/faillock.conf:
+#   deny = 5
+#   unlock_time = 900
 ```
 
 ```text title="Expected output"
-(no output — command completes silently)
+Output varies. See: https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_authentication_and_authorization_in_rhel/configuring-user-authentication-using-authselect_configuring-authentication-and-authorization-in-rhel
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `pam_faillock.so: Module not found` | Install the `pam` package with `sudo yum install pam` and verify `/usr/lib64/security/pam_faillock.so` exists. |
-    | `syntax error in /etc/pam.d/system-auth at line 1` | Ensure each PAM rule uses tabs (not spaces) between columns and that there are no trailing whitespace characters. |
     | `User locked out after 5 failed login attempts` | Reset the lockout manually with `sudo faillock --user <username> --reset` or wait 900 seconds (15 minutes) for automatic unlock. |
 ```bash
 # View failed attempt count for a user
@@ -112,25 +113,9 @@ faillock --user jsmith --reset
 ```
 
 ```text title="Expected output"
-When `faillock` is run, it shows:
-
+Output varies. See: https://man7.org/linux/man-pages/man8/faillock.8.html
 ```
-jsmith:
-	Failures: 5
-	Latest failure: Mon Dec 18 14:32:17 2023
-	Root login failures: 0
-	Failures before permanent lockout: 3
-```text
 
-After running the reset command:
-```
-(no output — command completes silently)
-```text
-
-Verify the reset:
-```
-jsmith:
-	Failures: 0
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
@@ -139,7 +124,7 @@ jsmith:
     | `faillock: Cannot open /var/run/faillock/jsmith: No such file or directory` | This is expected if the user has never had a failed login attempt; the account is not locked. |
 ```bash
 # /etc/ssh/sshd_config — recommended hardened settings
-Protocol 2
+# Before reloading sshd: confirm key login works, run "sshd -t", and keep a session open.
 PermitRootLogin no
 PasswordAuthentication no
 PubkeyAuthentication yes
@@ -339,7 +324,7 @@ root    ALL=(ALL:ALL) ALL
     |---|---|
     | `visudo: /etc/sudoers busy` | Wait for other editors to close the sudoers file or kill stale editor processes with `pkill -f visudo`. |
     | `>>> /etc/sudoers: syntax error near line 42` | Fix the syntax error (missing colon, incorrect spacing, or malformed rule) before exiting the editor; visudo will prevent you from saving invalid syntax. |
-```bash
+```text
 # /etc/sudoers — safe baseline
 Defaults    requiretty
 Defaults    use_pty
@@ -354,12 +339,9 @@ Defaults    timestamp_timeout=5
 # Domain admins group from AD — specific commands only
 %linuxadmins@corp.local  ALL=(ALL) /usr/bin/systemctl, /usr/sbin/useradd, /usr/sbin/userdel
 
-# Service account — passwordless for a specific command
-svcansible  ALL=(ALL) NOPASSWD: /usr/bin/apt, /usr/bin/dnf
-```
-
-```text title="Expected output"
-(no output — command completes silently)
+# WARNING: package managers run install scripts as root, so this gives full root access.
+# Protect this account like root.
+svcansible  ALL=(root) NOPASSWD: /usr/bin/apt, /usr/bin/dnf
 ```
 
 !!! warning "Common errors"
@@ -457,6 +439,8 @@ Do you want to enable rate-limiting? (y/n) y
     | `Failed to update /home/user/.google_authenticator` | Verify the user has write permissions to their home directory with `chmod 700 ~/.google_authenticator`. |
 ```bash
 # /etc/pam.d/sshd — add TOTP requirement
+# nullok lets users who have not set up TOTP log in without a code.
+# Remove it once everyone is enrolled.
 auth    required    pam_google_authenticator.so nullok
 ```
 
@@ -472,7 +456,8 @@ auth    required    pam_google_authenticator.so nullok
 ```bash
 # /etc/ssh/sshd_config — require both key and TOTP
 AuthenticationMethods publickey,keyboard-interactive
-ChallengeResponseAuthentication yes
+# On OpenSSH older than 8.7, use: ChallengeResponseAuthentication yes
+KbdInteractiveAuthentication yes
 ```
 
 ```text title="Expected output"
@@ -482,7 +467,7 @@ ChallengeResponseAuthentication yes
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `sshd[12847]: error: Unsupported AuthenticationMethods 'publickey,keyboard-interactive'` | Ensure `ChallengeResponseAuthentication yes` is set before `AuthenticationMethods` and restart sshd with `systemctl restart sshd`. |
+    | `sshd[12847]: error: Unsupported AuthenticationMethods 'publickey,keyboard-interactive'` | Ensure `KbdInteractiveAuthentication yes` is set before `AuthenticationMethods` and restart sshd with `systemctl restart sshd`. |
     | `sshd[12847]: fatal: /etc/ssh/sshd_config line 45: Unsupported authentication method "keyboard-interactive"` | Install and configure a PAM module like `libpam-google-authenticator` or `libpam-oath` to support keyboard-interactive authentication. |
 ```bash
 systemctl reload sshd

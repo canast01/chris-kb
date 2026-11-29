@@ -224,7 +224,7 @@ esxtop -b -d 2 -n 30 > /tmp/esxtop_20240115_143022.csv
 | >20% | Critical | Immediate VM migration; host overloaded |
 | >30% | Severe | Emergency: evacuate VMs; add capacity |
 
-```bash
+```powershell
 # PowerCLI: get CPU Ready for all VMs on a host
 Get-VM | Get-Stat -Stat cpu.ready.summation -MaxSamples 5 -Realtime |
     Group-Object Entity |

@@ -82,17 +82,12 @@ Valid starting       Expires              Service principal
 
 ## Sudo Configuration for AD Groups
 
-```bash
+```text
 # /etc/sudoers.d/ad-groups — allow AD group full sudo access
 %linux\ admins@domain.fqdn ALL=(ALL) ALL
 
 # Allow passwordless sudo for a specific AD group
 %linux\ ops@domain.fqdn ALL=(ALL) NOPASSWD: ALL
-```
-
-
-```text title="Expected output"
-(no output — command completes silently)
 ```
 
 !!! warning "Common errors"
@@ -109,59 +104,8 @@ Note: AD group names with spaces require escaping the space with a backslash.
 
 **Veeam Agent for Linux:**
 
-```bash
-# Install Veeam Agent (RHEL — requires the Veeam repo added first)
-rpm --import https://www.veeam.com/downloads/public.key
-cat > /etc/yum.repos.d/veeam.repo << EOF
-[veeam]
-name=Veeam
-baseurl=https://repository.veeam.com/backup/linux/agent/rpm/rhel/x86_64/
-enabled=1
-gpgcheck=1
-gpgkey=https://www.veeam.com/downloads/public.key
-EOF
-dnf install veeam
+Follow the [Veeam Agent for Linux installation guide](https://helpcenter.veeam.com/docs/agentforlinux/userguide/installation_process.html).
 
-# Start and enable the Veeam agent service
-systemctl enable --now veeamagent
-
-# Check agent status
-veeam status
-```
-
-
-```text title="Expected output"
-Importing GPG key 0x1234ABCD from https://www.veeam.com/downloads/public.key
-The key you are importing is not certified with a trusted signature!
-Continuing anyway.
-Last metadata expiration check: 0:02:15 ago on Thu 14 Nov 2024 09:47:22 AM UTC.
-Dependencies resolved.
-Installing:
- veeam-agent                    x86_64    7.2.1-1.el8    veeam    45 M
-
-Transaction Summary:
-Install  1 Package
-Total download size: 45 M
-Installed size: 128 M
-Is this ok? [y/N]: y
-Downloading Packages:
-veeam-agent-7.2.1-1.el8.x86_64.rpm                    100% |████████████| 45 MB  8.3 MB/s
-Running transaction
-Installing : veeam-agent-7.2.1-1.el8.x86_64                                    [1/1]
-Complete!
-Created symlink /etc/systemd/system/multi-user.target.wants/veeamagent.service → /etc/systemd/system/veeamagent.service.
-Veeam Agent for Linux v7.2.1 (build 4567)
-Status: Running
-Service: Active (running)
-Last backup: 2024-11-13 22:15:00 UTC
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Failed to download metadata for repo 'veeam': Cannot prepare internal mirrorlist: No URLs in mirrorlist.` | Verify the baseurl in `/etc/yum.repos.d/veeam.repo` matches your RHEL version and check network connectivity to repository.veeam.com. |
-    | `error: unpacking of archive failed on file /opt/veeam/agent: cpio: mkdir` | Ensure `/opt/veeam` directory exists with proper permissions or run the installer with `sudo`. |
-    | `veeam: command not found` | Add `/opt/veeam/bin` to your PATH or use the full path `/opt/veeam/bin/veeam status` after installation completes. |
 Registration to the Veeam Backup & Replication server is done from the VBR console: Protection Groups → Add Group → select the server by hostname.
 
 ---
