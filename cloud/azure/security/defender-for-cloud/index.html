@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Defender for Cloud", "url": "https://chrisanastasiadis.com/cloud/azure/security/defender-for-cloud/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Microsoft Defender for Cloud (formerly Security Center / Azure Defender) is a cloud security posture management (CSPM) and cloud workload protection...", "dateModified": "2026-11-23", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Defender for Cloud", "url": "https://chrisanastasiadis.com/cloud/azure/security/defender-for-cloud/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Microsoft Defender for Cloud (formerly Security Center / Azure Defender) is a cloud security posture management (CSPM) and cloud workload protection...", "dateModified": "2026-11-29", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -8611,46 +8611,20 @@ Microsoft Defender for Cloud (formerly Security Center / Azure Defender) is a cl
 <h2 id="defender-for-cloud-coverage">Defender for Cloud Coverage<a class="headerlink" href="#defender-for-cloud-coverage" title="Permanent link">&para;</a></h2>
 <p><img alt="Defender for Cloud Coverage" src="../../../../assets/cloud-azure-security-defender-for-cloud-mermaid-svg.svg" /></p>
 <h2 id="security-posture-overview">Security Posture Overview<a class="headerlink" href="#security-posture-overview" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Get current Defender for Cloud settings for a subscription</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>security<span class="w"> </span>auto-provisioning-setting<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List Defender plans for a subscription</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>security<span class="w"> </span>pricing<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--output<span class="w"> </span>table
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Enable auto-provisioning of the monitoring agent</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>az<span class="w"> </span>security<span class="w"> </span>auto-provisioning-setting<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--name<span class="w"> </span>mma<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--auto-provision<span class="w"> </span>On
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># List all security assessments (recommendations) for a subscription</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>az<span class="w"> </span>security<span class="w"> </span>assessment<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># List all security assessments (recommendations) for a subscription</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>az<span class="w"> </span>security<span class="w"> </span>assessment<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># List assessments with unhealthy state only</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>az<span class="w"> </span>security<span class="w"> </span>assessment<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?status.code=='Unhealthy']"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># List assessments with unhealthy state only</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>az<span class="w"> </span>security<span class="w"> </span>assessment<span class="w"> </span>list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>--query<span class="w"> </span><span class="s2">"[?status.code=='Unhealthy']"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>--output<span class="w"> </span>table
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Name                                    AutoProvision
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>--------------------------------------  ----------------
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>mma                                     Off
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>wdatp                                   Off
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>mdfc_sql                                Off
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>vuln_assessment                         Off
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>AutoProvisioningSetting 'mma' updated successfully.
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Id                                      Name                          Status
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>--------------------------------------  ---------------------------  ----------
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/providers/Microsoft.Security/assessments/e1e5add6-7ce4-4cbf-ba16-beb282e92b67  Disk encryption should be enabled on VMs  Healthy
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/providers/Microsoft.Security/assessments/f47e8060-e5f6-4a1b-8c9d-2e3f4a5b6c7d  MFA should be enabled on accounts with owner permissions  Unhealthy
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/providers/Microsoft.Security/assessments/a1b2c3d4-e5f6-7890-abcd-ef1234567890  Adaptive application controls should be enabled  Unhealthy
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/providers/Microsoft.Security/assessments/9c8d7e6f-5a4b-3c2d-1e0f-abcdef123456  SQL servers should have vulnerability assessments enabled  Unhealthy
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>...
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>Id                                      Name                          Status
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>--------------------------------------  ---------------------------  ----------
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/providers/Microsoft.Security/assessments/f47e8060-e5f6-4a1b-8c9d-2e3f4a5b6c7d  MFA should be enabled on accounts with owner permissions  Unhealthy
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/providers/Microsoft.Security/assessments/a1b2c3d4-e5f6-7890-abcd-ef1234567890  Adaptive application controls should be enabled  Unhealthy
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/providers/Microsoft.Security/assessments/9c8d7e6f-5a4b-3c2d-1e0f-abcdef123456  SQL servers should have vulnerability assessments enabled  Unhealthy
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://learn.microsoft.com/en-us/cli/azure/security
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8732,7 +8706,7 @@ Microsoft Defender for Cloud (formerly Security Center / Azure Defender) is a cl
 </tr>
 <tr>
 <td><code>The pricing resource 'VirtualMachines' already exists</code></td>
-<td>The plan is already enabled; use <code>az security pricing update</code> instead to change tiers.</td>
+<td>The plan is already enabled; use <code>az security pricing create</code> instead to change tiers.</td>
 </tr>
 </tbody>
 </table>
@@ -8798,34 +8772,11 @@ Microsoft Defender for Cloud (formerly Security Center / Azure Defender) is a cl
 <a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Set a security contact email</span>
 <a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>az<span class="w"> </span>security<span class="w"> </span>contact<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">  </span>--name<span class="w"> </span>default<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">  </span>--email<span class="w"> </span>security@example.com<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">  </span>--emails<span class="w"> </span>security@example.com<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">  </span>--phone<span class="w"> </span><span class="s2">"+1-555-0100"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">  </span>--alert-notifications<span class="w"> </span>On<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="w">  </span>--alerts-to-admins<span class="w"> </span>On
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">  </span>--notifications-by-role<span class="w"> </span><span class="s1">'{"state":"On","roles":["Owner"]}'</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>{
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM/providers/Microsoft.Security/assessments/8e3af657-a8ff-443c-a75c-2fe8c4bcb635",
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  "name": "8e3af657-a8ff-443c-a75c-2fe8c4bcb635",
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  "type": "Microsoft.Security/assessments",
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  "properties": {
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    "displayName": "Ensure that 'Automatic provisioning of monitoring agent' is 'On'",
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    "status": {
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>      "code": "Unhealthy",
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>      "cause": "OffByPolicy",
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>      "firstEvaluationDate": "2024-01-15T09:22:14.000000+00:00",
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>      "statusChangeDate": "2024-02-10T14:33:45.000000+00:00"
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    },
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>    "resourceDetails": {
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>      "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM"
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>    }
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>  }
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>}
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>Name       Email                  Phone           AlertNotifications  AlertsToAdmins
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>---------  ---------------------  --------------  ------------------  ---------------
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>default    security@example.com   +1-555-0100     On                  On
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://learn.microsoft.com/en-us/cli/azure/security
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8847,7 +8798,7 @@ Microsoft Defender for Cloud (formerly Security Center / Azure Defender) is a cl
 </tr>
 <tr>
 <td><code>The provided subscription does not have an active Microsoft Defender for Cloud plan.</code></td>
-<td>Enable Defender for Cloud on the subscription via the Azure Portal or <code>az security auto-provisioning-setting update</code> before managing security contacts.</td>
+<td>Enable Defender for Cloud on the subscription via the Azure Portal or <code>az security pricing create</code> before managing security contacts.</td>
 </tr>
 </tbody>
 </table>
@@ -8977,59 +8928,32 @@ Microsoft Defender for Cloud (formerly Security Center / Azure Defender) is a cl
 </div>
 <h2 id="just-in-time-vm-access">Just-in-Time VM Access<a class="headerlink" href="#just-in-time-vm-access" title="Permanent link">&para;</a></h2>
 <p>JIT access reduces exposure by opening RDP/SSH ports only when requested, for a defined duration, to specific source IPs.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Enable JIT on a VM</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>az<span class="w"> </span>security<span class="w"> </span>jit-policy<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span>--location<span class="w"> </span>eastus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span>--name<span class="w"> </span>default<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">  </span>--virtual-machines<span class="w"> </span><span class="s1">'[{"id":"/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM","ports":[{"number":22,"protocol":"TCP","allowedSourceAddressPrefix":"*","maxRequestAccessDuration":"PT3H"}]}]'</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1"># Initiate a JIT access request</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>az<span class="w"> </span>security<span class="w"> </span>jit-policy<span class="w"> </span>initiate<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">  </span>--resource-group<span class="w"> </span>myRG<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">  </span>--location<span class="w"> </span>eastus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">  </span>--name<span class="w"> </span>default<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="w">  </span>--virtual-machines<span class="w"> </span><span class="s1">'[{"id":"/subscriptions/&lt;sub-id&gt;/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM","ports":[{"number":22,"endTimeUtc":"2026-05-07T14:00:00Z","allowedSourceAddressPrefix":"203.0.113.10"}]}]'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c"># Enable JIT on a VM (Az.Security PowerShell module)</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c"># "*" here lets the requester choose the source IP; a port opens only after a request</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nv">$JitPolicy</span> <span class="p">=</span> <span class="p">(@{</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>    <span class="n">id</span><span class="p">=</span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;rg&gt;/providers/Microsoft.Compute/virtualMachines/&lt;vm-name&gt;"</span><span class="p">;</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>    <span class="n">ports</span><span class="p">=(@{</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>        <span class="n">number</span><span class="p">=</span><span class="n">22</span><span class="p">;</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>        <span class="n">protocol</span><span class="p">=</span><span class="s2">"*"</span><span class="p">;</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>        <span class="n">allowedSourceAddressPrefix</span><span class="p">=@(</span><span class="s2">"*"</span><span class="p">);</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>        <span class="n">maxRequestAccessDuration</span><span class="p">=</span><span class="s2">"PT3H"</span><span class="p">},</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>        <span class="p">@{</span>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>        <span class="n">number</span><span class="p">=</span><span class="n">3389</span><span class="p">;</span>
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>        <span class="n">protocol</span><span class="p">=</span><span class="s2">"*"</span><span class="p">;</span>
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>        <span class="n">allowedSourceAddressPrefix</span><span class="p">=@(</span><span class="s2">"*"</span><span class="p">);</span>
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>        <span class="n">maxRequestAccessDuration</span><span class="p">=</span><span class="s2">"PT3H"</span><span class="p">})})</span>
+<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="nb">Set-AzJitNetworkAccessPolicy</span> <span class="n">-Kind</span> <span class="s2">"Basic"</span> <span class="n">-Location</span> <span class="s2">"&lt;region&gt;"</span> <span class="n">-Name</span> <span class="s2">"default"</span> <span class="n">-ResourceGroupName</span> <span class="s2">"&lt;rg&gt;"</span> <span class="n">-VirtualMachine</span> <span class="p">@(</span><span class="nv">$JitPolicy</span><span class="p">)</span>
+<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>
+<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="c"># Request JIT access to port 22 from one IP address</span>
+<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="nv">$JitRequest</span> <span class="p">=</span> <span class="p">(@{</span>
+<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a>    <span class="n">id</span><span class="p">=</span><span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;rg&gt;/providers/Microsoft.Compute/virtualMachines/&lt;vm-name&gt;"</span><span class="p">;</span>
+<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a>    <span class="n">ports</span><span class="p">=(@{</span>
+<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a>        <span class="n">number</span><span class="p">=</span><span class="n">22</span><span class="p">;</span>
+<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a>        <span class="n">endTimeUtc</span><span class="p">=</span><span class="s2">"&lt;end-time-utc&gt;"</span><span class="p">;</span>
+<a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a>        <span class="n">allowedSourceAddressPrefix</span><span class="p">=@(</span><span class="s2">"&lt;your-ip&gt;"</span><span class="p">)})})</span>
+<a id="__codelineno-10-24" name="__codelineno-10-24" href="#__codelineno-10-24"></a><span class="nb">Start-AzJitNetworkAccessPolicy</span> <span class="n">-ResourceId</span> <span class="s2">"/subscriptions/&lt;sub-id&gt;/resourceGroups/&lt;rg&gt;/providers/Microsoft.Security/locations/&lt;region&gt;/jitNetworkAccessPolicies/default"</span> <span class="n">-VirtualMachine</span> <span class="p">@(</span><span class="nv">$JitRequest</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>{
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>  "id": "/subscriptions/a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d/resourceGroups/myRG/providers/Microsoft.Security/locations/eastus/jitNetworkAccessPolicies/default",
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>  "name": "default",
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>  "type": "Microsoft.Security/locations/jitNetworkAccessPolicies",
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>  "properties": {
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>    "virtualMachines": [
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>      {
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>        "id": "/subscriptions/a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM",
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>        "ports": [
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>          {
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>            "number": 22,
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>            "protocol": "TCP",
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>            "allowedSourceAddressPrefix": "*",
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>            "maxRequestAccessDuration": "PT3H"
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>          }
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>        ]
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>      }
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>    ],
-<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a>    "requests": []
-<a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a>  }
-<a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a>}
-<a id="__codelineno-11-22" name="__codelineno-11-22" href="#__codelineno-11-22"></a>{
-<a id="__codelineno-11-23" name="__codelineno-11-23" href="#__codelineno-11-23"></a>  "id": "/subscriptions/a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d/resourceGroups/myRG/providers/Microsoft.Security/locations/eastus/jitNetworkAccessPolicies/default/initiate",
-<a id="__codelineno-11-24" name="__codelineno-11-24" href="#__codelineno-11-24"></a>  "properties": {
-<a id="__codelineno-11-25" name="__codelineno-11-25" href="#__codelineno-11-25"></a>    "virtualMachines": [
-<a id="__codelineno-11-26" name="__codelineno-11-26" href="#__codelineno-11-26"></a>      {
-<a id="__codelineno-11-27" name="__codelineno-11-27" href="#__codelineno-11-27"></a>        "id": "/subscriptions/a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM",
-<a id="__codelineno-11-28" name="__codelineno-11-28" href="#__codelineno-11-28"></a>        "ports": [
-<a id="__codelineno-11-29" name="__codelineno-11-29" href="#__codelineno-11-29"></a>          {
-<a id="__codelineno-11-30" name="__codelineno-11-30" href="#__codelineno-11-30"></a>            "number": 22,
-<a id="__codelineno-11-31" name="__codelineno-11-31" href="#__codelineno-11-31"></a>            "endTimeUtc": "2026-05-07T14:00:00Z",
-<a id="__codelineno-11-32" name="__codelineno-11-32" href="#__codelineno-11-32"></a>            "allowedSourceAddressPrefix": "203.0.113.10",
-<a id="__codelineno-11-33" name="__codelineno-11-33" href="#__codelineno-11-33"></a>            "status": "Initiated"
-<a id="__codelineno-11-34" name="__codelineno-11-34" href="#__codelineno-11-34"></a>          }
-<a id="__codelineno-11-35" name="__codelineno-11-35" href="#__codelineno-11-35"></a>        ]
-<a id="__codelineno-11-36" name="__codelineno-11-36" href="#__codelineno-11-36"></a>      }
-<a id="__codelineno-11-37" name="__codelineno-11-37" href="#__codelineno-11-37"></a>    ]
-<a id="__codelineno-11-38" name="__codelineno-11-38" href="#__codelineno-11-38"></a>  }
-<a id="__codelineno-11-39" name="__codelineno-11-39" href="#__codelineno-11-39"></a>}
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies. See: https://learn.microsoft.com/en-us/azure/defender-for-cloud/enable-just-in-time-access
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9078,7 +9002,7 @@ Microsoft Defender for Cloud (formerly Security Center / Azure Defender) is a cl
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 23, 2026 11:06:56 UTC"><span class="timeago" datetime="2026-11-23T11:06:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 23, 2026 11:06:56 UTC">2026-11-23</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:49:28 UTC"><span class="timeago" datetime="2026-11-29T04:49:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:49:28 UTC">2026-11-29</span>
   </span>
 
     

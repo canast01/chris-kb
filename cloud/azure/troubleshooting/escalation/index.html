@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Escalation", "url": "https://chrisanastasiadis.com/cloud/azure/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What to collect before opening a support case and how to engage Microsoft support.", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Escalation", "url": "https://chrisanastasiadis.com/cloud/azure/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What to collect before opening a support case and how to engage Microsoft support.", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -8136,7 +8136,7 @@ What to collect before opening a support case and how to engage Microsoft suppor
 <li>Azure Portal Support: <code>portal.azure.com</code> → Help + Support → Create a support request</li>
 <li>Azure Service Health: <code>portal.azure.com/#blade/Microsoft_Azure_Health</code> — service issues, planned maintenance, health advisories</li>
 <li>Microsoft FastTrack for Azure: deployment guidance for eligible workloads (&gt;= $5k/month spend)</li>
-<li>Support API: <code>az support tickets create</code> (requires appropriate support plan)</li>
+<li>Support API: <code>az support in-subscription tickets create</code> (requires appropriate support plan)</li>
 </ul>
 <hr />
 <h2 id="before-opening-a-support-ticket">Before Opening a Support Ticket<a class="headerlink" href="#before-opening-a-support-ticket" title="Permanent link">&para;</a></h2>
@@ -8160,7 +8160,7 @@ What to collect before opening a support case and how to engage Microsoft suppor
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--output<span class="w"> </span>json<span class="w"> </span>&gt;<span class="w"> </span>activity-log-export.json
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Create support ticket via CLI (requires active support plan)</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>az<span class="w"> </span>support<span class="w"> </span>tickets<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>az<span class="w"> </span>support<span class="w"> </span>in-subscription<span class="w"> </span>tickets<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>--ticket-name<span class="w"> </span><span class="s2">"incident-</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--title<span class="w"> </span><span class="s2">"Description of issue"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--description<span class="w"> </span><span class="s2">"Detailed description"</span><span class="w"> </span><span class="se">\</span>
@@ -8169,7 +8169,11 @@ What to collect before opening a support case and how to engage Microsoft suppor
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>--contact-first-name<span class="w"> </span><span class="s2">"&lt;name&gt;"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span>--contact-last-name<span class="w"> </span><span class="s2">"&lt;name&gt;"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span>--contact-method<span class="w"> </span><span class="s2">"email"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">  </span>--contact-email<span class="w"> </span><span class="s2">"&lt;email&gt;"</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">  </span>--contact-email<span class="w"> </span><span class="s2">"&lt;email&gt;"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">  </span>--contact-country<span class="w"> </span><span class="s2">"&lt;country-code&gt;"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">  </span>--contact-language<span class="w"> </span><span class="s2">"&lt;language&gt;"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">  </span>--contact-timezone<span class="w"> </span><span class="s2">"&lt;timezone&gt;"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">  </span>--advanced-diagnostic-consent<span class="w"> </span><span class="s2">"&lt;Yes|No&gt;"</span>
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>{
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  "SubscriptionId": "a1b2c3d4-e5f6-4789-a012-b3c4d5e6f7a8",
@@ -8265,7 +8269,7 @@ What to collect before opening a support case and how to engage Microsoft suppor
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:49:28 UTC"><span class="timeago" datetime="2026-11-29T04:49:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:49:28 UTC">2026-11-29</span>
   </span>
 
     

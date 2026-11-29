@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Encryption", "url": "https://chrisanastasiadis.com/cloud/azure/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure encrypts all data at rest by default using platform-managed keys (PMK). Customer-managed keys (CMK) in Azure Key Vault give you control over the...", "dateModified": "2026-11-23", "datePublished": "2026-05-16"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Azure — Encryption", "url": "https://chrisanastasiadis.com/cloud/azure/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Azure encrypts all data at rest by default using platform-managed keys (PMK). Customer-managed keys (CMK) in Azure Key Vault give you control over the...", "dateModified": "2026-11-29", "datePublished": "2026-05-16"}</script>
   
 
   
@@ -8673,31 +8673,30 @@ Azure encrypts all data at rest by default using platform-managed keys (PMK). Cu
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--location<span class="w"> </span>&lt;region&gt;<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--sku<span class="w"> </span>standard<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--enable-soft-delete<span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--enable-purge-protection<span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--retention-days<span class="w"> </span><span class="m">90</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Set access policy (legacy model — prefer RBAC)</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>az<span class="w"> </span>keyvault<span class="w"> </span>set-policy<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>--name<span class="w"> </span>&lt;kv-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--object-id<span class="w"> </span>&lt;principal-object-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--key-permissions<span class="w"> </span>get<span class="w"> </span>list<span class="w"> </span>create<span class="w"> </span>delete<span class="w"> </span>unwrapKey<span class="w"> </span>wrapKey<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>--secret-permissions<span class="w"> </span>get<span class="w"> </span>list<span class="w"> </span><span class="nb">set</span><span class="w"> </span>delete
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># Enable RBAC authorization (preferred over access policies)</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>az<span class="w"> </span>keyvault<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span>--name<span class="w"> </span>&lt;kv-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">  </span>--enable-rbac-authorization<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="c1"># Assign Key Vault Crypto Officer to an identity</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">  </span>--role<span class="w"> </span><span class="s2">"Key Vault Crypto Officer"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="w">  </span>--assignee<span class="w"> </span>&lt;principal-object-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="w">  </span>--scope<span class="w"> </span>&lt;key-vault-resource-id&gt;
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="c1"># Check Key Vault firewall — restrict to known subnets and private endpoint</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>az<span class="w"> </span>keyvault<span class="w"> </span>network-rule<span class="w"> </span>list<span class="w"> </span>--name<span class="w"> </span>&lt;kv-name&gt;
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--enable-purge-protection<span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--retention-days<span class="w"> </span><span class="m">90</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Set access policy (legacy model — prefer RBAC)</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>az<span class="w"> </span>keyvault<span class="w"> </span>set-policy<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>--name<span class="w"> </span>&lt;kv-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>--object-id<span class="w"> </span>&lt;principal-object-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>--key-permissions<span class="w"> </span>get<span class="w"> </span>list<span class="w"> </span>create<span class="w"> </span>delete<span class="w"> </span>unwrapKey<span class="w"> </span>wrapKey<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--secret-permissions<span class="w"> </span>get<span class="w"> </span>list<span class="w"> </span><span class="nb">set</span><span class="w"> </span>delete
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># Enable RBAC authorization (preferred over access policies)</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>az<span class="w"> </span>keyvault<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span>--name<span class="w"> </span>&lt;kv-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">  </span>--enable-rbac-authorization<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="c1"># Assign Key Vault Crypto Officer to an identity</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>az<span class="w"> </span>role<span class="w"> </span>assignment<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">  </span>--role<span class="w"> </span><span class="s2">"Key Vault Crypto Officer"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">  </span>--assignee<span class="w"> </span>&lt;principal-object-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="w">  </span>--scope<span class="w"> </span>&lt;key-vault-resource-id&gt;
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="c1"># Check Key Vault firewall — restrict to known subnets and private endpoint</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>az<span class="w"> </span>keyvault<span class="w"> </span>network-rule<span class="w"> </span>list<span class="w"> </span>--name<span class="w"> </span>&lt;kv-name&gt;
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>{
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  "id": "/subscriptions/12a34b56-78cd-90ef-1234-567890abcdef/resourceGroups/prod-rg/providers/Microsoft.KeyVault/vaults/kv-prod-sec-001",
@@ -8821,7 +8820,7 @@ Azure encrypts all data at rest by default using platform-managed keys (PMK). Cu
 <tbody>
 <tr>
 <td><code>The user, group or application 'appid=&lt;id&gt;;oid=&lt;oid&gt;' does not have secrets get permission on key vault '&lt;kv-name&gt;'.</code></td>
-<td>Add the required permissions using <code>az keyvault set-policy --vault-name &lt;kv-name&gt; --object-id &lt;oid&gt; --secret-permissions get list</code>.</td>
+<td>Add the required permissions using <code>az keyvault set-policy --name &lt;kv-name&gt; --object-id &lt;oid&gt; --secret-permissions get list</code>.</td>
 </tr>
 <tr>
 <td><code>Vault '&lt;kv-name&gt;' not found.</code></td>
@@ -8829,7 +8828,7 @@ Azure encrypts all data at rest by default using platform-managed keys (PMK). Cu
 </tr>
 <tr>
 <td><code>The operation 'wrapKey' is not allowed by the key policy.</code></td>
-<td>Update the key operations when creating it or use <code>az keyvault key update</code> to add the missing operations to the key's policy.</td>
+<td>Update the key operations when creating it or use <code>az keyvault key set-attributes --ops</code> to add the missing operations to the key's policy.</td>
 </tr>
 </tbody>
 </table>
@@ -8939,11 +8938,13 @@ Azure encrypts all data at rest by default using platform-managed keys (PMK). Cu
 <a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a><span class="w">  </span>--size-gb<span class="w"> </span><span class="m">128</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a><span class="w">  </span>--disk-encryption-set<span class="w"> </span>&lt;des-resource-id&gt;
 <a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a>
-<a id="__codelineno-6-27" name="__codelineno-6-27" href="#__codelineno-6-27"></a><span class="c1"># Apply DES to an existing VM's OS disk</span>
-<a id="__codelineno-6-28" name="__codelineno-6-28" href="#__codelineno-6-28"></a>az<span class="w"> </span>vm<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-29" name="__codelineno-6-29" href="#__codelineno-6-29"></a><span class="w">  </span>--name<span class="w"> </span>&lt;vm-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-30" name="__codelineno-6-30" href="#__codelineno-6-30"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-31" name="__codelineno-6-31" href="#__codelineno-6-31"></a><span class="w">  </span>--disk-encryption-set<span class="w"> </span>&lt;des-resource-id&gt;
+<a id="__codelineno-6-27" name="__codelineno-6-27" href="#__codelineno-6-27"></a><span class="c1"># Apply DES to an existing disk</span>
+<a id="__codelineno-6-28" name="__codelineno-6-28" href="#__codelineno-6-28"></a><span class="c1"># The disk must not be attached to a running VM: deallocate the VM first (causes downtime)</span>
+<a id="__codelineno-6-29" name="__codelineno-6-29" href="#__codelineno-6-29"></a>az<span class="w"> </span>disk<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-30" name="__codelineno-6-30" href="#__codelineno-6-30"></a><span class="w">  </span>--name<span class="w"> </span>&lt;disk-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-31" name="__codelineno-6-31" href="#__codelineno-6-31"></a><span class="w">  </span>--resource-group<span class="w"> </span>&lt;rg-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-32" name="__codelineno-6-32" href="#__codelineno-6-32"></a><span class="w">  </span>--encryption-type<span class="w"> </span>EncryptionAtRestWithCustomerKey<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-33" name="__codelineno-6-33" href="#__codelineno-6-33"></a><span class="w">  </span>--disk-encryption-set<span class="w"> </span>&lt;des-resource-id&gt;
 </code></pre></div>
 <h2 id="expected-output-id-subscriptionsa1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6resourcegroupsprod-rgprovidersmicrosoftcomputediskencryptionsetsdes-prod-001-location-eastus-name-des-prod-001-resourcegroup-prod-rg-identity-principalid-f7e8d9c0-b1a2-3c4d-5e6f-7a8b9c0d1e2f-tenantid-72f988bf-86f1-41af-91ab-2d7cd011db47-type-systemassigned-keyvaultproperties-keyurl-httpskv-prodvaultazurenetkeyscmk-key-01a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6-f7e8d9c0-b1a2-3c4d-5e6f-7a8b9c0d1e2f-candelegate-false-id-subscriptionsa1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6resourcegroupsprod-rgprovidersmicrosoftauthorizationroleassignments9d8c7b6a-5f4e-3d2c-1b0a-f9e8d7c6b5a4-principalid-f7e8d9c0-b1a2-3c4d-5e6f-7a8b9c0d1e2f-principaltype-serviceprincipal-roledefinitionid-subscriptionsa1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6providersmicrosoftauthorizationroledefinitionse147488a-f6f5-4113-8e2d-b22465e65bf6-scope-subscriptionsa1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6resourcegroupsprod-rgprovidersmicrosoftkeyvaultvaultskv-prod-id-subscriptionsa1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6resourcegroupsprod-rgprovidersmicrosoftcomputedisksdisk-data-001-name-disk-data-001-resourcegroup-prod-rg-location-eastus-sizegb-128-encryptionsettings-enabled-true-id-subscriptionsa1b2c3"><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>{
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>  "id": "/subscriptions/a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6/resourceGroups/prod-rg/providers/Microsoft.Compute/diskEncryptionSets/des-prod-001",
@@ -8982,6 +8983,12 @@ Azure encrypts all data at rest by default using platform-managed keys (PMK). Cu
 <a id="__codelineno-7-35" name="__codelineno-7-35" href="#__codelineno-7-35"></a>  "id": "/subscriptions/a1b2c3
 </code></pre></div><a class="headerlink" href="#expected-output-id-subscriptionsa1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6resourcegroupsprod-rgprovidersmicrosoftcomputediskencryptionsetsdes-prod-001-location-eastus-name-des-prod-001-resourcegroup-prod-rg-identity-principalid-f7e8d9c0-b1a2-3c4d-5e6f-7a8b9c0d1e2f-tenantid-72f988bf-86f1-41af-91ab-2d7cd011db47-type-systemassigned-keyvaultproperties-keyurl-httpskv-prodvaultazurenetkeyscmk-key-01a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6-f7e8d9c0-b1a2-3c4d-5e6f-7a8b9c0d1e2f-candelegate-false-id-subscriptionsa1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6resourcegroupsprod-rgprovidersmicrosoftauthorizationroleassignments9d8c7b6a-5f4e-3d2c-1b0a-f9e8d7c6b5a4-principalid-f7e8d9c0-b1a2-3c4d-5e6f-7a8b9c0d1e2f-principaltype-serviceprincipal-roledefinitionid-subscriptionsa1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6providersmicrosoftauthorizationroledefinitionse147488a-f6f5-4113-8e2d-b22465e65bf6-scope-subscriptionsa1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6resourcegroupsprod-rgprovidersmicrosoftkeyvaultvaultskv-prod-id-subscriptionsa1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6resourcegroupsprod-rgprovidersmicrosoftcomputedisksdisk-data-001-name-disk-data-001-resourcegroup-prod-rg-location-eastus-sizegb-128-encryptionsettings-enabled-true-id-subscriptionsa1b2c3" title="Permanent link">&para;</a></h2>
 <h2 id="azure-disk-encryption-ade">Azure Disk Encryption (ADE)<a class="headerlink" href="#azure-disk-encryption-ade" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">ADE retires on September 15, 2028</p>
+<p>After that date, disks encrypted with ADE fail to unlock when the VM reboots. Use
+encryption at host for new VMs, and migrate existing ADE VMs (including backups)
+before then. See the <a href="https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview">disk encryption overview</a>.</p>
+</div>
 <p>ADE encrypts VM disks at the OS level using BitLocker (Windows) or DM-Crypt (Linux). Keys are stored in Key Vault.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Enable ADE on a Windows VM</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>az<span class="w"> </span>vm<span class="w"> </span>encryption<span class="w"> </span><span class="nb">enable</span><span class="w"> </span><span class="se">\</span>
@@ -9374,7 +9381,7 @@ Azure encrypts all data at rest by default using platform-managed keys (PMK). Cu
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 23, 2026 11:06:56 UTC"><span class="timeago" datetime="2026-11-23T11:06:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 23, 2026 11:06:56 UTC">2026-11-23</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:49:28 UTC"><span class="timeago" datetime="2026-11-29T04:49:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:49:28 UTC">2026-11-29</span>
   </span>
 
     
