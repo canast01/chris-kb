@@ -81,7 +81,7 @@ Run these commands each morning to verify Active Directory health before issues 
 
 10. **Event log errors (last 24h)** — surface recent Directory Service errors:
     ```powershell
-    Get-EventLog -LogName "Directory Service" -EntryType Error -Newest 20 -ComputerName <dc>
+    Get-WinEvent -ComputerName <dc> -MaxEvents 20 -FilterHashtable @{ LogName = 'Directory Service'; Level = 1, 2; StartTime = (Get-Date).AddDays(-1) }
     ```
 
 ---

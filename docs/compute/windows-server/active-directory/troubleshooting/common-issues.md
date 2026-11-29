@@ -127,7 +127,7 @@ repadmin /replsummary
 repadmin /replicate dc02.corp.example.com dc01.corp.example.com "DC=corp,DC=example,DC=com"
 
 # Force full sync from all partners
-repadmin /syncall /AdeP
+repadmin /syncall /Ade
 
 # Show replication errors only
 repadmin /showrepl * /csv > C:\repl-errors.csv
@@ -139,7 +139,7 @@ repadmin /showrepl * /csv > C:\repl-errors.csv
 |---|---|---|
 | 8453 | Replication access denied | Check AD permissions on NC head |
 | 1722 | RPC server unavailable | Check firewall, DNS, DC connectivity |
-| 8606 | Insufficient attributes | USN rollback — restore or demote DC |
+| 8606 | Insufficient attributes | Usually lingering objects — confirm before removing anything |
 | 8614 | Replication quarantine | DC offline too long — check tombstone lifetime |
 | -2146893022 | Target principal name incorrect | Time skew or SPN issue |
 
@@ -147,7 +147,7 @@ repadmin /showrepl * /csv > C:\repl-errors.csv
 
 ```cmd
 # Full dcdiag run
-dcdiag /test:all /v /f:C:\dcdiag-output.txt
+dcdiag /c /v /f:C:\dcdiag-output.txt
 
 # DNS-specific test
 dcdiag /test:dns /v

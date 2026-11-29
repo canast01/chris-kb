@@ -41,7 +41,7 @@ fsmo_roles -> resolution
 
 ## Before you begin
 
-- `dcdiag /test:all` runs all DC health checks — address all failures before further troubleshooting.
+- `dcdiag /c` runs all DC health checks — address all failures before further troubleshooting.
 - `repadmin /showrepl` shows replication status between DCs.
 - Kerberos authentication failures almost always trace to clock skew (>5 minutes) or DNS.
 
@@ -51,7 +51,7 @@ fsmo_roles -> resolution
 |---|---|---|---|---|
 | `Replication error 1722: The RPC server is unavailable` | All | TCP 135 + dynamic RPC range blocked between DCs | Open TCP 135 + 49152-65535 between all DCs; verify `netlogon` service running | N/A |
 | `USN rollback detected` — DC isolated from replication | All | VM snapshot restored to old state; USN regressed | Demote and re-promote affected DC; do not restore AD DCs from VM snapshots | N/A |
-| Replication `lingering objects` warning | All | DC offline for >TSL period (default 180 days) | Remove lingering objects: `repadmin /removelingeringobjects` | N/A |
+| Replication `lingering objects` warning | All | DC offline for >TSL period (default 180 days) | Find a healthy reference DC, then run `repadmin /removelingeringobjects` with `/advisory_mode` first. Review the results before removing anything | N/A |
 
 ## Authentication
 
@@ -65,15 +65,15 @@ fsmo_roles -> resolution
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| `_msdcs` SRV records missing | All | AD-integrated DNS zone not replicating | Force DNS replication: `repadmin /syncall /AdeP`; check `dnscmd /zoneinfo` | N/A |
+| `_msdcs` SRV records missing | All | AD-integrated DNS zone not replicating | Force DNS replication: `repadmin /syncall /Ade`; check `dnscmd /zoneinfo` | N/A |
 | DC IP change not reflected in DNS | All | DC DNS A record not updated automatically | Manually update DC's DNS record; verify `netlogon` DNS registration: `nltest /dsregdns` | N/A |
 
 ## FSMO Roles
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| `Cannot change password — PDC emulator unreachable` | All | PDC FSMO role holder offline | Seize PDC role to another DC: `ntdsutil "roles" "connections" "connect to server <dc>" "quit" "seize pdc" "quit" "quit"` | N/A |
-| `Schema modification failed` | All | Schema Master FSMO offline | Transfer or seize Schema Master to reachable DC | N/A |
+| `Cannot change password — PDC emulator unreachable` | All | PDC FSMO role holder offline | Bring the PDC emulator back, or transfer the role if it is reachable. Seizing it is a last resort. Before seizing a role, confirm the old DC is permanently offline. **Never reconnect it with its old roles**: rebuild it or forcibly demote it, and clean up its metadata. See [transfer or seize roles](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/transfer-or-seize-operation-master-roles-in-ad-ds) | N/A |
+| `Schema modification failed` | All | Schema Master FSMO offline | Bring the Schema Master back or transfer the role. Schema changes can usually wait, so seizing it is a last resort. Before seizing a role, confirm the old DC is permanently offline. **Never reconnect it with its old roles**: rebuild it or forcibly demote it, and clean up its metadata. | N/A |
 
 ## See also
 

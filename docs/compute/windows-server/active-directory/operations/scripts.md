@@ -148,7 +148,7 @@ Get-ADDomainController -Filter * | ForEach-Object {
     Get-WinEvent -ComputerName $_.HostName -FilterHashtable @{
         LogName   = "Security"
         Id        = 4740
-    } -ErrorAction SilentlyContinue |
+    } -ErrorAction Continue |   # shows DCs that could not be searched ("no events" is normal)
     Where-Object { $_.Properties[0].Value -eq $lockedUser } |
     Select-Object TimeCreated,
       @{N="CallerComputer"; E={$_.Properties[1].Value}},
@@ -190,7 +190,7 @@ Get-ADDomainController -Filter * | ForEach-Object {
 }
 
 # Force replication from all partners
-repadmin /syncall /AdeP
+repadmin /syncall /Ade
 ```
 
 ---

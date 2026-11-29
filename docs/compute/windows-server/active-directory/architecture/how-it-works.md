@@ -154,7 +154,7 @@ Minimum two Domain Controllers per site:
 - DC2: Infrastructure Master, GC (if only one domain — GC on both)
 - Both DCs act as DNS servers for the site
 
-FSMO roles should be seized only if DC1 cannot be restored within 24 hours.
+There is no fixed time limit for seizing FSMO roles. Transfer them if you can. Seize them only if a transfer is impossible. Before seizing a role, confirm the old DC is permanently offline. **Never reconnect it with its old roles**: rebuild it or forcibly demote it, and clean up its metadata.
 
 ---
 

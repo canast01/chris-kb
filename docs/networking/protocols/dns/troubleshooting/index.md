@@ -138,7 +138,7 @@ Clear-DnsServerCache -Force
 
 ```powershell
 # Force AD replication (DNS zones stored in AD replicate with AD)
-repadmin /syncall /AdeP
+repadmin /syncall /Ade
 
 # Check replication status
 repadmin /showrepl

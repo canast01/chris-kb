@@ -38,7 +38,7 @@ migrateDFSR: "Run dfsrmig migration\nPrepared → Redirected → Eliminated" {sh
 runAdprep: "Run adprep /forestprep\nthen /domainprep" {shape: rectangle}
 raiseDFL: "Set-ADDomainMode\n(raise DFL" {shape: rectangle}
 raiseFFL: "Set-ADForestMode\n(raise FFL — after DFL" {shape: rectangle}
-validate: "Validate:\ndcdiag /test:all + repadmin /replsummary" {shape: rectangle}
+validate: "Validate:\ndcdiag /c + repadmin /replsummary" {shape: rectangle}
 
 start -> inventoryDCs
 inventoryDCs -> checkOS
@@ -59,8 +59,9 @@ raiseFFL -> validate
 | Domain Functional Level | Minimum DC OS | Key Feature Unlocked |
 |---|---|---|
 | Windows Server 2016 | Server 2016 | Privileged Access Management, PAC compression |
-| Windows Server 2019 | Server 2019 | Feature parity with 2016 |
-| Windows Server 2022 | Server 2022 | AES encryption improvements |
+| Windows Server 2025 | Server 2025 | Optional 32k database pages |
+
+Windows Server 2019 and 2022 have no new functional levels: they use the 2016 level. Every DC must run Server 2025 before you raise to the 2025 level. See [functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-functional-levels).
 
 Raise domain functional level after confirming all DCs are running the target OS version:
 
@@ -85,13 +86,19 @@ Run from the PDC Emulator. Do not skip states — wait for convergence at each s
 # Check current SYSVOL replication state
 dfsrmig /GetMigrationState
 
-# Advance through migration states: Prepared -> Redirected -> Eliminated
+# Run ONE stage at a time. Before each new stage, /GetMigrationState must say
+# that all DCs have reached the current one.
 dfsrmig /SetGlobalState 1   # Prepared
-dfsrmig /SetGlobalState 2   # Redirected
-dfsrmig /SetGlobalState 3   # Eliminated
+dfsrmig /GetMigrationState  # wait until every DC is done
 
-# Verify completion
-dfsrmig /GetMigrationState
+# Only after every DC is Prepared:
+# dfsrmig /SetGlobalState 2   # Redirected
+# dfsrmig /GetMigrationState
+
+# Only after every DC is Redirected, with backups and SYSVOL checked.
+# WARNING: you cannot roll back after Eliminated.
+# dfsrmig /SetGlobalState 3   # Eliminated
+# dfsrmig /GetMigrationState
 ```
 
 ---
@@ -112,7 +119,7 @@ Get-ADObject (Get-ADRootDSE).schemaNamingContext -Property objectVersion |
   Select-Object objectVersion
 ```
 
-Schema version reference: Server 2016 = 87, Server 2019 = 88, Server 2022 = 91.
+Schema version reference: Server 2016 = 87, Server 2019 = 88, Server 2022 = 88, Server 2025 = 91.
 
 ---
 
@@ -126,7 +133,11 @@ netdom query fsmo
 Move-ADDirectoryServerOperationMasterRole -Identity "DC02" -OperationMasterRole `
   PDCEmulator, RIDMaster, InfrastructureMaster, SchemaMaster, DomainNamingMaster
 
-# Seize FSMO roles (only when old DC is permanently offline)
+# Seize FSMO roles (only if they can't be transferred and the old DC is permanently offline)
+# WARNING: never reconnect the old DC with its old roles. Rebuild it or forcibly demote it,
+# and clean up its metadata.
+# https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/transfer-or-seize-operation-master-roles-in-ad-ds
+# Seize only the roles the failed DC held. These are ntdsutil prompts, not a script.
 ntdsutil
   roles
   connections
@@ -156,13 +167,7 @@ Uninstall-ADDSDomainController `
 
 4. If the DC is offline and cannot be demoted, clean up AD metadata:
 
-```cmd
-ntdsutil
-  metadata cleanup
-  remove selected server CN=DC01,OU=Domain Controllers,DC=corp,DC=example,DC=com
-  quit
-quit
-```
+Confirm the DC is permanently offline, then follow Microsoft's [metadata cleanup steps](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-metadata-cleanup). Check the server name carefully: removing the wrong DC can break replication.
 
 5. Remove the associated DNS records and computer account from AD after demotion.
 
@@ -178,9 +183,9 @@ Enable-ADOptionalFeature 'Recycle Bin Feature' `
   -Scope ForestOrConfigurationSet `
   -Target "example.com"
 
-# Restore a deleted object (default tombstone lifetime: 180 days)
-Get-ADObject -Filter {DisplayName -eq "John Smith"} -IncludeDeletedObjects |
-  Restore-ADObject
+# Find the deleted object and confirm its GUID, then restore only that one
+Get-ADObject -Filter {DisplayName -eq "John Smith" -and isDeleted -eq $true} -IncludeDeletedObjects
+Restore-ADObject -Identity <ObjectGUID>
 ```
 
 ---

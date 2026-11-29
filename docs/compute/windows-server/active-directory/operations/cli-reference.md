@@ -37,7 +37,7 @@ checkFw: "Check firewall / DNS\nbetween DCs" {shape: rectangle}
 checkPerms: "Check replication\npermissions on NC head" {shape: rectangle}
 checkTombstone: "DC offline too long\nCheck tombstone lifetime" {shape: rectangle}
 checkTime: "Check time skew\nw32tm /stripchart" {shape: rectangle}
-forceSync: "repadmin /syncall /AdeP\n(force full sync after fix" {shape: rectangle}
+forceSync: "repadmin /syncall /Ade\n(force full sync after fix" {shape: rectangle}
 dcdiag: "dcdiag /test:replications /v" {shape: rectangle}
 
 issue -> replSummary
@@ -72,7 +72,7 @@ repadmin /showrepl <DC_name>
 repadmin /showrepl * /errorsonly
 
 # Force replication from all partners
-repadmin /syncall /AdeP
+repadmin /syncall /Ade
 
 # Check replication queue
 repadmin /queue

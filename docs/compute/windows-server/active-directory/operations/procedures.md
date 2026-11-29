@@ -295,8 +295,7 @@ Install-ADDSDomainController `
     -DomainName "corp.example.com" `
     -InstallDns:$true `
     -Credential (Get-Credential) `
-    -SafeModeAdministratorPassword (ConvertTo-SecureString "P@ssw0rd!" -AsPlainText -Force) `
-    -Force:$true
+    -SafeModeAdministratorPassword (Read-Host "DSRM password" -AsSecureString)
 ```
 
 ### Demoting a DC
@@ -306,13 +305,10 @@ Install-ADDSDomainController `
 ```powershell
 # Graceful demotion
 Uninstall-ADDSDomainController `
-    -LocalAdministratorPassword (ConvertTo-SecureString "P@ssw0rd!" -AsPlainText -Force) `
-    -Force:$true
+    -LocalAdministratorPassword (Read-Host "New local administrator password" -AsSecureString)
 
-# Metadata cleanup if DC is already offline
-ntdsutil
-  metadata cleanup
-  remove selected server CN=DC02,CN=Servers,CN=Default-First-Site,CN=Sites,CN=Configuration,DC=corp,DC=example,DC=com
+# Only if the DC is permanently offline: check its name, then follow the cleanup steps at
+# https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-metadata-cleanup
 ```
 
 ### Transferring and Seizing FSMO Roles
@@ -327,7 +323,9 @@ Move-ADDirectoryServerOperationMasterRole -Identity "DC02" -OperationMasterRole 
 Move-ADDirectoryServerOperationMasterRole -Identity "DC02" `
     -OperationMasterRole PDCEmulator,RIDMaster,InfrastructureMaster
 
-# Seize a role (only if original holder is permanently offline)
+# Seize a role (only if it can't be transferred and the old DC is permanently offline)
+# WARNING: never reconnect the old DC with its old roles. Rebuild it or forcibly demote it,
+# and clean up its metadata. These are ntdsutil prompts, not a script.
 ntdsutil
   roles
   connections
@@ -342,7 +340,7 @@ ntdsutil
 
 ```cmd
 # Run all dcdiag tests
-dcdiag /test:all /v
+dcdiag /c /v
 
 # Check replication health
 repadmin /showrepl
@@ -396,7 +394,7 @@ Get-ADDomain | Select-Object PDCEmulator, RIDMaster, InfrastructureMaster
 Get-ADForest | Select-Object SchemaMaster, DomainNamingMaster
 ```
 
-Pre-checks: confirm the target DC is healthy (`dcdiag /test:all`), replication is in sync (`repadmin /showrepl`), and a change ticket is approved. Only seize roles (via `ntdsutil`) if the original holder is permanently offline.
+Pre-checks: confirm the target DC is healthy (`dcdiag /c`), replication is in sync (`repadmin /showrepl`), and a change ticket is approved. Only seize roles (via `ntdsutil`) if the original holder is permanently offline.
 
 ---
 
@@ -485,14 +483,20 @@ Enable-ADOptionalFeature -Identity "Recycle Bin Feature" `
 Get-ADObject -Filter {isDeleted -eq $true} -IncludeDeletedObjects |
     Select-Object Name, DistinguishedName, WhenChanged
 
-# Restore a specific deleted user
+# Find a deleted user. Check the name, GUID, previous location and change date.
 Get-ADObject -Filter {isDeleted -eq $true -and Name -like "*jsmith*"} `
-    -IncludeDeletedObjects | Restore-ADObject
+    -IncludeDeletedObjects -Properties lastKnownParent, whenChanged |
+    Select-Object Name, ObjectGUID, lastKnownParent, whenChanged
 
-# Restore all deleted objects from a specific OU
-Get-ADObject -Filter {isDeleted -eq $true} -IncludeDeletedObjects |
-    Where-Object {$_.DistinguishedName -like "*OU=Finance*"} |
-    Restore-ADObject
+# Restore only the object you confirmed.
+# Never pipe a search into Restore-ADObject: it restores every match.
+Restore-ADObject -Identity <ObjectGUID>
+
+# For a deleted OU, restore the OU first, then review this list of child objects
+# and restore each one by GUID
+Get-ADObject -IncludeDeletedObjects -Properties lastKnownParent `
+    -Filter {isDeleted -eq $true -and lastKnownParent -eq "OU=Finance,DC=corp,DC=example,DC=com"} |
+    Select-Object Name, ObjectClass, ObjectGUID
 ```
 
 Verify the restored object appears in AD Users and Computers and that group memberships are intact.

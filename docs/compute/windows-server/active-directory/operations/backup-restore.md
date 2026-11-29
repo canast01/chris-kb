@@ -140,11 +140,12 @@ REM Restore (use the Version Identifier from the list above)
 wbadmin start systemstaterecovery ^
   -version:MM/DD/YYYY-HH:MM ^
   -backupTarget:\\backup-srv\DC-Backups ^
-  -authSysvol ^
   -quiet
 ```
 
-3. Reboot normally. Replication will bring AD data current from other DCs.
+> **Warning:** Do not add `-authSysvol` to a non-authoritative restore. It makes the SYSVOL in the backup authoritative, so old Group Policy files and scripts can replace the current ones on every DC. Use it only in a planned SYSVOL recovery.
+
+3. If you used `bcdedit`, run `bcdedit /deletevalue safeboot`. Then reboot normally. Replication will bring AD data current from other DCs.
 
 ---
 
@@ -158,7 +159,7 @@ Use when objects were deleted on a DC and that deletion has already replicated a
 
 1. Disconnect the DC from the network (or block AD replication ports).
 
-2. Boot into DSRM and run a non-authoritative restore (steps above).
+2. Boot into DSRM and follow **only steps 1 and 2** of the non-authoritative restore above. **Do not do step 3.** If you reboot before marking the objects in step 3 below, the deletions can replicate back and remove them again. Do not use `-autoReboot`.
 
 3. After restore completes, **do not reboot yet**. Open a command prompt in DSRM:
 
@@ -182,7 +183,7 @@ ntdsutil
   quit
 ```
 
-4. Reconnect the DC to the network and reboot normally.
+4. Check that `ntdsutil` reported success. If you used `bcdedit` to start DSRM, run `bcdedit /deletevalue safeboot`. Then reconnect the DC to the network and reboot normally.
 
 5. The restored objects will replicate outbound with a higher USN, overriding the deletion on all other DCs.
 
@@ -205,16 +206,21 @@ Enable-ADOptionalFeature `
 ### Recover Deleted Objects
 
 ```powershell
-# Find deleted objects by name
-Get-ADObject -Filter {DisplayName -eq "John Smith"} -IncludeDeletedObjects
+# Find deleted objects, and confirm which one you need
+Get-ADObject -Filter {DisplayName -eq "John Smith" -and isDeleted -eq $true} `
+  -IncludeDeletedObjects -Properties lastKnownParent, whenChanged |
+  Select-Object Name, ObjectGUID, lastKnownParent, whenChanged
 
-# Restore a single object
-Get-ADObject -Filter {DisplayName -eq "John Smith"} -IncludeDeletedObjects |
-  Restore-ADObject
+# Restore one object by the GUID you confirmed above.
+# Never pipe a name search into Restore-ADObject: it restores every match.
+Restore-ADObject -Identity <ObjectGUID>
 
-# Restore an entire deleted OU and its contents
-Get-ADObject -Filter {Name -eq "Marketing"} -IncludeDeletedObjects |
-  Restore-ADObject
+# Restore a deleted OU: restore the OU first, then its child objects.
+# Review the list of children before you restore each one by GUID.
+Restore-ADObject -Identity <OU-ObjectGUID>
+Get-ADObject -IncludeDeletedObjects -Properties lastKnownParent `
+  -Filter {lastKnownParent -eq "OU=Marketing,DC=corp,DC=example,DC=com" -and isDeleted -eq $true} |
+  Select-Object Name, ObjectClass, ObjectGUID
 
 # Restore to an alternate parent OU
 Restore-ADObject -Identity <ObjectGUID> -TargetPath "OU=Users,DC=corp,DC=example,DC=com"
@@ -254,7 +260,7 @@ Set-ADObject `
 4. Complete the recovery wizard — the full volume is restored.
 5. After first boot, verify AD DS service starts, then validate replication (see below).
 
-For a **critical DC** (e.g., PDC Emulator, only DC in site), restore from BMR rather than promoting a new DC from scratch to preserve all FSMOs and site-specific settings.
+For a **critical DC** (e.g., PDC Emulator, only DC in site), choose between BMR and a new DC based on how old the backup is and whether another DC is healthy. If one is, promoting a new DC is often safer. If any FSMO roles have been seized from the failed DC, **do not bring it back online with those roles**.
 
 ---
 
@@ -270,7 +276,7 @@ REM Show replication summary across all DCs
 repadmin /replsummary
 
 REM Force replication from all partners
-repadmin /syncall /AdeP
+repadmin /syncall /Ade
 
 REM Check for replication errors
 repadmin /showrepl * /errorsonly
@@ -283,7 +289,7 @@ repadmin /showrepl * /errorsonly
 Get-Service ADWS, NTDS, Netlogon, KDC | Select-Object Name, Status
 
 # Check event logs for AD errors
-Get-EventLog -LogName "Directory Service" -EntryType Error, Warning -Newest 20
+Get-WinEvent -FilterHashtable @{ LogName = 'Directory Service'; Level = 1, 2, 3 } -MaxEvents 20
 
 # Verify SYSVOL is shared
 net share | findstr SYSVOL

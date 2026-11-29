@@ -15,18 +15,14 @@ Version history and release notes for Active Directory.
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+Checked against Microsoft on 2026-11-29. Sources: [Functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-functional-levels), [schema](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/find-active-directory-schema) and [Windows Server releases](https://learn.microsoft.com/en-us/windows-server/get-started/windows-server-release-info).
 
 | Version | Released | Summary | Notes |
 |---------|----------|---------|-------|
-| 2025 FL | 2024-Q4 | AD Forest Level 2025 — DC functional level update | Not yet verified |
-| 2022 FL | 2021-Q4 | AD Forest Level 2022 — default policy changes | Not yet verified |
-| 2019 FL | 2018-Q4 | AD Forest Level 2019 — AES-256 preferred | Not yet verified |
-| 2016 FL | 2016-Q3 | AD Forest Level 2016 — PAM and Just-in-Time access | Not yet verified |
-| 2012 R2 | 2013-Q4 | AD Forest Level 2012 R2 — Protected Users group | Not yet verified |
+| Windows Server 2025 | 2024-11-01 | Schema 91. New 2025 functional level, with optional 32k database pages | Every DC must run Server 2025 for the 2025 level. [Functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-functional-levels), [Schema](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/find-active-directory-schema), [Releases](https://learn.microsoft.com/en-us/windows-server/get-started/windows-server-release-info) |
+| Windows Server 2022 | 2021-08-18 | Schema 88. Uses the 2016 functional level | No new functional level. [Functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-functional-levels), [Schema](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/find-active-directory-schema), [Releases](https://learn.microsoft.com/en-us/windows-server/get-started/windows-server-release-info) |
+| Windows Server 2019 | 2018-11-13 | Schema 88. Uses the 2016 functional level | No new functional level. [Functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-functional-levels), [Schema](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/find-active-directory-schema), [Releases](https://learn.microsoft.com/en-us/windows-server/get-started/windows-server-release-info) |
+| Windows Server 2016 | 2016-08-02 | Schema 87. 2016 functional level | Extended support ends 2027-01-12. [Functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-functional-levels), [Schema](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/find-active-directory-schema), [Releases](https://learn.microsoft.com/en-us/windows-server/get-started/windows-server-release-info) |
 
 ## Key Terminology
 

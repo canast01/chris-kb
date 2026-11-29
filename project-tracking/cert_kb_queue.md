@@ -7139,7 +7139,18 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     in active-directory and sql-server (AD pages also mix "Directory Service" and
     "Directory Services"); New-Item -Force on registry keys; PowerCLI module name;
     sample output; SVG text.
-- [ ] compute/windows-server/active-directory
+- [x] compute/windows-server/active-directory
+  - B1 (2026-11-29): targeted review against Microsoft docs. **Nothing was run on a domain
+    controller.** Removed -authSysvol from the non-authoritative restore. Fixed restores
+    that brought back every match, the one-block SYSVOL migration (the last stage can't be
+    undone), FSMO seizure and metadata cleanup, repadmin /P (pushes outward), dcdiag
+    /test:all, plaintext DC passwords, the event log name ("Directory Service"; confirm on a real DC), and schema and functional-level
+    data. Follow-up: test all recovery steps in an isolated lab, including the
+    authoritative restore; Server 2025 pass; check other AD cmdlets, the stale-account
+    reports and GPO link script; SVG text.
+    **Site-wide:** replace passwords typed into examples (ConvertTo-SecureString "...").
+    Found in vmware (vcenter, horizon, service-accounts), cyberark, ldap-integration,
+    security-monitoring, certificates, ldap/binds, snapcenter and automation/powershell.
 - [ ] compute/windows-server/sql-server
 - [ ] itsm/confluence
 - [ ] itsm/git

@@ -33,7 +33,7 @@ A: `Enable-ADOptionalFeature 'Recycle Bin Feature' -Scope ForestOrConfigurationS
 ## Operations
 
 **Q: How do I add a new Windows Server 2022 DC and decommission an old one?**
-A: Promote the new DC (`dcpromo` or `Install-ADDSDomainController`). Verify replication (`repadmin /replsummary`). Transfer FSMO roles if needed (`Move-ADDirectoryServerOperationMasterRole`). Then demote the old DC (`dcpromo /forceremoval` if needed).
+A: Promote the new DC (`Install-ADDSDomainController`). Verify replication (`repadmin /replsummary`). Transfer FSMO roles if needed (`Move-ADDirectoryServerOperationMasterRole`). Then demote the old DC with `Uninstall-ADDSDomainController`. Forced removal is a last resort: it needs metadata cleanup afterward.
 
 **Q: What is the correct procedure to add a new OU?**
 A: Run `New-ADOrganizationalUnit -Name 'ServerOU' -Path 'DC=corp,DC=local' -ProtectedFromAccidentalDeletion $true`. Apply GPOs to the OU. Verify delegation is correct before moving objects in.
@@ -52,7 +52,7 @@ A: Check DC replication status (`repadmin /showrepl`). Review LDAP response time
 A: Daily Windows Server Backup or Veeam backup of all DCs. Ensure System State is included (contains SYSVOL and AD database). Protect at least one DC per site. Test AD restore quarterly using an isolated lab.
 
 **Q: Can I restore a single deleted user without a full DC restore?**
-A: Yes — use AD Recycle Bin: `Get-ADObject -Filter {DisplayName -eq 'John Smith'} -IncludeDeletedObjects | Restore-ADObject`. Without Recycle Bin, use an authoritative restore from backup (`ntdsutil`).
+A: Yes — use AD Recycle Bin: find the object with `Get-ADObject -IncludeDeletedObjects`, confirm its GUID, then run `Restore-ADObject -Identity <ObjectGUID>`. Don't pipe a name search into `Restore-ADObject`, because it restores every match. Without Recycle Bin, use an authoritative restore from backup (`ntdsutil`).
 
 ## See Also
 

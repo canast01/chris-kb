@@ -22,7 +22,7 @@ direction: right
 B: "B" {shape: rectangle}
 C: "nltest /sc_query domain\nTest-ComputerSecureChannel -Server DC" {shape: rectangle}
 D: "repadmin /replsummary\nrepadmin /showrepl" {shape: rectangle}
-E: "dcdiag /test:all /v /s:dc-fqdn\ndcdiag /test:dns" {shape: rectangle}
+E: "dcdiag /c /v /s:dc-fqdn\ndcdiag /test:dns" {shape: rectangle}
 F: "klist on client\nEvent ID 4771 in Security log on DC" {shape: rectangle}
 G: "gpresult /h gp.html\nDFSR replication state for SYSVOL" {shape: rectangle}
 H: "nslookup _ldap._tcp.dc._msdcs.domain\nnltest /dsregdns to re-register" {shape: rectangle}
@@ -30,7 +30,7 @@ I: "I" {shape: rectangle}
 J: "Test-ComputerSecureChannel -Repair\nnetdom resetpwd /s:DC /ud:domain\admin /pd:*" {shape: rectangle}
 K: "Event 4625 in Security log on DC\nGet-ADUser to check lockout or disabled" {shape: rectangle}
 L: "L" {shape: rectangle}
-M: "repadmin /failcache\nrepadmin /syncall /AdeP to force sync" {shape: rectangle}
+M: "repadmin /failcache\nrepadmin /syncall /Ade to force sync" {shape: rectangle}
 N: "Check tombstone lifetime\nrepadmin /showvector /latency" {shape: rectangle}
 O: "Review FAILED lines in dcdiag output\nFocus on: replications, services, netlogons, dns" {shape: rectangle}
 P: "Check KDC on DCs: Get-Service kdc\nVerify DC time sync: w32tm /query /status" {shape: rectangle}
@@ -103,7 +103,7 @@ step_6_check_group_policy_and_sysvol -> resolution
 
 ```cmd
 :: Run ALL dcdiag tests — always start here
-dcdiag /test:all /v /s:<dc-fqdn> /f:C:\Logs\dcdiag.log
+dcdiag /c /v /s:<dc-fqdn> /f:C:\Logs\dcdiag.log
 :: Review output: look for "FAILED" lines
 
 :: Quick focused run: most common failure sources
@@ -113,7 +113,7 @@ dcdiag /test:connectivity /test:dns /test:replications /test:services /test:netl
 dcdiag /test:DNS /DnsBasic /DnsForwarders /DnsDelegation /DnsRecordRegistration /v
 
 :: Run against a remote DC from your workstation (requires RSAT)
-dcdiag /s:<remote-dc-fqdn> /test:all /v
+dcdiag /s:<remote-dc-fqdn> /c /v
 ```
 
 Common dcdiag failures:
@@ -141,8 +141,9 @@ repadmin /showrepl
 :: Look for: FAILED lines with error codes
 
 :: Force sync of all naming contexts from all partners
-repadmin /syncall /AdeP
-:: Flags: A=all partitions, d=DN format, e=enterprise, P=push
+repadmin /syncall /Ade
+:: Flags: A=all partitions, d=DN format, e=enterprise
+:: WARNING: adding P pushes this DC's changes OUT. Never push from a DC that may have bad data.
 
 :: Show failed replication operations stuck in cache
 repadmin /failcache
@@ -219,20 +220,17 @@ Test-NetConnection -ComputerName <dc-fqdn> -Port 135    # RPC endpoint mapper
 
 ```powershell
 # Directory Services log — primary AD error source
-Get-EventLog -LogName "Directory Services" -Newest 100 |
-  Where-Object {$_.EntryType -match "Error|Warning"} |
-  Select TimeGenerated, EventID, Source, Message |
+Get-WinEvent -FilterHashtable @{ LogName = 'Directory Service'; Level = 1, 2, 3 } -MaxEvents 100 |
+  Select-Object TimeCreated, Id, ProviderName, Message |
   Format-List
 
 # Key replication event IDs
-Get-EventLog -LogName "Directory Services" -Newest 200 |
-  Where-Object {$_.EventID -in @(1311,1388,1864,2042,1722,1925)} |
-  Select TimeGenerated, EventID, Message
+Get-WinEvent -FilterHashtable @{ LogName = 'Directory Service'; Id = 1311, 1388, 1864, 2042, 1925 } -MaxEvents 200 |
+  Select-Object TimeCreated, Id, Message
 
 # Auth failures in Security log
-Get-EventLog -LogName Security -Newest 100 |
-  Where-Object {$_.EventID -in @(4625,4771,4769,4768)} |
-  Select TimeGenerated, EventID, Message
+Get-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 4625, 4771, 4769, 4768 } -MaxEvents 100 |
+  Select-Object TimeCreated, Id, Message
 ```
 
 Key event IDs:
@@ -281,11 +279,11 @@ nltest /dbflag:0x2080FFFF
 nltest /dbflag:0x0
 
 :: Export Directory Services event log
-wevtutil epl "Directory Services" C:\Logs\DirectoryServices.evtx
+wevtutil epl "Directory Service" C:\Logs\DirectoryServices.evtx
 wevtutil epl Security C:\Logs\Security.evtx
 
 :: Full dcdiag to file
-dcdiag /test:all /v /s:<dc-fqdn> /f:C:\Logs\dcdiag-full.log
+dcdiag /c /v /s:<dc-fqdn> /f:C:\Logs\dcdiag-full.log
 
 :: Replication state
 repadmin /replsummary > C:\Logs\replsummary.txt
@@ -304,7 +302,7 @@ netstat -an > C:\Logs\netstat.txt
 
 | Source | Path / Command | What to look for |
 |---|---|---|
-| DC health | `dcdiag /test:all /v` | FAILED test entries |
+| DC health | `dcdiag /c /v` | FAILED test entries |
 | Replication | `repadmin /replsummary` | Failure count and largest delta |
 | Netlogon | `C:\Windows\debug\netlogon.log` | Secure channel, auth, password errors |
 | Directory Services | Event Viewer → Windows Logs → Directory Services | Event IDs 1311, 1388, 1864, 2042 |
@@ -320,8 +318,8 @@ netstat -an > C:\Logs\netstat.txt
 
 ## Verify resolution
 
-- `dcdiag /test:all /v /s:<dc-fqdn>` returns no FAILED tests
+- `dcdiag /c /v /s:<dc-fqdn>` returns no FAILED tests
 - `repadmin /replsummary` shows 0 failures and delta < 15 minutes for all DC pairs
 - `nltest /sc_query:<domain>` returns `Status = 0 0x0 NERR_Success`
 - `klist purge` then re-authenticate the affected user — login succeeds
-- `Get-EventLog -LogName "Directory Services" -Newest 20` shows no new Error events
+- `Get-WinEvent -LogName 'Directory Service' -MaxEvents 20` shows no new Error events
