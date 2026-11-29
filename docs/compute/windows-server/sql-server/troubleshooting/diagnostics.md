@@ -27,7 +27,7 @@ G: "Query Store: sys.query_store_runtime_stats\nCompare plans before and after" 
 H: "H" {shape: rectangle}
 I: "Check sp_readerrorlog for Login failed\nVerify SQL or Windows auth" {shape: rectangle}
 J: "Check SQL Server error log\nand Windows Event Log" {shape: rectangle}
-K: "Windows Event Log\nGet-EventLog Application MSSQLSERVER" {shape: rectangle}
+K: "Windows Event Log\nGet-WinEvent (Application, MSSQLSERVER)" {shape: rectangle}
 L: "Find head blocker\nblocking_session_id where no one blocks it" {shape: rectangle}
 M: "KILL blocking_session_id\nOnly if blocking > 300 sec" {shape: rectangle}
 N: "N" {shape: rectangle}
@@ -122,12 +122,12 @@ SELECT SERVERPROPERTY('ErrorLogFileName') AS ErrorLogPath;
 
 ```powershell
 # Windows Application Event Log — SQL Server events
-Get-EventLog -LogName Application -Source "MSSQLSERVER" -Newest 50 |
-  Format-Table TimeGenerated, EntryType, Message -Wrap
+Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'MSSQLSERVER' } -MaxEvents 50 |
+  Format-Table TimeCreated, LevelDisplayName, Message -Wrap
 
 # For SQL Server Agent events
-Get-EventLog -LogName Application -Source "SQLAGENT" -Newest 50 |
-  Format-Table TimeGenerated, EntryType, Message -Wrap
+Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'SQLSERVERAGENT' } -MaxEvents 50 |
+  Format-Table TimeCreated, LevelDisplayName, Message -Wrap
 ```
 
 ---
@@ -180,19 +180,18 @@ KILL <head_blocker_session_id>;
 SELECT ag.name            AS ag_name,
        ar.replica_server_name,
        rs.role_desc,
-       rs.synchronization_state_desc,
-       rs.synchronization_health_desc,
-       rs.last_commit_time
+       rs.connected_state_desc,
+       rs.synchronization_health_desc
 FROM sys.dm_hadr_availability_replica_states rs
 JOIN sys.availability_replicas ar  ON rs.replica_id = ar.replica_id
 JOIN sys.availability_groups   ag  ON ar.group_id    = ag.group_id
 ORDER BY ag.name, rs.role_desc;
--- Expected: PRIMARY = SYNCHRONIZED; SECONDARY = SYNCHRONIZED or SYNCHRONIZING
+-- Expected: CONNECTED and HEALTHY. Query the primary: a secondary only sees its own state.
 
 -- Log send queue and redo queue per database per replica
 SELECT ag.name, ar.replica_server_name, adb.database_name,
-       drs.log_send_queue_size,   -- bytes not yet sent to replica
-       drs.redo_queue_size,       -- bytes received but not yet applied on replica
+       drs.log_send_queue_size,   -- KB not yet sent to replica
+       drs.redo_queue_size,       -- KB received but not yet applied on replica
        drs.synchronization_state_desc
 FROM sys.dm_hadr_database_replica_states drs
 JOIN sys.availability_replicas       ar  ON drs.replica_id = ar.replica_id
@@ -303,7 +302,7 @@ EXEC sp_query_store_unforce_plan @query_id = <id>, @plan_id = <plan_id>;
 systeminfo > C:\Temp\sysinfo-$(Get-Date -Format yyyyMMdd).txt
 
 # Windows event logs (Application + System, last 24 hours)
-Get-EventLog -LogName Application -Newest 500 |
+Get-WinEvent -FilterHashtable @{ LogName = 'Application', 'System'; StartTime = (Get-Date).AddDays(-1) } |
   Export-Csv C:\Temp\app-eventlog-$(Get-Date -Format yyyyMMdd).csv
 
 # SQL Server ERRORLOG files
@@ -339,7 +338,7 @@ ORDER BY wait_time_ms DESC;
 | Source | Path / Command | What to look for |
 |---|---|---|
 | SQL Server ERRORLOG | `EXEC sp_readerrorlog;` / physical path from `SERVERPROPERTY('ErrorLogFileName')` | Errors, login failures, AG state changes |
-| Windows Event Log | `Get-EventLog Application -Source MSSQLSERVER` | Service crashes, OOM |
+| Windows Event Log | `Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='MSSQLSERVER'}` | Service crashes, OOM |
 | SQL Agent log | `EXEC msdb.dbo.sp_help_jobhistory` | Failed scheduled jobs |
 | Availability Group | `sys.dm_hadr_availability_replica_states` | Sync state, health |
 | Wait statistics | `sys.dm_os_wait_stats` | Top waits (blocking, tempdb, I/O) |

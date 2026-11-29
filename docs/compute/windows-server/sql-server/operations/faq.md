@@ -17,7 +17,7 @@ Common questions about Microsoft SQL Server operations, configuration, and troub
 ## General
 
 **Q: What SQL Server version is recommended for new deployments?**
-A: SQL Server 2022 (16.x) for new deployments. Check: `SELECT @@VERSION;`. SQL Server 2016 (13.x) is the minimum for modern features; 2012 is EOL. Always apply latest CU (Cumulative Update).
+A: Use SQL Server 2025 (17.x) or 2022 (16.x), whichever your applications support. Check: `SELECT @@VERSION;`. Extended support for SQL Server 2016 ended in July 2026, so upgrade it or buy Extended Security Updates. Always apply latest CU (Cumulative Update).
 
 **Q: How do I check the current Microsoft SQL Server version?**
 A: `SELECT @@VERSION;`

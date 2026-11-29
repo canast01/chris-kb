@@ -51,7 +51,7 @@ ALTER SERVER ROLE sysadmin ADD MEMBER [DOMAIN\SQL_DBA_Group];
 
 ```sql
 -- Create SQL login with password policy
-CREATE LOGIN appuser WITH PASSWORD = 'StrongPass1!',
+CREATE LOGIN appuser WITH PASSWORD = '<strong-password>',
   CHECK_POLICY = ON,      -- enforce Windows password policy
   CHECK_EXPIRATION = ON;  -- enforce password expiration
 ```
@@ -78,7 +78,7 @@ SELECT name, is_policy_checked, is_expiration_checked, is_disabled
 FROM sys.sql_logins;
 
 -- Unlock a locked SQL login
-ALTER LOGIN appuser WITH PASSWORD = 'NewPass1!' UNLOCK;
+ALTER LOGIN appuser WITH PASSWORD = '<new-strong-password>' UNLOCK;
 ```
 
 ## Auditing Authentication Events

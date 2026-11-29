@@ -7151,7 +7151,17 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     **Site-wide:** replace passwords typed into examples (ConvertTo-SecureString "...").
     Found in vmware (vcenter, horizon, service-accounts), cyberark, ldap-integration,
     security-monitoring, certificates, ldap/binds, snapcenter and automation/powershell.
-- [ ] compute/windows-server/sql-server
+- [x] compute/windows-server/sql-server
+  - B1 (2026-11-29): targeted review against Microsoft docs. **No SQL or PowerShell was
+    run.** Fixed the blocking alert (EXEC can't take an expression), availability group
+    queries that use columns the view doesn't have, file-space queries, forced failover,
+    TDE key backup order, restore tests that used REPLACE, event log queries, example
+    passwords and release data. Fixed shared copies in the MySQL and PostgreSQL pages, plus
+    the PostgreSQL promote steps (trigger file removed in 16; fence the old primary first).
+    The backup script was fixed in 3b6d48dc2f. Follow-up: run every query and alert on a
+    test instance, including Database Mail and an availability group; confirm event log
+    source names (especially for named instances); SQL Server 2025 pass; move the copied
+    MySQL/PostgreSQL content; Get-EventLog in two linux runbooks; SVG text.
 - [ ] itsm/confluence
 - [ ] itsm/git
 - [ ] itsm/jira

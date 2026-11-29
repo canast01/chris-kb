@@ -29,7 +29,7 @@ SQL Server access control — logins vs users, server/database roles, GRANT/DENY
 
 ```sql
 -- Create a login
-CREATE LOGIN appuser WITH PASSWORD = 'StrongPass1!';
+CREATE LOGIN appuser WITH PASSWORD = '<strong-password>';
 
 -- Create a database user mapped to that login
 USE app_prod;

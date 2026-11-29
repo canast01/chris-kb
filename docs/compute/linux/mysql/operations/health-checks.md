@@ -122,13 +122,14 @@ WHERE status != 'background'
 ORDER BY wait_time DESC;
 
 -- Database file sizes and free space
-SELECT DB_NAME(database_id) AS db_name, name, type_desc,
-       size * 8 / 1024 AS size_mb,
-       fileproperty(name, 'SpaceUsed') * 8 / 1024 AS used_mb
-FROM sys.master_files;
+-- Run this in each database: FILEPROPERTY only works for the current one
+SELECT DB_NAME() AS db_name, name, type_desc,
+       size / 128.0 AS size_mb,
+       FILEPROPERTY(name, 'SpaceUsed') / 128.0 AS used_mb
+FROM sys.database_files;
 
 -- AG replica health (Always On)
-SELECT ag.name, ar.replica_server_name, rs.synchronization_state_desc, rs.synchronization_health_desc
+SELECT ag.name, ar.replica_server_name, rs.connected_state_desc, rs.synchronization_health_desc
 FROM sys.dm_hadr_availability_replica_states rs
 JOIN sys.availability_replicas ar ON rs.replica_id = ar.replica_id
 JOIN sys.availability_groups ag ON ar.group_id = ag.group_id;
@@ -319,9 +320,8 @@ SELECT @@GLOBAL.gtid_purged;
 SELECT ag.name AS ag_name,
        ar.replica_server_name,
        rs.role_desc,
-       rs.synchronization_state_desc,
-       rs.synchronization_health_desc,
-       rs.last_commit_time
+       rs.connected_state_desc,
+       rs.synchronization_health_desc
 FROM sys.dm_hadr_availability_replica_states rs
 JOIN sys.availability_replicas ar ON rs.replica_id = ar.replica_id
 JOIN sys.availability_groups ag ON ar.group_id = ag.group_id;

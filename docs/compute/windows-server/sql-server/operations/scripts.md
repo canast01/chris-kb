@@ -77,11 +77,14 @@ IF EXISTS (
     AND wait_time > 300000   -- 5 minutes in ms
 )
 BEGIN
+  -- EXEC parameters must be values or variables, so build the message first
+  DECLARE @msg nvarchar(max) =
+    N'Blocking chain > 5 minutes detected on ' + CONVERT(nvarchar(256), SERVERPROPERTY('ServerName'));
   EXEC msdb.dbo.sp_send_dbmail
     @profile_name = 'DBA Alert',
     @recipients = 'dba@example.com',
     @subject = 'SQL Server: Blocking chain detected',
-    @body = 'Blocking chain > 5 minutes detected on ' + @@SERVERNAME;
+    @body = @msg;
 END
 ```
 
@@ -91,8 +94,10 @@ END
 SELECT ag.name AS ag_name,
        ar.replica_server_name,
        rs.role_desc,
-       rs.synchronization_state_desc,
+       rs.connected_state_desc,
        rs.synchronization_health_desc,
+       DB_NAME(drs.database_id) AS db_name,
+       drs.synchronization_state_desc,
        drs.log_send_queue_size AS send_queue_kb,
        drs.redo_queue_size AS redo_queue_kb
 FROM sys.dm_hadr_availability_replica_states rs
@@ -104,14 +109,15 @@ LEFT JOIN sys.dm_hadr_database_replica_states drs ON drs.replica_id = rs.replica
 ## Database Size Report
 
 ```sql
-SELECT DB_NAME(database_id) AS db_name,
+-- Run this in each database: FILEPROPERTY only works for the current one
+SELECT DB_NAME() AS db_name,
        type_desc,
        name AS file_name,
-       size * 8 / 1024 AS size_mb,
-       fileproperty(name, 'SpaceUsed') * 8 / 1024 AS used_mb,
-       (size - fileproperty(name, 'SpaceUsed')) * 8 / 1024 AS free_mb
-FROM sys.master_files
-ORDER BY database_id, type;
+       size / 128.0 AS size_mb,
+       FILEPROPERTY(name, 'SpaceUsed') / 128.0 AS used_mb,
+       (size - FILEPROPERTY(name, 'SpaceUsed')) / 128.0 AS free_mb
+FROM sys.database_files
+ORDER BY type;
 ```
 
 ---

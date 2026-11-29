@@ -110,10 +110,11 @@ DBCC CHECKDB ('<dbname>') WITH PHYSICAL_ONLY, NO_INFOMSGS;
 # On STANDBY — check replication lag before promoting
 psql -U postgres -c "SELECT now() - pg_last_xact_replay_timestamp() AS replication_lag;"
 
-# Promote standby to primary
+# WARNING: first make sure the old primary is stopped or can't accept writes (fenced).
+# Two primaries can end up with different data. With Patroni or repmgr, use that tool instead.
+# Promote standby to primary (run as the postgres user)
 pg_ctl promote -D /var/lib/postgresql/data
-# or PostgreSQL 12+:
-touch /var/lib/postgresql/data/promote_standby
+# or: psql -U postgres -c "SELECT pg_promote();"
 
 # Verify promotion
 psql -U postgres -c "SELECT pg_is_in_recovery();"  # should return 'f' (false)
@@ -153,7 +154,7 @@ server promoted
 # Automatic failover — check MHA status
 masterha_check_repl --conf=/etc/mha/app.conf
 
-# Manual failover
+# Manual failover (only after you confirm the old primary is down and can't accept writes)
 masterha_master_switch --conf=/etc/mha/app.conf --master_state=dead --new_master_host=<replica-host>
 ```
 ```sql
@@ -166,8 +167,9 @@ JOIN sys.availability_groups ag ON ar.group_id = ag.group_id;
 -- Manual failover to synchronous replica (no data loss)
 ALTER AVAILABILITY GROUP [AG_Name] FAILOVER;
 
--- Forced failover (async replica — possible data loss; only if synchronous unavailable)
-ALTER AVAILABILITY GROUP [AG_Name] FORCE_FAILOVER_ALLOW_DATA_LOSS;
+-- Forced failover can LOSE DATA and is for disaster recovery only. It is left out on purpose.
+-- Get business and DBA approval, then follow Microsoft's steps:
+-- https://learn.microsoft.com/en-us/sql/database-engine/availability-groups/windows/perform-a-forced-manual-failover-of-an-availability-group-sql-server
 ```
 ```powershell
 # Check cluster node status

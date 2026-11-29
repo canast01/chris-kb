@@ -29,32 +29,32 @@ TDE encrypts data and log files at rest. I/O is encrypted/decrypted transparentl
 ```sql
 -- 1. Create master key in master database
 USE master;
-CREATE MASTER KEY ENCRYPTION BY PASSWORD = 'MasterKeyPass1!';
+CREATE MASTER KEY ENCRYPTION BY PASSWORD = '<strong-password>';
 
 -- 2. Create certificate
 CREATE CERTIFICATE TDE_Cert WITH SUBJECT = 'TDE Certificate';
 
--- 3. Create database encryption key
+-- 3. Back up the certificate and private key BEFORE turning on encryption.
+-- Copy both files off this server, store the password separately, and test a restore.
+BACKUP CERTIFICATE TDE_Cert TO FILE = 'D:\Cert\TDE_Cert.cer'
+  WITH PRIVATE KEY (FILE = 'D:\Cert\TDE_Cert.pvk', ENCRYPTION BY PASSWORD = '<strong-password>');
+
+-- 4. Create database encryption key
 USE app_prod;
 CREATE DATABASE ENCRYPTION KEY
   WITH ALGORITHM = AES_256
   ENCRYPTION BY SERVER CERTIFICATE TDE_Cert;
 
--- 4. Enable TDE
+-- 5. Enable TDE
 ALTER DATABASE app_prod SET ENCRYPTION ON;
 
--- 5. Verify
+-- 6. Verify
 SELECT db_name(database_id), encryption_state, percent_complete
 FROM sys.dm_database_encryption_keys;
 -- encryption_state: 3 = encrypted
 ```
 
-**Back up the certificate immediately** — losing it means losing access to the database.
-
-```sql
-BACKUP CERTIFICATE TDE_Cert TO FILE = 'D:\Cert\TDE_Cert.cer'
-  WITH PRIVATE KEY (FILE = 'D:\Cert\TDE_Cert.pvk', ENCRYPTION BY PASSWORD = 'CertPass1!');
-```
+**Without the certificate and private key, you can't restore or attach the encrypted database on another server.** Keep them for as long as you keep any backup that needs them.
 
 ## Always Encrypted
 

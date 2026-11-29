@@ -15,18 +15,14 @@ Version history and release notes for SQL Server.
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+Checked against Microsoft on 2026-11-29. "Released" is the date of the update shown, unless noted.
 
 | Version | Released | Summary | Notes |
 |---------|----------|---------|-------|
-| 2022 CU14 | 2024-Q4 | SQL Server 2022 CU14 — Query Store enhancements | Not yet verified |
-| 2022 CU10 | 2024-Q1 | SQL Server 2022 CU10 — security and performance | Not yet verified |
-| 2022 GA | 2022-Q4 | SQL Server 2022 GA — Azure Synapse Link | Not yet verified |
-| 2019 CU25 | 2023-Q4 | SQL Server 2019 CU25 — HA improvements | Not yet verified |
-| 2019 GA | 2019-Q4 | SQL Server 2019 GA — Big Data Clusters | Not yet verified |
+| SQL Server 2025 CU11 | 2026-11 | Build 17.0.5065.9 | [Latest updates](https://learn.microsoft.com/en-us/troubleshoot/sql/releases/download-and-install-latest-updates) |
+| SQL Server 2022 CU28 | 2026-11 | Build 16.0.4325.4 | [Latest updates](https://learn.microsoft.com/en-us/troubleshoot/sql/releases/download-and-install-latest-updates) |
+| SQL Server 2019 CU32 + GDR | 2026-11 | Build 15.0.4510.2 | [Latest updates](https://learn.microsoft.com/en-us/troubleshoot/sql/releases/download-and-install-latest-updates) |
+| SQL Server 2016 | 2016-06-01 (first release) | **Extended support ended July 2026.** Extended Security Updates are available | [Lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/sql-server-2016) |
 
 ## Key Terminology
 

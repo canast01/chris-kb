@@ -146,10 +146,12 @@ mysqld_safe --datadir=/var/lib/mysql-test --socket=/tmp/mysql-test.sock &
 mysql -S /tmp/mysql-test.sock -e "SHOW DATABASES;"
 ```
 ```sql
+-- Use a new database name and new file paths, ideally on a test server.
+-- REPLACE is left out so this can't overwrite a different existing database.
 RESTORE DATABASE [TestRestore] FROM DISK = '/backup/mssql/prod_full.bak'
 WITH MOVE 'proddb' TO '/var/opt/mssql/data/TestRestore.mdf',
      MOVE 'proddb_log' TO '/var/opt/mssql/data/TestRestore_log.ldf',
-     REPLACE, STATS = 10;
+     STATS = 10;
 -- Verify table counts match expected
 USE TestRestore;
 SELECT COUNT(*) FROM important_table;
