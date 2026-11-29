@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco MDS 9000 — Install and Upgrade", "url": "https://chrisanastasiadis.com/san/cisco/mds/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco MDS 9000 — Install and Upgrade", "url": "https://chrisanastasiadis.com/san/cisco/mds/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -7690,85 +7690,28 @@
 <h1 id="cisco-mds-9000-install-and-upgrade">Cisco MDS 9000 — Install and Upgrade<a class="headerlink" href="#cisco-mds-9000-install-and-upgrade" title="Permanent link">&para;</a></h1>
 <p><em>Applies to: Cisco MDS / NX-OS</em>
 <img alt="Cisco MDS 9000 — Install and Upgrade" src="../../../../../assets/san-cisco-mds-operations-install-upgrade.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Step 1 — Copy the target NX-OS image to the switch bootflash</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>copy<span class="w"> </span>scp://&lt;server&gt;/&lt;path&gt;/nxos.bin<span class="w"> </span>bootflash:
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Step 2 — Verify the image MD5 checksum</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>show<span class="w"> </span>file<span class="w"> </span>bootflash:nxos.bin<span class="w"> </span>md5sum
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Step 3 — Run the install all pre-check (non-disruptive)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>install<span class="w"> </span>all<span class="w"> </span>nxos<span class="w"> </span>bootflash:nxos.bin
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Review the pre-check output — confirm no blocking issues</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Step 4 — Confirm and proceed (switch will reload)</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># The install all command prompts for confirmation before rebooting</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># Step 5 — After reload, verify</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>show<span class="w"> </span>version
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>show<span class="w"> </span>interface<span class="w"> </span>brief<span class="w">   </span><span class="c1"># all ports up</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>show<span class="w"> </span>vsan<span class="w">             </span><span class="c1"># all VSANs active</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>show<span class="w"> </span>zoneset<span class="w"> </span>active<span class="w">   </span><span class="c1"># zoning intact</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>scp://&lt;server&gt;/&lt;path&gt;/nxos.bin copied to bootflash: (2847 MB in 187 seconds)
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>bootflash:nxos.bin md5sum = a7f3e2c91d4b5f8e9c2a1b6d3e4f5a7b
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Pre-check passed: No blocking issues detected
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>  - NX-OS version compatibility: OK
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  - Bootflash space available: 4.2 GB
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  - Active supervisor: sup-1
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  - Standby supervisor: sup-2
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Do you want to continue with the installation? (yes/no) [no]: yes
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>Proceeding with install all...
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>[####################] 100%
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>Switch will reload in 30 seconds...
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>Cisco MDS 9148S (2 Supervisor Module-3X)
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>System uptime is 2 minutes 14 seconds
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>Kernel uptime is 2 minutes 8 seconds
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>Last reset at 142856 UTC Mon Jan 15 2024
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>Interface  Vsan  Status
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>Fc1/1      1     up
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>Fc1/2      1     up
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>Fc1/3      2     up
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>...
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>VSAN 1: Interoperability Mode ON, default VSAN
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>VSAN 2: Interoperability Mode ON
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>VSAN 3: Interoperability Mode ON
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>zoneset name prod_zones active
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>  zone name zone_prod_01 vsan 1
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>  zone name zone_prod_02 vsan 2
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: bootflash: space is insufficient</code></td>
-<td>Verify available bootflash space with <code>show disk</code> and delete old images using <code>delete bootflash:old_image.bin</code> before copying.</td>
-</tr>
-<tr>
-<td><code>Error: MD5 checksum mismatch</code></td>
-<td>Re-download the NX-OS image from the Cisco repository and verify the source file integrity before copying again.</td>
-</tr>
-<tr>
-<td><code>Error: Pre-check failed: Incompatible supervisor module detected</code></td>
-<td>Ensure both supervisor modules are running compatible firmware versions using <code>show module</code> and upgrade the standby supervisor first if needed.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Before an upgrade</p>
+<ul>
+<li>Follow Cisco's <a href="https://www.cisco.com/c/en/us/support/docs/storage-networking/mds-9000-nx-os-san-os-software/118952-technote-mds9k-00.html">upgrade instructions</a> <strong>exactly</strong>, and use the local console.
+  Check every step of your path in the <a href="https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/upgrade/cisco-mds-9000-software-upgrade-downgrade-guide-9x.html">upgrade guide</a>.</li>
+<li><strong>Going from a release before 9.4(1a) to one after it:</strong> stop at 9.4(1a) first.</li>
+<li><strong>SAN Analytics (CSCwo03706):</strong> if it's turned on, an upgrade can corrupt the
+  forwarding tables (TCAM). This affects the 9132T, 9148T, 9396T, and 9700 switches
+  with a 32 Gbps module. Save its settings and turn it off first, as Cisco describes.</li>
+<li>9700 switches need extra steps, including a supervisor switchover.</li>
+<li>Upgrade one fabric at a time, and check that hosts have working paths through the other.</li>
+</ul>
 </div>
+<p><strong>Check first.</strong> These commands don't start the upgrade:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>show version image bootflash:&lt;system-image&gt;
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>show incompatibility system bootflash:&lt;system-image&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>show install all impact kickstart bootflash:&lt;kickstart-image&gt; system bootflash:&lt;system-image&gt;
+</code></pre></div>
+<p>Read the impact for every module. <strong>Stop if anything is disruptive</strong> and that isn't planned. Also compare each file's checksum with Cisco's. Then back up the configuration to another server and finish all of Cisco's steps.</p>
+<p><strong><code>install all</code> without <code>show</code> starts the upgrade.</strong> Run it only in the maintenance window:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>install all kickstart bootflash:&lt;kickstart-image&gt; system bootflash:&lt;system-image&gt;
+</code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Step 1 — Move all host and storage ports to other switches</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Step 2 — Disable the ISL port-channels to isolate the switch from the fabric</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>interface<span class="w"> </span>port-channel1
@@ -7857,7 +7800,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 09:23:21 UTC"><span class="timeago" datetime="2026-11-29T09:23:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 09:23:21 UTC">2026-11-29</span>
   </span>
 
     

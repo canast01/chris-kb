@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco MDS — Troubleshooting Diagnostics", "url": "https://chrisanastasiadis.com/san/cisco/mds/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco MDS — Troubleshooting Diagnostics", "url": "https://chrisanastasiadis.com/san/cisco/mds/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7946,121 +7946,76 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Domain information for all VSANs</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>show<span class="w"> </span>fcdomain
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Domain list for a specific VSAN</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>show<span class="w"> </span>fcdomain<span class="w"> </span>domain-list<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Principal switch status (fabric arbitration)</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>show<span class="w"> </span>fcdomain<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>include<span class="w"> </span>principal
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="c1"># Disruptive: reconfigure fabric (only if domain conflict confirmed)</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>fcdomain<span class="w"> </span>restart<span class="w"> </span>disruptive<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a># These commands only show information
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>show fcdomain
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>show fcdomain domain-list vsan 10
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>show fcdomain vsan 10
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>VSAN 10:
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>  Local Domain ID: 42
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>  Fabric Name: fabric-prod-01
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>  Principal Switch: switch-core-01 (Domain ID: 1)
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>VSAN 20:
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>  Local Domain ID: 55
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>  Fabric Name: fabric-prod-02
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>  Principal Switch: switch-core-02 (Domain ID: 2)
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>Domain List for VSAN 10:
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>  Domain ID 1: switch-core-01 (Principal)
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>  Domain ID 42: mds9710-01 (Local)
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>  Domain ID 43: mds9710-02
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>  Domain ID 44: mds9148-01
-<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>  Domain ID 45: mds9148-02
-<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>
-<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>Principal Switch Status:
-<a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a>  Principal Switch: switch-core-01 (Domain ID: 1)
-<a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a>  Priority: 128
-<a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a>  Fabric Name: fabric-prod-01
-<a id="__codelineno-13-22" name="__codelineno-13-22" href="#__codelineno-13-22"></a>
-<a id="__codelineno-13-23" name="__codelineno-13-23" href="#__codelineno-13-23"></a>fcdomain restart disruptive vsan 10
-<a id="__codelineno-13-24" name="__codelineno-13-24" href="#__codelineno-13-24"></a>Warning: This command will disrupt all traffic on VSAN 10
-<a id="__codelineno-13-25" name="__codelineno-13-25" href="#__codelineno-13-25"></a>Proceed? (yes/no) [no]: yes
-<a id="__codelineno-13-26" name="__codelineno-13-26" href="#__codelineno-13-26"></a>Restarting fcdomain on VSAN 10...
-<a id="__codelineno-13-27" name="__codelineno-13-27" href="#__codelineno-13-27"></a>Domain reconfiguration in progress...
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Domain conflict detected on VSAN 10</code></td>
-<td>Run <code>show fcdomain vsan 10</code> to identify conflicting domain IDs, then resolve duplicate IDs before executing the disruptive restart.</td>
-</tr>
-<tr>
-<td><code>fcdomain restart: command rejected, fabric reconfiguration in progress</code></td>
-<td>Wait for the current fabric reconfiguration to complete (check with <code>show fcdomain vsan 10</code>) before attempting another restart.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Restarting a domain can stop traffic</p>
+<ul>
+<li><code>fcdomain restart disruptive</code> stops data traffic on <strong>every switch in the VSAN</strong>.
+  Most changes need it, including manually set domain IDs.</li>
+<li>A <strong>nondisruptive</strong> restart still stops traffic <strong>on that switch</strong>. Cisco only allows
+  it when you change a preferred ID to a static one, and the ID stays the same.</li>
+<li>Before either one, get change approval and check that hosts have working paths through the
+  other fabric. Contact Cisco support if you're not sure. See Cisco's <a href="https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/system-management/cisco-mds-9000-nx-os-system-management-configuration-guide-9x/configuring_domain_parameters.html">domain guide</a>.</li>
+</ul>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Full zone database for a VSAN (pending + committed)</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>show<span class="w"> </span>zone<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Active (enforced) zone configuration only</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>show<span class="w"> </span>zoneset<span class="w"> </span>active<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Zone mode and status</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>show<span class="w"> </span>zone<span class="w"> </span>status<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="c1"># Check a specific device's zone memberships</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>show<span class="w"> </span>zone<span class="w"> </span>member<span class="w"> </span>pwwn<span class="w"> </span>&lt;wwpn&gt;<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>show<span class="w"> </span>zone<span class="w"> </span>member<span class="w"> </span>device-alias<span class="w"> </span>&lt;alias&gt;<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="c1"># Check for pending uncommitted zone changes (enhanced mode)</span>
-<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>show<span class="w"> </span>zone<span class="w"> </span>pending<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>show<span class="w"> </span>zone<span class="w"> </span>pending-diff<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Full zone database for a VSAN (pending + committed)</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>show<span class="w"> </span>zone<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># Active (enforced) zone configuration only</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>show<span class="w"> </span>zoneset<span class="w"> </span>active<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="c1"># Zone mode and status</span>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>show<span class="w"> </span>zone<span class="w"> </span>status<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="c1"># Check a specific device's zone memberships</span>
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>show<span class="w"> </span>zone<span class="w"> </span>member<span class="w"> </span>pwwn<span class="w"> </span>&lt;wwpn&gt;<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>show<span class="w"> </span>zone<span class="w"> </span>member<span class="w"> </span>device-alias<span class="w"> </span>&lt;alias&gt;<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>
+<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a><span class="c1"># Check for pending uncommitted zone changes (enhanced mode)</span>
+<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>show<span class="w"> </span>zone<span class="w"> </span>pending<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
+<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>show<span class="w"> </span>zone<span class="w"> </span>pending-diff<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>MDS9148S# show zone vsan 10
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>zone name zone1 vsan 10
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>  member pwwn 50:00:09:73:a2:1b:4c:d0
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>  member pwwn 50:00:14:40:5e:2a:9f:b1
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>zone name zone2 vsan 10
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>  member device-alias storage-array-01
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>  member device-alias host-server-03
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>zoneset name production vsan 10
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>  member zone1
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>  member zone2
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>MDS9148S# show zoneset active vsan 10
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>zoneset name production vsan 10
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>  member zone1
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>  member zone2
-<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a>
-<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a>MDS9148S# show zone status vsan 10
-<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a>VSAN: 10 default-zone: permit distribute: active only Interop Mode: off
-<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a>
-<a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a>MDS9148S# show zone member pwwn 50:00:09:73:a2:1b:4c:d0 vsan 10
-<a id="__codelineno-15-21" name="__codelineno-15-21" href="#__codelineno-15-21"></a>pwwn 50:00:09:73:a2:1b:4c:d0 is member of zone:
-<a id="__codelineno-15-22" name="__codelineno-15-22" href="#__codelineno-15-22"></a>  zone1 in zoneset production
-<a id="__codelineno-15-23" name="__codelineno-15-23" href="#__codelineno-15-23"></a>
-<a id="__codelineno-15-24" name="__codelineno-15-24" href="#__codelineno-15-24"></a>MDS9148S# show zone member device-alias storage-array-01 vsan 10
-<a id="__codelineno-15-25" name="__codelineno-15-25" href="#__codelineno-15-25"></a>device-alias storage-array-01 is member of zone:
-<a id="__codelineno-15-26" name="__codelineno-15-26" href="#__codelineno-15-26"></a>  zone2 in zoneset production
-<a id="__codelineno-15-27" name="__codelineno-15-27" href="#__codelineno-15-27"></a>
-<a id="__codelineno-15-28" name="__codelineno-15-28" href="#__codelineno-15-28"></a>MDS9148S# show zone pending vsan 10
-<a id="__codelineno-15-29" name="__codelineno-15-29" href="#__codelineno-15-29"></a>zone name zone3 vsan 10
-<a id="__codelineno-15-30" name="__codelineno-15-30" href="#__codelineno-15-30"></a>  member pwwn 50:00:1a:2b:3c:4d:5e:6f
-<a id="__codelineno-15-31" name="__codelineno-15-31" href="#__codelineno-15-31"></a>
-<a id="__codelineno-15-32" name="__codelineno-15-32" href="#__codelineno-15-32"></a>MDS9148S# show zone pending-diff vsan 10
-<a id="__codelineno-15-33" name="__codelineno-15-33" href="#__codelineno-15-33"></a>--- Active zoneset: production
-<a id="__codelineno-15-34" name="__codelineno-15-34" href="#__codelineno-15-34"></a>+++ Pending zoneset: production
-<a id="__codelineno-15-35" name="__codelineno-15-35" href="#__codelineno-15-35"></a>@@ Zone Changes @@
-<a id="__codelineno-15-36" name="__codelineno-15-36" href="#__codelineno-15-36"></a>+ zone name zone3 vsan 10
-<a id="__codelineno-15-37" name="__codelineno-15-37" href="#__codelineno-15-37"></a>+   member pwwn 50:00:1a:2b:3c:4d:5e:6f
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>MDS9148S# show zone vsan 10
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>zone name zone1 vsan 10
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>  member pwwn 50:00:09:73:a2:1b:4c:d0
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>  member pwwn 50:00:14:40:5e:2a:9f:b1
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>zone name zone2 vsan 10
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>  member device-alias storage-array-01
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>  member device-alias host-server-03
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>zoneset name production vsan 10
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>  member zone1
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>  member zone2
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>MDS9148S# show zoneset active vsan 10
+<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>zoneset name production vsan 10
+<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>  member zone1
+<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>  member zone2
+<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>
+<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>MDS9148S# show zone status vsan 10
+<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>VSAN: 10 default-zone: permit distribute: active only Interop Mode: off
+<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a>
+<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a>MDS9148S# show zone member pwwn 50:00:09:73:a2:1b:4c:d0 vsan 10
+<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a>pwwn 50:00:09:73:a2:1b:4c:d0 is member of zone:
+<a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a>  zone1 in zoneset production
+<a id="__codelineno-14-23" name="__codelineno-14-23" href="#__codelineno-14-23"></a>
+<a id="__codelineno-14-24" name="__codelineno-14-24" href="#__codelineno-14-24"></a>MDS9148S# show zone member device-alias storage-array-01 vsan 10
+<a id="__codelineno-14-25" name="__codelineno-14-25" href="#__codelineno-14-25"></a>device-alias storage-array-01 is member of zone:
+<a id="__codelineno-14-26" name="__codelineno-14-26" href="#__codelineno-14-26"></a>  zone2 in zoneset production
+<a id="__codelineno-14-27" name="__codelineno-14-27" href="#__codelineno-14-27"></a>
+<a id="__codelineno-14-28" name="__codelineno-14-28" href="#__codelineno-14-28"></a>MDS9148S# show zone pending vsan 10
+<a id="__codelineno-14-29" name="__codelineno-14-29" href="#__codelineno-14-29"></a>zone name zone3 vsan 10
+<a id="__codelineno-14-30" name="__codelineno-14-30" href="#__codelineno-14-30"></a>  member pwwn 50:00:1a:2b:3c:4d:5e:6f
+<a id="__codelineno-14-31" name="__codelineno-14-31" href="#__codelineno-14-31"></a>
+<a id="__codelineno-14-32" name="__codelineno-14-32" href="#__codelineno-14-32"></a>MDS9148S# show zone pending-diff vsan 10
+<a id="__codelineno-14-33" name="__codelineno-14-33" href="#__codelineno-14-33"></a>--- Active zoneset: production
+<a id="__codelineno-14-34" name="__codelineno-14-34" href="#__codelineno-14-34"></a>+++ Pending zoneset: production
+<a id="__codelineno-14-35" name="__codelineno-14-35" href="#__codelineno-14-35"></a>@@ Zone Changes @@
+<a id="__codelineno-14-36" name="__codelineno-14-36" href="#__codelineno-14-36"></a>+ zone name zone3 vsan 10
+<a id="__codelineno-14-37" name="__codelineno-14-37" href="#__codelineno-14-37"></a>+   member pwwn 50:00:1a:2b:3c:4d:5e:6f
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8087,45 +8042,45 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># IVR overall status</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>show<span class="w"> </span>ivr
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># IVR VSAN topology</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>show<span class="w"> </span>ivr<span class="w"> </span>vsan-topology
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="c1"># IVR zone database</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>show<span class="w"> </span>ivr<span class="w"> </span>zone
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>show<span class="w"> </span>ivr<span class="w"> </span>zoneset<span class="w"> </span>active
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a><span class="c1"># IVR service group</span>
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>show<span class="w"> </span>ivr<span class="w"> </span>service-group
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># IVR overall status</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>show<span class="w"> </span>ivr
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="c1"># IVR VSAN topology</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>show<span class="w"> </span>ivr<span class="w"> </span>vsan-topology
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="c1"># IVR zone database</span>
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>show<span class="w"> </span>ivr<span class="w"> </span>zone
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>show<span class="w"> </span>ivr<span class="w"> </span>zoneset<span class="w"> </span>active
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="c1"># IVR service group</span>
+<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>show<span class="w"> </span>ivr<span class="w"> </span>service-group
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>IVR Status: ENABLED
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>IVR Mode: Basic
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>IVR Database: CONSISTENT
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>Last Update: 2024-01-15 14:32:18 UTC
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>VSAN ID    State      Principal Switch    Fabric Role
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>1          STABLE     mds9710-1           Principal
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>2          STABLE     mds9710-1           Principal
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>128        STABLE     mds9710-2           Subordinate
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>Zone Database Information:
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>  Database Size: 2048 zones
-<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>  Active Zones: 147
-<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a>  Pending Zones: 0
-<a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a>  Conflicts: 0
-<a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a>
-<a id="__codelineno-17-17" name="__codelineno-17-17" href="#__codelineno-17-17"></a>Active ZoneSet: production-zoneset-v2
-<a id="__codelineno-17-18" name="__codelineno-17-18" href="#__codelineno-17-18"></a>  Activation Time: 2024-01-10 09:15:42 UTC
-<a id="__codelineno-17-19" name="__codelineno-17-19" href="#__codelineno-17-19"></a>  Number of Zones: 147
-<a id="__codelineno-17-20" name="__codelineno-17-20" href="#__codelineno-17-20"></a>  Status: ACTIVE
-<a id="__codelineno-17-21" name="__codelineno-17-21" href="#__codelineno-17-21"></a>
-<a id="__codelineno-17-22" name="__codelineno-17-22" href="#__codelineno-17-22"></a>Service Group Status:
-<a id="__codelineno-17-23" name="__codelineno-17-23" href="#__codelineno-17-23"></a>  Group Name: sg-prod-01
-<a id="__codelineno-17-24" name="__codelineno-17-24" href="#__codelineno-17-24"></a>  State: ACTIVE
-<a id="__codelineno-17-25" name="__codelineno-17-25" href="#__codelineno-17-25"></a>  Member Count: 8
-<a id="__codelineno-17-26" name="__codelineno-17-26" href="#__codelineno-17-26"></a>  Health: HEALTHY
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>IVR Status: ENABLED
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>IVR Mode: Basic
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>IVR Database: CONSISTENT
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>Last Update: 2024-01-15 14:32:18 UTC
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>VSAN ID    State      Principal Switch    Fabric Role
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>1          STABLE     mds9710-1           Principal
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>2          STABLE     mds9710-1           Principal
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>128        STABLE     mds9710-2           Subordinate
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>Zone Database Information:
+<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>  Database Size: 2048 zones
+<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a>  Active Zones: 147
+<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a>  Pending Zones: 0
+<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a>  Conflicts: 0
+<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a>
+<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a>Active ZoneSet: production-zoneset-v2
+<a id="__codelineno-16-18" name="__codelineno-16-18" href="#__codelineno-16-18"></a>  Activation Time: 2024-01-10 09:15:42 UTC
+<a id="__codelineno-16-19" name="__codelineno-16-19" href="#__codelineno-16-19"></a>  Number of Zones: 147
+<a id="__codelineno-16-20" name="__codelineno-16-20" href="#__codelineno-16-20"></a>  Status: ACTIVE
+<a id="__codelineno-16-21" name="__codelineno-16-21" href="#__codelineno-16-21"></a>
+<a id="__codelineno-16-22" name="__codelineno-16-22" href="#__codelineno-16-22"></a>Service Group Status:
+<a id="__codelineno-16-23" name="__codelineno-16-23" href="#__codelineno-16-23"></a>  Group Name: sg-prod-01
+<a id="__codelineno-16-24" name="__codelineno-16-24" href="#__codelineno-16-24"></a>  State: ACTIVE
+<a id="__codelineno-16-25" name="__codelineno-16-25" href="#__codelineno-16-25"></a>  Member Count: 8
+<a id="__codelineno-16-26" name="__codelineno-16-26" href="#__codelineno-16-26"></a>  Health: HEALTHY
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8148,40 +8103,40 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Create SPAN session</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>monitor<span class="w"> </span>session<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="nb">source</span><span class="w"> </span>interface<span class="w"> </span>fc1/1<span class="w"> </span>rx
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>monitor<span class="w"> </span>session<span class="w"> </span><span class="m">1</span><span class="w"> </span>destination<span class="w"> </span>interface<span class="w"> </span>fc2/48<span class="w">   </span><span class="c1"># dedicated SD port</span>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="c1"># Remove suspension flag if present</span>
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>no<span class="w"> </span>monitor<span class="w"> </span><span class="nb">suspend</span><span class="w"> </span><span class="m">1</span>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="c1"># Check session status</span>
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>show<span class="w"> </span>monitor<span class="w"> </span>session<span class="w"> </span><span class="m">1</span>
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>show<span class="w"> </span>monitor<span class="w"> </span>session<span class="w"> </span>all
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Create SPAN session</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>monitor<span class="w"> </span>session<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="nb">source</span><span class="w"> </span>interface<span class="w"> </span>fc1/1<span class="w"> </span>rx
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>monitor<span class="w"> </span>session<span class="w"> </span><span class="m">1</span><span class="w"> </span>destination<span class="w"> </span>interface<span class="w"> </span>fc2/48<span class="w">   </span><span class="c1"># dedicated SD port</span>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="c1"># Remove suspension flag if present</span>
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>no<span class="w"> </span>monitor<span class="w"> </span><span class="nb">suspend</span><span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="c1"># Check session status</span>
+<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>show<span class="w"> </span>monitor<span class="w"> </span>session<span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>show<span class="w"> </span>monitor<span class="w"> </span>session<span class="w"> </span>all
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>(no output — command completes silently)
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>(no output — command completes silently)
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>(no output — command completes silently)
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>Session 1
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>---------
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>Type                   : Local
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>State                  : Up
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>Source Intf            : fc1/1
-<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>Source Dir             : RX
-<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>Destination Intf       : fc2/48
-<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>Admin Mode             : Enabled
-<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>Oper Mode              : Enabled
-<a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a>
-<a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a>Session 1
-<a id="__codelineno-19-16" name="__codelineno-19-16" href="#__codelineno-19-16"></a>---------
-<a id="__codelineno-19-17" name="__codelineno-19-17" href="#__codelineno-19-17"></a>Type                   : Local
-<a id="__codelineno-19-18" name="__codelineno-19-18" href="#__codelineno-19-18"></a>State                  : Up
-<a id="__codelineno-19-19" name="__codelineno-19-19" href="#__codelineno-19-19"></a>Source Intf            : fc1/1
-<a id="__codelineno-19-20" name="__codelineno-19-20" href="#__codelineno-19-20"></a>Source Dir             : RX
-<a id="__codelineno-19-21" name="__codelineno-19-21" href="#__codelineno-19-21"></a>Destination Intf       : fc2/48
-<a id="__codelineno-19-22" name="__codelineno-19-22" href="#__codelineno-19-22"></a>Admin Mode             : Enabled
-<a id="__codelineno-19-23" name="__codelineno-19-23" href="#__codelineno-19-23"></a>Oper Mode              : Enabled
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>(no output — command completes silently)
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>(no output — command completes silently)
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>(no output — command completes silently)
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>Session 1
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>---------
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>Type                   : Local
+<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>State                  : Up
+<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>Source Intf            : fc1/1
+<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>Source Dir             : RX
+<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>Destination Intf       : fc2/48
+<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>Admin Mode             : Enabled
+<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a>Oper Mode              : Enabled
+<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>
+<a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a>Session 1
+<a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a>---------
+<a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a>Type                   : Local
+<a id="__codelineno-18-18" name="__codelineno-18-18" href="#__codelineno-18-18"></a>State                  : Up
+<a id="__codelineno-18-19" name="__codelineno-18-19" href="#__codelineno-18-19"></a>Source Intf            : fc1/1
+<a id="__codelineno-18-20" name="__codelineno-18-20" href="#__codelineno-18-20"></a>Source Dir             : RX
+<a id="__codelineno-18-21" name="__codelineno-18-21" href="#__codelineno-18-21"></a>Destination Intf       : fc2/48
+<a id="__codelineno-18-22" name="__codelineno-18-22" href="#__codelineno-18-22"></a>Admin Mode             : Enabled
+<a id="__codelineno-18-23" name="__codelineno-18-23" href="#__codelineno-18-23"></a>Oper Mode              : Enabled
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8208,11 +8163,11 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>interface<span class="w"> </span>fc2/48
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="w">  </span>switchport<span class="w"> </span>mode<span class="w"> </span>SD
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="w">  </span>no<span class="w"> </span>shutdown
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>interface<span class="w"> </span>fc2/48
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="w">  </span>switchport<span class="w"> </span>mode<span class="w"> </span>SD
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="w">  </span>no<span class="w"> </span>shutdown
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>(no output — command completes silently)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8235,15 +8190,15 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>no<span class="w"> </span>monitor<span class="w"> </span>session<span class="w"> </span><span class="m">1</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="c1"># Verify cleared</span>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>show<span class="w"> </span>monitor<span class="w"> </span>session<span class="w"> </span>all
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>no<span class="w"> </span>monitor<span class="w"> </span>session<span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="c1"># Verify cleared</span>
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>show<span class="w"> </span>monitor<span class="w"> </span>session<span class="w"> </span>all
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>(no output — command completes silently)
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>Session Not Found
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>(no output — session already cleared or never existed)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>(no output — command completes silently)
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>Session Not Found
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>(no output — session already cleared or never existed)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8266,31 +8221,31 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Capture 200 packets matching a specific host</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>ethanalyzer<span class="w"> </span><span class="nb">local</span><span class="w"> </span>interface<span class="w"> </span>mgmt<span class="w"> </span>capture-filter<span class="w"> </span><span class="s2">"host 192.168.1.50"</span><span class="w"> </span>limit-captured-frames<span class="w"> </span><span class="m">200</span>
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="c1"># Write capture to file on bootflash</span>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>ethanalyzer<span class="w"> </span><span class="nb">local</span><span class="w"> </span>interface<span class="w"> </span>mgmt<span class="w"> </span>capture-filter<span class="w"> </span><span class="s2">"host 192.168.1.50"</span><span class="w"> </span>write<span class="w"> </span>bootflash:mgmt-capture.pcap<span class="w"> </span>limit-captured-frames<span class="w"> </span><span class="m">500</span>
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="c1"># Copy pcap off-switch for Wireshark analysis</span>
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>copy<span class="w"> </span>bootflash:mgmt-capture.pcap<span class="w"> </span>scp://&lt;user&gt;@&lt;server&gt;/&lt;path&gt;/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="c1"># Capture 200 packets matching a specific host</span>
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>ethanalyzer<span class="w"> </span><span class="nb">local</span><span class="w"> </span>interface<span class="w"> </span>mgmt<span class="w"> </span>capture-filter<span class="w"> </span><span class="s2">"host 192.168.1.50"</span><span class="w"> </span>limit-captured-frames<span class="w"> </span><span class="m">200</span>
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="c1"># Write capture to file on bootflash</span>
+<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>ethanalyzer<span class="w"> </span><span class="nb">local</span><span class="w"> </span>interface<span class="w"> </span>mgmt<span class="w"> </span>capture-filter<span class="w"> </span><span class="s2">"host 192.168.1.50"</span><span class="w"> </span>write<span class="w"> </span>bootflash:mgmt-capture.pcap<span class="w"> </span>limit-captured-frames<span class="w"> </span><span class="m">500</span>
+<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>
+<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a><span class="c1"># Copy pcap off-switch for Wireshark analysis</span>
+<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>copy<span class="w"> </span>bootflash:mgmt-capture.pcap<span class="w"> </span>scp://&lt;user&gt;@&lt;server&gt;/&lt;path&gt;/
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>Starting packet capture on interface mgmt...
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>Capturing traffic matching filter: host 192.168.1.50
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>Captured 200 packets (4.2 MB)
-<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>Capture complete.
-<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>
-<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>Starting packet capture on interface mgmt...
-<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>Capturing traffic matching filter: host 192.168.1.50
-<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>Writing capture to bootflash:mgmt-capture.pcap
-<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a>Captured 500 packets (8.7 MB)
-<a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a>Capture complete. File written successfully.
-<a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a>
-<a id="__codelineno-25-12" name="__codelineno-25-12" href="#__codelineno-25-12"></a>Trying 10.50.20.15...
-<a id="__codelineno-25-13" name="__codelineno-25-13" href="#__codelineno-25-13"></a>Connected to 10.50.20.15
-<a id="__codelineno-25-14" name="__codelineno-25-14" href="#__codelineno-25-14"></a>Sending file mgmt-capture.pcap
-<a id="__codelineno-25-15" name="__codelineno-25-15" href="#__codelineno-25-15"></a>mgmt-capture.pcap                    100%    8.7MB   2.1MB/s   00:04
-<a id="__codelineno-25-16" name="__codelineno-25-16" href="#__codelineno-25-16"></a>File transfer complete.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>Starting packet capture on interface mgmt...
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>Capturing traffic matching filter: host 192.168.1.50
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>Captured 200 packets (4.2 MB)
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>Capture complete.
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>
+<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>Starting packet capture on interface mgmt...
+<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a>Capturing traffic matching filter: host 192.168.1.50
+<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>Writing capture to bootflash:mgmt-capture.pcap
+<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>Captured 500 packets (8.7 MB)
+<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a>Capture complete. File written successfully.
+<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>
+<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a>Trying 10.50.20.15...
+<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a>Connected to 10.50.20.15
+<a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a>Sending file mgmt-capture.pcap
+<a id="__codelineno-24-15" name="__codelineno-24-15" href="#__codelineno-24-15"></a>mgmt-capture.pcap                    100%    8.7MB   2.1MB/s   00:04
+<a id="__codelineno-24-16" name="__codelineno-24-16" href="#__codelineno-24-16"></a>File transfer complete.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8317,32 +8272,32 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># Most recent entries</span>
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>show<span class="w"> </span>logging<span class="w"> </span>last<span class="w"> </span><span class="m">50</span>
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="c1"># Full buffer</span>
-<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>show<span class="w"> </span>logging
-<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>
-<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a><span class="c1"># Filter to specific severity (0=emergency, 2=critical, 3=error)</span>
-<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>show<span class="w"> </span>logging<span class="w"> </span><span class="p">|</span><span class="w"> </span>include<span class="w"> </span><span class="s2">"%ERR\|%CRIT\|%ALERT"</span>
-<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>
-<a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a><span class="c1"># Filter to specific interface</span>
-<a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a>show<span class="w"> </span>logging<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>fc1/1
-<a id="__codelineno-26-12" name="__codelineno-26-12" href="#__codelineno-26-12"></a>
-<a id="__codelineno-26-13" name="__codelineno-26-13" href="#__codelineno-26-13"></a><span class="c1"># Filter to zone-related events</span>
-<a id="__codelineno-26-14" name="__codelineno-26-14" href="#__codelineno-26-14"></a>show<span class="w"> </span>logging<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>zone
-<a id="__codelineno-26-15" name="__codelineno-26-15" href="#__codelineno-26-15"></a>
-<a id="__codelineno-26-16" name="__codelineno-26-16" href="#__codelineno-26-16"></a><span class="c1"># Filter to FLOGI events</span>
-<a id="__codelineno-26-17" name="__codelineno-26-17" href="#__codelineno-26-17"></a>show<span class="w"> </span>logging<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>flogi
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="c1"># Most recent entries</span>
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>show<span class="w"> </span>logging<span class="w"> </span>last<span class="w"> </span><span class="m">50</span>
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>
+<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="c1"># Full buffer</span>
+<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>show<span class="w"> </span>logging
+<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>
+<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a><span class="c1"># Filter to specific severity (0=emergency, 2=critical, 3=error)</span>
+<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>show<span class="w"> </span>logging<span class="w"> </span><span class="p">|</span><span class="w"> </span>include<span class="w"> </span><span class="s2">"%ERR\|%CRIT\|%ALERT"</span>
+<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a>
+<a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a><span class="c1"># Filter to specific interface</span>
+<a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a>show<span class="w"> </span>logging<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>fc1/1
+<a id="__codelineno-25-12" name="__codelineno-25-12" href="#__codelineno-25-12"></a>
+<a id="__codelineno-25-13" name="__codelineno-25-13" href="#__codelineno-25-13"></a><span class="c1"># Filter to zone-related events</span>
+<a id="__codelineno-25-14" name="__codelineno-25-14" href="#__codelineno-25-14"></a>show<span class="w"> </span>logging<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>zone
+<a id="__codelineno-25-15" name="__codelineno-25-15" href="#__codelineno-25-15"></a>
+<a id="__codelineno-25-16" name="__codelineno-25-16" href="#__codelineno-25-16"></a><span class="c1"># Filter to FLOGI events</span>
+<a id="__codelineno-25-17" name="__codelineno-25-17" href="#__codelineno-25-17"></a>show<span class="w"> </span>logging<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>flogi
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>2024 Mar 15 14:32:18 +00:00 mds9148-01 %ETHPORT-5-IF_UP: Interface fc1/1 is up
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>2024 Mar 15 14:31:52 +00:00 mds9148-01 %ZONE-5-ZONESET_ACTIVATED: ZoneSet 'PROD_ZONES' activated
-<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>2024 Mar 15 14:31:45 +00:00 mds9148-01 %FLOGI-3-FLOGI_FAILED: FLOGI failed for port fc2/3, WWN 50:00:14:40:5d:a2:b1:c8
-<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>2024 Mar 15 14:30:22 +00:00 mds9148-01 %ETHPORT-5-IF_DOWN: Interface fc1/2 is down (link failure)
-<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a>2024 Mar 15 14:29:15 +00:00 mds9148-01 %ZONE-3-INVALID_ZONE: Zone 'LEGACY_SAN' contains invalid member
-<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a>2024 Mar 15 14:28:03 +00:00 mds9148-01 %FLOGI-5-FLOGI_ACCEPT: FLOGI accepted for port fc1/1, WWN 50:00:14:40:5d:a2:b1:d4
-<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a>2024 Mar 15 14:27:41 +00:00 mds9148-01 %ETHPORT-5-IF_UP: Interface fc3/48 is up
-<a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a>2024 Mar 15 14:26:18 +00:00 mds9148-01 %ZONE-2-ZONE_CONFLICT: Zone member conflict detected in 'BACKUP_ZONES'
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>2024 Mar 15 14:32:18 +00:00 mds9148-01 %ETHPORT-5-IF_UP: Interface fc1/1 is up
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>2024 Mar 15 14:31:52 +00:00 mds9148-01 %ZONE-5-ZONESET_ACTIVATED: ZoneSet 'PROD_ZONES' activated
+<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>2024 Mar 15 14:31:45 +00:00 mds9148-01 %FLOGI-3-FLOGI_FAILED: FLOGI failed for port fc2/3, WWN 50:00:14:40:5d:a2:b1:c8
+<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a>2024 Mar 15 14:30:22 +00:00 mds9148-01 %ETHPORT-5-IF_DOWN: Interface fc1/2 is down (link failure)
+<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>2024 Mar 15 14:29:15 +00:00 mds9148-01 %ZONE-3-INVALID_ZONE: Zone 'LEGACY_SAN' contains invalid member
+<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>2024 Mar 15 14:28:03 +00:00 mds9148-01 %FLOGI-5-FLOGI_ACCEPT: FLOGI accepted for port fc1/1, WWN 50:00:14:40:5d:a2:b1:d4
+<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a>2024 Mar 15 14:27:41 +00:00 mds9148-01 %ETHPORT-5-IF_UP: Interface fc3/48 is up
+<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>2024 Mar 15 14:26:18 +00:00 mds9148-01 %ZONE-2-ZONE_CONFLICT: Zone member conflict detected in 'BACKUP_ZONES'
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8365,32 +8320,32 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="c1"># Enable zone debug</span>
-<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>debug<span class="w"> </span>zone<span class="w"> </span>all<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>
-<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="c1"># Enable FLOGI debug</span>
-<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>debug<span class="w"> </span>flogi<span class="w"> </span>all
-<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a>
-<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a><span class="c1"># Enable FSPF debug</span>
-<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a>debug<span class="w"> </span>fspf<span class="w"> </span>all<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a>
-<a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a><span class="c1"># Disable all debug</span>
-<a id="__codelineno-28-11" name="__codelineno-28-11" href="#__codelineno-28-11"></a>undebug<span class="w"> </span>all
-<a id="__codelineno-28-12" name="__codelineno-28-12" href="#__codelineno-28-12"></a>
-<a id="__codelineno-28-13" name="__codelineno-28-13" href="#__codelineno-28-13"></a><span class="c1"># Confirm debug is cleared</span>
-<a id="__codelineno-28-14" name="__codelineno-28-14" href="#__codelineno-28-14"></a>show<span class="w"> </span>debug
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="c1"># Enable zone debug</span>
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>debug<span class="w"> </span>zone<span class="w"> </span>all<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
+<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>
+<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a><span class="c1"># Enable FLOGI debug</span>
+<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a>debug<span class="w"> </span>flogi<span class="w"> </span>all
+<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a>
+<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a><span class="c1"># Enable FSPF debug</span>
+<a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a>debug<span class="w"> </span>fspf<span class="w"> </span>all<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
+<a id="__codelineno-27-9" name="__codelineno-27-9" href="#__codelineno-27-9"></a>
+<a id="__codelineno-27-10" name="__codelineno-27-10" href="#__codelineno-27-10"></a><span class="c1"># Disable all debug</span>
+<a id="__codelineno-27-11" name="__codelineno-27-11" href="#__codelineno-27-11"></a>undebug<span class="w"> </span>all
+<a id="__codelineno-27-12" name="__codelineno-27-12" href="#__codelineno-27-12"></a>
+<a id="__codelineno-27-13" name="__codelineno-27-13" href="#__codelineno-27-13"></a><span class="c1"># Confirm debug is cleared</span>
+<a id="__codelineno-27-14" name="__codelineno-27-14" href="#__codelineno-27-14"></a>show<span class="w"> </span>debug
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>MDS9148S# debug zone all vsan 10
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>Zone debugging enabled for VSAN 10
-<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>MDS9148S# debug flogi all
-<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>FLOGI debugging enabled for all VSANs
-<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>MDS9148S# debug fspf all vsan 10
-<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a>FSPF debugging enabled for VSAN 10
-<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a>MDS9148S# undebug all
-<a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a>All debugging disabled
-<a id="__codelineno-29-9" name="__codelineno-29-9" href="#__codelineno-29-9"></a>MDS9148S# show debug
-<a id="__codelineno-29-10" name="__codelineno-29-10" href="#__codelineno-29-10"></a>No debugging is enabled
-<a id="__codelineno-29-11" name="__codelineno-29-11" href="#__codelineno-29-11"></a>MDS9148S#
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>MDS9148S# debug zone all vsan 10
+<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>Zone debugging enabled for VSAN 10
+<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>MDS9148S# debug flogi all
+<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a>FLOGI debugging enabled for all VSANs
+<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>MDS9148S# debug fspf all vsan 10
+<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a>FSPF debugging enabled for VSAN 10
+<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a>MDS9148S# undebug all
+<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a>All debugging disabled
+<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a>MDS9148S# show debug
+<a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a>No debugging is enabled
+<a id="__codelineno-28-11" name="__codelineno-28-11" href="#__codelineno-28-11"></a>MDS9148S#
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8417,19 +8372,19 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>terminal<span class="w"> </span>monitor<span class="w">     </span><span class="c1"># send log to this terminal</span>
-<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>debug<span class="w"> </span>zone<span class="w"> </span>all<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a><span class="c1"># Reproduce the issue</span>
-<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a>undebug<span class="w"> </span>all
-<a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a>terminal<span class="w"> </span>no<span class="w"> </span>monitor
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>terminal<span class="w"> </span>monitor<span class="w">     </span><span class="c1"># send log to this terminal</span>
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>debug<span class="w"> </span>zone<span class="w"> </span>all<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
+<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a><span class="c1"># Reproduce the issue</span>
+<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>undebug<span class="w"> </span>all
+<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>terminal<span class="w"> </span>no<span class="w"> </span>monitor
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>2024-03-15 14:32:18 UTC: Zone merge request received for VSAN 10
-<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>2024-03-15 14:32:18 UTC: Processing zone: prod_servers_zone
-<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>2024-03-15 14:32:18 UTC: Zone member add: 50:00:14:40:5a:1b:2c:3d
-<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a>2024-03-15 14:32:19 UTC: Zone member add: 50:00:14:40:5a:1b:2c:3e
-<a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a>2024-03-15 14:32:19 UTC: Zone activation initiated for VSAN 10
-<a id="__codelineno-31-6" name="__codelineno-31-6" href="#__codelineno-31-6"></a>2024-03-15 14:32:20 UTC: Zone merge completed successfully
-<a id="__codelineno-31-7" name="__codelineno-31-7" href="#__codelineno-31-7"></a>2024-03-15 14:32:20 UTC: All debugging disabled
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>2024-03-15 14:32:18 UTC: Zone merge request received for VSAN 10
+<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>2024-03-15 14:32:18 UTC: Processing zone: prod_servers_zone
+<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>2024-03-15 14:32:18 UTC: Zone member add: 50:00:14:40:5a:1b:2c:3d
+<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a>2024-03-15 14:32:19 UTC: Zone member add: 50:00:14:40:5a:1b:2c:3e
+<a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a>2024-03-15 14:32:19 UTC: Zone activation initiated for VSAN 10
+<a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a>2024-03-15 14:32:20 UTC: Zone merge completed successfully
+<a id="__codelineno-30-7" name="__codelineno-30-7" href="#__codelineno-30-7"></a>2024-03-15 14:32:20 UTC: All debugging disabled
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8452,11 +8407,11 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="c1"># Redirect to bootflash (takes 5-10 minutes)</span>
-<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>show<span class="w"> </span>tech-support<span class="w"> </span>&gt;<span class="w"> </span>bootflash:tech-support-&lt;hostname&gt;-&lt;date&gt;.txt
-<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>
-<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a><span class="c1"># Copy off-switch</span>
-<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a>copy<span class="w"> </span>bootflash:tech-support-&lt;hostname&gt;-&lt;date&gt;.txt<span class="w"> </span>scp://&lt;user&gt;@&lt;server&gt;/&lt;path&gt;/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="c1"># Redirect to bootflash (takes 5-10 minutes)</span>
+<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>show<span class="w"> </span>tech-support<span class="w"> </span>&gt;<span class="w"> </span>bootflash:tech-support-&lt;hostname&gt;-&lt;date&gt;.txt
+<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>
+<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a><span class="c1"># Copy off-switch</span>
+<a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a>copy<span class="w"> </span>bootflash:tech-support-&lt;hostname&gt;-&lt;date&gt;.txt<span class="w"> </span>scp://&lt;user&gt;@&lt;server&gt;/&lt;path&gt;/
 </code></pre></div>
 <p><img alt="Cisco MDS — Troubleshooting Diagnostics diagram: Verify resolution" src="kroki-generated-fff24b40-f492-3a7c-bb47-174a9717f978.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
@@ -8504,7 +8459,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 09:23:21 UTC"><span class="timeago" datetime="2026-11-29T09:23:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 09:23:21 UTC">2026-11-29</span>
   </span>
 
     

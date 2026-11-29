@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco MDS 9000 — CLI Reference", "url": "https://chrisanastasiadis.com/san/cisco/mds/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco MDS 9000 — CLI Reference", "url": "https://chrisanastasiadis.com/san/cisco/mds/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -8938,128 +8938,64 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-50-1" name="__codelineno-50-1" href="#__codelineno-50-1"></a><span class="c1"># Current version</span>
-<a id="__codelineno-50-2" name="__codelineno-50-2" href="#__codelineno-50-2"></a>show<span class="w"> </span>version
-<a id="__codelineno-50-3" name="__codelineno-50-3" href="#__codelineno-50-3"></a>show<span class="w"> </span>install<span class="w"> </span>all<span class="w"> </span>status<span class="w">         </span><span class="c1"># result of last install operation</span>
-<a id="__codelineno-50-4" name="__codelineno-50-4" href="#__codelineno-50-4"></a>
-<a id="__codelineno-50-5" name="__codelineno-50-5" href="#__codelineno-50-5"></a><span class="c1"># Stage and install from URL (TFTP/SCP/HTTP)</span>
-<a id="__codelineno-50-6" name="__codelineno-50-6" href="#__codelineno-50-6"></a>install<span class="w"> </span>all<span class="w"> </span>kickstart<span class="w"> </span>&lt;kickstart_url&gt;<span class="w"> </span>system<span class="w"> </span>&lt;system_url&gt;
-<a id="__codelineno-50-7" name="__codelineno-50-7" href="#__codelineno-50-7"></a>
-<a id="__codelineno-50-8" name="__codelineno-50-8" href="#__codelineno-50-8"></a><span class="c1"># Non-disruptive upgrade check (ISSU)</span>
-<a id="__codelineno-50-9" name="__codelineno-50-9" href="#__codelineno-50-9"></a>install<span class="w"> </span>all<span class="w"> </span>nxos<span class="w"> </span>&lt;url&gt;<span class="w"> </span>non-disruptive
-<a id="__codelineno-50-10" name="__codelineno-50-10" href="#__codelineno-50-10"></a>
-<a id="__codelineno-50-11" name="__codelineno-50-11" href="#__codelineno-50-11"></a><span class="c1"># Preview impact before committing</span>
-<a id="__codelineno-50-12" name="__codelineno-50-12" href="#__codelineno-50-12"></a>install<span class="w"> </span>all<span class="w"> </span>kickstart<span class="w"> </span>&lt;url&gt;<span class="w"> </span>system<span class="w"> </span>&lt;url&gt;<span class="w"> </span>status
+<div class="highlight"><pre><span></span><code><a id="__codelineno-50-1" name="__codelineno-50-1" href="#__codelineno-50-1"></a>show version
+<a id="__codelineno-50-2" name="__codelineno-50-2" href="#__codelineno-50-2"></a>show install all status
+<a id="__codelineno-50-3" name="__codelineno-50-3" href="#__codelineno-50-3"></a>
+<a id="__codelineno-50-4" name="__codelineno-50-4" href="#__codelineno-50-4"></a># Check the impact (this doesn't start the upgrade)
+<a id="__codelineno-50-5" name="__codelineno-50-5" href="#__codelineno-50-5"></a>show install all impact kickstart bootflash:&lt;kickstart-image&gt; system bootflash:&lt;system-image&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-51-1" name="__codelineno-51-1" href="#__codelineno-51-1"></a>Cisco MDS 9148S Multilayer Fabric Switch
-<a id="__codelineno-51-2" name="__codelineno-51-2" href="#__codelineno-51-2"></a>System uptime is 45 day(s), 12 hour(s), 3 minute(s), 22 second(s)
-<a id="__codelineno-51-3" name="__codelineno-51-3" href="#__codelineno-51-3"></a>Kernel uptime is 45 day(s), 11 hour(s), 57 minute(s), 8 second(s)
-<a id="__codelineno-51-4" name="__codelineno-51-4" href="#__codelineno-51-4"></a>System version: 9.1(1)
-<a id="__codelineno-51-5" name="__codelineno-51-5" href="#__codelineno-51-5"></a>BIOS: version 3.45.01
-<a id="__codelineno-51-6" name="__codelineno-51-6" href="#__codelineno-51-6"></a>Kickstart: version 9.1(1)
-<a id="__codelineno-51-7" name="__codelineno-51-7" href="#__codelineno-51-7"></a>
-<a id="__codelineno-51-8" name="__codelineno-51-8" href="#__codelineno-51-8"></a>Last Install Status:
-<a id="__codelineno-51-9" name="__codelineno-51-9" href="#__codelineno-51-9"></a>  Install operation completed successfully on 2024-01-15 14:32:18 +00:00
-<a id="__codelineno-51-10" name="__codelineno-51-10" href="#__codelineno-51-10"></a>  Kickstart image: bootflash:///mds9148-kickstart.9.1.2.bin
-<a id="__codelineno-51-11" name="__codelineno-51-11" href="#__codelineno-51-11"></a>  System image: bootflash:///mds9148-system.9.1.2.bin
-<a id="__codelineno-51-12" name="__codelineno-51-12" href="#__codelineno-51-12"></a>  Status: INSTALL_SUCCESS
-<a id="__codelineno-51-13" name="__codelineno-51-13" href="#__codelineno-51-13"></a>
-<a id="__codelineno-51-14" name="__codelineno-51-14" href="#__codelineno-51-14"></a>Install operation initiated for kickstart and system images
-<a id="__codelineno-51-15" name="__codelineno-51-15" href="#__codelineno-51-15"></a>Downloading kickstart image from tftp://192.168.1.50/mds9148-kickstart.9.1.3.bin ... 100%
-<a id="__codelineno-51-16" name="__codelineno-51-16" href="#__codelineno-51-16"></a>Downloading system image from tftp://192.168.1.50/mds9148-system.9.1.3.bin ... 100%
-<a id="__codelineno-51-17" name="__codelineno-51-17" href="#__codelineno-51-17"></a>Compatibility check passed
-<a id="__codelineno-51-18" name="__codelineno-51-18" href="#__codelineno-51-18"></a>Installation completed successfully. Reload required to activate new images.
-<a id="__codelineno-51-19" name="__codelineno-51-19" href="#__codelineno-51-19"></a>
-<a id="__codelineno-51-20" name="__codelineno-51-20" href="#__codelineno-51-20"></a>ISSU compatibility check in progress...
-<a id="__codelineno-51-21" name="__codelineno-51-21" href="#__codelineno-51-21"></a>Current version: 9.1(1)
-<a id="__codelineno-51-22" name="__codelineno-51-22" href="#__codelineno-51-22"></a>Target version: 9.1(3)
-<a id="__codelineno-51-23" name="__codelineno-51-23" href="#__codelineno-51-23"></a>ISSU capable: Yes
-<a id="__codelineno-51-24" name="__codelineno-51-24" href="#__codelineno-51-24"></a>Estimated downtime: 0 minutes (non-disruptive upgrade possible)
-<a id="__codelineno-51-25" name="__codelineno-51-25" href="#__codelineno-51-25"></a>
-<a id="__codelineno-51-26" name="__codelineno-51-26" href="#__codelineno-51-26"></a>Install preview for kickstart and system images:
-<a id="__codelineno-51-27" name="__codelineno-51-27" href="#__codelineno-51-27"></a>  Current kickstart: bootflash:///mds9148-kickstart.9.1(1).bin
-<a id="__codelineno-51-28" name="__codelineno-51-28" href="#__codelineno-51-28"></a>  New kickstart: bootflash:///mds9148-kickstart.9.1(3).bin
-<a id="__codelineno-51-29" name="__codelineno-51-29" href="#__codelineno-51-29"></a>  Current system: bootflash:///mds9148-system.9.1(1).bin
-<a id="__codelineno-51-30" name="__codelineno-51-30" href="#__codelineno-51-30"></a>  New system: bootflash:///mds9148-system.9.1(3).bin
-<a id="__codelineno-51-31" name="__codelineno-51-31" href="#__codelineno-51-31"></a>  Impact: Non-disruptive (ISSU capable)
-<a id="__codelineno-51-32" name="__codelineno-51-32" href="#__codelineno-51-32"></a>  Estimated time: 8 minutes
+<p><strong><code>install all</code> without <code>show</code> starts the upgrade.</strong> Use the steps in <a href="../install-upgrade/">Install and Upgrade</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-51-1" name="__codelineno-51-1" href="#__codelineno-51-1"></a><span class="c1"># Save running to startup (before any change)</span>
+<a id="__codelineno-51-2" name="__codelineno-51-2" href="#__codelineno-51-2"></a>copy<span class="w"> </span>running-config<span class="w"> </span>startup-config
+<a id="__codelineno-51-3" name="__codelineno-51-3" href="#__codelineno-51-3"></a>
+<a id="__codelineno-51-4" name="__codelineno-51-4" href="#__codelineno-51-4"></a><span class="c1"># Copy config off-switch via TFTP</span>
+<a id="__codelineno-51-5" name="__codelineno-51-5" href="#__codelineno-51-5"></a>copy<span class="w"> </span>running-config<span class="w"> </span>tftp://&lt;server&gt;/&lt;filename&gt;
+<a id="__codelineno-51-6" name="__codelineno-51-6" href="#__codelineno-51-6"></a>
+<a id="__codelineno-51-7" name="__codelineno-51-7" href="#__codelineno-51-7"></a><span class="c1"># Copy config off-switch via SCP</span>
+<a id="__codelineno-51-8" name="__codelineno-51-8" href="#__codelineno-51-8"></a>copy<span class="w"> </span>running-config<span class="w"> </span>scp://&lt;user&gt;@&lt;server&gt;/&lt;path&gt;/&lt;filename&gt;
+<a id="__codelineno-51-9" name="__codelineno-51-9" href="#__codelineno-51-9"></a>
+<a id="__codelineno-51-10" name="__codelineno-51-10" href="#__codelineno-51-10"></a><span class="c1"># Restore from TFTP</span>
+<a id="__codelineno-51-11" name="__codelineno-51-11" href="#__codelineno-51-11"></a>copy<span class="w"> </span>tftp://&lt;server&gt;/&lt;filename&gt;<span class="w"> </span>running-config
+<a id="__codelineno-51-12" name="__codelineno-51-12" href="#__codelineno-51-12"></a>
+<a id="__codelineno-51-13" name="__codelineno-51-13" href="#__codelineno-51-13"></a><span class="c1"># Show full config</span>
+<a id="__codelineno-51-14" name="__codelineno-51-14" href="#__codelineno-51-14"></a>show<span class="w"> </span>running-config
+<a id="__codelineno-51-15" name="__codelineno-51-15" href="#__codelineno-51-15"></a>show<span class="w"> </span>startup-config
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Image file not found at tftp://192.168.1.50/mds9148-kickstart.9.1.3.bin</code></td>
-<td>Verify the TFTP server is reachable and the image filename matches exactly (check case sensitivity and extension).</td>
-</tr>
-<tr>
-<td><code>Error: Incompatible image version. Current: 9.1(1), Target: 9.1(3). Downgrade not supported.</code></td>
-<td>Ensure the target image version is equal to or higher than the current version.</td>
-</tr>
-<tr>
-<td><code>Error: Insufficient bootflash space. Required: 2048 MB, Available: 512 MB</code></td>
-<td>Delete old images using <code>delete bootflash:///mds9148-system.9.0.*.bin</code> to free space before staging.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-52-1" name="__codelineno-52-1" href="#__codelineno-52-1"></a><span class="c1"># Save running to startup (before any change)</span>
-<a id="__codelineno-52-2" name="__codelineno-52-2" href="#__codelineno-52-2"></a>copy<span class="w"> </span>running-config<span class="w"> </span>startup-config
-<a id="__codelineno-52-3" name="__codelineno-52-3" href="#__codelineno-52-3"></a>
-<a id="__codelineno-52-4" name="__codelineno-52-4" href="#__codelineno-52-4"></a><span class="c1"># Copy config off-switch via TFTP</span>
-<a id="__codelineno-52-5" name="__codelineno-52-5" href="#__codelineno-52-5"></a>copy<span class="w"> </span>running-config<span class="w"> </span>tftp://&lt;server&gt;/&lt;filename&gt;
-<a id="__codelineno-52-6" name="__codelineno-52-6" href="#__codelineno-52-6"></a>
-<a id="__codelineno-52-7" name="__codelineno-52-7" href="#__codelineno-52-7"></a><span class="c1"># Copy config off-switch via SCP</span>
-<a id="__codelineno-52-8" name="__codelineno-52-8" href="#__codelineno-52-8"></a>copy<span class="w"> </span>running-config<span class="w"> </span>scp://&lt;user&gt;@&lt;server&gt;/&lt;path&gt;/&lt;filename&gt;
-<a id="__codelineno-52-9" name="__codelineno-52-9" href="#__codelineno-52-9"></a>
-<a id="__codelineno-52-10" name="__codelineno-52-10" href="#__codelineno-52-10"></a><span class="c1"># Restore from TFTP</span>
-<a id="__codelineno-52-11" name="__codelineno-52-11" href="#__codelineno-52-11"></a>copy<span class="w"> </span>tftp://&lt;server&gt;/&lt;filename&gt;<span class="w"> </span>running-config
-<a id="__codelineno-52-12" name="__codelineno-52-12" href="#__codelineno-52-12"></a>
-<a id="__codelineno-52-13" name="__codelineno-52-13" href="#__codelineno-52-13"></a><span class="c1"># Show full config</span>
-<a id="__codelineno-52-14" name="__codelineno-52-14" href="#__codelineno-52-14"></a>show<span class="w"> </span>running-config
-<a id="__codelineno-52-15" name="__codelineno-52-15" href="#__codelineno-52-15"></a>show<span class="w"> </span>startup-config
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-53-1" name="__codelineno-53-1" href="#__codelineno-53-1"></a>Cisco MDS9148S# copy running-config startup-config
-<a id="__codelineno-53-2" name="__codelineno-53-2" href="#__codelineno-53-2"></a>[########################################] 100%
-<a id="__codelineno-53-3" name="__codelineno-53-3" href="#__codelineno-53-3"></a>Copy complete.
-<a id="__codelineno-53-4" name="__codelineno-53-4" href="#__codelineno-53-4"></a>
-<a id="__codelineno-53-5" name="__codelineno-53-5" href="#__codelineno-53-5"></a>Cisco MDS9148S# copy running-config tftp://192.168.1.50/mds-backup-20240115.cfg
-<a id="__codelineno-53-6" name="__codelineno-53-6" href="#__codelineno-53-6"></a>[########################################] 100%
-<a id="__codelineno-53-7" name="__codelineno-53-7" href="#__codelineno-53-7"></a>Copy complete.
-<a id="__codelineno-53-8" name="__codelineno-53-8" href="#__codelineno-53-8"></a>
-<a id="__codelineno-53-9" name="__codelineno-53-9" href="#__codelineno-53-9"></a>Cisco MDS9148S# copy running-config scp://admin@192.168.1.50/backups/mds-config.cfg
-<a id="__codelineno-53-10" name="__codelineno-53-10" href="#__codelineno-53-10"></a>Password: 
-<a id="__codelineno-53-11" name="__codelineno-53-11" href="#__codelineno-53-11"></a>[########################################] 100%
-<a id="__codelineno-53-12" name="__codelineno-53-12" href="#__codelineno-53-12"></a>Copy complete.
-<a id="__codelineno-53-13" name="__codelineno-53-13" href="#__codelineno-53-13"></a>
-<a id="__codelineno-53-14" name="__codelineno-53-14" href="#__codelineno-53-14"></a>Cisco MDS9148S# copy tftp://192.168.1.50/mds-backup-20240115.cfg running-config
-<a id="__codelineno-53-15" name="__codelineno-53-15" href="#__codelineno-53-15"></a>[########################################] 100%
-<a id="__codelineno-53-16" name="__codelineno-53-16" href="#__codelineno-53-16"></a>Copy complete.
-<a id="__codelineno-53-17" name="__codelineno-53-17" href="#__codelineno-53-17"></a>
-<a id="__codelineno-53-18" name="__codelineno-53-18" href="#__codelineno-53-18"></a>Cisco MDS9148S# show running-config
-<a id="__codelineno-53-19" name="__codelineno-53-19" href="#__codelineno-53-19"></a>version 8.4(2b)
-<a id="__codelineno-53-20" name="__codelineno-53-20" href="#__codelineno-53-20"></a>feature telnet
-<a id="__codelineno-53-21" name="__codelineno-53-21" href="#__codelineno-53-21"></a>feature ssh
-<a id="__codelineno-53-22" name="__codelineno-53-22" href="#__codelineno-53-22"></a>feature tacacs+
-<a id="__codelineno-53-23" name="__codelineno-53-23" href="#__codelineno-53-23"></a>interface fc1/1
-<a id="__codelineno-53-24" name="__codelineno-53-24" href="#__codelineno-53-24"></a>  description "Storage Array Port"
-<a id="__codelineno-53-25" name="__codelineno-53-25" href="#__codelineno-53-25"></a>  speed auto
-<a id="__codelineno-53-26" name="__codelineno-53-26" href="#__codelineno-53-26"></a>  no shutdown
-<a id="__codelineno-53-27" name="__codelineno-53-27" href="#__codelineno-53-27"></a>...
-<a id="__codelineno-53-28" name="__codelineno-53-28" href="#__codelineno-53-28"></a>(output truncated)
-<a id="__codelineno-53-29" name="__codelineno-53-29" href="#__codelineno-53-29"></a>
-<a id="__codelineno-53-30" name="__codelineno-53-30" href="#__codelineno-53-30"></a>Cisco MDS9148S# show startup-config
-<a id="__codelineno-53-31" name="__codelineno-53-31" href="#__codelineno-53-31"></a>version 8.4(2b)
-<a id="__codelineno-53-32" name="__codelineno-53-32" href="#__codelineno-53-32"></a>feature telnet
-<a id="__codelineno-53-33" name="__codelineno-53-33" href="#__codelineno-53-33"></a>feature ssh
-<a id="__codelineno-53-34" name="__codelineno-53-34" href="#__codelineno-53-34"></a>...
-<a id="__codelineno-53-35" name="__codelineno-53-35" href="#__codelineno-53-35"></a>(output truncated)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-52-1" name="__codelineno-52-1" href="#__codelineno-52-1"></a>Cisco MDS9148S# copy running-config startup-config
+<a id="__codelineno-52-2" name="__codelineno-52-2" href="#__codelineno-52-2"></a>[########################################] 100%
+<a id="__codelineno-52-3" name="__codelineno-52-3" href="#__codelineno-52-3"></a>Copy complete.
+<a id="__codelineno-52-4" name="__codelineno-52-4" href="#__codelineno-52-4"></a>
+<a id="__codelineno-52-5" name="__codelineno-52-5" href="#__codelineno-52-5"></a>Cisco MDS9148S# copy running-config tftp://192.168.1.50/mds-backup-20240115.cfg
+<a id="__codelineno-52-6" name="__codelineno-52-6" href="#__codelineno-52-6"></a>[########################################] 100%
+<a id="__codelineno-52-7" name="__codelineno-52-7" href="#__codelineno-52-7"></a>Copy complete.
+<a id="__codelineno-52-8" name="__codelineno-52-8" href="#__codelineno-52-8"></a>
+<a id="__codelineno-52-9" name="__codelineno-52-9" href="#__codelineno-52-9"></a>Cisco MDS9148S# copy running-config scp://admin@192.168.1.50/backups/mds-config.cfg
+<a id="__codelineno-52-10" name="__codelineno-52-10" href="#__codelineno-52-10"></a>Password: 
+<a id="__codelineno-52-11" name="__codelineno-52-11" href="#__codelineno-52-11"></a>[########################################] 100%
+<a id="__codelineno-52-12" name="__codelineno-52-12" href="#__codelineno-52-12"></a>Copy complete.
+<a id="__codelineno-52-13" name="__codelineno-52-13" href="#__codelineno-52-13"></a>
+<a id="__codelineno-52-14" name="__codelineno-52-14" href="#__codelineno-52-14"></a>Cisco MDS9148S# copy tftp://192.168.1.50/mds-backup-20240115.cfg running-config
+<a id="__codelineno-52-15" name="__codelineno-52-15" href="#__codelineno-52-15"></a>[########################################] 100%
+<a id="__codelineno-52-16" name="__codelineno-52-16" href="#__codelineno-52-16"></a>Copy complete.
+<a id="__codelineno-52-17" name="__codelineno-52-17" href="#__codelineno-52-17"></a>
+<a id="__codelineno-52-18" name="__codelineno-52-18" href="#__codelineno-52-18"></a>Cisco MDS9148S# show running-config
+<a id="__codelineno-52-19" name="__codelineno-52-19" href="#__codelineno-52-19"></a>version 8.4(2b)
+<a id="__codelineno-52-20" name="__codelineno-52-20" href="#__codelineno-52-20"></a>feature telnet
+<a id="__codelineno-52-21" name="__codelineno-52-21" href="#__codelineno-52-21"></a>feature ssh
+<a id="__codelineno-52-22" name="__codelineno-52-22" href="#__codelineno-52-22"></a>feature tacacs+
+<a id="__codelineno-52-23" name="__codelineno-52-23" href="#__codelineno-52-23"></a>interface fc1/1
+<a id="__codelineno-52-24" name="__codelineno-52-24" href="#__codelineno-52-24"></a>  description "Storage Array Port"
+<a id="__codelineno-52-25" name="__codelineno-52-25" href="#__codelineno-52-25"></a>  speed auto
+<a id="__codelineno-52-26" name="__codelineno-52-26" href="#__codelineno-52-26"></a>  no shutdown
+<a id="__codelineno-52-27" name="__codelineno-52-27" href="#__codelineno-52-27"></a>...
+<a id="__codelineno-52-28" name="__codelineno-52-28" href="#__codelineno-52-28"></a>(output truncated)
+<a id="__codelineno-52-29" name="__codelineno-52-29" href="#__codelineno-52-29"></a>
+<a id="__codelineno-52-30" name="__codelineno-52-30" href="#__codelineno-52-30"></a>Cisco MDS9148S# show startup-config
+<a id="__codelineno-52-31" name="__codelineno-52-31" href="#__codelineno-52-31"></a>version 8.4(2b)
+<a id="__codelineno-52-32" name="__codelineno-52-32" href="#__codelineno-52-32"></a>feature telnet
+<a id="__codelineno-52-33" name="__codelineno-52-33" href="#__codelineno-52-33"></a>feature ssh
+<a id="__codelineno-52-34" name="__codelineno-52-34" href="#__codelineno-52-34"></a>...
+<a id="__codelineno-52-35" name="__codelineno-52-35" href="#__codelineno-52-35"></a>(output truncated)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9086,29 +9022,29 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-54-1" name="__codelineno-54-1" href="#__codelineno-54-1"></a><span class="c1"># Save a named checkpoint</span>
-<a id="__codelineno-54-2" name="__codelineno-54-2" href="#__codelineno-54-2"></a>checkpoint<span class="w"> </span>&lt;checkpoint_name&gt;
-<a id="__codelineno-54-3" name="__codelineno-54-3" href="#__codelineno-54-3"></a>show<span class="w"> </span>checkpoint<span class="w"> </span>summary
-<a id="__codelineno-54-4" name="__codelineno-54-4" href="#__codelineno-54-4"></a>
-<a id="__codelineno-54-5" name="__codelineno-54-5" href="#__codelineno-54-5"></a><span class="c1"># Rollback to checkpoint</span>
-<a id="__codelineno-54-6" name="__codelineno-54-6" href="#__codelineno-54-6"></a>rollback<span class="w"> </span>running-config<span class="w"> </span>checkpoint<span class="w"> </span>&lt;checkpoint_name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-53-1" name="__codelineno-53-1" href="#__codelineno-53-1"></a><span class="c1"># Save a named checkpoint</span>
+<a id="__codelineno-53-2" name="__codelineno-53-2" href="#__codelineno-53-2"></a>checkpoint<span class="w"> </span>&lt;checkpoint_name&gt;
+<a id="__codelineno-53-3" name="__codelineno-53-3" href="#__codelineno-53-3"></a>show<span class="w"> </span>checkpoint<span class="w"> </span>summary
+<a id="__codelineno-53-4" name="__codelineno-53-4" href="#__codelineno-53-4"></a>
+<a id="__codelineno-53-5" name="__codelineno-53-5" href="#__codelineno-53-5"></a><span class="c1"># Rollback to checkpoint</span>
+<a id="__codelineno-53-6" name="__codelineno-53-6" href="#__codelineno-53-6"></a>rollback<span class="w"> </span>running-config<span class="w"> </span>checkpoint<span class="w"> </span>&lt;checkpoint_name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-55-1" name="__codelineno-55-1" href="#__codelineno-55-1"></a>Checkpoint created successfully.
-<a id="__codelineno-55-2" name="__codelineno-55-2" href="#__codelineno-55-2"></a>Checkpoint Name: prod-backup-2024
-<a id="__codelineno-55-3" name="__codelineno-55-3" href="#__codelineno-55-3"></a>Created: 2024-01-15 14:32:18 UTC
-<a id="__codelineno-55-4" name="__codelineno-55-4" href="#__codelineno-55-4"></a>Size: 2.4 MB
-<a id="__codelineno-55-5" name="__codelineno-55-5" href="#__codelineno-55-5"></a>
-<a id="__codelineno-55-6" name="__codelineno-55-6" href="#__codelineno-55-6"></a>Checkpoint Summary
-<a id="__codelineno-55-7" name="__codelineno-55-7" href="#__codelineno-55-7"></a>==================
-<a id="__codelineno-55-8" name="__codelineno-55-8" href="#__codelineno-55-8"></a>Name                          Created                    Size
-<a id="__codelineno-55-9" name="__codelineno-55-9" href="#__codelineno-55-9"></a>prod-backup-2024              2024-01-15 14:32:18       2.4 MB
-<a id="__codelineno-55-10" name="__codelineno-55-10" href="#__codelineno-55-10"></a>maintenance-config            2024-01-14 09:15:42       2.3 MB
-<a id="__codelineno-55-11" name="__codelineno-55-11" href="#__codelineno-55-11"></a>baseline-v3                   2024-01-10 16:45:00       2.2 MB
-<a id="__codelineno-55-12" name="__codelineno-55-12" href="#__codelineno-55-12"></a>
-<a id="__codelineno-55-13" name="__codelineno-55-13" href="#__codelineno-55-13"></a>Rollback initiated for checkpoint: prod-backup-2024
-<a id="__codelineno-55-14" name="__codelineno-55-14" href="#__codelineno-55-14"></a>Configuration rollback in progress...
-<a id="__codelineno-55-15" name="__codelineno-55-15" href="#__codelineno-55-15"></a>Rollback completed successfully.
-<a id="__codelineno-55-16" name="__codelineno-55-16" href="#__codelineno-55-16"></a>Running configuration has been restored to checkpoint: prod-backup-2024
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-54-1" name="__codelineno-54-1" href="#__codelineno-54-1"></a>Checkpoint created successfully.
+<a id="__codelineno-54-2" name="__codelineno-54-2" href="#__codelineno-54-2"></a>Checkpoint Name: prod-backup-2024
+<a id="__codelineno-54-3" name="__codelineno-54-3" href="#__codelineno-54-3"></a>Created: 2024-01-15 14:32:18 UTC
+<a id="__codelineno-54-4" name="__codelineno-54-4" href="#__codelineno-54-4"></a>Size: 2.4 MB
+<a id="__codelineno-54-5" name="__codelineno-54-5" href="#__codelineno-54-5"></a>
+<a id="__codelineno-54-6" name="__codelineno-54-6" href="#__codelineno-54-6"></a>Checkpoint Summary
+<a id="__codelineno-54-7" name="__codelineno-54-7" href="#__codelineno-54-7"></a>==================
+<a id="__codelineno-54-8" name="__codelineno-54-8" href="#__codelineno-54-8"></a>Name                          Created                    Size
+<a id="__codelineno-54-9" name="__codelineno-54-9" href="#__codelineno-54-9"></a>prod-backup-2024              2024-01-15 14:32:18       2.4 MB
+<a id="__codelineno-54-10" name="__codelineno-54-10" href="#__codelineno-54-10"></a>maintenance-config            2024-01-14 09:15:42       2.3 MB
+<a id="__codelineno-54-11" name="__codelineno-54-11" href="#__codelineno-54-11"></a>baseline-v3                   2024-01-10 16:45:00       2.2 MB
+<a id="__codelineno-54-12" name="__codelineno-54-12" href="#__codelineno-54-12"></a>
+<a id="__codelineno-54-13" name="__codelineno-54-13" href="#__codelineno-54-13"></a>Rollback initiated for checkpoint: prod-backup-2024
+<a id="__codelineno-54-14" name="__codelineno-54-14" href="#__codelineno-54-14"></a>Configuration rollback in progress...
+<a id="__codelineno-54-15" name="__codelineno-54-15" href="#__codelineno-54-15"></a>Rollback completed successfully.
+<a id="__codelineno-54-16" name="__codelineno-54-16" href="#__codelineno-54-16"></a>Running configuration has been restored to checkpoint: prod-backup-2024
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9131,37 +9067,37 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-56-1" name="__codelineno-56-1" href="#__codelineno-56-1"></a><span class="c1"># Show all local users</span>
-<a id="__codelineno-56-2" name="__codelineno-56-2" href="#__codelineno-56-2"></a>show<span class="w"> </span>users
-<a id="__codelineno-56-3" name="__codelineno-56-3" href="#__codelineno-56-3"></a>
-<a id="__codelineno-56-4" name="__codelineno-56-4" href="#__codelineno-56-4"></a><span class="c1"># Show defined roles</span>
-<a id="__codelineno-56-5" name="__codelineno-56-5" href="#__codelineno-56-5"></a>show<span class="w"> </span>role
-<a id="__codelineno-56-6" name="__codelineno-56-6" href="#__codelineno-56-6"></a>
-<a id="__codelineno-56-7" name="__codelineno-56-7" href="#__codelineno-56-7"></a><span class="c1"># Create a local user</span>
-<a id="__codelineno-56-8" name="__codelineno-56-8" href="#__codelineno-56-8"></a>username<span class="w"> </span>&lt;user&gt;<span class="w"> </span>password<span class="w"> </span>&lt;pass&gt;<span class="w"> </span>role<span class="w"> </span>&lt;role&gt;
-<a id="__codelineno-56-9" name="__codelineno-56-9" href="#__codelineno-56-9"></a>
-<a id="__codelineno-56-10" name="__codelineno-56-10" href="#__codelineno-56-10"></a><span class="c1"># Delete a user</span>
-<a id="__codelineno-56-11" name="__codelineno-56-11" href="#__codelineno-56-11"></a>no<span class="w"> </span>username<span class="w"> </span>&lt;user&gt;
-<a id="__codelineno-56-12" name="__codelineno-56-12" href="#__codelineno-56-12"></a>
-<a id="__codelineno-56-13" name="__codelineno-56-13" href="#__codelineno-56-13"></a><span class="c1"># Assign admin role</span>
-<a id="__codelineno-56-14" name="__codelineno-56-14" href="#__codelineno-56-14"></a>username<span class="w"> </span>&lt;user&gt;<span class="w"> </span>role<span class="w"> </span>network-admin
+<div class="highlight"><pre><span></span><code><a id="__codelineno-55-1" name="__codelineno-55-1" href="#__codelineno-55-1"></a><span class="c1"># Show all local users</span>
+<a id="__codelineno-55-2" name="__codelineno-55-2" href="#__codelineno-55-2"></a>show<span class="w"> </span>users
+<a id="__codelineno-55-3" name="__codelineno-55-3" href="#__codelineno-55-3"></a>
+<a id="__codelineno-55-4" name="__codelineno-55-4" href="#__codelineno-55-4"></a><span class="c1"># Show defined roles</span>
+<a id="__codelineno-55-5" name="__codelineno-55-5" href="#__codelineno-55-5"></a>show<span class="w"> </span>role
+<a id="__codelineno-55-6" name="__codelineno-55-6" href="#__codelineno-55-6"></a>
+<a id="__codelineno-55-7" name="__codelineno-55-7" href="#__codelineno-55-7"></a><span class="c1"># Create a local user</span>
+<a id="__codelineno-55-8" name="__codelineno-55-8" href="#__codelineno-55-8"></a>username<span class="w"> </span>&lt;user&gt;<span class="w"> </span>password<span class="w"> </span>&lt;pass&gt;<span class="w"> </span>role<span class="w"> </span>&lt;role&gt;
+<a id="__codelineno-55-9" name="__codelineno-55-9" href="#__codelineno-55-9"></a>
+<a id="__codelineno-55-10" name="__codelineno-55-10" href="#__codelineno-55-10"></a><span class="c1"># Delete a user</span>
+<a id="__codelineno-55-11" name="__codelineno-55-11" href="#__codelineno-55-11"></a>no<span class="w"> </span>username<span class="w"> </span>&lt;user&gt;
+<a id="__codelineno-55-12" name="__codelineno-55-12" href="#__codelineno-55-12"></a>
+<a id="__codelineno-55-13" name="__codelineno-55-13" href="#__codelineno-55-13"></a><span class="c1"># Assign admin role</span>
+<a id="__codelineno-55-14" name="__codelineno-55-14" href="#__codelineno-55-14"></a>username<span class="w"> </span>&lt;user&gt;<span class="w"> </span>role<span class="w"> </span>network-admin
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-57-1" name="__codelineno-57-1" href="#__codelineno-57-1"></a>User Name                 Session Type     Session ID  Host
-<a id="__codelineno-57-2" name="__codelineno-57-2" href="#__codelineno-57-2"></a>admin                     telnet           1           10.45.23.12
-<a id="__codelineno-57-3" name="__codelineno-57-3" href="#__codelineno-57-3"></a>operator                  ssh              2           192.168.1.50
-<a id="__codelineno-57-4" name="__codelineno-57-4" href="#__codelineno-57-4"></a>backup_svc                ssh              3           10.45.23.88
-<a id="__codelineno-57-5" name="__codelineno-57-5" href="#__codelineno-57-5"></a>
-<a id="__codelineno-57-6" name="__codelineno-57-6" href="#__codelineno-57-6"></a>Role Name                 Description
-<a id="__codelineno-57-7" name="__codelineno-57-7" href="#__codelineno-57-7"></a>network-admin             Network Administrator
-<a id="__codelineno-57-8" name="__codelineno-57-8" href="#__codelineno-57-8"></a>vsan-manager              VSAN Manager
-<a id="__codelineno-57-9" name="__codelineno-57-9" href="#__codelineno-57-9"></a>storage-admin             Storage Administrator
-<a id="__codelineno-57-10" name="__codelineno-57-10" href="#__codelineno-57-10"></a>read-only                 Read Only Access
-<a id="__codelineno-57-11" name="__codelineno-57-11" href="#__codelineno-57-11"></a>
-<a id="__codelineno-57-12" name="__codelineno-57-12" href="#__codelineno-57-12"></a>(no output — command completes silently)
-<a id="__codelineno-57-13" name="__codelineno-57-13" href="#__codelineno-57-13"></a>
-<a id="__codelineno-57-14" name="__codelineno-57-14" href="#__codelineno-57-14"></a>(no output — command completes silently)
-<a id="__codelineno-57-15" name="__codelineno-57-15" href="#__codelineno-57-15"></a>
-<a id="__codelineno-57-16" name="__codelineno-57-16" href="#__codelineno-57-16"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-56-1" name="__codelineno-56-1" href="#__codelineno-56-1"></a>User Name                 Session Type     Session ID  Host
+<a id="__codelineno-56-2" name="__codelineno-56-2" href="#__codelineno-56-2"></a>admin                     telnet           1           10.45.23.12
+<a id="__codelineno-56-3" name="__codelineno-56-3" href="#__codelineno-56-3"></a>operator                  ssh              2           192.168.1.50
+<a id="__codelineno-56-4" name="__codelineno-56-4" href="#__codelineno-56-4"></a>backup_svc                ssh              3           10.45.23.88
+<a id="__codelineno-56-5" name="__codelineno-56-5" href="#__codelineno-56-5"></a>
+<a id="__codelineno-56-6" name="__codelineno-56-6" href="#__codelineno-56-6"></a>Role Name                 Description
+<a id="__codelineno-56-7" name="__codelineno-56-7" href="#__codelineno-56-7"></a>network-admin             Network Administrator
+<a id="__codelineno-56-8" name="__codelineno-56-8" href="#__codelineno-56-8"></a>vsan-manager              VSAN Manager
+<a id="__codelineno-56-9" name="__codelineno-56-9" href="#__codelineno-56-9"></a>storage-admin             Storage Administrator
+<a id="__codelineno-56-10" name="__codelineno-56-10" href="#__codelineno-56-10"></a>read-only                 Read Only Access
+<a id="__codelineno-56-11" name="__codelineno-56-11" href="#__codelineno-56-11"></a>
+<a id="__codelineno-56-12" name="__codelineno-56-12" href="#__codelineno-56-12"></a>(no output — command completes silently)
+<a id="__codelineno-56-13" name="__codelineno-56-13" href="#__codelineno-56-13"></a>
+<a id="__codelineno-56-14" name="__codelineno-56-14" href="#__codelineno-56-14"></a>(no output — command completes silently)
+<a id="__codelineno-56-15" name="__codelineno-56-15" href="#__codelineno-56-15"></a>
+<a id="__codelineno-56-16" name="__codelineno-56-16" href="#__codelineno-56-16"></a>(no output — command completes silently)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9188,44 +9124,44 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-58-1" name="__codelineno-58-1" href="#__codelineno-58-1"></a><span class="c1"># Show AAA config</span>
-<a id="__codelineno-58-2" name="__codelineno-58-2" href="#__codelineno-58-2"></a>show<span class="w"> </span>aaa
-<a id="__codelineno-58-3" name="__codelineno-58-3" href="#__codelineno-58-3"></a>
-<a id="__codelineno-58-4" name="__codelineno-58-4" href="#__codelineno-58-4"></a><span class="c1"># Show TACACS+ servers</span>
-<a id="__codelineno-58-5" name="__codelineno-58-5" href="#__codelineno-58-5"></a>show<span class="w"> </span>tacacs-server
-<a id="__codelineno-58-6" name="__codelineno-58-6" href="#__codelineno-58-6"></a>
-<a id="__codelineno-58-7" name="__codelineno-58-7" href="#__codelineno-58-7"></a><span class="c1"># Show RADIUS servers</span>
-<a id="__codelineno-58-8" name="__codelineno-58-8" href="#__codelineno-58-8"></a>show<span class="w"> </span>radius-server
-<a id="__codelineno-58-9" name="__codelineno-58-9" href="#__codelineno-58-9"></a>
-<a id="__codelineno-58-10" name="__codelineno-58-10" href="#__codelineno-58-10"></a><span class="c1"># Configure TACACS+ server</span>
-<a id="__codelineno-58-11" name="__codelineno-58-11" href="#__codelineno-58-11"></a>tacacs-server<span class="w"> </span>host<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>key<span class="w"> </span>&lt;key&gt;
-<a id="__codelineno-58-12" name="__codelineno-58-12" href="#__codelineno-58-12"></a>aaa<span class="w"> </span>group<span class="w"> </span>server<span class="w"> </span>tacacs+<span class="w"> </span>&lt;group_name&gt;
-<a id="__codelineno-58-13" name="__codelineno-58-13" href="#__codelineno-58-13"></a><span class="w">  </span>server<span class="w"> </span>&lt;ip&gt;
-<a id="__codelineno-58-14" name="__codelineno-58-14" href="#__codelineno-58-14"></a>aaa<span class="w"> </span>authentication<span class="w"> </span>login<span class="w"> </span>default<span class="w"> </span>group<span class="w"> </span>&lt;group_name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-57-1" name="__codelineno-57-1" href="#__codelineno-57-1"></a><span class="c1"># Show AAA config</span>
+<a id="__codelineno-57-2" name="__codelineno-57-2" href="#__codelineno-57-2"></a>show<span class="w"> </span>aaa
+<a id="__codelineno-57-3" name="__codelineno-57-3" href="#__codelineno-57-3"></a>
+<a id="__codelineno-57-4" name="__codelineno-57-4" href="#__codelineno-57-4"></a><span class="c1"># Show TACACS+ servers</span>
+<a id="__codelineno-57-5" name="__codelineno-57-5" href="#__codelineno-57-5"></a>show<span class="w"> </span>tacacs-server
+<a id="__codelineno-57-6" name="__codelineno-57-6" href="#__codelineno-57-6"></a>
+<a id="__codelineno-57-7" name="__codelineno-57-7" href="#__codelineno-57-7"></a><span class="c1"># Show RADIUS servers</span>
+<a id="__codelineno-57-8" name="__codelineno-57-8" href="#__codelineno-57-8"></a>show<span class="w"> </span>radius-server
+<a id="__codelineno-57-9" name="__codelineno-57-9" href="#__codelineno-57-9"></a>
+<a id="__codelineno-57-10" name="__codelineno-57-10" href="#__codelineno-57-10"></a><span class="c1"># Configure TACACS+ server</span>
+<a id="__codelineno-57-11" name="__codelineno-57-11" href="#__codelineno-57-11"></a>tacacs-server<span class="w"> </span>host<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>key<span class="w"> </span>&lt;key&gt;
+<a id="__codelineno-57-12" name="__codelineno-57-12" href="#__codelineno-57-12"></a>aaa<span class="w"> </span>group<span class="w"> </span>server<span class="w"> </span>tacacs+<span class="w"> </span>&lt;group_name&gt;
+<a id="__codelineno-57-13" name="__codelineno-57-13" href="#__codelineno-57-13"></a><span class="w">  </span>server<span class="w"> </span>&lt;ip&gt;
+<a id="__codelineno-57-14" name="__codelineno-57-14" href="#__codelineno-57-14"></a>aaa<span class="w"> </span>authentication<span class="w"> </span>login<span class="w"> </span>default<span class="w"> </span>group<span class="w"> </span>&lt;group_name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-59-1" name="__codelineno-59-1" href="#__codelineno-59-1"></a>aaa new-model
-<a id="__codelineno-59-2" name="__codelineno-59-2" href="#__codelineno-59-2"></a>aaa authentication login default group tacacs_servers
-<a id="__codelineno-59-3" name="__codelineno-59-3" href="#__codelineno-59-3"></a>aaa authentication enable default group tacacs_servers
-<a id="__codelineno-59-4" name="__codelineno-59-4" href="#__codelineno-59-4"></a>aaa authorization command default group tacacs_servers local
-<a id="__codelineno-59-5" name="__codelineno-59-5" href="#__codelineno-59-5"></a>aaa accounting all default start-stop group tacacs_servers
-<a id="__codelineno-59-6" name="__codelineno-59-6" href="#__codelineno-59-6"></a>
-<a id="__codelineno-59-7" name="__codelineno-59-7" href="#__codelineno-59-7"></a>TACACS+ Server Information:
-<a id="__codelineno-59-8" name="__codelineno-59-8" href="#__codelineno-59-8"></a>  Server Address: 192.168.100.50
-<a id="__codelineno-59-9" name="__codelineno-59-9" href="#__codelineno-59-9"></a>  Port: 49
-<a id="__codelineno-59-10" name="__codelineno-59-10" href="#__codelineno-59-10"></a>  Timeout: 5 seconds
-<a id="__codelineno-59-11" name="__codelineno-59-11" href="#__codelineno-59-11"></a>  Single-Connect: disabled
-<a id="__codelineno-59-12" name="__codelineno-59-12" href="#__codelineno-59-12"></a>
-<a id="__codelineno-59-13" name="__codelineno-59-13" href="#__codelineno-59-13"></a>RADIUS Server Information:
-<a id="__codelineno-59-14" name="__codelineno-59-14" href="#__codelineno-59-14"></a>  Server Address: 192.168.100.51
-<a id="__codelineno-59-15" name="__codelineno-59-15" href="#__codelineno-59-15"></a>  Auth Port: 1812
-<a id="__codelineno-59-16" name="__codelineno-59-16" href="#__codelineno-59-16"></a>  Acct Port: 1813
-<a id="__codelineno-59-17" name="__codelineno-59-17" href="#__codelineno-59-17"></a>  Timeout: 5 seconds
-<a id="__codelineno-59-18" name="__codelineno-59-18" href="#__codelineno-59-18"></a>  Retransmit: 2
-<a id="__codelineno-59-19" name="__codelineno-59-19" href="#__codelineno-59-19"></a>
-<a id="__codelineno-59-20" name="__codelineno-59-20" href="#__codelineno-59-20"></a>(no output — command completes silently)
-<a id="__codelineno-59-21" name="__codelineno-59-21" href="#__codelineno-59-21"></a>(no output — command completes silently)
-<a id="__codelineno-59-22" name="__codelineno-59-22" href="#__codelineno-59-22"></a>(no output — command completes silently)
-<a id="__codelineno-59-23" name="__codelineno-59-23" href="#__codelineno-59-23"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-58-1" name="__codelineno-58-1" href="#__codelineno-58-1"></a>aaa new-model
+<a id="__codelineno-58-2" name="__codelineno-58-2" href="#__codelineno-58-2"></a>aaa authentication login default group tacacs_servers
+<a id="__codelineno-58-3" name="__codelineno-58-3" href="#__codelineno-58-3"></a>aaa authentication enable default group tacacs_servers
+<a id="__codelineno-58-4" name="__codelineno-58-4" href="#__codelineno-58-4"></a>aaa authorization command default group tacacs_servers local
+<a id="__codelineno-58-5" name="__codelineno-58-5" href="#__codelineno-58-5"></a>aaa accounting all default start-stop group tacacs_servers
+<a id="__codelineno-58-6" name="__codelineno-58-6" href="#__codelineno-58-6"></a>
+<a id="__codelineno-58-7" name="__codelineno-58-7" href="#__codelineno-58-7"></a>TACACS+ Server Information:
+<a id="__codelineno-58-8" name="__codelineno-58-8" href="#__codelineno-58-8"></a>  Server Address: 192.168.100.50
+<a id="__codelineno-58-9" name="__codelineno-58-9" href="#__codelineno-58-9"></a>  Port: 49
+<a id="__codelineno-58-10" name="__codelineno-58-10" href="#__codelineno-58-10"></a>  Timeout: 5 seconds
+<a id="__codelineno-58-11" name="__codelineno-58-11" href="#__codelineno-58-11"></a>  Single-Connect: disabled
+<a id="__codelineno-58-12" name="__codelineno-58-12" href="#__codelineno-58-12"></a>
+<a id="__codelineno-58-13" name="__codelineno-58-13" href="#__codelineno-58-13"></a>RADIUS Server Information:
+<a id="__codelineno-58-14" name="__codelineno-58-14" href="#__codelineno-58-14"></a>  Server Address: 192.168.100.51
+<a id="__codelineno-58-15" name="__codelineno-58-15" href="#__codelineno-58-15"></a>  Auth Port: 1812
+<a id="__codelineno-58-16" name="__codelineno-58-16" href="#__codelineno-58-16"></a>  Acct Port: 1813
+<a id="__codelineno-58-17" name="__codelineno-58-17" href="#__codelineno-58-17"></a>  Timeout: 5 seconds
+<a id="__codelineno-58-18" name="__codelineno-58-18" href="#__codelineno-58-18"></a>  Retransmit: 2
+<a id="__codelineno-58-19" name="__codelineno-58-19" href="#__codelineno-58-19"></a>
+<a id="__codelineno-58-20" name="__codelineno-58-20" href="#__codelineno-58-20"></a>(no output — command completes silently)
+<a id="__codelineno-58-21" name="__codelineno-58-21" href="#__codelineno-58-21"></a>(no output — command completes silently)
+<a id="__codelineno-58-22" name="__codelineno-58-22" href="#__codelineno-58-22"></a>(no output — command completes silently)
+<a id="__codelineno-58-23" name="__codelineno-58-23" href="#__codelineno-58-23"></a>(no output — command completes silently)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9252,44 +9188,44 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-60-1" name="__codelineno-60-1" href="#__codelineno-60-1"></a>show<span class="w"> </span>ssh<span class="w"> </span>server
-<a id="__codelineno-60-2" name="__codelineno-60-2" href="#__codelineno-60-2"></a>show<span class="w"> </span>users
-<a id="__codelineno-60-3" name="__codelineno-60-3" href="#__codelineno-60-3"></a>
-<a id="__codelineno-60-4" name="__codelineno-60-4" href="#__codelineno-60-4"></a><span class="c1"># Generate RSA keys</span>
-<a id="__codelineno-60-5" name="__codelineno-60-5" href="#__codelineno-60-5"></a>crypto<span class="w"> </span>key<span class="w"> </span>generate<span class="w"> </span>rsa
-<a id="__codelineno-60-6" name="__codelineno-60-6" href="#__codelineno-60-6"></a>show<span class="w"> </span>crypto<span class="w"> </span>key<span class="w"> </span>mypubkey<span class="w"> </span>rsa
+<div class="highlight"><pre><span></span><code><a id="__codelineno-59-1" name="__codelineno-59-1" href="#__codelineno-59-1"></a>show<span class="w"> </span>ssh<span class="w"> </span>server
+<a id="__codelineno-59-2" name="__codelineno-59-2" href="#__codelineno-59-2"></a>show<span class="w"> </span>users
+<a id="__codelineno-59-3" name="__codelineno-59-3" href="#__codelineno-59-3"></a>
+<a id="__codelineno-59-4" name="__codelineno-59-4" href="#__codelineno-59-4"></a><span class="c1"># Generate RSA keys</span>
+<a id="__codelineno-59-5" name="__codelineno-59-5" href="#__codelineno-59-5"></a>crypto<span class="w"> </span>key<span class="w"> </span>generate<span class="w"> </span>rsa
+<a id="__codelineno-59-6" name="__codelineno-59-6" href="#__codelineno-59-6"></a>show<span class="w"> </span>crypto<span class="w"> </span>key<span class="w"> </span>mypubkey<span class="w"> </span>rsa
 </code></pre></div>
-<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-61-1" name="__codelineno-61-1" href="#__codelineno-61-1"></a>SSH Server is Enabled
-<a id="__codelineno-61-2" name="__codelineno-61-2" href="#__codelineno-61-2"></a>Timeout: 120 seconds
-<a id="__codelineno-61-3" name="__codelineno-61-3" href="#__codelineno-61-3"></a>Version: SSHv2
-<a id="__codelineno-61-4" name="__codelineno-61-4" href="#__codelineno-61-4"></a>
-<a id="__codelineno-61-5" name="__codelineno-61-5" href="#__codelineno-61-5"></a>NAME             LINE       TIME                 IDLE       PID    SERIAL
-<a id="__codelineno-61-6" name="__codelineno-61-6" href="#__codelineno-61-6"></a>admin            vty 0      May 10 14:32:15 +00 00:00:12   12345  0
-<a id="__codelineno-61-7" name="__codelineno-61-7" href="#__codelineno-61-7"></a>operator         vty 1      May 10 14:28:03 +00 00:03:44   12346  0
-<a id="__codelineno-61-8" name="__codelineno-61-8" href="#__codelineno-61-8"></a>
-<a id="__codelineno-61-9" name="__codelineno-61-9" href="#__codelineno-61-9"></a>Generating RSA keys...
-<a id="__codelineno-61-10" name="__codelineno-61-10" href="#__codelineno-61-10"></a>% Key pair generation in progress. This may take a few minutes...
-<a id="__codelineno-61-11" name="__codelineno-61-11" href="#__codelineno-61-11"></a>% Key pair generation completed successfully.
-<a id="__codelineno-61-12" name="__codelineno-61-12" href="#__codelineno-61-12"></a>
-<a id="__codelineno-61-13" name="__codelineno-61-13" href="#__codelineno-61-13"></a>ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDk7vN9xK2pL8mQ4jR9vK3nL5pM2qR8sT1uV2wX3yZ4aB5cD6eF7gH8iJ9kL0mN1oP2qR3sT4uV5wX6yZ7aB8cD9eF0gH1iJ2kL3mN4oP5qR6sT7uV8wX9yZ0aB1cD2eF3gH4iJ5kL6mN7oP8qR9sT0uV1wX2yZ3aB4cD5eF6gH7iJ8kL9mN0oP1qR2sT3uV4wX5yZ6aB7cD8eF9gH0iJ1kL2mN3oP2qR3sT4uV5wX6yZ7aB8cD9eF0gH1iJ2kL3mN4oP5qR6sT7uV8wX9yZ0aB1cD2eF3gH4iJ5kL6mN7oP8qR9sT0uV1wX2yZ3aB4cD5eF6gH7iJ8kL9mN0oP1qR2sT3uV4wX5yZ6aB7cD8eF9gH0iJ1kL2mN3oP2qR3sT4uV5wX6yZ7aB8cD9eF0gH1iJ2kL3mN4oP5qR6sT7uV8wX9yZ0aB1cD2eF3gH4iJ5kL6mN7oP8qR9sT0uV1wX2yZ3aB4cD5eF6gH7iJ8kL9mN0oP1qR2sT3uV4wX5yZ6aB7cD8eF9gH0iJ1kL2mN3oP2qR3sT4uV5wX6yZ7aB8cD9eF0gH1iJ2kL3mN4oP5qR6sT7uV8wX9yZ0aB1cD2eF3gH4iJ5kL6mN7oP8qR9sT0uV1wX2yZ3aB4cD5eF6gH7iJ
+<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-60-1" name="__codelineno-60-1" href="#__codelineno-60-1"></a>SSH Server is Enabled
+<a id="__codelineno-60-2" name="__codelineno-60-2" href="#__codelineno-60-2"></a>Timeout: 120 seconds
+<a id="__codelineno-60-3" name="__codelineno-60-3" href="#__codelineno-60-3"></a>Version: SSHv2
+<a id="__codelineno-60-4" name="__codelineno-60-4" href="#__codelineno-60-4"></a>
+<a id="__codelineno-60-5" name="__codelineno-60-5" href="#__codelineno-60-5"></a>NAME             LINE       TIME                 IDLE       PID    SERIAL
+<a id="__codelineno-60-6" name="__codelineno-60-6" href="#__codelineno-60-6"></a>admin            vty 0      May 10 14:32:15 +00 00:00:12   12345  0
+<a id="__codelineno-60-7" name="__codelineno-60-7" href="#__codelineno-60-7"></a>operator         vty 1      May 10 14:28:03 +00 00:03:44   12346  0
+<a id="__codelineno-60-8" name="__codelineno-60-8" href="#__codelineno-60-8"></a>
+<a id="__codelineno-60-9" name="__codelineno-60-9" href="#__codelineno-60-9"></a>Generating RSA keys...
+<a id="__codelineno-60-10" name="__codelineno-60-10" href="#__codelineno-60-10"></a>% Key pair generation in progress. This may take a few minutes...
+<a id="__codelineno-60-11" name="__codelineno-60-11" href="#__codelineno-60-11"></a>% Key pair generation completed successfully.
+<a id="__codelineno-60-12" name="__codelineno-60-12" href="#__codelineno-60-12"></a>
+<a id="__codelineno-60-13" name="__codelineno-60-13" href="#__codelineno-60-13"></a>ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDk7vN9xK2pL8mQ4jR9vK3nL5pM2qR8sT1uV2wX3yZ4aB5cD6eF7gH8iJ9kL0mN1oP2qR3sT4uV5wX6yZ7aB8cD9eF0gH1iJ2kL3mN4oP5qR6sT7uV8wX9yZ0aB1cD2eF3gH4iJ5kL6mN7oP8qR9sT0uV1wX2yZ3aB4cD5eF6gH7iJ8kL9mN0oP1qR2sT3uV4wX5yZ6aB7cD8eF9gH0iJ1kL2mN3oP2qR3sT4uV5wX6yZ7aB8cD9eF0gH1iJ2kL3mN4oP5qR6sT7uV8wX9yZ0aB1cD2eF3gH4iJ5kL6mN7oP8qR9sT0uV1wX2yZ3aB4cD5eF6gH7iJ8kL9mN0oP1qR2sT3uV4wX5yZ6aB7cD8eF9gH0iJ1kL2mN3oP2qR3sT4uV5wX6yZ7aB8cD9eF0gH1iJ2kL3mN4oP5qR6sT7uV8wX9yZ0aB1cD2eF3gH4iJ5kL6mN7oP8qR9sT0uV1wX2yZ3aB4cD5eF6gH7iJ8kL9mN0oP1qR2sT3uV4wX5yZ6aB7cD8eF9gH0iJ1kL2mN3oP2qR3sT4uV5wX6yZ7aB8cD9eF0gH1iJ2kL3mN4oP5qR6sT7uV8wX9yZ0aB1cD2eF3gH4iJ5kL6mN7oP8qR9sT0uV1wX2yZ3aB4cD5eF6gH7iJ
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-62-1" name="__codelineno-62-1" href="#__codelineno-62-1"></a>show<span class="w"> </span>snmp<span class="w"> </span>user
-<a id="__codelineno-62-2" name="__codelineno-62-2" href="#__codelineno-62-2"></a>show<span class="w"> </span>snmp<span class="w"> </span>community
-<a id="__codelineno-62-3" name="__codelineno-62-3" href="#__codelineno-62-3"></a>
-<a id="__codelineno-62-4" name="__codelineno-62-4" href="#__codelineno-62-4"></a><span class="c1"># Create SNMPv3 user</span>
-<a id="__codelineno-62-5" name="__codelineno-62-5" href="#__codelineno-62-5"></a>snmp-server<span class="w"> </span>user<span class="w"> </span>&lt;user&gt;<span class="w"> </span>&lt;group&gt;<span class="w"> </span>v3<span class="w"> </span>auth<span class="w"> </span>sha<span class="w"> </span>&lt;auth_pass&gt;<span class="w"> </span>priv<span class="w"> </span>aes<span class="w"> </span><span class="m">128</span><span class="w"> </span>&lt;priv_pass&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-61-1" name="__codelineno-61-1" href="#__codelineno-61-1"></a>show<span class="w"> </span>snmp<span class="w"> </span>user
+<a id="__codelineno-61-2" name="__codelineno-61-2" href="#__codelineno-61-2"></a>show<span class="w"> </span>snmp<span class="w"> </span>community
+<a id="__codelineno-61-3" name="__codelineno-61-3" href="#__codelineno-61-3"></a>
+<a id="__codelineno-61-4" name="__codelineno-61-4" href="#__codelineno-61-4"></a><span class="c1"># Create SNMPv3 user</span>
+<a id="__codelineno-61-5" name="__codelineno-61-5" href="#__codelineno-61-5"></a>snmp-server<span class="w"> </span>user<span class="w"> </span>&lt;user&gt;<span class="w"> </span>&lt;group&gt;<span class="w"> </span>v3<span class="w"> </span>auth<span class="w"> </span>sha<span class="w"> </span>&lt;auth_pass&gt;<span class="w"> </span>priv<span class="w"> </span>aes<span class="w"> </span><span class="m">128</span><span class="w"> </span>&lt;priv_pass&gt;
 </code></pre></div></p>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-63-1" name="__codelineno-63-1" href="#__codelineno-63-1"></a>SNMP users:
-<a id="__codelineno-63-2" name="__codelineno-63-2" href="#__codelineno-63-2"></a>  user1              auth sha         priv aes-128
-<a id="__codelineno-63-3" name="__codelineno-63-3" href="#__codelineno-63-3"></a>  monitoring_user    auth sha         priv aes-128
-<a id="__codelineno-63-4" name="__codelineno-63-4" href="#__codelineno-63-4"></a>  backup_agent       auth md5         priv des
-<a id="__codelineno-63-5" name="__codelineno-63-5" href="#__codelineno-63-5"></a>
-<a id="__codelineno-63-6" name="__codelineno-63-6" href="#__codelineno-63-6"></a>SNMP communities:
-<a id="__codelineno-63-7" name="__codelineno-63-7" href="#__codelineno-63-7"></a>  public             read-only
-<a id="__codelineno-63-8" name="__codelineno-63-8" href="#__codelineno-63-8"></a>  private            read-write
-<a id="__codelineno-63-9" name="__codelineno-63-9" href="#__codelineno-63-9"></a>  monitoring_ro      read-only
-<a id="__codelineno-63-10" name="__codelineno-63-10" href="#__codelineno-63-10"></a>
-<a id="__codelineno-63-11" name="__codelineno-63-11" href="#__codelineno-63-11"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-62-1" name="__codelineno-62-1" href="#__codelineno-62-1"></a>SNMP users:
+<a id="__codelineno-62-2" name="__codelineno-62-2" href="#__codelineno-62-2"></a>  user1              auth sha         priv aes-128
+<a id="__codelineno-62-3" name="__codelineno-62-3" href="#__codelineno-62-3"></a>  monitoring_user    auth sha         priv aes-128
+<a id="__codelineno-62-4" name="__codelineno-62-4" href="#__codelineno-62-4"></a>  backup_agent       auth md5         priv des
+<a id="__codelineno-62-5" name="__codelineno-62-5" href="#__codelineno-62-5"></a>
+<a id="__codelineno-62-6" name="__codelineno-62-6" href="#__codelineno-62-6"></a>SNMP communities:
+<a id="__codelineno-62-7" name="__codelineno-62-7" href="#__codelineno-62-7"></a>  public             read-only
+<a id="__codelineno-62-8" name="__codelineno-62-8" href="#__codelineno-62-8"></a>  private            read-write
+<a id="__codelineno-62-9" name="__codelineno-62-9" href="#__codelineno-62-9"></a>  monitoring_ro      read-only
+<a id="__codelineno-62-10" name="__codelineno-62-10" href="#__codelineno-62-10"></a>
+<a id="__codelineno-62-11" name="__codelineno-62-11" href="#__codelineno-62-11"></a>(no output — command completes silently)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9356,7 +9292,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 09:23:21 UTC"><span class="timeago" datetime="2026-11-29T09:23:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 09:23:21 UTC">2026-11-29</span>
   </span>
 
     

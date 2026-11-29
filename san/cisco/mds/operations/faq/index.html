@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco MDS — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/san/cisco/mds/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Cisco MDS operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-22", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco MDS — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/san/cisco/mds/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Cisco MDS operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-29", "datePublished": "2026-06-21"}</script>
   
 
   
@@ -7745,12 +7745,12 @@ A: VSAN 1 is the default and all ports are assigned to it. Always create dedicat
 A: NPIV is enabled per-interface: <code>feature npiv</code> globally, then <code>switchport mode NP</code> on the F-ports connecting to virtual HBA environments. Allows each VM HBA to register its own WWPN with the fabric.</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
 <p><strong>Q: How do I perform a non-disruptive upgrade on a Cisco MDS switch?</strong>
-A: Use ISSU (In-Service Software Upgrade) if supported for the target release: <code>install all nxos &lt;image&gt;</code>. ISSU upgrades supervisors and linecards sequentially without disrupting I/O. Verify ISSU compatibility in the release notes first.</p>
+A: Check your exact path in Cisco's <a href="https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/upgrade/cisco-mds-9000-software-upgrade-downgrade-guide-9x.html">upgrade guide</a>, then run <code>show install all impact kickstart &lt;image&gt; system &lt;image&gt;</code>. It only checks. <code>install all</code> without <code>show</code> <strong>starts the upgrade</strong>. Follow Cisco's <a href="https://www.cisco.com/c/en/us/support/docs/storage-networking/mds-9000-nx-os-san-os-software/118952-technote-mds9k-00.html">upgrade instructions</a> exactly.</p>
 <p><strong>Q: What is the correct procedure to add a new host to a zone on Cisco MDS?</strong>
 A: Get WWN from <code>show flogi database</code>. Add to zone: <code>zone name MyZone vsan 10; member pwwn &lt;wwn&gt;</code>. Update zoneset: <code>zoneset name MyZoneset vsan 10; member MyZone</code>. Activate: <code>zoneset activate name MyZoneset vsan 10</code>.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <p><strong>Q: MDS shows 'Domain overlap' error. What does it mean?</strong>
-A: Two switches have the same domain ID, causing fabric segmentation. Fix by changing domain ID on one switch: <code>fcdomain domain &lt;id&gt; preferred vsan &lt;id&gt;</code> and remerging the fabric. Plan domain IDs before connecting new switches.</p>
+A: Two switches use the same domain ID, so the link between them is isolated. Changing a manually set ID needs <code>fcdomain restart disruptive</code>, which <strong>stops traffic on every switch in that VSAN</strong>. Keep the link down, plan an outage, and follow Cisco's <a href="https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/system-management/cisco-mds-9000-nx-os-system-management-configuration-guide-9x/configuring_domain_parameters.html">domain guide</a>.</p>
 <p><strong>Q: FC performance degraded on MDS — where do I start?</strong>
 A: Run <code>show interface fc x/x counters</code> for error counts. Check credit loss with <code>show interface fc x/x | include credit</code>. Use <code>show analytics top-ports</code> for congestion visibility. Look for SCSI timeouts in host/storage logs.</p>
 <h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
@@ -7785,7 +7785,7 @@ A: Yes — use <code>show zoneset active vsan 10</code> to view current active z
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 22, 2026 18:38:48 UTC"><span class="timeago" datetime="2026-11-22T18:38:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 22, 2026 18:38:48 UTC">2026-11-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 09:23:21 UTC"><span class="timeago" datetime="2026-11-29T09:23:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 09:23:21 UTC">2026-11-29</span>
   </span>
 
     
