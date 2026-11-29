@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco Nexus Dashboard — Operations Health Checks", "url": "https://chrisanastasiadis.com/san/cisco/nexus-dashboard/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco Nexus Dashboard — Operations Health Checks", "url": "https://chrisanastasiadis.com/san/cisco/nexus-dashboard/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-29", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -7790,24 +7790,21 @@
 
 <h1 id="cisco-nexus-dashboard-operations-health-checks">Cisco Nexus Dashboard — Operations Health Checks<a class="headerlink" href="#cisco-nexus-dashboard-operations-health-checks" title="Permanent link">&para;</a></h1>
 <p><em>Applies to: Cisco MDS / NX-OS</em></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># SSH to any cluster node</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ssh<span class="w"> </span>ndadmin@nd-dc1-1.corp.example.com
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Show cluster health summary</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>acs<span class="w"> </span>health
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Show all nodes</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>acs<span class="w"> </span>nodes<span class="w"> </span>list
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Expected: all nodes in Active or Standby state, no Unhealthy</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Show app deployment status</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>acs<span class="w"> </span>apps<span class="w"> </span>status
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Expected: all apps in Running state (NDFC, NDI if installed)</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># Show any failing Kubernetes pods</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>--all-namespaces<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-Ev<span class="w"> </span><span class="s2">"Running|Completed"</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># Zero output = all pods healthy; any output needs investigation</span>
+<p>Log in to a node as <code>rescue-user</code>, then run:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>acs<span class="w"> </span>health
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>acs<span class="w"> </span>show<span class="w"> </span>cluster
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>acs<span class="w"> </span>show<span class="w"> </span>nodes
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>acs<span class="w"> </span>version
 </code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
+</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">Don't reset a cluster that isn't healthy</p>
+<p><code>acs reboot clean</code> <strong>erases all Nexus Dashboard data on the node</strong>, and
+<code>acs reboot factory-reset</code> resets the node. Don't use either to fix an unhealthy
+cluster: you could permanently lose data. Contact Cisco TAC instead. On a
+single-node cluster, <code>acs reboot clean</code> can also break the cluster (CSCwt42224).</p>
+</div>
 <p><img alt="Cisco Nexus Dashboard — Operations Health Checks diagram: Run This Routine, Verify" src="kroki-generated-5ebf4d1d-e3f0-3047-b2b1-9536eadbdb3a.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
@@ -7827,76 +7824,28 @@
 <li>NDFC → Operations → Backup — confirm last successful backup timestamp is within the last 24 hours; trigger manual backup if overdue</li>
 <li>SSH to each ND node: <code>df -h /data</code> — alert and escalate if any node filesystem usage exceeds <strong>80%</strong> (Elasticsearch fills fast)</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ssh<span class="w"> </span>ndadmin@nd-dc1-1.corp.example.com
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># List recent backups</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>acs<span class="w"> </span>backup<span class="w"> </span>list
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Check backup destination</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>acs<span class="w"> </span>backup<span class="w"> </span>remote<span class="w"> </span>show
+<p>See <a href="../../operations/backup-restore/">Backup and Restore</a>. Check the backup history in the web interface, and test the backup storage under <strong>Admin &gt; System Settings</strong>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check ND UI certificate expiry</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>nd-dc1.corp.example.com:443<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>-servername<span class="w"> </span>nd-dc1.corp.example.com<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Days until expiry</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="s2">from datetime import datetime</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="s2">import subprocess, re</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="s2">r = subprocess.run(['openssl','s_client','-connect','nd-dc1.corp.example.com:443',</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="s2">  '-servername','nd-dc1.corp.example.com'], capture_output=True, input=b'')</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="s2">c = subprocess.run(['openssl','x509','-noout','-enddate'], input=r.stdout, capture_output=True).stdout.decode()</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="s2">d = re.search(r'notAfter=(.*)', c).group(1).strip()</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="s2">exp = datetime.strptime(d, '%b %d %H:%M:%S %Y %Z')</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="s2">print(f'Expires in {(exp - datetime.utcnow()).days} days ({exp.date()})')</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="s2">"</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="c1"># Alert if &lt; 60 days remaining</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Last login: Wed Jan 15 14:32:18 2025 from 10.45.12.89
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Cisco Nexus Dashboard
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>nd-dc1-1.corp.example.com#
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>Backup ID                          Status    Size      Date                 Type
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>backup-2025-01-15-143022          SUCCESS   2.3 GB    2025-01-15 14:30:22  FULL
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>backup-2025-01-14-020015          SUCCESS   2.2 GB    2025-01-14 02:00:15  FULL
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>backup-2025-01-13-020008          SUCCESS   2.1 GB    2025-01-13 02:00:08  FULL
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>backup-2025-01-12-020012          SUCCESS   2.2 GB    2025-01-12 02:00:12  FULL
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>backup-2025-01-11-020005          SUCCESS   2.1 GB    2025-01-11 02:00:05  FULL
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>Remote Backup Destination:
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>  Protocol: SFTP
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>  Host: backup-server.corp.example.com
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>  Port: 22
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>  Path: /backups/nexus-dashboard
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>  Username: ndbackup
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>  Status: Connected
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>  Last Backup: 2025-01-15 14:30:22
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Authentication failed for ndadmin@nd-dc1-1.corp.example.com</code></td>
-<td>Verify SSH key is loaded with <code>ssh-add</code> or use password authentication if key-based auth is not configured.</td>
-</tr>
-<tr>
-<td><code>Remote destination unreachable: Connection refused on backup-server.corp.example.com:22</code></td>
-<td>Confirm the backup server is online and SFTP service is running; check firewall rules allow traffic from the Nexus Dashboard to the backup server.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Check ND UI certificate expiry</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>nd-dc1.corp.example.com:443<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>-servername<span class="w"> </span>nd-dc1.corp.example.com<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Days until expiry</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="s2">from datetime import datetime</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="s2">import subprocess, re</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="s2">r = subprocess.run(['openssl','s_client','-connect','nd-dc1.corp.example.com:443',</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="s2">  '-servername','nd-dc1.corp.example.com'], capture_output=True, input=b'')</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="s2">c = subprocess.run(['openssl','x509','-noout','-enddate'], input=r.stdout, capture_output=True).stdout.decode()</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="s2">d = re.search(r'notAfter=(.*)', c).group(1).strip()</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="s2">exp = datetime.strptime(d, '%b %d %H:%M:%S %Y %Z')</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="s2">print(f'Expires in {(exp - datetime.utcnow()).days} days ({exp.date()})')</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="s2">"</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="c1"># Alert if &lt; 60 days remaining</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>notBefore=Aug 15 09:22:14 2023 GMT
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>notAfter=Aug 14 09:22:14 2025 GMT
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>Expires in 47 days (2025-08-14)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>notBefore=Aug 15 09:22:14 2023 GMT
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>notAfter=Aug 14 09:22:14 2025 GMT
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Expires in 47 days (2025-08-14)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7918,71 +7867,17 @@
 </tr>
 <tr>
 <td><code>Connection refused</code></td>
-<td>Confirm the Nexus Dashboard UI is running and accessible on port 443 with <code>curl -k https://nd-dc1.corp.example.com/login</code> before checking the certificate.</td>
+<td>Confirm the Nexus Dashboard UI is running and accessible on port 443 with <code>nc -zv nd-dc1.corp.example.com 443</code> before checking the certificate.</td>
 </tr>
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>ssh<span class="w"> </span>ndadmin@nd-dc1-1.corp.example.com
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Check NTP status</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>acs<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span>show
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Expected: all configured NTP servers reachable, synchronized</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Check cluster time consistency across nodes</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>acs<span class="w"> </span>nodes<span class="w"> </span>list<span class="w"> </span>--format<span class="w"> </span>json<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="s2">import sys, json</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="s2">nodes = json.load(sys.stdin)</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="s2">for n in nodes:</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="s2">    print(n.get('hostname'), n.get('currentTime'))</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="s2">"</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="c1"># All nodes should show times within 1 second of each other</span>
+<p>Log in to a node as <code>rescue-user</code>, then run:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>acs<span class="w"> </span>health
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>acs<span class="w"> </span>show<span class="w"> </span>nodes
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Last login: Mon Jan 15 14:32:18 2024 from 10.50.12.45
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>nd-dc1-1# acs system ntp show
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>NTP Status: synchronized
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>Stratum: 2
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>Reference Clock: 10.20.1.50 (ntp-primary.corp.example.com)
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>Last Update: 12 seconds ago
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>Poll Interval: 64 seconds
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>NTP Servers:
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>  10.20.1.50     reachable, offset: +2.145ms
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>  10.20.1.51     reachable, offset: -1.823ms
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>  10.20.2.50     reachable, offset: +0.956ms
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>nd-dc1-1# acs nodes list --format json | python3 -c "
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>&gt; import sys, json
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>&gt; nodes = json.load(sys.stdin)
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>&gt; for n in nodes:
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>&gt;     print(n.get('hostname'), n.get('currentTime'))
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>&gt; "
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>nd-dc1-1 2024-01-15T14:32:45.123Z
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>nd-dc1-2 2024-01-15T14:32:44.891Z
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>nd-dc1-3 2024-01-15T14:32:45.456Z
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: NTP Status: unsynchronized</code></td>
-<td>Verify NTP server connectivity with <code>acs system ntp servers test</code> and check firewall rules allowing UDP port 123 to configured NTP servers.</td>
-</tr>
-<tr>
-<td><code>json.decoder.JSONDecodeError: Expecting value</code></td>
-<td>Ensure the <code>acs</code> CLI is properly initialized by running <code>acs login</code> and verify cluster is fully operational with <code>acs cluster status</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8019,7 +7914,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 09:43:07 UTC"><span class="timeago" datetime="2026-11-29T09:43:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 09:43:07 UTC">2026-11-29</span>
   </span>
 
     

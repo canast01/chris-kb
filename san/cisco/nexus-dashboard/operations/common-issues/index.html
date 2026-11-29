@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco Nexus Dashboard — Operations Common Issues", "url": "https://chrisanastasiadis.com/san/cisco/nexus-dashboard/operations/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco Nexus Dashboard — Operations Common Issues", "url": "https://chrisanastasiadis.com/san/cisco/nexus-dashboard/operations/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7780,134 +7780,22 @@
 <h1 id="cisco-nexus-dashboard-operations-common-issues">Cisco Nexus Dashboard — Operations Common Issues<a class="headerlink" href="#cisco-nexus-dashboard-operations-common-issues" title="Permanent link">&para;</a></h1>
 <p><em>Applies to: Cisco MDS / NX-OS</em>
 <img alt="Cisco Nexus Dashboard — Operations Common Issues" src="../../../../../assets/san-cisco-nexus-dashboard-operations-common-issues.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ssh<span class="w"> </span>ndadmin@nd-dc1-1.corp.example.com
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Check cluster health</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>acs<span class="w"> </span>health
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Show node detail</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>acs<span class="w"> </span>nodes<span class="w"> </span>list
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Check if Kubernetes agrees with ND's view</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>kubectl<span class="w"> </span>get<span class="w"> </span>nodes
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Expected: all nodes Ready</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Check failing pods on the affected node</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>--all-namespaces<span class="w"> </span>--field-selector<span class="w"> </span>spec.nodeName<span class="o">=</span>&lt;node-hostname&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>Running
+<p>Log in to a node as <code>rescue-user</code>, then run:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>acs<span class="w"> </span>health
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>acs<span class="w"> </span>show<span class="w"> </span>cluster
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>acs<span class="w"> </span>show<span class="w"> </span>nodes
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>acs<span class="w"> </span>version
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Last login: Wed Mar 13 14:32:18 2024 from 10.45.22.88
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>nd-dc1-1.corp.example.com#
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>nd-dc1-1.corp.example.com# acs health
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Cluster Health Status: HEALTHY
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>  Node nd-dc1-1: HEALTHY (CPU: 45%, Memory: 62%, Disk: 78%)
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  Node nd-dc1-2: HEALTHY (CPU: 38%, Memory: 58%, Disk: 75%)
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  Node nd-dc1-3: HEALTHY (CPU: 41%, Memory: 61%, Disk: 76%)
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Last health check: 2024-03-13T14:31:45Z
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>nd-dc1-1.corp.example.com# acs nodes list
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>Node Name          Status    Role      IP Address      Version
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>nd-dc1-1           ACTIVE    Leader    10.45.22.101    14.1.2.1
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>nd-dc1-2           ACTIVE    Follower  10.45.22.102    14.1.2.1
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>nd-dc1-3           ACTIVE    Follower  10.45.22.103    14.1.2.1
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>nd-dc1-1.corp.example.com# kubectl get nodes
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>NAME      STATUS   ROLES   AGE    VERSION
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>nd-dc1-1  Ready    master  287d   v1.24.8
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>nd-dc1-2  Ready    worker  287d   v1.24.8
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>nd-dc1-3  Ready    worker  287d   v1.24.8
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>nd-dc1-1.corp.example.com# kubectl get pods --all-namespaces --field-selector spec.nodeName=nd-dc1-2 | grep -v Running
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>NAMESPACE     NAME                                    READY   STATUS             RESTARTS   AGE
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>kube-system   coredns-558bd4d5db-7k2m9               0/1     CrashLoopBackOff   12         4h22m
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>mso           mso-app-deployment-5d8c9f7b2-xq9r4    1/3     ImagePullBackOff   0          2h15m
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Permission denied (publickey,password)</code></td>
-<td>Verify SSH key is loaded with <code>ssh-add</code> or use <code>-i</code> flag to specify the correct private key file.</td>
-</tr>
-<tr>
-<td><code>kubectl: command not found</code></td>
-<td>Ensure kubectl is installed on the Nexus Dashboard node or SSH to a node where it's available in the PATH.</td>
-</tr>
-<tr>
-<td><code>spec.nodeName=&lt;node-hostname&gt;: No such file or directory</code></td>
-<td>Replace <code>&lt;node-hostname&gt;</code> with an actual node name from the <code>kubectl get nodes</code> output (e.g., <code>nd-dc1-2</code>).</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Don't reset a cluster that isn't healthy</p>
+<p><code>acs reboot clean</code> <strong>erases all Nexus Dashboard data on the node</strong>, and
+<code>acs reboot factory-reset</code> resets the node. Don't use either to fix an unhealthy
+cluster: you could permanently lose data. Contact Cisco TAC instead. On a
+single-node cluster, <code>acs reboot clean</code> can also break the cluster (CSCwt42224).</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ssh<span class="w"> </span>ndadmin@nd-dc1-1.corp.example.com
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Test remote backup connectivity</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>acs<span class="w"> </span>backup<span class="w"> </span>remote<span class="w"> </span><span class="nb">test</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Check backup status and last error</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>acs<span class="w"> </span>backup<span class="w"> </span>status
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Check backup logs</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>acs<span class="w"> </span>system<span class="w"> </span>logs<span class="w"> </span>--component<span class="w"> </span>backup<span class="w"> </span>--tail<span class="w"> </span><span class="m">50</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ndadmin@nd-dc1-1.corp.example.com's password: 
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Cisco Nexus Dashboard (Version 3.1.2)
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>nd-dc1-1# acs backup remote test
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Remote backup connectivity test initiated...
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Testing connection to backup.corp.example.com:22... OK
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Testing NFS mount point /mnt/backups... OK
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Testing write permissions... OK
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Remote backup test completed successfully
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>nd-dc1-1# acs backup status
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>Backup Status Report
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>====================
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>Last Backup: 2024-01-15 02:30:15 UTC
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>Status: SUCCESS
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>Duration: 12 minutes 43 seconds
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>Size: 4.2 GB
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>Next Scheduled: 2024-01-16 02:30:00 UTC
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>Last Error: None
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>nd-dc1-1# acs backup system logs --component backup --tail 50
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>2024-01-15T02:30:15.234Z [backup] INFO: Backup job started (Job ID: bkp-20240115-0230)
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>2024-01-15T02:31:02.567Z [backup] INFO: Database snapshot created successfully
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>2024-01-15T02:40:18.891Z [backup] INFO: Compressing backup data...
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>2024-01-15T02:42:45.123Z [backup] INFO: Uploading to remote storage (4.2 GB)
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>2024-01-15T02:43:12.456Z [backup] INFO: Backup upload completed
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>2024-01-15T02:43:15.789Z [backup] INFO: Backup job completed successfully
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Remote backup test failed: Connection refused to backup.corp.example.com:22</code></td>
-<td>Verify the backup server hostname/IP is reachable and SSH service is running with <code>ssh -v backup.corp.example.com</code>.</td>
-</tr>
-<tr>
-<td><code>Permission denied: Cannot write to /mnt/backups</code></td>
-<td>Ensure the ndadmin user has write permissions on the NFS mount point with <code>sudo chmod 755 /mnt/backups</code> on the backup server.</td>
-</tr>
-<tr>
-<td><code>acs: command not found</code></td>
-<td>SSH into the Nexus Dashboard appliance using the correct admin account or verify you are in the correct CLI context with <code>show version</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>See <a href="../../operations/backup-restore/">Backup and Restore</a>. Check the backup history in the web interface, and test the backup storage under <strong>Admin &gt; System Settings</strong>.</p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
@@ -7956,7 +7844,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 09:43:07 UTC"><span class="timeago" datetime="2026-11-29T09:43:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 09:43:07 UTC">2026-11-29</span>
   </span>
 
     

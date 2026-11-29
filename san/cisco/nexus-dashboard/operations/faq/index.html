@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco Nexus Dashboard — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/san/cisco/nexus-dashboard/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Cisco Nexus Dashboard operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-22", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco Nexus Dashboard — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/san/cisco/nexus-dashboard/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Cisco Nexus Dashboard operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-29", "datePublished": "2026-06-21"}</script>
   
 
   
@@ -7825,7 +7825,7 @@ Common questions about Cisco Nexus Dashboard operations, configuration, and trou
 <p><img alt="Cisco Nexus Dashboard — Frequently Asked Questions" src="../../../../../assets/san-cisco-nexus-dashboard-operations-faq.svg" /></p>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">&para;</a></h2>
 <p><strong>Q: What Nexus Dashboard version is recommended?</strong>
-A: Nexus Dashboard 3.1.x with NDFC 12.2.x is the current recommendation. Check via UI → Admin → System Settings → About. Nexus Dashboard runs as a cluster of 3 or 5 nodes.</p>
+A: Check Cisco's recommended releases and which versions support your hardware. As of 2026-11-29, the newest release notes on Cisco's list were for <a href="https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/release-notes/cisco-nexus-dashboard-release-notes-431.html">4.3.1</a>. <strong>From 4.1.1, Nexus Dashboard and its services are one product</strong>, so you don't install or upgrade them separately.</p>
 <p><strong>Q: How do I check the current Cisco Nexus Dashboard version?</strong>
 A: <code>acs version  # on ND CLI</code></p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
@@ -7840,9 +7840,9 @@ A: ND supports rolling upgrades: Admin → Software Management → Upgrade. One 
 A: Go to Sites → Add Site. For ACI: provide APIC IP and credentials. For DCNM/NDFC: provide NDFC IP. ND discovers the site inventory. Associate the site with NDO/NDFC/NDI services as needed.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <p><strong>Q: Nexus Dashboard shows 'Cluster Health Degraded'. What does it mean?</strong>
-A: One or more ND nodes are unhealthy. Check Admin → System Status for node-level details. Common causes: disk full, node unreachable, or service crash. Review ND node logs via <code>acs logs</code> on the affected node.</p>
+A: Something in the cluster isn't healthy. Run <code>acs health</code> and <code>acs show nodes</code> as <code>rescue-user</code>, and collect support data before you restart anything. <strong>Don't reset a node or the cluster to fix this.</strong> Contact Cisco TAC. See the <a href="https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html">troubleshooting guide</a>.</p>
 <p><strong>Q: Nexus Dashboard UI is slow or services are unresponsive — where do I start?</strong>
-A: Check cluster resource utilisation: Admin → Infrastructure → Nodes. If disk is above 80%, purge old data. Check Kubernetes pod health with <code>kubectl get pods -A</code> from the ND CLI. Restart unhealthy pods if needed.</p>
+A: Check the system status in the web interface and run <code>acs health</code>. <code>kubectl get pods -A</code> lists the pods, but <code>kubectl</code> is read-only. Don't restart pods or delete data yourself: collect support data and contact Cisco TAC.</p>
 <h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
 <p><strong>Q: How often should I back up Nexus Dashboard?</strong>
 A: Weekly via Admin → System Settings → Backup &amp; Restore. Backup includes ND cluster configuration and all service data. Store externally (remote SCP/SFTP). Back up before every upgrade.</p>
@@ -7875,7 +7875,7 @@ A: Not independently for all services. NDFC allows individual fabric backup/rest
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 22, 2026 18:38:48 UTC"><span class="timeago" datetime="2026-11-22T18:38:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 22, 2026 18:38:48 UTC">2026-11-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 09:43:07 UTC"><span class="timeago" datetime="2026-11-29T09:43:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 09:43:07 UTC">2026-11-29</span>
   </span>
 
     

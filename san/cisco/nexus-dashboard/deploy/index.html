@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/san/cisco/nexus-dashboard/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-07-13", "datePublished": "2026-06-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/san/cisco/nexus-dashboard/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-29", "datePublished": "2026-06-06"}</script>
   
 
   
@@ -7573,41 +7573,20 @@
 <li>After installation, services appear in the <strong>Services</strong> dropdown in the top navigation bar.</li>
 </ol>
 <p><strong>Verify services are running:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># SSH to any ND node:</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>acs<span class="w"> </span>services<span class="w"> </span>status
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># NDFC and NDI should show Running</span>
+<p>Log in to a node as <code>rescue-user</code>, then run:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>acs<span class="w"> </span>health
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>acs<span class="w"> </span>show<span class="w"> </span>cluster
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>acs<span class="w"> </span>show<span class="w"> </span>nodes
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>acs<span class="w"> </span>version
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Service Name                          Status
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>--------------------------------------------
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>NDFC                                  Running
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>NDI                                   Running
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>PostgreSQL                            Running
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Elasticsearch                         Running
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Kafka                                 Running
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Redis                                 Running
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>Consul                                Running
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>Vault                                 Running
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Connection refused</code></td>
-<td>Verify SSH connectivity to the ND node and ensure the management IP is reachable with <code>ping</code>.</td>
-</tr>
-<tr>
-<td><code>NDFC.*Failed</code>** or **<code>NDI.*Failed</code></td>
-<td>Restart the affected service with <code>acs services restart &lt;service-name&gt;</code> and check logs with <code>acs logs tail &lt;service-name&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Don't reset a cluster that isn't healthy</p>
+<p><code>acs reboot clean</code> <strong>erases all Nexus Dashboard data on the node</strong>, and
+<code>acs reboot factory-reset</code> resets the node. Don't use either to fix an unhealthy
+cluster: you could permanently lose data. Contact Cisco TAC instead. On a
+single-node cluster, <code>acs reboot clean</code> can also break the cluster (CSCwt42224).</p>
 </div>
 <p><strong>Access NDFC:</strong></p>
 <p>Navigate to <strong>Services &gt; Nexus Dashboard Fabric Controller</strong>. The NDFC interface opens within Nexus Dashboard. First launch may take 2–3 minutes while NDFC initializes its internal database.</p>
@@ -7645,45 +7624,12 @@
 <li>Navigate to <strong>Admin &gt; Sites</strong>. The site added above should show <strong>Connectivity: Reachable</strong>.</li>
 </ol>
 <p><strong>Service health:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>acs<span class="w"> </span>services<span class="w"> </span>status
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># All installed services should show "Running" with no restarts</span>
+<p>Log in to a node as <code>rescue-user</code>, then run:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>acs<span class="w"> </span>health
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>acs<span class="w"> </span>show<span class="w"> </span>nodes
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Service                          Status      Restarts    Uptime
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>--------------------------------------------------------------------
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>nexus-dashboard                  Running     0           45d 3h 22m
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>cisco-app-network-assurance      Running     0           45d 3h 15m
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>cisco-app-connectivity           Running     0           45d 3h 10m
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>cisco-app-telemetry              Running     1           44d 18h 5m
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>cisco-app-compliance             Running     0           45d 2h 58m
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>cisco-app-security               Running     0           45d 3h 1m
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>--------------------------------------------------------------------
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>All services operational. No critical alerts.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unable to connect to ACS daemon on localhost:8443</code></td>
-<td>Verify the Nexus Dashboard cluster is fully initialized with <code>acs cluster status</code> and wait for all nodes to reach "Ready" state.</td>
-</tr>
-<tr>
-<td><code>Service 'cisco-app-network-assurance' shows status Unknown</code></td>
-<td>Restart the affected service with <code>acs services restart cisco-app-network-assurance</code> and confirm recovery with a follow-up status check.</td>
-</tr>
-<tr>
-<td><code>High restart count detected: cisco-app-telemetry (15 restarts)</code></td>
-<td>Check service logs with <code>acs services logs cisco-app-telemetry --tail 100</code> to identify memory leaks or configuration issues, then contact Cisco TAC if restarts continue.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <p><strong>NDFC fabric connectivity:</strong></p>
 <ol>
 <li>Open <strong>Services &gt; NDFC</strong>.</li>
@@ -7739,7 +7685,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 09:43:07 UTC"><span class="timeago" datetime="2026-11-29T09:43:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 09:43:07 UTC">2026-11-29</span>
   </span>
 
     
