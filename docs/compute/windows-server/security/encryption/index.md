@@ -177,19 +177,17 @@ Set-ItemProperty -Path "$tls13\Client" -Name "Enabled" -Value 1 -Type DWord
 ### Disable Weak Cipher Suites
 
 ```powershell
-# Use IIS Crypto or the following registry method
-# Disable RC4
-$rc4 = "HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers"
-@("RC4 128/128","RC4 64/128","RC4 56/128","RC4 40/128") | ForEach-Object {
-    New-Item -Path "$rc4\$_" -Force
-    Set-ItemProperty -Path "$rc4\$_" -Name "Enabled" -Value 0 -Type DWord
+# Some key names contain "/". Use reg.exe: PowerShell registry paths can treat "/" as a separator.
+# Test with your applications first, then restart the server.
+$base = "HKLM\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers"
+$weak = "RC4 128/128","RC4 64/128","RC4 56/128","RC4 40/128","DES 56/56","Triple DES 168"
+foreach ($name in $weak) {
+    reg.exe add "$base\$name" /v Enabled /t REG_DWORD /d 0 /f
+    if ($LASTEXITCODE -ne 0) { throw "Could not disable $name" }
 }
 
-# Disable DES and 3DES
-@("DES 56/56","Triple DES 168") | ForEach-Object {
-    New-Item -Path "$rc4\$_" -Force
-    Set-ItemProperty -Path "$rc4\$_" -Name "Enabled" -Value 0 -Type DWord
-}
+# Check every key: Enabled must be 0x0
+foreach ($name in $weak) { reg.exe query "$base\$name" /v Enabled }
 
 # Set preferred cipher suite order (adjust for your requirements)
 $cipherOrder = @(

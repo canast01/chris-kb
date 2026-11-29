@@ -202,7 +202,7 @@ Install-WindowsUpdate -AcceptAll -AutoReboot
 Install-WindowsUpdate -Category "Security Updates" -AcceptAll -AutoReboot
 
 # Install specific KB
-Install-WindowsUpdate -KBArticleID KB5034440 -AcceptAll
+Install-WindowsUpdate -KBArticleID <KBxxxxxxx> -AcceptAll
 ```
 
 ### WSUS — Force Client Update Cycle
@@ -244,7 +244,7 @@ Test-PendingReboot
 (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion").CurrentBuild
 
 # Confirm critical services are running
-Get-Service -Name W32tm, WinRM, EventLog, Netlogon, NTDS -ErrorAction SilentlyContinue |
+Get-Service -Name W32Time, WinRM, EventLog, Netlogon, NTDS -ErrorAction SilentlyContinue |
     Select-Object Name, Status
 
 # Check for any new failed services
@@ -311,13 +311,13 @@ Configure Windows Time service to synchronise with a specified NTP server. Requi
 
 ```cmd
 :: Stop the time service before reconfiguring
-net stop w32tm
+net stop w32time
 
 :: Configure manual NTP peers (use multiple servers separated by spaces)
 w32tm /config /manualpeerlist:"ntp1.example.local,0x8 ntp2.example.local,0x8" /syncfromflags:manual /reliable:yes /update
 
 :: Start the time service
-net start w32tm
+net start w32time
 
 :: Force an immediate sync
 w32tm /resync /force
@@ -352,6 +352,8 @@ Bring a new disk online, initialise it, partition it, format it, and assign a dr
 Get-Disk | Select-Object Number, FriendlyName, OperationalStatus, PartitionStyle,
     @{N="SizeGB"; E={[math]::Round($_.Size/1GB, 1)}}
 
+# WARNING: confirm the number, size and serial number first. The wrong disk can mean data loss.
+# Do not bring a cluster or shared SAN disk online unless you are sure this server should use it.
 # Bring the disk online (if Offline)
 Set-Disk -Number <DiskNumber> -IsOffline $false
 
@@ -370,6 +372,7 @@ Format-Volume -DriveLetter <Letter> -FileSystem NTFS -NewFileSystemLabel "DataDi
 diskpart
 list disk
 select disk <n>
+detail disk
 online disk
 attributes disk clear readonly
 convert gpt
@@ -544,7 +547,7 @@ Install-WindowsUpdate -AcceptAll -AutoReboot
 Install-WindowsUpdate -Category "Security Updates" -AcceptAll -AutoReboot
 
 # Install a specific KB
-Install-WindowsUpdate -KBArticleID KB5034440 -AcceptAll
+Install-WindowsUpdate -KBArticleID <KBxxxxxxx> -AcceptAll
 
 # Check pending reboot state
 Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired'
@@ -566,7 +569,7 @@ Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 10 HotFi
 
 ```powershell
 # Post-patch: confirm critical services are still running
-Get-Service -Name W32tm, WinRM, EventLog, Netlogon -ErrorAction SilentlyContinue |
+Get-Service -Name W32Time, WinRM, EventLog, Netlogon -ErrorAction SilentlyContinue |
     Select-Object Name, Status
 
 # Check for new failed auto-start services

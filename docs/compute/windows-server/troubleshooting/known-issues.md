@@ -38,7 +38,7 @@ storage -> resolution
 ## Before you begin
 
 - Windows Event Viewer (System, Application, Security logs) is the primary diagnostic source.
-- `Get-EventLog -LogName System -Newest 50 -EntryType Error` for recent errors.
+- `Get-WinEvent -FilterHashtable @{LogName='System'; Level=1,2} -MaxEvents 50` for recent errors.
 - For remote management issues, always check WinRM and firewall first.
 
 ## Remote Management
@@ -47,7 +47,7 @@ storage -> resolution
 |---|---|---|---|---|
 | `WinRM cannot complete the operation` | Windows Server 2019/2022 | WinRM service stopped or TCP 5985/5986 blocked | Enable WinRM: `winrm quickconfig`; verify TCP 5985 from management host | N/A |
 | RDP `The connection was denied` | All | Remote Desktop not enabled or Windows Firewall blocking 3389 | Enable RDP via `sysdm.cpl → Remote`; allow TCP 3389 in Windows Firewall | N/A |
-| `CredSSP encryption oracle remediation` RDP error | Windows 2019 | CredSSP protocol version mismatch between client and server (post-May 2018 patch) | Apply CredSSP patch to both client and server; or set `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\CredSSP\Parameters\AllowEncryptionOracle = 2` temporarily | Fully patched systems |
+| `CredSSP encryption oracle remediation` RDP error | Windows 2019 | CredSSP protocol version mismatch between client and server (post-May 2018 patch) | Apply CredSSP patch to both client and server; or set `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\CredSSP\Parameters\AllowEncryptionOracle = 2` only as a short-term last resort: it leaves connections open to attack. Set it back as soon as both sides are patched | Fully patched systems |
 
 ## Patching
 
@@ -61,7 +61,7 @@ storage -> resolution
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| Disk `Online (Errors)` in Disk Management | All | File system errors on volume | Run: `chkdsk /f /r <drive>:` | N/A |
+| Disk `Online (Errors)` in Disk Management | All | File system errors on volume | Check the disk hardware and make sure there is a good backup. Start with a read-only `chkdsk <drive>:`; plan downtime before running `chkdsk <drive>: /f` | N/A |
 | Storage Spaces `Degraded` after disk replacement | Windows Server 2019/2022 | New disk not added to Storage Pool automatically | Add disk to pool: `Add-PhysicalDisk -StoragePoolFriendlyName <pool> -PhysicalDisks <disk>` | N/A |
 
 ## See also

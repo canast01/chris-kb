@@ -114,7 +114,8 @@ Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Lsa" `
 ```
 ```powershell
 ## On the management workstation — install LAPS tools
-## Requires LAPS MSI or Windows LAPS (built into Windows Server 2019+ / Windows 11 22H2+)
+## Uses Windows LAPS, which is built into updated Windows Server 2019 and later.
+## Legacy Microsoft LAPS is deprecated.
 
 ## Extend the AD schema (run once as Schema Admin)
 Update-LapsADSchema
@@ -133,8 +134,11 @@ Set-LapsADReadPasswordPermission -Identity "OU=Servers,DC=corp,DC=local" `
 ## Retrieve the current local admin password for a computer
 Get-LapsADPassword -Identity "SERVER01" -AsPlainText
 
-## Force immediate rotation
-Reset-LapsPassword -Identity "SERVER01"
+## Expire the password now; SERVER01 changes it when it next processes its LAPS policy
+Set-LapsADPasswordExpirationTime -Identity "SERVER01"
+
+## Or change it immediately by running this on SERVER01 itself:
+## Reset-LapsPassword
 
 ## View password expiry
 Get-LapsADPassword -Identity "SERVER01" | Select-Object ComputerName, ExpirationTimestamp

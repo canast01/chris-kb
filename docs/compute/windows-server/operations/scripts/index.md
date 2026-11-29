@@ -97,14 +97,26 @@ param(
 
 $since = (Get-Date).AddHours(-$HoursBack)
 
-Get-WinEvent -FilterHashtable @{
-    LogName   = $LogName
-    Id        = $EventIDs
-    StartTime = $since
-} -ErrorAction SilentlyContinue |
+# Remove the last report, so old results are never mistaken for new ones
+if (Test-Path $Output) { Remove-Item $Output -ErrorAction Stop }
+
+try {
+    $events = @(Get-WinEvent -FilterHashtable @{
+        LogName   = $LogName
+        Id        = $EventIDs
+        StartTime = $since
+    } -ErrorAction Stop)
+} catch {
+    # "No matching events" is a valid result. Anything else is a real failure.
+    if ($_.FullyQualifiedErrorId -notlike 'NoMatchingEventsFound*') { throw }
+    Write-Host "No matching events found"
+    exit 0
+}
+
+$events |
     Select-Object TimeCreated, Id, LevelDisplayName, ProviderName,
         @{N="Message"; E={ $_.Message -replace '\s+', ' ' }} |
-    Export-Csv -Path $Output -NoTypeInformation
+    Export-Csv -Path $Output -NoTypeInformation -ErrorAction Stop
 Write-Host "Exported to $Output"
 ```
 
@@ -241,6 +253,7 @@ param(
 Set-StrictMode -Version Latest
 
 $AllCerts = [System.Collections.Generic.List[PSObject]]::new()
+$Failed   = [System.Collections.Generic.List[string]]::new()
 
 $CertScript = {
     param($WarnDays, $CritDays)
@@ -315,13 +328,15 @@ foreach ($Server in $Servers) {
             ComputerName = $Server
             ScriptBlock  = $CertScript
             ArgumentList = $WarnDays, $CritDays
+            ErrorAction  = "Stop"
         }
         if ($Credential) { $params['Credential'] = $Credential }
-        $certs = Invoke-Command @params
-        $AllCerts.AddRange($certs)
+        $certs = @(Invoke-Command @params)
+        foreach ($c in $certs) { $AllCerts.Add($c) }
         Write-Host " OK ($($certs.Count) certs)" -ForegroundColor Green
     } catch {
         Write-Host " FAILED: $($_.Exception.Message)" -ForegroundColor Red
+        $Failed.Add($Server)
     }
 }
 
@@ -330,16 +345,18 @@ Write-Host ""
 $AllCerts | Sort-Object DaysLeft |
     Format-Table Server, Subject, Expiry, DaysLeft, Severity, Service -AutoSize
 
-$CritList = $AllCerts | Where-Object { $_.Severity -eq 'CRITICAL' }
-$WarnList = $AllCerts | Where-Object { $_.Severity -eq 'WARNING' }
+$CritList = @($AllCerts | Where-Object { $_.Severity -eq 'CRITICAL' })
+$WarnList = @($AllCerts | Where-Object { $_.Severity -eq 'WARNING' })
 
-Write-Host "CRITICAL ($($CritList.Count))  |  WARNING ($($WarnList.Count))  |  Total scanned: $($AllCerts.Count)"
+Write-Host "CRITICAL ($($CritList.Count))  |  WARNING ($($WarnList.Count))  |  Total scanned: $($AllCerts.Count)  |  Servers not checked: $($Failed.Count)"
 
 # Email report if there are any alerts and SMTP is configured
-if (($CritList.Count -gt 0 -or $WarnList.Count -gt 0) -and $SmtpServer -and $AlertEmail) {
-    $Subject = "Certificate Expiry Alert: $($CritList.Count) CRITICAL, $($WarnList.Count) WARNING"
+if (($CritList.Count -gt 0 -or $WarnList.Count -gt 0 -or $Failed.Count -gt 0) -and $SmtpServer -and $AlertEmail) {
+    $Subject = "Certificate Expiry Alert: $($CritList.Count) CRITICAL, $($WarnList.Count) WARNING, $($Failed.Count) NOT CHECKED"
     $Body = "Certificate Expiry Monitor Report`n"
     $Body += "Generated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')`n`n"
+
+    if ($Failed.Count -gt 0) { $Body += "NOT CHECKED: $($Failed -join ', ')`n`n" }
 
     $Body += "CRITICAL (expiring within $CritDays days):`n"
     foreach ($c in $CritList) {
@@ -351,10 +368,16 @@ if (($CritList.Count -gt 0 -or $WarnList.Count -gt 0) -and $SmtpServer -and $Ale
         $Body += "  $($c.Server) | $($c.Subject) | Expires: $($c.Expiry) ($($c.DaysLeft) days) | $($c.Service)`n"
     }
 
+    # Send-MailMessage is obsolete and can't guarantee a secure connection.
+    # Replace it with your approved mail or alerting tool.
     Send-MailMessage -To $AlertEmail -From $FromEmail -Subject $Subject `
-        -Body $Body -SmtpServer $SmtpServer
+        -Body $Body -SmtpServer $SmtpServer -ErrorAction Stop
     Write-Host "Alert email sent to $AlertEmail"
 }
+
+if ($Failed.Count -gt 0 -or $CritList.Count -gt 0) { exit 2 }
+if ($WarnList.Count -gt 0) { exit 1 }
+exit 0
 ```
 
 ### How to run this script — step by step
@@ -446,7 +469,7 @@ Check that required services are running across a server fleet. Optionally attem
 # Define $ServiceMap to match your environment.
 
 param(
-    [bool]$AttemptRestart = $false,
+    [switch]$AttemptRestart,
     [System.Management.Automation.PSCredential]$Credential
 )
 
@@ -503,6 +526,7 @@ foreach ($Server in $ServiceMap.Keys) {
                     return [PSCustomObject]@{ Status = $s.Status.ToString(); StartType = $s.StartType.ToString() }
                 }
                 ArgumentList = $ServiceName
+                ErrorAction  = "Stop"
             }
             if ($Credential) { $params['Credential'] = $Credential }
             $svcInfo = Invoke-Command @params
@@ -512,22 +536,27 @@ foreach ($Server in $ServiceMap.Keys) {
 
             if ($svcInfo.Status -ne 'Running' -and $svcInfo.StartType -eq 'Automatic') {
                 Write-Log "STOPPED (Automatic): $Server/$ServiceName" -Level "WARN"
-                $script:ExitCode = 1
+                if ($ExitCode -lt 1) { $script:ExitCode = 1 }
 
                 if ($AttemptRestart) {
                     Write-Log "Attempting restart of $ServiceName on $Server..." -Level "WARN"
                     try {
                         $restartParams = @{
                             ComputerName = $Server
-                            ScriptBlock  = { param($svc) Restart-Service -Name $svc -Force }
+                            ScriptBlock  = {
+                                param($svc)
+                                Restart-Service -Name $svc -ErrorAction Stop
+                                (Get-Service -Name $svc).WaitForStatus("Running", "00:01:00")
+                            }
                             ArgumentList = $ServiceName
+                            ErrorAction  = "Stop"
                         }
                         if ($Credential) { $restartParams['Credential'] = $Credential }
                         Invoke-Command @restartParams
                         $result.Restarted = $true
-                        Write-Log "Restart submitted for $ServiceName on $Server." -Level "WARN"
+                        Write-Log "Restarted $ServiceName on $Server." -Level "WARN"
                     } catch {
-                        Write-Log "Restart FAILED for $ServiceName on $Server: $($_.Exception.Message)" -Level "ERROR"
+                        Write-Log "Restart FAILED for $ServiceName on ${Server}: $($_.Exception.Message)" -Level "ERROR"
                         $result.Error = $_.Exception.Message
                     }
                 }
@@ -535,7 +564,7 @@ foreach ($Server in $ServiceMap.Keys) {
         } catch {
             $result.Status = "ERROR"
             $result.Error  = $_.Exception.Message
-            Write-Log "ERROR checking $ServiceName on $Server: $($_.Exception.Message)" -Level "ERROR"
+            Write-Log "ERROR checking $ServiceName on ${Server}: $($_.Exception.Message)" -Level "ERROR"
             $script:ExitCode = 2
         }
 
@@ -548,9 +577,9 @@ Write-Host ""
 Write-Host "=== Service Status Summary ===" -ForegroundColor Cyan
 $AllResults | Format-Table Server, Service, Status, StartType, Restarted -AutoSize
 
-$NotRunning = $AllResults | Where-Object { $_.Status -ne 'Running' }
+$NotRunning = @($AllResults | Where-Object { $_.Status -ne 'Running' })
 if ($NotRunning.Count -gt 0) {
-    Write-Host "Not Running:" -ForegroundColor Red
+    Write-Host "Not running when checked:" -ForegroundColor Red
     $NotRunning | ForEach-Object {
         Write-Host "  $($_.Server)/$($_.Service): $($_.Status) (Restarted: $($_.Restarted))" -ForegroundColor Red
     }
@@ -670,20 +699,23 @@ echo Log file: %LOGFILE%
 echo.
 
 REM Run the PowerShell script with execution policy bypass
-REM Output goes to both the console window and the log file
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0%PS_SCRIPT%" 2>&1 | tee "%LOGFILE%"
+REM Save the output and exit code, then show the log
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0%PS_SCRIPT%" > "%LOGFILE%" 2>&1
+set RC=%errorlevel%
+type "%LOGFILE%"
 
-if %errorlevel% equ 0 (
+if %RC% equ 0 (
     echo.
     echo Script completed successfully.
     echo Log saved to: %LOGFILE%
 ) else (
     echo.
-    echo Script FAILED with exit code %errorlevel%.
+    echo Script FAILED with exit code %RC%.
     echo Review the log at: %LOGFILE%
 )
 
 pause
+exit /b %RC%
 ```
 
 ### How to run this script — step by step
@@ -817,7 +849,7 @@ foreach ($r in $results) {
     if ($r.Status -ne "OK") {
         Write-Host "Installing $($r.Name)..." -ForegroundColor Yellow
         try {
-            Install-Module -Name $r.Name -MinimumVersion $r.Required -Scope $InstallScope -Force -AllowClobber
+            Install-Module -Name $r.Name -MinimumVersion $r.Required -Scope $InstallScope -Force -AllowClobber -ErrorAction Stop
             Write-Host "  $($r.Name) installed successfully." -ForegroundColor Green
         } catch {
             Write-Host "  ERROR installing $($r.Name): $_" -ForegroundColor Red

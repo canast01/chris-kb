@@ -62,7 +62,8 @@ Get-PSDrive -PSProvider FileSystem | Select-Object Name,
 Get-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' }
 
 # 5. Event log errors — last 24 hours
-Get-EventLog -LogName System -EntryType Error -After (Get-Date).AddHours(-24) | Select-Object -First 20
+Get-WinEvent -FilterHashtable @{ LogName = 'System'; Level = 1, 2; StartTime = (Get-Date).AddHours(-24) } |
+    Select-Object -First 20 TimeCreated, Id, ProviderName, Message
 
 # 6. CPU and memory snapshot
 Get-Counter '\Processor(_Total)\% Processor Time', '\Memory\Available MBytes'

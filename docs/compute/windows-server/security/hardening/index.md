@@ -73,6 +73,7 @@ Add-MpPreference -AttackSurfaceReductionRules_Ids 5BEB7EFE-FD9A-4556-801D-275E5F
 # Enable firewall on all profiles
 Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True
 
+# WARNING: confirm the rules you need for remote access (RDP, WinRM) exist and work first.
 # Set default inbound to block, outbound to allow
 Set-NetFirewallProfile -Profile Domain,Private,Public `
   -DefaultInboundAction Block -DefaultOutboundAction Allow
@@ -129,9 +130,10 @@ Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\W
 # Restrict RDP to specific users
 # Add users to "Remote Desktop Users" group only — do not grant Domain Admins direct RDP
 
-# Disable RDP if not needed
-Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server" `
-  -Name "fDenyTSConnections" -Value 1
+# WARNING: this turns RDP off and can lock you out. Run it separately, and only if RDP is
+# not needed and you have tested console or other remote access.
+# Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server" `
+#   -Name "fDenyTSConnections" -Value 1
 ```
 ```powershell
 # Disable storing of LAN Manager hash (empty string policy ensures no LM hash stored)
@@ -140,6 +142,7 @@ Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Lsa" `
 
 # Enable Protected Users security group for privileged accounts
 # Members cannot use NTLM, cannot delegate credentials, tickets expire in 4 hours
+# Test with one account first, and never add service or computer accounts
 Add-ADGroupMember -Identity "Protected Users" -Members "jsmith","admin.jsmith"
 
 # Enable Credential Guard (see Authentication page for full steps)

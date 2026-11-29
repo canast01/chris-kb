@@ -36,7 +36,7 @@ A: Enable via GPO: Computer Configuration → Administrative Templates → Syste
 A: Use SCCM/WSUS deployment rings. Patch dev → test → prod with 1-week gaps. For clustered workloads, use Cluster-Aware Updating (CAU). Always test patches in a lower environment first.
 
 **Q: What is the correct procedure to add a new data disk to Windows Server?**
-A: Attach disk, then in Disk Management: right-click → Online → Initialize → New Simple Volume. For scripting: `Get-Disk | Where PartitionStyle -eq 'RAW' | Initialize-Disk -PartitionStyle GPT | New-Partition -AssignDriveLetter -UseMaximumSize | Format-Volume`.
+A: Attach disk, then in Disk Management: right-click → Online → Initialize → New Simple Volume. For scripting, find the disk with `Get-Disk`, confirm its number, size and serial number, then set up only that disk by number. Never pipe every RAW disk into `Initialize-Disk`: the list can include shared or SAN disks. See [Procedures](procedures/index.md).
 
 ## Troubleshooting
 

@@ -19,11 +19,12 @@ pwsh --version
 Get-Module -ListAvailable | Where-Object { $_.RepositorySourceLocation } |
     Select-Object -ExpandProperty Name -Unique |
     ForEach-Object {
+        $name = $_   # inside catch, $_ is the error
         try {
-            Update-Module $_ -Confirm:$false -ErrorAction Stop
-            Write-Host "Updated: $_" -ForegroundColor Green
+            Update-Module $name -Confirm:$false -ErrorAction Stop
+            Write-Host "Updated: $name" -ForegroundColor Green
         } catch {
-            Write-Warning "Skipped $_: $($_.Exception.Message)"
+            Write-Warning "Skipped ${name}: $($_.Exception.Message)"
         }
     }
 ```

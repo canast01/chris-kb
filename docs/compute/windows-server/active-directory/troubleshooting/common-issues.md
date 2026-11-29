@@ -194,7 +194,7 @@ w32tm /query /peers
 
 # Configure a workstation to use the domain hierarchy
 w32tm /config /syncfromflags:domhier /update
-net stop w32tm && net start w32tm
+net stop w32time && net start w32time
 ```
 
 ## Event Log References

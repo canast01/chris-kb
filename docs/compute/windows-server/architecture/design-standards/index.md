@@ -193,11 +193,9 @@ Security-only patches with CVSS 9.0+ are applied out-of-band within 72 hours, re
 The built-in `Administrator` account must be renamed and a strong random password set via LAPS (Local Administrator Password Solution). LAPS must be deployed and reporting to AD before build sign-off.
 
 ```powershell
-# Verify LAPS is installed and reporting
-Get-AdmPwdPassword -ComputerName dc1wsqlprd01
-
-# Check LAPS client is installed
-Get-WmiObject -Namespace root\cimv2 -Class Win32_Product | Where-Object { $_.Name -like "*LAPS*" }
+# Check that Windows LAPS has saved a password to AD (does not show the password)
+Get-LapsADPassword -Identity dc1wsqlprd01 |
+    Select-Object ComputerName, Account, ExpirationTimestamp
 ```
 
 Additional local accounts:
@@ -228,7 +226,7 @@ Security event log size must be set to a minimum of 1 GB. Logs are forwarded to 
 auditpol /get /category:*
 
 # Check event log size
-Get-EventLog -LogName Security | Select-Object -ExpandProperty MaximumKilobytes
+(Get-WinEvent -ListLog Security).MaximumSizeInBytes / 1KB
 ```
 
 ## Build Completion Checklist

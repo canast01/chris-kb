@@ -96,8 +96,8 @@ wevtutil epl Application C:\Temp\Application-$(Get-Date -Format 'yyyyMMdd').evtx
 wevtutil epl "DNS Server" C:\Temp\DNS-$(Get-Date -Format 'yyyyMMdd').evtx
 
 # Get the last 50 System log errors as plain text (for pasting into the case description)
-Get-EventLog -LogName System -EntryType Error,FailureAudit -Newest 50 |
-  Format-List TimeGenerated, EntryType, Source, EventID, Message |
+Get-WinEvent -FilterHashtable @{ LogName = 'System'; Level = 1, 2 } -MaxEvents 50 |
+  Format-List TimeCreated, LevelDisplayName, ProviderName, Id, Message |
   Out-File C:\Temp\system-errors-$(Get-Date -Format 'yyyyMMdd').txt
 ```
 
@@ -227,8 +227,8 @@ Blast radius: Application service unavailable; 50 users affected
 ```powershell
 # Current server state — paste into every case update
 Get-ComputerInfo | Select-Object WindowsBuildLabEx, OsInstallDate, CsUptime
-Get-EventLog -LogName System -EntryType Error,FailureAudit -Newest 20 |
-  Select-Object TimeGenerated, EntryType, Source, EventID, Message | Format-List
+Get-WinEvent -FilterHashtable @{ LogName = 'System'; Level = 1, 2 } -MaxEvents 20 |
+  Select-Object TimeCreated, LevelDisplayName, ProviderName, Id, Message | Format-List
 
 # Crash dump summary (copy output to paste into case)
 Get-ChildItem -Path "$env:SystemRoot\Minidump\" -ErrorAction SilentlyContinue |

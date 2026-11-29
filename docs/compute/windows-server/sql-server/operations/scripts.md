@@ -27,22 +27,26 @@ SQL Server automation scripts — PowerShell backup rotation, index maintenance,
 ```powershell
 # /opt/scripts/sql-backup.ps1
 $Server = "localhost"
+# Stop on any error, so a failed backup never reaches the cleanup step
+$ErrorActionPreference = "Stop"
 $BackupRoot = "D:\Backup\$(Get-Date -Format yyyy-MM-dd)"
 New-Item -ItemType Directory -Force -Path $BackupRoot | Out-Null
 
 $Databases = Invoke-Sqlcmd -ServerInstance $Server -Query `
-  "SELECT name FROM sys.databases WHERE state_desc = 'ONLINE' AND name NOT IN ('tempdb')"
+  "SELECT name FROM sys.databases WHERE state_desc = 'ONLINE' AND name NOT IN ('tempdb')" `
+  -AbortOnError -ErrorAction Stop
+if (-not $Databases) { throw "No databases found to back up" }
 
 foreach ($db in $Databases) {
     $BackupFile = "$BackupRoot\$($db.name).bak"
     Backup-SqlDatabase -ServerInstance $Server -Database $db.name `
-      -BackupFile $BackupFile -CompressionOption On -CheckSum
+      -BackupFile $BackupFile -CompressionOption On -CheckSum -ErrorAction Stop
     Write-Output "Backed up: $($db.name) → $BackupFile"
 }
 
-# Rotate: delete backups older than 14 days
-Get-ChildItem "D:\Backup\" -Recurse -Directory |
-  Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-14) } |
+# Rotate: delete only dated folders (yyyy-MM-dd) older than 14 days
+Get-ChildItem "D:\Backup\" -Directory |
+  Where-Object { $_.Name -match '^\d{4}-\d{2}-\d{2}$' -and $_.LastWriteTime -lt (Get-Date).AddDays(-14) } |
   Remove-Item -Recurse -Force
 ```
 

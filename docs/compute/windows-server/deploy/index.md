@@ -310,7 +310,7 @@ Confirm the baseline GPO appears under `Applied Group Policy Objects`.
 
 ```powershell
 # Check for recent errors in the System log
-Get-EventLog -LogName System -EntryType Error -Newest 10
+Get-WinEvent -FilterHashtable @{ LogName = 'System'; Level = 1, 2 } -MaxEvents 10
 
 # Confirm domain membership
 (Get-WmiObject Win32_ComputerSystem).Domain
@@ -331,7 +331,7 @@ Test-NetConnection -ComputerName <server> -Port 3389
 Test-WSMan -ComputerName <server>
 ```
 
-All checks should return the expected values with no errors. Resolve any `Get-EventLog` errors before handing the server off for role configuration.
+All checks should return the expected values with no errors. Resolve any event log errors before handing the server off for role configuration.
 
 ---
 

@@ -7126,7 +7126,19 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     in a03e206eb4. Follow-up: run the new SQL on PG 15-19; move or merge the copied
     MySQL/PostgreSQL/SQL Server content; update installs to a newer major version (they
     use 16, still supported); pg_upgrade steps, sample output, pt-table-sync, SVG text.
-- [ ] compute/windows-server
+- [x] compute/windows-server
+  - B1 (2026-11-29): targeted review against Microsoft docs. **No PowerShell or batch code
+    was run** (no PowerShell on this Mac; a portable download was blocked by the permission
+    check). Fixed the W32Time service name, the all-RAW-disks command, the RC4/DES cipher
+    steps, Windows LAPS commands, the RDP lockout risk, event log queries, the "$Server:"
+    parse error, certificate and service monitor failure handling, and batch exit codes.
+    Also fixed "$_:" in automation/powershell, and the SQL Server backup script (it could
+    delete old backups after a failed backup). Follow-up: run these scripts on a test
+    Windows server, and check whether the old cipher steps created the wrong keys;
+    Windows Server 2025 pass ("Applies to" unchanged); Get-EventLog
+    in active-directory and sql-server (AD pages also mix "Directory Service" and
+    "Directory Services"); New-Item -Force on registry keys; PowerCLI module name;
+    sample output; SVG text.
 - [ ] compute/windows-server/active-directory
 - [ ] compute/windows-server/sql-server
 - [ ] itsm/confluence

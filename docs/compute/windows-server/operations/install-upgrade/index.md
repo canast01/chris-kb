@@ -83,7 +83,7 @@ Install-WindowsUpdate -AcceptAll -AutoReboot
 Install-WindowsUpdate -Category "Security Updates" -AcceptAll -AutoReboot
 
 # Install specific KB
-Install-WindowsUpdate -KBArticleID KB5034440 -AcceptAll
+Install-WindowsUpdate -KBArticleID <KBxxxxxxx> -AcceptAll
 ```
 
 ### WSUS — Force Client Update Cycle
@@ -135,7 +135,7 @@ Test-PendingReboot
 (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion").CurrentBuild
 
 # Confirm critical services are running
-Get-Service -Name W32tm, WinRM, EventLog, Netlogon, NTDS -ErrorAction SilentlyContinue |
+Get-Service -Name W32Time, WinRM, EventLog, Netlogon, NTDS -ErrorAction SilentlyContinue |
     Select-Object Name, Status
 
 # Check for any new failed services
