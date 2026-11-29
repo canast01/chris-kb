@@ -246,6 +246,8 @@ SnapMirror replicates volumes asynchronously to a destination cluster or SVM. Th
 
 ### DR Failover Sequence
 
+This shows an **unplanned** failover, when the source is down.
+
 ```mermaid
 sequenceDiagram
     participant Admin
@@ -264,12 +266,17 @@ sequenceDiagram
     DRHosts-->>Admin: I/O active on DR site
 
     Note over SrcCluster,DstCluster: Primary site recovered
-    Admin->>DstCluster: snapmirror resync (DR→Primary)
-    Admin->>SrcCluster: snapmirror break (Primary)
-    Admin->>DstCluster: snapmirror resync (restore original)
+    Note over Admin,DstCluster: Stop. Confirm which copy is correct,<br/>then follow the SnapMirror failback steps
 ```
 
 ### Standard Failover Procedure
+
+!!! danger "For a planned failover, use the SnapMirror steps"
+    If the source still works, follow the
+    [planned failover steps](../../../snapmirror/operations/procedures/). Stop all writes,
+    then run a final update and check that it worked **before** the break. Without this,
+    **newer data could be missing from the destination**. If the source is down, use the
+    unplanned failover steps on that page.
 
 ```bash
 # 1. Confirm the relationship state and last successful transfer
@@ -315,43 +322,13 @@ Volume cluster2_svm:prod_vol_dr mounted at junction path /prod_vol_dr
     | `Error: command failed: junction path already exists` | Use a different junction path or remove the existing mount point before mounting the destination volume. |
 ### Resync After Primary Recovery
 
-When the primary site is restored, resync re-establishes the replication relationship. The resync operation is incremental — only changed blocks since the failover are transferred.
+!!! danger "Resync can delete newer data"
+    The old steps ran a resync and then a break, without stopping writes to the DR copy or
+    running a final update. **Newer data could be lost.** Before you resync, confirm which
+    copy has the correct data, and keep a separate backup.
 
-```bash
-# After returning to primary, reverse-resync from DR back to primary
-# (makes primary the destination, DR the temporary source)
-snapmirror resync -source-path <dest_svm>:<dest_vol> \
-    -destination-path <src_svm>:<src_vol>
+Follow the [SnapMirror resync and failback steps](../../../snapmirror/operations/procedures/).
 
-# After data is synced back, reverse the relationship to restore original direction
-snapmirror break -destination-path <src_svm>:<src_vol>
-snapmirror resync -destination-path <dest_svm>:<dest_vol>
-```
-
-
-```text title="Expected output"
-Operation is queued: snapmirror resync to destination "cluster2://dr_svm/dr_volume".
-[Job 1234] Job succeeded: snapmirror resync completed.
-Transfer size: 2.4GB
-Last transfer duration: 00:12:34
-Healthy: true
-
-Operation is queued: snapmirror break for destination "cluster1://prod_svm/prod_volume".
-[Job 1235] Job succeeded: snapmirror break completed.
-SnapMirror relationship broken.
-
-Operation is queued: snapmirror resync to destination "cluster2://dr_svm/dr_volume".
-[Job 1236] Job succeeded: snapmirror resync completed.
-Transfer size: 156MB
-Last transfer duration: 00:03:12
-Healthy: true
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: relationship does not exist` | Verify the source and destination paths are correctly formatted as `svm_name:volume_name` and that the SnapMirror relationship exists. |
-    | `Error: command failed: destination is not a SnapMirror destination` | Ensure the break command targets the correct destination path and that the relationship is in a valid state before breaking. |
 ### SVM DR (Full SVM Failover)
 
 SVM DR replicates the entire SVM configuration — namespace, NFS exports, CIFS shares, LIF configuration, and data volumes — to a destination SVM. This enables full site failover including protocol configuration, not just volume data.

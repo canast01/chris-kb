@@ -2,278 +2,162 @@
 tags:
   - netapp
   - operations
-description: "Install & Upgrade reference covering Keystone Collector Deployment, Upgrade Keystone Collector, Add a New ONTAP Array to Keystone, Remove an Array from..."
+description: "How to install, set up and update Keystone Collector."
 ---
 # NetApp Keystone — Install & Upgrade
 
 <div class="kb-summary">
-Install & Upgrade reference covering Keystone Collector Deployment, Upgrade Keystone Collector, Add a New ONTAP Array to Keystone, Remove an Array from Keystone, Post-Upgrade Validation.
+How to install, set up and update Keystone Collector.
 
 *Applies to: Keystone STaaS*
 </div>
-![NetApp Keystone — Install & Upgrade](../../../../../assets/storage-netapp-keystone-operations-install-upgrade.svg)
+
+```d2
+direction: down
+
+check_the_requirements: "Check the requirements" {shape: rectangle}
+verify_the_download: "Verify the download" {shape: rectangle}
+install_and_configure: "Install and configure" {shape: rectangle}
+check_the_first_upload: "Check the first upload" {shape: rectangle}
+
+check_the_requirements -> verify_the_download
+verify_the_download -> install_and_configure
+install_and_configure -> check_the_first_upload
+```
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Agreement:** your Keystone agreement and who runs the service decide what applies to you
+- **Access:** use your own account, with only the access you need
+- **Changes:** get approval, and check with your KSM (Keystone Success Manager) or partner
+- **Testing:** these steps follow NetApp's docs, but **weren't run on a real Keystone system**
 
 ---
 
 ## Keystone Collector Deployment
 
-The Keystone Collector is deployed as an OVA on vSphere. It collects usage data from ONTAP arrays and reports to the Keystone portal.
+These steps are for **standard mode**. For sites with limited or no internet access, use
+[NetApp's private mode setup](https://docs.netapp.com/us-en/keystone-staas/dark-sites/configure-collector.html).
 
-### Prerequisites
+### Requirements
 
-| Requirement | Specification |
+| | vSphere | Linux |
+|---|---|---|
+| Platform | vCenter and ESXi **8.0 or later** | Debian 12, RHEL 8.6 or a later 8.x version, or RHEL 9.0 or later. CentOS 7 is for existing setups only |
+| CPU | 1 | 2 |
+| Memory | 2 GB | 4 GB |
+| Disk | 20 GB | 50 GB |
+
+- **ONTAP:** 9.8 or later
+- **Unified Manager, if you use it:** later than 9.10 and **earlier than 9.16P2**
+- **StorageGRID, if you use it:** 11.6.0 or later. The Collector can't measure usage if
+  **single sign-on (SSO)** is turned on
+- **vSphere 8.0 Update 1:** the Collector VM may not start. Read NetApp's
+  [known limitations](https://docs.netapp.com/us-en/keystone-staas/release-notes/known-limitations.html) first
+- **Network:** check the [ports](../../architecture/ports/)
+
+Linux has more package and Python requirements. Sources:
+[vSphere](https://docs.netapp.com/us-en/keystone-staas/installation/vapp-prereqs.html),
+[Linux](https://docs.netapp.com/us-en/keystone-staas/installation/linux-prereqs.html),
+[ONTAP and StorageGRID](https://docs.netapp.com/us-en/keystone-staas/installation/addl-req.html)
+
+### Service accounts
+
+Use a separate account with only the access it needs:
+
+| Usage collected from | Account |
 |---|---|
-| vSphere version | 6.7 U3+ or 7.x |
-| vCPU | 4 |
-| Memory | 12 GB |
-| Disk | 200 GB |
-| Network | HTTPS (443) outbound to NetApp cloud endpoints |
-| ONTAP version | 9.8+ recommended |
+| ONTAP directly | The `readonly` role and `http` access, with password sign-in |
+| Unified Manager | The **Operator** role. API Gateway must also be turned on |
+| Unified Manager performance data (optional) | A database user with the **Report Schema** role |
+| StorageGRID | A local user in a **read-only** admin group with the Tenant Accounts, Maintenance and Metrics Query permissions |
+
+Turning on API Gateway includes **restarting Unified Manager**, so plan for that. Source:
+[ONTAP and StorageGRID requirements](https://docs.netapp.com/us-en/keystone-staas/installation/addl-req.html)
 
 ### OVA Deployment Steps
 
-1. Download the Keystone Collector OVA from the NetApp Support portal
-2. Deploy OVA via vSphere Client → **File → Deploy OVF Template**
-3. Assign a static IP on the management network
-4. Power on and accept EULA at first boot
-5. Run initial setup wizard:
+1. Download the OVA using the link in
+   [NetApp's vSphere guide](https://docs.netapp.com/us-en/keystone-staas/installation/vapp-installation.html).
+2. In vSphere, choose **Deploy OVF Template** and select the OVA.
+3. On **Review details**, check the OVA is genuine and shows **(Trusted certificate)**. If
+   not, follow NetApp's certificate steps. **Don't ignore the warning.**
+4. Choose the storage and network, then enter the network settings and a temporary admin
+   password. vCenter stores this password in a form that **can be recovered**.
+5. Turn on the VM, connect with SSH and **change the password** when asked.
+6. In the Collector menu, set the proxy if you need one, then the host name, location and
+   NTP server.
+7. Go to **Maintenance > Update Collectors**, then restart the menu.
 
-```bash
-# SSH into Collector VM (default credentials in deployment guide)
-ssh admin@<collector-ip>
+### Linux installation
 
-# Run initial setup
-keystone-config setup
+Follow [NetApp's Linux guide](https://docs.netapp.com/us-en/keystone-staas/installation/linux-installation.html). For RPM systems,
+check the signing key's fingerprint **on that page**, and check the repository package's
+signature before you install it. **Stop if either one doesn't match.** RHEL 9 uses a
+different package name from other RPM systems.
 
-# Follow prompts:
-# - Enter Keystone portal credentials
-# - Add ONTAP array IPs and credentials
-# - Configure proxy if required
-# - Run validation
-keystone-config validate
-```
+## Set up usage collection
 
+1. Run `keystone-collector-tui`, then go to **Configure > KS-Collector**.
+2. Turn on usage collection for your storage, and enter its details and the service
+   account.
+3. Keep **Remove Private Data** on. This doesn't affect billing.
+4. Turn on **Start KS-Collector with System**, then save.
+5. On the main screen, check that the status is **Overall: Healthy**.
+6. Run the checks below, and confirm the first upload with NetApp.
 
-```text title="Expected output"
-admin@collector-ip's password: 
-Welcome to Keystone Configuration Tool v4.2.1
-================================================================
+Never put passwords in commands. Source:
+[Collector setup](https://docs.netapp.com/us-en/keystone-staas/installation/configuration.html)
 
-Keystone Configuration Setup
-================================================================
-
-Enter Keystone portal username: admin@company.com
-Enter Keystone portal password: 
-Keystone credentials validated successfully.
-
-Add ONTAP Array Configuration
-================================================================
-Enter ONTAP cluster IP [1.1.1.1]: 192.168.1.50
-Enter ONTAP admin username: clusteradmin
-Enter ONTAP admin password: 
-ONTAP cluster 'prod-cluster-01' discovered successfully.
-Add another ONTAP cluster? (y/n): n
-
-Proxy Configuration
-================================================================
-Configure HTTP proxy? (y/n): n
-
-Configuration saved to /etc/keystone/config.yaml
-Running validation...
-
-Validation Results
-================================================================
-✓ Keystone portal connectivity: PASSED
-✓ ONTAP cluster connectivity: PASSED (prod-cluster-01)
-✓ Network latency: PASSED (avg 12ms)
-✓ DNS resolution: PASSED
-✓ NTP synchronization: PASSED
-
-Setup completed successfully. Collector ID: KS-COLL-7f4a9c2e
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ssh: Could not resolve hostname <collector-ip>: Name or service not known` | Replace `<collector-ip>` with the actual collector VM IP address from your deployment documentation. |
-    | `Authentication failed, permission denied (publickey,password).` | Verify the default credentials match your deployment guide and that the admin user exists on the collector VM. |
-    | `Error: Failed to connect to ONTAP cluster at 192.168.1.50: Connection timed out` | Confirm the ONTAP cluster IP is correct, reachable from the collector VM, and that firewall rules allow port 443 traffic. |
 ## Upgrade Keystone Collector
 
-```bash
-# Check current version
-keystone-collector version
+**Automatic updates are on by default.** Keep them on unless NetApp and your company agree
+on another way to install updates. To update by hand, get approval, then choose **Update
+collectors now** on the menu's maintenance screen. Restart the menu to see the new
+version. Source: [update guide](https://docs.netapp.com/us-en/keystone-staas/installation/upgrade.html)
 
-# Check for available update
-keystone-collector upgrade --check
+NetApp also lists `yum` and `apt-get` commands. The `yum` example is for CentOS. **Don't
+use that package name on RHEL 9 without checking the Linux guide.**
 
-# Apply upgrade (downloads and installs new version)
-keystone-collector upgrade --apply
+## Add or remove a storage system
 
-# Verify after upgrade
-keystone-collector version
-keystone-collector status
-```
+Talk to NetApp first, because this **can change your bill**. The old `add-array` command
+put a password in the command, and neither it nor `remove-array` is in the NetApp guides
+used here.
 
+- **Add:** check its version, account, network and subscription. If you use Unified
+  Manager, add the cluster there too
+- **Remove:** finish the [exit checks](../../lifecycle/) first. Get NetApp's approval and
+  confirm it has the final usage data
 
-```text title="Expected output"
-Keystone Collector Version 24.2.1 (Build 8847)
-Release Date: 2024-01-15
-
-Available upgrade: 24.3.0 (Build 8921)
-Current version: 24.2.1
-Upgrade size: 287 MB
-Estimated time: 3-5 minutes
-
-Downloading upgrade package... [████████████████████] 100%
-Verifying package integrity... OK
-Installing upgrade... [████████████████████] 100%
-Upgrade completed successfully
-Service restarted: keystone-collector
-
-Keystone Collector Version 24.3.0 (Build 8921)
-Release Date: 2024-02-10
-
-Status: Running
-Uptime: 2 minutes 14 seconds
-Last collection: 2024-02-15 14:32:18 UTC
-Collection interval: 1 hour
-License status: Valid (expires 2025-06-30)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unable to connect to update server (Connection timeout)` | Verify network connectivity and firewall rules allow outbound HTTPS to the Keystone update repository. |
-    | `Error: Insufficient disk space. Required: 500 MB, Available: 120 MB` | Free up disk space on the collector host before attempting the upgrade. |
-    | `Error: Service restart failed. Manual restart required` | Run `systemctl restart keystone-collector` to manually restart the service after upgrade completion. |
-## Add a New ONTAP Array to Keystone
+## Check the installation or update
 
 ```bash
-# On Collector VM
-keystone-config add-array \
-    --host <ontap-mgmt-ip> \
-    --username admin \
-    --password <pass> \
-    --type ontap
-
-# Validate the new array is reachable
-keystone-config validate
-
-# Force immediate collection to confirm data flows
-keystone-collector collect --force
-
-# Verify in portal — array should appear within 15 minutes
+# On the Collector
+curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:7777/uber/health
+sudo journalctl -u ks-collector --since "1 hour ago"
+sudo journalctl -u ks-health --since "1 hour ago"
+sudo journalctl -u ks-autoupdate --since "1 day ago"
 ```
-
 
 ```text title="Expected output"
-Adding ONTAP array configuration...
-Array added successfully: ontap-cluster-01 (192.168.1.50)
-Configuration saved to /etc/keystone/arrays.conf
-
-Validating array connectivity...
-✓ ontap-cluster-01: Connection successful (ONTAP 9.12.1)
-✓ API credentials verified
-✓ Capacity data accessible
-Validation complete: 1/1 arrays reachable
-
-Starting forced collection cycle...
-[2024-01-15 14:32:18] Connecting to ontap-cluster-01 (192.168.1.50)
-[2024-01-15 14:32:22] Retrieving capacity metrics
-[2024-01-15 14:32:25] Retrieving performance data
-[2024-01-15 14:32:31] Uploading to Keystone portal (uuid: a7f2c9e1-4b8d-11ee-9c2a-0242ac120002)
-Collection cycle completed successfully
-Data transmitted: 2.3 MB | Next scheduled collection: 2024-01-15 15:32:18
+Output varies. See: https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Connection refused to 192.168.1.50:443` | Verify the ONTAP management IP is correct and the cluster API is accessible from the Collector VM (check firewall rules and network connectivity). |
-    | `Error: Authentication failed for user 'admin'` | Confirm the password is correct and the admin user has API access permissions enabled on the ONTAP cluster. |
-    | `Error: Failed to upload metrics — HTTP 401 Unauthorized` | Verify the Collector VM's Keystone registration credentials are valid by running `keystone-config show-registration`. |
-## Remove an Array from Keystone
+| Result | Meaning |
+|---|---|
+| `200` | Every monitored part is healthy |
+| `503` | At least one part isn't healthy. Check `component_details` |
+| `403` | The computer isn't on the allow list. **This says nothing about the Collector's health** |
+| No reply | The check failed. Don't treat this as healthy |
 
-```bash
-keystone-config remove-array --host <ontap-mgmt-ip>
-keystone-config validate
-```
-
-
-```text title="Expected output"
-Removing array configuration for host 192.168.1.42...
-Array 'netapp-prod-01' successfully removed from Keystone configuration.
-Disconnecting management session...
-
-Validating Keystone configuration...
-Configuration validation: PASSED
-  - Management connectivity: OK
-  - License status: Active
-  - Subscription ID: KS-2024-789456
-  - Next renewal: 2025-03-15
-All checks completed successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unable to connect to host 192.168.1.42 on port 443` | Verify the ONTAP management IP is reachable and the Keystone service is running with `ping <ontap-mgmt-ip>` and `ssh admin@<ontap-mgmt-ip>`. |
-    | `Error: Array 'netapp-prod-01' is still in use by active subscriptions` | Remove or migrate all active subscriptions associated with the array before removing it using `keystone-config list-subscriptions --array netapp-prod-01`. |
-    | `Validation failed: Missing required license file` | Reinstall the Keystone license bundle on the ONTAP cluster using `keystone-config install-license --host <ontap-mgmt-ip> --license-file <path>`. |
-## Post-Upgrade Validation
-
-```bash
-# Confirm status is healthy
-keystone-collector status
-
-# Confirm last collection succeeded
-keystone-collector show-last-collection
-
-# Check logs for errors
-journalctl -u keystone-collector --since "30 min ago" | grep -i error
-```
-
-
-```text title="Expected output"
-keystone-collector status
-Status: HEALTHY
-Version: 24.1.2
-Last heartbeat: 2024-01-15T14:32:18Z
-Collection interval: 1h
-API connectivity: OK
-
-keystone-collector show-last-collection
-Collection ID: ks-coll-20240115-143200-a7f2e9c1
-Timestamp: 2024-01-15T14:32:00Z
-Duration: 45s
-Records collected: 2847
-Status: SUCCESS
-Next collection: 2024-01-15T15:32:00Z
-
-journalctl -u keystone-collector --since "30 min ago" | grep -i error
-(no output — no errors in logs)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Unit keystone-collector.service not found.` | Verify the keystone-collector service is installed and enabled with `systemctl list-unit-files | grep keystone`. |
-    | `Failed to connect to Keystone API: Connection refused` | Check that the Keystone API endpoint is reachable and the collector configuration has the correct hostname/IP with `cat /etc/keystone-collector/config.yaml`. |
----
+Source: [health and logs](https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html)
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- The Collector returns `200`, and its log shows successful uploads
+- The dashboard shows usage dated after the change
+- Subscriptions, service levels and committed capacity match your agreement
 
 ---
 

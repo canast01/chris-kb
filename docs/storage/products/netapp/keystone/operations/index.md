@@ -2,12 +2,12 @@
 tags:
   - netapp
   - operations
-description: "NetApp Keystone — Operations reference: Health Checks, Procedures, Common Issues, CLI Reference, and 3 more."
+description: "How to check, update and troubleshoot Keystone."
 ---
 # NetApp Keystone — Operations
 
 <div class="kb-summary">
-NetApp Keystone — Operations reference: Health Checks, Procedures, Common Issues, CLI Reference, and 3 more.
+How to check, update and troubleshoot Keystone.
 
 *Applies to: Keystone STaaS*
 </div>
@@ -17,8 +17,8 @@ NetApp Keystone — Operations reference: Health Checks, Procedures, Common Issu
 <a class="kb-card" href="procedures/"><strong>Procedures</strong><span>Day-to-day operational tasks and how-to guides.</span></a>
 <a class="kb-card" href="common-issues/"><strong>Common Issues</strong><span>Quick reference for common problems and resolutions.</span></a>
 <a class="kb-card" href="cli-reference/"><strong>CLI Reference</strong><span>Commands, syntax, and quick reference.</span></a>
-<a class="kb-card" href="install-upgrade/"><strong>Install & Upgrade</strong><span>Installation, upgrade, patching, and decommission.</span></a>
-<a class="kb-card" href="scripts/"><strong>Scripts</strong><span>Automation scripts and reusable code.</span></a>
-<a class="kb-card" href="backup-restore/"><strong>Backup & Restore</strong><span>Backup configuration, restore procedures, and validation.</span></a>
+<a class="kb-card" href="install-upgrade/"><strong>Install & Upgrade</strong><span>Installing, setting up and updating the Collector.</span></a>
+<a class="kb-card" href="scripts/"><strong>Scripts</strong><span>How the read-only scripts work.</span></a>
+<a class="kb-card" href="backup-restore/"><strong>Backup & Restore</strong><span>Protecting your data and rebuilding the Collector.</span></a>
   <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
 </div>

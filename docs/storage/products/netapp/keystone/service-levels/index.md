@@ -1,12 +1,12 @@
 ---
 tags:
   - netapp
-description: "NetApp Keystone offers tiered service levels based on performance characteristics. Each service level is defined by IOPS and latency targets per TB."
+description: "Current Keystone performance and availability targets, minimum capacities and service credits."
 ---
 # Keystone Service Levels
 
 <div class="kb-summary">
-NetApp Keystone offers tiered service levels based on performance characteristics. Each service level is defined by IOPS and latency targets per TB.
+Current Keystone performance and availability targets, minimum capacities and service credits.
 
 *Applies to: Keystone STaaS*
 </div>
@@ -14,83 +14,118 @@ NetApp Keystone offers tiered service levels based on performance characteristic
 ```d2
 direction: down
 
-standard_service_levels: "Standard Service Levels" {shape: rectangle}
-viewing_assigned_service_levels: "Viewing Assigned Service Levels" {shape: rectangle}
-burst_capacity: "Burst Capacity" {shape: rectangle}
-changing_service_levels: "Changing Service Levels" {shape: rectangle}
-qos_policy_mapping_ontap_cli: "QoS Policy Mapping (ONTAP CLI)" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
+your_workload: "Your workload" {shape: rectangle}
+service_level_target: "Service level target" {shape: rectangle}
+usage_and_performance: "Usage and performance" {shape: rectangle}
+agreement: "Agreement" {shape: rectangle}
 
-standard_service_levels -> viewing_assigned_service_levels: uses
-viewing_assigned_service_levels -> burst_capacity: uses
-burst_capacity -> changing_service_levels: uses
-changing_service_levels -> qos_policy_mapping_ontap_cli: uses
-qos_policy_mapping_ontap_cli -> common_issues: uses
+your_workload -> service_level_target
+service_level_target -> usage_and_performance
+usage_and_performance -> agreement
 ```
 
-## Standard Service Levels
+!!! warning "Use your agreement"
+    These are NetApp's targets for **Keystone STaaS**, checked in November 2026. They're
+    **not guarantees**. Older subscriptions, including Keystone subscription services
+    (version 1), may be different.
 
-| Service Level | Workload Type | IOPS/TB | Latency Target |
+## Unified storage
+
+Performance targets are for **each HA pair**:
+
+| | Extreme | Premium | Standard | Value |
+|---|---|---|---|---|
+| Latency (90th percentile) | 1 ms or less | 1 ms or less | 4 ms or less | More than 4 ms |
+| Maximum IOPS | 1M | 550K | 250K | NA |
+| Maximum GBps | 40 | 20 | 10 | NA |
+| Platform | AFF A-Series | AFF A-Series | AFF C-Series | FAS |
+| Minimum committed capacity | 50 TiB | 50 TiB | 100 TiB | 100 TiB |
+
+## Block-optimized storage
+
+Performance targets are for **each HA pair**:
+
+| | Extreme | Premium | Standard |
 |---|---|---|---|
-| Extreme | Latency-sensitive (databases, VDI) | Up to 12,000 | < 1 ms |
-| Premium | High-performance mixed workloads | Up to 4,000 | < 1 ms |
-| Performance | General purpose mixed I/O | Up to 2,000 | < 2 ms |
-| Value | Archival, backup, infrequent access | Up to 64 | < 17 ms |
+| Latency (90th percentile) | 1 ms or less | 1 ms or less | 4 ms or less |
+| Maximum IOPS | 850K | 450K | 120K |
+| Maximum GBps | 65 | 25 | 6 |
+| Platform | ASA A-Series | ASA A-Series | ASA C-Series |
+| Minimum committed capacity | 50 TiB | 50 TiB | 100 TiB |
 
-> Exact service level names and IOPS targets vary by region and contract version — always refer to your subscription order form.
+You can add unified and block-optimized capacity in 25 TiB steps.
 
-## Viewing Assigned Service Levels
+## Other storage
 
-From **BlueXP → Keystone → Dashboard**:
-- **Subscriptions** tab — shows each subscription with committed and burst capacity per service level
-- **Digital Wallet** — monthly consumption per service level
+| Type | Service level | Minimum committed capacity | Added in steps of |
+|---|---|---|---|
+| AFX | Extreme | 200 TiB for each cluster | 100 TiB |
+| Object (StorageGRID) | Standard | 200 TiB for each order | 25 TiB |
+| Object (StorageGRID) | Value | 500 TiB for each order | 100 TiB |
+| Cloud Volumes ONTAP | Cloud Volumes ONTAP | 4 TiB for each order | 1 TiB |
+
+Each **AFX controller** has a latency target of 1 ms or less, and maximum targets of 625K
+IOPS and 20 GBps.
+
+For unified, block-optimized and AFX storage, the **IOPS and GBps targets are separate**.
+NetApp measured them under set conditions, so your results may be different. Source:
+[service levels](https://docs.netapp.com/us-en/keystone-staas/concepts/service-levels.html)
+
+## Availability and performance goals
+
+| Goal | Target |
+|---|---|
+| Availability | **99.999%** each month for each unified or block-optimized PSLI, or AFX controller |
+| Performance | The latency target, based on samples that meet NetApp's rules. Unified **Value** isn't included |
+
+**Guarantees aren't automatic.** NetApp offers them by nomination, so check whether your
+agreement includes one. The availability goal doesn't count maintenance agreed with
+NetApp, or problems outside its control. The performance goal also has rules on which
+volumes count, and needs monitoring and AutoSupport to be on all the time.
+
+| Availability below | Service credit |
+|---|---|
+| 99.999% | 5% |
+| 99.99% | 10% |
+| 99.9% | 25% |
+| 99.0% | 50% |
+
+For missed latency targets, the credit is 3% for each affected day. These percentages
+apply only to the **affected share** of that service level's capacity fees, not your whole
+bill.
+
+To request a credit, open a **P3** case with the details NetApp asks for. Request it within
+**six weeks** of NetApp confirming the problem. NetApp must approve it. Sources:
+[availability](https://docs.netapp.com/us-en/keystone-staas/concepts/sla-availability.html),
+[performance](https://docs.netapp.com/us-en/keystone-staas/concepts/sla-performance.html)
+
+## Check your service levels
+
+In NetApp Console, go to **Storage > Keystone > Subscriptions** and select a subscription
+number. **Current consumption** shows the usage and capacity for each service level. Use
+Digital Advisor to check performance.
 
 ## Burst Capacity
 
-- Each service level allows burst consumption above committed capacity
-- Burst is charged at a higher per-TB rate
-- Burst limits are defined in the subscription agreement
-- Monitor burst usage via BlueXP Digital Wallet before month-end
+See [Usage Reporting](../usage-reporting/) for limits, rates and invoices.
 
 ## Changing Service Levels
 
-To change a volume's service level (move data between tiers):
-- Raise a request with the Keystone Success Manager
-- NetApp performs the tiering via QoS policy changes at the ONTAP level
-- Service level changes may take time depending on data volume
-
-## QoS Policy Mapping (ONTAP CLI)
-
-Keystone service levels map to ONTAP QoS adaptive policies. To see:
-
-```bash
-qos adaptive-policy-group show
-```
-
-
-```text title="Expected output"
-Vserver             Policy Group Name             Vserver Owned
-------------------- ------------------------------ ---------------
-cluster1            default-1g                     true
-cluster1            default-10g                    true
-cluster1            default-40g                    true
-cluster1            high-performance               true
-cluster1            standard-throughput            true
-cluster1            archive-tier                   true
-6 entries were displayed.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command not found: qos` | Ensure you are connected to the NetApp cluster management interface and have the appropriate ONTAP version installed that supports QoS commands. |
-    | `Error: This operation is not permitted: insufficient privileges` | Verify your user account has admin-level or equivalent QoS management permissions on the cluster. |
-Each Keystone service level corresponds to a named adaptive QoS policy group applied to the volumes.
+You can move to a **higher** service level during the term, but not a lower one. Ask your
+KSM about the cost, timing and data move. **Changing a QoS policy doesn't change your
+subscription.** Source: [capacity rules](https://docs.netapp.com/us-en/keystone-staas/concepts/capacity-requirements.html)
 
 ## Common Issues
 
-| Issue | Check | Action |
-|---|---|---|
-| Unexpected burst charges | Burst usage in BlueXP | Identify volumes exceeding tier |
-| Workload latency above target | QoS policy applied | Verify correct service level |
-| Service level not matching SLA | Subscription order form | Engage Keystone Success Manager |
+| Issue | What to do |
+|---|---|
+| Unexpected burst charges | Check **Accrued burst** in NetApp Console, then follow [Usage Reporting](../usage-reporting/) |
+| High latency | Check the host, network and ONTAP. Don't change QoS just because of an old IOPS/TB figure |
+| The service level doesn't match your order | Send your KSM the order and subscription number |
+
+---
+
+## See also
+
+- [Keystone — Usage Reporting](../usage-reporting/)
+- [Keystone — Lifecycle](../lifecycle/)

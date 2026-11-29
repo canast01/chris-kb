@@ -4,12 +4,12 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "NetApp Keystone Troubleshooting reference covering Common Issues, Diagnostic, Log Locations, Before Calling Support."
+description: "Where to start with Keystone Collector, usage, performance and billing problems."
 ---
 # NetApp Keystone Troubleshooting
 
 <div class="kb-summary">
-NetApp Keystone Troubleshooting reference covering Common Issues, Diagnostic, Log Locations, Before Calling Support.
+Where to start with Keystone Collector, usage, performance and billing problems.
 
 *Applies to: Keystone STaaS*
 </div>
@@ -17,142 +17,96 @@ NetApp Keystone Troubleshooting reference covering Common Issues, Diagnostic, Lo
 ```d2
 direction: down
 
-symptom: Identify Symptom {shape: diamond}
-common_issues: "Common Issues" {shape: rectangle}
-diagnostic: "Diagnostic" {shape: rectangle}
-log_locations: "Log Locations" {shape: rectangle}
-before_calling_support: "Before Calling Support" {shape: rectangle}
-verify_resolution: "Verify resolution" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+check_the_impact: "Check the impact" {shape: rectangle}
+run_read_only_checks: "Run read-only checks" {shape: rectangle}
+find_the_cause: "Find the cause" {shape: rectangle}
+call_netapp_if_needed: "Call NetApp if needed" {shape: rectangle}
 
-symptom -> common_issues: investigate
-symptom -> diagnostic: investigate
-symptom -> log_locations: investigate
-symptom -> before_calling_support: investigate
-symptom -> verify_resolution: investigate
-common_issues -> resolution
-diagnostic -> resolution
-log_locations -> resolution
-before_calling_support -> resolution
-verify_resolution -> resolution
+check_the_impact -> run_read_only_checks
+run_read_only_checks -> find_the_cause
+find_the_cause -> call_netapp_if_needed
 ```
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- If production is down or data is at risk, **call NetApp now**. See
+  [Vendor Support](../vendor-support/)
+- Note when the problem started, what's affected and any recent changes
+- **Don't delete data, run a resync, change QoS or turn off certificate checks** to test an
+  idea
+- These checks follow NetApp's guides, but **weren't run on a real Keystone system**
 
 ---
 
 ## Common Issues
 
-| Symptom | Likely Cause | Action |
-|---|---|---|
-| Keystone Collector not reporting telemetry | Collector service stopped, network blocked to NetApp endpoint, or Collector credentials expired | Check `systemctl status keystone-collector`; review Collector logs; verify outbound HTTPS to `keystone.netapp.com`; refresh credentials via Collector TUI |
-| Burst charges higher than expected | Recent volume provisioning added capacity to a committed tier without a review; snapshot growth consuming tier capacity | Review BlueXP Keystone dashboard; identify which tier is bursting; review recent provisioning and snapshot schedules; decommission unused volumes before month-end |
-| Performance below SLA (latency or IOPS) | Workload exceeds the IOPS/TB ceiling for the assigned service level; underlying array under-provisioned | Review QoS statistics with `qos statistics performance show`; raise with Keystone Success Manager — NetApp manages the platform and must remediate infrastructure-level performance issues |
-| Capacity not provisioning / headroom exhausted | Committed capacity for the service tier is fully consumed; burst limit reached | Check committed capacity headroom in BlueXP; contact Keystone Success Manager for emergency capacity amendment |
-| BlueXP dashboard showing stale data | Keystone Collector connectivity issue; Collector stopped reporting | Check Collector service status; verify network path to NetApp endpoint; restart Collector service if stopped |
-| Billing discrepancy | Collector reported burst that was not anticipated; billing period lag | Download consumption report from BlueXP digital wallet; reconcile against provisioned capacity per tier; raise a Keystone support case if data appears incorrect |
-| Volume at wrong service level | AQoS policy-group not applied or wrong policy-group assigned at provisioning | Run `volume show -fields qos-policy-group`; use `volume modify -qos-policy-group <correct-psl>`; notify NetApp KSM to review billing impact |
+| Problem | What to do |
+|---|---|
+| The Collector isn't sending usage | Run the checks below, then follow [Common Issues](../operations/common-issues/) |
+| Burst charges are too high | Follow [Usage Reporting](../usage-reporting/). Don't delete data to reduce the bill |
+| Performance is low | Check the host, network and ONTAP, then compare the results with the [targets](../service-levels/) |
+| You're running out of committed capacity | Contact your KSM. Check ONTAP's actual free space separately |
+| Dashboard data is old | Check the Collector's health and upload logs |
+| The invoice looks wrong | Compare it with usage for the same dates, and check the [known issues](known-issues/) |
+| A volume seems to be in the wrong service level | Ask your KSM. **Don't change its QoS policy yourself** to try to fix billing |
 
 ## Diagnostic
 
 ```bash
-# Check Keystone Collector service status (on Collector VM)
-sudo systemctl status keystone-collector
-
-# View Collector logs for reporting errors
-sudo journalctl -u keystone-collector -n 100
-
-# Test connectivity from Collector VM to NetApp endpoint
-curl -v https://keystone.netapp.com
-
-# On ONTAP — verify AQoS policy-groups assigned to Keystone volumes
-volume show -fields qos-policy-group
-
-# Review QoS performance statistics
-qos statistics performance show
-
-# Check ONTAP cluster capacity
-volume show -fields size,used,percent-used
+# On the Collector
+curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:7777/uber/health
+sudo journalctl -u ks-collector --since "1 hour ago"
+sudo journalctl -u ks-health --since "1 hour ago"
+sudo journalctl -u ks-autoupdate --since "1 day ago"
 ```
-
 
 ```text title="Expected output"
-● keystone-collector.service - NetApp Keystone Collector
-     Loaded: loaded (/etc/systemd/system/keystone-collector.service; enabled; vendor preset: enabled)
-     Active: active (running) since Mon 2024-01-15 14:32:18 UTC; 2 days ago
-   Main PID: 8742 (keystone-collec)
-      Tasks: 12 (limit: 4915)
-     Memory: 287.4M
-        CPU: 2h 14m 32s
-     CGroup: /system.slice/keystone-collector.service
-             └─8742 /opt/keystone/bin/keystone-collector --config /etc/keystone/collector.conf
-
-Jan 15 14:32:18 ks-collector-01 systemd[1]: Started NetApp Keystone Collector.
-Jan 15 14:32:25 ks-collector-01 keystone-collector[8742]: INFO: Collector initialized, version 5.2.1
-Jan 15 14:32:26 ks-collector-01 keystone-collector[8742]: INFO: Connected to ONTAP cluster prod-cluster-01
-Jan 15 14:33:01 ks-collector-01 keystone-collector[8742]: INFO: Metrics collected: 1247 datapoints
-Jan 15 14:45:12 ks-collector-01 keystone-collector[8742]: WARNING: API response time 2847ms (threshold: 2000ms)
-
-*   Trying 192.0.2.45:443...
-* Connected to keystone.netapp.com (192.0.2.45) port 443 (#0)
-* TLSv1.3 (OUT), TLS handshake, Client hello (1)
-* TLSv1.3 (IN), TLS handshake, Server hello (1)
-* TLSv1.3 (IN), TLS handshake, Certificate (4)
-* TLSv1.3 (IN), TLS handshake, Finished (5)
-* TLSv1.3 (OUT), TLS handshake, Finished (5)
-* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384
-* Server certificate: CN=keystone.netapp.com, O=NetApp Inc., C=US
-< HTTP/1.1 200 OK
-
-Vserver   Volume                QoS Policy Group
---------- -------------------- --------------------
-prod-svm  keystone_vol_01       ks-gold-tier
-prod-svm  keystone_vol_02       ks-silver-tier
-prod-svm  keystone_vol_03       ks-gold-tier
-prod-svm  keystone_vol_04       ks-bronze-tier
-
-Policy Group          Workload Type    Throughput (ops/s)    Latency (ms)
-------------------- --------------- -------------------- --------------------
-ks-gold-tier        Mixed            8742                 1.2
-ks-silver-tier      Mixed            4521                 2.8
-ks-bronze-tier      Mixed            1203                 5.4
-
-Vserver   Volume                Size       Used        Percent Used
---------- -------------------- ---------- ----------- -----------
+Output varies. See: https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html
 ```
-Review the BlueXP Keystone dashboard for capacity consumption, burst status, and SLA compliance — most customer-visible issues are diagnosable from the dashboard without ONTAP CLI access.
+
+| Result | Meaning |
+|---|---|
+| `200` | Every monitored part is healthy |
+| `503` | At least one part isn't healthy. Check `component_details` |
+| `403` | The computer isn't on the allow list. **This says nothing about the Collector's health** |
+| No reply | The check failed. Don't treat this as healthy |
+
+For storage problems, run these on the **ONTAP cluster**:
+
+```bash
+volume show -fields size,used,percent-used,size-used-by-snapshots
+event log show -severity EMERGENCY -time >24h
+event log show -severity ALERT -time >24h
+event log show -severity ERROR -time >24h
+```
+
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap-cli/event-log-show.html
+```
+
+Run all three event checks. `ERROR` alone doesn't include the more serious levels.
 
 ## Log Locations
 
-- **Keystone Collector logs** — on the Collector VM at `/var/log/keystone-collector/` or via `journalctl -u keystone-collector`
-- **ONTAP EMS log** — `event log show -severity error` on the ONTAP cluster
-- **BlueXP portal** — consumption history, burst events, and SLA compliance reports at https://activeiq.netapp.com
-- **NetApp-managed platform logs** — accessible to NetApp SRE only; request via support case if platform-level diagnostics are needed
+- **Collector:** use `journalctl` for `ks-collector`, `ks-health` and `ks-autoupdate`. The
+  old log folder isn't in the NetApp guides used here
+- **ONTAP:** use the event commands above
+- **Usage and billing:** use NetApp Console or Digital Advisor
+
+Source: [health and logs](https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html)
 
 ## Before Calling Support
 
-Gather the following before opening a Keystone support case:
-
-- Keystone subscription ID (from BlueXP portal)
-- Keystone Collector version (`sudo keystone-collector --version`)
-- Screenshot of the BlueXP Keystone dashboard showing the issue
-- Collector VM status output (`systemctl status keystone-collector`)
-- Consumption report for the affected period (download from BlueXP digital wallet)
-- Clear description of the symptom and its business impact
-
----
+Use the [support checklist](../vendor-support/). Remove passwords and tokens from anything
+you send.
 
 ## Verify resolution
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+- The original problem has stopped
+- The Collector returns `200`, and new uploads returned `201 Created`
+- Usage is up to date for every expected subscription, and you've told NetApp about any gaps
+
+---
 
 ## See also
 

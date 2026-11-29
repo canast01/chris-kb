@@ -3,58 +3,84 @@ tags:
   - netapp-keystone
   - faq
   - operations
-description: "Common questions about NetApp Keystone operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Answers to common Keystone questions about billing, capacity, alerts, performance and data protection."
 ---
 # NetApp Keystone — Frequently Asked Questions
 
-*Applies to: NetApp ONTAP 9.x*
-
 <div class="kb-summary">
-Common questions about NetApp Keystone operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Answers to common Keystone questions about billing, capacity, alerts, performance and data protection.
+
+*Applies to: NetApp ONTAP 9.x*
 </div>
 ![NetApp Keystone — Frequently Asked Questions](../../../../../assets/storage-netapp-keystone-operations-faq.svg)
 
 ## General
 
-**Q: How do I check my Keystone subscription status and committed capacity?**
-A: Log in to NetApp BlueXP (console.bluexp.netapp.com) → Keystone → Subscriptions. View committed capacity, consumed capacity, and burst usage by service level.
+**Q: Where can I check my subscription?**
 
-**Q: How do I check the current NetApp Keystone version?**
-A: `BlueXP → Keystone → Subscriptions → View Details`
+In NetApp Console, go to **Storage > Keystone > Subscriptions**. In Digital Advisor, go to
+**General > Keystone Subscriptions**.
 
-## Configuration
+**Q: Which Keystone version do I have?**
 
-**Q: What is the default burst tolerance for Keystone subscriptions?**
-A: Keystone allows burst up to 20% above committed capacity. Burst usage is billed at a higher rate. Monitor burst consumption in BlueXP → Keystone → Capacity Trend to avoid unexpected charges.
+Check your order, or turn on the **Keystone version** column in NetApp Console's
+Subscriptions list. It's hidden by default. This is the **subscription** version, not the
+Collector or ONTAP version. If you have the older Keystone subscription services (version
+1), ask your KSM about moving to STaaS. Sources:
+[new features](https://docs.netapp.com/us-en/keystone-staas/whats-new.html), [version 1](https://docs.netapp.com/us-en/keystone-staas/subscription-services-v1.html)
 
-**Q: How do I enable Keystone capacity reporting alerts?**
-A: In BlueXP → Keystone → Alerts, configure capacity threshold notifications (e.g., alert at 80% of committed capacity). Alerts are sent via email. Set up early warnings to allow time for subscription adjustment.
+## Billing and capacity
 
-## Operations
+**Q: What's the burst limit, and what does burst cost?**
 
-**Q: How does Keystone handle service level upgrades mid-subscription?**
-A: Contact NetApp to modify the subscription. Service level changes (e.g., Extreme to Premium) take effect at the next billing period. Capacity committed at the new level is immediately available after order processing.
+The default limit is 20% above your committed capacity. See
+[Usage Reporting](../../usage-reporting/) for other limits and how burst is billed. **Get
+your rate in writing**, because NetApp's guide isn't clear about it.
 
-**Q: What is the correct procedure to add capacity to a Keystone subscription?**
-A: Submit a request via BlueXP → Keystone → Manage Subscription → Add Capacity, or contact your NetApp account team. Additional committed capacity is typically provisioned within 2 business days.
+**Q: What does "Above burst limit" mean?**
 
-## Troubleshooting
+You've used more than your burst limit. The guides used here **don't say that new data is
+blocked**. Check your agreement and contact your KSM. NetApp fixed errors that showed this
+status by mistake, including one in Digital Advisor in **March 2026**. If it still looks
+wrong, ask NetApp to check. Source: [fixed issues](https://docs.netapp.com/us-en/keystone-staas/release-notes/fixed-issues.html)
 
-**Q: Keystone shows 'Burst threshold exceeded'. What does it mean?**
-A: Consumed capacity exceeds the committed + 20% burst threshold. Additional burst may be denied or billed at overage rates per your contract. Review which workloads are consuming excess capacity and either expand the subscription or reduce consumption.
+**Q: Can I change my capacity or service level?**
 
-**Q: Keystone storage performance is below committed SLA — where do I start?**
-A: Check BlueXP performance dashboards. If below contracted SLA, raise a support case with NetApp. Keystone SLAs are contractually backed — NetApp is obligated to investigate and remediate.
+You can usually increase capacity, except in the last 90 days unless you're renewing. You
+can move to a higher service level, but not a lower one. Some subscriptions can reduce
+capacity. See [Lifecycle](../../lifecycle/). Ask your KSM how long it'll take, because the
+old two-day promise had no source.
+
+**Q: How do I set up alerts?**
+
+In NetApp Console, go to **Storage > Keystone > Monitoring > Alert monitors**. You need the
+**Keystone admin** role to create one. Digital Advisor doesn't have this feature. Source:
+[alert monitors](https://docs.netapp.com/us-en/keystone-staas/integrations/monitoring-alert-monitors.html)
+
+## Performance
+
+**Q: What should I do if performance is below target?**
+
+Check the host, network and ONTAP, then compare Digital Advisor's data with
+[NetApp's rules](../../service-levels/). **Targets aren't always guarantees.** If you
+think one was missed, open a case.
 
 ## Backup and Recovery
 
-**Q: How is Keystone data protected?**
-A: Keystone includes built-in redundancy. Application-level backup (SnapCenter, Veeam) is the customer's responsibility. Review your Keystone contract for data protection responsibilities and included snapshot features.
+**Q: Does Keystone back up my data?**
 
-**Q: Can I restore data from a Keystone snapshot?**
-A: Yes — Keystone services include snapshot capabilities. Restore via the array management interface (ONTAP System Manager for Keystone ONTAP services) or via the backup application (SnapCenter).
+**Don't assume it does.** Check your agreement, keep a separate backup and test restores.
+See [Backup & Restore](../backup-restore/).
 
-## See Also
+**Q: Can I restore from a snapshot?**
+
+If one is available, use the steps for your storage system and backup software. **Some
+restores overwrite newer data**, so protect the current data and get the owner's approval
+first. If possible, restore to another location.
+
+---
+
+## See also
 
 - [NetApp Keystone Operations](index.md)
-- [NetApp Keystone Troubleshooting](../../../../troubleshooting/index.md)
+- [NetApp Keystone Troubleshooting](../troubleshooting/index.md)

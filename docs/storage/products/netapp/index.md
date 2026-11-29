@@ -15,7 +15,7 @@ NetApp storage knowledge base covering ONTAP, SnapMirror, SnapCenter, and Keysto
 <a class="kb-card" href="ontap/"><strong>ONTAP</strong><span>NetApp data management OS — NAS, SAN, S3, SnapMirror Active Sync, and MetroCluster.</span></a>
 <a class="kb-card" href="snapmirror/"><strong>SnapMirror</strong><span>Asynchronous and synchronous data replication for DR and data distribution.</span></a>
 <a class="kb-card" href="snapcenter/"><strong>SnapCenter</strong><span>Application-consistent backup, restore, and clone management for NetApp storage.</span></a>
-<a class="kb-card" href="keystone/"><strong>Keystone</strong><span>Storage-as-a-service — consumption-based NetApp infrastructure with SLA guarantees.</span></a>
+<a class="kb-card" href="keystone/"><strong>Keystone</strong><span>Storage-as-a-service — pay for committed capacity, plus any usage above it.</span></a>
 <a class="kb-card" href="insightiq/"><strong>InsightIQ</strong><span>Performance analytics and capacity management appliance for PowerScale clusters.</span></a>
 <a class="kb-card" href="superna-eyeglass/"><strong>Superna Eyeglass</strong><span>DR orchestration for PowerScale — SyncIQ failover automation and ransomware protection.</span></a>
 </div>

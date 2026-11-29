@@ -1,112 +1,116 @@
 ---
 tags:
   - netapp
+description: "How to choose Keystone service levels, name volumes, plan capacity and retire volumes safely."
 ---
 # NetApp Keystone — Design Standards
 
-```bash
-# Set a volume comment to identify application owner and Keystone tier
-volume modify \
-    -vserver svm_prod \
-    -volume vol_oradb01_data \
-    -comment "app=oradb01 owner=finance tier=extreme keystone=true"
+<div class="kb-summary">
+How to choose Keystone service levels, name volumes, plan capacity and retire volumes safely.
 
-# List volumes with their comments to verify tagging
-volume show -fields vserver,volume,comment | grep keystone
-```
-
-
-```text title="Expected output"
-vserver     volume              comment
--------     ------              -------
-svm_prod    vol_oradb01_data    app=oradb01 owner=finance tier=extreme keystone=true
-svm_prod    vol_oradb02_data    app=oradb02 owner=finance tier=premium keystone=true
-svm_prod    vol_mysqldb_logs    app=mysqldb owner=ops tier=standard keystone=true
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: cannot modify volume vol_oradb01_data: volume is offline` | Bring the volume online with `volume online -vserver svm_prod -volume vol_oradb01_data` before modifying it. |
-    | `Error: command failed: cannot modify volume vol_oradb01_data: insufficient privileges for user "admin"` | Ensure your user role has "volume_modify" capability or use an account with cluster admin privileges. |
-```bash
-# Set a volume-level space threshold alert at 80% utilisation
-# (Keystone billing is based on logical used, but physical capacity matters for planning)
-event config modify -threshold-alerts-enabled true
-
-# Configure a volume nearly-full threshold event for Keystone volumes
-# ONTAP generates wafl.vol.full.threshold events when volumes reach configured thresholds
-set advanced
-volume modify \
-    -vserver svm_prod \
-    -volume vol_oradb01_data \
-    -space-nearly-full-threshold-percent 80 \
-    -space-full-threshold-percent 95
-set admin
-
-# Verify threshold settings
-volume show -vserver svm_prod -volume vol_oradb01_data \
-    -fields space-nearly-full-threshold-percent,space-full-threshold-percent
-```
-
-```text title="Expected output"
-event config modify -threshold-alerts-enabled true
-(no output — command completes silently)
-
-set advanced
-(no output — command completes silently)
-
-volume modify -vserver svm_prod -volume vol_oradb01_data -space-nearly-full-threshold-percent 80 -space-full-threshold-percent 95
-(no output — command completes silently)
-
-set admin
-(no output — command completes silently)
-
-Vserver         Volume                Space Nearly Full   Space Full
-                                      Threshold Percent   Threshold Percent
---------------- --------------------- ------------------- -------------------
-svm_prod        vol_oradb01_data      80                  95
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: There is no entry in the event config table.` | Run `event config create -threshold-alerts-enabled true` instead of modify if the event config does not yet exist. |
-    | `Error: volume modify: invalid field "space-nearly-full-threshold-percent"` | Verify the exact field name with `volume modify -help` as the parameter name may differ by ONTAP version (e.g., use `nearly-full-threshold-percent` without "space-" prefix). |
-    | `Error: This command can only be run in the advanced privilege level.` | Ensure you have executed `set advanced` before running the volume modify command, or use the full path `set -privilege advanced`. |
-```bash
-# Step 1: Confirm the volume is no longer in use (no active client mounts)
-nfs show -vserver svm_prod | grep vol_oldapp
-# Verify no NFS exports; check CIFS share list
-vserver cifs share show -vserver svm_prod -volume vol_oldapp
-
-# Step 2: Delete all snapshots to release capacity immediately
-snapshot delete -vserver svm_prod -volume vol_oldapp -snapshot * -force
-
-# Step 3: Unmount and offline the volume
-volume unmount -vserver svm_prod -volume vol_oldapp
-volume offline -vserver svm_prod -volume vol_oldapp
-
-# Step 4: Delete the volume
-volume delete -vserver svm_prod -volume vol_oldapp -force
-
-# Step 5: Verify the volume no longer appears
-volume show -vserver svm_prod -volume vol_oldapp
-# Expected: no matching volumes
-
-# Step 6: Confirm the capacity is reflected in the next BlueXP reporting cycle
-# (capacity reduction visible in BlueXP within the next Collector collection interval)
-```
+*Applies to: Keystone STaaS*
+</div>
 
 ```d2
 direction: down
 
-network_controls: "Network Controls" {shape: rectangle}
-os_hardening: "OS Hardening" {shape: rectangle}
-application_security: "Application Security" {shape: rectangle}
-audit_monitoring: "Audit & Monitoring" {shape: rectangle}
+choose_a_service_level: "Choose a service level" {shape: rectangle}
+record_the_owner: "Record the owner" {shape: rectangle}
+set_usage_alerts: "Set usage alerts" {shape: rectangle}
+review_each_invoice: "Review each invoice" {shape: rectangle}
 
-network_controls -> os_hardening: hardens
-os_hardening -> application_security: hardens
-application_security -> audit_monitoring: hardens
+choose_a_service_level -> record_the_owner
+record_the_owner -> set_usage_alerts
+set_usage_alerts -> review_each_invoice
 ```
+
+## Before you begin
+
+- **Agreement:** your Keystone agreement and who runs the service decide what applies to you
+- **Access:** use your own account, with only the access you need
+- **Changes:** get approval, and check with your KSM (Keystone Success Manager) or partner
+- **Testing:** these steps follow NetApp's docs, but **weren't run on a real Keystone system**
+
+---
+
+## Service Level Selection
+
+- Compare your latency, throughput, IOPS and protocol needs with the
+  [current targets](../service-levels/). IOPS and throughput are separate targets, so don't plan to reach
+  both at once
+- Record the subscription, PSL and committed capacity for each application
+- Plan carefully. You can move to a **higher** PSL during the term, but **not a lower one**
+
+## Naming Conventions
+
+- Follow your company's naming standard
+- Record each volume's owner, application and PSL, so you know who uses the capacity
+- Don't change QoS policies just to match an old Keystone naming example. Ask your KSM
+  which policies your subscription needs
+
+!!! warning "Keep private details out of names and comments"
+    **Remove Private Data** is on by default and removes names such as volume names from
+    the Collector's usage data. Keep it on. Don't put passwords or personal details in
+    names or comments. Source: [data collection](https://docs.netapp.com/us-en/keystone-staas/installation/data-collection.html)
+
+## Capacity Management
+
+- **Alerts:** NetApp Console bases its automatic burst alert on your burst limit. With a
+  40% limit, the critical alert starts at 140% of committed capacity. Add earlier alerts
+  if you need them
+- **Above the limit:** NetApp flags this usage. The guides used here **don't say it's
+  blocked**, so don't rely on that to control costs
+- **Increases:** these aren't allowed in the last 90 days unless you're renewing. Ask your
+  KSM how long an order will take
+- **Snapshots:** used capacity includes them, but **don't delete snapshots just to cut
+  costs**. You may need them for recovery or replication
+- **Reports:** compare your usage reports with each invoice
+
+Sources: [capacity rules](https://docs.netapp.com/us-en/keystone-staas/concepts/capacity-requirements.html),
+[alert monitors](https://docs.netapp.com/us-en/keystone-staas/integrations/monitoring-alert-monitors.html),
+[usage trends](https://docs.netapp.com/us-en/keystone-staas/integrations/consumption-tab.html)
+
+## Record a volume's owner
+
+This **replaces** the volume's current comment, so save that first:
+
+```bash
+# Save the current comment
+volume show -vserver <svm> -volume <volume> -fields comment
+
+# Replace it, then check the result
+volume modify -vserver <svm> -volume <volume> -comment "app=<app> owner=<team>"
+volume show -vserver <svm> -volume <volume> -fields comment
+```
+
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap-cli/volume-modify.html
+```
+
+## Retire a volume
+
+!!! danger "Don't use the old cleanup steps"
+    They used `-force` to delete **every snapshot and then the volume**. Their only check
+    was whether clients were using it. There are no delete commands here, because the
+    right steps depend on how the volume is used and protected.
+
+Before anyone deletes a volume, confirm all of these:
+
+- [ ] The data owner has approved it **in writing**, using the cluster, SVM and volume names
+- [ ] There are no legal holds, retention rules or SnapLock settings that prevent it
+- [ ] No clients, LUNs, namespaces, shares, exports or applications use it
+- [ ] No FlexClone volumes depend on it
+- [ ] SnapMirror, SVM disaster recovery and backup tools no longer need it or its snapshots
+- [ ] A separate copy has been **restored and checked**, or the owner has confirmed in
+      writing that the data isn't needed
+- [ ] Another administrator has checked the volume name and the deletion steps
+
+Use NetApp's steps for your ONTAP version. If any check is unclear, **stop and ask**.
+Deleting a volume may lower your usage, but **it doesn't lower your committed capacity**.
+
+---
+
+## See also
+
+- [Keystone — Service Levels](../service-levels/)
+- [Keystone — Lifecycle](../lifecycle/)

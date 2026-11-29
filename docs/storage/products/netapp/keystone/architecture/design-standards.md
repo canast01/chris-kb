@@ -2,47 +2,53 @@
 tags:
   - architecture
   - netapp
-description: "Standards reference covering Service Level Selection, Naming Conventions, Capacity Management."
+description: "How to choose Keystone service levels, name volumes and plan capacity."
 ---
 # Keystone — Standards
 
 <div class="kb-summary">
-Standards reference covering Service Level Selection, Naming Conventions, Capacity Management.
+How to choose Keystone service levels, name volumes and plan capacity.
 
 *Applies to: Keystone STaaS*
 </div>
 ![Keystone — Standards](../../../../../assets/storage-netapp-keystone-architecture-design-standards.svg)
 
-> Part of the [Keystone Architecture](index.md) reference.
-
----
-
 ## Service Level Selection
 
-- Map each application tier to the appropriate Keystone service tier before provisioning: Extreme for databases and high-IOPS workloads, Premium for virtualization and mixed workloads, Standard for file and backup
-- Document the committed capacity per tier per application in the CMDB or capacity register
-- Review burst usage monthly — persistent burst usage signals that committed capacity should be increased at the next amendment opportunity
-- Do not downgrade a workload from a higher performance tier to a lower one mid-subscription; plan service level assignments carefully at provisioning time
+- Compare your latency, throughput, IOPS and protocol needs with the
+  [current targets](../../service-levels/). IOPS and throughput are separate targets, so don't plan to reach
+  both at once
+- Record the subscription, PSL and committed capacity for each application
+- Plan carefully. You can move to a **higher** PSL during the term, but **not a lower one**
 
 ## Naming Conventions
 
-- Volume naming follows the site-standard naming convention; do not deviate for Keystone-managed volumes
-- Tag each volume with the application owner and Keystone service level to enable accurate consumption attribution and chargeback
-- Use QoS policy-group names that clearly identify the Keystone service level, e.g., `extreme-ks`, `premium-ks`, `standard-ks` — this reduces the risk of volumes being assigned to the wrong tier
-- Snapshots on Keystone volumes follow the same naming convention as standard ONTAP snapshots; excessive snapshots on premium tiers consume high-cost committed capacity unnecessarily
+- Follow your company's naming standard
+- Record each volume's owner, application and PSL, so you know who uses the capacity
+- Don't change QoS policies just to match an old Keystone naming example. Ask your KSM
+  which policies your subscription needs
+
+!!! warning "Keep private details out of names and comments"
+    **Remove Private Data** is on by default and removes names such as volume names from
+    the Collector's usage data. Keep it on. Don't put passwords or personal details in
+    names or comments. Source: [data collection](https://docs.netapp.com/us-en/keystone-staas/installation/data-collection.html)
 
 ## Capacity Management
 
-| Threshold | Action |
-|---|---|
-| 70% of committed capacity | Internal review; forecast growth timeline |
-| 80% of committed capacity | Alert triggered; begin capacity amendment process |
-| 90% of committed capacity | Burst activates; escalate to Keystone Success Manager |
-| Burst limit reached | Further provisioning blocked; emergency amendment required |
+- **Alerts:** NetApp Console bases its automatic burst alert on your burst limit. With a
+  40% limit, the critical alert starts at 140% of committed capacity. Add earlier alerts
+  if you need them
+- **Above the limit:** NetApp flags this usage. The guides used here **don't say it's
+  blocked**, so don't rely on that to control costs
+- **Increases:** these aren't allowed in the last 90 days unless you're renewing. Ask your
+  KSM how long an order will take
+- **Snapshots:** used capacity includes them, but **don't delete snapshots just to cut
+  costs**. You may need them for recovery or replication
+- **Reports:** compare your usage reports with each invoice
 
-- Set EMS capacity threshold alerts at 80% of committed tier within ONTAP; configure BlueXP notifications for Keystone capacity events
-- Request a committed capacity increase at least 60 days before anticipated growth to allow for NetApp procurement and order processing
-- Generate and archive monthly consumption reports from the BlueXP digital wallet for internal chargeback or showback to business units
+Sources: [capacity rules](https://docs.netapp.com/us-en/keystone-staas/concepts/capacity-requirements.html),
+[alert monitors](https://docs.netapp.com/us-en/keystone-staas/integrations/monitoring-alert-monitors.html),
+[usage trends](https://docs.netapp.com/us-en/keystone-staas/integrations/consumption-tab.html)
 
 ---
 

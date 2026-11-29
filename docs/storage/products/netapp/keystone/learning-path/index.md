@@ -2,95 +2,73 @@
 tags:
   - learning-path
   - netapp
-description: "Recommended reading order for NetApp Keystone. Follow these stages in order to build a complete mental model before working with it in production."
+description: "The order to read the Keystone pages, from how the service works to troubleshooting."
 ---
 # NetApp Keystone — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for NetApp Keystone. Follow these stages in order to build a complete mental model before working with it in production.
+The order to read the Keystone pages, from how the service works to troubleshooting.
 
 *Applies to: Keystone STaaS*
 </div>
 
 ```d2
-direction: right
+direction: down
 
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
+architecture: "Architecture" {shape: rectangle}
+setup: "Setup" {shape: rectangle}
+operations: "Operations" {shape: rectangle}
+security: "Security" {shape: rectangle}
+troubleshooting: "Troubleshooting" {shape: rectangle}
 
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+architecture -> setup
+setup -> operations
+operations -> security
+security -> troubleshooting
 ```
 
 ## Stage 1 — Architecture
 
-**Goal**: Understand the Keystone STaaS model — what NetApp manages, what you manage, service tiers, and how committed vs burst consumption is metered.
+**Goal:** understand the service, and who does what in your agreement.
 
-**Read in this order**:
-
-- [How It Works](../architecture/how-it-works/) — Keystone as a subscription service: AFF/ASA hardware on-prem managed by NetApp, ONTAP stack, Keystone Collector agent, digital advisor integration
-- [Design Standards](../architecture/design-standards/) — Service tier definitions (Extreme, Premium, Performance, Standard, Value), committed capacity sizing, burst overage thresholds, SLA terms
-- [Integrations](../architecture/integrations/) — Keystone dashboard via BlueXP, Active IQ Digital Advisor, AutoSupport telemetry to NetApp, NetApp Keystone Success Manager engagement model
-
-**Why first**: Keystone is an operational shared-responsibility model — understanding the boundary between NetApp-managed infrastructure and your workload management is essential before engaging the service.
-
----
+- [How It Works](../architecture/how-it-works/): how it's run, how usage is collected and billing
+- [Service Levels](../service-levels/): performance and availability targets
+- [Design Standards](../architecture/design-standards/): planning capacity and naming volumes
+- [Integrations](../architecture/integrations/): dashboards, the API and ITSM tools
+- [Lifecycle](../lifecycle/): renewals, capacity changes and moving data
 
 ## Stage 2 — Deployment
 
-**Goal**: Understand the Keystone onboarding sequence, service activation, and initial capacity allocation.
+**Goal:** set up and secure the Collector.
 
-**Read**:
-
-- [Install & Upgrade](../operations/install-upgrade/) — Keystone onboarding steps: site readiness, hardware delivery, NetApp-led ONTAP setup, Keystone Collector deployment, BlueXP subscription activation
-
-**Why second**: The deployment is largely NetApp-managed, but your team owns the SVM provisioning and workload onboarding within the delivered cluster.
-
----
+- [Ports](../architecture/ports/): firewall rules to check
+- [Install & Upgrade](../operations/install-upgrade/): requirements, setup and updates
 
 ## Stage 3 — Operations
 
-**Goal**: Monitor committed vs burst usage, generate utilization reports, manage SVMs within the subscribed tiers, and engage NetApp for burst overages.
+**Goal:** check usage and health, and plan changes safely.
 
-**Read in this order**:
-
-- [Health Checks](../operations/health-checks/) — Run the routine first on every shift; review Keystone dashboard for tier utilization, burst alerts, and SLA compliance indicators
-- [CLI Reference](../operations/cli-reference/) — ONTAP CLI commands for SVM and volume management within Keystone tiers; BlueXP API for subscription queries
-- [Procedures](../operations/procedures/) — Requesting capacity expansion, escalating to NetApp for hardware issues, SVM provisioning within committed tier allocation
-- [Backup & Restore](../operations/backup-restore/) — SnapMirror and SnapVault within Keystone tiers; understanding replication capacity billing impact
-- [Scripts](../operations/scripts/) — Capacity utilization reporting scripts, burst early-warning alerts via Active IQ event integration
-
----
+- [Health Checks](../operations/health-checks/): start with these
+- [Usage Reporting](../usage-reporting/): usage, burst and invoices
+- [Procedures](../operations/procedures/): reports, requests and maintenance
+- [CLI Reference](../operations/cli-reference/): Collector commands
+- [Scripts](../operations/scripts/): what the read-only scripts check
+- [Backup & Restore](../operations/backup-restore/): protecting data and rebuilding the Collector
 
 ## Stage 4 — Security
 
-**Goal**: Secure tenant SVMs and ensure the Keystone management plane access is appropriately restricted.
+**Goal:** limit access and private data.
 
-**Read**:
-
-- [Access Control](../security/) — SVM-scoped ONTAP RBAC for tenant teams; restricting BlueXP access to authorized Keystone administrators
-- [Authentication](../security/) — BlueXP SSO, ONTAP cluster management authentication, Keystone Collector service account security
-- [Encryption](../security/) — NVE/NAE for data at rest on Keystone AFF/ASA hardware; encryption key management responsibilities (customer vs NetApp)
-- [Hardening](../security/) — Restrict SVM management to dedicated LIFs, audit log export, disable unused protocols per SVM
-
----
+- [Security](../security/): who does what, the Collector, privacy and access
 
 ## Stage 5 — Troubleshooting
 
-**Goal**: Identify and resolve metering discrepancies, SVM performance issues, and escalate hardware or software faults to NetApp.
+**Goal:** find the cause safely, and know when to call NetApp.
 
-**Read**:
-
-- [Common Issues](../troubleshooting/) — Unexpected burst billing, Keystone Collector not reporting, SVM throughput below committed tier SLA, BlueXP dashboard data lag
-- [Diagnostics](../troubleshooting/) — Active IQ event logs, Keystone Collector log review, ONTAP AutoSupport data for NetApp escalation, dashboard vs CLI capacity reconciliation
-- [Escalation](../troubleshooting/) — Keystone Success Manager engagement, NetApp support case for hardware faults, SLA breach reporting procedure
-
-**Why last**: Keystone troubleshooting blends ONTAP diagnostic skills (built in Stage 3) with understanding the subscription model and NetApp support boundary (built in Stage 1).
+- [Troubleshooting](../troubleshooting/): start here
+- [Common Issues](../operations/common-issues/): Collector, usage and billing problems
+- [Known Issues](../troubleshooting/known-issues/): limits and problems listed by NetApp
+- [Vendor Support](../vendor-support/): how to open a case
 
 ---
 

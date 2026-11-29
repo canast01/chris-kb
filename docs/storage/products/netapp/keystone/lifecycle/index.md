@@ -1,205 +1,158 @@
 ---
 tags:
   - netapp
-description: "NetApp Keystone Lifecycle reference covering Subscription Terms and Renewal, True-Up Process, Hardware Refresh, Collector Lifecycle, Subscription Exit and..."
+description: "How to plan Keystone renewals, capacity changes, hardware changes, updates and migrations."
 ---
 # NetApp Keystone Lifecycle
 
 <div class="kb-summary">
-NetApp Keystone Lifecycle reference covering Subscription Terms and Renewal, True-Up Process, Hardware Refresh, Collector Lifecycle, Subscription Exit and Migration.
+How to plan Keystone renewals, capacity changes, hardware changes, updates and migrations.
 
 *Applies to: Keystone STaaS*
 </div>
 
 ```d2
-direction: right
+direction: down
 
-plan: "Plan" {shape: oval}
-subscription_terms_and_renewal: "Subscription Terms and Renewal" {shape: rectangle}
-trueup_process: "True-Up Process" {shape: rectangle}
-subscription_exit_and_migration: "Subscription Exit and Migration" {shape: rectangle}
-validate: "Validate" {shape: oval}
+review_the_agreement: "Review the agreement" {shape: rectangle}
+plan_the_change: "Plan the change" {shape: rectangle}
+test_the_new_storage: "Test the new storage" {shape: rectangle}
+move_data_safely: "Move data safely" {shape: rectangle}
+close_the_subscription: "Close the subscription" {shape: rectangle}
 
-plan -> subscription_terms_and_renewal
-subscription_terms_and_renewal -> trueup_process
-trueup_process -> subscription_exit_and_migration
-subscription_exit_and_migration -> validate
+review_the_agreement -> plan_the_change
+plan_the_change -> test_the_new_storage
+test_the_new_storage -> move_data_safely
+move_data_safely -> close_the_subscription
 ```
+
+## Before you begin
+
+- **Agreement:** your Keystone agreement and who runs the service decide what applies to you
+- **Access:** use your own account, with only the access you need
+- **Changes:** get approval, and check with your KSM (Keystone Success Manager) or partner
+- **Testing:** these steps follow NetApp's docs, but **weren't run on a real Keystone system**
+
+---
 
 ## Subscription Terms and Renewal
 
-Keystone subscriptions typically run for 1, 2, or 3 years. Longer terms offer more favorable per-TB pricing and committed service-level guarantees. Begin renewal discussions at least 6 months before the subscription expiry date — the process includes capacity planning, commercial negotiation, order processing, and in some cases hardware refresh scheduling.
+Terms, prices and deadlines are in your agreement. Talk to your KSM or partner early,
+because orders, deliveries and migrations can take time.
 
-| Subscription Phase | Timeline Before Expiry | Action |
-|---|---|---|
-| Pre-renewal planning | 6 months | Engage Keystone Success Manager (KSM); review consumption trends and capacity forecast |
-| Commercial review | 4–5 months | Negotiate per-TB rates, service levels, and term length; confirm hardware refresh plan |
-| Order processing | 2–3 months | Signed order; NetApp procurement and logistics for any new hardware |
-| Transition / cutover | 0–1 month | New subscription active; confirm Collector is reporting to new subscription ID in BlueXP |
+- [ ] Check the end date and whether **auto-renewal** is on
+- [ ] Check usage, burst charges and growth
+- [ ] Agree on service levels, capacity, rates and any hardware work
+- [ ] Set up alerts in NetApp Console. Its automatic expiry alerts start 180, 90, 60, 30
+      and 7 days before the end date
 
-Mid-term amendments are available for committed capacity increases — committed capacity can be increased at any point during the term but cannot be decreased until the next renewal. If requirements have significantly reduced mid-term, discuss partial release options with the KSM.
+Sources: [new features](https://docs.netapp.com/us-en/keystone-staas/whats-new.html),
+[alert monitors](https://docs.netapp.com/us-en/keystone-staas/integrations/monitoring-alert-monitors.html)
 
----
+## Capacity changes
 
-## True-Up Process
+### Increase capacity or change the service level
 
-The Keystone Collector reports consumption telemetry continuously. NetApp aggregates this into a monthly consumption report. The invoice for each period reflects:
+You can ask for more capacity during the term, **except in the last 90 days** unless
+you're renewing. You can move to a higher service level, but not a lower one.
 
-- **Committed capacity charge**: flat monthly rate for the contracted committed capacity per tier
-- **Burst charge**: per-TB rate (higher than committed rate) applied to any usage above committed capacity during the billing period
+### Reduce capacity
 
-### Collector VM OS Maintenance
+Some subscriptions can be reduced **before renewal**. All of these must be true:
 
-The Collector VM is customer-managed infrastructure. Apply the same OS hardening and patching standards as other management VMs.
+- The subscription is **on-premises** and **Annual in Advance**, with a term of at least
+  24 months. Cloud services can't be reduced
+- NetApp gets your written request **at least 60 days** before the next annual period
+- The reduction is no more than **25%** of your committed capacity at that time
+- You haven't used all your reductions. Terms of 2–3 years allow one, and terms of 4–5
+  years allow two
+- You still meet the service level's minimum capacity
+- Your on-premises annual payments stay at or above **USD 200K**
 
-```bash
-# Apply OS security patches (RHEL/CentOS)
-sudo yum update -y --security
+Approved reductions start with the next annual period.
 
-# Apply OS security patches (Ubuntu/Debian)
-sudo apt-get update && sudo apt-get upgrade -y
+### Move spending to the cloud
 
-# After OS patching, confirm the Collector service is still running
-sudo systemctl status keystone-collector
+**Hybrid cloud services** can move on-premises spending to the cloud, **but not back**.
+Ask your KSM. These are the main limits:
 
-# Verify network connectivity to NetApp endpoint is intact post-patch
-curl -sk -o /dev/null -w "%{http_code}" https://keystone.netapp.com
-```
+- You can move up to 25% of the annual contract value
+- The on-premises minimum payment must stay at or above **USD 16,667 a month** for each
+  subscription
+- You must wait at least 90 days after the last move takes effect
+- You can't do this in the last 90 days of the term unless you're renewing
+- NetApp needs your request at least five business days before the next billing cycle
 
+This moves **spending, not the same amount of capacity**. Source for this section:
+[capacity rules](https://docs.netapp.com/us-en/keystone-staas/concepts/capacity-requirements.html)
 
-```text title="Expected output"
-Loaded plugins: fastestmirror, security
-Loading mirror speeds from cached hostfile
-Resolving Dependencies
---> Running transaction check
----> Package openssl.x86_64 0:1.0.2k-19.el7 will be updated
----> Package openssl.x86_64 0:1.0.2k-21.el7_9 will be updated
---> Finished Dependency Resolution
-Dependencies Resolved
-===============================================================================
- Package                 Arch       Version              Repository      Size
-===============================================================================
-Installing:
- openssl                 x86_64     1.0.2k-21.el7_9      updates        493 k
- kernel                  x86_64     3.10.0-1160.99.1.el7 updates        52 M
+## Billing
 
-Transaction Summary
-===============================================================================
-Install  2 Package(s)
-Complete!
+See [Usage Reporting](../usage-reporting/).
 
-● keystone-collector.service - NetApp Keystone Collector
-   Loaded: loaded (/etc/systemd/system/keystone-collector.service; enabled; vendor preset: enabled)
-   Active: active (running) since Wed 2024-01-17 14:32:18 UTC; 2min 45s ago
-   Main PID: 8742 (collector)
-   CGroup: /system.slice/keystone-collector.service
-           └─8742 /opt/netapp/keystone/collector -c /etc/keystone/collector.conf
+## Hardware changes
 
-200
-```
+NetApp decides when to refresh hardware. The guides used here don't give a schedule or
+promise no downtime. Agree on the timing, data protection, rollback plan and any cost
+before work starts. Source: [Keystone infrastructure](https://docs.netapp.com/us-en/keystone-staas/concepts/infra.html)
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or install the NetApp root CA certificate in your system trust store. |
-    | `Unit keystone-collector.service not found.` | Verify the Keystone Collector package is installed with `sudo rpm -qa | grep keystone` and reinstall if missing. |
-    | `curl: (7) Failed to connect to keystone.netapp.com port 443: Connection refused` | Check firewall rules with `sudo firewall-cmd --list-all` and ensure outbound HTTPS to keystone.netapp.com is permitted. |
----
+## Collector updates
+
+See [Install & Upgrade](../operations/install-upgrade/). On the vSphere Collector, don't
+update the operating system by hand with the old `yum` or `apt-get` steps.
 
 ## Subscription Exit and Migration
 
-At subscription expiry — whether transitioning to a new Keystone term, moving to a different vendor, or migrating to cloud — the customer is responsible for all data migration off the NetApp-managed infrastructure.
+Agree on the end date, who moves the data, how it will be erased and when the hardware
+will be collected. Leave time for a full test.
 
-### Exit Timeline Planning
+!!! danger "Don't use the old migration commands"
+    They paused replication, started an update and broke the relationship. They didn't
+    stop applications from writing data or **check that the update had worked**. **Newer
+    data could be missing from the new storage.**
 
-| Activity | Lead Time | Notes |
-|---|---|---|
-| Engagement with KSM on exit plan | 6 months before exit date | Defines migration scope, schedule, and support from NetApp |
-| Identify target infrastructure | 5–6 months | New Keystone subscription, alternative vendor, or cloud |
-| Data migration execution | 2–4 months | Depends on data volume; use ONTAP SnapMirror or rsync for NAS |
-| Application reconfiguration | 1–2 months | Update mount paths, DNS, CIFS share paths, iSCSI/FC targets |
-| Final data validation | Last 2–4 weeks | Confirm all data migrated; no active clients on Keystone hardware |
-| Hardware decommission date | End of subscription | NetApp removes hardware; no data remains on Keystone infrastructure |
+### Move data with SnapMirror
 
-### Data Migration Approaches
+Use the [planned failover steps](../../snapmirror/operations/procedures/) for one
+relationship at a time. Don't continue until each step is confirmed:
 
-```bash
-# Option 1: SnapMirror to new ONTAP cluster (preferred for ONTAP-to-ONTAP migration)
-# Establish cluster peer between Keystone ONTAP and target ONTAP
-cluster peer create -generate-passphrase \
-    -peer-addrs <target-intercluster-lif>
+1. Make sure you have a **separate backup that you've restored and checked**.
+2. Finish the first copy, then test the new storage with a clone.
+3. Stop the applications, and confirm that **nothing can write to the source**.
+4. Run the final update **before** you pause replication. Wait for it to finish, and
+   confirm that it worked and includes the last changes.
+5. Follow the planned failover steps, then check the data **before** users connect.
+6. Keep the source unchanged until the data owner approves the move and the rollback
+   period ends.
 
-# Create XDP relationship to mirror data to the target
-snapmirror create \
-    -source-path svm_prod:vol_data \
-    -destination-path svm_target:vol_data \
-    -type XDP \
-    -policy MirrorAllSnapshots
+Switching back after new data has been written is a separate process. **Don't run a
+resync to undo the move**, because it can delete newer data.
 
-snapmirror initialize -destination-path svm_target:vol_data
+### Move data another way
 
-# Once initial sync completes, schedule cutover
-# Quiesce source, final update, break mirror, mount at target
-snapmirror quiesce -destination-path svm_target:vol_data
-snapmirror update -destination-path svm_target:vol_data
-snapmirror break -destination-path svm_target:vol_data
+Choose a method that the old and new storage both support. Test that it keeps permissions,
+ACLs, links and file details. Stop all writes before the final copy, then compare both
+sides. A copy tool finishing without errors **doesn't prove that the data is correct**.
 
-# Option 2: rsync for NAS data migration to non-ONTAP target
-# Run from a Linux host with access to both NFS mounts
-rsync -avz --progress --checksum \
-    /mnt/keystone-source/ \
-    /mnt/target-destination/
-```
+### Before the hardware is removed
 
+- [ ] Data owners have checked the new storage and approved the move **in writing**
+- [ ] Backups of the new storage have been restored and checked
+- [ ] No NFS, SMB, iSCSI, FC, NVMe or S3 clients use the old storage
+- [ ] No clones, replicas, backups, legal holds or retention rules still need it
+- [ ] DNS, mounts, shares, LUN mappings and monitoring use the new storage
+- [ ] You can still access the encryption keys needed for old backups
+- [ ] The rollback period has ended
+- [ ] You've agreed on how data will be erased and what proof you'll get
+- [ ] NetApp has the final usage data and agrees that the Collector can be shut down
+- [ ] You've saved invoices and reports, and updated your asset records
 
-```text title="Expected output"
-cluster peer create -generate-passphrase \
-    -peer-addrs 192.168.100.45
-Passphrase: "EsecureP@ssw0rd123XyZ9"
-Cluster peering relationship created successfully.
+**Don't shut down the Collector just because the data has moved.** The old service command
+used a name that isn't in NetApp's guides.
 
-snapmirror create \
-    -source-path svm_prod:vol_data \
-    -destination-path svm_target:vol_data \
-    -type XDP \
-    -policy MirrorAllSnapshots
-Operation succeeded: SnapMirror relationship created.
+---
 
-snapmirror initialize -destination-path svm_target:vol_data
-Operation is queued: SnapMirror transfer "svm_target:vol_data" started.
+## See also
 
-snapmirror quiesce -destination-path svm_target:vol_data
-Operation succeeded: SnapMirror relationship quiesced.
-
-snapmirror update -destination-path svm_target:vol_data
-Operation is queued: SnapMirror transfer "svm_target:vol_data" started.
-
-snapmirror break -destination-path svm_target:vol_data
-Operation succeeded: SnapMirror relationship broken.
-
-sending incremental file list
-keystone-source/
-keystone-source/data/file1.dat
-keystone-source/data/file2.dat
-keystone-source/logs/app.log
-sent 2,847,392,156 bytes  received 45,821 bytes  speed: 18.5MB/s
-total size is 2,847,392,156  speedup is 1.00
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: cluster peer create: command failed: Cluster peer relationship already exists` | Verify the peer relationship does not already exist with `cluster peer show` before attempting creation. |
-    | `Error: snapmirror create: command failed: Source volume does not exist` | Confirm the source volume path `svm_prod:vol_data` exists and is accessible using `volume show -vserver svm_prod`. |
-    | `rsync: [Receiver] write failed on "/mnt/target-destination/file1.dat": No space left on device` | Verify the target mount has sufficient free space using `df -h /mnt/target-destination/` before starting the rsync operation. |
-### Pre-Decommission Validation
-
-Before confirming hardware removal with NetApp:
-
-- [ ] All volumes confirmed migrated: `volume show -vserver * -state online` on Keystone cluster returns no customer volumes
-- [ ] No active NFS mounts to Keystone storage from any client hosts
-- [ ] No active iSCSI or FC sessions to Keystone LUNs
-- [ ] DNS entries updated to point to new storage infrastructure
-- [ ] CIFS/NFS share access tested from all application hosts against new storage
-- [ ] CMDB updated: Keystone hardware removed from asset records
-- [ ] Keystone Collector decommissioned after final billing period: `sudo systemctl stop keystone-collector && sudo systemctl disable keystone-collector`
+- [Keystone — Usage Reporting](../usage-reporting/)
+- [SnapMirror — Procedures](../../snapmirror/operations/procedures/)

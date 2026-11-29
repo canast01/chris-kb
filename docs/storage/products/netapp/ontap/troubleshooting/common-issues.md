@@ -226,12 +226,10 @@ volume modify -vserver <svm> -volume <vol> \
     -max-autosize 1T \
     -autosize-grow-threshold-percent 85
 
-# Option 3 — Delete old or unnecessary snapshots
+# Option 3 — Delete ONE snapshot, with the data owner's approval. First check that no
+# restore, backup, clone or SnapMirror relationship needs it. Don't use a wildcard or -force.
 volume snapshot show -vserver <svm> -volume <vol>
 volume snapshot delete -vserver <svm> -volume <vol> -snapshot <snap_name>
-
-# Delete all non-busy snapshots (use with caution)
-volume snapshot delete -vserver <svm> -volume <vol> -snapshot * -force true
 
 # Option 4 — Reduce snapshot reserve percentage
 volume modify -vserver <svm> -volume <vol> -percent-snapshot-space 10
@@ -270,7 +268,7 @@ Efficiency operation started on volume "vol_data" (UUID: a1b2c3d4-e5f6-7890-abcd
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: entry doesn't have a value for field "snapshot"` | Specify the exact snapshot name or use `*` with `-force true` to delete all non-busy snapshots. |
+    | `Error: entry doesn't have a value for field "snapshot"` | Enter the exact name of **one** snapshot. Don't use `*` or `-force`. |
     | `Error: volume is currently involved in a SnapMirror transfer` | Wait for the active SnapMirror operation to complete before modifying volume properties or deleting snapshots. |
     | `Error: cannot set max-autosize to a value smaller than current volume size` | Set `-max-autosize` to a value larger than the current volume size (e.g., 1T for a 500G volume). |
 ### Prevention

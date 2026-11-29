@@ -1,88 +1,91 @@
 ---
 tags:
   - netapp
-description: "NetApp Keystone Vendor Support reference covering Keystone Success Manager, Support Portal, Opening a Case, Information to Collect, SLA Tiers and 1 more..."
+description: "How to contact NetApp about Keystone, and what to collect first."
 ---
 # NetApp Keystone Vendor Support
 
 <div class="kb-summary">
-NetApp Keystone Vendor Support reference covering Keystone Success Manager, Support Portal, Opening a Case, Information to Collect, SLA Tiers and 1 more sections.
+How to contact NetApp about Keystone, and what to collect first.
 
 *Applies to: Keystone STaaS*
 </div>
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+```d2
+direction: down
 
-actor "On-Call Engineer" as ENG
-participant "Keystone STaaS\nSystem" as SYS
-participant "Vendor Support" as SUP
+check_the_impact: "Check the impact" {shape: rectangle}
+collect_details: "Collect details" {shape: rectangle}
+open_a_case: "Open a case" {shape: rectangle}
+tell_your_ksm: "Tell your KSM" {shape: rectangle}
 
-ENG -> SYS: Keystone Success Manager
-SYS --> ENG: Output
-ENG -> SYS: Support Portal
-SYS --> ENG: Output
-ENG -> SYS: Opening a Case
-SYS --> ENG: Output
-ENG -> SUP: Escalate with diagnostic bundle
-SUP --> ENG: Case / resolution path
-
-@enduml
+check_the_impact -> collect_details
+collect_details -> open_a_case
+open_a_case -> tell_your_ksm
 ```
 
 ## Keystone Success Manager
 
-Every Keystone subscription includes a dedicated Keystone Success Manager (KSM). The KSM is the primary NetApp contact for:
-
-- Service issues and escalations beyond standard support case handling
-- Capacity planning discussions and subscription amendment requests
-- Monthly consumption review and billing query resolution
-- Renewal planning and term negotiation
-- Onboarding of new service tiers or StorageGRID object capacity
-
-Contact the KSM directly for issues that require commercial or service-level attention, in addition to or instead of opening a technical support case.
+NetApp gives Keystone STaaS customers a dedicated **Keystone Success Manager** (KSM).
+Contact them about billing, reports, capacity or renewals. Your agreement lists what else
+they do. If a partner runs your service, ask who to contact first. For Keystone XaaS,
+**contact your partner**.
 
 ## Support Portal
 
-- **Technical support portal:** [https://mysupport.netapp.com](https://mysupport.netapp.com) — for infrastructure issues, Collector problems, and ONTAP/StorageGRID issues on Keystone-managed hardware
-- **Keystone-specific issues:** raise via the KSM or open a Keystone ticket in the BlueXP portal
-- Ensure your NetApp SSO account is linked to your company's support entitlement before opening cases
+Sign in to the [NetApp Support Site](https://mysupport.netapp.com) to open a case. If you
+don't have an account, register with the serial number of one of the nodes in your
+subscription.
+
+| Region | Phone |
+|---|---|
+| US and Canada | 888 463 8277 |
+| Europe | 00 800 44 638277 |
+| India | 000 800 100 8948 |
+
+NetApp's guide also links to more numbers. Source:
+[Keystone support](https://docs.netapp.com/us-en/keystone-staas/concepts/support-services.html)
 
 ## Opening a Case
 
-Required information when opening a Keystone support case:
+1. If production is down or data is at risk, **call now**. Don't wait to collect everything.
+2. Give the subscription number, affected systems, impact and start time.
+3. Say whether it's about storage, performance, the Collector, usage or billing.
+4. Record the case number, then tell your KSM or partner.
 
-- Keystone subscription ID (from BlueXP Keystone dashboard)
-- Affected service tier (Extreme, Premium, Standard, Object)
-- Keystone Collector version
-- Clear description of the symptom and business impact
-- Whether the issue is a billing discrepancy, a performance SLA breach, a Collector issue, or a platform infrastructure issue
+For service credits, open a **P3** case and follow the
+[service credit rules](../service-levels/).
 
 ## Information to Collect
 
-Before contacting support, gather:
+- The dashboard, usage report and invoice for the **same dates**
+- The Collector version, health result and relevant logs
+- For storage problems, the affected volumes, controllers and events
+- Any recent changes
 
-- Screenshot of the BlueXP Keystone dashboard showing the affected subscription and tier
-- Keystone Collector VM status (`systemctl status keystone-collector`)
-- Keystone Collector logs (`journalctl -u keystone-collector -n 200`)
-- Consumption report for the affected billing period (download from BlueXP digital wallet)
-- ONTAP EMS log extract if the issue is related to storage platform performance
+To create a support bundle, run `keystone-collector-tui` and choose **Troubleshooting >
+Generate Support Bundle**. This doesn't work if the Collector's home directory uses
+**NFSv4 with Kerberos**.
 
-## SLA Tiers
+Bundles and logs can include private details. **Check your company's rules first**, and
+send files only through your NetApp case. Never send passwords or tokens. Sources:
+[health and logs](https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html), [known limitations](https://docs.netapp.com/us-en/keystone-staas/release-notes/known-limitations.html)
 
-| Priority | Response Time | Scope |
-|---|---|---|
-| P1 | 4 hours | Service unavailable, data inaccessible, SLA guarantee breached |
-| P2 | 8 hours | Degraded performance or partial service impact |
-| P3 | Next business day | Non-critical issue, billing query, configuration change |
+## Response times
 
-Keystone SLA guarantees 99.9999% (six nines) availability for the infrastructure service. SLA breaches are remediated by NetApp SRE, including hardware replacement if required. Infrastructure response and remediation are included in the subscription — no additional charges for hardware repair or replacement.
+These depend on your agreement. The old response times and promise of free hardware
+repairs were removed because the guides used here don't support them. NetApp's
+availability target is **99.999%**, not 99.9999%, and
+[guarantees aren't automatic](../service-levels/).
 
 ## Escalation
 
-- Escalate persistent infrastructure or SLA issues to the KSM for routing to the Keystone Engineering team
-- For billing or commercial disputes, escalate via the KSM to the NetApp account team
-- Executive escalation for unresolved critical issues is available via the NetApp account executive
-- Request TAM (Technical Account Manager) engagement for complex hybrid deployments combining Keystone STaaS, Cloud Volumes ONTAP, and BlueXP data services
+Ask NetApp Support to escalate the case, then give your KSM or partner the case number,
+impact and deadline. If that doesn't work, use the contacts in your agreement.
+
+---
+
+## See also
+
+- [Keystone — Troubleshooting](../troubleshooting/)
+- [Keystone — Service Levels](../service-levels/)

@@ -7362,7 +7362,26 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
 - [ ] storage/products/dell/unity
 - [ ] storage/products/dell/vplex
 - [ ] storage/products/netapp/insightiq
-- [ ] storage/products/netapp/keystone
+- [x] storage/products/netapp/keystone
+  - B1 (2026-11-29): read all 28 pages and edited them (3 are menu pages: labels, plus
+    one diagram and one table replaced), checked against the Keystone STaaS docs on
+    docs.netapp.com. Replaced migration steps that could lose newer data, a resync "fix"
+    for lag, forced deletion of every snapshot and a volume, invented Collector commands,
+    services, sign-in and API addresses, Windows scripts that turned off certificate
+    checks before sending a client secret, and unsupported billing, service level,
+    availability, access and certification claims. Deleted 17 diagrams. The Collector can
+    get ONTAP usage directly OR through Unified Manager (later than 9.10, earlier than
+    9.16P2). New read-only scripts: keystone_usage.py and collector_health.sh (82 tests,
+    Python 3.9 and 3.14, Bash 3.2) and keystone_read.sh (9 tests), all with test data.
+    **Nothing was run on real Keystone or NetApp's API.** Also fixed four ONTAP pages:
+    wildcard forced snapshot deletion (2), an unsafe failback in the text and diagram, and
+    missing checks before deleting a volume. The NetApp menu no longer promises "SLA
+    guarantees". The unsafe quiesce > update > break order spans several lines, so it
+    isn't a single-line rule; this section now can't contain snapmirror break or resync
+    commands. Follow-up: the port for direct ONTAP collection (not in NetApp's list), the
+    direction of port 7777 (its guides differ), how to back up the Collector's settings,
+    the burst rate, the usage timestamp format, BlueXP wording in netapp/operations/faq.md,
+    and the other snapmirror break steps and SVM DR section in the ONTAP pages.
 - [x] storage/products/netapp/snapcenter
   - B1 (2026-11-29): read all 28 pages and edited them (4 are menu pages: labels only,
     plus one card), checked against the SnapCenter 6.2 docs and cmdlet list on

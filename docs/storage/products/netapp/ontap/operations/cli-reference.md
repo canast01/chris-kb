@@ -350,9 +350,9 @@ volume snapshot show -vserver <svm> -volume <vol> -fields size,create-time,busy
 # Create
 volume snapshot create -vserver <svm> -volume <vol> -snapshot <snap_name>
 
-# Delete
+# Delete ONE snapshot, after checking that no restore, backup, clone or SnapMirror relationship needs it.
+# Don't use a wildcard or -force.
 volume snapshot delete -vserver <svm> -volume <vol> -snapshot <snap_name>
-volume snapshot delete -vserver <svm> -volume <vol> -snapshot * -force true   # all snapshots
 
 # Rename
 volume snapshot rename -vserver <svm> -volume <vol> -snapshot <old_name> -new-name <new_name>

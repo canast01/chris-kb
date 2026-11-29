@@ -2,12 +2,12 @@
 tags:
   - netapp
   - security
-description: "NetApp Keystone Security reference covering Shared Responsibility, Keystone Collector Security, Storage Security, Access Control, Compliance."
+description: "How to secure Keystone Collector, limit the data it sends and control access."
 ---
 # NetApp Keystone Security
 
 <div class="kb-summary">
-NetApp Keystone Security reference covering Shared Responsibility, Keystone Collector Security, Storage Security, Access Control, Compliance.
+How to secure Keystone Collector, limit the data it sends and control access.
 
 *Applies to: Keystone STaaS*
 </div>
@@ -15,79 +15,85 @@ NetApp Keystone Security reference covering Shared Responsibility, Keystone Coll
 ```d2
 direction: down
 
-external: External / Untrusted {shape: rectangle}
-shared_responsibility: "Shared Responsibility" {shape: rectangle}
-keystone_collector_security: "Keystone Collector Security" {shape: rectangle}
-storage_security: "Storage Security" {shape: rectangle}
-access_control: "Access Control" {shape: rectangle}
-compliance: "Compliance" {shape: rectangle}
-core: "Keystone STaaS Core" {shape: hexagon}
+limited_access: "Limited access" {shape: rectangle}
+secure_collector: "Secure Collector" {shape: rectangle}
+private_data_removed: "Private data removed" {shape: rectangle}
+encrypted_upload: "Encrypted upload" {shape: rectangle}
 
-external -> shared_responsibility: traffic in
-shared_responsibility -> keystone_collector_security
-keystone_collector_security -> storage_security
-storage_security -> access_control
-access_control -> compliance
-compliance -> core: secured path
+limited_access -> secure_collector
+secure_collector -> private_data_removed
+private_data_removed -> encrypted_upload
 ```
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Agreement:** your Keystone agreement and who runs the service decide what applies to you
+- **Access:** use your own account, with only the access you need
+- **Changes:** get approval, and check with your KSM (Keystone Success Manager) or partner
+- **Testing:** these steps follow NetApp's docs, but **weren't run on a real Keystone system**
 
 ---
 
-## Shared Responsibility
+## Who is responsible
 
-Keystone operates on a shared responsibility model between NetApp and the customer.
+This depends on your offering, who runs it and your contract, so there's no
+responsibilities table here. Get these in writing:
 
-| Responsibility | NetApp | Customer |
-|---|---|---|
-| Hardware physical security | Manages | — |
-| Firmware and OS patching | Manages | — |
-| Storage controller hardening | Manages | — |
-| RBAC on the data layer | — | Configures |
-| Volume and share permissions | — | Configures |
-| Encryption of customer data | — | Configures (NVE/NAE) |
-| Network access to storage | — | Configures |
-| Application security | — | Manages |
-| Keystone Collector VM security | — | Manages (OS patching, access) |
+- Who patches and upgrades each part, including the Collector
+- Who can sign in, how access is approved and where it's logged
+- How NetApp or your partner tells you about planned and emergency work
+
+Source: [operational models](https://docs.netapp.com/us-en/keystone-staas/concepts/operational-models.html)
 
 ## Keystone Collector Security
 
-The Keystone Collector VM collects consumption telemetry only — no customer data is transmitted to NetApp. The Collector sends capacity metrics (volume sizes, used capacity, service level assignments) over TLS-encrypted HTTPS.
+- [ ] **Remove Private Data** is on. This doesn't affect billing
+- [ ] Certificate checks, automatic updates and package checks are on
+- [ ] The first admin password was changed. vCenter stores the one entered during setup
+      **in a form that can be recovered**
+- [ ] Only approved admin computers can connect with SSH
+- [ ] Only approved monitoring systems are on the health check allow list
+- [ ] Service accounts have only the access they need, and passwords are kept in a vault
+- [ ] Only the [required ports](../architecture/ports/) are open. The Collector **does**
+      need some incoming connections, such as SSH
 
-- Collector is outbound only; no inbound ports are required or opened
-- TLS encryption for all data transmission to NetApp endpoints
-- Collector VM is customer-managed; apply OS security patches and access controls per your standard server hardening baseline
-- Restrict SSH access to the Collector VM to authorized infrastructure administrators
+On the vSphere Collector, use its own tools to change the operating system. Other changes
+may make it less secure. Sources: [Collector security](https://docs.netapp.com/us-en/keystone-staas/installation/security.html),
+[vSphere setup](https://docs.netapp.com/us-en/keystone-staas/installation/vapp-installation.html)
+
+### What the Collector sends
+
+The old claim that it sends only capacity data was wrong. It also sends storage system
+details and information about **its own server**, including its hostname, IP address,
+installed packages and Keystone service logs. Performance data is optional. **Remove
+Private Data** removes storage details such as cluster, SVM, volume, LUN and bucket names.
+Don't assume it removes the Collector's own details. See
+[everything NetApp lists](https://docs.netapp.com/us-en/keystone-staas/installation/data-collection.html).
 
 ## Storage Security
 
-The underlying storage is standard ONTAP or StorageGRID — all ONTAP security controls apply regardless of whether the hardware is Keystone-owned or customer-owned. The customer configures:
-
-- NetApp Volume Encryption (NVE) or NetApp Aggregate Encryption (NAE) for data at rest
-- RBAC via ONTAP roles for storage administration access
-- NFS/CIFS export policies and share permissions
-- iSCSI/FC initiator group (igroup) access controls for SAN LUNs
-- Audit logging for file and volume access (FPolicy for NFS/CIFS, ONTAP audit framework)
+ONTAP and StorageGRID security still matter. Agree on who manages encryption and keys,
+admin roles, export and share access, SAN access and audit logs. See
+[ONTAP Security](../../ontap/security/).
 
 ## Access Control
 
-- NetApp SRE has access to the storage management plane only (ONTAP System Manager, cluster admin CLI); NetApp SRE does not have access to customer data volumes
-- An access log of NetApp SRE activity is available on request via the support portal
-- Customers are notified before any scheduled maintenance access by NetApp; emergency access for P1 incidents is performed with notification at time of access
-- Request a formal access log audit via the Keystone Success Manager if required for compliance purposes
+NetApp uses its **ITOM monitoring** service to monitor systems and connect for
+troubleshooting. You choose whether to turn on **remote sessions**. Ask NetApp or your
+partner what they can access, how you'll be told and how to get access logs. The old page
+made promises about these that the guides used here don't support. Source:
+[data flow](https://docs.netapp.com/us-en/keystone-staas/concepts/data-flow.html)
 
 ## Compliance
 
-- Keystone service is ISO 27001 certified at the service delivery level
-- SOC 2 Type II attestation available — request the report via the Keystone Success Manager or NetApp trust portal
-- Data residency is guaranteed on-premises (or at the agreed colocation facility); customer data does not leave the contracted location
+Ask NetApp for **current reports that cover your service**. This page used to list
+certifications and promise where data would stay, without a source. NetApp says its ITOM
+monitoring service complies with GDPR and CCPA, but **that doesn't cover your whole
+Keystone service**. Remember to include usage data sent to NetApp in your review.
 
 ---
 
-- For regulated workloads, confirm compliance scope with NetApp legal and the KSM — Keystone's compliance certifications cover the infrastructure service, not the customer's data processing activities
+## See also
+
+- [Keystone — Ports](../architecture/ports/)
+- [Keystone — Vendor Support](../vendor-support/)

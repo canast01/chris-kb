@@ -2,32 +2,54 @@
 tags:
   - architecture
   - netapp
-description: "Integrations reference covering ActiveIQ Digital Advisor, Keystone Collector, REST API, ITSM Integration, CloudOps Integration."
+description: "How Keystone works with dashboards, its API, ITSM tools and cloud storage."
 ---
 # Keystone — Integrations
 
 <div class="kb-summary">
-Integrations reference covering ActiveIQ Digital Advisor, Keystone Collector, REST API, ITSM Integration, CloudOps Integration.
+How Keystone works with dashboards, its API, ITSM tools and cloud storage.
 
 *Applies to: Keystone STaaS*
 </div>
 ![Keystone — Integrations](../../../../../assets/storage-netapp-keystone-architecture-integrations.svg)
 
-Authenticate via ActiveIQ API tokens generated in the BlueXP portal. Tokens are scoped to the customer account and expire on a configurable schedule.
+## Dashboards
+
+Use **Storage > Keystone** in NetApp Console, or **General > Keystone Subscriptions** in
+Digital Advisor. Source: [dashboard overview](https://docs.netapp.com/us-en/keystone-staas/integrations/dashboard-overview.html)
+
+## Keystone API
+
+The API can read your subscriptions and usage:
+
+1. Create a **refresh token** in Digital Advisor. It expires after a week, or **once it's
+   used**.
+2. Exchange it for an access token. This also gives you a **new refresh token**, so save
+   that in your password vault. The access token lasts one hour.
+3. Send the access token in the `authorizationToken` header, **not** as a Bearer token.
+
+Never put tokens in scripts, tickets or command history. Source:
+[create tokens](https://docs.netapp.com/us-en/keystone-staas/rest-api/generate-tokens.html)
 
 ## ITSM Integration
 
-Integrate Keystone consumption data with ServiceNow CMDB or similar ITSM platforms for:
+You can copy usage from the API into ServiceNow or another tool, to update records or
+charge teams for their usage.
 
-- Asset and capacity records that reflect actual Keystone-managed hardware
-- Monthly consumption report import for chargeback automation
-- Alert generation from BlueXP webhooks to trigger ServiceNow incidents on capacity threshold breaches
+- **Check for missing data:** treat a failed request, an empty list or missing usage as
+  an error, **not as zero usage**
+- **Alerts:** create alert monitors in NetApp Console. They can notify the users you
+  choose. The guides used here don't describe the webhooks this page used to mention
+- **Privacy:** check which names and account details you're copying, and who can see them
 
-Use the Keystone REST API to pull monthly consumption reports and push them to ServiceNow via its REST API or integration hub.
+Source: [alert monitors](https://docs.netapp.com/us-en/keystone-staas/integrations/monitoring-alert-monitors.html)
 
 ## CloudOps Integration
 
-For hybrid cloud strategies, Keystone Flex extends the subscription model to Cloud Volumes ONTAP (CVO) instances in AWS, Azure, or GCP. A unified Keystone subscription can cover both on-premises Keystone STaaS and cloud CVO capacity under the same committed/burst billing model, with a single BlueXP dashboard view of total consumption across on-premises and cloud.
+A Keystone STaaS subscription can include Cloud Volumes ONTAP on AWS, Azure or Google
+Cloud. Your cloud provider bills you separately for compute, storage and networking. An
+AFX subscription can't include unified, block-optimized or object storage. Source:
+[storage services](https://docs.netapp.com/us-en/keystone-staas/concepts/supported-storage-services.html)
 
 ---
 

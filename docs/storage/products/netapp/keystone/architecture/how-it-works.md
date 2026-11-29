@@ -2,130 +2,110 @@
 tags:
   - architecture
   - netapp
-description: "How It Works reference covering Overview, STaaS Consumption Model, Capacity Management Thresholds."
+description: "How Keystone is run, how usage is collected and how billing works."
 ---
 # Keystone — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Overview, STaaS Consumption Model, Capacity Management Thresholds.
+How Keystone is run, how usage is collected and how billing works.
 
 *Applies to: Keystone STaaS*
 </div>
 ![Keystone — How It Works](../../../../../assets/storage-netapp-keystone-architecture-how-it-works.svg)
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "Customer" as CUS
-participant "Keystone Portal\n(NetApp cloud)" as KS
-participant "OpsRamp\n(monitoring agent)" as OPS
-participant "ONTAP / StorageGRID\n(on-prem hardware)" as STG
-participant "NetApp SRE\nTeam" as SRE
-
-== 1. Initial subscription + provisioning ==
-CUS -> KS: Subscribe to service tier
-KS -> SRE: Provision on-prem hardware
-SRE -> STG: Deploy + validate
-STG -> OPS: Telemetry stream
-OPS -> KS: Capacity + health data
-KS --> CUS: Dashboard + usage invoice
-
-== 2. Later: on-demand burst capacity ==
-CUS -> KS: Burst capacity request
-KS -> SRE: Approve + expand
-SRE -> STG: Add capacity
-KS --> CUS: Burst reflected in dashboard
-@enduml
-```
-
 ## Overview
 
-NetApp Keystone is a Storage as a Service (STaaS) subscription that delivers on-premises NetApp hardware — AFF/FAS for block and file, StorageGRID for object — on an OpEx consumption model. NetApp installs, owns, and manages the hardware at the customer's data center or colocation facility. The customer commits to a minimum capacity per service tier and pays for committed capacity plus burst usage above the commitment. A Keystone Collector agent reports consumption telemetry to NetApp for billing.
+NetApp Keystone STaaS is a storage subscription. You choose the type of storage and its
+**performance service levels** (PSLs), then pay for the capacity you commit to and any
+extra usage, called **burst**. It's available for:
 
-## STaaS Consumption Model
+- **Your site:** unified, block-optimized, AFX and object storage
+- **The cloud:** Cloud Volumes ONTAP. You buy its compute, storage and network services
+  from your cloud provider
 
 ```d2
-direction: right
+direction: down
 
-ONTAP: "NetApp ONTAP\n(on-premises / colocation" {shape: rectangle}
-KS: "NetApp Keystone\n(STaaS portal" {shape: rectangle}
-COMMIT: "Committed Capacity Tier" {shape: rectangle}
-BURST: "Burst Capacity\n(on-demand" {shape: rectangle}
-BILL: "Monthly Billing" {shape: rectangle}
-ADMIN: "Customer Admin" {shape: rectangle}
+storage_systems: "Storage systems" {shape: rectangle}
+usage_collection: "Usage collection" {shape: rectangle}
+netapp_billing: "NetApp billing" {shape: rectangle}
+dashboard_and_invoices: "Dashboard and invoices" {shape: rectangle}
 
-ONTAP -> KS
-KS -> COMMIT
-KS -> BURST
-KS -> BILL
-ADMIN -> KS
+storage_systems -> usage_collection
+usage_collection -> netapp_billing
+netapp_billing -> dashboard_and_invoices
 ```
 
-## Service Tiers and Performance SLAs
+## Who runs it
 
-Keystone offers four named service tiers, each with a committed latency SLA and a minimum IOPS/TB guarantee. The tier is selected per volume at provisioning time.
+| Model | Who to ask |
+|---|---|
+| **Customer-operated** | Your own teams run the storage. Your contract says which requests go to NetApp |
+| **Partner-operated** | A service provider or reseller is involved. Ask them which tasks they handle |
+| **Keystone XaaS** | A separate offering from NetApp partners. Ask your partner |
 
-| Tier | Media | Latency SLA | Committed IOPS/TB | Burst Allowance |
-|---|---|---|---|---|
-| Extreme | NVMe (all-flash AFF A-series / C-series) | &lt;1 ms average | 12,288 | Up to 2× committed |
-| Premium | SSD (AFF A-series) | &lt;2 ms average | 4,096 | Up to 2× committed |
-| Performance | SSD (AFF C-series / FAS hybrid) | &lt;4 ms average | 2,048 | Up to 2× committed |
-| Standard | HDD / hybrid (FAS) | No strict latency SLA | 512 | Up to 2× committed |
+Don't assume who patches, upgrades or monitors a system. Check your agreement. Source:
+[operational models](https://docs.netapp.com/us-en/keystone-staas/concepts/operational-models.html)
 
-SLA metrics are monitored continuously by the Keystone Collector. If a committed SLA is breached for a sustained period, NetApp issues a service credit under the subscription agreement. Burst IOPS above the committed level are subject to availability and are not under SLA.
+## Service levels
 
-## Consumption and Billing Model
+NetApp sets targets for each **performance service level instance** (PSLI). For unified
+and block-optimized storage, that's one HA pair. For AFX, it's one controller. These are
+targets, not guarantees. See [Service Levels](../../service-levels/).
 
-Keystone billing is capacity-based, not IOPS-based. The customer commits to a minimum capacity (TiB) per tier for the subscription term.
+## Billing
 
-- **Committed capacity** — the contracted baseline. Billed at a flat monthly rate per TiB regardless of actual usage. If usage falls below committed, the committed charge still applies.
-- **Burst capacity** — usage above the committed threshold within any calendar month. Billed at a higher per-TiB rate, calculated from the high-water mark of burst consumption recorded during the month.
-- **No upfront CapEx** — NetApp owns the hardware. The customer pays a predictable monthly subscription fee, converting storage from a capital expenditure to an operating expenditure.
-- **Flex scaling** — committed capacity can be adjusted (usually up) at a subscription renewal or via a contract amendment; scale-down is subject to contract terms.
+- **Committed capacity** is billed in full, even if you use less
+- **Burst** depends on **how much** you go over and **for how long**, not your highest
+  usage that month. NetApp records usage at least every five minutes
+- **The burst limit** is 20% above your committed capacity by default. Unified and
+  block-optimized storage have 40% and 60% options
 
-## Keystone Collector and Telemetry
+See [Usage Reporting](../../usage-reporting/) for rates and invoices, and
+[Lifecycle](../../lifecycle/) for capacity changes.
 
-The **Keystone Collector** is a lightweight Linux VM deployed in the customer's environment (typically on an existing VMware cluster). It has no direct control over ONTAP configuration — it is read-only for billing purposes.
+## How usage is collected
 
-**Sizing:** 2 vCPU, 8 GB RAM, 200 GB disk. Requires outbound TCP 443 to ONTAP management LIFs and to the NetApp cloud endpoint.
+**Keystone Collector** is the standard way to collect usage. For ONTAP, there are three
+options:
 
-**Telemetry collection cycle:**
+| Option | What it needs |
+|---|---|
+| [Directly from ONTAP](https://docs.netapp.com/us-en/keystone-staas/installation/addl-req.html) | ONTAP 9.8 or later, and an account with the `readonly` role and `http` access |
+| [Through Unified Manager](https://docs.netapp.com/us-en/keystone-staas/installation/addl-req.html) | Unified Manager **later than 9.10 and earlier than 9.16P2**, an Operator account and API Gateway turned on |
+| [AutoSupport](https://docs.netapp.com/us-en/keystone-staas/installation/asup-config.html) | Approval from Keystone support. The Collector isn't used |
 
-1. Collector queries the ONTAP REST API every 5 minutes per SVM — volume capacity, efficiency savings, and performance counters.
-2. Raw metrics are aggregated into a compressed JSON bundle.
-3. The bundle is uploaded via HTTPS/TLS 1.2+ to the Active IQ cloud endpoint.
-4. Active IQ processes the bundle, updates usage dashboards, and feeds the billing engine.
-5. At month-end, the billing engine calculates committed + burst; an invoice PDF is generated.
+NetApp's [port list](https://docs.netapp.com/us-en/keystone-staas/installation/vapp-prereqs.html) only covers Unified Manager and
+says it's required for ONTAP, so **it doesn't include the direct connection**. Find out
+which option your site uses. **Don't remove a firewall rule until NetApp confirms
+it isn't needed.** For StorageGRID, the Collector connects to the admin nodes on TCP 443.
+See [Ports](../ports/) and [Install & Upgrade](../../operations/install-upgrade/).
 
-The Collector queues failed uploads and retries for up to 24 hours, ensuring no billing data is lost during transient network outages.
+### Private mode
 
-## Data Management with BlueXP
+Sites with limited or no internet access can use **private mode**. The Collector saves
+usage files locally, and you check them and send them to NetApp. Some files are **plain
+text**, so limit who can open them. Source:
+[Keystone in private mode](https://docs.netapp.com/us-en/keystone-staas/dark-sites/overview.html)
 
-**NetApp BlueXP** (formerly Cloud Manager) is NetApp's unified control plane that spans on-premises and cloud storage. Within a Keystone deployment, BlueXP provides:
+## Dashboards
 
-- **Single management interface** — view Keystone on-prem hardware alongside Cloud Volumes ONTAP (AWS, Azure, GCP) and FSx for ONTAP in one dashboard.
-- **Data tiering** — configure FabricPool to tier cold data from Keystone on-prem volumes to object storage (StorageGRID or public cloud) automatically.
-- **SnapMirror orchestration** — replicate data between Keystone on-prem and cloud-based ONTAP instances for hybrid DR or cloud bursting.
-- **Capacity visibility** — BlueXP shows committed vs consumed across all Keystone SVMs and correlates with cloud usage for unified chargeback reporting.
+| Task | NetApp Console | Digital Advisor |
+|---|---|---|
+| View subscriptions and usage | Yes | Yes |
+| View the timeline, alerts and alert monitors | Yes | No |
+| View performance | No | Yes |
 
-BlueXP requires a Connector (VM) deployed in the environment and connectivity to the ONTAP cluster management interface.
+NetApp Console replaces the old BlueXP steps on these pages. Source:
+[dashboard overview](https://docs.netapp.com/us-en/keystone-staas/integrations/dashboard-overview.html)
 
-## Evergreen Storage (Hardware Refresh)
+## Hardware changes
 
-Keystone includes **Evergreen Storage**, NetApp's proactive hardware refresh programme bundled into the subscription. The principle is that the customer never operates on unsupported or end-of-support hardware during the subscription term.
-
-**Refresh cadence:** NetApp refreshes controllers every 3–5 years (driven by NetApp's platform lifecycle, not the customer's request). The process:
-
-1. NetApp engineers plan and schedule the controller replacement during an agreed maintenance window.
-2. Data is non-disruptively migrated to the new controllers using ONTAP's native volume move or aggregate relocation.
-3. Old controllers are removed and returned to NetApp. The customer retains no hardware asset.
-4. Disk shelves and drives may be reused or replaced depending on capacity and media type requirements.
-
-The customer's subscription price may be adjusted at the time of refresh if the new hardware tier results in a different cost basis, but the service continues uninterrupted.
-
-![Evergreen Storage (Hardware Refresh)](../../../../../assets/storage-netapp-keystone-architecture-how-it-works-mermaid-svg.svg)
+NetApp chooses the hardware, and can replace or refresh it when it decides that's
+appropriate. The guides used here **don't give a schedule**, and don't promise that
+there'll be no downtime or price change. Check your agreement, then agree on the
+maintenance window, data protection and rollback plan. Source:
+[Keystone infrastructure](https://docs.netapp.com/us-en/keystone-staas/concepts/infra.html)
 
 ---
 

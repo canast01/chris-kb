@@ -5,7 +5,7 @@ description: "Version history and release notes for NetApp Keystone."
 ---
 # NetApp Keystone — Release Notes
 
-*Applies to: NetApp ONTAP 9.x*
+*Applies to: Keystone STaaS*
 
 <div class="kb-summary">
 Version history and release notes for NetApp Keystone.
@@ -15,18 +15,21 @@ Version history and release notes for NetApp Keystone.
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+The old table's version numbers, dates and features weren't verified, so they were
+removed. NetApp lists Keystone STaaS changes **by date**. These are some of the 2026
+dashboard changes:
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| STaaS v3 | 2024-Q3 | Keystone STaaS v3 — AFF C-series tier addition | Not yet verified |
-| STaaS v2 | 2023-Q4 | Keystone STaaS v2 — NVMe tier GA, burst on-demand | Not yet verified |
-| STaaS v1.2 | 2023-Q1 | Keystone 1.2 — co-location expansion regions | Not yet verified |
-| STaaS v1.1 | 2022-Q3 | Keystone 1.1 — SLA reporting dashboard | Not yet verified |
-| STaaS v1.0 | 2022-Q1 | Keystone STaaS v1.0 GA | Not yet verified |
+| Date | Change | Source |
+|---|---|---|
+| 12 October 2026 | Health reports and ONTAP capacity views | [What's new](https://docs.netapp.com/us-en/keystone-staas/whats-new.html) |
+| 20 July 2026 | Expiry and auto-renewal status | [What's new](https://docs.netapp.com/us-en/keystone-staas/whats-new.html) |
+| 29 June 2026 | Better alerts for capacity and expiry | [What's new](https://docs.netapp.com/us-en/keystone-staas/whats-new.html) |
+
+Before a change, also check the [fixed issues](https://docs.netapp.com/us-en/keystone-staas/release-notes/fixed-issues.html),
+[known issues](https://docs.netapp.com/us-en/keystone-staas/release-notes/known-issues.html) and
+[known limitations](https://docs.netapp.com/us-en/keystone-staas/release-notes/known-limitations.html). Since April 2024, NetApp has
+only updated its **STaaS** guides. Its older
+[Keystone subscription services](https://docs.netapp.com/us-en/keystone-staas/subscription-services-v1.html) guide is a PDF.
 
 ## Key Terminology
 
@@ -44,4 +47,10 @@ Version history and release notes for NetApp Keystone.
 
 ## Upgrade Path
 
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+This depends on what you're changing:
+
+- **Collector:** it updates automatically by default. See
+  [Install & Upgrade](../operations/install-upgrade/)
+- **Storage systems:** check who does this in your agreement, and follow NetApp's guide for
+  that system
+- **Subscription:** ask your KSM. Moving from version 1 to STaaS isn't a software upgrade

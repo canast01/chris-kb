@@ -650,6 +650,13 @@ volume online -vserver <svm_name> -volume <vol_name>
 
 ![Delete a Volume](../../../../../assets/ontap-proc-delete-a-volume.svg)
 
+!!! danger "Check before you delete"
+    Get the data owner's approval **in writing**, and have another administrator check the
+    cluster, SVM and volume names. Make sure there's a tested backup if the data is still
+    needed. Also check that **no clients, LUNs, namespaces, clones, SnapMirror
+    relationships, backups, legal holds or retention rules** need the volume. If anything
+    is unclear, stop.
+
 ```bash
 # Offline first
 volume offline -vserver <svm_name> -volume <vol_name>
@@ -667,7 +674,7 @@ volume delete -vserver <svm_name> -volume <vol_name>
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: command failed: There are mounted LUNs in the volume.` | Unmount all LUNs and delete snapshots before attempting to offline the volume. |
+    | `Error: command failed: There are mounted LUNs in the volume.` | **Stop.** Find out who uses the LUNs, and get their approval first. Don't delete snapshots to clear this error. |
     | `Error: command failed: Volume is not in a state that allows this operation.` | Ensure the volume is online and not currently in use by checking `volume show -vserver <svm_name> -volume <vol_name>` before running offline. |
 ### Volume Common Issues
 
