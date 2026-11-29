@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common questions about NetApp SnapMirror operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.">
+        <meta name="description" content="Answers to common questions about SnapMirror health, schedules, maintenance and failover.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp SnapMirror — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about NetApp SnapMirror operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-22", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp SnapMirror — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Answers to common questions about SnapMirror health, schedules, maintenance and failover.", "dateModified": "2026-11-29", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetApp SnapMirror — Frequently Asked Questions - Chris KB" />
-<meta property="og:description" content="Common questions about NetApp SnapMirror operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="og:description" content="Answers to common questions about SnapMirror health, schedules, maintenance and failover." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapmirror/operations/faq.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/snapmirror/operations/faq/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetApp SnapMirror — Frequently Asked Questions - Chris KB" />
-<meta property="twitter:description" content="Common questions about NetApp SnapMirror operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="twitter:description" content="Answers to common questions about SnapMirror health, schedules, maintenance and failover." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapmirror/operations/faq.png" />
 </head>
   
@@ -8499,36 +8499,48 @@
 
 
 <h1 id="netapp-snapmirror-frequently-asked-questions">NetApp SnapMirror — Frequently Asked Questions<a class="headerlink" href="#netapp-snapmirror-frequently-asked-questions" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: NetApp ONTAP 9.x · SnapMirror</em></p>
 <div class="kb-summary">
-Common questions about NetApp SnapMirror operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Answers to common questions about SnapMirror health, schedules, maintenance and failover.
+
+*Applies to: NetApp ONTAP 9.x · SnapMirror*
 </div>
 <p><img alt="NetApp SnapMirror — Frequently Asked Questions" src="../../../../../../assets/storage-netapp-snapmirror-operations-faq.svg" /></p>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I check SnapMirror relationship status across all volumes?</strong>
-A: <code>snapmirror show -fields state,lag-time,health</code> from ONTAP CLI. Use SnapCenter or BlueXP for a GUI view. All relationships should show <code>Snapmirrored</code> state with lag below the RPO target.</p>
-<p><strong>Q: How do I check the current NetApp SnapMirror version?</strong>
-A: <code>snapmirror show -fields state,lag-time,health</code></p>
+<p><strong>Q: How do I check every relationship?</strong>
+A: Use the <a href="../health-checks/">health checks</a> on every <strong>destination</strong> cluster, and compare
+the full list with your records. <code>healthy: true</code> doesn't mean that lag is within your RPO.</p>
+<p><strong>Q: How do I check the version?</strong>
+A: SnapMirror is part of ONTAP, so run <code>cluster image show</code> on each cluster.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What is the default SnapMirror schedule and when should it change?</strong>
-A: No default schedule is set — you define the schedule per relationship. Typical baseline: hourly for critical volumes, daily for standard. For near-zero RPO, use SnapMirror Synchronous (SM-S).</p>
-<p><strong>Q: How do I enable SnapMirror throttling to avoid WAN saturation?</strong>
-A: <code>snapmirror modify -destination-path &lt;path&gt; -max-transfer-rate 100MB</code>. Throttle during business hours and release overnight. Use <code>snapmirror show -fields transfer-size</code> to monitor transfer rates.</p>
+<p><strong>Q: Does a relationship have a schedule by default?</strong>
+A: It depends on the policy. Some include a schedule, such as the hourly one in
+<code>Asynchronous</code>. Check both the relationship and its policy. If neither has a schedule, you
+have to update it yourself. When you create a schedule, <code>-hour 0 -minute 0</code> runs once
+a day. For an hourly schedule, use <code>-hour all -minute 0</code>.</p>
+<p><strong>Q: How do I limit the transfer rate?</strong>
+A: <code>snapmirror modify -destination-path &lt;path&gt; -throttle &lt;KB/s&gt;</code>. A low limit can increase
+lag, so check your RPO.</p>
+<p><strong>Q: How do I turn on network compression?</strong>
+A: Set it in the SnapMirror <strong>policy</strong>, not the relationship. Check the command reference
+for your ONTAP version. Changing the policy affects every relationship that uses it.</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I pause SnapMirror during an ONTAP upgrade and resume without resync?</strong>
-A: Quiesce before upgrade: <code>snapmirror quiesce -destination-path &lt;path&gt;</code>. After upgrade, resume: <code>snapmirror resume -destination-path &lt;path&gt;</code>. Resync is not needed unless the relationship is broken.</p>
-<p><strong>Q: What is the correct procedure to set up a new SnapMirror relationship?</strong>
-A: Create destination volume (DP type): <code>volume create -vserver dst -volume dst_vol -type DP</code>. Initialize relationship: <code>snapmirror create -source-path src:src_vol -destination-path dst:dst_vol -type XDP -policy MirrorAllSnapshots</code>. <code>snapmirror initialize</code>.</p>
+<p><strong>Q: How do I pause SnapMirror for maintenance?</strong>
+A: See <a href="../procedures/#quiesce-and-resume">Quiesce and Resume</a>. <strong>Don't use quiesce with
+active sync</strong>, and follow NetApp's upgrade steps for your version.</p>
+<p><strong>Q: How do I create a relationship?</strong>
+A: Use <a href="../../deploy/">Deploy</a>.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Q: SnapMirror shows 'lag-time &gt; RPO target'. What does it mean?</strong>
-A: The replica is behind the defined recovery point objective. Check transfer status: <code>snapmirror show -instance</code>. Look for errors. Manually trigger update: <code>snapmirror update -destination-path &lt;path&gt;</code>. Check network bandwidth.</p>
-<p><strong>Q: SnapMirror transfers are not completing within the schedule interval — where do I start?</strong>
-A: Check transfer rate vs data change rate. Increase throttle limit or reduce change rate. Enable compression: <code>snapmirror modify -compression true</code>. Switch to XDP with <code>MirrorAndVault</code> policy to reduce initial baseline transfers.</p>
+<p><strong>Q: Why is lag above my RPO?</strong>
+A: Check the last transfer error, schedule, throttle, network and free space. For a vault,
+also check that its policy has new matching snapshots to copy.</p>
 <h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How often should I verify SnapMirror relationship health?</strong>
-A: Daily automated check via <code>snapmirror show -health false</code> in a monitoring script. Alert on any unhealthy relationship. Test failover quarterly by breaking and resyncing a non-production relationship.</p>
-<p><strong>Q: How do I restore from SnapMirror when the source volume is lost?</strong>
-A: Break the SnapMirror relationship on the destination: <code>snapmirror break -destination-path &lt;path&gt;</code>. The destination becomes read-write. Mount it on the target host. After source recovery, reverse-resync: <code>snapmirror resync -source-path dst:dst_vol -destination-path src:src_vol</code>.</p>
+<p><strong>Q: The source is gone. Should I run a resync?</strong>
+A: <strong>No.</strong> Make sure nothing can write to the old source, then follow the
+<a href="../procedures/#failover-procedure">unplanned failover</a> steps. Resync later, only after
+you've confirmed which copy has the data you need.</p>
+<p><strong>Q: How do I restore an older copy?</strong>
+A: Use <a href="../backup-restore/">Backup &amp; Restore</a>. Don't break or reverse a vault.</p>
+<hr />
 <h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../">NetApp SnapMirror Operations</a></li>
@@ -8556,7 +8568,7 @@ A: Break the SnapMirror relationship on the destination: <code>snapmirror break 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 22, 2026 18:38:48 UTC"><span class="timeago" datetime="2026-11-22T18:38:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 22, 2026 18:38:48 UTC">2026-11-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 19:10:13 UTC"><span class="timeago" datetime="2026-11-29T19:10:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 19:10:13 UTC">2026-11-29</span>
   </span>
 
     

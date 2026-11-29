@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How It Works reference covering Overview, Replication Types, Components, Connectivity, Key Commands and 2 more sections.">
+        <meta name="description" content="How SnapMirror types, policies, snapshots and network connections work.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapMirror — How It Works", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How It Works reference covering Overview, Replication Types, Components, Connectivity, Key Commands and 2 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-12"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapMirror — How It Works", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How SnapMirror types, policies, snapshots and network connections work.", "dateModified": "2026-11-29", "datePublished": "2026-05-12"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SnapMirror — How It Works - Chris KB" />
-<meta property="og:description" content="How It Works reference covering Overview, Replication Types, Components, Connectivity, Key Commands and 2 more sections." />
+<meta property="og:description" content="How SnapMirror types, policies, snapshots and network connections work." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapmirror/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/snapmirror/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SnapMirror — How It Works - Chris KB" />
-<meta property="twitter:description" content="How It Works reference covering Overview, Replication Types, Components, Connectivity, Key Commands and 2 more sections." />
+<meta property="twitter:description" content="How SnapMirror types, policies, snapshots and network connections work." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapmirror/architecture/how-it-works.png" />
 </head>
   
@@ -2379,10 +2379,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#components" class="md-nav__link">
+  <a href="#how-async-replication-works" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Components
+        How async replication works
       
     </span>
   </a>
@@ -2401,21 +2401,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#key-commands" class="md-nav__link">
+  <a href="#failover-and-failback" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Key Commands
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#dr-failover-sequence" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        DR Failover Sequence
+        Failover and failback
       
     </span>
   </a>
@@ -8403,260 +8392,72 @@
 
 <h1 id="snapmirror-how-it-works">SnapMirror — How It Works<a class="headerlink" href="#snapmirror-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-How It Works reference covering Overview, Replication Types, Components, Connectivity, Key Commands and 2 more sections.
+How SnapMirror types, policies, snapshots and network connections work.
 
 *Applies to: SnapMirror*
 </div>
 <p><img alt="SnapMirror — How It Works" src="../../../../../../assets/storage-netapp-snapmirror-architecture-how-it-works.svg" /></p>
-<p><img alt="SnapMirror — How It Works diagram: Source Volume (primary SVM), SnapMirror Engine, Intercluster LIF (TCP 11104 / 11105), Destination Volume (DP — read-only)" src="kroki-generated-554be98f-6116-3f21-b9b0-562e4fb5056b.svg" /></p>
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>SnapMirror is ONTAP's built-in replication engine, providing volume-level and SVM-level replication across ONTAP clusters. It supports three primary operating modes: asynchronous (SnapMirror Async, RPO-based), synchronous (SnapMirror Synchronous, zero RPO), and extended data protection (XDP/SnapVault, backup retention). Relationships are always managed from the destination cluster. SnapMirror Business Continuity (SMBC/AutomatedFailOver) extends synchronous replication with transparent host-level failover for SAN workloads.</p>
+<p>SnapMirror copies ONTAP data to another volume or storage VM (SVM). It usually copies to
+another cluster. Run most commands on the <strong>destination</strong>. A few, such as <code>release</code>, run on
+the source.</p>
 <h2 id="replication-types">Replication Types<a class="headerlink" href="#replication-types" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Type</th>
-<th>RPO</th>
-<th>Description</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>SnapMirror Async</td>
-<td>Configurable, minutes to hours</td>
-<td>Standard volume replication; transfers run on a schedule; destination is read-only DP volume</td>
+<td>Asynchronous</td>
+<td>Copies snapshots on a schedule. Your RPO depends on the schedule and transfer time</td>
 </tr>
 <tr>
-<td>SnapMirror Sync</td>
-<td>Zero RPO</td>
-<td>Every write acknowledged on both source and destination; requires &lt;5ms RTT between clusters</td>
+<td>Synchronous</td>
+<td>Has zero RPO <strong>only while it's <code>InSync</code></strong>. If replication fails, <code>Sync</code> lets clients keep writing to the source. <code>StrictSync</code> blocks client access to the source</td>
 </tr>
 <tr>
-<td>SnapMirror Business Continuity (SMBC)</td>
-<td>Zero RPO, transparent failover</td>
-<td>Consistency group-based; mediator-assisted automatic failover; no host reconfiguration</td>
+<td>Active sync (SM-BC before 9.15.1)</td>
+<td>Protects consistency groups and can fail over automatically. NAS support starts in ONTAP 9.19.1</td>
 </tr>
 <tr>
-<td>SnapVault / XDP</td>
-<td>Daily/weekly backup copies</td>
-<td>Extended data protection; independent retention on destination; replaces legacy SnapVault</td>
+<td>Vault</td>
+<td>Keeps selected snapshots, often for longer than the source. <strong>It isn't a failover copy</strong></td>
 </tr>
 </tbody>
 </table>
-<p><img alt="Replication Types diagram: Source Volume SVM / Cluster A, Destination Volume SVM / Cluster B — read-only, Local Snapshots" src="kroki-generated-bd9f21c0-4e46-396a-8c1d-041ee2698085.svg" /></p>
-<h2 id="components">Components<a class="headerlink" href="#components" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Source volume</td>
-<td>Read/write volume on the source cluster; the origin of replicated data</td>
-</tr>
-<tr>
-<td>Destination volume</td>
-<td>DP (data protection) type, read-only; managed by the replication engine</td>
-</tr>
-<tr>
-<td>SnapMirror policy</td>
-<td>Defines rules, schedule, and retention for the relationship</td>
-</tr>
-<tr>
-<td>Cluster peer relationship</td>
-<td>Trust relationship between two ONTAP clusters; prerequisite for all SnapMirror</td>
-</tr>
-<tr>
-<td>SVM peer relationship</td>
-<td>Required for cross-SVM replication; establishes peer trust at the data SVM layer</td>
-</tr>
-<tr>
-<td>Intercluster LIFs</td>
-<td>Dedicated network interfaces used exclusively for SnapMirror replication traffic</td>
-</tr>
-<tr>
-<td>ONTAP Mediator</td>
-<td>External Linux VM used as a quorum witness for SMBC automatic failover</td>
-</tr>
-</tbody>
-</table>
-<h2 id="connectivity">Connectivity<a class="headerlink" href="#connectivity" title="Permanent link">&para;</a></h2>
-<p>Intercluster LIFs must be on a dedicated replication network, separate from data and management traffic. ONTAP uses TCP ports 11104 and 11105 for intercluster replication. Cluster peering must be established before SVM peering, and SVM peering is required before any volume or SVM-level relationship can be created.</p>
-<table>
-<thead>
-<tr>
-<th>Replication Type</th>
-<th>Latency Requirement</th>
-<th>Bandwidth Requirement</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>SnapMirror Async</td>
-<td>No strict requirement</td>
-<td>Based on change rate and schedule window</td>
-</tr>
-<tr>
-<td>SnapMirror Sync</td>
-<td>&lt;5ms RTT (sustained)</td>
-<td>Write throughput of source workload</td>
-</tr>
-<tr>
-<td>SMBC</td>
-<td>&lt;5ms RTT (sustained)</td>
-<td>Write throughput of consistency group</td>
-</tr>
-</tbody>
-</table>
-<p>Estimate required replication bandwidth: <code>(Daily change rate × source volume size) / replication window (seconds)</code></p>
-<h2 id="key-commands">Key Commands<a class="headerlink" href="#key-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Show all relationships with lag time and health</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>lag-time,healthy,last-transfer-end-timestamp
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Show full detail for a specific relationship</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-destination-path<span class="w"> </span>svm_dst:vol_dst
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Show relationships in broken-off state</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-relationship-status<span class="w"> </span>broken-off
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Trigger immediate incremental update</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>snapmirror<span class="w"> </span>update<span class="w"> </span>-destination-path<span class="w"> </span>svm_dst:vol_dst
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Resync a broken-off relationship</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>snapmirror<span class="w"> </span>resync<span class="w"> </span>-destination-path<span class="w"> </span>svm_dst:vol_dst
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Break a relationship for DR failover (makes destination read-write)</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>snapmirror<span class="w"> </span><span class="k">break</span><span class="w"> </span>-destination-path<span class="w"> </span>svm_dst:vol_dst
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Initialize a new relationship (baseline transfer)</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>snapmirror<span class="w"> </span>initialize<span class="w"> </span>-destination-path<span class="w"> </span>svm_dst:vol_dst
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># Quiesce a relationship (pause future transfers, finishes current)</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>snapmirror<span class="w"> </span>quiesce<span class="w"> </span>-destination-path<span class="w"> </span>svm_dst:vol_dst
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="c1"># Show transfer history</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>snapmirror<span class="w"> </span>show-history<span class="w"> </span>-destination-path<span class="w"> </span>svm_dst:vol_dst
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Source Destination Lag Time Healthy Last Transfer End Timestamp
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>svm_src:vol_src svm_dst:vol_dst 00:15:32 true 2024-01-15 14:32:18 +00:00
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>svm_prod:vol_data svm_dr:vol_data 00:08:47 true 2024-01-15 14:39:05 +00:00
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>svm_app:vol_logs svm_backup:vol_logs 02:43:21 false 2024-01-15 12:04:33 +00:00
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Source Destination Policy Type Healthy Lag Time
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>svm_dst:vol_dst svm_dst:vol_dst MirrorAllSnapshots XDP true 00:15:32
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Last Transfer Size: 2.5GB
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Last Transfer Duration: 8m 22s
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Last Transfer End Timestamp: 2024-01-15 14:32:18 +00:00
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Unhealthy Reason: -
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>Source Destination Relationship Status
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>svm_app:vol_logs svm_backup:vol_logs broken-off
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>Operation succeeded: SnapMirror update started for destination svm_dst:vol_dst
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>Operation succeeded: SnapMirror resync started for destination svm_dst:vol_dst
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>Operation succeeded: SnapMirror break completed for destination svm_dst:vol_dst
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>Operation succeeded: SnapMirror initialize started for destination svm_dst:vol_dst
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>Operation succeeded: SnapMirror quiesce completed for destination svm_dst:vol_dst
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>Source Destination Snapshot Timestamp Transfer Status
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>svm_dst:vol_dst svm_dst:vol_dst sm_daily.0 2024-01-15 14:32:18 +00:00 Success
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>svm_dst:vol_dst svm_dst:vol_dst sm_daily.1 2024-01-14 14:15:42 +00:00 Success
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>svm_dst:vol_dst svm_dst:vol_dst sm_daily.2 2024-01-13 14:08:09 +00:00 Success
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: destination path is not a SnapMirror destination</code></td>
-<td>Verify the destination SVM and volume exist and are properly configured as a SnapMirror destination with <code>snapmirror show</code>.</td>
-</tr>
-<tr>
-<td><code>Error: SnapMirror relationship is not in a state that allows this operation</code></td>
-<td>Ensure the relationship is healthy and not already in a transitional state (quiesced, transferring, or broken-off) before attempting the operation.</td>
-</tr>
-<tr>
-<td><code>Error: transfer is already in progress for this destination</code></td>
-<td>Wait for the current transfer to complete or abort it with <code>snapmirror abort -destination-path &lt;path&gt;</code> before issuing a new update command.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="dr-failover-sequence">DR Failover Sequence<a class="headerlink" href="#dr-failover-sequence" title="Permanent link">&para;</a></h2>
+<p>Async and synchronous volume relationships, including vaults, use type <code>XDP</code>. The policy
+sets the behavior: <code>Sync</code> and <code>StrictSync</code> are <strong>policies</strong>, not types. ONTAP 9.12.1 and
+later don't support type <code>DP</code> <strong>relationships</strong>. Destination <strong>volumes</strong> are still created
+as type <code>DP</code>.</p>
+<h2 id="how-async-replication-works">How async replication works<a class="headerlink" href="#how-async-replication-works" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Detect RPO breach or site failure</strong> — identify that the source is unavailable or lag has exceeded the RPO threshold</li>
-<li><strong>Quiesce the relationship</strong> — <code>snapmirror quiesce -destination-path svm_dst:vol_dst</code> (allows in-flight transfer to complete)</li>
-<li><strong>Break the relationship</strong> — <code>snapmirror break -destination-path svm_dst:vol_dst</code> (makes destination read-write)</li>
-<li><strong>Mount/present the destination volume to DR hosts</strong> — rescan iSCSI/FC on host or remount NFS exports</li>
-<li><strong>Start application on DR hosts</strong> — verify data integrity; bring application online</li>
-<li><strong>Failback</strong> — once source site recovers, reverse resync: <code>snapmirror resync -destination-path svm_src:vol_src</code> (treating the original source as the new destination until fully synced)</li>
-<li><strong>Final reverse resync</strong> — break and remount on original source hosts; re-establish the original replication direction</li>
+<li>The first copy (the baseline) sends all the data the policy selects.</li>
+<li>Later updates send changes, using a snapshot that <strong>both volumes share</strong>.</li>
+<li>If they no longer share a snapshot, updates and resyncs fail.</li>
 </ol>
+<p>The policy decides which snapshots are copied and kept. Don't delete the ones SnapMirror
+needs.</p>
+<h2 id="connectivity">Connectivity<a class="headerlink" href="#connectivity" title="Permanent link">&para;</a></h2>
+<p>Peer the clusters before you peer the SVMs. Each node needs an intercluster LIF. See
+<a href="../ports/">Ports</a>.</p>
+<ul>
+<li><strong>Synchronous:</strong> latency must be 10 ms or less.</li>
+<li><strong>Active sync:</strong> round-trip time must be <strong>less than 10 ms</strong>. It also needs a Mediator.</li>
+</ul>
+<h2 id="failover-and-failback">Failover and failback<a class="headerlink" href="#failover-and-failback" title="Permanent link">&para;</a></h2>
+<p>A break makes a mirror writable. A resync can delete newer data, so the order of the steps
+matters. Use the <a href="../../operations/procedures/#failover-procedure">failover and failback steps</a>.</p>
 <h2 id="svm-level-replication">SVM-Level Replication<a class="headerlink" href="#svm-level-replication" title="Permanent link">&para;</a></h2>
-<p>SVM DR replicates the full SVM configuration (volumes, LIFs, NFS exports, CIFS shares, igroups) in addition to data:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create an SVM DR relationship</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>snapmirror<span class="w"> </span>create<span class="w"> </span>-source-path<span class="w"> </span>svm_src:<span class="w"> </span>-destination-path<span class="w"> </span>svm_dst:<span class="w"> </span>-type<span class="w"> </span>XDP<span class="w"> </span>-policy<span class="w"> </span>MirrorAllSnapshots
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Initialize SVM DR baseline</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>snapmirror<span class="w"> </span>initialize<span class="w"> </span>-destination-path<span class="w"> </span>svm_dst:
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Update SVM DR configuration</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>snapmirror<span class="w"> </span>update<span class="w"> </span>-destination-path<span class="w"> </span>svm_dst:
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Activate SVM at DR site</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>snapmirror<span class="w"> </span><span class="k">break</span><span class="w"> </span>-destination-path<span class="w"> </span>svm_dst:
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>vserver<span class="w"> </span>start<span class="w"> </span>-vserver<span class="w"> </span>svm_dst
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Operation succeeded: SnapMirror relationship created.
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>[Job 123] Job is running.
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>[Job 123] Job succeeded: transfer queued for SnapMirror relationship of type "XDP".
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Operation succeeded: SnapMirror relationship initialized.
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>[Job 124] Job is running.
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>[Job 124] Job succeeded: SnapMirror baseline transfer completed. Transfer size: 847.3GB. Elapsed time: 18m42s.
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Operation succeeded: SnapMirror relationship updated.
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>[Job 125] Job is running.
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>[Job 125] Job succeeded: SnapMirror update transfer completed. Transfer size: 2.1GB. Elapsed time: 3m15s.
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>Operation succeeded: SnapMirror relationship broken.
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>Vserver "svm_dst" started successfully.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: Relationship does not exist.</code></td>
-<td>Verify the source and destination SVM names are correct and the relationship was created successfully with <code>snapmirror show</code>.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: SnapMirror relationship is not idle.</code></td>
-<td>Wait for the previous transfer to complete or abort it with <code>snapmirror abort -destination-path svm_dst:</code> before breaking the relationship.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: Vserver is already running.</code></td>
-<td>Check the current state with <code>vserver show -vserver svm_dst</code> and skip the start command if the vserver is already online.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>SVM replication copies volumes and some SVM settings. The <code>-identity-preserve</code> setting
+affects which settings are copied, so <strong>don't assume every LIF, share or user is</strong>. If it's
+<code>true</code>, don't run both SVMs at the same time. See
+<a href="../../operations/procedures/#svm-disaster-recovery">SVM disaster recovery</a>.</p>
+<p>Sources: <a href="https://docs.netapp.com/us-en/ontap/data-protection/snapmirror-synchronous-disaster-recovery-basics-concept.html">synchronous</a>,
+<a href="https://docs.netapp.com/us-en/ontap/snapmirror-active-sync/prerequisites-reference.html">active sync</a>,
+<a href="https://docs.netapp.com/us-en/ontap-cli/snapmirror-create.html">create a relationship</a></p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8686,7 +8487,7 @@ How It Works reference covering Overview, Replication Types, Components, Connect
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:32:09 UTC"><span class="timeago" datetime="2026-07-13T07:32:09+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:32:09 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 19:10:13 UTC"><span class="timeago" datetime="2026-11-29T19:10:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 19:10:13 UTC">2026-11-29</span>
   </span>
 
     

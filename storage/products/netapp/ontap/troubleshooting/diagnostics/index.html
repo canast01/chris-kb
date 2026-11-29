@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Diagnostics", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ONTAP diagnostic commands: check cluster and HA health with cluster show and storage failover show, inspect aggregate and disk state with storage...", "dateModified": "2026-11-26", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Diagnostics", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ONTAP diagnostic commands: check cluster and HA health with cluster show and storage failover show, inspect aggregate and disk state with storage...", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -8598,7 +8598,7 @@
 
 <h1 id="ontap-diagnostics">ONTAP — Diagnostics<a class="headerlink" href="#ontap-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-ONTAP diagnostic commands: check cluster and HA health with <code>cluster show</code> and <code>storage failover show</code>, inspect aggregate and disk state with <code>storage aggregate show-status</code> and <code>storage disk show -broken</code>, check volume state and capacity with <code>volume show -state !online</code>, diagnose NFS/CIFS/iSCSI/FC protocols with per-protocol statistics, trace SnapMirror lag with <code>snapmirror show -healthy false</code>, analyse EMS events with <code>event log show -severity CRITICAL</code>, and generate an AutoSupport bundle before calling NetApp support.
+ONTAP diagnostic commands: check cluster and HA health with <code>cluster show</code> and <code>storage failover show</code>, inspect aggregate and disk state with <code>storage aggregate show-status</code> and <code>storage disk show -broken</code>, check volume state and capacity with <code>volume show -state !online</code>, diagnose NFS/CIFS/iSCSI/FC protocols with per-protocol statistics, find unhealthy SnapMirror relationships with <code>snapmirror show -healthy false</code>, analyse EMS events with <code>event log show -severity ERROR</code>, and generate an AutoSupport bundle before calling NetApp support.
 
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
@@ -8609,7 +8609,7 @@ ONTAP diagnostic commands: check cluster and HA health with <code>cluster show</
 <ul>
 <li><strong>Access:</strong> SSH to cluster management IP or node management IP as admin; node shell (<code>system node run -node &lt;node&gt;</code>) for advanced per-node commands; SP/BMC console for unresponsive nodes</li>
 <li><strong>Gather first:</strong> <code>cluster show</code> (node count and health), <code>system health status show</code> (overall health), the affected SVM and volume or protocol, and the specific symptom (error message, offline resource, slow response time)</li>
-<li><strong>Scope:</strong> confirm whether the issue is cluster-wide (all SVMs affected), node-specific (one node or aggregate), SVM-specific (one protocol or tenant), or volume-specific — <code>event log show -severity CRITICAL</code> and <code>system health alert show</code> give the fastest cross-component view</li>
+<li><strong>Scope:</strong> confirm whether the issue is cluster-wide (all SVMs affected), node-specific (one node or aggregate), SVM-specific (one protocol or tenant), or volume-specific — <code>event log show</code> (check <code>EMERGENCY</code>, <code>ALERT</code> and <code>ERROR</code>) and <code>system health alert show</code> give the fastest cross-component view</li>
 <li><strong>AutoSupport:</strong> always trigger an AutoSupport before calling NetApp — <code>system node autosupport invoke -node * -type all -message "case &lt;SR&gt; - &lt;description&gt;"</code></li>
 </ul>
 <hr />
@@ -8635,9 +8635,10 @@ ONTAP diagnostic commands: check cluster and HA health with <code>cluster show</
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># Check network interfaces that are down</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-status-oper<span class="w"> </span>down
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c1"># Recent CRITICAL and ERROR events</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>CRITICAL
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>ERROR<span class="w"> </span>-time<span class="w"> </span>&gt;1h
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c1"># Serious events from the last hour</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>EMERGENCY<span class="w"> </span>-time<span class="w"> </span>&gt;1h
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>ALERT<span class="w"> </span>-time<span class="w"> </span>&gt;1h
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>ERROR<span class="w"> </span>-time<span class="w"> </span>&gt;1h
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Cluster Health Summary:
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  Cluster Name: prod-cluster-01
@@ -9704,82 +9705,26 @@ ONTAP diagnostic commands: check cluster and HA health with <code>cluster show</
 <div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="c1"># Recent events by severity</span>
 <a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>EMERGENCY
 <a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>ALERT
-<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>CRITICAL
-<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>ERROR
-<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a>
-<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a><span class="c1"># Events in the last hour</span>
-<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>ERROR<span class="w"> </span>-time<span class="w"> </span>&gt;1h
-<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a>
-<a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a><span class="c1"># Events from a specific node</span>
-<a id="__codelineno-28-11" name="__codelineno-28-11" href="#__codelineno-28-11"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-node<span class="w"> </span>&lt;node_name&gt;<span class="w"> </span>-severity<span class="w"> </span>ERROR
-<a id="__codelineno-28-12" name="__codelineno-28-12" href="#__codelineno-28-12"></a>
-<a id="__codelineno-28-13" name="__codelineno-28-13" href="#__codelineno-28-13"></a><span class="c1"># Search for a specific message name (pattern)</span>
-<a id="__codelineno-28-14" name="__codelineno-28-14" href="#__codelineno-28-14"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>wafl.vol.full
-<a id="__codelineno-28-15" name="__codelineno-28-15" href="#__codelineno-28-15"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>raid.*
-<a id="__codelineno-28-16" name="__codelineno-28-16" href="#__codelineno-28-16"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>disk.*
-<a id="__codelineno-28-17" name="__codelineno-28-17" href="#__codelineno-28-17"></a>
-<a id="__codelineno-28-18" name="__codelineno-28-18" href="#__codelineno-28-18"></a><span class="c1"># Events related to SnapMirror</span>
-<a id="__codelineno-28-19" name="__codelineno-28-19" href="#__codelineno-28-19"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>snapmirror.*
-<a id="__codelineno-28-20" name="__codelineno-28-20" href="#__codelineno-28-20"></a>
-<a id="__codelineno-28-21" name="__codelineno-28-21" href="#__codelineno-28-21"></a><span class="c1"># Show event details including description</span>
-<a id="__codelineno-28-22" name="__codelineno-28-22" href="#__codelineno-28-22"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>&lt;message_name&gt;<span class="w"> </span>-detail
+<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>ERROR
+<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>
+<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a><span class="c1"># Events in the last hour</span>
+<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>ERROR<span class="w"> </span>-time<span class="w"> </span>&gt;1h
+<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a>
+<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a><span class="c1"># Events from a specific node</span>
+<a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-node<span class="w"> </span>&lt;node_name&gt;<span class="w"> </span>-severity<span class="w"> </span>ERROR
+<a id="__codelineno-28-11" name="__codelineno-28-11" href="#__codelineno-28-11"></a>
+<a id="__codelineno-28-12" name="__codelineno-28-12" href="#__codelineno-28-12"></a><span class="c1"># Search for a specific message name (pattern)</span>
+<a id="__codelineno-28-13" name="__codelineno-28-13" href="#__codelineno-28-13"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>wafl.vol.full
+<a id="__codelineno-28-14" name="__codelineno-28-14" href="#__codelineno-28-14"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>raid.*
+<a id="__codelineno-28-15" name="__codelineno-28-15" href="#__codelineno-28-15"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>disk.*
+<a id="__codelineno-28-16" name="__codelineno-28-16" href="#__codelineno-28-16"></a>
+<a id="__codelineno-28-17" name="__codelineno-28-17" href="#__codelineno-28-17"></a><span class="c1"># Events related to SnapMirror</span>
+<a id="__codelineno-28-18" name="__codelineno-28-18" href="#__codelineno-28-18"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>snapmirror.*
+<a id="__codelineno-28-19" name="__codelineno-28-19" href="#__codelineno-28-19"></a>
+<a id="__codelineno-28-20" name="__codelineno-28-20" href="#__codelineno-28-20"></a><span class="c1"># Show event details including description</span>
+<a id="__codelineno-28-21" name="__codelineno-28-21" href="#__codelineno-28-21"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>&lt;message_name&gt;<span class="w"> </span>-detail
 </code></pre></div>
-<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>cluster1::&gt; event log show -severity EMERGENCY
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>There are no entries matching your query.
-<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>
-<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>cluster1::&gt; event log show -severity ALERT
-<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a> Time                Node             Severity      Event
-<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a> ------------------- ---------------- ------------- ---------------------------
-<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a> 2024-01-15 14:32:18 node-01          ALERT         ntp.sync.lost
-<a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a> 2024-01-15 09:15:42 node-02          ALERT         cifs.vserver.auth.failed
-<a id="__codelineno-29-9" name="__codelineno-29-9" href="#__codelineno-29-9"></a>
-<a id="__codelineno-29-10" name="__codelineno-29-10" href="#__codelineno-29-10"></a>cluster1::&gt; event log show -severity CRITICAL
-<a id="__codelineno-29-11" name="__codelineno-29-11" href="#__codelineno-29-11"></a> Time                Node             Severity      Event
-<a id="__codelineno-29-12" name="__codelineno-29-12" href="#__codelineno-29-12"></a> ------------------- ---------------- ------------- ---------------------------
-<a id="__codelineno-29-13" name="__codelineno-29-13" href="#__codelineno-29-13"></a> 2024-01-14 22:47:05 node-01          CRITICAL      wafl.vol.full
-<a id="__codelineno-29-14" name="__codelineno-29-14" href="#__codelineno-29-14"></a> 2024-01-14 18:23:19 node-02          CRITICAL      raid.disk.failed
-<a id="__codelineno-29-15" name="__codelineno-29-15" href="#__codelineno-29-15"></a>
-<a id="__codelineno-29-16" name="__codelineno-29-16" href="#__codelineno-29-16"></a>cluster1::&gt; event log show -severity ERROR
-<a id="__codelineno-29-17" name="__codelineno-29-17" href="#__codelineno-29-17"></a> Time                Node             Severity      Event
-<a id="__codelineno-29-18" name="__codelineno-29-18" href="#__codelineno-29-18"></a> ------------------- ---------------- ------------- ---------------------------
-<a id="__codelineno-29-19" name="__codelineno-29-19" href="#__codelineno-29-19"></a> 2024-01-15 16:52:33 node-01          ERROR         snapmirror.xfer.failed
-<a id="__codelineno-29-20" name="__codelineno-29-20" href="#__codelineno-29-20"></a> 2024-01-15 15:18:47 node-02          ERROR         disk.shelf.offline
-<a id="__codelineno-29-21" name="__codelineno-29-21" href="#__codelineno-29-21"></a> 2024-01-15 14:05:22 node-01          ERROR         nfs.export.denied
-<a id="__codelineno-29-22" name="__codelineno-29-22" href="#__codelineno-29-22"></a> ...
-<a id="__codelineno-29-23" name="__codelineno-29-23" href="#__codelineno-29-23"></a>
-<a id="__codelineno-29-24" name="__codelineno-29-24" href="#__codelineno-29-24"></a>cluster1::&gt; event log show -severity ERROR -time &gt;1h
-<a id="__codelineno-29-25" name="__codelineno-29-25" href="#__codelineno-29-25"></a> Time                Node             Severity      Event
-<a id="__codelineno-29-26" name="__codelineno-29-26" href="#__codelineno-29-26"></a> ------------------- ---------------- ------------- ---------------------------
-<a id="__codelineno-29-27" name="__codelineno-29-27" href="#__codelineno-29-27"></a> 2024-01-15 16:52:33 node-01          ERROR         snapmirror.xfer.failed
-<a id="__codelineno-29-28" name="__codelineno-29-28" href="#__codelineno-29-28"></a>
-<a id="__codelineno-29-29" name="__codelineno-29-29" href="#__codelineno-29-29"></a>cluster1::&gt; event log show -node node-01 -severity ERROR
-<a id="__codelineno-29-30" name="__codelineno-29-30" href="#__codelineno-29-30"></a> Time                Node             Severity      Event
-<a id="__codelineno-29-31" name="__codelineno-29-31" href="#__codelineno-29-31"></a> ------------------- ---------------- ------------- ---------------------------
-<a id="__codelineno-29-32" name="__codelineno-29-32" href="#__codelineno-29-32"></a> 2024-01-15 16:52:33 node-01          ERROR         snapmirror.xfer.failed
-<a id="__codelineno-29-33" name="__codelineno-29-33" href="#__codelineno-29-33"></a> 2024-01-15 14:05:22 node-01          ERROR         nfs.export.denied
-<a id="__codelineno-29-34" name="__codelineno-29-34" href="#__codelineno-29-34"></a>
-<a id="__codelineno-29-35" name="__codelineno-29-35" href="#__codelineno-29-35"></a>cluster1::&gt; event log show -message-name wafl.vol.full
-<a id="__codelineno-29-36" name="__codelineno-29-36" href="#__codelineno-29-36"></a> Time                Node             Severity      Event
-<a id="__codelineno-29-37" name="__codelineno-29-37" href="#__codelineno-29-37"></a> ------------------- ---------------- ------------- ---------------------------
-<a id="__codelineno-29-38" name="__codelineno-29-38" href="#__codelineno-29-38"></a> 2024-01-14 22:47:05 node-01          CRITICAL      wafl.vol.full
-<a id="__codelineno-29-39" name="__codelineno-29-39" href="#__codelineno-29-39"></a>
-<a id="__codelineno-29-40" name="__codelineno-29-40" href="#__codelineno-29-40"></a>cluster1::&gt; event log show -message-name raid.*
-<a id="__codelineno-29-41" name="__codelineno-29-41" href="#__codelineno-29-41"></a> Time                Node             Severity      Event
-<a id="__codelineno-29-42" name="__codelineno-29-42" href="#__codelineno-29-42"></a> ------------------- ---------------- ------------- ---------------------------
-<a id="__codelineno-29-43" name="__codelineno-29-43" href="#__codelineno-29-43"></a> 2024-01-14 18:23:19 node-02          CRITICAL      raid.disk.failed
-<a id="__codelineno-29-44" name="__codelineno-29-44" href="#__codelineno-29-44"></a> 2024-01-13 10:15:44 node-01          ERROR         raid.rebuild.started
-<a id="__codelineno-29-45" name="__codelineno-29-45" href="#__codelineno-29-45"></a>
-<a id="__codelineno-29-46" name="__codelineno-29-46" href="#__codelineno-29-46"></a>cluster1::&gt; event log show -message-name disk.*
-<a id="__codelineno-29-47" name="__codelineno-29-47" href="#__codelineno-29-47"></a> Time                Node             Severity      Event
-<a id="__codelineno-29-48" name="__codelineno-29-48" href="#__codelineno-29-48"></a> ------------------- ---------------- ------------- ---------------------------
-<a id="__codelineno-29-49" name="__codelineno-29-49" href="#__codelineno-29-49"></a> 2024-01-15 15:18:47 node-02          ERROR         disk.shelf.offline
-<a id="__codelineno-29-50" name="__codelineno-29-50" href="#__codelineno-29-50"></a> 2024-01-14 18:23:19 node-02          CRITICAL      raid.disk.failed
-<a id="__codelineno-29-51" name="__codelineno-29-51" href="#__codelineno-29-51"></a>
-<a id="__codelineno-29-52" name="__codelineno-29-52" href="#__codelineno-29-52"></a>cluster1::&gt; event log show -message-name snapmirror.*
-<a id="__codelineno-29-53" name="__codelineno-29-53" href="#__codelineno-29-53"></a> Time                Node             Severity      Event
-<a id="__codelineno-29-54" name="__codelineno-29-54" href="#__codelineno-29-54"></a> ------------------- ---------------- ------------- ---------------------------
-<a id="__codelineno-29-55" name="__codelineno-29-55" href="#__codelineno-29-55"></a> 2024-01-15 16:52:33 node-01          ERROR         snapmirror.xfer.failed
-<a id="__codelineno-29-56" name="__codelineno-29-56" href="#__codelineno-29-56"></a> 2024-01-
+<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/event-log-show.html
 </code></pre></div>
 Common EMS messages and their meaning:</p>
 <table>
@@ -10076,7 +10021,7 @@ Common EMS messages and their meaning:</p>
 <li><code>volume show -state !online</code> returns no unexpectedly offline volumes</li>
 <li><code>network interface show -status-oper down</code> returns no operationally-down LIFs</li>
 <li>For SnapMirror: <code>snapmirror show -healthy false</code> returns no unhealthy relationships</li>
-<li><code>event log show -severity CRITICAL -time &gt;1h</code> shows no new critical events after the fix was applied</li>
+<li><code>event log show -severity EMERGENCY -time &gt;1h</code>, then the same with <code>ALERT</code> and <code>ERROR</code>, shows no new critical events after the fix was applied</li>
 </ul>
 
 
@@ -10100,7 +10045,7 @@ Common EMS messages and their meaning:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 26, 2026 04:50:39 UTC"><span class="timeago" datetime="2026-11-26T04:50:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 26, 2026 04:50:39 UTC">2026-11-26</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 19:10:13 UTC"><span class="timeago" datetime="2026-11-29T19:10:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 19:10:13 UTC">2026-11-29</span>
   </span>
 
     

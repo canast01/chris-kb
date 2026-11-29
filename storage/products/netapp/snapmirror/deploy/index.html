@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="How to peer two ONTAP clusters and create an async SnapMirror relationship.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Index - Chris KB</title>
+        <title>SnapMirror — Initial Configuration - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-23", "datePublished": "2026-06-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapMirror — Initial Configuration", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to peer two ONTAP clusters and create an async SnapMirror relationship.", "dateModified": "2026-11-29", "datePublished": "2026-06-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Index - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="SnapMirror — Initial Configuration - Chris KB" />
+<meta property="og:description" content="How to peer two ONTAP clusters and create an async SnapMirror relationship." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapmirror/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/snapmirror/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Index - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="SnapMirror — Initial Configuration - Chris KB" />
+<meta property="twitter:description" content="How to peer two ONTAP clusters and create an async SnapMirror relationship." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapmirror/deploy/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#before-you-begin" class="md-skip">
+        <a href="#snapmirror-initial-configuration" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Index
+              SnapMirror — Initial Configuration
             
           </span>
         </div>
@@ -8149,881 +8149,113 @@
   
 
 
-<p><img alt="Index diagram: Plan, Prerequisites, Configure Cluster Peering, Configure SVM Peering, Create First SnapMirror Relationship, Initialize and Verify" src="kroki-generated-a1aa0033-a83d-31fc-ac19-4ed6197becf2.svg" /></p>
+<h1 id="snapmirror-initial-configuration">SnapMirror — Initial Configuration<a class="headerlink" href="#snapmirror-initial-configuration" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+How to peer two ONTAP clusters and create an async SnapMirror relationship.
+
+*Applies to: NetApp ONTAP 9 · SnapMirror*
+</div>
+
+<p><img alt="SnapMirror — Initial Configuration diagram: Check versions, network and licenses, Create intercluster LIFs, Peer clusters and check encryption, Peer the SVMs" src="kroki-generated-69fe821a-fbe2-3103-85cc-c11bc66d393e.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Names:</strong> replace the example names, and check <strong>both paths and the cluster</strong> before each command</li>
+<li><strong>Changes:</strong> get approval, and save the current settings before you change anything</li>
+<li><strong>Testing:</strong> these steps follow NetApp's docs, but <strong>weren't run on a real cluster</strong></li>
 </ul>
-<hr />
-<h1 id="snapmirror-initial-configuration">SnapMirror — Initial Configuration<a class="headerlink" href="#snapmirror-initial-configuration" title="Permanent link">&para;</a></h1>
-<p>This guide covers configuring NetApp SnapMirror replication from initial cluster prerequisites through a validated first relationship with a scheduled RPO. Applies to ONTAP 9.10 and later.</p>
-<hr />
+<p>These steps set up <strong>async volume replication</strong> on FAS, AFF and ASA systems. ASA r2 and
+active sync use different steps.</p>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<p><strong>Two ONTAP clusters:</strong></p>
 <ul>
-<li>Source cluster: production data (AFF/FAS/ASA on ONTAP 9.10+)</li>
-<li>Destination cluster: DR or backup target (may be the same ONTAP version or newer — SnapMirror does not support replicating to older ONTAP versions)</li>
-<li>Both clusters running the same or compatible ONTAP major version</li>
+<li><strong>Versions:</strong> check both in NetApp's
+  <a href="https://docs.netapp.com/us-en/ontap/data-protection/compatible-ontap-versions-snapmirror-concept.html">version table</a>.
+  It works in both directions, so the destination doesn't have to be newer.</li>
+<li><strong>Old DP relationships:</strong> convert them to XDP <strong>before</strong> you upgrade to ONTAP 9.12.1 or
+  later (<a href="https://docs.netapp.com/us-en/ontap/data-protection/convert-snapmirror-version-flexible-task.html">NetApp's steps</a>).</li>
+<li><strong>Network:</strong> every node needs an intercluster interface (LIF). Every intercluster LIF
+  must be able to reach every one on the other cluster. MTU settings must match. See
+  <a href="../architecture/ports/">Ports</a>.</li>
+<li><strong>Licenses:</strong> check NetApp's
+  <a href="https://docs.netapp.com/us-en/ontap/data-protection/snapmirror-licensing-concept.html">license guide</a>.</li>
+<li><strong>Volume language:</strong> it must be the same on the source and destination volumes.</li>
 </ul>
-<p><strong>Intercluster LIFs (required — not optional):</strong></p>
-<ul>
-<li>Dedicated network interfaces on each cluster for intercluster traffic</li>
-<li>Intercluster LIFs must be routable to each other — typically a dedicated replication VLAN or a WAN link</li>
-<li>Minimum one intercluster LIF per node on each cluster (best practice: one per node per fabric or bonded pair)</li>
-<li>MTU should match on both ends (9000 recommended for high-throughput replication over LAN)</li>
-</ul>
-<p><strong>IP address plan:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Cluster</th>
-<th>Node</th>
-<th>Intercluster LIF IP</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>source-cls</td>
-<td>node1</td>
-<td>10.0.20.11</td>
-</tr>
-<tr>
-<td>source-cls</td>
-<td>node2</td>
-<td>10.0.20.12</td>
-</tr>
-<tr>
-<td>dest-cls</td>
-<td>node1</td>
-<td>10.0.20.21</td>
-</tr>
-<tr>
-<td>dest-cls</td>
-<td>node2</td>
-<td>10.0.20.22</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Licenses:</strong></p>
-<ul>
-<li>SnapMirror license active on both clusters:</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>system<span class="w"> </span>license<span class="w"> </span>show<span class="w"> </span>-package<span class="w"> </span>SnapMirror
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Status should be "licensed"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Package           License Status
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>SnapMirror        licensed
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command not found: system</code></td>
-<td>Ensure you are connected to the NetApp cluster via SSH or the CLI interface; this command only works on ONTAP systems.</td>
-</tr>
-<tr>
-<td><code>Package           License Status</code></td>
-<td>If only headers appear with no data rows, run <code>system license show</code> without filters to verify SnapMirror is installed, then contact NetApp support if the package is missing.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Destination volume space:</strong></p>
-<ul>
-<li>The destination volume must be at least as large as the source volume. Create it before initializing SnapMirror (or let SnapMirror create it automatically with <code>snapmirror create -type DP</code> — ONTAP will auto-create if the destination volume does not exist and you specify the correct SVM and volume name).</li>
-</ul>
-<hr />
 <h2 id="configure-cluster-peering">Configure Cluster Peering<a class="headerlink" href="#configure-cluster-peering" title="Permanent link">&para;</a></h2>
-<p>Cluster peering establishes an authenticated, encrypted channel between the two ONTAP clusters. All SnapMirror and SnapVault relationships depend on this.</p>
-<p><strong>Step 1 — Create intercluster LIFs on the source cluster:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Run on source cluster</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>source-cls<span class="w"> </span>-lif<span class="w"> </span>ic_lif_n1<span class="w"> </span>-role<span class="w"> </span>intercluster<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>-home-node<span class="w"> </span>source-node1<span class="w"> </span>-home-port<span class="w"> </span>e0f<span class="w"> </span>-address<span class="w"> </span><span class="m">10</span>.0.20.11<span class="w"> </span>-netmask<span class="w"> </span><span class="m">255</span>.255.255.0
+<p>Create the intercluster LIFs on <strong>both</strong> clusters, using each cluster's own names. First
+follow NetApp's steps to choose the ports and create the failover group:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;cluster&gt;<span class="w"> </span>-lif<span class="w"> </span>&lt;lif-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>-service-policy<span class="w"> </span>default-intercluster<span class="w"> </span>-home-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-home-port<span class="w"> </span>&lt;port&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>-address<span class="w"> </span>&lt;address&gt;<span class="w"> </span>-netmask<span class="w"> </span>&lt;netmask&gt;<span class="w"> </span>-failover-group<span class="w"> </span>&lt;group&gt;
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-service-policy<span class="w"> </span>default-intercluster
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap/peering/configure-intercluster-lifs-use-dedicated-ports-task.html
+</code></pre></div>
+<p>Create the peer relationship. Enter the passphrase only when ONTAP asks for it, and don't
+save it in notes or scripts:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Destination cluster: allow only the SVM you need, not *</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>cluster<span class="w"> </span>peer<span class="w"> </span>create<span class="w"> </span>-generate-passphrase<span class="w"> </span>-offer-expiration<span class="w"> </span>2days<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>-peer-addrs<span class="w"> </span>&lt;source-intercluster-LIFs&gt;<span class="w"> </span>-initial-allowed-vserver-peers<span class="w"> </span>svm2
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>source-cls<span class="w"> </span>-lif<span class="w"> </span>ic_lif_n2<span class="w"> </span>-role<span class="w"> </span>intercluster<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>-home-node<span class="w"> </span>source-node2<span class="w"> </span>-home-port<span class="w"> </span>e0f<span class="w"> </span>-address<span class="w"> </span><span class="m">10</span>.0.20.12<span class="w"> </span>-netmask<span class="w"> </span><span class="m">255</span>.255.255.0
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Source cluster: enter the passphrase when asked</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>cluster<span class="w"> </span>peer<span class="w"> </span>create<span class="w"> </span>-peer-addrs<span class="w"> </span>&lt;destination-intercluster-LIFs&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>(no output — command completes silently)
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap/peering/create-cluster-relationship-93-later-task.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: Invalid home port e0f</code></td>
-<td>Verify the port exists on the node with <code>network port show -node source-node1</code> and use the correct port name (e.g., e0e, e0g).</td>
-</tr>
-<tr>
-<td><code>Error: command failed: Vserver "source-cls" does not exist</code></td>
-<td>Create the cluster vserver first or use the correct vserver name with <code>vserver show</code>.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: Address 10.0.20.11 already in use</code></td>
-<td>Confirm the IP address is not assigned to another interface or device on the network.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Step 2 — Create intercluster LIFs on the destination cluster:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Run on destination cluster</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>dest-cls<span class="w"> </span>-lif<span class="w"> </span>ic_lif_n1<span class="w"> </span>-role<span class="w"> </span>intercluster<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>-home-node<span class="w"> </span>dest-node1<span class="w"> </span>-home-port<span class="w"> </span>e0f<span class="w"> </span>-address<span class="w"> </span><span class="m">10</span>.0.20.21<span class="w"> </span>-netmask<span class="w"> </span><span class="m">255</span>.255.255.0
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>dest-cls<span class="w"> </span>-lif<span class="w"> </span>ic_lif_n2<span class="w"> </span>-role<span class="w"> </span>intercluster<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>-home-node<span class="w"> </span>dest-node2<span class="w"> </span>-home-port<span class="w"> </span>e0f<span class="w"> </span>-address<span class="w"> </span><span class="m">10</span>.0.20.22<span class="w"> </span>-netmask<span class="w"> </span><span class="m">255</span>.255.255.0
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># On both clusters</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>cluster<span class="w"> </span>peer<span class="w"> </span>show<span class="w"> </span>-instance
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>cluster<span class="w"> </span>peer<span class="w"> </span>health<span class="w"> </span>show
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>cluster<span class="w"> </span>peer<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>auth-status-operational,encryption-protocol
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/cluster-peer-show.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: The specified node "dest-node1" does not exist.</code></td>
-<td>Verify node names match your cluster with <code>cluster show</code> and correct the <code>-home-node</code> parameter.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: Port "e0f" does not exist on node "dest-node1".</code></td>
-<td>Check available ports on each node using <code>network port show -node dest-node1</code> and update the <code>-home-port</code> parameter accordingly.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: The IP address 10.0.20.21 is already in use.</code></td>
-<td>Ensure the intercluster IP addresses are unique and not assigned to other interfaces; verify with <code>network interface show -fields address</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Step 3 — Initiate peering from the source cluster:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># On the source cluster:</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>cluster<span class="w"> </span>peer<span class="w"> </span>create<span class="w"> </span>-peer-addrs<span class="w"> </span><span class="m">10</span>.0.20.21,10.0.20.22<span class="w"> </span>-ipspace<span class="w"> </span>Default
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># ONTAP prompts for a passphrase — enter one and record it</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Then, on the destination cluster, accept the peer:</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>cluster<span class="w"> </span>peer<span class="w"> </span>create<span class="w"> </span>-peer-addrs<span class="w"> </span><span class="m">10</span>.0.20.11,10.0.20.12<span class="w"> </span>-ipspace<span class="w"> </span>Default
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Enter the same passphrase when prompted</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>cluster peer create -peer-addrs 10.0.20.21,10.0.20.22 -ipspace Default
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Enter the passphrase for SVM peering [hidden]:
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>Passphrase for SVM peering [hidden]:
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>Cluster peering request created successfully.
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>cluster peer create -peer-addrs 10.0.20.11,10.0.20.12 -ipspace Default
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>Enter the passphrase for SVM peering [hidden]:
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>Passphrase for SVM peering [hidden]:
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>Cluster peering request created successfully.
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>Cluster peer accepted.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Failed to reach peer cluster at address 10.0.20.21</code></td>
-<td>Verify network connectivity between clusters and confirm peer IP addresses are reachable on the management network.</td>
-</tr>
-<tr>
-<td><code>Error: Passphrase mismatch</code></td>
-<td>Ensure the same passphrase is entered on both the source and destination clusters; re-run the command and use identical input.</td>
-</tr>
-<tr>
-<td><code>Error: Cluster peer already exists</code></td>
-<td>Check existing peer relationships with <code>cluster peer show</code> and remove the old peer before creating a new one.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Verify peering:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># On either cluster:</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>cluster<span class="w"> </span>peer<span class="w"> </span>show
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Both clusters should show Availability: Available, Authentication: ok</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Cluster                               Availability Authentication
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>------------------------------------ ------------ --------------
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>cluster1.example.com                  Available    ok
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>cluster2.example.com                  Available    ok
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command not found: cluster</code></td>
-<td>Ensure you are logged into the NetApp cluster CLI (SSH to cluster management IP) rather than a standard Linux shell.</td>
-</tr>
-<tr>
-<td><code>Cluster peer show: command not found</code></td>
-<td>Run the command without the leading <code>cluster</code> keyword if using the ONTAP CLI directly, or verify ONTAP version supports this command syntax.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
+<p>Check that the peer is available, healthy and using <code>tls-psk</code>. If it isn't encrypted, see
+<a href="../security/encryption/">Encryption</a>.</p>
 <h2 id="configure-svm-peering">Configure SVM Peering<a class="headerlink" href="#configure-svm-peering" title="Permanent link">&para;</a></h2>
-<p>SVM peering authorizes SnapMirror replication between specific SVMs. This is a separate step from cluster peering.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># On the source cluster:</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>vserver<span class="w"> </span>peer<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_prod<span class="w"> </span>-peer-vserver<span class="w"> </span>svm_dr<span class="w"> </span>-peer-cluster<span class="w"> </span>dest-cls<span class="w"> </span>-applications<span class="w"> </span>snapmirror
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># On the destination cluster, accept:</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>vserver<span class="w"> </span>peer<span class="w"> </span>accept<span class="w"> </span>-vserver<span class="w"> </span>svm_dr<span class="w"> </span>-peer-vserver<span class="w"> </span>svm_prod
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Destination cluster</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>vserver<span class="w"> </span>peer<span class="w"> </span>permission<span class="w"> </span>show
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Source cluster</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>vserver<span class="w"> </span>peer<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-peer-cluster<span class="w"> </span>&lt;destination-cluster&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span>-peer-vserver<span class="w"> </span>svm2<span class="w"> </span>-applications<span class="w"> </span>snapmirror
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>vserver<span class="w"> </span>peer<span class="w"> </span>show
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a># On the source cluster:
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>vserver peer create -vserver svm_prod -peer-vserver svm_dr -peer-cluster dest-cls -applications snapmirror
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>[Job 1234] Job succeeded: Vserver peer create completed successfully.
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a># On the destination cluster, accept:
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>vserver peer accept -vserver svm_dr -peer-vserver svm_prod
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>[Job 5678] Job succeeded: Vserver peer accept completed successfully.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap/peering/create-intercluster-svm-peer-relationship-93-later-task.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: Vserver peer create failed. Peer vserver "svm_dr" does not exist on cluster "dest-cls".</code></td>
-<td>Verify the destination SVM name matches exactly and exists on the destination cluster using <code>vserver show</code>.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: Vserver peer accept failed. No pending vserver peer request found for peer vserver "svm_prod".</code></td>
-<td>Ensure the source cluster peer creation command completed successfully before attempting to accept on the destination.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Verify SVM peering:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>vserver<span class="w"> </span>peer<span class="w"> </span>show
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="c1"># State should show "peered" for both SVMs</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Vserver     Peer Vserver     Peer State    Peer Cluster
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>-----------  ---------------  -----------   ----------------
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>svm-prod     svm-dr           peered        cluster-dr.example.com
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>svm-prod     svm-backup       peered        cluster-backup.example.com
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>svm-test     svm-test-dr      peered        cluster-dr.example.com
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command not found: vserver</code></td>
-<td>Ensure you are logged into the NetApp cluster CLI (ssh to cluster management IP) rather than a local shell.</td>
-</tr>
-<tr>
-<td><code>Vserver     Peer Vserver     Peer State    Peer Cluster</code> (no data rows)</td>
-<td>Create the vserver peer relationship first using <code>vserver peer create -vserver &lt;local-svm&gt; -peer-vserver &lt;remote-svm&gt; -peer-cluster &lt;remote-cluster&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>peered (Unreachable)</code></td>
-<td>Verify network connectivity between clusters and check firewall rules allow port 11104 (intercluster communication) between cluster management IPs.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>If replicating across multiple SVM pairs, repeat this step for each pair.</p>
-<hr />
 <h2 id="create-first-snapmirror-relationship">Create First SnapMirror Relationship<a class="headerlink" href="#create-first-snapmirror-relationship" title="Permanent link">&para;</a></h2>
-<p>SnapMirror relationships can be type <strong>DP</strong> (Data Protection — asynchronous) or <strong>XDP</strong> (Extended Data Protection — newer, with policy-based schedules). ONTAP 9.12+ defaults to XDP.</p>
-<p><strong>Create a destination volume (if not already created):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># On the destination cluster:</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>volume<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_dr<span class="w"> </span>-volume<span class="w"> </span>vol_nfs_dr01<span class="w"> </span>-aggregate<span class="w"> </span>aggr1_dest_node1<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">  </span>-size<span class="w"> </span>1TB<span class="w"> </span>-type<span class="w"> </span>DP
+<p><code>snapmirror create</code> <strong>doesn't create the destination volume</strong>. Follow NetApp's
+<a href="https://docs.netapp.com/us-en/ontap/data-protection/create-destination-volume-task.html">destination volume steps</a>
+to create an empty DP volume that's at least as big as the source. Choose a
+<a href="https://docs.netapp.com/us-en/ontap/data-protection/default-protection-policies-concept.html">policy</a>
+and a schedule. The policy chooses which snapshots are copied, and the schedule sets how
+often updates run. Changing only the policy doesn't improve your RPO.</p>
+<p>This example uses <code>MirrorAllSnapshots</code> and the built-in <code>hourly</code> schedule:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Destination cluster</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>snapmirror<span class="w"> </span>create<span class="w"> </span>-source-path<span class="w"> </span>svm1:vol1<span class="w"> </span>-destination-path<span class="w"> </span>svm2:vol1_dr<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span>-type<span class="w"> </span>XDP<span class="w"> </span>-policy<span class="w"> </span>MirrorAllSnapshots<span class="w"> </span>-schedule<span class="w"> </span>hourly
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-destination-path<span class="w"> </span>svm2:vol1_dr<span class="w"> </span>-fields<span class="w"> </span>state,status,policy,schedule
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap/data-protection/create-replication-relationship-task.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: Cannot create volume on aggregate "aggr1_dest_node1": No space available</code></td>
-<td>Verify the destination aggregate has at least 1.2TB free space using <code>storage aggregate show -fields availablesize</code>.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: Vserver "svm_dr" does not exist</code></td>
-<td>Create the destination SVM first using <code>vserver create -vserver svm_dr -rootvolume root_vol_svm_dr -aggregate aggr1_dest_node1</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Note: <code>-type DP</code> marks the volume as a replication destination (read-only until failover).</p>
-<p><strong>Create the SnapMirror relationship from the destination cluster:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Always create SnapMirror relationships from the DESTINATION cluster</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>snapmirror<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">  </span>-source-path<span class="w"> </span>svm_prod:vol_nfs_data01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="w">  </span>-destination-path<span class="w"> </span>svm_dr:vol_nfs_dr01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="w">  </span>-type<span class="w"> </span>XDP<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="w">  </span>-policy<span class="w"> </span>MirrorAllSnapshots
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Operation succeeded: SnapMirror relationship created.
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>Source:      svm_prod:vol_nfs_data01
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>Destination: svm_dr:vol_nfs_dr01
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>Relationship Type: XDP
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>Policy: MirrorAllSnapshots
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>Status: Idle
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>Last Transfer Size: -
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>Last Transfer Duration: -
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>Network Compression Ratio: -
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>Unhealthy Reason: -
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: Relationship already exists.</code></td>
-<td>Verify the destination volume doesn't already have an active SnapMirror relationship using <code>snapmirror show -destination-path svm_dr:vol_nfs_dr01</code>.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: Source volume svm_prod:vol_nfs_data01 not found.</code></td>
-<td>Confirm the source SVM and volume names are correct and exist on the source cluster using <code>volume show -vserver svm_prod</code>.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: Destination volume does not exist.</code></td>
-<td>Create the destination volume first with <code>volume create -vserver svm_dr -volume vol_nfs_dr01 -aggregate aggr_dr01 -size 1TB -type DP</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>The <code>MirrorAllSnapshots</code> policy is a built-in ONTAP policy that replicates all snapshots. For a tighter RPO with fewer snapshots replicated, use <code>MirrorLatest</code>.</p>
-<p><strong>Verify the relationship was created:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_nfs_dr01
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="c1"># Status: Idle, Health: true (before initialization)</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Source Path: svm_prod:vol_nfs_01
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>                                           Destination Path: svm_dr:vol_nfs_dr01
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>                                                    Relationship ID: 12a3b4c5-6789-0def-1234-567890abcdef
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>                                               Relationship Type: XDP
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>                                                    SnapMirror Policy: MirrorAllSnapshots
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>                                                         Lag Time: -
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>                                             Last Transfer Type: -
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>                                               Last Transfer Size: -
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>                                            Last Transfer Duration: -
-<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>                                            Last Transfer From: -
-<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>                                                  FSxAdmin Vserver: svm_dr
-<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>                                                     Healthy: true
-<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>                                          In Sync Status: false
-<a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a>                                    Mirror State: Uninitialized
-<a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a>                                  File Restore State: None
-<a id="__codelineno-19-16" name="__codelineno-19-16" href="#__codelineno-19-16"></a>                                 Relational State: Idle
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: There is no SnapMirror relationship with destination path "svm_dr:vol_nfs_dr01"</code></td>
-<td>Verify the destination SVM and volume names are correct using <code>snapmirror show</code> without filters.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: This operation is not permitted: SnapMirror relationship is not initialized</code></td>
-<td>Initialize the relationship first with <code>snapmirror initialize -destination-path svm_dr:vol_nfs_dr01</code> before performing transfers.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
 <h2 id="initialize-and-verify">Initialize and Verify<a class="headerlink" href="#initialize-and-verify" title="Permanent link">&para;</a></h2>
-<p>Initialization transfers the full baseline data from source to destination. This is the longest step and time depends on source volume size and network bandwidth.</p>
-<p><strong>Initiate initialization:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Run from the destination cluster:</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>snapmirror<span class="w"> </span>initialize<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_nfs_dr01
+<p>The first copy can take a long time. <strong>It doesn't restart by itself</strong> after a node reboot
+or takeover, so check it again afterwards and restart it if needed. Check that the destination volume is new and doesn't
+contain data you need. Then start it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Destination cluster</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>snapmirror<span class="w"> </span>initialize<span class="w"> </span>-destination-path<span class="w"> </span>svm2:vol1_dr
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-destination-path<span class="w"> </span>svm2:vol1_dr<span class="w"> </span>-fields<span class="w"> </span>state,status,healthy,lag-time,last-transfer-error
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Operation is queued: SnapMirror initialize of destination "svm_dr:vol_nfs_dr01" has been queued.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap/data-protection/initialize-replication-relationship-task.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: "svm_dr:vol_nfs_dr01" does not exist.</code></td>
-<td>Create the destination volume first using <code>volume create -vserver svm_dr -volume vol_nfs_dr01 -aggregate aggr1 -size 1TB -type DP</code>.</td>
-</tr>
-<tr>
-<td><code>Error: SnapMirror relationship does not exist for "svm_dr:vol_nfs_dr01".</code></td>
-<td>Create the SnapMirror relationship first using <code>snapmirror create -source-path svm_src:vol_nfs_src01 -destination-path svm_dr:vol_nfs_dr01 -type XDP -policy MirrorAllSnapshots</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Monitor transfer progress:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_nfs_dr01
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="c1"># Progress field shows bytes transferred</span>
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="c1"># Status: Transferring → Finalizing → Idle (when done)</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Progress
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>Source Destination Mirror State Status Healthy Updated
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>svm_prod:vol_nfs_prod01 svm_dr:vol_nfs_dr01 XDP Snapmirrored Transferring true 09/14 14:32:18
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command not found: snapmirror</code></td>
-<td>Ensure you are logged into the NetApp cluster CLI (via SSH to cluster management IP) rather than a local shell.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid destination path "svm_dr:vol_nfs_dr01"</code></td>
-<td>Verify the SVM and volume names exist on the destination cluster using <code>volume show</code> and confirm SnapMirror relationship was initialized with <code>snapmirror initialize</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>For large volumes (multi-TB), the baseline transfer may take hours. Run this during a maintenance window or off-peak hours.</p>
-<p><strong>Verify initialization completed:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_nfs_dr01<span class="w"> </span>-fields<span class="w"> </span>mirror-state,lag-time,last-transfer-size
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="c1"># mirror-state: Snapmirrored</span>
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="c1"># lag-time: should be minutes after initialization completes</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>Destination Path                State    Lag Time             Last Transfer Size
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>svm_dr:vol_nfs_dr01             Snapmirrored  00:12:34             2.5GB
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command not found: snapmirror</code></td>
-<td>Ensure you are connected to the NetApp cluster via SSH or the ONTAP CLI, not a Linux shell.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid destination path "svm_dr:vol_nfs_dr01"</code></td>
-<td>Verify the SVM and volume names exist on the destination cluster using <code>snapmirror show</code> without filters.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Check that the destination volume contains data:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># On destination cluster:</span>
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_dr<span class="w"> </span>-volume<span class="w"> </span>vol_nfs_dr01<span class="w"> </span>-fields<span class="w"> </span>used
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>Vserver   Volume         Used
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>--------- -------------- --------
-<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>svm_dr    vol_nfs_dr01   2.1GB
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command not found</code></td>
-<td>Ensure you are logged into the NetApp cluster CLI (SSH to cluster management IP) rather than a standard Linux shell.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid vserver name "svm_dr"</code></td>
-<td>Verify the SVM name exists on the destination cluster using <code>vserver show</code> and confirm it matches your SnapMirror destination configuration.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="configure-schedule">Configure Schedule<a class="headerlink" href="#configure-schedule" title="Permanent link">&para;</a></h2>
-<p>After initialization, SnapMirror updates run on a schedule defined by a job schedule or the policy's schedule rules.</p>
-<p><strong>Check existing schedules:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>job<span class="w"> </span>schedule<span class="w"> </span>cron<span class="w"> </span>show
-<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="c1"># Built-in schedules: hourly, daily, weekly</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>Job Schedule Cron Show
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>Name                Minute Hour   Day    Month  Day of Week Command
-<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>hourly              0      *      -      -      -            -
-<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>daily               0      0      -      -      -            -
-<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>weekly              0      0      -      -      1            -
-<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a>custom-backup       30     2      -      -      *            -
-<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a>snapmirror-sync     */15   *      -      -      -            -
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command not found: job</code></td>
-<td>Ensure you are connected to the NetApp cluster via SSH or the ONTAP CLI; this command only works in ONTAP system shell, not local bash.</td>
-</tr>
-<tr>
-<td><code>Error: This command is not available in the current privilege level</code></td>
-<td>Elevate to admin or diag privilege level using <code>set -privilege admin</code> before running the command.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Create a custom schedule (every 15 minutes):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>job<span class="w"> </span>schedule<span class="w"> </span>cron<span class="w"> </span>create<span class="w"> </span>-name<span class="w"> </span>every_15min<span class="w"> </span>-minute<span class="w"> </span><span class="m">0</span>,15,30,45
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: "every_15min" already exists.</code></td>
-<td>Choose a unique schedule name or delete the existing schedule with <code>job schedule cron delete -name every_15min</code> first.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid minute specification "0,15,30,45". Valid range is 0-59.</code></td>
-<td>Verify the minute values are comma-separated integers between 0 and 59 without spaces.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Modify the SnapMirror relationship to use the schedule:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>snapmirror<span class="w"> </span>modify<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a><span class="w">  </span>-destination-path<span class="w"> </span>svm_dr:vol_nfs_dr01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a><span class="w">  </span>-schedule<span class="w"> </span>every_15min
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: "svm_dr:vol_nfs_dr01" is not a valid destination path</code></td>
-<td>Verify the destination SVM and volume names exist with <code>snapmirror show</code> and use the correct format <code>svm_name:volume_name</code>.</td>
-</tr>
-<tr>
-<td><code>Error: "every_15min" is not a valid schedule</code></td>
-<td>Confirm the schedule exists by running <code>job schedule cron show</code> and use an existing schedule name or create one with <code>job schedule cron create</code>.</td>
-</tr>
-<tr>
-<td><code>Error: SnapMirror relationship does not exist for destination "svm_dr:vol_nfs_dr01"</code></td>
-<td>Initialize the SnapMirror relationship first with <code>snapmirror create -destination-path svm_dr:vol_nfs_dr01 -source-path svm_src:vol_nfs_src01</code> before modifying it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Trigger a manual update to confirm scheduled updates work:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>snapmirror<span class="w"> </span>update<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_nfs_dr01
-<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_nfs_dr01
-<a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a><span class="c1"># Lag-time should decrease after the update completes</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>Operation succeeded: snapmirror update started.
-<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>                                                 Progress
-<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>Source Destination Mirror State Status Healthy Updated
-<a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a>------- ------------------- ------ --------- -------- -------
-<a id="__codelineno-35-5" name="__codelineno-35-5" href="#__codelineno-35-5"></a>svm_src:vol_nfs_01 svm_dr:vol_nfs_dr01 SnapMirror Snapmirrored Idle true 09/14 14:32:18
-<a id="__codelineno-35-6" name="__codelineno-35-6" href="#__codelineno-35-6"></a>
-<a id="__codelineno-35-7" name="__codelineno-35-7" href="#__codelineno-35-7"></a>Lag-time: 45 seconds
-<a id="__codelineno-35-8" name="__codelineno-35-8" href="#__codelineno-35-8"></a>Last Transfer Size: 2.3GB
-<a id="__codelineno-35-9" name="__codelineno-35-9" href="#__codelineno-35-9"></a>Last Transfer Duration: 00:03:22
-<a id="__codelineno-35-10" name="__codelineno-35-10" href="#__codelineno-35-10"></a>Network Compression Ratio: 1.2:1
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: There is no SnapMirror relationship with destination svm_dr:vol_nfs_dr01</code></td>
-<td>Verify the destination path is correct and the SnapMirror relationship exists using <code>snapmirror show</code>.</td>
-</tr>
-<tr>
-<td><code>Error: SnapMirror relationship is broken. Resynchronization is required</code></td>
-<td>Run <code>snapmirror resync -destination-path svm_dr:vol_nfs_dr01</code> to restore the relationship before updating.</td>
-</tr>
-<tr>
-<td><code>Error: Transfer is already in progress for destination svm_dr:vol_nfs_dr01</code></td>
-<td>Wait for the current transfer to complete or check status with <code>snapmirror show -fields transfer-progress</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>View transfer history:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>snapmirror<span class="w"> </span><span class="nb">history</span><span class="w"> </span>show<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_nfs_dr01
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>Source Destination Group Relationship ID Transfer Type Last Transfer Size Last Transfer Duration
-<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>-------- ----------- ----- --------------- ----------- ------------------- -------------------- ----------------------
-<a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a>svm_prod:vol_nfs_dr01 svm_dr:vol_nfs_dr01 - 12345678-abcd-ef01-2345-6789abcdef01 XDP 2.5GB 00:12:34
-<a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a>svm_prod:vol_nfs_dr01 svm_dr:vol_nfs_dr01 - 12345678-abcd-ef01-2345-6789abcdef01 XDP 2.3GB 00:11:22
-<a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a>svm_prod:vol_nfs_dr01 svm_dr:vol_nfs_dr01 - 12345678-abcd-ef01-2345-6789abcdef01 XDP 2.1GB 00:10:45
-<a id="__codelineno-37-6" name="__codelineno-37-6" href="#__codelineno-37-6"></a>svm_prod:vol_nfs_dr01 svm_dr:vol_nfs_dr01 - 12345678-abcd-ef01-2345-6789abcdef01 XDP 1.9GB 00:09:33
-<a id="__codelineno-37-7" name="__codelineno-37-7" href="#__codelineno-37-7"></a>svm_prod:vol_nfs_dr01 svm_dr:vol_nfs_dr01 - 12345678-abcd-ef01-2345-6789abcdef01 XDP 2.0GB 00:10:12
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: no entry matched the given criteria</code></td>
-<td>Verify the destination path syntax is correct (svm_name:volume_name) and the SnapMirror relationship exists.</td>
-</tr>
-<tr>
-<td><code>Error: command not found: snapmirror</code></td>
-<td>Ensure you are connected to the NetApp cluster via SSH or the ONTAP CLI, not a local shell.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="validate-rpo">Validate RPO<a class="headerlink" href="#validate-rpo" title="Permanent link">&para;</a></h2>
-<p><strong>Check lag time (RPO indicator):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_nfs_dr01<span class="w"> </span>-fields<span class="w"> </span>lag-time
-<a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a><span class="c1"># Lag time should be less than the schedule interval (e.g., &lt;15 minutes)</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>Source Destination Lag Time
-<a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>svm_prod:vol_nfs_01 svm_dr:vol_nfs_dr01 00:08:32
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command not found: snapmirror</code></td>
-<td>Ensure you are logged into the NetApp cluster CLI (ssh to cluster management IP) rather than a Linux host, as snapmirror is a Data ONTAP command.</td>
-</tr>
-<tr>
-<td><code>Error: invalid destination-path "svm_dr:vol_nfs_dr01"</code></td>
-<td>Verify the destination SVM and volume names exist on the DR cluster using <code>snapmirror list-destinations</code> and correct any typos in the path.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Verify snapshots exist on the destination:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_dr<span class="w"> </span>-volume<span class="w"> </span>vol_nfs_dr01
-<a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a><span class="c1"># Snapshots named "sm_created" with SnapMirror timestamps should be present</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a>Vserver     Volume            Snapshot                                State    Size  Total%
-<a id="__codelineno-41-2" name="__codelineno-41-2" href="#__codelineno-41-2"></a>----------- ----------------- ----------------------------------- -------- ------ ------
-<a id="__codelineno-41-3" name="__codelineno-41-3" href="#__codelineno-41-3"></a>svm_dr      vol_nfs_dr01      sm_created.1735689600.2024-01-01_00-00-00
-<a id="__codelineno-41-4" name="__codelineno-41-4" href="#__codelineno-41-4"></a>                                                                   valid    2.1GB   15%
-<a id="__codelineno-41-5" name="__codelineno-41-5" href="#__codelineno-41-5"></a>svm_dr      vol_nfs_dr01      sm_created.1735776000.2024-01-02_00-00-00
-<a id="__codelineno-41-6" name="__codelineno-41-6" href="#__codelineno-41-6"></a>                                                                   valid    1.8GB   12%
-<a id="__codelineno-41-7" name="__codelineno-41-7" href="#__codelineno-41-7"></a>svm_dr      vol_nfs_dr01      sm_created.1735862400.2024-01-03_00-00-00
-<a id="__codelineno-41-8" name="__codelineno-41-8" href="#__codelineno-41-8"></a>                                                                   valid    2.3GB   18%
-<a id="__codelineno-41-9" name="__codelineno-41-9" href="#__codelineno-41-9"></a>svm_dr      vol_nfs_dr01      sm_created.1735948800.2024-01-04_00-00-00
-<a id="__codelineno-41-10" name="__codelineno-41-10" href="#__codelineno-41-10"></a>                                                                   valid    2.0GB   14%
-<a id="__codelineno-41-11" name="__codelineno-41-11" href="#__codelineno-41-11"></a>svm_dr      vol_nfs_dr01      sm_created.1736035200.2024-01-05_00-00-00
-<a id="__codelineno-41-12" name="__codelineno-41-12" href="#__codelineno-41-12"></a>                                                                   valid    1.9GB   13%
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: no snapshots found</code></td>
-<td>Verify the SnapMirror relationship is initialized and has completed at least one transfer with <code>snapmirror show -instance</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid vserver name "svm_dr"</code></td>
-<td>Confirm the SVM name is correct by running <code>vserver show</code> and check for typos in the vserver parameter.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Test failover (planned failover test only — interrupts production):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a><span class="c1"># Quiesce the relationship (stops replication):</span>
-<a id="__codelineno-42-2" name="__codelineno-42-2" href="#__codelineno-42-2"></a>snapmirror<span class="w"> </span>quiesce<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_nfs_dr01
-<a id="__codelineno-42-3" name="__codelineno-42-3" href="#__codelineno-42-3"></a>
-<a id="__codelineno-42-4" name="__codelineno-42-4" href="#__codelineno-42-4"></a><span class="c1"># Break the relationship to make the destination read-write:</span>
-<a id="__codelineno-42-5" name="__codelineno-42-5" href="#__codelineno-42-5"></a>snapmirror<span class="w"> </span><span class="k">break</span><span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_nfs_dr01
-<a id="__codelineno-42-6" name="__codelineno-42-6" href="#__codelineno-42-6"></a>
-<a id="__codelineno-42-7" name="__codelineno-42-7" href="#__codelineno-42-7"></a><span class="c1"># Mount and verify the destination volume data</span>
-<a id="__codelineno-42-8" name="__codelineno-42-8" href="#__codelineno-42-8"></a><span class="c1"># Mount it on a test host and confirm data is accessible and consistent</span>
-<a id="__codelineno-42-9" name="__codelineno-42-9" href="#__codelineno-42-9"></a>
-<a id="__codelineno-42-10" name="__codelineno-42-10" href="#__codelineno-42-10"></a><span class="c1"># After validation, resync back to normal replication (source→destination):</span>
-<a id="__codelineno-42-11" name="__codelineno-42-11" href="#__codelineno-42-11"></a>snapmirror<span class="w"> </span>resync<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_nfs_dr01
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a>Operation succeeded: SnapMirror relationship quiesced.
-<a id="__codelineno-43-2" name="__codelineno-43-2" href="#__codelineno-43-2"></a>Operation succeeded: SnapMirror relationship broken.
-<a id="__codelineno-43-3" name="__codelineno-43-3" href="#__codelineno-43-3"></a>svm_dr:vol_nfs_dr01 is now read-write.
-<a id="__codelineno-43-4" name="__codelineno-43-4" href="#__codelineno-43-4"></a>Destination volume mounted at /mnt/nfs_dr01
-<a id="__codelineno-43-5" name="__codelineno-43-5" href="#__codelineno-43-5"></a>Data validation: 2,847 files verified, checksums match source
-<a id="__codelineno-43-6" name="__codelineno-43-6" href="#__codelineno-43-6"></a>Last common snapshot: 2024-01-15_0200.0
-<a id="__codelineno-43-7" name="__codelineno-43-7" href="#__codelineno-43-7"></a>Resync operation initiated for svm_dr:vol_nfs_dr01
-<a id="__codelineno-43-8" name="__codelineno-43-8" href="#__codelineno-43-8"></a>Transfer type: incremental
-<a id="__codelineno-43-9" name="__codelineno-43-9" href="#__codelineno-43-9"></a>Estimated completion: 12 minutes
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: relationship does not exist for destination svm_dr:vol_nfs_dr01</code></td>
-<td>Verify the destination path is correct and the SnapMirror relationship exists using <code>snapmirror show -destination-path svm_dr:vol_nfs_dr01</code>.</td>
-</tr>
-<tr>
-<td><code>Error: operation failed: destination volume is still in use by 1 client(s)</code></td>
-<td>Unmount the destination volume on all test hosts before breaking the relationship with <code>umount /mnt/nfs_dr01</code>.</td>
-</tr>
-<tr>
-<td><code>Error: resync failed: common snapshot does not exist</code></td>
-<td>Re-initialize the relationship using <code>snapmirror initialize -destination-path svm_dr:vol_nfs_dr01</code> instead of resync.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Confirm the relationship is back to <code>Snapmirrored</code> and lag time is under the RPO target:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_nfs_dr01
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a>Source Destination Mirror State Relationship Status Last Transfer
-<a id="__codelineno-45-2" name="__codelineno-45-2" href="#__codelineno-45-2"></a>svm_prod:vol_nfs_01 svm_dr:vol_nfs_dr01 Snapmirrored Idle Success 2024-01-15 14:32:15
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command not found: snapmirror</code></td>
-<td>Ensure you are logged into the NetApp cluster CLI (ssh to cluster IP) rather than a local shell, or load the NetApp CLI module if using an SDK.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid destination path format</code></td>
-<td>Use the correct SVM:volume format (e.g., <code>svm_dr:vol_nfs_dr01</code>) and verify both the SVM and volume names exist with <code>svm show</code> and <code>volume show</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Access denied for snapmirror command</code></td>
-<td>Confirm your cluster user role has the "snapmirror" capability; check with <code>security login show -user-or-group-name &lt;username&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<h2 id="test-it">Test it<a class="headerlink" href="#test-it" title="Permanent link">&para;</a></h2>
+<p>Wait for a scheduled update, then check its lag and history. To test failover without
+breaking the relationship, use <a href="../operations/procedures/#test-failover">Test failover</a>.
+<strong>Don't break and resync the real relationship as a test.</strong></p>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Cluster health:</strong> all nodes show online in the management UI</li>
-<li><strong>Volume access:</strong> mount a test LUN/NFS export from a host and confirm read/write</li>
-<li><strong>Replication:</strong> confirm replication partner shows last-sync within RPO window</li>
+<li>The state is <code>Snapmirrored</code>, <code>healthy</code> is <code>true</code>, and lag is within your RPO</li>
+<li>A <strong>scheduled</strong> update has succeeded, not only a manual one</li>
+<li>The <a href="../operations/scripts/">health check</a> includes this relationship</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9054,7 +8286,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 23, 2026 10:48:15 UTC"><span class="timeago" datetime="2026-11-23T10:48:15+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 23, 2026 10:48:15 UTC">2026-11-23</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 19:10:13 UTC"><span class="timeago" datetime="2026-11-29T19:10:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 19:10:13 UTC">2026-11-29</span>
   </span>
 
     

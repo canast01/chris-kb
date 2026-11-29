@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How to escalate NetApp SnapMirror replication issues to NetApp support: what data to collect, how to invoke AutoSupport on both clusters, step-by-step...">
+        <meta name="description" content="What to collect and what to avoid when you open a SnapMirror case with NetApp.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapMirror — Escalation", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to escalate NetApp SnapMirror replication issues to NetApp support: what data to collect, how to invoke AutoSupport on both clusters, step-by-step...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapMirror — Escalation", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What to collect and what to avoid when you open a SnapMirror case with NetApp.", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SnapMirror — Escalation - Chris KB" />
-<meta property="og:description" content="How to escalate NetApp SnapMirror replication issues to NetApp support: what data to collect, how to invoke AutoSupport on both clusters, step-by-step..." />
+<meta property="og:description" content="What to collect and what to avoid when you open a SnapMirror case with NetApp." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapmirror/troubleshooting/escalation.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/snapmirror/troubleshooting/escalation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SnapMirror — Escalation - Chris KB" />
-<meta property="twitter:description" content="How to escalate NetApp SnapMirror replication issues to NetApp support: what data to collect, how to invoke AutoSupport on both clusters, step-by-step..." />
+<meta property="twitter:description" content="What to collect and what to avoid when you open a SnapMirror case with NetApp." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapmirror/troubleshooting/escalation.png" />
 </head>
   
@@ -2728,10 +2728,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#pre-escalation-self-check" class="md-nav__link">
+  <a href="#before-you-open-a-case" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Pre-Escalation Self-Check
+        Before you open a case
       
     </span>
   </a>
@@ -2739,104 +2739,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-by-step-data-collection" class="md-nav__link">
+  <a href="#collect-the-details" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step-by-Step Data Collection
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Step-by-Step Data Collection">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#1-get-ontap-versions-and-cluster-serial-numbers-both-clusters" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        1. Get ONTAP versions and cluster serial numbers (both clusters)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#2-invoke-autosupport-on-both-clusters" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2. Invoke AutoSupport on both clusters
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#3-capture-the-snapmirror-relationship-state" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        3. Capture the SnapMirror relationship state
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#4-capture-ems-events-related-to-snapmirror" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4. Capture EMS events related to SnapMirror
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#5-check-intercluster-network-and-mediator-state" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        5. Check intercluster network and Mediator state
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#6-write-the-timeline" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6. Write the timeline
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#how-to-open-the-sr-on-mysupportnetappcom" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        How to Open the SR on mysupport.netapp.com
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#escalation-path" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Escalation Path
+        Collect the details
       
     </span>
   </a>
@@ -2855,21 +2761,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#useful-commands-for-case-updates" class="md-nav__link">
+  <a href="#verify-resolution" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Useful Commands for Case Updates
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#support-sla-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Support SLA Reference
+        Verify resolution
       
     </span>
   </a>
@@ -2881,17 +2776,6 @@
     <span class="md-ellipsis">
       
         See also
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#verify-resolution" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify resolution
       
     </span>
   </a>
@@ -8497,588 +8381,97 @@
 
 <h1 id="snapmirror-escalation">SnapMirror — Escalation<a class="headerlink" href="#snapmirror-escalation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-How to escalate NetApp SnapMirror replication issues to NetApp support: what data to collect, how to invoke AutoSupport on both clusters, step-by-step case creation on mysupport.netapp.com, and the escalation path when progress stalls.
+What to collect and what to avoid when you open a SnapMirror case with NetApp.
 
 *Applies to: SnapMirror Async, Sync, SM-BC, SVM-DR on ONTAP 9.x*
 </div>
 <p><img alt="SnapMirror — Escalation" src="../../../../../../assets/storage-netapp-snapmirror-troubleshooting-escalation.svg" /></p>
-<hr />
-<p><img alt="SnapMirror — Escalation diagram: Pre-Escalation Self-Check, Step-by-Step Data Collection, How to Open the SR on mysupport.netapp.com, Escalation Path" src="kroki-generated-2687afa5-2db4-3659-8f07-27866fabe221.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access required:</strong> Cluster admin SSH access to both source and destination ONTAP clusters; NetApp support account at mysupport.netapp.com with both cluster serial numbers registered and active support contracts</li>
-<li><strong>Both clusters required:</strong> SnapMirror issues require data from both sides — NetApp will need AutoSupport, EMS logs, and the <code>snapmirror show</code> output from both the source and destination cluster</li>
-<li><strong>Do NOT run <code>snapmirror break</code></strong> without NetApp guidance — breaking a SnapMirror relationship in an error state (rather than a clean break) may leave the destination in an inconsistent state, requiring a full baseline resync</li>
-<li><strong>Do NOT delete snapshots on the destination</strong> — the common base snapshot is the only recovery point for the resync after the relationship is restored; deleting it forces a full baseline transfer</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Names:</strong> replace the example names, and check <strong>both paths and the cluster</strong> before each command</li>
+<li><strong>Changes:</strong> get approval, and save the current settings before you change anything</li>
+<li>
+<p><strong>Testing:</strong> these steps follow NetApp's docs, but <strong>weren't run on a real cluster</strong></p>
+</li>
+<li>
+<p><strong>Support agreement:</strong> use it for severity levels, response times and phone numbers</p>
+</li>
 </ul>
 <hr />
-<h2 id="pre-escalation-self-check">Pre-Escalation Self-Check<a class="headerlink" href="#pre-escalation-self-check" title="Permanent link">&para;</a></h2>
-<p>Run these on both clusters before opening the case.</p>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Expected result</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Relationship health</td>
-<td><code>snapmirror show -fields healthy</code></td>
-<td>All relationships show <code>true</code></td>
-</tr>
-<tr>
-<td>Relationship state</td>
-<td><code>snapmirror show -fields state,status</code></td>
-<td>State: SnapMirrored; Status: Idle or Transferring</td>
-</tr>
-<tr>
-<td>Lag time</td>
-<td><code>snapmirror show -fields lag-time</code></td>
-<td>Below RPO target for each relationship</td>
-</tr>
-<tr>
-<td>Last transfer success</td>
-<td><code>snapmirror show -fields last-transfer-end-timestamp</code></td>
-<td>Recent timestamp (within RPO window)</td>
-</tr>
-<tr>
-<td>Intercluster LIFs</td>
-<td><code>network interface show -role intercluster</code></td>
-<td>All intercluster LIFs are <code>up</code></td>
-</tr>
-<tr>
-<td>Intercluster connectivity</td>
-<td><code>network interface show -role intercluster -fields address</code> then ping each peer LIF</td>
-<td>Reachable</td>
-</tr>
-<tr>
-<td>Mediator (SM-BC only)</td>
-<td><code>snapmirror mediator show</code></td>
-<td>Mediator reachable; quorum active</td>
-</tr>
-<tr>
-<td>AutoSupport delivery</td>
-<td><code>system node autosupport history show -node * -most-recent 3</code></td>
-<td>Recent successful deliveries</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="step-by-step-data-collection">Step-by-Step Data Collection<a class="headerlink" href="#step-by-step-data-collection" title="Permanent link">&para;</a></h2>
-<h3 id="1-get-ontap-versions-and-cluster-serial-numbers-both-clusters">1. Get ONTAP versions and cluster serial numbers (both clusters)<a class="headerlink" href="#1-get-ontap-versions-and-cluster-serial-numbers-both-clusters" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Run on BOTH the source and destination clusters</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># ONTAP version and node serial numbers</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>system<span class="w"> </span>node<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>model,ontap-version,serial-number
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Cluster name</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>cluster<span class="w"> </span>identity<span class="w"> </span>show
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Node           Model            ONTAP Version  Serial Number
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>-------------- ---------------- -------------- ----------------
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>cluster1-01    A220-24G         9.12.1         4069611000123
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>cluster1-02    A220-24G         9.12.1         4069611000124
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Cluster UUID: 1a2b3c4d-5e6f-7g8h-9i0j-1k2l3m4n5o6p
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Cluster Name: cluster1-prod
-</code></pre></div>
-<p>(Running same commands on destination cluster)</p>
-<p>Node           Model            ONTAP Version  Serial Number</p>
-<hr />
-<p>cluster2-01    A300-48G         9.13.0         4069622000456
-cluster2-02    A300-48G         9.13.0         4069622000457</p>
-<p>Cluster UUID: 9z8y7x6w-5v4u-3t2s-1r0q-9p8o7n6m5l4k
-Cluster Name: cluster2-dr</p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: permission denied</code></td>
-<td>Verify you have cluster admin credentials and are logged in with <code>security login show</code>.</td>
-</tr>
-<tr>
-<td><code>Error: This command is not supported on this release of Data ONTAP</code></td>
-<td>Confirm both clusters are running ONTAP 9.6 or later, as SnapMirror requires minimum version compatibility.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="2-invoke-autosupport-on-both-clusters">2. Invoke AutoSupport on both clusters<a class="headerlink" href="#2-invoke-autosupport-on-both-clusters" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Run on BOTH clusters before opening the case</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># This sends full diagnostic data to NetApp and links it to your case</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>invoke<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>-node<span class="w"> </span>*<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>-type<span class="w"> </span>all<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>-message<span class="w"> </span><span class="s2">"SnapMirror P1 incident: [brief description e.g. async relationship broken, DR unavailable]"</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Verify delivery (wait 5 minutes)</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span><span class="nb">history</span><span class="w"> </span>show<span class="w"> </span>-node<span class="w"> </span>*<span class="w"> </span>-most-recent<span class="w"> </span><span class="m">5</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Look for "sent-successful" status</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>cluster1::&gt; system node autosupport invoke \
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  -node * \
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  -type all \
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  -message "SnapMirror P1 incident: async relationship broken, DR unavailable"
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>cluster1-01: Autosupport message queued successfully.
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>cluster1-02: Autosupport message queued successfully.
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>cluster1::&gt; system node autosupport history show -node * -most-recent 5
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>Node: cluster1-01
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>Index  Timestamp                   Subject                          Status
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>-----  --------------------------  -------------------------------- ----------------
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>5      11/22/2024 14:32:15 +00:00  AutoSupport WEEKLY REPORT        sent-successful
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>4      11/21/2024 09:18:42 +00:00  SnapMirror P1 incident: async...  sent-successful
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>3      11/20/2024 14:15:03 +00:00  AutoSupport DAILY REPORT         sent-successful
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>2      11/19/2024 08:45:27 +00:00  AutoSupport DAILY REPORT         sent-successful
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>1      11/18/2024 14:22:51 +00:00  AutoSupport DAILY REPORT         sent-successful
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>Node: cluster1-02
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>Index  Timestamp                   Subject                          Status
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>-----  --------------------------  -------------------------------- ----------------
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>5      11/22/2024 14:33:02 +00:00  AutoSupport WEEKLY REPORT        sent-successful
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>4      11/21/2024 09:19:15 +00:00  SnapMirror P1 incident: async...  sent-successful
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>3      11/20/2024 14:16:08 +00:00  AutoSupport DAILY REPORT         sent-successful
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>2      11/19/2024 08:46:12 +00:00  AutoSupport DAILY REPORT         sent-successful
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>1      11/18/2024 14:23:44 +00:00  AutoSupport DAILY REPORT         sent-successful
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command not found: system node autosupport</code></td>
-<td>Ensure you are connected to the NetApp cluster CLI (not the host shell); use <code>ssh admin@&lt;cluster-mgmt-ip&gt;</code> to access the ONTAP CLI.</td>
-</tr>
-<tr>
-<td><code>cluster1::&gt; Error: "sent-failed" status in autosupport history show</code></td>
-<td>Verify network connectivity to NetApp support servers with <code>network ping -destination support.netapp.com</code> and check firewall rules allowing HTTPS outbound on port 443.</td>
-</tr>
-<tr>
-<td><code>Error: This operation is not permitted: Insufficient privileges</code></td>
-<td>Confirm your user account has admin or autosupport privileges; contact your cluster administrator to grant the required role.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="3-capture-the-snapmirror-relationship-state">3. Capture the SnapMirror relationship state<a class="headerlink" href="#3-capture-the-snapmirror-relationship-state" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Run on the DESTINATION cluster (most complete view)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Full relationship details including error message</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-expanded<span class="w"> </span>&gt;<span class="w"> </span>/tmp/sm-show-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d%H%M<span class="k">)</span>.txt
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Relationship status with lag and last transfer info</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>state,status,lag-time,healthy,last-transfer-end-timestamp,unhealthy-reason
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Transfer history for affected relationships</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>snapmirror<span class="w"> </span>show-history<span class="w"> </span>-destination-path<span class="w"> </span>&lt;svm&gt;:&lt;volume&gt;
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># Current active transfers</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>state<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"Transferring"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>cluster1::&gt; snapmirror show -expanded &gt; /tmp/sm-show-20240215143022.txt
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>cluster1::&gt; snapmirror show -fields state,status,lag-time,healthy,last-transfer-end-timestamp,unhealthy-reason
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Source Destination State Status Lag-time Healthy Last-transfer-end-timestamp Unhealthy-reason
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>------ ----------- ----- ------ -------- ------- --------------------------- -----------------
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>svm1:vol_prod svm2:vol_prod Snapmirrored Idle 00:15:32 true 2/15/2024 14:15:22 -
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>svm1:vol_data svm2:vol_data Snapmirrored Idle 00:22:18 false 2/15/2024 13:52:10 Transfer aborted by user
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>svm3:vol_logs svm4:vol_logs Uninitialized - - false - Initialization not started
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>svm1:vol_archive svm2:vol_archive Snapmirrored Idle 00:08:45 true 2/15/2024 14:22:33 -
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>cluster1::&gt; snapmirror show-history -destination-path svm2:vol_data
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>Source Destination Snapshot Start-time End-time Duration Transfer-size Result
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>------ ----------- -------- ---------- -------- -------- ------------- ------
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>svm1:vol_data svm2:vol_data sm_daily_001 2/15/2024 13:45:10 2/15/2024 13:52:10 00:07:00 2.3GB Success
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>svm1:vol_data svm2:vol_data sm_daily_002 2/14/2024 13:45:05 2/14/2024 14:12:33 00:27:28 8.7GB Success
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>svm1:vol_data svm2:vol_data sm_daily_003 2/13/2024 13:45:02 2/13/2024 13:58:45 00:13:43 4.1GB Success
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>cluster1::&gt; snapmirror show -fields state | grep "Transferring"
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>svm1:vol_prod svm2:vol_prod Transferring
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: More than one match found for destination-path &lt;svm&gt;:&lt;volume&gt;</code></td>
-<td>Specify the full source and destination paths in the format <code>snapmirror show-history -destination-path svm:volume</code> or use <code>-source-path</code> to disambiguate.</td>
-</tr>
-<tr>
-<td><code>Error: There is no data to display</code></td>
-<td>The relationship does not exist or has not completed initialization; verify the relationship exists with <code>snapmirror show</code> first.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="4-capture-ems-events-related-to-snapmirror">4. Capture EMS events related to SnapMirror<a class="headerlink" href="#4-capture-ems-events-related-to-snapmirror" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Run on BOTH clusters</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># SnapMirror-specific EMS events (most relevant)</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>snapmirror.*<span class="w"> </span>-time-range<span class="w"> </span>24h
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># All error events in the last 24 hours</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>error<span class="w"> </span>-time-range<span class="w"> </span>24h
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># For SM-BC: Mediator events</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>smbc.*<span class="w"> </span>-time-range<span class="w"> </span>24h
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>mediator.*<span class="w"> </span>-time-range<span class="w"> </span>24h
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>cluster1::&gt; event log show -message-name snapmirror.* -time-range 24h
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Time                Node             Severity      Event
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>------------------ ---------------- ------------- ----------------------------------------
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>01/15/2025 14:32:18 cluster1-01       NOTICE        snapmirror.update.end
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>01/15/2025 13:47:52 cluster1-02       NOTICE        snapmirror.update.end
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>01/15/2025 12:15:33 cluster1-01       INFORMATIONAL snapmirror.initialize.end
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>01/15/2025 11:22:09 cluster1-02       WARNING       snapmirror.lag.warning
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>01/15/2025 09:18:44 cluster1-01       NOTICE        snapmirror.update.start
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>cluster1::&gt; event log show -severity error -time-range 24h
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>Time                Node             Severity      Event
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>------------------ ---------------- ------------- ----------------------------------------
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>01/15/2025 10:05:22 cluster1-02       ERROR         snapmirror.update.failed
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>01/15/2025 08:33:15 cluster1-01       ERROR         wafl.inconsistent.inode
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>cluster1::&gt; event log show -message-name smbc.* -time-range 24h
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>Time                Node             Severity      Event
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>------------------ ---------------- ------------- ----------------------------------------
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>01/15/2025 15:10:44 cluster1-01       NOTICE        smbc.consistency.group.sync
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>01/15/2025 14:28:19 cluster1-02       INFORMATIONAL smbc.failover.completed
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>cluster1::&gt; event log show -message-name mediator.* -time-range 24h
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>Time                Node             Severity      Event
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>------------------ ---------------- ------------- ----------------------------------------
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>01/15/2025 13:55:07 cluster1-01       NOTICE        mediator.connection.established
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: unexpected operator "-message-name"</code></td>
-<td>Verify ONTAP version supports event log filtering syntax; use <code>event log show | grep snapmirror</code> as fallback on older releases.</td>
-</tr>
-<tr>
-<td><code>Error: time-range "24h" is not valid</code></td>
-<td>Replace with valid time range format such as <code>-time-range 24h</code> or use <code>-start-time "01/14/2025 00:00:00"</code> depending on ONTAP version.</td>
-</tr>
-<tr>
-<td><code>No events found</code></td>
-<td>Confirm SnapMirror relationships exist with <code>snapmirror show</code> and verify the time range overlaps with actual activity; check both source and destination cluster logs.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="5-check-intercluster-network-and-mediator-state">5. Check intercluster network and Mediator state<a class="headerlink" href="#5-check-intercluster-network-and-mediator-state" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Intercluster LIF states and addresses</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-role<span class="w"> </span>intercluster
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Cluster peer status</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>cluster<span class="w"> </span>peer<span class="w"> </span>show<span class="w"> </span>-instance
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Connectivity test between clusters (run from both sides)</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>cluster<span class="w"> </span>peer<span class="w"> </span>ping<span class="w"> </span>-originating-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-destination-cluster<span class="w"> </span>&lt;peer-cluster-name&gt;
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># SM-BC Mediator status (if SM-BC is affected)</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>snapmirror<span class="w"> </span>mediator<span class="w"> </span>show
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Vserver Name: cluster1
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>    Logical Interface: cluster1_icl1
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>         IP Address: 192.168.100.45
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>      Netmask: 255.255.255.0
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>    Status: up
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>    Role: intercluster
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>  Vserver Name: cluster1
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>    Logical Interface: cluster1_icl2
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>         IP Address: 192.168.100.46
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>      Netmask: 255.255.255.0
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>    Status: up
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>    Role: intercluster
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>Cluster Peer UUID: 4a1b9c2d-5e8f-47a3-b6c1-9d2e3f4a5b6c
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>Cluster Peer Name: cluster2
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>Availability: available
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>Authentication Status: ok
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>Outbound Connections: healthy
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>Inbound Connections: healthy
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>IPspace Name: Default
-<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>Peer Addresses: 192.168.100.50, 192.168.100.51
-<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>
-<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a>Ping to cluster peer cluster2 succeeded.
-<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a>Round-trip time: 2.341 ms
-<a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a>
-<a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a>Mediator Address: 192.168.50.100
-<a id="__codelineno-9-28" name="__codelineno-9-28" href="#__codelineno-9-28"></a>Mediator Status: connected
-<a id="__codelineno-9-29" name="__codelineno-9-29" href="#__codelineno-9-29"></a>Quorum Status: true
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: Intercluster LIFs are not configured.</code></td>
-<td>Create intercluster LIFs on both clusters using <code>network interface create -vserver &lt;cluster&gt; -lif &lt;name&gt; -role intercluster -home-node &lt;node&gt; -home-port &lt;port&gt; -address &lt;ip&gt; -netmask &lt;mask&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>Error: cluster peer ping failed: no route to host</code></td>
-<td>Verify network connectivity between clusters and confirm firewall rules allow ICMP and port 11104 (TCP/UDP) for intercluster communication.</td>
-</tr>
-<tr>
-<td><code>Error: Mediator status is 'unreachable'</code></td>
-<td>Check mediator IP address configuration with <code>snapmirror mediator show</code> and verify network connectivity from both clusters to the mediator IP address.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="6-write-the-timeline">6. Write the timeline<a class="headerlink" href="#6-write-the-timeline" title="Permanent link">&para;</a></h3>
-<div class="highlight"><span class="filename">Timeline template</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Source cluster: src-cluster-01 (AFF A400, ONTAP 9.13.1P5, SN: XXXXXXXX)
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>Destination cluster: dst-cluster-01 (FAS2820, ONTAP 9.13.1P5, SN: XXXXXXXX)
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>Relationship type: Async XDP (MirrorAllSnapshots policy)
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>Protected volumes: 12 volumes across 3 SVMs (SVM-ORACLE, SVM-SAP, SVM-SQLSERVER)
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>Replication link: 1 Gbps WAN MPLS between Site A and Site B
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>Issue first observed: 2026-06-15 10:00 UTC
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>Last successful transfer: 2026-06-15 08:00 UTC (RPO = 2 hours behind)
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>Changes in 24h before the issue:
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>  - 08:00: Network maintenance on MPLS circuit; 15-minute outage
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>  - 08:30: MPLS restored; SnapMirror transfers expected to resume
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>  - 10:00: snapmirror show: all 12 relationships in "Broken-Off" state, error "network layer error"
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>AutoSupport invoked: Yes — src-cluster-01 at 10:05 UTC, dst-cluster-01 at 10:07 UTC
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>Steps already taken:
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>  - Verified MPLS circuit is restored; inter-cluster LIFs can ping each other
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>  - Did NOT run snapmirror resync (awaiting NetApp guidance on common snapshot state)
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>  - Did NOT delete any destination snapshots
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>Blast radius: DR capability lost for 12 volumes; RPO currently 2 hours and growing; DBA alerted
-</code></pre></div>
-<hr />
-<h2 id="how-to-open-the-sr-on-mysupportnetappcom">How to Open the SR on mysupport.netapp.com<a class="headerlink" href="#how-to-open-the-sr-on-mysupportnetappcom" title="Permanent link">&para;</a></h2>
+<h2 id="before-you-open-a-case">Before you open a case<a class="headerlink" href="#before-you-open-a-case" title="Permanent link">&para;</a></h2>
 <ol>
-<li>
-<p>Go to <strong>mysupport.netapp.com</strong> and sign in with your NetApp SSO account.</p>
-</li>
-<li>
-<p>Click <strong>Support</strong> → <strong>Cases &amp; Claims</strong> → <strong>Create a New Case</strong>.</p>
-</li>
-<li>
-<p>Under <strong>Product</strong>, choose <strong>ONTAP</strong> for FAS/AFF hardware.</p>
-</li>
-<li>
-<p>Under <strong>Serial Number</strong>, enter the source cluster node serial number. Repeat for the destination cluster in the case description.</p>
-</li>
-<li>
-<p>Under <strong>Priority</strong>, select:</p>
-</li>
-<li><strong>P1 — Critical</strong>: SM-BC quorum lost and host I/O is failing; all SnapMirror relationships are broken and DR is completely unavailable; a restore is failing during an active disaster recovery</li>
-<li><strong>P2 — High</strong>: SnapMirror relationship broken with lag growing; resync failing after a planned maintenance window; SM-BC Mediator unreachable but I/O is continuing; RPO violation imminent</li>
-<li><strong>P3 — Medium</strong>: A single relationship is broken; others are healthy; workaround available; no immediate DR risk</li>
-<li>
-<p><strong>P4 — Low</strong>: How-to, SnapMirror design review, pre-migration planning, SVM-DR configuration question</p>
-</li>
-<li>
-<p>In the <strong>Summary</strong> field: relationship type + symptom. Example: <code>ONTAP 9.13.1P5 — 12 Async XDP SnapMirror relationships Broken-Off after MPLS maintenance, DR unavailable, RPO 2h and growing</code>.</p>
-</li>
-<li>
-<p>In the <strong>Description</strong> field, paste:</p>
-</li>
-<li>ONTAP versions from both clusters (Step 1)</li>
-<li>AutoSupport invocation confirmation from both clusters (Step 2)</li>
-<li><code>snapmirror show</code> output for affected relationships (Step 3)</li>
-<li>SnapMirror EMS events from both clusters (Step 4)</li>
-<li>Intercluster LIF and cluster peer state (Step 5)</li>
-<li>
-<p>The timeline (Step 6)</p>
-</li>
-<li>
-<p>Under <strong>Attachments</strong>, upload any large files not captured by AutoSupport.</p>
-</li>
-<li>
-<p>Click <strong>Submit</strong>. You receive a case number immediately.</p>
-</li>
-<li>
-<p><strong>P1 only:</strong> call NetApp support after submission:</p>
-<ul>
-<li>North America: +1-888-463-8277 (24×7 with SupportEdge 24×7)</li>
-<li>State "P1 — SnapMirror DR unavailable, [X] relationships broken, RPO growing, case XXXXXXXX" at the start of the call.</li>
-</ul>
-</li>
+<li>If production or DR is at risk, <strong>call NetApp now</strong>. Don't wait to collect everything.</li>
+<li>Find out which copy clients are using, and what data could be lost.</li>
+<li>Note when the problem started, the last successful transfer and any recent changes.</li>
+<li>Collect the details below from <strong>both clusters</strong>.</li>
 </ol>
-<hr />
-<h2 id="escalation-path">Escalation Path<a class="headerlink" href="#escalation-path" title="Permanent link">&para;</a></h2>
-<p><img alt="SnapMirror — Escalation — Diagram" src="../../../../../../assets/storage-netapp-snapmirror-troubleshooting-escalation-diagram.svg" /></p>
-<hr />
+<h2 id="collect-the-details">Collect the details<a class="headerlink" href="#collect-the-details" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># On both clusters</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>cluster<span class="w"> </span>image<span class="w"> </span>show
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>cluster<span class="w"> </span>identity<span class="w"> </span>show
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-instance
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>snapmirror<span class="w"> </span>show-history
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>cluster<span class="w"> </span>peer<span class="w"> </span>show<span class="w"> </span>-instance
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>snapmirror*
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html
+</code></pre></div>
+<p>If the case is about active sync, include <code>snapmirror mediator show</code>. Include the snapshot
+lists for the affected volumes too.</p>
+<p>If your company lets you send AutoSupport data to NetApp, run this on both clusters:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>invoke<span class="w"> </span>-node<span class="w"> </span>*<span class="w"> </span>-type<span class="w"> </span>all<span class="w"> </span>-message<span class="w"> </span><span class="s2">"SnapMirror case &lt;case-number&gt;"</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span><span class="nb">history</span><span class="w"> </span>show<span class="w"> </span>-node<span class="w"> </span>*
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/system-node-autosupport-invoke.html
+</code></pre></div>
+<p>Check that the history shows it was sent. Don't put private details in the message.
+Remove passwords, keys and other private details from any files you send, and upload them
+only to the location NetApp gives you.</p>
 <h2 id="what-not-to-do">What NOT to Do<a class="headerlink" href="#what-not-to-do" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Do NOT do this</th>
+<th>Don't</th>
 <th>Why</th>
-<th>What to do instead</th>
+<th>Do this instead</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Run <code>snapmirror break</code> on a relationship in an error state</td>
-<td>Breaking in an error state may leave the destination volume in an inconsistent state; the relationship can only be restored via a full resync</td>
-<td>Let NetApp confirm the destination state before any break; a controlled break should only happen in a clean state</td>
+<td>Resync before you know which copy is correct</td>
+<td>It can delete newer data on its destination</td>
+<td>Compare both copies first</td>
 </tr>
 <tr>
-<td>Delete destination snapshots</td>
-<td>The common base snapshot is the only anchor for the resync after the relationship is restored; deleting it forces a full baseline transfer that may take hours or days</td>
-<td>Leave all destination snapshots intact; only delete after NetApp confirms all common snapshots are no longer needed</td>
+<td>Delete snapshots to free up space</td>
+<td>You may need them for a resync</td>
+<td>Add space or ask NetApp</td>
 </tr>
 <tr>
-<td>Run <code>snapmirror resync</code> without NetApp confirmation of the common snapshot</td>
-<td>A resync without a common snapshot triggers a full baseline; on large volumes this can take days and extends the DR gap</td>
-<td>Confirm with NetApp which common snapshot exists before attempting any resync</td>
+<td>Restore a vault with break and reverse resync</td>
+<td>NetApp doesn't support using <code>break</code> this way, and resync can delete newer data</td>
+<td>Use the <a href="../../operations/backup-restore/#restore-a-full-volume-from-a-vault">restore steps</a></td>
 </tr>
 <tr>
-<td>Upgrade ONTAP mid-incident</td>
-<td>Adding a new ONTAP version to an already-broken replication state creates additional variables</td>
-<td>Freeze all ONTAP upgrades until the SnapMirror relationship is restored and confirmed healthy</td>
+<td>Delete and recreate the relationship or peer</td>
+<td>It can remove details and snapshots you need</td>
+<td>Ask NetApp</td>
 </tr>
 <tr>
-<td>Delete and recreate the SnapMirror relationship</td>
-<td>Recreating the relationship also destroys all existing destination data and requires a full baseline</td>
-<td>Only delete and recreate on explicit NetApp instruction, after confirming that no resync from the existing state is possible</td>
-</tr>
-<tr>
-<td>Modify intercluster LIF configurations during the incident</td>
-<td>Changing LIF IPs or routing mid-incident changes the network state NetApp is diagnosing</td>
-<td>Freeze all network changes on the intercluster network until NetApp confirms the root cause</td>
+<td>Delay an approved DR failover for a support case</td>
+<td>Clients may stay offline longer than necessary</td>
+<td>Follow your DR plan and call NetApp</td>
 </tr>
 </tbody>
 </table>
 <hr />
-<h2 id="useful-commands-for-case-updates">Useful Commands for Case Updates<a class="headerlink" href="#useful-commands-for-case-updates" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Run on DESTINATION cluster — paste into every case update</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="c1"># Relationship health and lag</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>state,status,lag-time,healthy,unhealthy-reason
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="c1"># Active SnapMirror EMS events (last 2 hours)</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>snapmirror.*<span class="w"> </span>-time-range<span class="w"> </span>2h
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="c1"># Intercluster LIF states</span>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-role<span class="w"> </span>intercluster
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="c1"># Cluster peer connectivity</span>
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>cluster<span class="w"> </span>peer<span class="w"> </span>show
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a><span class="c1"># Mediator status (SM-BC only)</span>
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>snapmirror<span class="w"> </span>mediator<span class="w"> </span>show
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Destination:svm1 Source:svm2 State:snapmirrored Status:idle Lag-time:00:00:00 Healthy:true
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>Destination:svm3 Source:svm4 State:snapmirrored Status:transferring Lag-time:00:15:32 Healthy:false Unhealthy-reason:transfer-in-progress
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>Time                Severity Message
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>2024-01-15 14:32:18 NOTICE   snapmirror.transfer.end: SnapMirror transfer completed for "svm1:vol_data"
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>2024-01-15 14:28:45 WARNING  snapmirror.lag.threshold: Replication lag exceeded threshold for relationship "svm2:vol_backup"
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>2024-01-15 14:15:22 ERROR    snapmirror.transfer.failed: Transfer failed for "svm3:vol_critical" - Network timeout
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>Vserver         LIF                Status  Role
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>cluster1        cluster1_ic_lif_01 up      intercluster
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>cluster1        cluster1_ic_lif_02 up      intercluster
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>cluster2        cluster2_ic_lif_01 down    intercluster
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>Peer Cluster Name          Peer Address      Status
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>cluster2-prod              192.168.1.50      peered
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>cluster3-dr                192.168.1.75      peered
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>
-<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>Mediator Address          Mediator Status   Quorum Status
-<a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a>192.168.100.10            connected         true
-<a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a>...
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>snapmirror show: command not found</code></td>
-<td>Ensure you are running commands on the destination ONTAP cluster, not a Linux host; SSH into the cluster management IP first.</td>
-</tr>
-<tr>
-<td><code>Error: entry doesn't have a value for this field "lag-time"</code></td>
-<td>Remove the <code>lag-time</code> field for asynchronous SnapMirror relationships that don't report lag; use <code>snapmirror show -fields state,status,healthy</code> instead.</td>
-</tr>
-<tr>
-<td><code>cluster peer show: command not found</code></td>
-<td>Verify cluster peer relationships exist before troubleshooting; run <code>cluster peer show</code> only if at least one peer cluster is configured.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="support-sla-reference">Support SLA Reference<a class="headerlink" href="#support-sla-reference" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Priority</th>
-<th>Definition</th>
-<th>Initial Response SLA</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>P1 — Critical</td>
-<td>SM-BC quorum lost; all DR relationships broken; restore failing; DR unavailable</td>
-<td>&lt; 1 hour (24×7 — SupportEdge 24×7 required)</td>
-</tr>
-<tr>
-<td>P2 — High</td>
-<td>Relationship broken with growing lag; resync failing; RPO at risk</td>
-<td>&lt; 2 hours (24×7 — SupportEdge 24×7 required)</td>
-</tr>
-<tr>
-<td>P3 — Medium</td>
-<td>Single relationship broken; others healthy; workaround available</td>
-<td>&lt; 4 hours (business hours)</td>
-</tr>
-<tr>
-<td>P4 — Low</td>
-<td>How-to, design review, migration planning</td>
-<td>Next business day</td>
-</tr>
-</tbody>
-</table>
+<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Every affected relationship is healthy, and its lag is within your RPO</li>
+<li>Application owners have checked the data</li>
+<li>The case notes explain the cause and any follow-up work</li>
+</ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9086,17 +8479,6 @@ Cluster Name: cluster2-dr</p>
 <li><a href="../common-issues/">SnapMirror — Common Issues</a></li>
 </ul>
 <hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Run <code>snapmirror show -fields healthy</code> on the destination cluster and confirm all relationships show <code>true</code></li>
-<li>Run <code>snapmirror show -fields lag-time</code> and confirm lag is within the RPO target for each relationship</li>
-<li>Run <code>snapmirror show -fields last-transfer-end-timestamp</code> and confirm recent successful transfers</li>
-<li>Run <code>event log show -message-name snapmirror.* -time-range 2h</code> on both clusters and confirm no new error events</li>
-<li>Run <code>cluster peer show</code> and confirm all cluster peers are reachable</li>
-<li>For SM-BC: run <code>snapmirror mediator show</code> and confirm the Mediator is reachable and quorum is active</li>
-<li>Invoke a final AutoSupport tied to the case: <code>system node autosupport invoke -node * -type all -message "case XXXXXXXX resolved"</code></li>
-<li>Monitor the relationship lag for 30 minutes to confirm transfers are completing within the RPO target</li>
-</ul>
 
 
 
@@ -9119,7 +8501,7 @@ Cluster Name: cluster2-dr</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 19:10:13 UTC"><span class="timeago" datetime="2026-11-29T19:10:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 19:10:13 UTC">2026-11-29</span>
   </span>
 
     

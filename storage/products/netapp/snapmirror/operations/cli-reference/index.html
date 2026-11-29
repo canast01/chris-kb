@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SnapMirror CLI reference: snapmirror show, snapmirror create, snapmirror modify, snapmirror quiesce, snapmirror break, snapmirror resync, and snapmirror...">
+        <meta name="description" content="Common SnapMirror commands, where to run them, and the risks of each one.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapMirror — CLI Reference", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SnapMirror CLI reference: snapmirror show, snapmirror create, snapmirror modify, snapmirror quiesce, snapmirror break, snapmirror resync, and snapmirror...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapMirror — CLI Reference", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common SnapMirror commands, where to run them, and the risks of each one.", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SnapMirror — CLI Reference - Chris KB" />
-<meta property="og:description" content="SnapMirror CLI reference: snapmirror show, snapmirror create, snapmirror modify, snapmirror quiesce, snapmirror break, snapmirror resync, and snapmirror..." />
+<meta property="og:description" content="Common SnapMirror commands, where to run them, and the risks of each one." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapmirror/operations/cli-reference.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/snapmirror/operations/cli-reference/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SnapMirror — CLI Reference - Chris KB" />
-<meta property="twitter:description" content="SnapMirror CLI reference: snapmirror show, snapmirror create, snapmirror modify, snapmirror quiesce, snapmirror break, snapmirror resync, and snapmirror..." />
+<meta property="twitter:description" content="Common SnapMirror commands, where to run them, and the risks of each one." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapmirror/operations/cli-reference.png" />
 </head>
   
@@ -2598,43 +2598,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#updates-and-quiesce" class="md-nav__link">
+  <a href="#failover-failback-and-deletion" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Updates and Quiesce
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#dr-failover-procedure" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        DR Failover Procedure
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#failback-sequence" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Failback Sequence
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#delete-a-relationship" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Delete a Relationship
+        Failover, failback and deletion
       
     </span>
   </a>
@@ -2643,17 +2610,6 @@
         
       </ul>
     </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#lag-monitoring-and-alerts" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Lag Monitoring and Alerts
-      
-    </span>
-  </a>
   
 </li>
       
@@ -8565,567 +8521,130 @@
 
 <h1 id="snapmirror-cli-reference">SnapMirror — CLI Reference<a class="headerlink" href="#snapmirror-cli-reference" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SnapMirror CLI reference: `snapmirror show`, `snapmirror create`, `snapmirror modify`, `snapmirror quiesce`, `snapmirror break`, `snapmirror resync`, and `snapmirror delete`.
+Common SnapMirror commands, where to run them, and the risks of each one.
 
 *Applies to: SnapMirror*
 </div>
 <p><img alt="SnapMirror — CLI Reference" src="../../../../../../assets/storage-netapp-snapmirror-operations-cli-reference.svg" /></p>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> safe to run during business hours unless a step is marked ⚠ (causes interruption)</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Names:</strong> replace the example names, and check <strong>both paths and the cluster</strong> before each command</li>
+<li><strong>Changes:</strong> get approval, and save the current settings before you change anything</li>
+<li><strong>Testing:</strong> these steps follow NetApp's docs, but <strong>weren't run on a real cluster</strong></li>
 </ul>
 <hr />
 <h2 id="ontap-cli">ONTAP CLI<a class="headerlink" href="#ontap-cli" title="Permanent link">&para;</a></h2>
-<p>All commands are run from the ONTAP cluster shell. Use <code>cluster1::&gt;</code> prompt notation.</p>
 <table>
 <thead>
 <tr>
 <th>Command</th>
-<th>Purpose</th>
+<th>Run it on</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>snapmirror show</code></td>
-<td>Display all SnapMirror relationships</td>
+<td>Destination</td>
+<td>Shows relationships whose destination is on this cluster</td>
 </tr>
 <tr>
-<td><code>snapmirror status</code></td>
-<td>High-level status of all relationships</td>
+<td><code>snapmirror list-destinations</code></td>
+<td>Source</td>
+<td>Shows destinations for this cluster's sources</td>
+</tr>
+<tr>
+<td><code>snapmirror show-history</code></td>
+<td>Destination</td>
+<td>Shows the last 24 hours of operations</td>
 </tr>
 <tr>
 <td><code>snapmirror update</code></td>
-<td>Trigger an incremental transfer</td>
+<td>Destination</td>
+<td>Starts an update</td>
 </tr>
 <tr>
-<td><code>snapmirror initialize</code></td>
-<td>Baseline transfer for a new relationship</td>
-</tr>
-<tr>
-<td><code>snapmirror resync</code></td>
-<td>Re-establish a broken relationship</td>
-</tr>
-<tr>
-<td><code>snapmirror break</code></td>
-<td>Quiesce and break the mirror (R/W at destination)</td>
-</tr>
-<tr>
-<td><code>snapmirror quiesce</code></td>
-<td>Pause transfers without breaking the relationship</td>
+<td><code>snapmirror quiesce</code> / <code>resume</code></td>
+<td>Destination</td>
+<td>Stops or allows future transfers. <strong>Quiesce isn't for active sync</strong></td>
 </tr>
 <tr>
 <td><code>snapmirror abort</code></td>
-<td>Stop an in-progress transfer</td>
+<td>Destination</td>
+<td>Stops the current transfer</td>
+</tr>
+<tr>
+<td><code>snapmirror break</code></td>
+<td>Destination</td>
+<td>Makes a mirror writable. <strong>Don't use it to restore a vault</strong></td>
+</tr>
+<tr>
+<td><code>snapmirror resync</code></td>
+<td>Destination</td>
+<td>Restarts replication. <strong>Can delete newer data on the destination</strong></td>
+</tr>
+<tr>
+<td><code>snapmirror restore</code></td>
+<td>Cluster that holds the volume to restore</td>
+<td><strong>Can overwrite that volume</strong></td>
 </tr>
 <tr>
 <td><code>snapmirror delete</code></td>
-<td>Remove a relationship</td>
+<td>Destination</td>
+<td>Deletes the relationship</td>
 </tr>
 <tr>
-<td><code>snapmirror create</code></td>
-<td>Define a new SnapMirror relationship</td>
+<td><code>snapmirror release</code></td>
+<td>Source</td>
+<td>Removes the source's record. <strong>Can delete its SnapMirror snapshots</strong></td>
 </tr>
 </tbody>
 </table>
+<p>When a relationship is reversed, its source and destination swap too.</p>
 <h3 id="status-and-inspection">Status and Inspection<a class="headerlink" href="#status-and-inspection" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Show all relationships with key fields</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>source-path,destination-path,relationship-status,mirror-state,lag-time,healthy
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># On the destination cluster. Start with the FULL list.</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>state,status,healthy,unhealthy-reason,lag-time,policy-type,schedule
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Show only unhealthy relationships</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>source-path,destination-path,lag-time,unhealthy-reason<span class="w"> </span>-healthy<span class="w"> </span><span class="nb">false</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Show a specific relationship</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_data
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Verbose relationship detail</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_data<span class="w"> </span>-instance
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Lag time and health for threshold alerting</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>lag-time,healthy<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Then look for problems</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-healthy<span class="w"> </span><span class="nb">false</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-state<span class="w"> </span>Broken-off
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>last-transfer-error,last-transfer-end-timestamp
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># The last 24 hours of operations</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>snapmirror<span class="w"> </span>show-history
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Source Path                Destination Path           Relationship Status  Mirror State  Lag Time      Healthy
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>========================== ========================== ==================== ============= ============= =======
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>prod_svm:vol_database      dr_svm:vol_database        snapmirrored         snapmirrored  00:15:32      true
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>prod_svm:vol_logs          dr_svm:vol_logs            snapmirrored         snapmirrored  00:08:47      true
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>prod_svm:vol_archive       dr_svm:vol_archive         in-sync              snapmirrored  00:22:15      false
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>prod_svm:vol_temp          dr_svm:vol_temp            broken-off           idle          -             false
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Source Path                Destination Path           Lag Time      Unhealthy Reason
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>========================== ========================== ============= ====================================
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>prod_svm:vol_archive       dr_svm:vol_archive         00:22:15      Transfer aborted by user
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>prod_svm:vol_temp          dr_svm:vol_temp            -             Relationship is broken off
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>Destination Path: svm_dr:vol_data
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>Source Path: prod_svm:vol_data
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>Relationship Status: snapmirrored
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>Mirror State: snapmirrored
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>Lag Time: 00:12:04
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>Healthy: true
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>Last Transfer Size: 2.5GB
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>Last Transfer Duration: 00:03:22
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>Destination Path: svm_dr:vol_data
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>Source Path: prod_svm:vol_data
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>Relationship Status: snapmirrored
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>Mirror State: snapmirrored
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>Lag Time: 00:12:04
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>Healthy: true
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>Last Transfer Size: 2.5GB
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>Last Transfer Duration: 00:03:22
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>Transfer Schedule: hourly
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>Identity Preserve: false
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>Policy Name: MirrorAllSnapshots
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>Lag Time      Healthy
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>============= =======
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>00:22:15      false
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>-             false
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command not found: snapmirror</code></td>
-<td>Verify you are connected to a NetApp cluster with SnapMirror licensed and enabled, or use the full path <code>snapmirror</code> from the ONTAP CLI.</td>
-</tr>
-<tr>
-<td><code>Error: No matching relationships found</code></td>
-<td>Confirm the destination path exists and is formatted as <code>svm_name:volume_name</code> with correct SVM and volume names.</td>
-</tr>
-<tr>
-<td><code>Error: Access denied for command "snapmirror show"</code></td>
-<td>Ensure your ONTAP user role has the "snapmirror" capability; contact your cluster administrator to grant appropriate permissions.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="create-and-initialize">Create and Initialize<a class="headerlink" href="#create-and-initialize" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create an async SnapMirror relationship (XDP — preferred for SVM-DR and volume DR)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>snapmirror<span class="w"> </span>create<span class="w"> </span>-source-path<span class="w"> </span>svm_prod:vol_data<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>-destination-path<span class="w"> </span>svm_dr:vol_data<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>-policy<span class="w"> </span>MirrorAllSnapshots<span class="w"> </span>-schedule<span class="w"> </span>hourly
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Create with a custom throttle (KB/s)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>snapmirror<span class="w"> </span>create<span class="w"> </span>-source-path<span class="w"> </span>svm_prod:vol_data<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>-destination-path<span class="w"> </span>svm_dr:vol_data<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>-policy<span class="w"> </span>MirrorAllSnapshots<span class="w"> </span>-max-transfer-rate<span class="w"> </span><span class="m">51200</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Initialize (baseline copy — can take hours for large volumes)</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>snapmirror<span class="w"> </span>initialize<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_data
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># Initialize all relationships on a specific destination SVM</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>snapmirror<span class="w"> </span>initialize<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:*
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="c1"># Check initialization progress</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_data<span class="w"> </span>-fields<span class="w"> </span>transfer-progress,bytes-transferred
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Operation succeeded: SnapMirror relationship created.
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Operation succeeded: SnapMirror relationship created.
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Operation succeeded: SnapMirror initialize started on destination "svm_dr:vol_data".
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Operation succeeded: SnapMirror initialize started on destination "svm_dr:vol_backup".
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Operation succeeded: SnapMirror initialize started on destination "svm_dr:vol_logs".
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>Destination Path             Transfer Progress  Bytes Transferred
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>---------------------------- ------------------ --------------------
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>svm_dr:vol_data              87%                847GB
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: Relationship does not exist.</code></td>
-<td>Verify the source and destination paths are correct and the relationship was successfully created with the first command.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: Cannot initialize relationship with policy "MirrorAllSnapshots" and schedule "hourly".</code></td>
-<td>Remove the <code>-schedule</code> parameter when creating XDP relationships; scheduling is configured separately after creation.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: Insufficient space on destination volume.</code></td>
-<td>Ensure the destination volume has at least 110% of the source volume's used capacity available.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="updates-and-quiesce">Updates and Quiesce<a class="headerlink" href="#updates-and-quiesce" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Manual incremental update</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>snapmirror<span class="w"> </span>update<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_data
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Update all volumes on a destination SVM</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>snapmirror<span class="w"> </span>update<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:*
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Quiesce (stop new transfers, allow current to finish)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>snapmirror<span class="w"> </span>quiesce<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_data
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Abort an in-progress transfer</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>snapmirror<span class="w"> </span>abort<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_data<span class="w"> </span>-h
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Operation is queued: SnapMirror update operation queued for destination "svm_dr:vol_data".
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Operation is queued: SnapMirror update operation queued for destination "svm_dr:vol_backup".
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>Operation is queued: SnapMirror update operation queued for destination "svm_dr:vol_logs".
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>3 entries were acted upon.
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>Operation succeeded: SnapMirror operation quiesced for destination "svm_dr:vol_data".
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>Abort operation initiated for SnapMirror transfer to destination "svm_dr:vol_data".
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>Transfer aborted successfully.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: There is no SnapMirror relationship for destination "svm_dr:vol_data"</code></td>
-<td>Verify the relationship exists with <code>snapmirror show -destination-path svm_dr:vol_data</code> and ensure the destination path is correctly formatted.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: SnapMirror transfer is not in progress for destination "svm_dr:vol_data"</code></td>
-<td>Check the current transfer status with <code>snapmirror show -destination-path svm_dr:vol_data</code> before attempting to abort.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: Insufficient privileges to perform SnapMirror operations</code></td>
-<td>Ensure your user account has the required RBAC role; contact your cluster administrator to grant <code>snapmirror</code> command permissions.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="dr-failover-procedure">DR Failover Procedure<a class="headerlink" href="#dr-failover-procedure" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Step 1: Quiesce (allow final transfer to finish if possible)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>snapmirror<span class="w"> </span>quiesce<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_data
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Step 2: Update to minimise RPO</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>snapmirror<span class="w"> </span>update<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_data
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Step 3: Break the mirror (destination becomes read-write)</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>snapmirror<span class="w"> </span><span class="k">break</span><span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_data
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Step 4: Mount the destination volume</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>volume<span class="w"> </span>mount<span class="w"> </span>-vserver<span class="w"> </span>svm_dr<span class="w"> </span>-volume<span class="w"> </span>vol_data<span class="w"> </span>-junction-path<span class="w"> </span>/vol_data
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># Step 5: Create/update NFS export or CIFS share on DR SVM as needed</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="c1"># Update DNS to point to DR SVM LIF</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>dns<span class="w"> </span>hosts<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_dr<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="w">  </span>-address<span class="w"> </span><span class="m">10</span>.10.20.50<span class="w"> </span>-hostname<span class="w"> </span>app.example.com
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Operation succeeded: SnapMirror relationship for destination "svm_dr:vol_data" quiesced.
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Operation succeeded: SnapMirror relationship for destination "svm_dr:vol_data" updated successfully.
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>Operation succeeded: SnapMirror relationship for destination "svm_dr:vol_data" broken.
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>Volume mount: Mount operation completed successfully for volume "vol_data" on Vserver "svm_dr" at junction path "/vol_data".
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>DNS host entry created successfully.
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>  Vserver: svm_dr
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>  Address: 10.10.20.50
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>  Hostname: app.example.com
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: SnapMirror relationship is in "transferring" state and cannot be quiesced</code></td>
-<td>Wait for the active transfer to complete or use <code>snapmirror abort</code> to force-stop the transfer before quiescing.</td>
-</tr>
-<tr>
-<td><code>Error: volume mount failed: Junction path "/vol_data" already exists</code></td>
-<td>Remove the existing junction path with <code>volume unmount -vserver svm_dr -volume vol_data</code> or use a different junction path.</td>
-</tr>
-<tr>
-<td><code>Error: SnapMirror relationship is not in "snapmirrored" state</code></td>
-<td>Verify the relationship status with <code>snapmirror show -destination-path svm_dr:vol_data</code> and ensure it is not already broken or in an error state.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="failback-sequence">Failback Sequence<a class="headerlink" href="#failback-sequence" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># After source is recovered — re-establish reverse mirror from DR back to source</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Step 1: Resync (source becomes destination, DR stays R/W)</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>snapmirror<span class="w"> </span>resync<span class="w"> </span>-source-path<span class="w"> </span>svm_dr:vol_data<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span>-destination-path<span class="w"> </span>svm_prod:vol_data
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Step 2: Wait for sync, then quiesce DR side</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>snapmirror<span class="w"> </span>update<span class="w"> </span>-destination-path<span class="w"> </span>svm_prod:vol_data
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>snapmirror<span class="w"> </span>quiesce<span class="w"> </span>-destination-path<span class="w"> </span>svm_prod:vol_data
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="c1"># Step 3: Break from DR back to prod</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>snapmirror<span class="w"> </span><span class="k">break</span><span class="w"> </span>-destination-path<span class="w"> </span>svm_prod:vol_data
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="c1"># Step 4: Re-establish original direction</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>snapmirror<span class="w"> </span>resync<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_data
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="c1"># Step 5: Verify</span>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_data<span class="w"> </span>-fields<span class="w"> </span>mirror-state,lag-time
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Operation succeeded: snapmirror resync from "svm_dr:vol_data" to "svm_prod:vol_data".
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>Operation succeeded: snapmirror update for destination "svm_prod:vol_data".
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>Operation succeeded: snapmirror quiesce for destination "svm_prod:vol_data".
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>Operation succeeded: snapmirror break for destination "svm_prod:vol_data".
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>Operation succeeded: snapmirror resync from "svm_prod:vol_data" to "svm_dr:vol_data".
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>Source Destination Mirror State Lag Time
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>------------- ------------- ----------- ----------
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>svm_prod:vol_data svm_dr:vol_data snapmirrored 00:00:15
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: Snapmirror relationship does not exist.</code></td>
-<td>Verify the relationship exists with <code>snapmirror show</code> and confirm SVM and volume names match exactly.</td>
-</tr>
-<tr>
-<td><code>Error: This destination is not quiesced. Quiesce the destination before breaking the relationship.</code></td>
-<td>Run <code>snapmirror quiesce -destination-path svm_prod:vol_data</code> and wait for the operation to complete before breaking.</td>
-</tr>
-<tr>
-<td><code>Error: Snapmirror relationship is in transfer. Cannot resync while a transfer is in progress.</code></td>
-<td>Wait for the current transfer to finish using <code>snapmirror show -destination-path svm_prod:vol_data</code> or abort it with <code>snapmirror abort</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="delete-a-relationship">Delete a Relationship<a class="headerlink" href="#delete-a-relationship" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Must quiesce/break first if Snapmirrored</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>snapmirror<span class="w"> </span>quiesce<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_data
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>snapmirror<span class="w"> </span><span class="k">break</span><span class="w">  </span>-destination-path<span class="w"> </span>svm_dr:vol_data
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>snapmirror<span class="w"> </span>delete<span class="w"> </span>-destination-path<span class="w"> </span>svm_dr:vol_data
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="c1"># Remove destination volume snapshots left behind</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>snapshot<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>svm_dr<span class="w"> </span>-volume<span class="w"> </span>vol_data<span class="w"> </span>-snapshot<span class="w"> </span><span class="s2">"snapmirror*"</span><span class="w"> </span>-force
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Operation succeeded: SnapMirror relationship quiesced.
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>Operation succeeded: SnapMirror relationship broken.
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>Operation succeeded: SnapMirror relationship deleted.
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>Snapshots deleted: 12
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>  snapmirror.8a3f2c1d.1 (524.3 MB)
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>  snapmirror.8a3f2c1d.2 (487.1 MB)
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>  snapmirror.8a3f2c1d.3 (512.8 MB)
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>  snapmirror.8a3f2c1d.4 (501.2 MB)
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>  snapmirror.8a3f2c1d.5 (496.7 MB)
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>  ...
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: There is no SnapMirror relationship for destination "svm_dr:vol_data"</code></td>
-<td>Verify the relationship exists with <code>snapmirror show -destination-path svm_dr:vol_data</code> before attempting to quiesce.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: Cannot delete snapshot(s): snapshot(s) are locked by SnapMirror</code></td>
-<td>Ensure the SnapMirror relationship is fully broken (not just quiesced) before deleting snapshots.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: Volume vol_data does not exist on Vserver svm_dr</code></td>
-<td>Confirm the destination volume name and SVM name are correct using <code>volume show -vserver svm_dr</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="lag-monitoring-and-alerts">Lag Monitoring and Alerts<a class="headerlink" href="#lag-monitoring-and-alerts" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># List all relationships with lag over 2 hours (manual check)</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>source-path,destination-path,lag-time<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span>awk<span class="w"> </span><span class="s1">'$3 &gt; "0:2:0:0"'</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="c1"># Show RDF group / policy schedule (to cross-check expected lag)</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>snapmirror<span class="w"> </span>policy<span class="w"> </span>show<span class="w"> </span>-policy<span class="w"> </span>MirrorAllSnapshots
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>snapmirror<span class="w"> </span>schedule<span class="w"> </span>show
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="c1"># EMS-based alert (set threshold at 4 hours)</span>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>event<span class="w"> </span>notification<span class="w"> </span>destination<span class="w"> </span>create<span class="w"> </span>-name<span class="w"> </span>snap-lag-email<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="w">  </span>-mail<span class="w"> </span>admin@example.com
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>event<span class="w"> </span>notification<span class="w"> </span>create<span class="w"> </span>-filter-name<span class="w"> </span>SnapMirrorLag<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="w">  </span>-destinations<span class="w"> </span>snap-lag-email
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>source-path            destination-path         lag-time
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>cluster1:vol_prod      cluster2:vol_prod_dr     0:3:15:30
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>cluster1:vol_data      cluster2:vol_data_dr     0:2:45:00
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>cluster1:vol_logs      cluster2:vol_logs_dr     0:4:22:15
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>Policy              Schedule         SnapLock Type  Comment
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>MirrorAllSnapshots  hourly           none           -
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>Schedule Name  Frequency  At Time
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>hourly         hourly     -
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>daily          daily      02:00
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>weekly         weekly     Sunday@03:00
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>Event notification destination "snap-lag-email" created successfully.
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>Event notification "SnapMirrorLag" created successfully.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>awk: syntax error near line 1</code></td>
-<td>Use numeric comparison <code>$3 &gt; "02:00:00"</code> or convert lag-time to seconds for proper awk filtering.</td>
-</tr>
-<tr>
-<td><code>Error: entry doesn't exist: snap-lag-email</code></td>
-<td>Create the notification destination before referencing it in the event notification command.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Follow <a href="../../deploy/">Deploy</a>. To limit the transfer rate, use <code>-throttle</code> (in <strong>KB/s</strong>).
+You can set <code>-schedule</code> when you create an XDP relationship.</p>
+<h3 id="failover-failback-and-deletion">Failover, failback and deletion<a class="headerlink" href="#failover-failback-and-deletion" title="Permanent link">&para;</a></h3>
+<p>Use the <a href="../procedures/">procedures</a>, because the order and the cluster matter:</p>
+<ul>
+<li>Don't start an update after you quiesce the relationship.</li>
+<li>Stop client access before the final failback update.</li>
+<li>Never delete <code>snapmirror*</code> snapshots by hand. You may need them for a resync.</li>
+</ul>
 <hr />
 <h2 id="rest-api">REST API<a class="headerlink" href="#rest-api" title="Permanent link">&para;</a></h2>
-<p>Base URL: <code>https://&lt;cluster-mgmt-ip&gt;/api</code></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Authenticate (basic auth inline — use stored creds in production)</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nv">BASEURL</span><span class="o">=</span><span class="s2">"https://ontap-cluster.example.com/api"</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="nv">AUTH</span><span class="o">=</span><span class="s2">"-u admin:password"</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="c1"># List all SnapMirror relationships</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>curl<span class="w"> </span>-sk<span class="w"> </span><span class="nv">$AUTH</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BASEURL</span><span class="s2">/snapmirror/relationships"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="w">  </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="c1"># Filter by state (broken-off)</span>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>curl<span class="w"> </span>-sk<span class="w"> </span><span class="nv">$AUTH</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BASEURL</span><span class="s2">/snapmirror/relationships?mirror_state=broken_off"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="w">  </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="c1"># Get a single relationship by UUID</span>
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>curl<span class="w"> </span>-sk<span class="w"> </span><span class="nv">$AUTH</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BASEURL</span><span class="s2">/snapmirror/relationships/&lt;uuid&gt;"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>
-<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="c1"># Trigger an update (PATCH state to snapmirrored)</span>
-<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-X<span class="w"> </span>PATCH<span class="w"> </span><span class="nv">$AUTH</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BASEURL</span><span class="s2">/snapmirror/relationships/&lt;uuid&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"state":"snapmirrored"}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a>
-<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a><span class="c1"># Break a relationship (PATCH state to broken_off)</span>
-<a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-X<span class="w"> </span>PATCH<span class="w"> </span><span class="nv">$AUTH</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BASEURL</span><span class="s2">/snapmirror/relationships/&lt;uuid&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-23" name="__codelineno-14-23" href="#__codelineno-14-23"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-24" name="__codelineno-14-24" href="#__codelineno-14-24"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"state":"broken_off"}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-14-25" name="__codelineno-14-25" href="#__codelineno-14-25"></a>
-<a id="__codelineno-14-26" name="__codelineno-14-26" href="#__codelineno-14-26"></a><span class="c1"># Initialize a new relationship</span>
-<a id="__codelineno-14-27" name="__codelineno-14-27" href="#__codelineno-14-27"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="nv">$AUTH</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BASEURL</span><span class="s2">/snapmirror/relationships/&lt;uuid&gt;/transfers"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-28" name="__codelineno-14-28" href="#__codelineno-14-28"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">'{}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-14-29" name="__codelineno-14-29" href="#__codelineno-14-29"></a>
-<a id="__codelineno-14-30" name="__codelineno-14-30" href="#__codelineno-14-30"></a><span class="c1"># Check active transfers</span>
-<a id="__codelineno-14-31" name="__codelineno-14-31" href="#__codelineno-14-31"></a>curl<span class="w"> </span>-sk<span class="w"> </span><span class="nv">$AUTH</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BASEURL</span><span class="s2">/snapmirror/relationships/&lt;uuid&gt;/transfers"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>{
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>  "records": [
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>    {
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>      "uuid": "a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6",
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>      "source": {
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>        "cluster": "source-cluster",
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>        "svm": "svm_prod",
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>        "volume": "vol_data_01"
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>      },
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>      "destination": {
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>        "cluster": "dest-cluster",
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>        "svm": "svm_dr",
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>        "volume": "vol_data_01_mirror"
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>      },
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>      "mirror_state": "snapmirrored",
-<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a>      "relationship_type": "data_protection",
-<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a>      "last_transfer_end_time": "2024-01-15T14:32:00Z",
-<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a>      "last_transfer_duration": 1847
-<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a>    },
-<a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a>    {
-<a id="__codelineno-15-21" name="__codelineno-15-21" href="#__codelineno-15-21"></a>      "uuid": "b2c3d4e5-f6g7-48h9-i0j1-k2l3m4n5o6p7",
-<a id="__codelineno-15-22" name="__codelineno-15-22" href="#__codelineno-15-22"></a>      "source": {
-<a id="__codelineno-15-23" name="__codelineno-15-23" href="#__codelineno-15-23"></a>        "cluster": "source-cluster",
-<a id="__codelineno-15-24" name="__codelineno-15-24" href="#__codelineno-15-24"></a>        "svm": "svm_test",
-<a id="__codelineno-15-25" name="__codelineno-15-25" href="#__codelineno-15-25"></a>        "volume": "vol_test_02"
-<a id="__codelineno-15-26" name="__codelineno-15-26" href="#__codelineno-15-26"></a>      },
-<a id="__codelineno-15-27" name="__codelineno-15-27" href="#__codelineno-15-27"></a>      "destination": {
-<a id="__codelineno-15-28" name="__codelineno-15-28" href="#__codelineno-15-28"></a>        "cluster": "dest-cluster",
-<a id="__codelineno-15-29" name="__codelineno-15-29" href="#__codelineno-15-29"></a>        "svm": "svm_dr",
-<a id="__codelineno-15-30" name="__codelineno-15-30" href="#__codelineno-15-30"></a>        "volume": "vol_test_02_mirror"
-<a id="__codelineno-15-31" name="__codelineno-15-31" href="#__codelineno-15-31"></a>      },
-<a id="__codelineno-15-32" name="__codelineno-15-32" href="#__codelineno-15-32"></a>      "mirror_state": "broken_off",
-<a id="__codelineno-15-33" name="__codelineno-15-33" href="#__codelineno-15-33"></a>      "relationship_type": "data_protection",
-<a id="__codelineno-15-34" name="__codelineno-15-34" href="#__codelineno-15-34"></a>      "last_transfer_end_time": "2024-01-10T09:15:00Z"
-<a id="__codelineno-15-35" name="__codelineno-15-35" href="#__codelineno-15-35"></a>    }
-<a id="__codelineno-15-36" name="__codelineno-15-36" href="#__codelineno-15-36"></a>  ],
-<a id="__codelineno-15-37" name="__codelineno-15-37" href="#__codelineno-15-37"></a>  "num_records": 2
-<a id="__codelineno-15-38" name="__codelineno-15-38" href="#__codelineno-15-38"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add <code>-k</code> flag to skip SSL verification, or install the cluster's CA certificate in your system trust store.</td>
-</tr>
-<tr>
-<td><code>{"error":{"message":"Invalid UUID format","code":4}}</code></td>
-<td>Replace <code>&lt;uuid&gt;</code> placeholder with an actual relationship UUID from the list output (e.g., <code>a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6</code>).</td>
-</tr>
-<tr>
-<td><code>curl: (7) Failed to connect to ontap-cluster.example.com port 443: Connection refused</code></td>
-<td>Verify the ONTAP cluster hostname/IP is correct and the REST API service is running; check firewall rules allowing port 443 from your client.</td>
-</tr>
-</tbody>
-</table>
+<p>For read-only checks, use <a href="../scripts/">snapmirror_health.py</a>. It keeps certificate checks
+on and doesn't put the password in a command.</p>
+<div class="admonition danger">
+<p class="admonition-title">Setting the state to <code>snapmirrored</code> isn't a normal update</p>
+<p>On a broken async relationship, <code>PATCH</code> with <code>state=snapmirrored</code> <strong>starts a resync</strong>,
+which can delete newer data on the DR copy. It can also initialize or resume a
+relationship. NetApp's call to start an update is
+<code>POST /api/snapmirror/relationships/&lt;uuid&gt;/transfers</code>. It can also initialize a
+relationship, so check the state first.</p>
 </div>
+<p>Sources: <a href="https://docs.netapp.com/us-en/ontap-restapi/patch-snapmirror-relationships-.html">change a relationship</a>,
+<a href="https://docs.netapp.com/us-en/ontap-restapi/post-snapmirror-relationships-transfers.html">start a transfer</a></p>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>Check the command's result in <code>snapmirror show-history</code></li>
+<li>Check the state, health and lag in <code>snapmirror show</code></li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9156,7 +8675,7 @@ SnapMirror CLI reference: `snapmirror show`, `snapmirror create`, `snapmirror mo
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 19:10:13 UTC"><span class="timeago" datetime="2026-11-29T19:10:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 19:10:13 UTC">2026-11-29</span>
   </span>
 
     

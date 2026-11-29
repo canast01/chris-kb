@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp SnapMirror — Learning Path", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for NetApp SnapMirror. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp SnapMirror — Learning Path", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for NetApp SnapMirror. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-11-29", "datePublished": "2026-06-13"}</script>
   
 
   
@@ -8106,7 +8106,7 @@
     
     <a href="../deploy/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Index</span>
+      <span class="kb-topnav__title">SnapMirror — Initial Configuration</span>
     </a>
     
 
@@ -8158,12 +8158,12 @@ Recommended reading order for NetApp SnapMirror. Follow these stages in order to
 
 <p><img alt="NetApp SnapMirror — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-3070ed01-b8fb-39d5-add4-fc104417d747.svg" /></p>
 <h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand the SnapMirror relationship model, transfer mechanics, and the difference between DP (data protection) and XDP (extended data protection) before configuring any replication.</p>
+<p><strong>Goal</strong>: Understand the SnapMirror relationship model, transfer mechanics, and how policies change what an XDP relationship does, before configuring any replication.</p>
 <p><strong>Read in this order</strong>:</p>
 <ul>
-<li><a href="../architecture/how-it-works/">How It Works</a> — DP vs XDP relationship types, schedule-based vs policy-based replication, transfer snapshots, baseline and incremental transfers</li>
+<li><a href="../architecture/how-it-works/">How It Works</a> — replication types, policies, schedules, common snapshots, first copies and updates</li>
 <li><a href="../architecture/design-standards/">Design Standards</a> — Peering prerequisites, intercluster LIF placement, RPO/RTO mapping to SnapMirror policies, fan-out and cascade topologies</li>
-<li><a href="../architecture/integrations/">Integrations</a> — SnapMirror to Cloud (SMTC) for object store targets, SVM-DR for entire SVM failover, SnapVault integration for long-term retention</li>
+<li><a href="../architecture/integrations/">Integrations</a> — SnapCenter, SVM recovery, active sync, cloud storage and the REST API</li>
 </ul>
 <p><strong>Why first</strong>: SnapMirror relationships depend on cluster-peer and SVM-peer trust established at design time; understanding these before deployment prevents common misconfiguration.</p>
 <hr />
@@ -8171,20 +8171,20 @@ Recommended reading order for NetApp SnapMirror. Follow these stages in order to
 <p><strong>Goal</strong>: Initialize SnapMirror relationships correctly and validate baseline transfer completion.</p>
 <p><strong>Read</strong>:</p>
 <ul>
-<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — Cluster peering, SVM peering, intercluster LIF creation, SnapMirror license verification</li>
-<li><a href="../deploy/">Deploy</a> — Relationship creation (<code>snapmirror create</code>), initialize, schedule assignment, policy selection (MirrorAllSnapshots, MirrorLatest, XDPDefault)</li>
+<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — version, relationship type and active sync checks before an ONTAP upgrade</li>
+<li><a href="../deploy/">Deploy</a> — cluster and SVM peering, then creating, initializing and testing a relationship</li>
 </ul>
-<p><strong>Why second</strong>: Proper peering and LIF design at deployment avoids split-brain scenarios during failover.</p>
+<p><strong>Why second</strong>: Replication between clusters needs working peer connections and intercluster LIFs.</p>
 <hr />
 <h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
 <p><strong>Goal</strong>: Manage the full SnapMirror relationship lifecycle — update, resync, break, reverse resync — and monitor replication lag.</p>
 <p><strong>Read in this order</strong>:</p>
 <ul>
 <li><a href="../operations/health-checks/">Health Checks</a> — Run the routine first on every shift; check relationship state, last transfer time, lag duration, and transfer errors</li>
-<li><a href="../operations/cli-reference/">CLI Reference</a> — <code>snapmirror show</code>, <code>snapmirror update</code>, <code>snapmirror break</code>, <code>snapmirror resync</code>, <code>snapmirror reverse-resync</code> command reference</li>
-<li><a href="../operations/procedures/">Procedures</a> — Planned failover sequence, unplanned failover recovery, re-establish after DR test, SMTC restore from object store</li>
-<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — SnapVault restore path from secondary, restoring a specific labeled snapshot, NAS file-level restore from vault</li>
-<li><a href="../operations/scripts/">Scripts</a> — Lag monitoring scripts, bulk relationship status, scheduled update verification</li>
+<li><a href="../operations/cli-reference/">CLI Reference</a> — common commands, which cluster to run them on, and their risks</li>
+<li><a href="../operations/procedures/">Procedures</a> — failover, failback, test failover and deletion steps</li>
+<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — restore files with a clone, or a full volume with <code>snapmirror restore</code></li>
+<li><a href="../operations/scripts/">Scripts</a> — a read-only check for health, lag and missing relationships</li>
 </ul>
 <hr />
 <h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
@@ -8192,8 +8192,8 @@ Recommended reading order for NetApp SnapMirror. Follow these stages in order to
 <p><strong>Read</strong>:</p>
 <ul>
 <li><a href="../security/access-control/">Access Control</a> — Restricting <code>snapmirror</code> command set to dedicated replication accounts; SVM-scoped vs cluster-level permissions</li>
-<li><a href="../security/authentication/">Authentication</a> — Certificate-based cluster peering (SSL), intercluster LIF firewall rules, peer authentication validation</li>
-<li><a href="../security/encryption/">Encryption</a> — SnapMirror traffic encryption (TLS 1.2+), encryption policy on XDP relationships, KMIP integration for encrypted volumes</li>
+<li><a href="../security/authentication/">Authentication</a> — cluster peer passphrases, automation accounts and Mediator sign-in</li>
+<li><a href="../security/encryption/">Encryption</a> — encryption on cluster peer connections, and links for volume encryption</li>
 <li><a href="../security/hardening/">Hardening</a> — Restrict peering to known intercluster IPs, audit relationship changes, alert on unexpected break or resync</li>
 </ul>
 <hr />
@@ -8202,7 +8202,7 @@ Recommended reading order for NetApp SnapMirror. Follow these stages in order to
 <p><strong>Read</strong>:</p>
 <ul>
 <li><a href="../troubleshooting/common-issues/">Common Issues</a> — Transfer stuck in progress, relationship in broken-off state, lag exceeding RPO threshold, initialize failure on large volumes</li>
-<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — <code>snapmirror show -fields transfer-error</code>, EMS events for msid mismatch, intercluster connectivity tests, <code>network ping-cluster</code></li>
+<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — read-only checks for relationships, peers, network, events and the Mediator</li>
 <li><a href="../troubleshooting/escalation/">Escalation</a> — NetApp support case for persistent transfer errors, AutoSupport bundle from both source and destination cluster</li>
 </ul>
 <p><strong>Why last</strong>: Troubleshooting SnapMirror failures requires knowing the expected relationship state and transfer sequence — both covered in earlier stages.</p>
@@ -8233,7 +8233,7 @@ Recommended reading order for NetApp SnapMirror. Follow these stages in order to
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 19:10:13 UTC"><span class="timeago" datetime="2026-11-29T19:10:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 19:10:13 UTC">2026-11-29</span>
   </span>
 
     
@@ -8270,7 +8270,7 @@ Recommended reading order for NetApp SnapMirror. Follow these stages in order to
     
     <a href="../deploy/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Index</span>
+      <span class="kb-topnav__title">SnapMirror — Initial Configuration</span>
     </a>
     
 
@@ -8290,7 +8290,7 @@ Recommended reading order for NetApp SnapMirror. Follow these stages in order to
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../deploy/" class="kb-mobile-nav__btn" title="Previous: Index">
+    <a href="../deploy/" class="kb-mobile-nav__btn" title="Previous: SnapMirror — Initial Configuration">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8328,7 +8328,7 @@ Recommended reading order for NetApp SnapMirror. Follow these stages in order to
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../deploy/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Index">
+          <a href="../deploy/" class="md-footer__link md-footer__link--prev" aria-label="Previous: SnapMirror — Initial Configuration">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8338,7 +8338,7 @@ Recommended reading order for NetApp SnapMirror. Follow these stages in order to
                 Previous
               </span>
               <div class="md-ellipsis">
-                Index
+                SnapMirror — Initial Configuration
               </div>
             </div>
           </a>

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SnapMirror health checks: snapmirror show -fields lag-time,health, relationship state review, last-transfer-size trend, and broken-off relationship count.">
+        <meta name="description" content="How to check SnapMirror state, health, lag and missing relationships.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapMirror — Health Checks", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SnapMirror health checks: snapmirror show -fields lag-time,health, relationship state review, last-transfer-size trend, and broken-off relationship count.", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapMirror — Health Checks", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to check SnapMirror state, health, lag and missing relationships.", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SnapMirror — Health Checks - Chris KB" />
-<meta property="og:description" content="SnapMirror health checks: snapmirror show -fields lag-time,health, relationship state review, last-transfer-size trend, and broken-off relationship count." />
+<meta property="og:description" content="How to check SnapMirror state, health, lag and missing relationships." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapmirror/operations/health-checks.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/snapmirror/operations/health-checks/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SnapMirror — Health Checks - Chris KB" />
-<meta property="twitter:description" content="SnapMirror health checks: snapmirror show -fields lag-time,health, relationship state review, last-transfer-size trend, and broken-off relationship count." />
+<meta property="twitter:description" content="How to check SnapMirror state, health, lag and missing relationships." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapmirror/operations/health-checks.png" />
 </head>
   
@@ -2659,28 +2659,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#daily-checks" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Daily Checks
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#health-check" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Health Check
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#relationship-states" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2696,6 +2674,17 @@
     <span class="md-ellipsis">
       
         Lag Time
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#active-sync-mediator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Active sync Mediator
       
     </span>
   </a>
@@ -8515,240 +8504,125 @@
 
 <h1 id="snapmirror-health-checks">SnapMirror — Health Checks<a class="headerlink" href="#snapmirror-health-checks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SnapMirror health checks: `snapmirror show -fields lag-time,health`, relationship state review, last-transfer-size trend, and broken-off relationship count.
+How to check SnapMirror state, health, lag and missing relationships.
 
 *Applies to: SnapMirror*
 </div>
-
+<p><img alt="Daily Checks" src="../../../../../../assets/storage-netapp-snapmirror-hc-daily-checks.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> safe to run during business hours unless a step is marked ⚠ (causes interruption)</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Names:</strong> replace the example names, and check <strong>both paths and the cluster</strong> before each command</li>
+<li><strong>Changes:</strong> get approval, and save the current settings before you change anything</li>
+<li><strong>Testing:</strong> these steps follow NetApp's docs, but <strong>weren't run on a real cluster</strong></li>
 </ul>
 <hr />
 <h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
-<ol>
-<li><strong>Relationship health</strong> — <code>snapmirror show -health false</code> — should return empty</li>
-<li><strong>Lag time</strong> — <code>snapmirror show -fields lag-time | sort -k2 -r | head -10</code> — flag any relationship with lag exceeding 2× its schedule interval</li>
-<li><strong>Failed transfers</strong> — <code>snapmirror show -transfer-error !- | grep -v healthy</code> — investigate any transfer errors</li>
-<li><strong>Broken-off relationships</strong> — <code>snapmirror show -state broken-off</code> — should be empty during normal operations</li>
-<li><strong>Throttle check</strong> — <code>snapmirror show -fields throttle</code> — verify throttle is not inadvertently set to 0 during business hours</li>
-<li><strong>Vault relationship status</strong> — <code>snapmirror show -policy-type vault</code> — check all SnapVault relationships are current</li>
-<li><strong>Policy compliance</strong> — <code>snapmirror policy show</code> — verify a schedule is attached to all relationships</li>
-</ol>
-<hr />
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
-<p><img alt="Daily Checks" src="../../../../../../assets/storage-netapp-snapmirror-hc-daily-checks.svg" /></p>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>[ ] Run <code>snapmirror show -fields lag-time,healthy,state</code></td>
-<td><code>snapmirror show -fields lag-time,healthy,state</code></td>
-<td>confirm all relationships are healthy with lag within RPO thresholds</td>
-</tr>
-<tr>
-<td>[ ] Flag any relationship with <code>healthy: false</code></td>
-<td><code>healthy: false</code></td>
-<td>review the reason field for root cause</td>
-</tr>
-<tr>
-<td>[ ] Flag any relationship with lag exceeding the defined RPO (typically)</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>[ ] Check for relationships in <code>broken-off</code> state from DR tests that have not been resynced</td>
-<td><code>snapmirror show -relationship-status broken-off</code></td>
-<td></td>
-</tr>
-<tr>
-<td>[ ] Check XDP (SnapVault) relationships are up to date</td>
-<td><code>snapmirror show -type XDP -fields lag-time,healthy</code></td>
-<td></td>
-</tr>
-<tr>
-<td>[ ] Verify transfer schedules are running as expected</td>
-<td><code>snapmirror show -fields schedule,last-transfer-end-timestamp</code></td>
-<td></td>
-</tr>
-<tr>
-<td>[ ] For SMBC/AutomatedFailOver, verify mediator reachability</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="health-check">Health Check<a class="headerlink" href="#health-check" title="Permanent link">&para;</a></h2>
 <p><img alt="Health Check" src="../../../../../../assets/storage-netapp-snapmirror-hc-health-check.svg" /></p>
-<ul>
-<li>[ ] All relationships show <code>healthy: true</code></li>
-<li>[ ] No relationships in <code>broken-off</code> state</li>
-<li>[ ] All lag times are within the defined RPO for their relationship type</li>
-<li>[ ] SnapMirror Synchronous relationships show <code>In-Sync</code> (not <code>Out-of-Sync</code>)</li>
-<li>[ ] SMBC mediator is reachable if AutomatedFailOver policies are configured</li>
-<li>[ ] Destination aggregate has sufficient free space for incoming transfers</li>
-<li>[ ] No transfer queue backlog on the destination cluster</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Show all relationships with lag time, health, and state</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>source-path,destination-path,lag-time,healthy,state,last-transfer-end-timestamp
+<p>Run these on every <strong>destination</strong> cluster. <code>snapmirror show</code> lists relationships whose
+destination is there. To list destinations for a <strong>source</strong> cluster's volumes, run
+<code>snapmirror list-destinations</code> on that cluster.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># On the destination cluster. Start with the FULL list.</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>state,status,healthy,unhealthy-reason,lag-time,policy-type,schedule
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Show only unhealthy relationships</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>lag-time,healthy<span class="w"> </span>-health-status<span class="w"> </span>unhealthy
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Show relationships in broken-off state</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-relationship-status<span class="w"> </span>broken-off
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Show XDP (SnapVault) relationships specifically</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-type<span class="w"> </span>XDP<span class="w"> </span>-fields<span class="w"> </span>lag-time,healthy,state
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Show transfer history — check for failures in the last 24 hours</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>snapmirror<span class="w"> </span><span class="nb">history</span><span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>source-path,destination-path,status,transfer-size
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Show SnapMirror Synchronous relationships and sync state</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-type<span class="w"> </span>sync<span class="w"> </span>-fields<span class="w"> </span>lag-time,healthy,is-healthy
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Then look for problems</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-healthy<span class="w"> </span><span class="nb">false</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-state<span class="w"> </span>Broken-off
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>last-transfer-error,last-transfer-end-timestamp
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># The last 24 hours of operations</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>snapmirror<span class="w"> </span>show-history
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Source Path                 Destination Path            Lag Time State    Healthy Last Transfer End Timestamp
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>-------------------------------- -------------------------------- -------- -------- ------- --------------------------------
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>cluster1:vol_prod_01        cluster2:vol_prod_01_mirror  00:15:32 snapmirrored true    2024-01-15 14:32:18 -05:00
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>cluster1:vol_data_02        cluster2:vol_data_02_mirror  00:08:45 snapmirrored true    2024-01-15 14:39:05 -05:00
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>cluster1:vol_test_03        cluster2:vol_test_03_mirror  02:22:10 snapmirrored false   2024-01-15 12:25:33 -05:00
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>cluster1:vol_archive_04     cluster2:vol_archive_04_mr   06:45:22 snapmirrored true    2024-01-15 08:02:11 -05:00
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Lag Time State    Healthy
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>-------- -------- -------
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>02:22:10 snapmirrored false
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>Relationship Status
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>-------------------
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>broken-off
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>Source Path         Destination Path        Lag Time State    Healthy
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>------------------- ----------------------- -------- -------- -------
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>cluster1:vol_vault  cluster2:vol_vault_xdp  00:03:18 snapmirrored true
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>Source Path              Destination Path         Status    Transfer Size
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>------------------------ ------------------------ ---------- ----------------
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>cluster1:vol_prod_01     cluster2:vol_prod_01_m   Success   524.2MB
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>cluster1:vol_data_02     cluster2:vol_data_02_m   Success   1.8GB
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>cluster1:vol_test_03     cluster2:vol_test_03_m   Failed    0B
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>cluster1:vol_archive_04  cluster2:vol_archive_04  Success   256.5MB
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>Lag Time State    Healthy Is-Healthy
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>-------- -------- ------- -----------
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>00:02:15 in-sync  true    true
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html
 </code></pre></div>
+<ol>
+<li><strong>Compare the full list with your records.</strong> A deleted relationship won't appear in
+   any search for problems.</li>
+<li>Check that each <strong>mirror state</strong> matches its policy type.</li>
+<li>Look into every <code>healthy: false</code>. It means a scheduled transfer was missed or a manual
+   update failed. <strong><code>healthy: true</code> doesn't mean that lag is within your RPO.</strong></li>
+<li>Compare each lag time with that relationship's RPO. If lag is missing, treat it as
+   <strong>unknown</strong>, not zero.</li>
+<li>Look for anything that's still <code>Quiesced</code> by mistake.</li>
+</ol>
+<p>For an automatic check, use <a href="../scripts/">snapmirror_health.py</a>.</p>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command not found: snapmirror</code></td>
-<td>Ensure you are logged into the ONTAP cluster CLI (SSH to cluster management IP) and not a local shell.</td>
-</tr>
-<tr>
-<td><code>Error: There are no entries matching your query</code></td>
-<td>Verify the relationship exists with <code>snapmirror show</code> and confirm the filter criteria (e.g., <code>-health-status unhealthy</code>) matches actual relationships.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid field name "is-healthy"</code></td>
-<td>Use <code>healthy</code> instead of <code>is-healthy</code> for SnapMirror Asynchronous relationships; <code>is-healthy</code> is only valid for Synchronous relationships.</td>
-</tr>
-</tbody>
-</table>
+<p class="admonition-title">Old checks that don't work</p>
+<p><code>Broken-off</code> is a mirror <strong>state</strong>, so search with <code>-state</code>. NetApp's command reference
+doesn't list <code>-relationship-status</code> or <code>-health</code>. If a command fails, it hasn't shown
+that everything is healthy.</p>
 </div>
 <h2 id="relationship-states">Relationship States<a class="headerlink" href="#relationship-states" title="Permanent link">&para;</a></h2>
 <p><img alt="Relationship States" src="../../../../../../assets/storage-netapp-snapmirror-hc-relationship-states.svg" /></p>
 <table>
 <thead>
 <tr>
-<th>State</th>
+<th>Mirror state (<code>-state</code>)</th>
 <th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Snapmirrored</td>
-<td>Healthy — replication current</td>
+<td><code>Uninitialized</code></td>
+<td>The first copy hasn't been made</td>
 </tr>
 <tr>
-<td>Uninitialized</td>
-<td>Never seeded; baseline transfer needed</td>
+<td><code>Snapmirrored</code></td>
+<td>Ready to receive updates</td>
 </tr>
 <tr>
-<td>Broken-off</td>
-<td>Intentionally or unintentionally broken</td>
-</tr>
-<tr>
-<td>Quiesced</td>
-<td>Paused; not replicating</td>
-</tr>
-<tr>
-<td>Transferring</td>
-<td>Actively replicating</td>
+<td><code>Broken-off</code></td>
+<td>The destination is writable and isn't receiving updates</td>
 </tr>
 </tbody>
 </table>
-<h2 id="lag-time">Lag Time<a class="headerlink" href="#lag-time" title="Permanent link">&para;</a></h2>
-<p><img alt="Lag Time" src="../../../../../../assets/storage-netapp-snapmirror-hc-lag-time.svg" /></p>
-<p>Lag time is the age of the last successful transfer. For async SnapMirror:
-- <strong>&lt; 1 hour</strong> — normal for hourly schedule
-- <strong>&gt; 4 hours</strong> — investigate
-- <strong>&gt; RPO threshold</strong> — escalate</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>lag-time
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Source Destination Lag Time
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>vserver1:vol_data vserver2:vol_data_mirror 00:15:32
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>vserver1:vol_logs vserver2:vol_logs_mirror 00:08:47
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>vserver1:vol_archive vserver2:vol_archive_mirror 02:34:19
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>vserver3:vol_prod vserver4:vol_prod_dr 00:22:11
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>vserver3:vol_temp vserver4:vol_temp_mirror 01:45:56
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Status (<code>-status</code>)</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: command not found</code></td>
-<td>Ensure you are logged into the NetApp cluster CLI (ssh to cluster IP) rather than a Linux shell.</td>
+<td><code>Idle</code></td>
+<td>No transfer is running, and future transfers are allowed</td>
 </tr>
 <tr>
-<td><code>Error: Invalid field name "lag-time"</code></td>
-<td>Use the correct field name <code>lag-time</code> or run <code>snapmirror show -fields ?</code> to list available fields for your ONTAP version.</td>
+<td><code>Transferring</code></td>
+<td>A transfer is running</td>
 </tr>
 <tr>
-<td><code>No SnapMirror relationships found</code></td>
-<td>Verify that SnapMirror relationships exist on this cluster by running <code>snapmirror list-destinations</code> first.</td>
+<td><code>Quiescing</code></td>
+<td>A transfer is finishing, and future transfers are off</td>
+</tr>
+<tr>
+<td><code>Quiesced</code></td>
+<td>No transfer is running, and future transfers are off</td>
+</tr>
+<tr>
+<td><code>InSync</code> / <code>OutOfSync</code></td>
+<td>Status of synchronous and active sync relationships</td>
 </tr>
 </tbody>
 </table>
-</div>
+<p>These are the common values.
+<a href="https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html">See the full list</a>.</p>
+<h2 id="lag-time">Lag Time<a class="headerlink" href="#lag-time" title="Permanent link">&para;</a></h2>
+<p><img alt="Lag Time" src="../../../../../../assets/storage-netapp-snapmirror-hc-lag-time.svg" /></p>
+<p>Lag is the time since the <strong>exported snapshot was created</strong>, not since the last transfer
+finished. Your RPO sets the limit, so this page doesn't give fixed limits.</p>
+<h2 id="active-sync-mediator">Active sync Mediator<a class="headerlink" href="#active-sync-mediator" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># On both clusters. Expected: connection status "connected" and quorum status "true"</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>snapmirror<span class="w"> </span>mediator<span class="w"> </span>show
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/snapmirror-mediator-show.html
+</code></pre></div>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>The full list matches your records, and you've looked into every problem or unknown result</li>
+<li>Every lag time is within its relationship's RPO</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -8779,7 +8653,7 @@ SnapMirror health checks: `snapmirror show -fields lag-time,health`, relationshi
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 19:10:13 UTC"><span class="timeago" datetime="2026-11-29T19:10:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 19:10:13 UTC">2026-11-29</span>
   </span>
 
     

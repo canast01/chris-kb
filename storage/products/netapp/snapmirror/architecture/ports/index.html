@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for NetApp SnapMirror. SnapMirror is a replication feature built into ONTAP — it is not a separate product. All traffic flows...">
+        <meta name="description" content="Network ports for SnapMirror between clusters, active sync and the ONTAP Mediator.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp SnapMirror — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for NetApp SnapMirror. SnapMirror is a replication feature built into ONTAP — it is not a separate product. All traffic flows...", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp SnapMirror — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Network ports for SnapMirror between clusters, active sync and the ONTAP Mediator.", "dateModified": "2026-11-29", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetApp SnapMirror — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for NetApp SnapMirror. SnapMirror is a replication feature built into ONTAP — it is not a separate product. All traffic flows..." />
+<meta property="og:description" content="Network ports for SnapMirror between clusters, active sync and the ONTAP Mediator." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapmirror/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/snapmirror/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetApp SnapMirror — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for NetApp SnapMirror. SnapMirror is a replication feature built into ONTAP — it is not a separate product. All traffic flows..." />
+<meta property="twitter:description" content="Network ports for SnapMirror between clusters, active sync and the ONTAP Mediator." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapmirror/architecture/ports.png" />
 </head>
   
@@ -2413,17 +2413,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#network-zones" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Network Zones
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2446,10 +2435,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cloud-snapmirror-snapmirror-to-cloud-s3" class="md-nav__link">
+  <a href="#active-sync-ports" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Cloud SnapMirror (SnapMirror to Cloud / S3)
+        Active sync ports
       
     </span>
   </a>
@@ -2457,21 +2446,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ontap-system-manager-snapcenter-management" class="md-nav__link">
+  <a href="#cloud-snapmirror" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ONTAP System Manager / SnapCenter (Management)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
+        Cloud SnapMirror
       
     </span>
   </a>
@@ -8369,7 +8347,7 @@
 
     
     <a href="../../deploy/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Index</span>
+      <span class="kb-topnav__title">SnapMirror — Initial Configuration</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8431,179 +8409,104 @@
 
 <h1 id="netapp-snapmirror-ports-and-network-requirements">NetApp SnapMirror — Ports and Network Requirements<a class="headerlink" href="#netapp-snapmirror-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Firewall port reference for NetApp SnapMirror. SnapMirror is a replication feature built into ONTAP — it is not a separate product. All traffic flows between ONTAP intercluster LIFs. The only ports required are the ONTAP cluster peering and replication ports.
+Network ports for SnapMirror between clusters, active sync and the ONTAP Mediator.
 
 *Applies to: ONTAP 9.x (SnapMirror and SnapVault)*
 </div>
 <p><img alt="NetApp SnapMirror — Ports and Network Requirements" src="../../../../../../assets/storage-netapp-snapmirror-architecture-ports.svg" /></p>
-<h2 id="network-zones">Network Zones<a class="headerlink" href="#network-zones" title="Permanent link">&para;</a></h2>
-<p><img alt="NetApp SnapMirror — Ports and Network Requirements — Diagram" src="../../../../../../assets/storage-netapp-snapmirror-architecture-ports-diagram.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>SnapMirror traffic uses <strong>intercluster LIFs</strong> — dedicated data LIFs configured for intercluster role, or management LIFs if no dedicated intercluster LIF is configured.</li>
-<li>Ports must be open <strong>bidirectionally</strong> between both clusters (each side initiates transfers at different points).</li>
-<li>SnapMirror over IP requires routable connectivity between intercluster LIFs across the WAN/routed network.</li>
-<li>For SnapMirror over FC (SMBC / MetroCluster), there are no IP port requirements — traffic runs over Fibre Channel fabric.</li>
+<li>Use <strong>intercluster LIFs</strong> for replication between clusters. Management LIFs can't replace them.</li>
+<li>Every intercluster LIF must be able to reach every one on the other cluster.</li>
+<li>From ONTAP 9.20.1, some async relationships can send their data over Fibre Channel.
+  <strong>They still need the intercluster IP network</strong> for cluster communication and management.</li>
 </ul>
 <h2 id="intercluster-replication-ports">Intercluster Replication Ports<a class="headerlink" href="#intercluster-replication-ports" title="Permanent link">&para;</a></h2>
+<p>Allow these in <strong>both directions</strong>. Either cluster can start a connection, so allowing only
+replies isn't enough.</p>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
+<th>Between</th>
+<th>Use</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>11104</td>
-<td>TCP</td>
-<td>Intercluster LIF (Cluster A)</td>
-<td>Intercluster LIF (Cluster B)</td>
-<td>SnapMirror control traffic — peering negotiation</td>
+<td>ICMP</td>
+<td>Intercluster LIFs</td>
+<td>Cluster peering</td>
 </tr>
 <tr>
-<td>11105</td>
-<td>TCP</td>
-<td>Intercluster LIF (Cluster A)</td>
-<td>Intercluster LIF (Cluster B)</td>
-<td>SnapMirror data transfer (Snapshot block transfer)</td>
+<td>TCP 11104 and 11105</td>
+<td>Intercluster LIFs</td>
+<td>Cluster communication and data transfer</td>
 </tr>
 <tr>
-<td>443</td>
-<td>TCP</td>
-<td>Intercluster LIF</td>
-<td>Intercluster LIF (remote)</td>
-<td>Cluster peering authentication and management</td>
+<td>TCP 443</td>
+<td>Intercluster LIFs</td>
+<td>Not needed to set up peering with the CLI. Needed if you use System Manager to set up data protection</td>
 </tr>
 </tbody>
 </table>
-<h2 id="cloud-snapmirror-snapmirror-to-cloud-s3">Cloud SnapMirror (SnapMirror to Cloud / S3)<a class="headerlink" href="#cloud-snapmirror-snapmirror-to-cloud-s3" title="Permanent link">&para;</a></h2>
+<p>Source: <a href="https://docs.netapp.com/us-en/ontap/peering/prerequisites-cluster-peering-reference.html">peering requirements</a></p>
+<h2 id="active-sync-ports">Active sync ports<a class="headerlink" href="#active-sync-ports" title="Permanent link">&para;</a></h2>
+<p>Active sync needs the ICMP and TCP ports above, plus these:</p>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>ONTAP cluster management LIF</td>
-<td>AWS S3 / StorageGRID / ONTAP S3 endpoint</td>
-<td>SnapMirror to Cloud control and data path</td>
-</tr>
-</tbody>
-</table>
-<h2 id="ontap-system-manager-snapcenter-management">ONTAP System Manager / SnapCenter (Management)<a class="headerlink" href="#ontap-system-manager-snapcenter-management" title="Permanent link">&para;</a></h2>
-<p>SnapMirror relationships are managed through ONTAP System Manager or SnapCenter. See:
-- <a href="../../../ontap/architecture/ports/">NetApp ONTAP — Ports</a> for ONTAP management port requirements
-- <a href="../../../snapcenter/architecture/ports/">NetApp SnapCenter — Ports</a> for backup orchestration</p>
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
 <th>From</th>
 <th>To</th>
-<th>Ports</th>
-<th>Notes</th>
+<th>Use</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Cluster A intercluster LIF</td>
-<td>Cluster B intercluster LIF</td>
-<td>11104, 11105</td>
-<td>Both directions</td>
+<td>TCP 3260</td>
+<td>Intercluster LIFs</td>
+<td>Intercluster LIFs, both directions</td>
+<td>LUN consensus</td>
 </tr>
 <tr>
-<td>ONTAP mgmt LIF</td>
-<td>Remote cluster mgmt LIF</td>
-<td>443</td>
-<td>Cluster peer setup</td>
+<td>TCP 443</td>
+<td>Intercluster LIFs</td>
+<td>Intercluster LIFs, both directions</td>
+<td>Cluster management</td>
 </tr>
 <tr>
-<td>ONTAP intercluster LIF</td>
-<td>Cloud S3 endpoint</td>
-<td>443</td>
-<td>SnapMirror to Cloud only</td>
+<td>TCP 31784</td>
+<td><strong>Cluster and node</strong> management LIFs</td>
+<td>ONTAP Mediator</td>
+<td>REST API and quorum</td>
+</tr>
+<tr>
+<td>TCP 22</td>
+<td>Your management hosts</td>
+<td>ONTAP Mediator</td>
+<td>Managing the Mediator</td>
 </tr>
 </tbody>
 </table>
+<p>If you use Active IQ Unified Manager, NetApp also lists TCP 10000. ONTAP Cloud Mediator has
+<a href="https://docs.netapp.com/us-en/ontap/snapmirror-active-sync/cloud-mediator-requirements-concept.html">different requirements</a>.
+Source: <a href="https://docs.netapp.com/us-en/ontap/snapmirror-active-sync/network-port-requirements.html">active sync ports</a></p>
+<h2 id="cloud-snapmirror">Cloud SnapMirror<a class="headerlink" href="#cloud-snapmirror" title="Permanent link">&para;</a></h2>
+<p>Check NetApp's
+<a href="https://docs.netapp.com/us-en/ontap/data-protection/cloud-backup-with-snapmirror-task.html">SnapMirror Cloud guide</a>
+and your storage provider's network requirements. The old rule used the cluster management
+LIF, but the NetApp pages checked for this update <strong>don't confirm that</strong>. Check with NetApp
+before you change firewall rules.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From ONTAP CLI on source cluster — ping intercluster LIF on destination</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>network<span class="w"> </span>ping<span class="w"> </span>-lif<span class="w"> </span>&lt;source-intercluster-lif&gt;<span class="w"> </span>-destination<span class="w"> </span>&lt;dest-intercluster-lif-ip&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Check cluster peer health</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>cluster<span class="w"> </span>peer<span class="w"> </span>show
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>cluster<span class="w"> </span>peer<span class="w"> </span>health<span class="w"> </span>show
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Check SnapMirror relationship status</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>state,healthy,lag-time
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Verify intercluster LIF status</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-role<span class="w"> </span>intercluster
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># On both clusters</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>cluster<span class="w"> </span>peer<span class="w"> </span>show<span class="w"> </span>-instance
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>cluster<span class="w"> </span>peer<span class="w"> </span>health<span class="w"> </span>show
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>cluster<span class="w"> </span>peer<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>auth-status-operational,encryption-protocol
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>PING &lt;dest-intercluster-lif-ip&gt; from &lt;source-intercluster-lif&gt;: 56 data bytes
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>64 bytes from &lt;dest-intercluster-lif-ip&gt;: icmp_seq=0 ttl=64 time=2.45 ms
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>64 bytes from &lt;dest-intercluster-lif-ip&gt;: icmp_seq=1 ttl=64 time=2.31 ms
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>64 bytes from &lt;dest-intercluster-lif-ip&gt;: icmp_seq=2 ttl=64 time=2.38 ms
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>64 bytes from &lt;dest-intercluster-lif-ip&gt;: icmp_seq=3 ttl=64 time=2.42 ms
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>64 bytes from &lt;dest-intercluster-lif-ip&gt;: icmp_seq=4 ttl=64 time=2.29 ms
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Peer Cluster Name         Cluster UUID                 Availability
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>------------------------- ---------------------------- ---------------
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>dest-cluster-01           4a3c8e9f-2b1d-11ed-9c4a-... Available
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>Cluster peer health status
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>Source Cluster Name       Destination Cluster Name     Cluster UUID                 Health Status
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>------------------------- ---------------------------- ---------------------------- ---------------
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>source-cluster-01         dest-cluster-01              4a3c8e9f-2b1d-11ed-9c4a-... Connected
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>Source Destination Path Type State Healthy Lag Time
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>------ ----------- ---- ---- ----- ------- --------
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>svm1 dest-svm1 /vol/data DP Snapmirrored true 0s
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>svm2 dest-svm2 /vol/logs DP Snapmirrored true 45s
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>svm3 dest-svm3 /vol/archive DP Snapmirrored true 2m15s
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>Vserver     Interface       Role         Status  Data Protocol
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>----------- --------------- ------------ ------- ----------------
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>source-cluster-01 ic_lif_01 intercluster up      none
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>source-cluster-01 ic_lif_02 intercluster up      none
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>dest-cluster-01   ic_lif_01 intercluster up      none
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>dest-cluster-01   ic_lif_02 intercluster up      none
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/cluster-peer-show.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>PING &lt;dest-intercluster-lif-ip&gt; from &lt;source-intercluster-lif&gt;: no answer</code></td>
-<td>Verify network connectivity and firewall rules allow port 10001 (ONTAP cluster communication) between intercluster LIFs.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: Cluster peer relationship does not exist</code></td>
-<td>Establish cluster peering first using <code>cluster peer create -peer-addrs &lt;dest-cluster-mgmt-ip&gt;</code> before attempting SnapMirror operations.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: SnapMirror relationship not initialized</code></td>
-<td>Initialize the SnapMirror relationship with <code>snapmirror initialize -source-path &lt;source-svm&gt;:&lt;volume&gt; -destination-path &lt;dest-svm&gt;:&lt;volume&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../../ontap/architecture/ports/">NetApp ONTAP — Ports</a></li>
@@ -8632,7 +8535,7 @@ Firewall port reference for NetApp SnapMirror. SnapMirror is a replication featu
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 19:10:13 UTC"><span class="timeago" datetime="2026-11-29T19:10:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 19:10:13 UTC">2026-11-29</span>
   </span>
 
     
@@ -8680,7 +8583,7 @@ Firewall port reference for NetApp SnapMirror. SnapMirror is a replication featu
 
     
     <a href="../../deploy/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Index</span>
+      <span class="kb-topnav__title">SnapMirror — Initial Configuration</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8699,7 +8602,7 @@ Firewall port reference for NetApp SnapMirror. SnapMirror is a replication featu
     </a>
 
     
-    <a href="../../deploy/" class="kb-mobile-nav__btn" title="Next: Index">
+    <a href="../../deploy/" class="kb-mobile-nav__btn" title="Next: SnapMirror — Initial Configuration">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8744,13 +8647,13 @@ Firewall port reference for NetApp SnapMirror. SnapMirror is a replication featu
         
         
           
-          <a href="../../deploy/" class="md-footer__link md-footer__link--next" aria-label="Next: Index">
+          <a href="../../deploy/" class="md-footer__link md-footer__link--next" aria-label="Next: SnapMirror — Initial Configuration">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Index
+                SnapMirror — Initial Configuration
               </div>
             </div>
             <div class="md-footer__button md-icon">

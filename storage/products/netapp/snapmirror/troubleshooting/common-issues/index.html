@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SnapMirror troubleshooting: snapmirror show -fields status,health for broken relationships, transfer failures, missing common snapshots, and NetApp...">
+        <meta name="description" content="Common SnapMirror problems, what to check, and how to avoid losing data.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapMirror — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SnapMirror troubleshooting: snapmirror show -fields status,health for broken relationships, transfer failures, missing common snapshots, and NetApp...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapMirror — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common SnapMirror problems, what to check, and how to avoid losing data.", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SnapMirror — Common Issues - Chris KB" />
-<meta property="og:description" content="SnapMirror troubleshooting: snapmirror show -fields status,health for broken relationships, transfer failures, missing common snapshots, and NetApp..." />
+<meta property="og:description" content="Common SnapMirror problems, what to check, and how to avoid losing data." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapmirror/troubleshooting/common-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/snapmirror/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SnapMirror — Common Issues - Chris KB" />
-<meta property="twitter:description" content="SnapMirror troubleshooting: snapmirror show -fields status,health for broken relationships, transfer failures, missing common snapshots, and NetApp..." />
+<meta property="twitter:description" content="Common SnapMirror problems, what to check, and how to avoid losing data." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapmirror/troubleshooting/common-issues.png" />
 </head>
   
@@ -2661,10 +2661,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#diagnostic-flow" class="md-nav__link">
+  <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Diagnostic Flow
+        Before you begin
       
     </span>
   </a>
@@ -2672,10 +2672,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#before-you-begin" class="md-nav__link">
+  <a href="#diagnostic-flow" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Before you begin
+        Diagnostic Flow
       
     </span>
   </a>
@@ -8370,83 +8370,91 @@
 
 <h1 id="snapmirror-common-issues">SnapMirror — Common Issues<a class="headerlink" href="#snapmirror-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SnapMirror troubleshooting: `snapmirror show -fields status,health` for broken relationships, transfer failures, missing common snapshots, and NetApp support escalation.
+Common SnapMirror problems, what to check, and how to avoid losing data.
 
 *Applies to: SnapMirror*
 </div>
 <p><img alt="SnapMirror — Common Issues" src="../../../../../../assets/storage-netapp-snapmirror-troubleshooting-common-issues.svg" /></p>
-<hr />
-<p><img alt="SnapMirror — Common Issues diagram: Diagnostic Flow, Common Issues Reference, Verify resolution" src="kroki-generated-373678b8-702c-38c8-be9f-2fcdabe48598.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Diagnostic Flow diagram: What is the symptom?, Relationship in broken-off state, Lag time exceeding RPO, Transfer stuck in progress, Destination volume full" src="kroki-generated-b1c12986-c47f-351b-b8d0-9ec9a0862cc4.svg" /></p>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Names:</strong> replace the example names, and check <strong>both paths and the cluster</strong> before each command</li>
+<li><strong>Changes:</strong> get approval, and save the current settings before you change anything</li>
+<li><strong>Testing:</strong> these steps follow NetApp's docs, but <strong>weren't run on a real cluster</strong></li>
 </ul>
 <hr />
+<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
+<p>First find out which copy has the latest data. Save the output below before you make any
+changes, then use the table.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Destination cluster</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>state,status,healthy,unhealthy-reason,lag-time,last-transfer-error
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>snapmirror<span class="w"> </span>show-history
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html
+</code></pre></div>
 <h2 id="common-issues-reference">Common Issues Reference<a class="headerlink" href="#common-issues-reference" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Symptom</th>
-<th>Likely Cause</th>
-<th>Action</th>
+<th>Check first</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Relationship in <code>broken-off</code> state</td>
-<td><code>snapmirror quiesce</code> + <code>snapmirror break</code> was run manually for a DR test or failover and was never resynced</td>
-<td>Resync with <code>snapmirror resync -destination-path svm_dst:vol_dst</code>; confirm data direction before running</td>
+<td><code>Broken-off</code></td>
+<td>Which copy has the latest data, and whether clients are using it</td>
+<td><strong>Don't resync yet.</strong> Follow the <a href="../../operations/procedures/#resync-procedure">resync steps</a> only after the application owner agrees</td>
 </tr>
 <tr>
-<td>Lag time exceeding RPO</td>
-<td>Network congestion, high source change rate, or transfer schedule too infrequent</td>
-<td>Check <code>snapmirror show -fields lag-time,transfer-bytes</code>; increase schedule frequency or investigate network bandwidth</td>
+<td>Lag is above your RPO</td>
+<td>Last error, schedule, throttle, network and free space</td>
+<td>Fix the cause, then run an update. Don't resync just to lower lag</td>
 </tr>
 <tr>
-<td>Transfer stuck in progress</td>
-<td>Network interruption mid-transfer or source snapshot deleted before transfer completed</td>
-<td>Run <code>snapmirror abort -destination-path svm_dst:vol_dst</code>; wait for abort to complete; restart with <code>snapmirror update</code></td>
+<td>A transfer looks stuck</td>
+<td>Whether the status or progress changes over time. <code>Preparing</code> can take a long time</td>
+<td>Don't abort it just because it's slow. Save the details and ask NetApp Support</td>
 </tr>
 <tr>
-<td>Destination volume full</td>
-<td>SnapVault/XDP retention policy not pruning old snapshots; autogrow not configured</td>
-<td>Check destination volume space with <code>volume show -fields size,used</code>; review SnapVault retention rules; delete excess snapshots</td>
+<td>The destination is full</td>
+<td>Volume and aggregate space, and the retention rules</td>
+<td>Add space or follow your retention policy. <strong>Don't delete <code>snapmirror*</code> snapshots</strong></td>
 </tr>
 <tr>
-<td>SMBC mediator unreachable</td>
-<td>Network connectivity issue to mediator VM or mediator service not running</td>
-<td>Check mediator connectivity from both clusters: <code>snapmirror mediator show</code>; verify mediator VM status and network path</td>
+<td>There's no common snapshot</td>
+<td>Snapshots on both volumes</td>
+<td>Keep both copies. <strong>Resync will fail</strong>, and initializing copies everything, so ask NetApp Support</td>
 </tr>
 <tr>
-<td>Initialize failing: destination not DP type</td>
-<td>Destination volume created as RW instead of DP</td>
-<td>Delete and recreate destination volume with <code>-type DP</code>; rerun <code>snapmirror initialize</code></td>
+<td>The destination volume isn't type DP</td>
+<td>Whether it contains data you need</td>
+<td>Create a <strong>new</strong> DP volume. Don't delete the existing one to clear the error</td>
 </tr>
 <tr>
-<td>SnapMirror Sync showing <code>Out-of-Sync</code></td>
-<td>Inter-site latency exceeded threshold or network interruption</td>
-<td>Check intercluster LIF connectivity; relationship auto-resyncs when connectivity restores within the resync window</td>
+<td>Synchronous replication is <code>OutOfSync</code></td>
+<td>Last error, network and latency. Latency must be 10 ms or less</td>
+<td>Fix the cause and check that it returns to <code>InSync</code>. Until then, you don't have zero-RPO protection</td>
 </tr>
 <tr>
-<td>SVM-DR update failing</td>
-<td>SVM configuration change on source not yet reflected on destination</td>
-<td>Run <code>snapmirror update -destination-path svm_dst:</code> at the SVM level to force a configuration sync</td>
+<td>The Mediator is unreachable</td>
+<td><code>snapmirror mediator show</code> on both clusters, and TCP 31784</td>
+<td>Fix the connection. <strong>Automatic failover may not work.</strong> Don't remove the Mediator during an incident</td>
+</tr>
+<tr>
+<td>An SVM update fails</td>
+<td>Last error, and the differences between the SVMs</td>
+<td>Fix the error before you update again</td>
 </tr>
 </tbody>
 </table>
+<p>Sources: <a href="https://docs.netapp.com/us-en/ontap/data-protection/resynchronize-relationship-task.html">resync</a>, <a href="https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html">command reference</a></p>
 <hr />
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>The relationship is healthy, and its state matches its policy type</li>
+<li>A scheduled update has succeeded, and lag is within your RPO</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -8477,7 +8485,7 @@ SnapMirror troubleshooting: `snapmirror show -fields status,health` for broken r
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 19:10:13 UTC"><span class="timeago" datetime="2026-11-29T19:10:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 19:10:13 UTC">2026-11-29</span>
   </span>
 
     

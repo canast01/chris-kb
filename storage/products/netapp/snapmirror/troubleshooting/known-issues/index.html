@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Catalog of known SnapMirror bugs, error codes, and workarounds. SnapMirror is an ONTAP feature — most issues are cluster peering or intercluster LIF...">
+        <meta name="description" content="How to find known SnapMirror bugs, and checks for common connection, snapshot and cloud errors.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp SnapMirror — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Catalog of known SnapMirror bugs, error codes, and workarounds. SnapMirror is an ONTAP feature — most issues are cluster peering or intercluster LIF...", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp SnapMirror — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to find known SnapMirror bugs, and checks for common connection, snapshot and cloud errors.", "dateModified": "2026-11-29", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetApp SnapMirror — Known Issues and Error Codes - Chris KB" />
-<meta property="og:description" content="Catalog of known SnapMirror bugs, error codes, and workarounds. SnapMirror is an ONTAP feature — most issues are cluster peering or intercluster LIF..." />
+<meta property="og:description" content="How to find known SnapMirror bugs, and checks for common connection, snapshot and cloud errors." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapmirror/troubleshooting/known-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/snapmirror/troubleshooting/known-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetApp SnapMirror — Known Issues and Error Codes - Chris KB" />
-<meta property="twitter:description" content="Catalog of known SnapMirror bugs, error codes, and workarounds. SnapMirror is an ONTAP feature — most issues are cluster peering or intercluster LIF..." />
+<meta property="twitter:description" content="How to find known SnapMirror bugs, and checks for common connection, snapshot and cloud errors." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapmirror/troubleshooting/known-issues.png" />
 </head>
   
@@ -2760,17 +2760,6 @@
     <span class="md-ellipsis">
       
         Relationship Errors
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#initialization" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Initialization
       
     </span>
   </a>
@@ -8384,116 +8373,45 @@
 
 <h1 id="netapp-snapmirror-known-issues-and-error-codes">NetApp SnapMirror — Known Issues and Error Codes<a class="headerlink" href="#netapp-snapmirror-known-issues-and-error-codes" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Catalog of known SnapMirror bugs, error codes, and workarounds. SnapMirror is an ONTAP feature — most issues are cluster peering or intercluster LIF connectivity problems.
+How to find known SnapMirror bugs, and checks for common connection, snapshot and cloud errors.
 
 *Applies to: ONTAP 9.x SnapMirror / SnapVault / Cloud*
 </div>
 <p><img alt="NetApp SnapMirror — Known Issues and Error Codes" src="../../../../../../assets/storage-netapp-snapmirror-troubleshooting-known-issues.svg" /></p>
-<p><img alt="NetApp SnapMirror — Known Issues and Error Codes diagram: Relationship Errors, Initialization, SnapMirror to Cloud" src="kroki-generated-d1876a13-85e0-36f0-b304-251ad15cc4a4.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Run <code>snapmirror show -fields state,healthy,lag-time</code> for relationship status.</li>
-<li><code>snapmirror show -fields last-transfer-error</code> gives the last failure reason.</li>
-<li>Intercluster LIF connectivity (ports 11104/11105) is the most common root cause.</li>
-</ul>
+<p>This page isn't a bug list. For known bugs and fixed releases, check NetApp's support site
+for your exact ONTAP version. Fixed versions aren't listed here because they haven't been
+verified.</p>
 <h2 id="relationship-errors">Relationship Errors<a class="headerlink" href="#relationship-errors" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Problem</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>SnapMirror: Source not reachable</code></td>
-<td>ONTAP 9.x</td>
-<td>Cluster peering broken or intercluster LIF unreachable</td>
-<td>Verify cluster peer: <code>cluster peer show</code>; check 11104/11105 between intercluster LIFs</td>
-<td>N/A</td>
+<td>The source can't be reached</td>
+<td>Check cluster peer health, and TCP 11104 and 11105 between the intercluster LIFs. Don't delete or recreate the peer relationship just to clear an error, because other relationships may use it</td>
 </tr>
 <tr>
-<td>Relationship stuck in <code>Transferring</code> for &gt;24 hours</td>
-<td>ONTAP 9.x</td>
-<td>Network bandwidth saturated or network interruption</td>
-<td>Abort transfer: <code>snapmirror abort</code>; resume when bandwidth available</td>
-<td>N/A</td>
+<td>The common snapshot is missing</td>
+<td>Resync <strong>can't create one</strong>, and will fail. Keep both copies and ask NetApp Support before you initialize again, because that copies everything</td>
 </tr>
 <tr>
-<td><code>Destination is busy</code> during update</td>
-<td>ONTAP 9.x</td>
-<td>Concurrent SnapMirror operations on same destination volume</td>
-<td>Stagger SnapMirror schedules to avoid concurrent transfers to same destination</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td><code>Snapshot not found</code> on destination after truncation</td>
-<td>ONTAP 9.x</td>
-<td>Destination's common Snapshot deleted</td>
-<td>Run <code>snapmirror resync</code> to re-establish baseline; full transfer required</td>
-<td>N/A</td>
-</tr>
-</tbody>
-</table>
-<h2 id="initialization">Initialization<a class="headerlink" href="#initialization" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Initial baseline transfer failing midway</td>
-<td>ONTAP 9.x</td>
-<td>Network interruption during large initial transfer</td>
-<td>Transfer restarts from last checkpoint; no data re-sent</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td><code>Cluster peer not authenticated</code></td>
-<td>ONTAP 9.x</td>
-<td>Peer relationship deleted on one side</td>
-<td>Delete and re-create cluster peer on both sides using <code>cluster peer create</code></td>
-<td>N/A</td>
+<td>The first copy stopped partway</td>
+<td>Look for a checkpoint in <code>snapmirror show -instance</code>. If there is one, the next transfer continues from it. <strong>It may not restart by itself</strong> after a node reboot or takeover</td>
 </tr>
 </tbody>
 </table>
 <h2 id="snapmirror-to-cloud">SnapMirror to Cloud<a class="headerlink" href="#snapmirror-to-cloud" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>S3 endpoint unreachable</code></td>
-<td>ONTAP 9.12+</td>
-<td>ONTAP cluster cannot reach S3 endpoint (port 443)</td>
-<td>Verify outbound 443 from cluster management LIF to S3 endpoint FQDN</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td><code>Invalid credentials for cloud target</code></td>
-<td>ONTAP 9.x</td>
-<td>S3 access key or secret key incorrect</td>
-<td>Update cloud target credentials: <code>snapmirror cloud target modify</code></td>
-<td>N/A</td>
-</tr>
-</tbody>
-</table>
+<p>Check NetApp's
+<a href="https://docs.netapp.com/us-en/ontap/data-protection/cloud-backup-with-snapmirror-task.html">cloud requirements</a>.
+Don't type access keys in commands. The old <code>snapmirror cloud target modify</code> command isn't
+in NetApp's command reference.</p>
+<p>For other problems, see <a href="../common-issues/">Common Issues</a>.</p>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../common-issues/">NetApp SnapMirror — Common Issues</a></li>
@@ -8522,7 +8440,7 @@ Catalog of known SnapMirror bugs, error codes, and workarounds. SnapMirror is an
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 19:10:13 UTC"><span class="timeago" datetime="2026-11-29T19:10:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 19:10:13 UTC">2026-11-29</span>
   </span>
 
     

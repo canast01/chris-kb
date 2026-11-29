@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SnapMirror access control: ONTAP RBAC role with snapmirror-* privileges, SVM admin scoping, intercluster peer authentication, and audit trail review.">
+        <meta name="description" content="How to limit and review who can change SnapMirror relationships.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapMirror — Access Control", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SnapMirror access control: ONTAP RBAC role with snapmirror-* privileges, SVM admin scoping, intercluster peer authentication, and audit trail review.", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapMirror — Access Control", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to limit and review who can change SnapMirror relationships.", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SnapMirror — Access Control - Chris KB" />
-<meta property="og:description" content="SnapMirror access control: ONTAP RBAC role with snapmirror-* privileges, SVM admin scoping, intercluster peer authentication, and audit trail review." />
+<meta property="og:description" content="How to limit and review who can change SnapMirror relationships." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapmirror/security/access-control.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/snapmirror/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SnapMirror — Access Control - Chris KB" />
-<meta property="twitter:description" content="SnapMirror access control: ONTAP RBAC role with snapmirror-* privileges, SVM admin scoping, intercluster peer authentication, and audit trail review." />
+<meta property="twitter:description" content="How to limit and review who can change SnapMirror relationships." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapmirror/security/access-control.png" />
 </head>
   
@@ -8370,105 +8370,43 @@
 
 <h1 id="snapmirror-access-control">SnapMirror — Access Control<a class="headerlink" href="#snapmirror-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SnapMirror access control: ONTAP RBAC role with `snapmirror-*` privileges, SVM admin scoping, intercluster peer authentication, and audit trail review.
+How to limit and review who can change SnapMirror relationships.
 
 *Applies to: SnapMirror*
 </div>
 <p><img alt="SnapMirror — Access Control" src="../../../../../../assets/storage-netapp-snapmirror-security-access-control.svg" /></p>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Names:</strong> replace the example names, and check <strong>both paths and the cluster</strong> before each command</li>
+<li><strong>Changes:</strong> get approval, and save the current settings before you change anything</li>
+<li><strong>Testing:</strong> these steps follow NetApp's docs, but <strong>weren't run on a real cluster</strong></li>
 </ul>
 <hr />
 <h2 id="rbac">RBAC<a class="headerlink" href="#rbac" title="Permanent link">&para;</a></h2>
-<ul>
-<li>SnapMirror operations (<code>update</code>, <code>initialize</code>, <code>resync</code>, <code>show</code>) require <code>vsadmin</code> or cluster admin role</li>
-<li><code>snapmirror break</code> and <code>snapmirror resync</code> must be restricted to designated DR admins — these operations change data access and replication direction</li>
-<li>Create a custom ONTAP role scoped to SnapMirror-only operations for teams that need monitoring access without the ability to break or resync relationships:</li>
-</ul>
+<p>Give DR administrators their own accounts. Limit who can run <code>break</code>, <code>resync</code>, <code>restore</code>,
+<code>delete</code>, <code>release</code>, <code>initialize</code>, <code>abort</code> and <code>quiesce</code>. Any of these can affect data or
+protection.</p>
+<p>This example adds read access to three commands. Create a <strong>new</strong> role, and check that its
+other access is set to <code>none</code>. Don't delete an existing role to fix a name conflict,
+because other accounts may use it.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>snapmirror-monitor<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"snapmirror show"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>snapmirror-monitor<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"snapmirror show-history"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>snapmirror-monitor<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"snapmirror list-destinations"</span><span class="w"> </span>-access<span class="w"> </span><span class="nb">readonly</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>show<span class="w"> </span>-role<span class="w"> </span>snapmirror-monitor
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>(no output — command completes silently)
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/security-login-role-create.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: "snapmirror-monitor" already exists.</code></td>
-<td>Delete the existing role with <code>security login role delete -role snapmirror-monitor</code> before recreating it, or use a different role name.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid command directory name "snapmirror show"</code></td>
-<td>Use the correct command directory name <code>snapmirror</code> instead of <code>snapmirror show</code>, then assign specific command restrictions via <code>security login role create -role snapmirror-monitor -cmddirname "snapmirror" -access readonly</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Test the role with a separate account. Make sure it <strong>can't</strong> change a relationship. This
+example is for the command line, so check REST API access separately. See
+<a href="../../../ontap/security/access-control/">ONTAP Access Control</a>.</p>
 <h2 id="destination-volume-protection">Destination Volume Protection<a class="headerlink" href="#destination-volume-protection" title="Permanent link">&para;</a></h2>
-<p>Destination (DP) volumes are read-only by design — the replication engine enforces this at the WAFL layer. No client or user can write to a destination volume while a SnapMirror relationship is active. This eliminates the risk of accidental data modification on the replication target. Access to the destination volume is restricted to the replication engine and cluster admin operations; no data LIFs serve the destination volume until a <code>snapmirror break</code> is explicitly run.</p>
+<p>A DP volume is read-only to clients, but administrators can still break, overwrite or
+delete it. Replication can also copy deletions and damage, so keep a separate backup.</p>
 <h2 id="audit-logging">Audit Logging<a class="headerlink" href="#audit-logging" title="Permanent link">&para;</a></h2>
-<ul>
-<li>All SnapMirror relationship changes (create, modify, delete, break, resync) are recorded in the ONTAP audit log</li>
-<li>EMS generates events for all transfer completions, failures, and lag threshold breaches — route these to your SIEM or syslog server</li>
-<li>Review audit logs after any DR test to confirm only authorized operations were performed</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Show recent SnapMirror-related EMS events</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>snapmirror.*
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Show security audit log for relationship changes</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>security<span class="w"> </span>audit<span class="w"> </span>log<span class="w"> </span>show
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Time                             Source           Event
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>-------------------------------- ---------------- ---------------------------
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>2024-01-15 14:32:18 -05:00       cluster1-01      snapmirror.resync.complete
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>2024-01-15 14:28:45 -05:00       cluster1-02      snapmirror.transfer.start
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>2024-01-15 14:15:22 -05:00       cluster1-01      snapmirror.abort.success
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>2024-01-15 13:52:10 -05:00       cluster1-02      snapmirror.initialize.complete
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>2024-01-15 13:41:33 -05:00       cluster1-01      snapmirror.policy.change
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>...
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>Vserver     User              Timestamp                  Event
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>----------- ----------------- -------------------------- --------------------------------
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>cluster1    admin             2024-01-15 14:32:18 -05:00 snapmirror_relationship_create
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>cluster1    backup_user       2024-01-15 14:28:45 -05:00 snapmirror_relationship_modify
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>cluster1    admin             2024-01-15 14:15:22 -05:00 snapmirror_policy_update
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>cluster1    replication_svc   2024-01-15 13:52:10 -05:00 snapmirror_relationship_delete
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>cluster1    admin             2024-01-15 13:41:33 -05:00 snapmirror_schedule_change
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command not found: event</code></td>
-<td>Ensure you are connected to the ONTAP cluster with <code>cluster show</code> and have appropriate admin privileges.</td>
-</tr>
-<tr>
-<td><code>Error: No matching events found</code></td>
-<td>Expand the search pattern or check event log retention settings with <code>event log show -fields message-name | grep snapmirror</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Event logs don't show everything an administrator does. Send ONTAP's audit logs to a
+separate system, using the steps in
+<a href="../../../ontap/security/access-control/#audit-logging">ONTAP Access Control</a>.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8498,7 +8436,7 @@ SnapMirror access control: ONTAP RBAC role with `snapmirror-*` privileges, SVM a
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 19:10:13 UTC"><span class="timeago" datetime="2026-11-29T19:10:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 19:10:13 UTC">2026-11-29</span>
   </span>
 
     
