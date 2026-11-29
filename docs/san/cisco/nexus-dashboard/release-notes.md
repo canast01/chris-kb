@@ -15,18 +15,11 @@ Version history and release notes for Cisco Nexus Dashboard.
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+Checked against Cisco on 2026-11-29. Releases with unverified dates were removed. **From 4.1.1, Nexus Dashboard and its services are one product.** Many pages in this section were written for 3.x, so check the steps against your version.
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 3.2 | 2024-Q3 | Nexus Dashboard 3.2 — multi-site fabric visibility | Not yet verified |
-| 3.1 | 2024-Q1 | Nexus Dashboard 3.1 — Insights ML models | Not yet verified |
-| 3.0 | 2023-Q3 | Nexus Dashboard 3.0 — unified services hub | Not yet verified |
-| 2.3 | 2023-Q1 | Nexus Dashboard 2.3 — ACI Insights GA | Not yet verified |
-| 2.2 | 2022-Q3 | Nexus Dashboard 2.2 — scalability improvements | Not yet verified |
+| Version | Docs updated | Summary | Notes |
+|---------|--------------|---------|-------|
+| 4.3.1 | 2026-08-22 | Restoring a backup now changes the cluster's name to match it. Known issue with `acs reboot clean` (CSCwt42224) | [Release notes](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/release-notes/cisco-nexus-dashboard-release-notes-431.html) |
 
 ## Key Terminology
 

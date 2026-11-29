@@ -8,94 +8,36 @@ tags:
 *Applies to: Cisco MDS / NX-OS*
 ![Cisco Nexus Dashboard — Operations Install & Upgrade](../../../../assets/san-cisco-nexus-dashboard-operations-install-upgrade.svg)
 
+Set up the cluster with the bootstrap steps in Cisco's [deployment guide](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/deployment/43x/cisco-nexus-dashboard-deployment-guide-43x.html). Pick the steps for your type of deployment (physical, VMware, KVM, Nutanix or AWS). Then check it. Log in to a node as `rescue-user`, then run:
+
 ```bash
-# SSH to node 1 (the designated primary)
-ssh ndadmin@nd-dc1-1.corp.example.com
-
-# Initialize the cluster from node 1
-acs cluster init \
-  --name nd-dc1 \
-  --primary-ip 10.10.5.21 \
-  --node-ips 10.10.5.22,10.10.5.23 \
-  --app-ips 192.168.100.1,192.168.100.2,192.168.100.3
-
-# Monitor cluster formation (takes 10-20 minutes)
 acs health
-# Wait until all nodes show Healthy
+acs show cluster
+acs show nodes
+acs version
 ```
-
 
 ```text title="Expected output"
-Last login: Thu Jan 16 14:32:18 2025 from 10.10.4.50
-nd-dc1-1#
-
-Initializing cluster nd-dc1...
-Primary node IP: 10.10.5.21
-Secondary nodes: 10.10.5.22, 10.10.5.23
-Application VIPs: 192.168.100.1, 192.168.100.2, 192.168.100.3
-Cluster initialization started. Cluster UUID: 550e8400-e29b-41d4-a716-446655440000
-Waiting for node discovery...
-Node nd-dc1-1 (10.10.5.21) registered
-Node nd-dc1-2 (10.10.5.22) registered
-Node nd-dc1-3 (10.10.5.23) registered
-
-Cluster Health Status:
-  nd-dc1-1: Healthy
-  nd-dc1-2: Healthy
-  nd-dc1-3: Healthy
-Overall Status: Healthy
+Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error: Primary IP 10.10.5.21 is not reachable from this node` | Verify network connectivity and ensure the primary IP is assigned to node 1's management interface. |
-    | `error: Node 10.10.5.22 failed to join cluster: authentication failed` | Confirm ndadmin credentials are synchronized across all nodes and SSH key-based auth is configured. |
-    | `error: Application VIP 192.168.100.1 overlaps with existing subnet` | Choose application VIPs from an unused IP range that doesn't conflict with existing network subnets. |
+!!! danger "Don't reset a cluster that isn't healthy"
+    `acs reboot clean` **erases all Nexus Dashboard data on the node**, and
+    `acs reboot factory-reset` resets the node. Don't use either to fix an unhealthy
+    cluster: you could permanently lose data. Contact Cisco TAC instead. On a
+    single-node cluster, `acs reboot clean` can also break the cluster (CSCwt42224).
+
+Add or replace nodes in the web interface, one at a time. First make sure the cluster is healthy and that Cisco supports the change. See the [troubleshooting guide](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html). Log in to a node as `rescue-user`, then run:
+
 ```bash
-# Deploy two additional OVA nodes as per Step 1 above
-# Configure their IPs but do not initialize them
-
-# From the primary node, add the new nodes
-acs cluster add-node --node-ip 10.10.5.24 --app-ip 192.168.100.4
-acs cluster add-node --node-ip 10.10.5.25 --app-ip 192.168.100.5
-
-# Monitor cluster expansion (takes 20-40 minutes)
 acs health
-acs nodes list
+acs show nodes
 ```
-
 
 ```text title="Expected output"
-Adding node 10.10.5.24 to cluster...
-Node 10.10.5.24 registered successfully
-App IP 192.168.100.4 assigned
-Adding node 10.10.5.25 to cluster...
-Node 10.10.5.25 registered successfully
-App IP 192.168.100.5 assigned
-
-Cluster Health Status:
-Overall Status: DEGRADED
-Primary Node: 10.10.5.20 (HEALTHY)
-Secondary Node: 10.10.5.21 (HEALTHY)
-Tertiary Node: 10.10.5.22 (HEALTHY)
-Node 10.10.5.24: INITIALIZING
-Node 10.10.5.25: INITIALIZING
-
-Cluster Nodes:
-UUID                                  Hostname           IP            Status       Role
-550e8400-e29b-41d4-a716-446655440000  nd-primary         10.10.5.20    HEALTHY      PRIMARY
-6ba7b810-9dad-11d1-80b4-00c04fd430c8  nd-secondary       10.10.5.21    HEALTHY      SECONDARY
-6ba7b811-9dad-11d1-80b4-00c04fd430c8  nd-tertiary        10.10.5.22    HEALTHY      TERTIARY
-7ca8c920-1eae-12e2-91c5-11d15fd540d9  nd-node-4          10.10.5.24    INITIALIZING WORKER
-8db9d931-2fbf-13f3-a2d6-22e26ge651ea  nd-node-5          10.10.5.25    INITIALIZING WORKER
+Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Node 10.10.5.24 unreachable — verify network connectivity and that the OVA node has completed boot and has the correct IP address configured.` | Verify network connectivity and that the OVA node has completed boot and has the correct IP address configured. |
-    | `Error: App IP 192.168.100.4 already in use — choose an unused IP address from the app network pool and retry the add-node command.` | Choose an unused IP address from the app network pool and retry the add-node command. |
 ## Before you begin
 
 - **Access:** Storage admin credentials (cluster admin or equivalent)

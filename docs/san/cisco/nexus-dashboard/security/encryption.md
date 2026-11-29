@@ -56,25 +56,9 @@ Nmap done at 2024-01-15 14:32:21 UTC; 1 IP address (1 host up) scanned in 3.12 s
     | `unable to load client cert` | Verify the Nexus Dashboard certificate is valid and the hostname resolves correctly with `nslookup nd-dc1.corp.example.com`. |
     | `nmap: command not found` | Install nmap with `apt-get install nmap` (Ubuntu/Debian) or `yum install nmap` (RHEL/CentOS). |
     | `Connection refused` | Confirm the Nexus Dashboard is running and port 443 is accessible from your host using `telnet nd-dc1.corp.example.com 443`. |
-```bash
-# The passphrase can also be set via CLI
-acs backup settings --encryption-passphrase-file /home/ndadmin/.nd-backup-pass
-```
 
-```text title="Expected output"
-Backup encryption passphrase settings updated successfully.
-Passphrase file: /home/ndadmin/.nd-backup-pass
-Encryption algorithm: AES-256-GCM
-Status: Active
-Last modified: 2024-01-15 14:32:18 UTC
-```
+Enter the encryption key when you create a backup. **Keep it in a password vault, not on the cluster.** Without it, the backup can't be restored, and Cisco can't recover it.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Passphrase file not found: /home/ndadmin/.nd-backup-pass` | Verify the file path exists and run `ls -la /home/ndadmin/.nd-backup-pass` to confirm permissions and location. |
-    | `Error: Permission denied reading passphrase file` | Ensure the ndadmin user has read permissions on the file with `chmod 600 /home/ndadmin/.nd-backup-pass` and verify ownership. |
-    | `Error: Passphrase file is empty or invalid format` | Confirm the passphrase file contains at least 8 characters and no trailing newlines by running `cat /home/ndadmin/.nd-backup-pass | wc -c`. |
 ```bash
 # Check certificate expiry
 openssl s_client -connect nd-dc1.corp.example.com:443 \

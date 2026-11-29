@@ -59,30 +59,18 @@ Firewall port reference for Cisco Nexus Dashboard (ND). Nexus Dashboard is the m
 
 ## Verify
 
+From another computer on the management network, check that the port is open:
+
 ```bash
-# From admin workstation — test ND API
-curl -sk -o /dev/null -w "%{http_code}" https://<nd-ip>/login
-
-# From ND — test switch SSH
-nc -zv <switch-ip> 22
-
-# From ND — test SNMP
-snmpget -v2c -c <community> <switch-ip> 1.3.6.1.2.1.1.1.0
+nc -zv <address> 443
 ```
-
 
 ```text title="Expected output"
-200
-Connection to 192.168.100.50 22 port [tcp/ssh] succeeded!
-SNMPv2-MIB::sysDescr.0 = STRING: Cisco NX-OS Software, Nexus 9000 Series
+Output varies. See: https://man7.org/linux/man-pages/man1/ncat.1.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or import the ND's CA certificate into your system trust store. |
-    | `nc: connect to 192.168.100.50 port 22 (tcp) failed: Connection refused` | Verify the switch IP is correct and SSH is enabled on the switch with `show feature | grep ssh`. |
-    | `snmpget: Unknown Object Identifier (Sub-id not found: (top))` | Confirm the SNMP community string matches the switch configuration and the OID is valid for your NX-OS version. |
+For checks on a node, see Cisco's [troubleshooting guide](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html).
+
 ## See also
 
 - [Cisco Nexus Dashboard — Architecture](../how-it-works/)

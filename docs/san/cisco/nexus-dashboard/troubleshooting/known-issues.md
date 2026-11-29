@@ -46,7 +46,7 @@ upgrade -> resolution
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| Node `Unavailable` in ND cluster | ND 3.x | Node OOM, disk full, or network partition | Check node: `kubectl get pods --all-namespaces`; check disk: `df -h` | N/A |
+| Node `Unavailable` in ND cluster | ND 3.x | Node OOM, disk full, or network partition | Check node: `acs health` and `kubectl get pods -A` | N/A |
 | etcd cluster `Degraded` with one node down | ND 3.x | etcd quorum requires 2/3 nodes | Restore failed node; do not shut down another node with etcd degraded | N/A |
 | `Clock skew` alarm on ND node | ND 3.x | NTP offset between ND nodes | Sync all nodes to same NTP source; verify: `chronyc tracking` | N/A |
 

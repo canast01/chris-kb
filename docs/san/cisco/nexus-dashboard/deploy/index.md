@@ -183,31 +183,25 @@ Nexus Dashboard hosts management services as containerized applications called "
 
 **Verify services are running:**
 
-```bash
-# SSH to any ND node:
-acs services status
-# NDFC and NDI should show Running
-```
+Log in to a node as `rescue-user`, then run:
 
+```bash
+acs health
+acs show cluster
+acs show nodes
+acs version
+```
 
 ```text title="Expected output"
-Service Name                          Status
---------------------------------------------
-NDFC                                  Running
-NDI                                   Running
-PostgreSQL                            Running
-Elasticsearch                         Running
-Kafka                                 Running
-Redis                                 Running
-Consul                                Running
-Vault                                 Running
+Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Connection refused` | Verify SSH connectivity to the ND node and ensure the management IP is reachable with `ping`. |
-    | `NDFC.*Failed`** or **`NDI.*Failed` | Restart the affected service with `acs services restart <service-name>` and check logs with `acs logs tail <service-name>`. |
+!!! danger "Don't reset a cluster that isn't healthy"
+    `acs reboot clean` **erases all Nexus Dashboard data on the node**, and
+    `acs reboot factory-reset` resets the node. Don't use either to fix an unhealthy
+    cluster: you could permanently lose data. Contact Cisco TAC instead. On a
+    single-node cluster, `acs reboot clean` can also break the cluster (CSCwt42224).
+
 **Access NDFC:**
 
 Navigate to **Services > Nexus Dashboard Fabric Controller**. The NDFC interface opens within Nexus Dashboard. First launch may take 2–3 minutes while NDFC initializes its internal database.
@@ -252,31 +246,17 @@ A "site" in Nexus Dashboard is a managed fabric (a group of Cisco switches). Sit
 
 **Service health:**
 
-```bash
-acs services status
-# All installed services should show "Running" with no restarts
-```
+Log in to a node as `rescue-user`, then run:
 
+```bash
+acs health
+acs show nodes
+```
 
 ```text title="Expected output"
-Service                          Status      Restarts    Uptime
---------------------------------------------------------------------
-nexus-dashboard                  Running     0           45d 3h 22m
-cisco-app-network-assurance      Running     0           45d 3h 15m
-cisco-app-connectivity           Running     0           45d 3h 10m
-cisco-app-telemetry              Running     1           44d 18h 5m
-cisco-app-compliance             Running     0           45d 2h 58m
-cisco-app-security               Running     0           45d 3h 1m
---------------------------------------------------------------------
-All services operational. No critical alerts.
+Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unable to connect to ACS daemon on localhost:8443` | Verify the Nexus Dashboard cluster is fully initialized with `acs cluster status` and wait for all nodes to reach "Ready" state. |
-    | `Service 'cisco-app-network-assurance' shows status Unknown` | Restart the affected service with `acs services restart cisco-app-network-assurance` and confirm recovery with a follow-up status check. |
-    | `High restart count detected: cisco-app-telemetry (15 restarts)` | Check service logs with `acs services logs cisco-app-telemetry --tail 100` to identify memory leaks or configuration issues, then contact Cisco TAC if restarts continue. |
 **NDFC fabric connectivity:**
 
 1. Open **Services > NDFC**.

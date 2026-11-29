@@ -7258,7 +7258,20 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     other older models (check their upgrade images); checkpoint command; IVR steps;
     cli-reference (1,200+ lines), sample output and error tables; "Applies to" labels;
     recommended release; SVG text.
-- [ ] san/cisco/nexus-dashboard
+- [x] san/cisco/nexus-dashboard
+  - B1 (2026-11-29): targeted review against Cisco's 4.3.1 backup, troubleshooting and
+    release note pages. Replaced acs commands that Cisco's troubleshooting guide doesn't
+    list (including acs backup), ndadmin logins, changes made with kubectl (Cisco says it
+    is read-only) and a tip to delete Elasticsearch indices. Rewrote backup and restore:
+    a restore can't be undone, needs the same version, and renames the cluster on 4.3.1;
+    encryption keys can't be recovered. Added acs reboot clean warnings (CSCwt42224).
+    Removed the zone export that deleted good files (a site-wide rule now covers this
+    exact cleanup command), the report that emailed 0 problems after an error, the
+    text-based firmware check, and API examples that turned off certificate checks. Old
+    export and report tested with fakes; **nothing run on a real cluster**. Follow-up: rewrite
+    the pages written for 3.x separate services (install, architecture, ports, app names,
+    menu names); read the upgrade chapters (they need a browser), 3.x support dates and
+    recommended release; "Applies to" labels (27 say MDS); sample output; SVG text.
 - [ ] security/certificates
 - [ ] security/products/cyberark
 - [ ] security/products/venafi

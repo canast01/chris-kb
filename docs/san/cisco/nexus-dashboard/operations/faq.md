@@ -17,7 +17,7 @@ Common questions about Cisco Nexus Dashboard operations, configuration, and trou
 ## General
 
 **Q: What Nexus Dashboard version is recommended?**
-A: Nexus Dashboard 3.1.x with NDFC 12.2.x is the current recommendation. Check via UI → Admin → System Settings → About. Nexus Dashboard runs as a cluster of 3 or 5 nodes.
+A: Check Cisco's recommended releases and which versions support your hardware. As of 2026-11-29, the newest release notes on Cisco's list were for [4.3.1](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/release-notes/cisco-nexus-dashboard-release-notes-431.html). **From 4.1.1, Nexus Dashboard and its services are one product**, so you don't install or upgrade them separately.
 
 **Q: How do I check the current Cisco Nexus Dashboard version?**
 A: `acs version  # on ND CLI`
@@ -41,10 +41,10 @@ A: Go to Sites → Add Site. For ACI: provide APIC IP and credentials. For DCNM/
 ## Troubleshooting
 
 **Q: Nexus Dashboard shows 'Cluster Health Degraded'. What does it mean?**
-A: One or more ND nodes are unhealthy. Check Admin → System Status for node-level details. Common causes: disk full, node unreachable, or service crash. Review ND node logs via `acs logs` on the affected node.
+A: Something in the cluster isn't healthy. Run `acs health` and `acs show nodes` as `rescue-user`, and collect support data before you restart anything. **Don't reset a node or the cluster to fix this.** Contact Cisco TAC. See the [troubleshooting guide](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html).
 
 **Q: Nexus Dashboard UI is slow or services are unresponsive — where do I start?**
-A: Check cluster resource utilisation: Admin → Infrastructure → Nodes. If disk is above 80%, purge old data. Check Kubernetes pod health with `kubectl get pods -A` from the ND CLI. Restart unhealthy pods if needed.
+A: Check the system status in the web interface and run `acs health`. `kubectl get pods -A` lists the pods, but `kubectl` is read-only. Don't restart pods or delete data yourself: collect support data and contact Cisco TAC.
 
 ## Backup and Recovery
 

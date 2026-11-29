@@ -8,58 +8,31 @@ tags:
 *Applies to: Cisco MDS / NX-OS*
 ![Cisco Nexus Dashboard — Operations Backup & Restore](../../../../assets/san-cisco-nexus-dashboard-operations-backup-restore.svg)
 
-```bash
-ssh ndadmin@nd-dc1-1.corp.example.com
+!!! danger "Make a new backup if you used `acs backup`"
+    `acs backup` isn't in Cisco's 4.3.1 troubleshooting guide, so your backups may be
+    missing. Make a new backup and check that it's there.
 
-# Trigger manual backup to remote SCP target
-acs backup create \
-  --remote-server backup-server.corp.example.com \
-  --remote-path /backups/nexus-dashboard/dc1/ \
-  --remote-user nd-bkp \
-  --encryption-passphrase-file /home/ndadmin/.nd-backup-pass
+**Back up (4.3.1):** set up a remote storage location under **Admin > System Settings > General**. Then make a backup or schedule one in the web interface. See Cisco's [backup steps](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/backing-up-and-restoring-your-nd.html).
 
-# Check backup status
-acs backup status
+- **Keep the encryption key in a password vault, not on the cluster.** If you lose it, the backup is useless, and Cisco can't recover it.
+- **Config-only or Full:** check what each one includes. Full backups **don't encrypt** telemetry operational data, so encrypt that storage yourself.
+- Check the backup history and the saved file. Also write down the version, the type and number of nodes, and the networks.
 
-# List available backups
-acs backup list
-```
+!!! danger "Before you restore"
+    - **You can't undo a restore.** Make a new backup of the current system first.
+    - Both systems must run the **same version**. Also check Cisco's rules for node
+      count, size and deployment type.
+    - On 4.3.1, **the cluster's name changes to the one in the backup**. Check anything
+      that uses the current name.
+    - On a **newly installed cluster**, the new cluster's logins are kept. Before
+      4.1.1, the old cluster's logins were restored.
+    - On a different system with different networks, choose **Do not restore persistent
+      IP configs from this backup**.
+    - After a Config-only restore, a newer switch policy can be missing from Nexus
+      Dashboard **but still be on the switch**. Compare them before you deploy anything.
 
+After the restore, do all of Cisco's [post-restore tasks](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/backing-up-and-restoring-your-nd.html), then run `acs health` as `rescue-user`.
 
-```text title="Expected output"
-Last login: Wed Jan 15 14:32:18 2025 from 10.45.12.89
-Nexus Dashboard CLI v2.3.1.4a
-nd-dc1-1#
-
-Backup creation initiated...
-Backup ID: bkp-20250115-143245-7f8e2d9c
-Remote server: backup-server.corp.example.com
-Remote path: /backups/nexus-dashboard/dc1/
-Encryption: AES-256 (enabled)
-Status: IN_PROGRESS
-
-Backup Status:
-ID: bkp-20250115-143245-7f8e2d9c
-Progress: 87%
-Elapsed time: 4m 23s
-Estimated remaining: 45s
-Status: RUNNING
-
-Available Backups:
-ID                                    Size      Date                Status
-bkp-20250115-143245-7f8e2d9c         2.4 GB    2025-01-15 14:32   RUNNING
-bkp-20250114-022015-a1b2c3d4         2.3 GB    2025-01-14 02:20   COMPLETED
-bkp-20250113-022010-9x8y7z6w         2.3 GB    2025-01-13 02:20   COMPLETED
-bkp-20250112-022005-5m4n3o2p         2.2 GB    2025-01-12 02:20   COMPLETED
-...
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Permission denied (publickey,password).` | Verify SSH key is loaded with `ssh-add` or use password authentication; confirm ndadmin user exists on nd-dc1-1. |
-    | `Error: Unable to connect to remote server backup-server.corp.example.com:22` | Ensure backup-server is reachable from Nexus Dashboard and firewall allows outbound SCP on port 22. |
-    | `Error: Passphrase file not found: /home/ndadmin/.nd-backup-pass` | Create the passphrase file with `echo "your-passphrase" > /home/ndadmin/.nd-backup-pass && chmod 600 /home/ndadmin/.nd-backup-pass`. |
 ## Before you begin
 
 - **Access:** Storage admin credentials (cluster admin or equivalent)
