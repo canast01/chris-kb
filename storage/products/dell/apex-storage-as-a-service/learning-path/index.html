@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell APEX Storage as a Service — Learning Path", "url": "https://chrisanastasiadis.com/storage/products/dell/apex-storage-as-a-service/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Dell APEX Storage as a Service. Follow these stages in order to build a complete mental model before working with it in...", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell APEX Storage as a Service — Learning Path", "url": "https://chrisanastasiadis.com/storage/products/dell/apex-storage-as-a-service/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Dell APEX Storage as a Service. Follow these stages in order to build a complete mental model before working with it in...", "dateModified": "2026-11-29", "datePublished": "2026-06-13"}</script>
   
 
   
@@ -8720,45 +8720,46 @@ Recommended reading order for Dell APEX Storage as a Service. Follow these stage
 
 <p><img alt="Dell APEX Storage as a Service — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-3070ed01-b8fb-39d5-add4-fc104417d747.svg" /></p>
 <h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand how APEX Storage operates as a consumption-based model with Dell-managed on-premises hardware, and how the APEX Console governs capacity, SLA tiers, and billing.</p>
-<p><strong>Read in this order</strong>:
-- <a href="../architecture/how-it-works/">How It Works</a> — APEX STaaS model: Dell owns and operates hardware on-premises at the customer site, consumption billing (reserved vs burst capacity), APEX Console as the single management plane, SLA tier definitions (Performance, Capacity), and how Dell remote monitoring integrates with on-site infrastructure.
-- <a href="../architecture/design-standards/">Design Standards</a> — Reserved capacity sizing methodology, burst headroom planning, SLA tier selection by workload type, data services (snapshots, replication) included vs add-on, and service catalogue scope.
-- <a href="../architecture/integrations/">Integrations</a> — APEX Console REST API for capacity reporting and billing data, integration with internal chargeback systems, CloudIQ for health visibility, and underlying PowerStore or PowerMax hardware that Dell manages.</p>
-<p><strong>Why first</strong>: APEX Storage flips the operational model — Dell manages hardware, you manage workloads. Understanding where the responsibility boundary sits prevents gaps in both operational coverage and financial governance.</p>
+<p><strong>Goal:</strong> Learn how the parts connect, and who does each task.</p>
+<ul>
+<li><a href="../architecture/how-it-works/">How It Works</a>: deployment types and health data</li>
+<li><a href="../architecture/design-standards/">Design Standards</a>: planning checklist</li>
+<li><a href="../architecture/integrations/">Integrations</a>: how the systems connect</li>
+<li><a href="../architecture/ports/">Network Requirements</a>: support gateway ports and servers</li>
+</ul>
 <hr />
 <h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand the APEX onboarding process and configure your side of the service boundary before presenting storage to workloads.</p>
-<p><strong>Read</strong>:
-- <a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — APEX onboarding workflow: Dell hardware delivery, remote configuration by Dell, APEX Console account activation, capacity pool activation, and service handover checklist.</p>
-<p><strong>Why second</strong>: APEX deployment is primarily Dell-executed, but the customer must configure APEX Console access, chargeback reporting, and SLA tier assignments before workloads are onboarded.</p>
+<p><strong>Goal:</strong> Know what to agree on before an installation or upgrade.</p>
+<ul>
+<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a>: confirm tasks and timing with Dell</li>
+</ul>
 <hr />
 <h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Manage capacity consumption, monitor SLA adherence, and interact with Dell for hardware lifecycle events.</p>
-<p><strong>Read in this order</strong>:
-- <a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift; covers reserved capacity utilisation percentage, burst consumption (billed vs plan), SLA compliance status per workload, and CloudIQ health score for underlying hardware.
-- <a href="../operations/cli-reference/">CLI Reference</a> — APEX Console REST API: capacity queries, consumption reports, service request submission, and SLA tier management endpoints.
-- <a href="../operations/procedures/">Procedures</a> — Requesting capacity increase (reserved tier), managing burst approval thresholds, SLA tier change process, reporting a hardware fault to Dell, and workload onboarding/offboarding.
-- <a href="../operations/backup-restore/">Backup &amp; Restore</a> — Data services included in the APEX subscription tier (snapshots, replication), customer-managed backup policy configuration, and DR failover coordination with Dell support.
-- <a href="../operations/scripts/">Scripts</a> — Automation: APEX Console API capacity polling, consumption alert thresholds, monthly utilisation report generation, and chargeback data export.</p>
-<p><strong>Why third</strong>: Burst consumption incurs additional charges. Operational monitoring of capacity is essential for cost control under the APEX model.</p>
+<p><strong>Goal:</strong> Check health without treating missing data as healthy.</p>
+<ul>
+<li><a href="../operations/health-checks/">Health Checks</a>: daily checks and exit codes</li>
+<li><a href="../operations/cli-reference/">API Reference</a>: what the Dell AIOps API can and can't do</li>
+<li><a href="../operations/procedures/">Procedures</a>: incidents, maintenance, capacity and migrations</li>
+<li><a href="../operations/backup-restore/">Backup &amp; Restore</a>: separate copies and restore tests</li>
+<li><a href="../operations/scripts/">Scripts</a>: the read-only health check</li>
+</ul>
 <hr />
 <h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Enforce access controls on the APEX Console, understand the shared responsibility model, and ensure data protection obligations are met.</p>
-<p><strong>Read</strong>:
-- <a href="../security/access-control/">Access Control</a> — APEX Console user roles (Account Admin, Storage Admin, Billing Viewer), role assignment, and multi-tenant isolation if multiple business units share a service.
-- <a href="../security/authentication/">Authentication</a> — APEX Console SSO integration, MFA enforcement, and API authentication (OAuth2 tokens for REST API access).
-- <a href="../security/encryption/">Encryption</a> — Encryption responsibilities: Dell manages D@RE on underlying hardware; customer manages data-in-transit encryption and key ownership for compliance workloads.
-- <a href="../security/hardening/">Hardening</a> — APEX Console audit log review, MFA mandate for all admin roles, network access restriction for APEX management endpoints, and shared responsibility matrix documentation.</p>
-<p><strong>Why fourth</strong>: The shared responsibility boundary between Dell and the customer organisation must be documented before security audits or compliance assessments.</p>
+<p><strong>Goal:</strong> Protect accounts, keys, data and support connections.</p>
+<ul>
+<li><a href="../security/access-control/">Access Control</a>: who has access, and why</li>
+<li><a href="../security/authentication/">Authentication</a>: sign-in and API keys</li>
+<li><a href="../security/encryption/">Encryption</a>: keys and recovery</li>
+<li><a href="../security/hardening/">Hardening</a>: security checklist</li>
+</ul>
 <hr />
 <h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Know what you can diagnose yourself versus what requires a Dell support engagement, and how to escalate efficiently.</p>
-<p><strong>Read</strong>:
-- <a href="../troubleshooting/common-issues/">Common Issues</a> — APEX Console capacity data stale or incorrect, SLA tier reporting discrepancy, burst overage unexpected, workload performance below SLA, and Dell hardware fault with no alert received.
-- <a href="../troubleshooting/diagnostics/">Diagnostics</a> — APEX Console health views, CloudIQ alert history, SLA compliance report export, and service request log review.
-- <a href="../troubleshooting/escalation/">Escalation</a> — APEX service request types (billing, hardware, SLA), SLA breach escalation path, executive escalation contacts, and contractual SLA remediation process.</p>
-<p><strong>Why last</strong>: Troubleshooting makes most sense once you know the normal operating state.</p>
+<p><strong>Goal:</strong> Collect evidence and get help without making things worse.</p>
+<ul>
+<li><a href="../troubleshooting/common-issues/">Common Issues</a>: safe first checks</li>
+<li><a href="../troubleshooting/diagnostics/">Diagnostics</a>: check each part</li>
+<li><a href="../troubleshooting/escalation/">Escalation</a>: collect details and contact Dell</li>
+</ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8787,7 +8788,7 @@ Recommended reading order for Dell APEX Storage as a Service. Follow these stage
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 16:46:11 UTC"><span class="timeago" datetime="2026-11-29T16:46:11+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 16:46:11 UTC">2026-11-29</span>
   </span>
 
     

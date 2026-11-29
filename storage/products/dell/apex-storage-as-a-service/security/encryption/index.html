@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Encryption reference covering Encryption Controls, Key Points.">
+        <meta name="description" content="Encryption basics for APEX storage: check the array, its keys, host traffic and support connections.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "APEX Storage as a Service — Encryption", "url": "https://chrisanastasiadis.com/storage/products/dell/apex-storage-as-a-service/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Encryption reference covering Encryption Controls, Key Points.", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "APEX Storage as a Service — Encryption", "url": "https://chrisanastasiadis.com/storage/products/dell/apex-storage-as-a-service/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Encryption basics for APEX storage: check the array, its keys, host traffic and support connections.", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="APEX Storage as a Service — Encryption - Chris KB" />
-<meta property="og:description" content="Encryption reference covering Encryption Controls, Key Points." />
+<meta property="og:description" content="Encryption basics for APEX storage: check the array, its keys, host traffic and support connections." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/apex-storage-as-a-service/security/encryption.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/apex-storage-as-a-service/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="APEX Storage as a Service — Encryption - Chris KB" />
-<meta property="twitter:description" content="Encryption reference covering Encryption Controls, Key Points." />
+<meta property="twitter:description" content="Encryption basics for APEX storage: check the array, its keys, host traffic and support connections." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/apex-storage-as-a-service/security/encryption.png" />
 </head>
   
@@ -2032,10 +2032,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#encryption-controls" class="md-nav__link">
+  <a href="#data-on-the-array" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Encryption Controls
+        Data on the array
       
     </span>
   </a>
@@ -2043,10 +2043,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#key-points" class="md-nav__link">
+  <a href="#data-on-the-network" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Key Points
+        Data on the network
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-a-system-is-removed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When a system is removed
       
     </span>
   </a>
@@ -8921,73 +8932,46 @@
 
 <h1 id="apex-storage-as-a-service-encryption">APEX Storage as a Service — Encryption<a class="headerlink" href="#apex-storage-as-a-service-encryption" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Encryption reference covering Encryption Controls, Key Points.
+Encryption basics for APEX storage: check the array, its keys, host traffic and support connections.
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
 <p><img alt="APEX Storage as a Service — Encryption" src="../../../../../../assets/storage-dell-apex-storage-as-a-service-security-encryption.svg" /></p>
-<blockquote>
-<p>Part of the <a href="../../">APEX Storage as a Service</a> reference.</p>
-</blockquote>
-<hr />
+<div class="admonition warning">
+<p class="admonition-title">Check who does each task</p>
+<p>Dell publishes separate guides for <strong>customer-managed</strong> and <strong>Dell-managed</strong>
+deployments. Use the guide for your deployment, and ask Dell to confirm any task
+that isn't clear: <a href="https://www.dell.com/support/manuals/en-us/apex-data-storage-service/roles_response_cust_mgmd_adss_pub/block-storage-activities?guid=guid-657a6276-bae2-4a82-8f73-4f2f9c2f7051&amp;lang=en-us">customer-managed block storage</a> or
+<a href="https://www.dell.com/support/manuals/en-in/apex-data-storage-service/roles_responsibilities_adss_colo_onprem_pub/system-management-activities?guid=guid-232c6c9c-5697-4e6a-b0eb-b57fd180829e&amp;lang=en-us">Dell-managed system management</a>.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Agreement:</strong> check your Dell agreement for who does each task, and for response times</li>
+<li><strong>Changes:</strong> get approval before you change firewalls, hosts or storage</li>
 </ul>
 <hr />
-<h2 id="encryption-controls">Encryption Controls<a class="headerlink" href="#encryption-controls" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Control</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>APEX Console TLS</strong></td>
-<td>The APEX Console web UI and REST API are served exclusively over HTTPS (TLS 1.2+). Certificate management is handled by Dell's cloud infrastructure. Customers do not manage these certificates.</td>
-</tr>
-<tr>
-<td><strong>SCG telemetry transmission</strong></td>
-<td>The Secure Connect Gateway (SCG) forwards telemetry from on-premises hardware to CloudIQ over TLS 1.2 or higher. The SCG initiates all outbound connections; no inbound connectivity from Dell's cloud to the SCG is required.</td>
-</tr>
-<tr>
-<td><strong>API authentication encryption</strong></td>
-<td>All APEX API requests use OAuth 2.0 client credentials. The token exchange and all subsequent API calls are protected by the same TLS layer as the console — credentials are never transmitted in plaintext.</td>
-</tr>
-<tr>
-<td><strong>Data-in-transit (replication / host I/O)</strong></td>
-<td>Host I/O between servers and APEX-managed storage uses standard block or file protocols (FC, iSCSI, NFS, SMB). Encryption of these I/O paths is a network and host configuration concern — enable IPsec or in-flight encryption at the fabric or host level if required by policy.</td>
-</tr>
-<tr>
-<td><strong>PowerStore data-at-rest</strong></td>
-<td>PowerStore supports Drive Encryption (D@RE) using self-encrypting drives managed through Unisphere. APEX does not alter this configuration — it is set during array deployment and follows the PowerStore security hardening guide.</td>
-</tr>
-<tr>
-<td><strong>PowerScale data-at-rest</strong></td>
-<td>PowerScale supports DARE using the Self-Encrypting Drive (SED) feature. Key management can be delegated to an external KMIP server. APEX does not manage this — configure it per the PowerScale Security Configuration Guide.</td>
-</tr>
-<tr>
-<td><strong>PowerFlex data-at-rest</strong></td>
-<td>PowerFlex supports volume-level encryption through the PowerFlex Data Security feature. Volumes can be individually encrypted with AES-256. APEX subscription does not change the encryption configuration — apply it via the PowerFlex Manager or REST API as part of storage provisioning.</td>
-</tr>
-<tr>
-<td><strong>Management network path</strong></td>
-<td>Communication between on-premises hardware and the SCG appliance travels over the management VLAN. Isolate this path from untrusted networks. If a proxy is used for SCG outbound access, ensure TLS inspection is not applied to Dell cloud endpoints — certificate pinning will reject inspected connections.</td>
-</tr>
-</tbody>
-</table>
-<h2 id="key-points">Key Points<a class="headerlink" href="#key-points" title="Permanent link">&para;</a></h2>
+<h2 id="data-on-the-array">Data on the array<a class="headerlink" href="#data-on-the-array" title="Permanent link">&para;</a></h2>
+<p>APEX can use different arrays, so don't assume that data is encrypted or that keys
+are handled the same way. For each array:</p>
+<ol>
+<li>Check the encryption status in the array's own tools, and save the result.</li>
+<li>Record where the keys are kept, who manages them and how they're backed up.</li>
+<li>Follow that array's guide to back up the keys. Keep them apart from the data.</li>
+<li>Test key recovery with Dell's help, not for the first time during an emergency.</li>
+</ol>
+<p><strong>Never reset, delete or replace keys to clear an error. You could lose access to the data.</strong></p>
+<h2 id="data-on-the-network">Data on the network<a class="headerlink" href="#data-on-the-network" title="Permanent link">&para;</a></h2>
 <ul>
-<li>APEX is a subscription and management overlay; it does not own or encrypt stored data.</li>
-<li>Data-at-rest encryption is a platform-level control on the underlying hardware (PowerStore, PowerScale, PowerFlex).</li>
-<li>Telemetry transmitted via SCG contains capacity metrics only — no user data or file content leaves the array through this path.</li>
-<li>TLS 1.0 and 1.1 are not accepted by Dell's cloud endpoints.</li>
+<li>Check each protocol. Don't assume that Fibre Channel, iSCSI, NFS or SMB traffic is encrypted.</li>
+<li>Check that the hosts, network and array all support an option before you turn it on.</li>
+<li>Keep certificate checks on for all management and API connections.</li>
+<li>Don't decrypt traffic between SCG and Dell. See <a href="../../architecture/ports/">Network Requirements</a>.</li>
 </ul>
+<h2 id="when-a-system-is-removed">When a system is removed<a class="headerlink" href="#when-a-system-is-removed" title="Permanent link">&para;</a></h2>
+<p>Before the system leaves, agree in writing on who wipes the data, how it's done and what
+proof you'll get. Don't wipe anything until the data owners confirm that they have
+working copies of everything they need.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9017,7 +9001,7 @@ Encryption reference covering Encryption Controls, Key Points.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 16:46:11 UTC"><span class="timeago" datetime="2026-11-29T16:46:11+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 16:46:11 UTC">2026-11-29</span>
   </span>
 
     

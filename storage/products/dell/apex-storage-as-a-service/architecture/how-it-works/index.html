@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How It Works reference covering Overview, Use Cases, How It Works, Underlying Platforms, Best Practices.">
+        <meta name="description" content="An introduction to APEX storage: deployment types, shared responsibilities, health data and planning.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "APEX Storage as a Service — How It Works", "url": "https://chrisanastasiadis.com/storage/products/dell/apex-storage-as-a-service/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How It Works reference covering Overview, Use Cases, How It Works, Underlying Platforms, Best Practices.", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "APEX Storage as a Service — How It Works", "url": "https://chrisanastasiadis.com/storage/products/dell/apex-storage-as-a-service/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "An introduction to APEX storage: deployment types, shared responsibilities, health data and planning.", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="APEX Storage as a Service — How It Works - Chris KB" />
-<meta property="og:description" content="How It Works reference covering Overview, Use Cases, How It Works, Underlying Platforms, Best Practices." />
+<meta property="og:description" content="An introduction to APEX storage: deployment types, shared responsibilities, health data and planning." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/apex-storage-as-a-service/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/apex-storage-as-a-service/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="APEX Storage as a Service — How It Works - Chris KB" />
-<meta property="twitter:description" content="How It Works reference covering Overview, Use Cases, How It Works, Underlying Platforms, Best Practices." />
+<meta property="twitter:description" content="An introduction to APEX storage: deployment types, shared responsibilities, health data and planning." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/apex-storage-as-a-service/architecture/how-it-works.png" />
 </head>
   
@@ -1802,32 +1802,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#use-cases" class="md-nav__link">
+  <a href="#health-data" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Use Cases
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#how-it-works" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        How It Works
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#underlying-platforms" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Underlying Platforms
+        Health data
       
     </span>
   </a>
@@ -8943,69 +8921,30 @@
 
 <h1 id="apex-storage-as-a-service-how-it-works">APEX Storage as a Service — How It Works<a class="headerlink" href="#apex-storage-as-a-service-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-How It Works reference covering Overview, Use Cases, How It Works, Underlying Platforms, Best Practices.
+An introduction to APEX storage: deployment types, shared responsibilities, health data and planning.
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
 <p><img alt="APEX Storage as a Service — How It Works" src="../../../../../../assets/storage-dell-apex-storage-as-a-service-architecture-how-it-w.svg" /></p>
-<p><img alt="APEX Storage as a Service — How It Works diagram: Customer Admin, APEX Console (Dell cloud), CloudIQ (telemetry), On-Prem Storage (PowerStore / PowerFlex)" src="kroki-generated-f9dc14c6-f062-39ad-a78d-7746322403e9.svg" /></p>
+<div class="admonition warning">
+<p class="admonition-title">Check who does each task</p>
+<p>Dell publishes separate guides for <strong>customer-managed</strong> and <strong>Dell-managed</strong>
+deployments. Use the guide for your deployment, and ask Dell to confirm any task
+that isn't clear: <a href="https://www.dell.com/support/manuals/en-us/apex-data-storage-service/roles_response_cust_mgmd_adss_pub/block-storage-activities?guid=guid-657a6276-bae2-4a82-8f73-4f2f9c2f7051&amp;lang=en-us">customer-managed block storage</a> or
+<a href="https://www.dell.com/support/manuals/en-in/apex-data-storage-service/roles_responsibilities_adss_colo_onprem_pub/system-management-activities?guid=guid-232c6c9c-5697-4e6a-b0eb-b57fd180829e&amp;lang=en-us">Dell-managed system management</a>.</p>
+</div>
+<p><img alt="APEX Storage as a Service — How It Works diagram: Your applications, Storage system, Support gateway, Dell support, Read and write data, Support data (if used)" src="kroki-generated-413b8ef7-81ee-3bf2-b49f-7dea4eaed780.svg" /></p>
+<p>The support gateway doesn't carry your applications' data. Some setups may connect to
+Dell in another way.</p>
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Dell APEX Storage as a Service (STaaS) is a consumption-based storage model where Dell provisions, owns, and manages the physical infrastructure on-premises at the customer site. Capacity is metered monthly based on committed and burst usage, billed through the APEX Console. The underlying platforms are PowerStore, PowerScale, or PowerFlex, managed by Dell — the customer interacts primarily with the APEX Console or REST API for visibility, capacity requests, and billing reporting.</p>
-<h2 id="use-cases">Use Cases<a class="headerlink" href="#use-cases" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Use Case</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Organisations that want on-premises storage economics without capital expenditure or operational management overhead</td>
-</tr>
-<tr>
-<td>Environments requiring predictable $/TiB subscription pricing with burst capacity headroom</td>
-</tr>
-<tr>
-<td>Multi-platform environments (block, file, object) under a single consumption agreement</td>
-</tr>
-<tr>
-<td>IT teams that want to outsource hardware lifecycle management (firmware, hardware replace, capacity adds) to Dell</td>
-</tr>
-<tr>
-<td>Capacity planning scenarios where future growth is uncertain and over-provisioning risk needs to be avoided</td>
-</tr>
-</tbody>
-</table>
-<h2 id="how-it-works">How It Works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
-<p>Dell installs and owns the physical hardware. A Secure Connect Gateway (SCG) appliance at the customer site relays telemetry to Dell's cloud backend for metering and health monitoring. The APEX Console tracks consumed vs. committed capacity. Burst capacity above the committed tier is billed at an incremental per-TiB rate at the end of each billing period.</p>
-<p><img alt="How It Works diagram: Customer (requests capacity via APEX Console), APEX Console Order management SLA dashboard Billing portal" src="kroki-generated-4a833188-89d2-349e-a8da-0d7e6103c3c3.svg" /></p>
-<h2 id="underlying-platforms">Underlying Platforms<a class="headerlink" href="#underlying-platforms" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Platform</th>
-<th>Storage Type</th>
-<th>Use Case</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>PowerStore</td>
-<td>Block (NVMe) and file</td>
-<td>General-purpose primary storage</td>
-</tr>
-<tr>
-<td>PowerScale</td>
-<td>NAS (scale-out NFS/SMB)</td>
-<td>Unstructured data and file workloads</td>
-</tr>
-<tr>
-<td>PowerFlex</td>
-<td>Block (software-defined)</td>
-<td>High-performance and Kubernetes workloads</td>
-</tr>
-</tbody>
-</table>
+<p>Dell's guides describe <strong>customer-managed</strong> and <strong>Dell-managed</strong> deployments. Each guide
+splits tasks between Dell, the service provider, and the customer. The customer-managed
+guide covers block storage, file storage and backup targets.</p>
+<p>Your agreement sets the hardware, capacity, charges, service levels and term. Product
+and service names have changed over time, so use the names in your agreement.</p>
+<h2 id="health-data">Health data<a class="headerlink" href="#health-data" title="Permanent link">&para;</a></h2>
+<p>Dell AIOps (formerly CloudIQ) can show system health. It can be missing or out of date,
+so check when each system last reported. An old "Good" result says nothing about today.</p>
 <h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -9016,24 +8955,24 @@ How It Works reference covering Overview, Use Cases, How It Works, Underlying Pl
 </thead>
 <tbody>
 <tr>
-<td>Keep Secure Connect Gateway appliances highly available</td>
-<td>Deploy two SCG appliances for redundancy — loss of SCG connectivity causes telemetry gaps and may trigger alerts</td>
+<td>Agree on every task</td>
+<td>Include upgrades, backups, key backups, user access and secure removal</td>
 </tr>
 <tr>
-<td>Monitor committed vs. consumed capacity monthly</td>
-<td>Request tier increases at least 30 days before hitting the committed threshold to avoid burst pricing</td>
+<td>Watch capacity</td>
+<td>Use the limits and reports in your agreement</td>
 </tr>
 <tr>
-<td>Use the APEX REST API to build automated capacity reports</td>
-<td>Feed into internal capacity planning tools</td>
+<td>Check health and contact times</td>
+<td>Treat missing or old data as UNKNOWN</td>
 </tr>
 <tr>
-<td>Review APEX Console alerts daily</td>
-<td>Infrastructure issues are Dell's responsibility to remediate but you need to confirm SLA compliance</td>
+<td>Keep a separate backup</td>
+<td>Test restoring it regularly</td>
 </tr>
 <tr>
-<td>Document subscription details in a runbook</td>
-<td>Subscription ID, contract end date, committed tier, and burst thresholds for on-call staff</td>
+<td>Keep support details handy</td>
+<td>Include agreement details, serial numbers and contacts</td>
 </tr>
 </tbody>
 </table>
@@ -9065,7 +9004,7 @@ How It Works reference covering Overview, Use Cases, How It Works, Underlying Pl
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:32:09 UTC"><span class="timeago" datetime="2026-07-13T07:32:09+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:32:09 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 16:46:11 UTC"><span class="timeago" datetime="2026-11-29T16:46:11+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 16:46:11 UTC">2026-11-29</span>
   </span>
 
     

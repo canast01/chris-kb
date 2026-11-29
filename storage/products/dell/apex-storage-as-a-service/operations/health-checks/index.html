@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="APEX STaaS health checks: CloudIQ health score review, capacity threshold alerts, latency trending, and dcicli command verification from SCG.">
+        <meta name="description" content="Health checks for APEX storage: Dell AIOps health, recent contact, host paths and your agreement.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "APEX Storage as a Service — Health Checks", "url": "https://chrisanastasiadis.com/storage/products/dell/apex-storage-as-a-service/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "APEX STaaS health checks: CloudIQ health score review, capacity threshold alerts, latency trending, and dcicli command verification from SCG.", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "APEX Storage as a Service — Health Checks", "url": "https://chrisanastasiadis.com/storage/products/dell/apex-storage-as-a-service/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health checks for APEX storage: Dell AIOps health, recent contact, host paths and your agreement.", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="APEX Storage as a Service — Health Checks - Chris KB" />
-<meta property="og:description" content="APEX STaaS health checks: CloudIQ health score review, capacity threshold alerts, latency trending, and dcicli command verification from SCG." />
+<meta property="og:description" content="Health checks for APEX storage: Dell AIOps health, recent contact, host paths and your agreement." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/apex-storage-as-a-service/operations/health-checks.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/apex-storage-as-a-service/operations/health-checks/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="APEX Storage as a Service — Health Checks - Chris KB" />
-<meta property="twitter:description" content="APEX STaaS health checks: CloudIQ health score review, capacity threshold alerts, latency trending, and dcicli command verification from SCG." />
+<meta property="twitter:description" content="Health checks for APEX storage: Dell AIOps health, recent contact, host paths and your agreement." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/apex-storage-as-a-service/operations/health-checks.png" />
 </head>
   
@@ -9049,28 +9049,26 @@
 
 <h1 id="apex-storage-as-a-service-health-checks">APEX Storage as a Service — Health Checks<a class="headerlink" href="#apex-storage-as-a-service-health-checks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-APEX STaaS health checks: CloudIQ health score review, capacity threshold alerts, latency trending, and `dcicli` command verification from SCG.
+Health checks for APEX storage: Dell AIOps health, recent contact, host paths and your agreement.
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
-
+<p><img alt="Daily Checks" src="../../../../../../assets/storage-dell-apex-storage-as-a-service-hc-daily-checks.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> safe to run during business hours unless a step is marked ⚠ (causes interruption)</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Agreement:</strong> check your Dell agreement for who does each task, and for response times</li>
+<li><strong>Changes:</strong> get approval before you change firewalls, hosts or storage</li>
 </ul>
 <hr />
 <h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Service health:</strong> APEX Console → Services — all services Active</li>
-<li><strong>Capacity consumption:</strong> APEX Console → Consumption — check against committed capacity</li>
-<li><strong>Performance metrics:</strong> review IOPS and latency trends in APEX Console</li>
-<li><strong>Support case status:</strong> check any open support cases related to service health</li>
-<li><strong>Billing alerts:</strong> review any billing or consumption threshold alerts</li>
-<li><strong>SLA compliance:</strong> verify uptime metrics meet contracted SLA in APEX Console</li>
-<li><strong>Data protection status:</strong> verify snapshots and replication are completing per schedule</li>
+<li><strong>Health:</strong> run <code>aiops_health.py</code>, and look into exit codes 2 and 3</li>
+<li><strong>Recent contact:</strong> check that each system reported recently</li>
+<li><strong>Host paths:</strong> check the multipath, iSCSI or Fibre Channel status on your hosts</li>
+<li><strong>Maintenance:</strong> check for planned work with your Dell contact</li>
+<li><strong>Capacity and billing:</strong> use the reports named in your Dell agreement</li>
+<li><strong>Support cases:</strong> review any open cases</li>
 </ol>
 <hr />
 <h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
@@ -9079,145 +9077,86 @@ APEX STaaS health checks: CloudIQ health score review, capacity threshold alerts
 <thead>
 <tr>
 <th>Check</th>
-<th>Command</th>
-<th>Notes</th>
+<th>What to look for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>[ ] Log in to the Dell APEX console and review the Dashboard for any active service alerts</td>
-<td></td>
-<td></td>
+<td>[ ] System health</td>
+<td>Every system is listed and "Good"</td>
 </tr>
 <tr>
-<td>[ ] Check current committed vs. consumed capacity</td>
-<td></td>
-<td>flag if consumed capacity exceeds 80% of the contracted amount</td>
+<td>[ ] Last contact</td>
+<td>Every system reported recently. An old "Good" result proves nothing about today</td>
 </tr>
 <tr>
-<td>[ ] Confirm all APEX systems are showing healthy in CloudIQ</td>
-<td></td>
-<td>health score &gt;= 80</td>
+<td>[ ] Host paths</td>
+<td>Every path you expect is working</td>
 </tr>
 <tr>
-<td>[ ] Confirm no Dell-scheduled maintenance windows are active or pending</td>
-<td></td>
-<td></td>
+<td>[ ] Capacity</td>
+<td>Usage is within the limits in your agreement</td>
 </tr>
 </tbody>
 </table>
 <h2 id="health-check-commands">Health Check Commands<a class="headerlink" href="#health-check-commands" title="Permanent link">&para;</a></h2>
 <p><img alt="Health Check Commands" src="../../../../../../assets/storage-dell-apex-storage-as-a-service-hc-health-check-commands.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Authenticate to Dell APEX API</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">APEX_TOKEN</span><span class="o">=</span><span class="s2">"&lt;your_apex_api_token&gt;"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nv">APEX_BASE</span><span class="o">=</span><span class="s2">"https://apigw.dell.com/apex/v1"</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># List all APEX storage systems and their health scores</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>curl<span class="w"> </span>-s<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="si">${</span><span class="nv">APEX_TOKEN</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">APEX_BASE</span><span class="si">}</span><span class="s2">/storage-systems"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>jq<span class="w"> </span><span class="s1">'.results[] | {name: .name, health_score: .health_score, status: .status, type: .type}'</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Check capacity consumed vs contracted for each system</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>curl<span class="w"> </span>-s<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="si">${</span><span class="nv">APEX_TOKEN</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">APEX_BASE</span><span class="si">}</span><span class="s2">/storage-systems"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>jq<span class="w"> </span><span class="s1">'.results[] | {name: .name, contracted_tb: .contracted_capacity_tb, consumed_tb: .consumed_capacity_tb, percent_consumed: (.consumed_capacity_tb / .contracted_capacity_tb * 100)}'</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># Check for any active alerts on APEX systems via CloudIQ API</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="nv">CLOUDIQ_TOKEN</span><span class="o">=</span><span class="s2">"&lt;your_cloudiq_api_token&gt;"</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>curl<span class="w"> </span>-s<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="si">${</span><span class="nv">CLOUDIQ_TOKEN</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span><span class="s2">"https://apigw.dell.com/cloudiq/v1/alerts?filter=state%20eq%20%22ACTIVE%22"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span>jq<span class="w"> </span><span class="s1">'.results[] | select(.severity == "CRITICAL") | {resource: .resource_name, description: .description}'</span>
+<p>Get the script from the <a href="../scripts/">Scripts</a> page.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Load AIOPS_CLIENT_ID and AIOPS_CLIENT_SECRET from your password vault first.</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Don't type the secret in a command: it can be saved in your shell history.</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>python3<span class="w"> </span>aiops_health.py
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Exit code: </span><span class="nv">$?</span><span class="s2">"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>{
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  "name": "APEX-SYS-001",
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  "health_score": 95,
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  "status": "HEALTHY",
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  "type": "PowerFlex"
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>}
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>{
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  "name": "APEX-SYS-002",
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  "health_score": 87,
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>  "status": "HEALTHY",
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  "type": "PowerStore"
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>}
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>{
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>  "name": "APEX-SYS-003",
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>  "health_score": 72,
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>  "status": "DEGRADED",
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>  "type": "Unity"
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>}
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>{
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>  "name": "APEX-SYS-001",
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>  "contracted_tb": 500,
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>  "consumed_tb": 385.2,
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>  "percent_consumed": 77.04
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>}
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>{
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>  "name": "APEX-SYS-002",
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>  "contracted_tb": 1000,
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>  "consumed_tb": 642.8,
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>  "percent_consumed": 64.28
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>}
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>{
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>  "name": "APEX-SYS-003",
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>  "contracted_tb": 250,
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>  "consumed_tb": 248.5,
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>  "percent_consumed": 99.4
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>}
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>{
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>  "resource": "APEX-SYS-003-NODE-04",
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>  "description": "Drive failure detected on enclosure 2, slot 8"
-<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>}
-<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>{
-<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>  "resource": "APEX-SYS-001-CONTROLLER-B",
-<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>  "description": "Controller temperature threshold exceeded"
-<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>}
+<div class="highlight"><span class="filename">Example output (test data)</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>OK: all 2 systems are Good and reported recently
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Exit code: 0
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Exit code</th>
+<th>Meaning</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (401) Unauthorized</code></td>
-<td>Verify the APEX_TOKEN and CLOUDIQ_TOKEN are valid and not expired by regenerating them in the Dell APEX console.</td>
+<td>0</td>
+<td>Every system was returned, reported recently and is "Good"</td>
+<td>No action</td>
 </tr>
 <tr>
-<td><code>jq: error (at &lt;stdin&gt;:1): Cannot index null with string "results"</code></td>
-<td>Confirm the API endpoint URLs are correct and the API gateway is reachable; check for typos in APEX_BASE and CloudIQ URLs.</td>
+<td>2</td>
+<td>At least one system isn't "Good"</td>
+<td>Check it in Dell AIOps and contact Dell if needed</td>
+</tr>
+<tr>
+<td>3</td>
+<td>UNKNOWN: an error, or data that's missing, incomplete, repeated or out of date</td>
+<td>Check by hand. <strong>Don't treat it as healthy</strong></td>
 </tr>
 </tbody>
 </table>
-</div>
 <h2 id="change-readiness">Change Readiness<a class="headerlink" href="#change-readiness" title="Permanent link">&para;</a></h2>
 <ul>
-<li>[ ] Contracted capacity headroom is sufficient for the planned workload increase (consumed &lt; 80% of contracted)</li>
-<li>[ ] The current SLA tier is appropriate for the planned workload's performance requirements</li>
-<li>[ ] Check the APEX console for any Dell-scheduled maintenance windows that overlap with the planned change</li>
-<li>[ ] If the workload increase is expected to exceed contracted capacity, contact Dell account team before the change to initiate a contract amendment</li>
-<li>[ ] Confirm CloudIQ is reporting the APEX system as healthy before proceeding</li>
+<li>[ ] You know who does each part of the change, and Dell has confirmed anything unclear</li>
+<li>[ ] The change doesn't overlap with planned maintenance</li>
+<li>[ ] There's enough capacity under your agreement</li>
+<li>[ ] The health check returned 0</li>
+<li>[ ] You've saved the current host path status to compare later</li>
 </ul>
 <h2 id="post-change-validation">Post-Change Validation<a class="headerlink" href="#post-change-validation" title="Permanent link">&para;</a></h2>
 <p><img alt="Post-Change Validation" src="../../../../../../assets/storage-dell-apex-storage-as-a-service-hc-post-change-validation.svg" /></p>
 <ul>
-<li>[ ] APEX system health score in CloudIQ has returned to the pre-change baseline (&gt;= 80)</li>
-<li>[ ] No new CRITICAL alerts generated after the change</li>
-<li>[ ] Capacity consumption is within the expected range — no unexpected increase</li>
-<li>[ ] SLA tier remains appropriate and IOPS commitments are being met</li>
-<li>[ ] SCG is reporting the APEX system as CONNECTED</li>
-<li>[ ] Application owners confirm no user-visible impact following the change</li>
+<li>[ ] The health check returned 0, using data from <strong>after</strong> the change</li>
+<li>[ ] Every expected host path is working</li>
+<li>[ ] Application owners confirmed that their applications work</li>
+<li>[ ] Capacity changed only as expected</li>
 </ul>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>Save the results and exit code in the change record</li>
+<li>Treat missing or old data as UNKNOWN, not as healthy</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9248,7 +9187,7 @@ APEX STaaS health checks: CloudIQ health score review, capacity threshold alerts
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 16:46:11 UTC"><span class="timeago" datetime="2026-11-29T16:46:11+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 16:46:11 UTC">2026-11-29</span>
   </span>
 
     

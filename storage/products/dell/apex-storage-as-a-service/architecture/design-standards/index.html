@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Standards reference covering Upgrade Notes, Design Standards.">
+        <meta name="description" content="Design checklist for APEX storage: deployment type, responsibilities, capacity, support access and recovery.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "APEX Storage as a Service — Standards", "url": "https://chrisanastasiadis.com/storage/products/dell/apex-storage-as-a-service/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Standards reference covering Upgrade Notes, Design Standards.", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "APEX Storage as a Service — Standards", "url": "https://chrisanastasiadis.com/storage/products/dell/apex-storage-as-a-service/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Design checklist for APEX storage: deployment type, responsibilities, capacity, support access and recovery.", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="APEX Storage as a Service — Standards - Chris KB" />
-<meta property="og:description" content="Standards reference covering Upgrade Notes, Design Standards." />
+<meta property="og:description" content="Design checklist for APEX storage: deployment type, responsibilities, capacity, support access and recovery." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/apex-storage-as-a-service/architecture/design-standards.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/apex-storage-as-a-service/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="APEX Storage as a Service — Standards - Chris KB" />
-<meta property="twitter:description" content="Standards reference covering Upgrade Notes, Design Standards." />
+<meta property="twitter:description" content="Design checklist for APEX storage: deployment type, responsibilities, capacity, support access and recovery." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/apex-storage-as-a-service/architecture/design-standards.png" />
 </head>
   
@@ -8910,48 +8910,31 @@
 
 <h1 id="apex-storage-as-a-service-standards">APEX Storage as a Service — Standards<a class="headerlink" href="#apex-storage-as-a-service-standards" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Standards reference covering Upgrade Notes, Design Standards.
+Design checklist for APEX storage: deployment type, responsibilities, capacity, support access and recovery.
 
 *Applies to: APEX Storage-as-a-Service*
 </div>
 <p><img alt="APEX Storage as a Service — Standards" src="../../../../../../assets/storage-dell-apex-storage-as-a-service-architecture-design-s.svg" /></p>
-<blockquote>
-<p>Part of the <a href="../../">APEX Storage as a Service</a> reference.</p>
-</blockquote>
-<hr />
+<div class="admonition warning">
+<p class="admonition-title">Check who does each task</p>
+<p>Dell publishes separate guides for <strong>customer-managed</strong> and <strong>Dell-managed</strong>
+deployments. Use the guide for your deployment, and ask Dell to confirm any task
+that isn't clear: <a href="https://www.dell.com/support/manuals/en-us/apex-data-storage-service/roles_response_cust_mgmd_adss_pub/block-storage-activities?guid=guid-657a6276-bae2-4a82-8f73-4f2f9c2f7051&amp;lang=en-us">customer-managed block storage</a> or
+<a href="https://www.dell.com/support/manuals/en-in/apex-data-storage-service/roles_responsibilities_adss_colo_onprem_pub/system-management-activities?guid=guid-232c6c9c-5697-4e6a-b0eb-b57fd180829e&amp;lang=en-us">Dell-managed system management</a>.</p>
+</div>
 <h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Step</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>Hardware firmware and lifecycle upgrades for APEX STaaS are Dell's responsibility — do not initiate firmware changes on APEX-managed infrastructure without coordination</td>
-</tr>
-<tr>
-<td>2</td>
-<td>Monitor the APEX Console for Dell-initiated maintenance notifications; Dell will schedule maintenance windows for upgrades and communicate via the Console</td>
-</tr>
-<tr>
-<td>3</td>
-<td>Confirm Secure Connect Gateway is at the current recommended version — SCG upgrades can be triggered from the APEX Console or SCG management interface</td>
-</tr>
-<tr>
-<td>4</td>
-<td>After any Dell-initiated maintenance, verify all subscriptions show healthy status in APEX Console and confirm on-premises platform availability from the host side</td>
-</tr>
-</tbody>
-</table>
+<p>Don't assume that Dell does every upgrade. Follow <a href="../../operations/install-upgrade/">Install &amp; Upgrade</a>
+to confirm who does each task.</p>
 <h2 id="design-standards">Design Standards<a class="headerlink" href="#design-standards" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Deploy two SCG appliances for redundancy; register each APEX system to both</li>
-<li>Monitor APEX Console alerts daily — infrastructure issues are Dell's responsibility but customer must confirm SLA compliance</li>
-<li>Request capacity tier increases at least 30 days before projected threshold breach</li>
-<li>Document subscription ID, contract end date, committed tier, and burst thresholds in a runbook</li>
+<li><strong>Responsibilities:</strong> list every task, and have your team and Dell agree on who does it</li>
+<li><strong>Agreement:</strong> record the term, capacity limits, charges, support hours and response times</li>
+<li><strong>Capacity:</strong> plan for growth, and allow for how long Dell says extra capacity will take</li>
+<li><strong>Support access:</strong> check with Dell whether you need a backup gateway and which setups
+  are supported</li>
+<li><strong>Host paths:</strong> follow the array's guide, and test losing a path before you go live</li>
+<li><strong>Recovery:</strong> keep a copy of your data away from the array, and test restoring it</li>
+<li><strong>Exit plan:</strong> agree on how data will be moved, checked and securely wiped</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -8981,7 +8964,7 @@ Standards reference covering Upgrade Notes, Design Standards.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 16:46:11 UTC"><span class="timeago" datetime="2026-11-29T16:46:11+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 16:46:11 UTC">2026-11-29</span>
   </span>
 
     
