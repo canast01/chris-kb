@@ -139,7 +139,10 @@ Copy-Item "C:\Program Files (x86)\CyberArk\PSM\Logs\PSMConsole.log" C:\Temp\
 $pvwaUrl = "https://<pvwa-fqdn>/PasswordVault"
 
 # Get auth token
-$body = @{username="Administrator"; password="<password>"} | ConvertTo-Json
+# Use a named account with only the access it needs, not Administrator
+$ErrorActionPreference = "Stop"
+$cred = Get-Credential
+$body = @{username=$cred.UserName; password=$cred.GetNetworkCredential().Password} | ConvertTo-Json
 $auth = Invoke-RestMethod -Uri "$pvwaUrl/API/auth/CyberArk/Logon" -Method POST -Body $body -ContentType "application/json"
 $token = $auth
 

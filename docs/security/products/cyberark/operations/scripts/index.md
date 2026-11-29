@@ -32,9 +32,9 @@ doWork: "Task type" {shape: rectangle}
 onboard: "Add-PASAccount\n(from CSV or IaC" {shape: rectangle}
 rotReport: "Get-PASAccount\nfilter failed CPM status" {shape: rectangle}
 safeAudit: "Get-PASSafe + Get-PASSafeMember\nexport to CSV" {shape: rectangle}
-sessionInv: "Get-PASRecording\ndate-range export" {shape: rectangle}
+sessionInv: "Get-PASPSMRecording\ndate-range export" {shape: rectangle}
 closeSess: "Close-PASSession" {shape: rectangle}
-alertEmail: "Send-MailMessage\n(failure alert" {shape: rectangle}
+alertEmail: "Exit code\n(failure alert" {shape: rectangle}
 
 schedTask -> authPVWA
 authPVWA -> doWork
@@ -80,24 +80,14 @@ $params = @{
     accountName  = "db01-svc-app01"
     platformID   = "WinServerLocal"
     SafeName     = "APP-DB01-Accounts"
-    secret       = (ConvertTo-SecureString "InitialPassword123!" -AsPlainText -Force)
+    secret       = (Read-Host "Account password" -AsSecureString)
     automaticManagementEnabled = $true
 }
 Add-PASAccount @params
 
-# Bulk onboard from CSV
-# CSV columns: userName, address, accountName, platformID, SafeName, secret
-Import-Csv "accounts_to_onboard.csv" | ForEach-Object {
-    Add-PASAccount `
-        -userName $_.userName `
-        -address $_.address `
-        -accountName $_.accountName `
-        -platformID $_.platformID `
-        -SafeName $_.SafeName `
-        -secret (ConvertTo-SecureString $_.secret -AsPlainText -Force) `
-        -automaticManagementEnabled $true
-    Write-Host "Onboarded: $($_.accountName)"
-}
+# Bulk onboarding: don't keep passwords in a CSV file. Anyone with a copy can read them.
+# Plan it with your CyberArk team, and test it with one account first.
+# See https://pspas.pspete.dev/commands/Add-PASAccount
 ```
 
 ---
@@ -105,15 +95,15 @@ Import-Csv "accounts_to_onboard.csv" | ForEach-Object {
 ## Password Retrieval
 
 ```powershell
-# Retrieve a password (check-out) — used in automation only, not for interactive retrieval
-$account = Get-PASAccount -SafeName "APP-DB01-Accounts" -Keywords "svc-app01"
-$cred    = Get-PASAccountPassword -AccountID $account.id
+# Retrieve one account's password, for approved automation only
+$ErrorActionPreference = "Stop"
+$accounts = @(Get-PASAccount -safeName "APP-DB01-Accounts" -search "svc-app01" |
+    Where-Object { $_.userName -eq "svc-app01" -and $_.address -eq "db01.corp.example.com" })
 
-# Use the retrieved password in a script
-$securePassword = ConvertTo-SecureString $cred.Password -AsPlainText -Force
-$psCredential   = New-Object System.Management.Automation.PSCredential($account.userName, $securePassword)
+# Never guess which account to use
+if ($accounts.Count -ne 1) { throw "Expected 1 account, found $($accounts.Count)" }
 
-# Invoke-Command using retrieved credentials
+$psCredential = ($accounts[0] | Get-PASAccountPassword -Reason "<approved reason>").ToPsCredential($accounts[0].userName)
 Invoke-Command -ComputerName "db01.corp.example.com" -Credential $psCredential -ScriptBlock {
     # task here
 }
@@ -165,21 +155,25 @@ $report | Export-Csv "SafeMembership_Audit.csv" -NoTypeInformation
 ## CPM Rotation Status Report
 
 ```powershell
-# Report accounts with failed rotation or rotation overdue
-$accounts = Get-PASAccount -search "*" | Where-Object {
-    $_.secretManagement.status -ne "success" -or
-    $_.secretManagement.lastModifiedTime -lt ((Get-Date).AddDays(-90).ToUnixTime())
-}
+# List accounts whose password record hasn't changed in 90 days, or has no date.
+# EXAMPLE: use your policy's number of days. Also run the failure check below.
+$ErrorActionPreference = "Stop"
+$cutoff = [DateTimeOffset]::UtcNow.AddDays(-90).ToUnixTimeSeconds()
+$accounts = @(Get-PASAccount -limit 1000)
+if ($accounts.Count -eq 0) { throw "UNKNOWN: no accounts returned. Check the login and its access." }
 
-$report = $accounts | Select-Object `
-    @{N="AccountName";    E={$_.name}},
-    @{N="Safe";           E={$_.safeName}},
-    @{N="Address";        E={$_.address}},
-    @{N="CPMStatus";      E={$_.secretManagement.status}},
-    @{N="LastRotation";   E={[DateTimeOffset]::FromUnixTimeSeconds($_.secretManagement.lastModifiedTime).LocalDateTime}}
+$report = @($accounts | Where-Object {
+    -not $_.secretManagement.lastModifiedTime -or $_.secretManagement.lastModifiedTime -lt $cutoff
+} | Select-Object name, safeName, address,
+    @{N="Status"; E={ $_.secretManagement.status }},
+    @{N="LastModified"; E={
+        if ($_.secretManagement.lastModifiedTime) {
+            [DateTimeOffset]::FromUnixTimeSeconds($_.secretManagement.lastModifiedTime).LocalDateTime
+        } else { "UNKNOWN" }
+    }})
 
-$report | Export-Csv "CPM_RotationStatus.csv" -NoTypeInformation
-$report | Where-Object { $_.CPMStatus -ne "success" }
+$report | Export-Csv "Password_Age.csv" -NoTypeInformation
+Write-Output "Checked $($accounts.Count) accounts that this login can see. To review: $($report.Count)"
 ```
 
 ---
@@ -187,18 +181,12 @@ $report | Where-Object { $_.CPMStatus -ne "success" }
 ## Session Recording Inventory
 
 ```powershell
-# List PSM recordings for a date range
-$from = (Get-Date).AddDays(-7)
-$to   = Get-Date
-
-Get-PASRecording -FromTime $from.ToUnixTime() -ToTime $to.ToUnixTime() |
-  Select-Object `
-    @{N="User";     E={$_.User}},
-    @{N="Target";   E={$_.Target}},
-    @{N="Safe";     E={$_.Safe}},
-    @{N="Start";    E={[DateTimeOffset]::FromUnixTimeSeconds($_.Start).LocalDateTime}},
-    @{N="Duration"; E={$_.Duration}} |
-  Export-Csv "PSM_Recordings_$(Get-Date -Format 'yyyyMMdd').csv" -NoTypeInformation
+# List PSM recordings for the last 7 days. See https://pspas.pspete.dev/commands/Get-PASPSMRecording
+# Results can be limited, so check them against the web interface before an audit.
+$ErrorActionPreference = "Stop"
+$recordings = @(Get-PASPSMRecording -FromTime (Get-Date).AddDays(-7) -ToTime (Get-Date))
+$recordings | Export-Csv "PSM_Recordings_$(Get-Date -Format 'yyyyMMdd').csv" -NoTypeInformation
+Write-Output "Recordings returned: $($recordings.Count)"
 ```
 
 ---
@@ -206,29 +194,43 @@ Get-PASRecording -FromTime $from.ToUnixTime() -ToTime $to.ToUnixTime() |
 ## Failed Rotation Alert
 
 ```powershell
-# Send email alert for any accounts with CPM failure (run as scheduled task)
-Import-Module psPAS
-$credential = Import-Clixml "C:\Scripts\CyberArk\svc-cyberark-api.cred"
-New-PASSession -BaseURI "https://pvwa.corp.example.com" -Credential $credential -Type CyberArk
+# Check for failed password changes, checks and reconciles (run it from your monitoring tool).
+# Needs version 12.6 or later, and only checks accounts this login can see.
+# See https://pspas.pspete.dev/commands/Get-PASAccount
+# Exit codes: 0 = none found, 2 = failures found, 3 = UNKNOWN. Alert on 2 AND 3.
+$ErrorActionPreference = "Stop"
+$exitCode = 3
+$loggedIn = $false
+try {
+    Import-Module psPAS
+    # Create this file as the same Windows user, on the same computer, that runs the task
+    $credential = Import-Clixml "C:\Scripts\CyberArk\svc-cyberark-api.cred"
+    New-PASSession -BaseURI "https://pvwa.corp.example.com" -Credential $credential -Type CyberArk
+    $loggedIn = $true
 
-$failed = Get-PASAccount -search "*" |
-  Where-Object { $_.secretManagement.status -eq "failure" }
+    # If this login can't see any accounts, "no failures" means nothing
+    if (@(Get-PASAccount -limit 1000).Count -eq 0) { throw "no accounts returned" }
 
-if ($failed.Count -gt 0) {
-    $body = $failed | Select-Object name, safeName, address,
-      @{N="Status"; E={$_.secretManagement.status}} |
-      ConvertTo-Html -Fragment
-
-    Send-MailMessage `
-        -To "infra-sec@corp.example.com" `
-        -From "noreply-cyberark@corp.example.com" `
-        -Subject "CyberArk: $($failed.Count) CPM Rotation Failure(s)" `
-        -Body "<html><body>$body</body></html>" `
-        -BodyAsHtml `
-        -SmtpServer "smtp.corp.example.com"
+    $failed = @(foreach ($filter in "FailedChange", "FailedVerify", "FailedReconcile") {
+        Get-PASAccount -savedFilter $filter |
+            Select-Object @{N="Problem"; E={ $filter }}, name, safeName, address
+    })
+    if ($failed.Count -gt 0) {
+        $failed | Format-Table -AutoSize | Out-String | Write-Output
+        $exitCode = 2
+    } else {
+        Write-Output "OK: no failures found"
+        $exitCode = 0
+    }
+} catch {
+    Write-Output "UNKNOWN: $($_.Exception.Message)"
+    $exitCode = 3
+} finally {
+    if ($loggedIn) {
+        try { Close-PASSession } catch { Write-Output "WARNING: logout failed" }
+    }
 }
-
-Close-PASSession
+exit $exitCode
 ```
 
 ---

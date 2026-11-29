@@ -7287,7 +7287,23 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     pki-deployment; OCSP is now optional for public CAs; sample output (including an R3
     example); the FAQ template question; -pass pass: in other sections; made-up hashes
     in the NetApp deploy, MDS TACACS and Git container examples; SVG text.
-- [ ] security/products/cyberark
+- [x] security/products/cyberark
+  - B1 (2026-11-29): targeted review. **The vendor docs could not be read**:
+    docs.cyberark.com returned 404 for every URL tried, and community.cyberark.com and
+    live.paloaltonetworks.com returned 403. Those blocks were not bypassed. Search
+    summaries disagreed about failover, so unverified recovery steps were removed
+    instead of replaced: PACLI exports used as Vault backups, copying recprv.key from
+    the Vault, robocopy over the live database, and dbparm.ini replication and
+    failover. Fixed psPAS scripts (an alert that could miss failures, wrong date
+    methods and recording command, ambiguous account lookups, passwords in scripts)
+    using psPAS and Microsoft docs. **No PowerShell was run, and nothing was run on a
+    real Vault.** Recovery steps have no audit rules yet because no vendor source
+    could be read. **Follow-up (high priority): someone with vendor access must add
+    verified backup, restore, failover and failback steps.** Also: the 3 Bearer
+    headers in escalation; other REST paths; ports; upgrade and hardening pages;
+    release versions and the Idira rename; sample output; the DR overview diagram
+    (unverified). The diagram showing recprv.key on the Vault was deleted; SVG text on
+    the recovery page was checked.
 - [ ] security/products/venafi
 - [ ] storage/products/ceph
 - [ ] storage/products/dell/apex-storage-as-a-service

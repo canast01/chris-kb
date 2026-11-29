@@ -33,7 +33,7 @@ A: Install PSM for SSH (PSMP) on a Linux server. Configure the PSMP in PVWA unde
 ## Operations
 
 **Q: How do I upgrade CyberArk Vault without downtime?**
-A: DR Vault must be upgraded first. Pause replication, upgrade DR Vault, verify, resume replication. Then upgrade the Primary Vault during a maintenance window. Component upgrades (PVWA, CPM, PSM) can be done rolling.
+A: Follow the vendor's upgrade guide for your exact versions and setup, including its upgrade order. Make a backup, test restoring it, and plan how to go back **before** you start. Don't assume there will be no downtime.
 
 **Q: What is the correct procedure to onboard a new privileged account?**
 A: In PVWA, go to Accounts → Add Account. Select the Safe, Platform, and enter credentials. Configure reconcile account if needed. CPM will manage the password automatically per the Platform policy.
@@ -49,10 +49,10 @@ A: Check PVWA server IIS application pool health. Verify Vault connectivity from
 ## Backup and Recovery
 
 **Q: How often should I back up the CyberArk Vault?**
-A: Daily replication to DR Vault is the primary protection. Additionally, configure Vault Backup utility (`CAVaultManager`) for an encrypted offline backup weekly. Store offsite. Test restore to an isolated environment quarterly.
+A: Base it on how much data you can afford to lose, and use the vendor's backup method for your version. **Replication isn't a backup.** Test restores in an isolated environment. See [Backup and Restore](../backup-restore/).
 
 **Q: Can I restore a single account's password history without a full Vault restore?**
-A: No — individual account history is embedded in the Vault database. For single-account recovery, use the CAVaultManager restore to a test Vault, then export the specific account. Full Vault restore is needed for bulk recovery.
+A: Ask [vendor support](https://support.paloaltonetworks.com/) what your version supports. Don't try this on a live Vault.
 
 ## See Also
 

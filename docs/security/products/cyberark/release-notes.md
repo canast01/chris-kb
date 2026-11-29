@@ -19,18 +19,11 @@ No special prerequisites — review the version table and cross-reference your d
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+The old version list was removed because we couldn't check it against official release notes. Use the official guide for **your exact version and setup**, or contact [vendor support](https://support.paloaltonetworks.com/). CyberArk is now part of Palo Alto Networks, and the products are called [Idira](https://www.paloaltonetworks.com/idira). Check which versions are supported, and the upgrade path, before you plan an upgrade.
 
 | Version | Released | Summary | Notes |
 |---------|----------|---------|-------|
-| 14.2 | 2024-Q3 | CyberArk 14.2 — PAM360 integration improvements | Not yet verified |
-| 14.0 | 2024-Q1 | CyberArk 14.0 — CORA AI launch | Not yet verified |
-| 13.2 | 2023-Q3 | CyberArk 13.2 — EPM Mac Apple Silicon support | Not yet verified |
-| 13.0 | 2023-Q1 | CyberArk 13.0 — Identity Security platform | Not yet verified |
-| 12.6 | 2022-Q3 | CyberArk 12.6 — Conjur Cloud GA | Not yet verified |
+| See the vendor | Not listed | CyberArk products are now called Idira | [Idira](https://www.paloaltonetworks.com/idira) |
 
 ## Key Terminology
 

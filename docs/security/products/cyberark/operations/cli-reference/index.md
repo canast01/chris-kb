@@ -48,30 +48,21 @@ pacli -> vault
 
 The PVWA REST API base URL is `https://<pvwa>/PasswordVault/api`. Always end sessions with a Logoff call.
 
-```bash
-# Authenticate with CyberArk auth
-curl -X POST https://<pvwa>/PasswordVault/api/auth/CyberArk/Logon   -H "Content-Type: application/json"   -d '{"username":"admin","password":"<pass>"}'
+Don't type passwords in commands: other users may be able to see them, and they can be saved in your history. Don't use `curl -k`. It skips checking that you're talking to the right server.
 
-# Authenticate with LDAP
-curl -X POST https://<pvwa>/PasswordVault/api/auth/LDAP/Logon   -H "Content-Type: application/json"   -d '{"username":"admin","password":"<pass>"}'
+With the open-source [psPAS](https://pspas.pspete.dev/commands/New-PASSession) module, `Get-Credential` asks for the password:
 
-# Logoff
-curl -X POST https://<pvwa>/PasswordVault/api/auth/Logoff   -H "Authorization: <token>"
+```powershell
+$ErrorActionPreference = "Stop"
+Import-Module psPAS
+New-PASSession -BaseURI "https://<pvwa>" -Credential (Get-Credential) -Type LDAP
+try {
+    Get-PASAccount -search "<name>" | Select-Object name, safeName, address
+} finally {
+    Close-PASSession
+}
 ```
 
-
-```text title="Expected output"
-{"CyberArkLogonResult":"eyJQVldhVXNlcklkIjoiMzAiLCJVc2VyTmFtZSI6ImFkbWluIiwiU2Vzc2lvbklkIjoiNDU2YzBkZTUtNzc5Yi00ZjA5LWI4YTItOWQzYzFlZmY2YzM1IiwiUGFzc1dvcmRDaGFuZ2VJbmRleCI6IjAiLCJSZW1haW5pbmdBdHRlbXB0cyI6IjMiLCJOZXdQYXNzd29yZFRpbWUiOiIwIn0="}
-{"CyberArkLogonResult":"eyJQVldhVXNlcklkIjoiMzAiLCJVc2VyTmFtZSI6ImFkbWluIiwiU2Vzc2lvbklkIjoiOGE5ZjEyMzQtYzU2Ni00YzAxLWE5ZDItZjc4YmU0YzJhMzQ1IiwiUGFzc1dvcmRDaGFuZ2VJbmRleCI6IjAiLCJSZW1haW5pbmdBdHRlbXB0cyI6IjMiLCJOZXdQYXNzd29yZFRpbWUiOiIwIn0="}
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification, or install the PVWA's CA certificate in your system trust store. |
-    | `{"Errors":["Logon failed"]}` | Verify the username and password are correct and the user account is not locked or disabled in CyberArk. |
-    | `curl: (7) Failed to connect to <pvwa>: Name or service not known` | Confirm the PVWA hostname or IP address is correct and reachable from your network. |
 ---
 
 ## REST API — Accounts
@@ -271,52 +262,15 @@ Close-PASSession
 
 ## PACLI (Legacy Vault CLI)
 
-PACLI connects directly to the Vault, bypassing PVWA. Use only when PVWA is unavailable.
+PACLI connects directly to the Vault. Only use it with the official guide for your version and your security team's approval.
 
-```bash
-# Initialise PACLI
-PACLI INIT
+!!! danger "These examples were removed"
+    We couldn't confirm them. They typed an admin password in a command and saved a
+    secret in `/tmp`, where it could be exposed. If anyone used them, tell your security
+    team, remove the file safely and change the affected passwords.
 
-# Define the Vault server
-PACLI DEFINEVAULT vault=<vault_name> address=<vault_ip>
+If PVWA is down, use your approved emergency access. Use the official guide for **your exact version and setup**, or contact [vendor support](https://support.paloaltonetworks.com/). CyberArk is now part of Palo Alto Networks, and the products are called [Idira](https://www.paloaltonetworks.com/idira).
 
-# Logon
-PACLI LOGON vault=<vault_name> user=admin password=<pass>
-
-# Open a safe
-PACLI OPENFILE vault=<vault_name> user=admin safe=<safe_name>
-
-# List files in safe
-PACLI FILESLIST vault=<vault_name> user=admin safe=<safe_name>
-
-# Retrieve a credential file
-PACLI RETRIEVEFILE vault=<vault_name> user=admin safe=<safe_name> folder=Root file=<account_name> localfolder=/tmp
-
-# Logoff
-PACLI LOGOFF vault=<vault_name> user=admin
-```
-
-
-```text title="Expected output"
-PACLI Version 13.2.0 Initialized
-Vault 'prod-vault' defined successfully at 192.168.1.50
-Logon successful for user 'admin' to vault 'prod-vault'
-Safe 'Finance-Creds' opened successfully
-Files in safe 'Finance-Creds':
-  db-admin-prod
-  app-service-account
-  legacy-backup-key
-  root-ssh-key
-File 'db-admin-prod' retrieved successfully to /tmp
-Logoff successful for user 'admin' from vault 'prod-vault'
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `PACLI: Vault connection failed - Address unreachable (192.168.1.50:1858)` | Verify the vault IP address is correct and the CyberArk Vault server is running and accessible on port 1858. |
-    | `PACLI: Logon failed - Invalid credentials for user 'admin'` | Confirm the admin password is correct and the user account is not locked or disabled in the Vault. |
-    | `PACLI: File not found - 'account_name' does not exist in safe 'Finance-Creds'` | Check the exact file name in the safe using FILESLIST and ensure the folder path is correct (typically 'Root' for top-level files). |
 ---
 
 ## Verify

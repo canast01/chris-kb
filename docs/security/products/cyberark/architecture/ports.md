@@ -147,7 +147,7 @@ PSM connects to the target on behalf of the user. PSM's IP must have access to a
 
 ```bash
 # From admin workstation — test PVWA web
-curl -sk -o /dev/null -w "%{http_code}" https://<pvwa-ip>/PasswordVault/
+curl -sS -o /dev/null -w "%{http_code}" https://<pvwa-ip>/PasswordVault/
 
 # From PVWA — test Vault connectivity (1858)
 nc -zv <vault-ip> 1858

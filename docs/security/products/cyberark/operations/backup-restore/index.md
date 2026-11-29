@@ -12,7 +12,7 @@ The CyberArk Vault stores credentials that protect the entire organization. Loss
 *Applies to: CyberArk PAM*
 </div>
 
- This page covers Vault server key backup, database-level backup via PACLI, Disaster Recovery Vault configuration, full restore procedures, and DR failover.
+ **Unverified recovery steps were removed from this page.** It covers what to check, what your recovery plan needs, and when to contact vendor support.
 
 ---
 
@@ -33,7 +33,7 @@ SRC -> ENG: Server Key Backup
 ENG -> TGT: Write
 TGT --> ENG: Confirmed
 ENG --> SRC: Done
-SRC -> ENG: Safe Backup via PACLI
+SRC -> ENG: Vault backup (vendor method)
 ENG -> TGT: Write
 TGT --> ENG: Confirmed
 ENG --> SRC: Done
@@ -64,16 +64,21 @@ ENG --> SRC: Done
 
 ## Backup Architecture Overview
 
-CyberArk Vault backup has two distinct layers that must both be protected:
+!!! danger "Check your Vault backups now"
+    Our old steps used `PACLI` safe exports as Vault backups. **We can't confirm that those
+    commands work, or that their files can restore a Vault.** If you used them, ask vendor
+    support which backup method to use. Make a new backup, then **test restoring it in an
+    isolated environment**.
 
-| Layer | What It Contains | Backup Method |
-|---|---|---|
-| Server Key (`recpub.key` / `server.key`) | Encrypts all data in the Vault | Manual secure extraction + offline storage |
-| Vault database (Safe data) | Passwords, files, metadata, policies | `PACLIExport`, built-in DR replication, or VSS snapshot |
-| Vault metadata | Safe permissions, user accounts, platform definitions | PACLI or PVWA export |
-| DR Vault | Full real-time replica | Automatic replication via DR service |
+A recovery plan needs to cover all of these. Use the official guide for **your exact version and setup**, or contact [vendor support](https://support.paloaltonetworks.com/). CyberArk is now part of Palo Alto Networks, and the products are called [Idira](https://www.paloaltonetworks.com/idira).
 
-> **Critical:** The server key and the database backup are useless without each other. Store them in separate, secure locations (dual-control access).
+- The Vault data, backed up with the vendor's supported method
+- Every key, password and file needed to restore it
+- Backups of PVWA, CPM, PSM and their settings
+- A tested restore, with the time it took and the version used
+- Emergency access that works when CyberArk is down
+
+**Replication isn't a backup.** Mistakes and unwanted deletions can be copied too.
 
 ---
 
@@ -83,104 +88,58 @@ The Vault Server Key (`server.key`) is the master encryption key. Without it, th
 
 ### Location
 
-![CyberArk — Backup & Restore — Diagram](../../../../../assets/security-cyberark-operations-backup-restore-diagram.svg)
+!!! danger "Keep the recovery private key off the Vault server"
+    Our old diagram showed `recprv.key` in the same folder as the Vault's other files, so
+    it was removed. **Don't use it as a guide.** For where each key should be kept on your
+    version, ask [vendor support](https://support.paloaltonetworks.com/).
 
 ### Backup the Server Key
 
-```cmd
-REM From the Vault server (run as PrivateArk service account)
-REM Stop the Vault service first if taking a cold copy
-net stop "PrivateArk Server"
+!!! danger "These steps were removed"
+    We couldn't confirm them in the vendor's documentation, and a mistake here could
+    **lose every password in the Vault**. Don't use saved or printed copies.
 
-REM Copy key files to secure offline media
-xcopy "C:\PrivateArk\Server\server.key"  E:\VaultKeyBackup\ /Y
-xcopy "C:\PrivateArk\Server\recpub.key"  E:\VaultKeyBackup\ /Y
-xcopy "C:\PrivateArk\Server\recprv.key"  E:\VaultKeyBackup\ /Y
-xcopy "C:\PrivateArk\Server\conf\dbparm.ini" E:\VaultKeyBackup\ /Y
+Our old steps copied the **recovery private key** (`recprv.key`) from the Vault server, onto the same drive as the other keys. Treat it as one of your most sensitive files.
 
-net start "PrivateArk Server"
-```
+- **If `recprv.key` is on a live Vault, or anyone followed the old steps, tell your security team.** Ask vendor support what to do next. Don't move or delete it until you've confirmed that another copy works.
+- Find every copy made with the old steps, including on drives, shares and in backups.
+- Ask vendor support where to keep each key, and who should have access. Keep the recovery private key separate from the Vault, its other keys and its backups. Require two people to use it.
 
-> **Security requirement:** The offline media containing `server.key` must be stored in a physically separate, access-controlled location (e.g., fireproof safe, separate data center). Access requires two authorized personnel (dual-control).
+Use the official guide for **your exact version and setup**, or contact [vendor support](https://support.paloaltonetworks.com/). CyberArk is now part of Palo Alto Networks, and the products are called [Idira](https://www.paloaltonetworks.com/idira).
 
 ### Verify Key Backup Integrity
 
-```cmd
-REM Compare checksums after copy
-certutil -hashfile "C:\PrivateArk\Server\server.key" SHA256
-certutil -hashfile "E:\VaultKeyBackup\server.key" SHA256
-REM Outputs must match
-```
+Matching checksums only show that two copies are the same. **They don't prove that the keys can restore the Vault.** Only a test restore in an isolated environment can do that.
 
 ---
 
 ## Safe Backup via PACLI
 
-PACLI (Privileged Access Command Line Interface) is CyberArk's command-line tool for Vault operations, including data export.
+We can't confirm that PACLI exports can be used to restore a Vault, so **don't use them as backups**.
 
 ### Install and Configure PACLI
 
-```cmd
-REM PACLI is installed as part of the CyberArk SDK package
-REM Set PACLI path
-SET PACLIPATH=C:\Program Files (x86)\CyberArk\ApplicationPasswordSdk\
+!!! danger "These steps were removed"
+    We couldn't confirm them in the vendor's documentation, and a mistake here could
+    **lose every password in the Vault**. Don't use saved or printed copies.
 
-REM Initialize PACLI session
-PACLI INIT
-
-REM Define Vault connection
-PACLI DEFINEVAULT VAULT="ProductionVault" ADDRESS="192.168.10.10" PORT=1858 PREAUTH=YES
-
-REM Logon (use a dedicated backup service account with auditor/vault admin permissions)
-PACLI LOGON VAULT="ProductionVault" USER="BackupUser" PASSWORD="<password>"
-```
+Don't use `PACLI` exports as your Vault backup. The old example also put a password in the command. Use the official guide for **your exact version and setup**, or contact [vendor support](https://support.paloaltonetworks.com/). CyberArk is now part of Palo Alto Networks, and the products are called [Idira](https://www.paloaltonetworks.com/idira).
 
 ### Export a Single Safe
 
-```cmd
-REM Export all files and accounts from a Safe to a local directory
-PACLI EXPORTSAFE VAULT="ProductionVault" SAFE="IT-Admins" ^
-  FOLDER="Root" LOCALFOLDER="C:\VaultBackup\Safes\IT-Admins\" ^
-  INCLUDESUBFOLDERS=YES
+!!! danger "These steps were removed"
+    We couldn't confirm them in the vendor's documentation, and a mistake here could
+    **lose every password in the Vault**. Don't use saved or printed copies.
 
-REM Logoff and terminate
-PACLI LOGOFF VAULT="ProductionVault"
-PACLI TERM
-```
+Exported files can contain secrets that the Vault **no longer protects**. If anyone used the old steps, find the files and tell your security team. They can decide which passwords to change and how to remove the files.
 
 ### Bulk Safe Export Script
 
-```powershell
-# Export all Safes via PACLI (PowerShell wrapper)
-$VaultName    = "ProductionVault"
-$VaultAddress = "192.168.10.10"
-$BackupUser   = "BackupUser"
-$BackupPass   = "VaultBackupPassword"
-$BackupRoot   = "C:\VaultBackup\$(Get-Date -Format 'yyyy-MM-dd')"
+!!! danger "These steps were removed"
+    We couldn't confirm them in the vendor's documentation, and a mistake here could
+    **lose every password in the Vault**. Don't use saved or printed copies.
 
-& PACLI INIT
-& PACLI DEFINEVAULT VAULT=$VaultName ADDRESS=$VaultAddress PORT=1858 PREAUTH=YES
-& PACLI LOGON VAULT=$VaultName USER=$BackupUser PASSWORD=$BackupPass
-
-# Get list of all Safes
-$SafeList = & PACLI SAFESLIST VAULT=$VaultName OUTPUT="(NAME)" |
-  Select-String -Pattern '^\S+' | ForEach-Object { $_.Matches[0].Value }
-
-foreach ($Safe in $SafeList) {
-    $SafeBackupPath = Join-Path $BackupRoot "Safes\$Safe"
-    New-Item -ItemType Directory -Path $SafeBackupPath -Force | Out-Null
-
-    & PACLI EXPORTSAFE VAULT=$VaultName SAFE=$Safe FOLDER="Root" `
-        LOCALFOLDER=$SafeBackupPath INCLUDESUBFOLDERS=YES
-
-    Write-Host "Exported Safe: $Safe"
-}
-
-& PACLI LOGOFF VAULT=$VaultName
-& PACLI TERM
-
-Write-Host "Vault backup complete: $BackupRoot"
-```
+The old script had a password in it and didn't check whether each export worked. **It always said the backup was complete.** Don't rely on its backups, and change the password if it was ever real.
 
 ---
 
@@ -190,32 +149,8 @@ Platform definitions, safe templates, and LDAP/user configurations should be exp
 
 ### Export Platforms
 
-```text
-PVWA → Administration → Platform Management → Export Platform → Download ZIP
-```
+A list of platforms **isn't a backup of their settings**. The old example only saved a list, and it had a password in the command. Use the official guide for **your exact version and setup**, or contact [vendor support](https://support.paloaltonetworks.com/). CyberArk is now part of Palo Alto Networks, and the products are called [Idira](https://www.paloaltonetworks.com/idira).
 
-Or via REST API:
-
-```bash
-# Authenticate
-TOKEN=$(curl -s -X POST https://pvwa.corp.example.com/PasswordVault/API/auth/CyberArk/Logon \
-  -H "Content-Type: application/json" \
-  -d '{"username":"BackupUser","password":"VaultBackupPassword"}' | tr -d '"')
-
-# Get all platforms
-curl -s -H "Authorization: $TOKEN" \
-  https://pvwa.corp.example.com/PasswordVault/API/Platforms?Active=true \
-  -o vault-platforms-backup.json
-
-# Logoff
-curl -s -X POST -H "Authorization: $TOKEN" \
-  https://pvwa.corp.example.com/PasswordVault/API/auth/Logoff
-```
-
-
-```text title="Expected output"
-{"CyberArkLogonResult":"eyJQVldhVG9rZW4iOiJFQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB
-```
 ---
 
 ## Disaster Recovery (DR) Vault Configuration
@@ -228,34 +163,15 @@ CyberArk's built-in DR solution replicates the Vault database to a secondary Vau
 
 ### DR Vault dbparm.ini Settings (Primary)
 
-```ini
-[Main]
-VaultID=ProductionVault
-Address=192.168.10.10
+!!! danger "These steps were removed"
+    We couldn't confirm them in the vendor's documentation, and a mistake here could
+    **lose every password in the Vault**. Don't use saved or printed copies.
 
-[DR]
-EnableDR=Yes
-DRUser=DR_User
-DRPassword=<encrypted>
-DRSyncInterval=60         ; seconds between sync cycles
-DRRetention=168           ; hours of transaction log retention
-BackupVaultAddress=192.168.20.10
-BackupVaultPort=1858
-```
+Don't copy the old settings into `dbparm.ini` or any other Vault file. If anyone did, ask vendor support to check that file **before the Vault is restarted**. Use the official guide for **your exact version and setup**, or contact [vendor support](https://support.paloaltonetworks.com/). CyberArk is now part of Palo Alto Networks, and the products are called [Idira](https://www.paloaltonetworks.com/idira).
 
 ### Verify DR Replication Status
 
-From the Vault server console or PrivateArk Client:
-
-```text
-Administration → Vault Parameters → DR Replication
-```
-
-Or check the PrivateArk Server log:
-
-```cmd
-type "C:\PrivateArk\Server\Logs\ITALog.log" | findstr /I "DR replication"
-```
+Finding the words "DR replication" in a log doesn't prove that the data is current. Ask vendor support how to check that replication is working and up to date on your version. Set up alerts for delays, and test failover in a planned exercise. Use the official guide for **your exact version and setup**, or contact [vendor support](https://support.paloaltonetworks.com/). CyberArk is now part of Palo Alto Networks, and the products are called [Idira](https://www.paloaltonetworks.com/idira).
 
 ---
 
@@ -263,64 +179,28 @@ type "C:\PrivateArk\Server\Logs\ITALog.log" | findstr /I "DR replication"
 
 ### Prerequisites
 
-- Server key (`server.key`, `recpub.key`, `recprv.key`) from secure storage
-- Vault backup files (PACLI export or VSS snapshot)
-- Fresh OS installation with matching CyberArk Vault version installed
+- Vendor support is involved, and the restore steps match your exact version
+- A supported backup that you've test restored, with its matching keys
+- The live or failed Vault is **kept unchanged** until the restored one has been checked
+- An isolated place to restore to, so two live Vaults can't run at once
 
 ### Restore Steps
 
-**Step 1 — Install CyberArk Vault Software**
+!!! danger "These steps were removed"
+    We couldn't confirm them in the vendor's documentation, and a mistake here could
+    **lose every password in the Vault**. Don't use saved or printed copies.
 
-Install the same Vault version as the backed-up environment. Do not start the service yet.
+The old steps copied files **over the Vault's database folder** without checking the backup first. They also put the recovery private key on the server and typed an administrator password in a command.
 
-**Step 2 — Restore the Server Key**
+If the Vault has failed:
 
-```cmd
-REM Copy key files to the Vault installation directory
-xcopy E:\VaultKeyBackup\server.key  "C:\PrivateArk\Server\" /Y
-xcopy E:\VaultKeyBackup\recpub.key  "C:\PrivateArk\Server\" /Y
-xcopy E:\VaultKeyBackup\recprv.key  "C:\PrivateArk\Server\" /Y
-xcopy E:\VaultKeyBackup\dbparm.ini  "C:\PrivateArk\Server\conf\" /Y
-```
+1. **Contact vendor support before you change anything.**
+2. Keep the server, disks, logs and backups as they are.
+3. Make sure only one Vault can go live.
+4. Use your approved emergency access for urgent work, and record every use.
+5. Follow support's steps for your version.
 
-**Step 3 — Restore the Vault Database**
-
-If restoring from a VSS/filesystem snapshot:
-
-```cmd
-REM Stop PrivateArk if running
-net stop "PrivateArk Server"
-
-REM Replace Vault database directory with backup copy
-robocopy "E:\VaultDBBackup\" "C:\PrivateArk\Server\Database\" /E /COPYALL /R:3
-```
-
-If restoring from PACLI export, start the Vault with an empty database, then re-import:
-
-```cmd
-net start "PrivateArk Server"
-```
-
-Then use PACLI IMPORTSAFE to re-import each Safe:
-
-```cmd
-PACLI INIT
-PACLI DEFINEVAULT VAULT="ProductionVault" ADDRESS="127.0.0.1" PORT=1858
-PACLI LOGON VAULT="ProductionVault" USER="Administrator" PASSWORD="<admin-password>"
-
-PACLI ADDSAFE VAULT="ProductionVault" SAFE="IT-Admins" ...
-PACLI IMPORTSAFE VAULT="ProductionVault" SAFE="IT-Admins" ^
-  LOCALFOLDER="C:\VaultBackup\Safes\IT-Admins\" INCLUDESUBFOLDERS=YES
-
-PACLI LOGOFF VAULT="ProductionVault"
-PACLI TERM
-```
-
-**Step 4 — Start and Validate**
-
-```cmd
-net start "PrivateArk Server"
-```
+Use the official guide for **your exact version and setup**, or contact [vendor support](https://support.paloaltonetworks.com/). CyberArk is now part of Palo Alto Networks, and the products are called [Idira](https://www.paloaltonetworks.com/idira).
 
 ---
 
@@ -330,33 +210,21 @@ Use this procedure when the primary Vault is unrecoverable and the DR Vault must
 
 ### Failover Steps
 
-1. **Confirm primary Vault is unreachable** — check network, hypervisor, service status.
+!!! danger "These steps were removed"
+    We couldn't confirm them in the vendor's documentation, and a mistake here could
+    **lose every password in the Vault**. Don't use saved or printed copies.
 
-2. **Activate the DR Vault:**
+**Don't edit `dbparm.ini` to fail over.** The sources we found disagreed about the failover settings, so we haven't listed any. A mistake could leave you with **no working Vault, or with two live Vaults**.
 
-   Log on to the DR Vault server. Run:
+Before an emergency, get written steps for your version from vendor support, and test them. They should cover:
 
-   ```cmd
-   REM From the DR Vault server
-   net stop "PrivateArk Server"
+- How to check how current the DR data is, and what you could lose
+- How to be **certain** the main Vault is offline and can't come back by itself
+- The exact failover steps, and who approves them
+- How to reconnect PVWA, CPM, PSM and other apps
+- **How to switch back** without losing changes made on the DR Vault
 
-   REM Edit dbparm.ini: change EnableDR=Yes to EnableDR=No (promote to primary)
-   notepad "C:\PrivateArk\Server\conf\dbparm.ini"
-   REM Set: EnableDR=No
-
-   net start "PrivateArk Server"
-   ```
-
-3. **Update DNS / load balancer** to point the Vault VIP to the DR Vault IP.
-
-4. **Reconnect CPM, PSM, and PVWA** — update `Vault.ini` on each component to point to the DR Vault address.
-
-5. **Verify component connectivity:**
-
-```cmd
-REM From the PVWA server — test Vault connection
-"C:\Program Files (x86)\CyberArk\Password Vault Web Access\Services\CyberArkIISAppPool\bin\PasswordVaultWebAccessTester.exe"
-```
+Use the official guide for **your exact version and setup**, or contact [vendor support](https://support.paloaltonetworks.com/). CyberArk is now part of Palo Alto Networks, and the products are called [Idira](https://www.paloaltonetworks.com/idira).
 
 ---
 
@@ -370,7 +238,7 @@ REM From the PVWA server — test Vault connection
 | Accounts retrievable | Open a Safe, view password | Password retrieved |
 | CPM connectivity | PVWA → Monitoring → CPM | Status: Connected |
 | PSM connectivity | PVWA → Monitoring → PSM | Status: Connected |
-| DR replication restored | Check `ITALog.log` for DR sync | "DR sync completed" |
+| DR replication restored | Follow the vendor's steps for your version | Working and up to date |
 | Audit log continuity | PVWA → Reports → Audit | No gaps in events |
 
 ---
@@ -379,11 +247,10 @@ REM From the PVWA server — test Vault connection
 
 | Item | Frequency | Retention | Storage Location |
 |---|---|---|---|
-| Server key (cold copy) | At key generation / rotation | Indefinite | Fireproof safe (dual-control) |
-| PACLI Safe export | Daily | 30 days | Encrypted, off-site |
-| DR Vault replication | Continuous (every 60s) | 168 hours | DR site |
+| Keys | When they change, and at each recovery test | Follow vendor and company rules | Separate, protected places; two-person access |
+| Vault backup (vendor's method) | Based on how much data you can afford to lose | Follow company rules | Encrypted and off-site |
+| DR Vault replication (not a backup) | Follow the vendor's guide | Not a backup | DR site |
 | PVWA platform export | After any platform change | 6 months | Encrypted archive |
-| Vault metadata (REST) | Weekly | 90 days | Encrypted, off-site |
 
 ---
 

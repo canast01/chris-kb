@@ -134,7 +134,7 @@ Add-PASAccount `
     -accountName "vcenter01-svc-cyberark" `
     -platformID "VMware-vCenter" `
     -SafeName "VMware-vCenter-Accounts" `
-    -secret (ConvertTo-SecureString "InitialPassword!" -AsPlainText -Force) `
+    -secret (Read-Host "Account password" -AsSecureString) `
     -automaticManagementEnabled $true
 ```
 
