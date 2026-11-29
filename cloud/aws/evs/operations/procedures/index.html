@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS — Procedures", "url": "https://chrisanastasiadis.com/cloud/aws/evs/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "EVS operational procedures: adding and removing hosts, host replacement, vSAN rebalance, NSX-T segment and edge cluster management, VCF password rotation...", "dateModified": "2026-07-13", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS — Procedures", "url": "https://chrisanastasiadis.com/cloud/aws/evs/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "EVS operational procedures: adding and removing hosts, host replacement, vSAN rebalance, NSX-T segment and edge cluster management, VCF password rotation...", "dateModified": "2026-11-29", "datePublished": "2026-06-07"}</script>
   
 
   
@@ -8724,7 +8724,7 @@
 <div class="kb-summary">
 EVS operational procedures: adding and removing hosts, host replacement, vSAN rebalance, NSX-T segment and edge cluster management, VCF password rotation, vSAN storage policy updates, and HCX migration workflows.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
@@ -8737,8 +8737,8 @@ EVS operational procedures: adding and removing hosts, host replacement, vSAN re
 <hr />
 <h2 id="remove-a-host">Remove a Host<a class="headerlink" href="#remove-a-host" title="Permanent link">&para;</a></h2>
 <p><img alt="Remove a Host diagram: Pre-check: verify ≥4 hosts remain after removal, vSphere Maintenance Mode with vSAN full data evacuation" src="kroki-generated-3f9b6b37-877d-361b-bb56-dd0dd3e2e7c9.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># 1. Verify vSAN has enough hosts remaining (minimum 3 after removal; 4 for FTT=1 with full tolerance)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>evs<span class="w"> </span>list-environment-hosts<span class="w"> </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span>--query<span class="w"> </span><span class="s1">'length(hostSummaries)'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># 1. Verify vSAN has enough hosts remaining (keep the VCF topology minimum; Broadcom recommends 4+ for production)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>evs<span class="w"> </span>list-environment-hosts<span class="w"> </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span>--query<span class="w"> </span><span class="s1">'length(environmentHosts)'</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># 2. Put host in maintenance mode with full data evacuation (PowerCLI)</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>Set-VMHost<span class="w"> </span>-VMHost<span class="w"> </span><span class="s2">"evs-host-01.vcf.internal"</span><span class="w"> </span>-State<span class="w"> </span>Maintenance<span class="w"> </span>-Evacuate<span class="w"> </span><span class="nv">$true</span>
@@ -8747,37 +8747,20 @@ EVS operational procedures: adding and removing hosts, host replacement, vSAN re
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># 3. Wait for vSAN resync to complete (BytesToSync = 0)</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>Get-VsanResyncDashboard<span class="w"> </span>-Cluster<span class="w"> </span><span class="o">(</span>Get-Cluster<span class="o">)</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>BytesToSync,<span class="w"> </span>ActiveTasks
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># 4. Delete host via EVS API</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>aws<span class="w"> </span>evs<span class="w"> </span>delete-environment-host<span class="w"> </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span>--host-id<span class="w"> </span>host-xxx
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># 5. Verify host is gone from host list</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>aws<span class="w"> </span>evs<span class="w"> </span>list-environment-hosts<span class="w"> </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'hostSummaries[*].[hostId,hostName,state]'</span><span class="w"> </span>--output<span class="w"> </span>table
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># 6. Verify vSAN rebalance on remaining hosts</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>Get-VsanResyncDashboard<span class="w"> </span>-Cluster<span class="w"> </span><span class="o">(</span>Get-Cluster<span class="o">)</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>BytesToSync,<span class="w"> </span>RecoveryETA
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># 4. Decommission the host in SDDC Manager (remove from cluster, then decommission),</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1">#    then delete it via the EVS API (the command takes the host name)</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>aws<span class="w"> </span>evs<span class="w"> </span>delete-environment-host<span class="w"> </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span>--host-name<span class="w"> </span>evs-host-01
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># 5. Verify host is gone from host list</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>aws<span class="w"> </span>evs<span class="w"> </span>list-environment-hosts<span class="w"> </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environmentHosts[*].[hostName,hostState]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># 6. Verify vSAN rebalance on remaining hosts</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>Get-VsanResyncDashboard<span class="w"> </span>-Cluster<span class="w"> </span><span class="o">(</span>Get-Cluster<span class="o">)</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>BytesToSync,<span class="w"> </span>RecoveryETA
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>3
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>(no output — command completes silently)
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>BytesToSync ActiveTasks
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>----------- -----------
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>          0           0
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>(no output — command completes silently)
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>-----------------------------------------
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>|  hostId      |  hostName           |  state      |
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>-----------------------------------------
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>|  host-yyy    |  evs-host-02.vcf... |  ACTIVE     |
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>|  host-zzz    |  evs-host-03.vcf... |  ACTIVE     |
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>|  host-www    |  evs-host-04.vcf... |  ACTIVE     |
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>-----------------------------------------
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>BytesToSync RecoveryETA
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>----------- -----------
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>          0  00:00:00
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/evs-env-delete-host.html
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>(step 1 prints the host count; after step 4 the host is no longer listed or shows hostState DELETED;
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a> BytesToSync must read 0 before and after the removal)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8790,16 +8773,16 @@ EVS operational procedures: adding and removing hosts, host replacement, vSAN re
 </thead>
 <tbody>
 <tr>
-<td><code>The host has 2 remaining hosts. Minimum 3 required for vSAN cluster.</code></td>
-<td>Verify cluster size before removal or adjust FTT policy; use <code>aws evs describe-environment --environment-id $ENV_ID</code> to confirm host count.</td>
+<td>vSAN cannot evacuate data (too few remaining hosts for the storage policy)</td>
+<td>Verify cluster size before removal or adjust FTT policy; use <code>aws evs list-environment-hosts --environment-id $ENV_ID</code> to confirm host count.</td>
 </tr>
 <tr>
 <td><code>Set-VMHost : The object 'evs-host-01.vcf.internal' cannot be found.</code></td>
 <td>Verify the exact hostname with <code>Get-VMHost | Select Name</code> and ensure vCenter connectivity with <code>Test-VcenterConnection</code>.</td>
 </tr>
 <tr>
-<td><code>An error occurred (ResourceNotFound) when calling the DeleteEnvironmentHost operation: Host host-xxx not found.</code></td>
-<td>Confirm the correct host ID from <code>aws evs list-environment-hosts</code> output and ensure the host is in maintenance mode before deletion.</td>
+<td><code>ResourceNotFoundException</code> from DeleteEnvironmentHost</td>
+<td>Confirm the exact <code>hostName</code> from <code>aws evs list-environment-hosts</code> output and ensure the host is in maintenance mode and decommissioned before deletion.</td>
 </tr>
 </tbody>
 </table>
@@ -8807,51 +8790,29 @@ EVS operational procedures: adding and removing hosts, host replacement, vSAN re
 <h2 id="add-a-host">Add a Host<a class="headerlink" href="#add-a-host" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># 1. Verify current cluster capacity before adding</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>aws<span class="w"> </span>evs<span class="w"> </span>list-environment-hosts<span class="w"> </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'hostSummaries[*].state'</span><span class="w"> </span>--output<span class="w"> </span>text
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environmentHosts[*].hostState'</span><span class="w"> </span>--output<span class="w"> </span>text
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># 2. Request new host via AWS EVS API</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>aws<span class="w"> </span>evs<span class="w"> </span>create-environment-host<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>--host<span class="w"> </span><span class="s1">'{"instanceType":"i4i.metal","keyName":"evs-cluster-key"}'</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># 3. Monitor host provisioning (takes ~30-60 min)</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>watch<span class="w"> </span>-n<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="s1">'aws evs list-environment-hosts --environment-id $ENV_ID \</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="s1">  --query "hostSummaries[*].[hostId,state]" --output table'</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># 4. Once host state = CREATED, verify it appears in vCenter</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c1"># vCenter → Cluster → Hosts → new host should be Connected</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="c1"># 5. Verify vSAN automatically adds the host disk groups</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>Get-VsanDiskGroup<span class="w"> </span><span class="p">|</span><span class="w"> </span>Where-Object<span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nv">$_</span>.VMHost.Name<span class="w"> </span>-eq<span class="w"> </span><span class="s2">"new-host.vcf.internal"</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="c1"># 6. Allow vSAN to rebalance (may take 1-4 hours depending on data volume)</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>Get-VsanResyncDashboard<span class="w"> </span>-Cluster<span class="w"> </span><span class="o">(</span>Get-Cluster<span class="o">)</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>BytesToSync
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># 2. Request new host via AWS EVS API (create DNS A/PTR records for it first;</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1">#    hostName, keyName and instanceType are all required)</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>aws<span class="w"> </span>evs<span class="w"> </span>create-environment-host<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--host<span class="w"> </span><span class="s1">'{"hostName":"evs-host-05","instanceType":"i4i.metal","keyName":"evs-cluster-key"}'</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># 3. Monitor host provisioning (takes ~30-60 min)</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>watch<span class="w"> </span>-n<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="s1">'aws evs list-environment-hosts --environment-id $ENV_ID \</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="s1">  --query "environmentHosts[*].[hostName,hostState]" --output table'</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c1"># 4. Once hostState = CREATED, commission the host and add it to the</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1">#    cluster in SDDC Manager (VCF 5.2.x); it then appears in vCenter</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="c1"># 5. Verify vSAN automatically adds the host disk groups</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>Get-VsanDiskGroup<span class="w"> </span><span class="p">|</span><span class="w"> </span>Where-Object<span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nv">$_</span>.VMHost.Name<span class="w"> </span>-eq<span class="w"> </span><span class="s2">"new-host.vcf.internal"</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="c1"># 6. Allow vSAN to rebalance (may take 1-4 hours depending on data volume)</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>Get-VsanResyncDashboard<span class="w"> </span>-Cluster<span class="w"> </span><span class="o">(</span>Get-Cluster<span class="o">)</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>BytesToSync
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ACTIVE  ACTIVE  ACTIVE  ACTIVE  ACTIVE
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>{
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    "hostId": "host-evs-0847",
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    "state": "PROVISIONING"
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>}
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Every 30.0s: aws evs list-environment-hosts --environment-id env-prod-cluster-01 ...
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>hostId              state
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>──────────────────  ──────────────
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>host-evs-0842       CREATED
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>host-evs-0843       CREATED
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>host-evs-0844       CREATED
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>host-evs-0845       CREATED
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>host-evs-0847       CREATED
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>CanonicalName                 : /vmfs/volumes/vsan:52d4a8c1-8f2e-4c2a-91b3-7e3c9a2f1d48
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>Disks                         : {naa.55cd2e404bd3c4a1, naa.55cd2e404bd3c4a2}
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>IsSsd                         : True
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>VMHost                        : new-host.vcf.internal
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>DiskCount                     : 2
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>BytesToSync : 847293456384
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>ResyncRate  : 12582912
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>TimeRemaining : 67200
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/evs-env-create-host.html
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>(the new host moves from hostState CREATING to CREATED; vSAN then resyncs until BytesToSync is 0)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8864,8 +8825,8 @@ EVS operational procedures: adding and removing hosts, host replacement, vSAN re
 </thead>
 <tbody>
 <tr>
-<td><code>An error occurred (InvalidEnvironmentId) when calling the ListEnvironmentHosts operation: The environment ID 'env-prod-cluster-01' does not exist or you do not have access.</code></td>
-<td>Verify the environment ID with <code>aws evs list-environments</code> and ensure your IAM role has <code>evs:ListEnvironmentHosts</code> permissions.</td>
+<td><code>ResourceNotFoundException</code> or <code>ValidationException</code> from ListEnvironmentHosts</td>
+<td>Verify the environment ID (format <code>env-</code> plus 10 alphanumeric characters) with <code>aws evs list-environments</code> and ensure your IAM role has <code>evs:ListEnvironmentHosts</code> permissions.</td>
 </tr>
 <tr>
 <td><code>error: watch: command not found</code></td>
@@ -8879,11 +8840,11 @@ EVS operational procedures: adding and removing hosts, host replacement, vSAN re
 </table>
 </div>
 <h2 id="host-replacement-aws-initiated">Host Replacement (AWS-Initiated)<a class="headerlink" href="#host-replacement-aws-initiated" title="Permanent link">&para;</a></h2>
-<p>AWS performs the physical host replacement when a bare-metal host fails a hardware health check. AWS will notify you when the replacement host is available. Your responsibility is the VMware layer.</p>
-<p><strong>Trigger:</strong> AWS notifies via EVS event or CloudWatch alarm that a host has been replaced.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># 1. Confirm the new host appears in the EVS host list with state = ACTIVE</span>
+<p>AWS does not replace EVS hosts for you. AWS performs scheduled maintenance on the underlying EC2 bare-metal instances and notifies you in advance (email and AWS Health event) of system-maintenance and instance-retirement events; you monitor host health and replace a host before the event or after a failure. For VCF 5.2.x: create the new host with the EVS console or <code>aws evs create-environment-host</code>, move it into the cluster in SDDC Manager, then delete the old host. Replace a host with local storage before the event — an EC2 reboot loses the vSAN data on its instance store. See <a href="https://docs.aws.amazon.com/evs/latest/userguide/evs-host-maintenance.html">Host maintenance and retirement events</a> and <a href="https://docs.aws.amazon.com/evs/latest/userguide/host-replace-evs-deployed.html">Replace a host (EVS-deployed)</a>.</p>
+<p><strong>Trigger:</strong> an AWS Health scheduled event for the host's EC2 instance, or a failed EC2 status check (CloudWatch alarm).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># 1. Confirm the new host appears in the EVS host list with hostState = CREATED</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>aws<span class="w"> </span>evs<span class="w"> </span>list-environment-hosts<span class="w"> </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'hostSummaries[*].[hostId,hostName,state]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environmentHosts[*].[hostName,hostState]'</span><span class="w"> </span>--output<span class="w"> </span>table
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># 2. Verify the new host appears in vCenter as Connected</span>
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># vCenter → Hosts and Clusters → new host should be present and Connected</span>
@@ -8916,33 +8877,8 @@ EVS operational procedures: adding and removing hosts, host replacement, vSAN re
 <a id="__codelineno-4-33" name="__codelineno-4-33" href="#__codelineno-4-33"></a><span class="c1"># 7. Verify VMs have been rebalanced via DRS (if DRS is set to Fully Automated)</span>
 <a id="__codelineno-4-34" name="__codelineno-4-34" href="#__codelineno-4-34"></a>Get-VM<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>Name,<span class="w"> </span>VMHost<span class="w"> </span><span class="p">|</span><span class="w"> </span>Sort<span class="w"> </span>VMHost
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>---------------------------------------------------------------------------
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>|                        hostId                        |   hostName    | state  |
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>|---------------------------------------------------------------------------|
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>| host-12a4f8c9-7e2b-4d91-a3c2-9f1e8b6c5d3a          | esx-prod-04   | ACTIVE |
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>| host-98b3e7d2-1c4a-4f6b-8e9d-2a5c7b1f3e6h          | esx-prod-05   | ACTIVE |
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>---------------------------------------------------------------------------
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>VMHost                                    CacheDisks CapacityDisks
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>------                                    ---------- ---------------
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>esx-prod-04.corp.local                             2             10
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>esx-prod-05.corp.local                             2             10
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>BytesToSync ActiveTasks RecoveryETA
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>----------- ----------- -----------
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>          0           0 00:00:00
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>esx-prod-04.corp.local Success
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>esx-prod-05.corp.local Success
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>Name                                      VMHost
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>----                                      ------
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>prod-web-01                               esx-prod-01.corp.local
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>prod-web-02                               esx-prod-04.corp.local
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>prod-app-03                               esx-prod-02.corp.local
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>prod-app-04                               esx-prod-04.corp.local
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>prod-db-01                                esx-prod-03.corp.local
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>prod-db-02                                esx-prod-05.corp.local
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/host-replace-evs-deployed.html
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>(the new host shows hostState CREATED; BytesToSync reaches 0; its NSX transport node state is success)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9046,142 +8982,63 @@ EVS operational procedures: adding and removing hosts, host replacement, vSAN re
 </div>
 <p>After rotation completes, update any external automation or scripts that reference VCF credentials.</p>
 <h2 id="nsx-t-edge-cluster-scale-out">NSX-T Edge Cluster Scale-Out<a class="headerlink" href="#nsx-t-edge-cluster-scale-out" title="Permanent link">&para;</a></h2>
-<p>Add Edge nodes when workloads have high North-South throughput requirements, or when existing Edge nodes are CPU or bandwidth saturated.</p>
-<p><strong>When to scale out:</strong> Edge node CPU sustained above 70%, or when adding gateway services (load balancers, NAT) that require additional capacity.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Step 1: Deploy a new Edge VM from SDDC Manager or NSX Manager</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># SDDC Manager handles Edge deployment in VCF environments — use SDDC Manager UI</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># SDDC Manager → Workload Domains → Cluster → Add Edge Node</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># If adding manually via NSX Manager (non-VCF-managed):</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># NSX Manager → System → Fabric → Nodes → Edge Transport Nodes → Add Node</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Select form factor: Large (16 vCPU, 64 GB RAM recommended for production)</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Assign uplink profiles and transport zones matching existing Edge nodes</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># Step 2: Once Edge node is deployed, verify it appears as a transport node</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="nv">$NSX_PASS</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">  </span><span class="s2">"</span><span class="nv">$NSX_URL</span><span class="s2">/api/v1/transport-nodes?node_types=EdgeNode"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="s2">import sys, json</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="s2">d = json.load(sys.stdin)</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="s2">for n in d.get('results', []):</span>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="s2">    print(n['display_name'], n.get('state',''))</span>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="s2">"</span>
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="c1"># Step 3: Add the new Edge node to the existing Edge Cluster</span>
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="c1"># Get existing Edge Cluster ID</span>
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a><span class="nv">EDGE_CLUSTER_ID</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="nv">$NSX_PASS</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a><span class="w">  </span><span class="s2">"</span><span class="nv">$NSX_URL</span><span class="s2">/api/v1/edge-clusters"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; d=json.load(sys.stdin); print(d['results'][0]['id'])"</span><span class="k">)</span>
-<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a>
-<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a><span class="c1"># Get new Edge node transport node ID</span>
-<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a><span class="nv">NEW_EDGE_TN_ID</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="nv">$NSX_PASS</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-28" name="__codelineno-8-28" href="#__codelineno-8-28"></a><span class="w">  </span><span class="s2">"</span><span class="nv">$NSX_URL</span><span class="s2">/api/v1/transport-nodes?node_types=EdgeNode"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-29" name="__codelineno-8-29" href="#__codelineno-8-29"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; d=json.load(sys.stdin); [print(n['id']) for n in d['results'] if 'new-edge' in n['display_name']]"</span><span class="k">)</span>
-<a id="__codelineno-8-30" name="__codelineno-8-30" href="#__codelineno-8-30"></a>
-<a id="__codelineno-8-31" name="__codelineno-8-31" href="#__codelineno-8-31"></a><span class="c1"># Add member to Edge Cluster via PUT (full replacement of member list)</span>
-<a id="__codelineno-8-32" name="__codelineno-8-32" href="#__codelineno-8-32"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="nv">$NSX_PASS</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-33" name="__codelineno-8-33" href="#__codelineno-8-33"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-34" name="__codelineno-8-34" href="#__codelineno-8-34"></a><span class="w">  </span><span class="s2">"</span><span class="nv">$NSX_URL</span><span class="s2">/api/v1/edge-clusters/</span><span class="si">${</span><span class="nv">EDGE_CLUSTER_ID</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-35" name="__codelineno-8-35" href="#__codelineno-8-35"></a><span class="w">  </span>-d<span class="w"> </span><span class="s2">"{</span>
-<a id="__codelineno-8-36" name="__codelineno-8-36" href="#__codelineno-8-36"></a><span class="s2">    \"members\": [</span>
-<a id="__codelineno-8-37" name="__codelineno-8-37" href="#__codelineno-8-37"></a><span class="s2">      {\"transport_node_id\": \"&lt;existing-edge-tn-id&gt;\"},</span>
-<a id="__codelineno-8-38" name="__codelineno-8-38" href="#__codelineno-8-38"></a><span class="s2">      {\"transport_node_id\": \"</span><span class="si">${</span><span class="nv">NEW_EDGE_TN_ID</span><span class="si">}</span><span class="s2">\"}</span>
-<a id="__codelineno-8-39" name="__codelineno-8-39" href="#__codelineno-8-39"></a><span class="s2">    ]</span>
-<a id="__codelineno-8-40" name="__codelineno-8-40" href="#__codelineno-8-40"></a><span class="s2">  }"</span>
-<a id="__codelineno-8-41" name="__codelineno-8-41" href="#__codelineno-8-41"></a>
-<a id="__codelineno-8-42" name="__codelineno-8-42" href="#__codelineno-8-42"></a><span class="c1"># Step 4: Verify Edge Cluster member count and status</span>
-<a id="__codelineno-8-43" name="__codelineno-8-43" href="#__codelineno-8-43"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="nv">$NSX_PASS</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-44" name="__codelineno-8-44" href="#__codelineno-8-44"></a><span class="w">  </span><span class="s2">"</span><span class="nv">$NSX_URL</span><span class="s2">/api/v1/edge-clusters/</span><span class="si">${</span><span class="nv">EDGE_CLUSTER_ID</span><span class="si">}</span><span class="s2">/status"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-45" name="__codelineno-8-45" href="#__codelineno-8-45"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; d=json.load(sys.stdin); print(d.get('member_statuses',[]))"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>edge-01 UP
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>edge-02 UP
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>new-edge-01 UP
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>edge-cluster-1
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>tn-edge-02-uuid-a1b2c3d4e5f6
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>[{'transport_node_id': 'tn-edge-01-uuid-9x8y7z6w5v4u', 'status': 'UP', 'realtime_status': 'REALIZED'}, {'transport_node_id': 'tn-edge-02-uuid-a1b2c3d4e5f6', 'status': 'UP', 'realtime_status': 'REALIZED'}]
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>jq: error (at &lt;stdin&gt;:0): Cannot index array with string "results"</code></td>
-<td>Verify NSX_URL is correct and the API endpoint is returning valid JSON; test with <code>curl -sk -u "admin:$NSX_PASS" "$NSX_URL/api/v1/edge-clusters" | head -20</code>.</td>
-</tr>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add <code>-k</code> flag to curl command or configure NSX Manager certificate in your CA bundle; the <code>-sk</code> flags should suppress this but verify NSX_URL uses https.</td>
-</tr>
-<tr>
-<td><code>ValueError: No JSON object could be decoded</code></td>
-<td>Ensure NSX_PASS is set correctly and the admin user has API permissions; test authentication with <code>curl -sk -u "admin:$NSX_PASS" "$NSX_URL/api/v1/transport-nodes" -w "\n%{http_code}\n"</code> to check for 401 responses.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Not supported on Amazon EVS. EVS supports one Tier-0 gateway per environment, on one NSX Edge cluster with two Edge nodes in Active/Standby mode, so you can't add Edge nodes to that cluster to scale north-south throughput. Size the two Edge nodes instead (AWS recommends the Large form factor). In EVS-deployed environments, don't modify the Tier-0/Tier-1 gateways or the Edge node VMs that Amazon EVS created. See <a href="https://docs.aws.amazon.com/evs/latest/userguide/plan-nsx-design.html">Plan NSX Edge and VPC Route Server design</a> and <a href="https://docs.aws.amazon.com/evs/latest/userguide/evs-lifecycle-mgmt.html">Update and upgrade</a>.</p>
 <h2 id="vsan-storage-policy-update">vSAN Storage Policy Update<a class="headerlink" href="#vsan-storage-policy-update" title="Permanent link">&para;</a></h2>
 <p>Storage policies (SPBM) control the data protection level for VM objects. Update policies when changing FTT, RAID type, or adding encryption requirements.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Step 1: Create a new SPBM policy via PowerCLI</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nv">$policy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>New-SpbmStoragePolicy<span class="w"> </span>-Name<span class="w"> </span><span class="s2">"EVS-FTT2-RAID1"</span><span class="w"> </span>-Description<span class="w"> </span><span class="s2">"FTT=2 RAID-1 mirroring"</span><span class="w"> </span><span class="sb">`</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span>-AnyOfRuleSets<span class="w"> </span>@<span class="o">(</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">    </span>New-SpbmRuleSet<span class="w"> </span>-AllOfRules<span class="w"> </span>@<span class="o">(</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">      </span>New-SpbmRule<span class="w"> </span>-Capability<span class="w"> </span><span class="o">(</span>Get-SpbmCapability<span class="w"> </span>-Name<span class="w"> </span><span class="s2">"VSAN.hostFailuresToTolerate"</span><span class="o">)</span><span class="w"> </span>-Value<span class="w"> </span><span class="m">2</span>,
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">      </span>New-SpbmRule<span class="w"> </span>-Capability<span class="w"> </span><span class="o">(</span>Get-SpbmCapability<span class="w"> </span>-Name<span class="w"> </span><span class="s2">"VSAN.replicaPreference"</span><span class="o">)</span><span class="w"> </span>-Value<span class="w"> </span><span class="s2">"RAID-1 (Mirroring) - Performance"</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">    </span><span class="o">)</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">  </span><span class="o">)</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c1"># Step 2: Check compliance of existing VMs against the new policy</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>Get-VM<span class="w"> </span><span class="p">|</span><span class="w"> </span>Get-SpbmEntityConfiguration<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="sb">`</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">  </span>Select<span class="w"> </span>Entity,<span class="w"> </span>StoragePolicy,<span class="w"> </span>@<span class="o">{</span><span class="nv">N</span><span class="o">=</span><span class="s2">"Compliant"</span><span class="p">;</span><span class="nv">E</span><span class="o">={</span><span class="nv">$_</span>.ComplianceStatus<span class="o">}}</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="c1"># Step 3: Apply the new policy to a specific VM</span>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="nv">$vm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-VM<span class="w"> </span>-Name<span class="w"> </span><span class="s2">"myvm"</span>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>Set-SpbmEntityConfiguration<span class="w"> </span>-Configuration<span class="w"> </span><span class="o">(</span>Get-SpbmEntityConfiguration<span class="w"> </span><span class="nv">$vm</span><span class="o">)</span><span class="w"> </span><span class="sb">`</span>
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="w">  </span>-StoragePolicy<span class="w"> </span><span class="nv">$policy</span>
-<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a>
-<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="c1"># Step 4: Apply policy to all VMDKs of a VM</span>
-<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a>Get-VM<span class="w"> </span>-Name<span class="w"> </span><span class="s2">"myvm"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Get-HardDisk<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="sb">`</span>
-<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a><span class="w">  </span>Set-SpbmEntityConfiguration<span class="w"> </span>-StoragePolicy<span class="w"> </span><span class="nv">$policy</span>
-<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a>
-<a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a><span class="c1"># Step 5: Check compliance status after applying</span>
-<a id="__codelineno-10-24" name="__codelineno-10-24" href="#__codelineno-10-24"></a>Get-VM<span class="w"> </span>-Name<span class="w"> </span><span class="s2">"myvm"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Get-SpbmEntityConfiguration<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="sb">`</span>
-<a id="__codelineno-10-25" name="__codelineno-10-25" href="#__codelineno-10-25"></a><span class="w">  </span>Select<span class="w"> </span>Entity,<span class="w"> </span>StoragePolicy,<span class="w"> </span>ComplianceStatus
-<a id="__codelineno-10-26" name="__codelineno-10-26" href="#__codelineno-10-26"></a>
-<a id="__codelineno-10-27" name="__codelineno-10-27" href="#__codelineno-10-27"></a><span class="c1"># Step 6: Run a cluster-wide compliance check</span>
-<a id="__codelineno-10-28" name="__codelineno-10-28" href="#__codelineno-10-28"></a>Get-Cluster<span class="w"> </span>-Name<span class="w"> </span><span class="s2">"EVS-Management-Cluster"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Get-VM<span class="w"> </span><span class="p">|</span><span class="w"> </span>Get-SpbmEntityConfiguration<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="sb">`</span>
-<a id="__codelineno-10-29" name="__codelineno-10-29" href="#__codelineno-10-29"></a><span class="w">  </span>Where-Object<span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nv">$_</span>.ComplianceStatus<span class="w"> </span>-ne<span class="w"> </span><span class="s2">"compliant"</span><span class="w"> </span><span class="o">}</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="sb">`</span>
-<a id="__codelineno-10-30" name="__codelineno-10-30" href="#__codelineno-10-30"></a><span class="w">  </span>Select<span class="w"> </span>Entity,<span class="w"> </span>StoragePolicy,<span class="w"> </span>ComplianceStatus
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Step 1: Create a new SPBM policy via PowerCLI</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nv">$policy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>New-SpbmStoragePolicy<span class="w"> </span>-Name<span class="w"> </span><span class="s2">"EVS-FTT2-RAID1"</span><span class="w"> </span>-Description<span class="w"> </span><span class="s2">"FTT=2 RAID-1 mirroring"</span><span class="w"> </span><span class="sb">`</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span>-AnyOfRuleSets<span class="w"> </span>@<span class="o">(</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">    </span>New-SpbmRuleSet<span class="w"> </span>-AllOfRules<span class="w"> </span>@<span class="o">(</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">      </span>New-SpbmRule<span class="w"> </span>-Capability<span class="w"> </span><span class="o">(</span>Get-SpbmCapability<span class="w"> </span>-Name<span class="w"> </span><span class="s2">"VSAN.hostFailuresToTolerate"</span><span class="o">)</span><span class="w"> </span>-Value<span class="w"> </span><span class="m">2</span>,
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">      </span>New-SpbmRule<span class="w"> </span>-Capability<span class="w"> </span><span class="o">(</span>Get-SpbmCapability<span class="w"> </span>-Name<span class="w"> </span><span class="s2">"VSAN.replicaPreference"</span><span class="o">)</span><span class="w"> </span>-Value<span class="w"> </span><span class="s2">"RAID-1 (Mirroring) - Performance"</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">    </span><span class="o">)</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">  </span><span class="o">)</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># Step 2: Check compliance of existing VMs against the new policy</span>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>Get-VM<span class="w"> </span><span class="p">|</span><span class="w"> </span>Get-SpbmEntityConfiguration<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="sb">`</span>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">  </span>Select<span class="w"> </span>Entity,<span class="w"> </span>StoragePolicy,<span class="w"> </span>@<span class="o">{</span><span class="nv">N</span><span class="o">=</span><span class="s2">"Compliant"</span><span class="p">;</span><span class="nv">E</span><span class="o">={</span><span class="nv">$_</span>.ComplianceStatus<span class="o">}}</span>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="c1"># Step 3: Apply the new policy to a specific VM</span>
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="nv">$vm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-VM<span class="w"> </span>-Name<span class="w"> </span><span class="s2">"myvm"</span>
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>Set-SpbmEntityConfiguration<span class="w"> </span>-Configuration<span class="w"> </span><span class="o">(</span>Get-SpbmEntityConfiguration<span class="w"> </span><span class="nv">$vm</span><span class="o">)</span><span class="w"> </span><span class="sb">`</span>
+<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="w">  </span>-StoragePolicy<span class="w"> </span><span class="nv">$policy</span>
+<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>
+<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="c1"># Step 4: Apply policy to all VMDKs of a VM</span>
+<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>Get-VM<span class="w"> </span>-Name<span class="w"> </span><span class="s2">"myvm"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Get-HardDisk<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="sb">`</span>
+<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="w">  </span>Set-SpbmEntityConfiguration<span class="w"> </span>-StoragePolicy<span class="w"> </span><span class="nv">$policy</span>
+<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a>
+<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a><span class="c1"># Step 5: Check compliance status after applying</span>
+<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a>Get-VM<span class="w"> </span>-Name<span class="w"> </span><span class="s2">"myvm"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Get-SpbmEntityConfiguration<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="sb">`</span>
+<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a><span class="w">  </span>Select<span class="w"> </span>Entity,<span class="w"> </span>StoragePolicy,<span class="w"> </span>ComplianceStatus
+<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a>
+<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a><span class="c1"># Step 6: Run a cluster-wide compliance check</span>
+<a id="__codelineno-8-28" name="__codelineno-8-28" href="#__codelineno-8-28"></a>Get-Cluster<span class="w"> </span>-Name<span class="w"> </span><span class="s2">"EVS-Management-Cluster"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Get-VM<span class="w"> </span><span class="p">|</span><span class="w"> </span>Get-SpbmEntityConfiguration<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="sb">`</span>
+<a id="__codelineno-8-29" name="__codelineno-8-29" href="#__codelineno-8-29"></a><span class="w">  </span>Where-Object<span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nv">$_</span>.ComplianceStatus<span class="w"> </span>-ne<span class="w"> </span><span class="s2">"compliant"</span><span class="w"> </span><span class="o">}</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="sb">`</span>
+<a id="__codelineno-8-30" name="__codelineno-8-30" href="#__codelineno-8-30"></a><span class="w">  </span>Select<span class="w"> </span>Entity,<span class="w"> </span>StoragePolicy,<span class="w"> </span>ComplianceStatus
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Name                          : EVS-FTT2-RAID1
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>Description                   : FTT=2 RAID-1 mirroring
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>ResourceType                  : Storage
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>CreationTime                  : 2024-01-15 14:32:18
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>ModifiedTime                  : 2024-01-15 14:32:18
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>Entity                         StoragePolicy              Compliant
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>------                         ---------------            ---------
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>myvm                           vSAN Default Policy        compliant
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>web-app-01                     EVS-FTT2-RAID1             compliant
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>db-server-02                   vSAN Default Policy        nonCompliant
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>cache-node-03                  EVS-FTT2-RAID1             compliant
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>...
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>Entity                         StoragePolicy              ComplianceStatus
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>------                         ---------------            -----------------
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>myvm                           EVS-FTT2-RAID1             compliant
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>
-<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a>Entity                         StoragePolicy              ComplianceStatus
-<a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a>------                         ---------------            -----------------
-<a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a>db-server-02                   EVS-FTT2-RAID1             nonCompliant
-<a id="__codelineno-11-22" name="__codelineno-11-22" href="#__codelineno-11-22"></a>legacy-app-vm                  vSAN Default Policy        nonCompliant
-<a id="__codelineno-11-23" name="__codelineno-11-23" href="#__codelineno-11-23"></a>backup-staging-01              EVS-FTT2-RAID1             nonCompliant
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Name                          : EVS-FTT2-RAID1
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>Description                   : FTT=2 RAID-1 mirroring
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>ResourceType                  : Storage
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>CreationTime                  : 2024-01-15 14:32:18
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>ModifiedTime                  : 2024-01-15 14:32:18
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>Entity                         StoragePolicy              Compliant
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>------                         ---------------            ---------
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>myvm                           vSAN Default Policy        compliant
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>web-app-01                     EVS-FTT2-RAID1             compliant
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>db-server-02                   vSAN Default Policy        nonCompliant
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>cache-node-03                  EVS-FTT2-RAID1             compliant
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>...
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>
+<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>Entity                         StoragePolicy              ComplianceStatus
+<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>------                         ---------------            -----------------
+<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>myvm                           EVS-FTT2-RAID1             compliant
+<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>
+<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>Entity                         StoragePolicy              ComplianceStatus
+<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>------                         ---------------            -----------------
+<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>db-server-02                   EVS-FTT2-RAID1             nonCompliant
+<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>legacy-app-vm                  vSAN Default Policy        nonCompliant
+<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>backup-staging-01              EVS-FTT2-RAID1             nonCompliant
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9209,38 +9066,38 @@ EVS operational procedures: adding and removing hosts, host replacement, vSAN re
 </table>
 </div>
 <h2 id="nsx-t-segment-management">NSX-T Segment Management<a class="headerlink" href="#nsx-t-segment-management" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Create a new logical segment (workload network)</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="nv">$NSX_PASSWORD</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"</span><span class="nv">$NSX_URL</span><span class="s2">/api/v1/logical-switches"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="s1">    "display_name": "workload-web-01",</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="s1">    "transport_zone_id": "&lt;overlay-tz-id&gt;",</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="s1">    "replication_mode": "MTEP",</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="s1">    "admin_state": "UP",</span>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="s1">    "vni": 70001</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="s1">  }'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="c1"># Attach segment to T1 router (via router port)</span>
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="c1"># Recommended: do this via NSX-T UI for first-time config; use API for automation</span>
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a><span class="c1"># Update distributed firewall policy to allow new segment</span>
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a><span class="c1"># NSX-T → Security → Distributed Firewall → Add rule targeting new segment group</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Create a new logical segment (workload network)</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span><span class="s2">"admin:</span><span class="nv">$NSX_PASSWORD</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"</span><span class="nv">$NSX_URL</span><span class="s2">/api/v1/logical-switches"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="s1">    "display_name": "workload-web-01",</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="s1">    "transport_zone_id": "&lt;overlay-tz-id&gt;",</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="s1">    "replication_mode": "MTEP",</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="s1">    "admin_state": "UP",</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="s1">    "vni": 70001</span>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="s1">  }'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="c1"># Attach segment to T1 router (via router port)</span>
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="c1"># Recommended: do this via NSX-T UI for first-time config; use API for automation</span>
+<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>
+<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="c1"># Update distributed firewall policy to allow new segment</span>
+<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="c1"># NSX-T → Security → Distributed Firewall → Add rule targeting new segment group</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>{
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>  "id": "logical-switch-70001",
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>  "display_name": "workload-web-01",
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>  "transport_zone_id": "tz-overlay-prod-01",
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>  "replication_mode": "MTEP",
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>  "admin_state": "UP",
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>  "vni": 70001,
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>  "resource_type": "LogicalSwitch",
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>  "_create_time": 1699564823456,
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>  "_last_modified_time": 1699564823456,
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>  "_system_owned": false,
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>  "_protection": "NOT_PROTECTED",
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>  "revision": 0
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>}
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>{
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>  "id": "logical-switch-70001",
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>  "display_name": "workload-web-01",
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>  "transport_zone_id": "tz-overlay-prod-01",
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>  "replication_mode": "MTEP",
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>  "admin_state": "UP",
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>  "vni": 70001,
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>  "resource_type": "LogicalSwitch",
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>  "_create_time": 1699564823456,
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>  "_last_modified_time": 1699564823456,
+<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>  "_system_owned": false,
+<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>  "_protection": "NOT_PROTECTED",
+<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>  "revision": 0
+<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>}
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9268,35 +9125,35 @@ EVS operational procedures: adding and removing hosts, host replacement, vSAN re
 </table>
 </div>
 <h2 id="vsan-rebalance">vSAN Rebalance<a class="headerlink" href="#vsan-rebalance" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Trigger manual vSAN rebalance (PowerCLI)</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nv">$cluster</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-Cluster<span class="w"> </span>-Name<span class="w"> </span><span class="s2">"EVS-Management-Cluster"</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Check current vSAN disk balance across hosts</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="nv">$vsanHealth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-VsanView<span class="w"> </span>-Id<span class="w"> </span><span class="s2">"VsanVcClusterHealthSystem-vsan-cluster-health-system"</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="nv">$health</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">$vsanHealth</span>.QueryVsanClusterHealthSummary<span class="o">(</span><span class="nv">$cluster</span>.Id,<span class="nv">$null</span>,<span class="nv">$null</span>,<span class="nv">$true</span>,<span class="nv">$null</span>,<span class="nv">$null</span>,<span class="s2">"defaultView"</span><span class="o">)</span>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="nv">$health</span>.Groups<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>GroupName,<span class="w"> </span>GroupHealth
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="c1"># Trigger proactive rebalance via vSAN API</span>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>Invoke-VsanCommand<span class="w"> </span>-Cluster<span class="w"> </span><span class="nv">$cluster</span><span class="w"> </span>-VsanCommand<span class="w"> </span><span class="s2">"proactive-rebalance start"</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="c1"># Monitor rebalance progress</span>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>Get-VsanResyncDashboard<span class="w"> </span>-Cluster<span class="w"> </span><span class="nv">$cluster</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>BytesToSync,<span class="w"> </span>ActiveTasks,<span class="w"> </span>RecoveryETA
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Trigger manual vSAN rebalance (PowerCLI)</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="nv">$cluster</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-Cluster<span class="w"> </span>-Name<span class="w"> </span><span class="s2">"EVS-Management-Cluster"</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Check current vSAN disk balance across hosts</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="nv">$vsanHealth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Get-VsanView<span class="w"> </span>-Id<span class="w"> </span><span class="s2">"VsanVcClusterHealthSystem-vsan-cluster-health-system"</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="nv">$health</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">$vsanHealth</span>.QueryVsanClusterHealthSummary<span class="o">(</span><span class="nv">$cluster</span>.Id,<span class="nv">$null</span>,<span class="nv">$null</span>,<span class="nv">$true</span>,<span class="nv">$null</span>,<span class="nv">$null</span>,<span class="s2">"defaultView"</span><span class="o">)</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="nv">$health</span>.Groups<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>GroupName,<span class="w"> </span>GroupHealth
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="c1"># Trigger proactive rebalance via vSAN API</span>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>Invoke-VsanCommand<span class="w"> </span>-Cluster<span class="w"> </span><span class="nv">$cluster</span><span class="w"> </span>-VsanCommand<span class="w"> </span><span class="s2">"proactive-rebalance start"</span>
+<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>
+<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="c1"># Monitor rebalance progress</span>
+<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>Get-VsanResyncDashboard<span class="w"> </span>-Cluster<span class="w"> </span><span class="nv">$cluster</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>BytesToSync,<span class="w"> </span>ActiveTasks,<span class="w"> </span>RecoveryETA
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>GroupName                          GroupHealth
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>---------                          -----------
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>Capacity                           Healthy
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>Performance                        Healthy
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>Network                            Healthy
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>Disk Balance                        Warning
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>Memory                              Healthy
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>Proactive rebalance initiated on cluster EVS-Management-Cluster
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>Rebalance job ID: 4a7c9e2f-b1d3-4e8a-9f2c-5d6e7f8a9b0c
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>Status: In Progress
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>BytesToSync                        ActiveTasks    RecoveryETA
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>-----------                        -----------    -----------
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>847.3 GB                           12             00:45:23
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>GroupName                          GroupHealth
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>---------                          -----------
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>Capacity                           Healthy
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>Performance                        Healthy
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>Network                            Healthy
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>Disk Balance                        Warning
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>Memory                              Healthy
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>Proactive rebalance initiated on cluster EVS-Management-Cluster
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>Rebalance job ID: 4a7c9e2f-b1d3-4e8a-9f2c-5d6e7f8a9b0c
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>Status: In Progress
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>BytesToSync                        ActiveTasks    RecoveryETA
+<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>-----------                        -----------    -----------
+<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>847.3 GB                           12             00:45:23
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9320,24 +9177,24 @@ EVS operational procedures: adding and removing hosts, host replacement, vSAN re
 </table>
 </div>
 <h2 id="hcx-migration-procedure">HCX Migration Procedure<a class="headerlink" href="#hcx-migration-procedure" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Pre-migration checks:</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="c1"># 1. Verify HCX service mesh is Green</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="c1"># 2. Confirm Direct Connect bandwidth is adequate (1 Gbps for live vMotion)</span>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># 3. Verify L2 network extension (NE) is active for the VM network</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="c1"># 4. Check that destination vSAN has sufficient free capacity</span>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="c1"># Migrate a VM via HCX vMotion (zero-downtime)</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="c1"># HCX UI → Migration → Migrate VMs</span>
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="c1">#   Source site: on-premises</span>
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="c1">#   Destination site: EVS</span>
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a><span class="c1">#   Migration type: vMotion</span>
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a><span class="c1">#   Target datastore: vsanDatastore</span>
-<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="c1">#   Target network: same as source (via NE) or new segment</span>
-<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a>
-<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a><span class="c1"># Post-migration:</span>
-<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a><span class="c1"># 1. Verify VM is reachable at same IP (if NE used)</span>
-<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a><span class="c1"># 2. Check vSAN policy applied to migrated VM</span>
-<a id="__codelineno-16-18" name="__codelineno-16-18" href="#__codelineno-16-18"></a><span class="c1"># 3. Remove NE for migrated networks once all VMs are moved</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Pre-migration checks:</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="c1"># 1. Verify HCX service mesh is Green</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1"># 2. Confirm Direct Connect bandwidth is adequate (1 Gbps for live vMotion)</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># 3. Verify L2 network extension (NE) is active for the VM network</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="c1"># 4. Check that destination vSAN has sufficient free capacity</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Migrate a VM via HCX vMotion (zero-downtime)</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="c1"># HCX UI → Migration → Migrate VMs</span>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="c1">#   Source site: on-premises</span>
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="c1">#   Destination site: EVS</span>
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="c1">#   Migration type: vMotion</span>
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="c1">#   Target datastore: vsanDatastore</span>
+<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="c1">#   Target network: same as source (via NE) or new segment</span>
+<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>
+<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a><span class="c1"># Post-migration:</span>
+<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="c1"># 1. Verify VM is reachable at same IP (if NE used)</span>
+<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="c1"># 2. Check vSAN policy applied to migrated VM</span>
+<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a><span class="c1"># 3. Remove NE for migrated networks once all VMs are moved</span>
 </code></pre></div>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9374,7 +9231,7 @@ EVS operational procedures: adding and removing hosts, host replacement, vSAN re
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

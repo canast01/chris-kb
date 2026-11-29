@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Access Control", "url": "https://chrisanastasiadis.com/automation/terraform/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Access Control reference covering Terraform RBAC and Backend Access Model, Least Privilege IAM for Terraform, Workspace and Environment Separation, Access...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Access Control", "url": "https://chrisanastasiadis.com/automation/terraform/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Access Control reference covering Terraform RBAC and Backend Access Model, Least Privilege IAM for Terraform, Workspace and Environment Separation, Access...", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7398,29 +7398,33 @@
 <div class="kb-summary">
 Access Control reference covering Terraform RBAC and Backend Access Model, Least Privilege IAM for Terraform, Workspace and Environment Separation, Access Control Reference.
 
-*Applies to: Terraform 1.x*
+*Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
 </div>
 
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Provider credentials configured (<code>terraform login</code> or env vars)</li>
+<li><strong>Access:</strong> Provider credentials configured (env vars or credential files; <code>terraform login</code> only stores an HCP Terraform / Terraform Enterprise API token)</li>
 <li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
 <li><strong>Rollback plan:</strong> document current state before any security control change</li>
 <li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
 </ul>
 <hr />
 <h2 id="terraform-rbac-and-backend-access-model">Terraform RBAC and Backend Access Model<a class="headerlink" href="#terraform-rbac-and-backend-access-model" title="Permanent link">&para;</a></h2>
-<p><img alt="Terraform RBAC and Backend Access Model diagram: CI/CD Runner (GitHub Actions / GitLab), IAM Role: terraform-automation (least privilege)" src="kroki-generated-e61a2532-91c3-382c-968d-a9401f6b003a.svg" /></p>
+<p><img alt="Terraform RBAC and Backend Access Model diagram: CI/CD Runner (GitHub Actions / GitLab), IAM Role: terraform-automation (least privilege)" src="kroki-generated-3d6dbc3e-e062-3896-9d05-cc592a028c2c.svg" /></p>
 <h2 id="workspace-and-environment-separation">Workspace and Environment Separation<a class="headerlink" href="#workspace-and-environment-separation" title="Permanent link">&para;</a></h2>
 <p>Use separate credentials and backends per environment to prevent a staging Terraform run from modifying production.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Use workspace-specific state paths</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">terraform</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="kr">backend</span><span class="w"> </span><span class="nv">"s3"</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="na">bucket</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"myorg-terraform-state"</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="na">key</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="s2">"env/${terraform.workspace}/terraform.tfstate"</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="na">region</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"eu-west-1"</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Workspace-specific state paths: backend blocks cannot reference named values</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># (variables, locals, terraform.workspace). The S3 backend stores non-default</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># workspaces at &lt;workspace_key_prefix&gt;/&lt;workspace_name&gt;/&lt;key&gt; automatically.</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">terraform</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="kr">backend</span><span class="w"> </span><span class="nv">"s3"</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="na">bucket</span><span class="w">               </span><span class="o">=</span><span class="w"> </span><span class="s2">"myorg-terraform-state"</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="na">key</span><span class="w">                  </span><span class="o">=</span><span class="w"> </span><span class="s2">"terraform.tfstate"</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="na">workspace_key_prefix</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"env"</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="na">region</span><span class="w">               </span><span class="o">=</span><span class="w"> </span><span class="s2">"eu-west-1"</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="na">use_lockfile</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="p">}</span>
 </code></pre></div>
 <h2 id="access-control-reference">Access Control Reference<a class="headerlink" href="#access-control-reference" title="Permanent link">&para;</a></h2>
 <table>
@@ -7437,7 +7441,7 @@ Access Control reference covering Terraform RBAC and Backend Access Model, Least
 </tr>
 <tr>
 <td>State locking</td>
-<td>DynamoDB or equivalent backend locking enabled</td>
+<td>S3 <code>use_lockfile = true</code> (DynamoDB locking is deprecated) or equivalent backend locking enabled</td>
 </tr>
 <tr>
 <td>IAM role</td>
@@ -7482,7 +7486,7 @@ Access Control reference covering Terraform RBAC and Backend Access Model, Least
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS — Escalation", "url": "https://chrisanastasiadis.com/cloud/aws/evs/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS support escalation for EVS: severity levels, required data for support cases, joint VMware/AWS ticket coordination, and TAM escalation for...", "dateModified": "2026-07-13", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS — Escalation", "url": "https://chrisanastasiadis.com/cloud/aws/evs/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AWS support escalation for EVS: severity levels, required data for support cases, joint VMware/AWS ticket coordination, and TAM escalation for...", "dateModified": "2026-11-29", "datePublished": "2026-06-07"}</script>
   
 
   
@@ -8618,7 +8618,7 @@
 <div class="kb-summary">
 AWS support escalation for EVS: severity levels, required data for support cases, joint VMware/AWS ticket coordination, and TAM escalation for production-critical issues.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 <p><img alt="Amazon EVS — Escalation" src="../../../../../assets/cloud-aws-evs-troubleshooting-escalation.svg" /></p>
 <p><img alt="Amazon EVS — Escalation diagram: Case Routing Matrix, Severity Levels, AWS Support Case Requirements, VMware Support Case Requirements" src="kroki-generated-12d4d36f-9728-3acf-a395-46462b27d9ea.svg" /></p>
@@ -8651,24 +8651,24 @@ AWS support escalation for EVS: severity levels, required data for support cases
 </tr>
 <tr>
 <td>vSAN data loss risk (object inaccessible)</td>
-<td>VMware/Broadcom GSS</td>
+<td>AWS Support (also Broadcom GSS with your Broadcom entitlement)</td>
 <td>VMware TAM / Duty Manager</td>
 <td>Yes if EVS host or ENI is also failed</td>
 </tr>
 <tr>
 <td>NSX-T control plane down (Manager VMs unreachable)</td>
-<td>VMware/Broadcom GSS</td>
+<td>AWS Support (also Broadcom GSS with your Broadcom entitlement)</td>
 <td>VMware TAM</td>
 <td>Yes if vSAN or host failure contributed</td>
 </tr>
 <tr>
 <td>HCX migration failure</td>
-<td>AWS Support (DX/network layer) + VMware GSS (HCX layer)</td>
+<td>AWS Support (also Broadcom GSS for the HCX layer)</td>
 <td>Both TAMs</td>
 <td>Always — HCX spans both</td>
 </tr>
 <tr>
-<td>EVS API error (InternalServerException)</td>
+<td>EVS API error (InternalFailure / ServiceUnavailable)</td>
 <td>AWS Support</td>
 <td>AWS TAM after 1 hour</td>
 <td>No</td>
@@ -8681,19 +8681,19 @@ AWS support escalation for EVS: severity levels, required data for support cases
 </tr>
 <tr>
 <td>SDDC Manager workflow stuck</td>
-<td>VMware/Broadcom GSS</td>
+<td>AWS Support (also Broadcom GSS with your Broadcom entitlement)</td>
 <td>VMware TAM</td>
 <td>No</td>
 </tr>
 <tr>
 <td>vCenter unreachable (not vSAN-related)</td>
-<td>VMware/Broadcom GSS</td>
+<td>AWS Support (also Broadcom GSS with your Broadcom entitlement)</td>
 <td>VMware TAM</td>
 <td>No</td>
 </tr>
 </tbody>
 </table>
-<p>When an issue involves both infrastructure and software (e.g., a host failure that triggered vSAN degradation which then caused NSX-T Manager VMs to lose storage), open cases with both vendors simultaneously and share case IDs between them. AWS and VMware/Broadcom have a joint escalation process for EVS specifically.</p>
+<p>When an issue involves both infrastructure and software (e.g., a host failure that triggered vSAN degradation which then caused NSX-T Manager VMs to lose storage), open the AWS Support case first and, if you also open a Broadcom case, share case IDs between them. Per <a href="https://docs.aws.amazon.com/evs/latest/userguide/get-help.html">Get help from AWS Support and Broadcom</a>, AWS Support covers Amazon EVS, its infrastructure and VCF (including VCF configuration, HCX and NSX); Broadcom is an optional second contact with your Broadcom entitlement, and the contact for VCF subscriptions and license keys.</p>
 <h2 id="severity-levels">Severity Levels<a class="headerlink" href="#severity-levels" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -8707,7 +8707,7 @@ AWS support escalation for EVS: severity levels, required data for support cases
 <tr>
 <td>Critical</td>
 <td>Production cluster down; business-critical workloads unavailable</td>
-<td>15 min (Business/Enterprise)</td>
+<td>15 min (Enterprise)</td>
 </tr>
 <tr>
 <td>High</td>
@@ -8731,10 +8731,10 @@ AWS support escalation for EVS: severity levels, required data for support cases
 <p>Always include this data when opening an EVS case with AWS. Missing information causes round-trip delays averaging 4-6 hours per exchange.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># 1. EVS environment and host IDs</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>evs<span class="w"> </span>get-environment<span class="w"> </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'[environment.environmentName, environment.state]'</span><span class="w"> </span>--output<span class="w"> </span>text
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'[environment.environmentName, environment.environmentState, environment.environmentStatus]'</span><span class="w"> </span>--output<span class="w"> </span>text
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>aws<span class="w"> </span>evs<span class="w"> </span>list-environment-hosts<span class="w"> </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'hostSummaries[*].[hostId,instanceType,state]'</span><span class="w"> </span>--output<span class="w"> </span>table
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environmentHosts[*].[hostName,ec2InstanceId,instanceType,hostState]'</span><span class="w"> </span>--output<span class="w"> </span>table
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># 2. CloudTrail export (last 24 hours of EVS events)</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>aws<span class="w"> </span>cloudtrail<span class="w"> </span>lookup-events<span class="w"> </span><span class="se">\</span>
@@ -8745,7 +8745,7 @@ AWS support escalation for EVS: severity levels, required data for support cases
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># 3. EC2 instance status for EVS hosts</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-instance-status<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>--instance-ids<span class="w"> </span><span class="k">$(</span>aws<span class="w"> </span>evs<span class="w"> </span>list-environment-hosts<span class="w"> </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">    </span>--query<span class="w"> </span><span class="s1">'hostSummaries[*].hostId'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">    </span>--query<span class="w"> </span><span class="s1">'environmentHosts[*].ec2InstanceId'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>--output<span class="w"> </span>json<span class="w"> </span>&gt;<span class="w"> </span>ec2-instance-status.json
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1"># 4. VPC and subnet configuration</span>
@@ -8755,40 +8755,36 @@ AWS support escalation for EVS: severity levels, required data for support cases
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="c1"># 5. Symptom timeline: when did the issue start? what changed?</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="c1"># Include: last successful operation timestamp, first error observed, any DX/VPN changes</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>prod-analytics-env  ACTIVE
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>hostId                          instanceType    state
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>──────────────────────────────  ──────────────  ───────
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>host-0a7f2c1b9e4d5f3a          m5.2xlarge      RUNNING
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>host-1b8e3d2c0f5e6g4b          m5.2xlarge      RUNNING
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>host-2c9f4e3d1g6f7h5c          m5.xlarge       STOPPED
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>host-3d0g5f4e2h7g8i6d          m5.2xlarge      RUNNING
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>{
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>  "Events": [
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    {
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>      "EventId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>      "EventName": "CreateEnvironment",
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>      "EventSource": "evs.amazonaws.com",
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>      "EventTime": "2024-01-15T14:32:18Z",
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>      "Username": "arn:aws:iam::123456789012:user/devops-admin"
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    },
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    {
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>      "EventId": "b2c3d4e5-f6g7-8901-bcde-f12345678901",
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>      "EventName": "UpdateEnvironmentHosts",
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>      "EventSource": "evs.amazonaws.com",
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>      "EventTime": "2024-01-15T18:47:52Z",
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>      "Username": "arn:aws:iam::123456789012:role/EVSAutomation"
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>    }
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>  ],
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>  "ResponseMetadata": {
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>    "RequestId": "req-9f8e7d6c5b4a3210",
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>    "HTTPStatusCode": 200
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>  }
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>}
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>(output written to ec2-instance-status.json)
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>(output written to vpc-subnets.json)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>(environment and host output varies: environmentState CREATED, environmentStatus PASSED/FAILED;
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a> one row per host with a bare-metal instanceType such as i4i.metal or r7i.metal-24xl —
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a> see https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html)
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>{
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>  "Events": [
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    {
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>      "EventId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>      "EventName": "CreateEnvironment",
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>      "EventSource": "evs.amazonaws.com",
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>      "EventTime": "2024-01-15T14:32:18Z",
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>      "Username": "arn:aws:iam::123456789012:user/devops-admin"
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    },
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    {
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>      "EventId": "b2c3d4e5-f6g7-8901-bcde-f12345678901",
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>      "EventName": "UpdateEnvironmentHosts",
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>      "EventSource": "evs.amazonaws.com",
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>      "EventTime": "2024-01-15T18:47:52Z",
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>      "Username": "arn:aws:iam::123456789012:role/EVSAutomation"
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>    }
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>  ],
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>  "ResponseMetadata": {
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>    "RequestId": "req-9f8e7d6c5b4a3210",
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>    "HTTPStatusCode": 200
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>  }
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>}
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>(output written to ec2-instance-status.json)
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>(output written to vpc-subnets.json)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8993,37 +8989,19 @@ AWS support escalation for EVS: severity levels, required data for support cases
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># OR via AWS Support API:</span>
 <a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>aws<span class="w"> </span>support<span class="w"> </span>create-case<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span>--subject<span class="w"> </span><span class="s2">"EVS Production Cluster Outage - Environment </span><span class="nv">$ENV_ID</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span>--service-code<span class="w"> </span><span class="s2">"aws-elastic-vmware-service"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span>--service-code<span class="w"> </span><span class="s2">"&lt;evs-service-code&gt;"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">  </span>--severity-code<span class="w"> </span><span class="s2">"critical"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">  </span>--category-code<span class="w"> </span><span class="s2">"general-guidance"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">  </span>--communication-body<span class="w"> </span><span class="s2">"Environment ID: </span><span class="nv">$ENV_ID</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="s2">Host IDs: &lt;list&gt;</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="s2">Host names / EC2 instance IDs: &lt;list&gt;</span>
 <a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="s2">Issue: &lt;description&gt;</span>
 <a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="s2">Impact: Production workloads unavailable since &lt;timestamp&gt;</span>
 <a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="s2">Steps taken: &lt;what has been tried&gt;</span>
 <a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>
 <a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="s2">CloudTrail export attached. EC2 instance status attached."</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>{
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    "caseId": "case-1234567890abcdef0",
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    "displayId": "us-east-1/1234567890",
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    "subject": "EVS Production Cluster Outage - Environment prod-evs-cluster-02",
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>    "status": "opened",
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>    "serviceCode": "aws-elastic-vmware-service",
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>    "severityCode": "critical",
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>    "submittedBy": "arn:aws:iam::123456789012:user/admin-user",
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>    "timeCreated": "2024-01-15T14:32:18.000Z",
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>    "recentCommunications": {
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>        "communications": [
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>            {
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>                "body": "Environment ID: prod-evs-cluster-02\nHost IDs: h-0a1b2c3d4e5f6g7h8, h-1i2j3k4l5m6n7o8p9\nIssue: Cluster nodes unreachable\nImpact: Production workloads unavailable since 2024-01-15T13:45:00Z\nSteps taken: Verified network connectivity, checked security groups\n\nCloudTrail export attached. EC2 instance status attached.",
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>                "submittedBy": "arn:aws:iam::123456789012:user/admin-user",
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>                "timeCreated": "2024-01-15T14:32:18.000Z",
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>                "attachmentSet": []
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>            }
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>        ]
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>    }
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>}
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Output varies; see https://docs.aws.amazon.com/cli/latest/reference/support/create-case.html
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>(the response returns the new caseId)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9036,16 +9014,16 @@ AWS support escalation for EVS: severity levels, required data for support cases
 </thead>
 <tbody>
 <tr>
-<td><code>An error occurred (ValidationException) when calling the CreateCase operation: Invalid severity code 'critical' for service 'aws-elastic-vmware-service'</code></td>
-<td>Use <code>--severity-code "urgent"</code> instead, as EVS support cases require the "urgent" severity level.</td>
+<td>Invalid severity code</td>
+<td>The <code>critical</code> severity requires an Enterprise-tier plan; use <code>urgent</code> on Business Support. List valid codes with <code>aws support describe-severity-levels</code>.</td>
 </tr>
 <tr>
 <td><code>An error occurred (AccessDeniedException) when calling the CreateCase operation: User is not authorized to perform: support:CreateCase</code></td>
 <td>Attach the <code>AWSSupportAccess</code> IAM policy to the user or role executing this command.</td>
 </tr>
 <tr>
-<td><code>An error occurred (InvalidParameterException) when calling the CreateCase operation: Service code 'aws-elastic-vmware-service' is not valid</code></td>
-<td>Verify the correct service code with <code>aws support describe-services --query 'services[?name==</code>VMware Cloud on AWS<code>]'</code> and use the returned serviceCode value.</td>
+<td>Invalid service code</td>
+<td>Look up the Amazon EVS service code with <code>aws support describe-services</code> and use the returned <code>code</code> value (do not use the VMware Cloud on AWS code — that is a different service).</td>
 </tr>
 </tbody>
 </table>
@@ -9081,7 +9059,7 @@ AWS support escalation for EVS: severity levels, required data for support cases
 </tr>
 </tbody>
 </table>
-<p>Enterprise Support is required for EVS production. Business Support is the minimum for non-production. Developer Support has no SLA for infrastructure issues.</p>
+<p>Amazon EVS requires an AWS Business, Enterprise On-Ramp, or Enterprise Support plan (<a href="https://docs.aws.amazon.com/evs/latest/userguide/get-help.html">Get help</a>); Developer and Basic plans are not sufficient. AWS Support covers EVS, its infrastructure and VCF; for VCF configuration or VMware products (HCX, NSX, VCF Operations) you can also contact Broadcom with your Broadcom entitlement, and VCF subscriptions/license keys go to Broadcom.</p>
 <p>To request TAM engagement on an existing case, add a case correspondence explicitly asking for TAM review: "Requesting TAM review — P1 production outage with no resolution progress in 4 hours." Your TAM will join the case within 30 minutes during business hours or can be reached directly by phone.</p>
 <h2 id="escalation-path">Escalation Path<a class="headerlink" href="#escalation-path" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>EVS Infrastructure Issue (host, ENI, VPC, DX):
@@ -9156,7 +9134,7 @@ AWS support escalation for EVS: severity levels, required data for support cases
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

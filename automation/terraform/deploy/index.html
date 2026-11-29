@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/automation/terraform/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-23", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/automation/terraform/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-29", "datePublished": "2026-06-04"}</script>
   
 
   
@@ -7147,7 +7147,7 @@
 <tbody>
 <tr>
 <td>Terraform</td>
-<td>1.6+ recommended</td>
+<td>Current release 1.17.2 (Nov 2026); S3 <code>use_lockfile</code> needs 1.11+</td>
 </tr>
 <tr>
 <td>Cloud CLI</td>
@@ -7173,20 +7173,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>brew<span class="w"> </span>tap<span class="w"> </span>hashicorp/tap
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>brew<span class="w"> </span>install<span class="w"> </span>hashicorp/tap/terraform
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>==&gt; Tapping hashicorp/tap
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Cloning into '/opt/homebrew/Library/Taps/hashicorp/homebrew-tap'...
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>remote: Enumerating objects: 1247, done.
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>remote: Counting objects: 100% (1247/1247), done.
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>remote: Compressing objects: 100% (892/892), done.
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>remote: Receiving objects: 100% (1247/1247), done.
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>==&gt; Cloned successfully
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>==&gt; Installing terraform from hashicorp/tap
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>==&gt; Downloading https://releases.hashicorp.com/terraform/1.7.4/terraform_1.7.4_darwin_arm64.zip
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>==&gt; Downloading from https://releases.hashicorp.com/terraform/1.7.4/terraform_1.7.4_darwin_arm64.zip
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>######################################################################## 100.0%
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>==&gt; Installing hashicorp/tap/terraform
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>==&gt; Pouring terraform--1.7.4.arm64_monterey.bottle.tar.gz
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>🍺  /opt/homebrew/Cellar/terraform/1.7.4: 6 files, 89.2MB
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies; see https://developer.hashicorp.com/terraform/install
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7211,24 +7198,10 @@
 </div>
 <p><strong>Linux (apt):</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>wget<span class="w"> </span>-O<span class="w"> </span>-<span class="w"> </span>https://apt.releases.hashicorp.com/gpg<span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>gpg<span class="w"> </span>--dearmor<span class="w"> </span>-o<span class="w"> </span>/usr/share/keyrings/hashicorp-archive-keyring.gpg
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com </span><span class="k">$(</span>lsb_release<span class="w"> </span>-cs<span class="k">)</span><span class="s2"> main"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>tee<span class="w"> </span>/etc/apt/sources.list.d/hashicorp.list
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"deb [arch=</span><span class="k">$(</span>dpkg<span class="w"> </span>--print-architecture<span class="k">)</span><span class="s2"> signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com </span><span class="k">$(</span>grep<span class="w"> </span>-oP<span class="w"> </span><span class="s1">'(?&lt;=UBUNTU_CODENAME=).*'</span><span class="w"> </span>/etc/os-release<span class="w"> </span><span class="o">||</span><span class="w"> </span>lsb_release<span class="w"> </span>-cs<span class="k">)</span><span class="s2"> main"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>tee<span class="w"> </span>/etc/apt/sources.list.d/hashicorp.list
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>sudo<span class="w"> </span>apt<span class="w"> </span>update<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>terraform
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>--2024-01-15 14:32:18--  https://apt.releases.hashicorp.com/gpg
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Resolving apt.releases.hashicorp.com (apt.releases.hashicorp.com)... 151.101.1.140, 151.101.65.140
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Connecting to apt.releases.hashicorp.com (apt.releases.hashicorp.com)|151.101.1.140|:443... connected.
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>HTTP request sent, awaiting response... 200 OK
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Length: 3149 (3.1K) [application/octet-stream]
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Saving to: 'STDOUT'
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com jammy main
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Hit:1 http://archive.ubuntu.com/ubuntu jammy InRelease
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>Hit:2 http://security.ubuntu.com/ubuntu jammy-security InRelease
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>Get:3 https://apt.releases.hashicorp.com jammy InRelease [7,234 B]
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>Get:4 https://apt.releases.hashicorp.com jammy/main amd64 Packages [32.5 kB]
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>Fetched 39.8 kB in 2s (18.2 kB/s)
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>Reading package lists... Done
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>Setting up terraform (1.7.4-1) ...
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>Processing triggers for man-db (2.10.2-1) ...
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies; see https://developer.hashicorp.com/terraform/install
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7252,14 +7225,10 @@
 </table>
 </div>
 <p><strong>Linux (binary download):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://releases.hashicorp.com/terraform/1.8.5/terraform_1.8.5_linux_amd64.zip<span class="w"> </span>-o<span class="w"> </span>terraform.zip
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://releases.hashicorp.com/terraform/1.17.2/terraform_1.17.2_linux_amd64.zip<span class="w"> </span>-o<span class="w"> </span>terraform.zip
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>unzip<span class="w"> </span>terraform.zip<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>mv<span class="w"> </span>terraform<span class="w"> </span>/usr/local/bin/
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>% Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>                                 Dload  Upload   Total   Spent    Left  Speed
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>100   102M  100   102M    0     0  8.2M      0  0:00:12 0:00:12 --:--:--  0:00:12
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>Archive:  terraform.zip
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  inflating: terraform
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies; see https://developer.hashicorp.com/terraform/install
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7289,11 +7258,8 @@
 <p>Verify installation:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>terraform<span class="w"> </span>version
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Terraform v1.5.7
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Terraform v1.17.2
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>on linux_amd64
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>Your version of Terraform is out of date! The newest version
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>is 1.6.4. You can update by downloading from https://www.terraform.io/downloads.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7316,25 +7282,13 @@
 </tbody>
 </table>
 </div>
-<p>Expected output: <code>Terraform v1.8.x</code> or higher.</p>
+<p>Expected output: <code>Terraform v1.17.2</code> (or the version you installed) and the platform, per https://developer.hashicorp.com/terraform/cli/commands/version. An "out of date" notice appears if a newer release exists.</p>
 <p>Install <code>tfenv</code> if you need to manage multiple Terraform versions across projects:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>brew<span class="w"> </span>install<span class="w"> </span>tfenv
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>tfenv<span class="w"> </span>install<span class="w"> </span><span class="m">1</span>.8.5
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>tfenv<span class="w"> </span>use<span class="w"> </span><span class="m">1</span>.8.5
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>tfenv<span class="w"> </span>install<span class="w"> </span><span class="m">1</span>.17.2
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>tfenv<span class="w"> </span>use<span class="w"> </span><span class="m">1</span>.17.2
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>==&gt; Downloading https://github.com/tfutils/tfenv/releases/download/v3.0.1/tfenv-v3.0.1.tar.gz
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>==&gt; Downloading https://mirrors.aliyun.com/homebrew/bottles/tfenv-3.0.1.arm64_macos.bottle.tar.gz
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>==&gt; Installing tfenv
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>==&gt; Pouring tfenv-3.0.1.arm64_macos.bottle.tar.gz
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>🍺  /opt/homebrew/Cellar/tfenv/3.0.1: 47 files, 398KB
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>Installing Terraform v1.8.5
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>Downloading release notes from https://releases.hashicorp.com/terraform/1.8.5/
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>######################################################################## 100.0%
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>Downloading Terraform v1.8.5 for darwin_arm64
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>######################################################################## 100.0%
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>Unzipping /Users/admin/.tfenv/versions/1.8.5/terraform
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>Installing v1.8.5
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>Switching to v1.8.5
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies; see https://github.com/tfutils/tfenv
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7351,7 +7305,7 @@
 <td>Add <code>/opt/homebrew/bin</code> to your <code>$PATH</code> or restart your shell after installation.</td>
 </tr>
 <tr>
-<td><code>Error: terraform v1.8.5 not found in remote</code></td>
+<td><code>Error: terraform v1.17.2 not found in remote</code></td>
 <td>Verify the version exists on releases.hashicorp.com or use <code>tfenv list-remote</code> to see available versions.</td>
 </tr>
 <tr>
@@ -7365,7 +7319,7 @@
 <h2 id="configure-backend-remote-state">Configure Backend (Remote State)<a class="headerlink" href="#configure-backend-remote-state" title="Permanent link">&para;</a></h2>
 <p>Remote state enables team collaboration, state locking, and auditability. Never use local state in shared environments.</p>
 <p><strong>AWS S3 backend:</strong></p>
-<p>First, create the S3 bucket and DynamoDB lock table (one-time setup):</p>
+<p>First, create the S3 bucket (one-time setup). The DynamoDB table is only needed for the deprecated DynamoDB locking; with <code>use_lockfile = true</code> (Terraform 1.11+) Terraform locks state with an S3 object (<a href="https://developer.hashicorp.com/terraform/language/backend/s3">S3 backend</a>):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>aws<span class="w"> </span>s3api<span class="w"> </span>create-bucket<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">    </span>--bucket<span class="w"> </span>tf-state-prod-&lt;account-id&gt;<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">    </span>--region<span class="w"> </span>us-east-1
@@ -7374,11 +7328,12 @@
 <a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">    </span>--bucket<span class="w"> </span>tf-state-prod-&lt;account-id&gt;<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">    </span>--versioning-configuration<span class="w"> </span><span class="nv">Status</span><span class="o">=</span>Enabled
 <a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>aws<span class="w"> </span>dynamodb<span class="w"> </span>create-table<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">    </span>--table-name<span class="w"> </span>tf-state-lock<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">    </span>--attribute-definitions<span class="w"> </span><span class="nv">AttributeName</span><span class="o">=</span>LockID,AttributeType<span class="o">=</span>S<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">    </span>--key-schema<span class="w"> </span><span class="nv">AttributeName</span><span class="o">=</span>LockID,KeyType<span class="o">=</span>HASH<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="w">    </span>--billing-mode<span class="w"> </span>PAY_PER_REQUEST
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="c1"># Only if you still use deprecated DynamoDB locking:</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>aws<span class="w"> </span>dynamodb<span class="w"> </span>create-table<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">    </span>--table-name<span class="w"> </span>tf-state-lock<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">    </span>--attribute-definitions<span class="w"> </span><span class="nv">AttributeName</span><span class="o">=</span>LockID,AttributeType<span class="o">=</span>S<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="w">    </span>--key-schema<span class="w"> </span><span class="nv">AttributeName</span><span class="o">=</span>LockID,KeyType<span class="o">=</span>HASH<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="w">    </span>--billing-mode<span class="w"> </span>PAY_PER_REQUEST
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>{
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>    "Location": "http://tf-state-prod-123456789012.s3.amazonaws.com/"
@@ -7429,7 +7384,7 @@
 <a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">    </span><span class="na">bucket</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="s2">"tf-state-prod-&lt;account-id&gt;"</span>
 <a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">    </span><span class="na">key</span><span class="w">            </span><span class="o">=</span><span class="w"> </span><span class="s2">"infra/terraform.tfstate"</span>
 <a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">    </span><span class="na">region</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="s2">"us-east-1"</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="w">    </span><span class="na">dynamodb_table</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"tf-state-lock"</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="w">    </span><span class="na">use_lockfile</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="no">true</span><span class="c1">   # S3 native locking; dynamodb_table is deprecated</span>
 <a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="w">    </span><span class="na">encrypt</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
 <a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="w">  </span><span class="p">}</span>
 <a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="p">}</span>
@@ -7515,10 +7470,6 @@
 <td><code>StorageAccountAlreadyTaken: The storage account named 'tfstateprod&lt;suffix&gt;' is already taken.</code></td>
 <td>Replace <code>&lt;suffix&gt;</code> with a unique numeric or alphanumeric string (storage account names must be globally unique).</td>
 </tr>
-<tr>
-<td>**`AuthorizationFailed: The client 'user@example.com' with object id 'xxx' does not have authorization to perform action 'Microsoft.Storage/storageAccounts/write' over scope '/subscriptions/xxx/resourceGroups/</td>
-<td></td>
-</tr>
 </tbody>
 </table>
 </div>
@@ -7567,7 +7518,7 @@
 </tbody>
 </table>
 </div>
-<p>On success: <code>Backend "s3" (or "azurerm") initialised successfully.</code></p>
+<p>On success, init prints <code>Successfully configured the backend "s3"!</code> (or <code>"azurerm"</code>) and <code>Terraform has been successfully initialized!</code> (https://developer.hashicorp.com/terraform/cli/commands/init).</p>
 <hr />
 <h2 id="configure-provider-credentials">Configure Provider Credentials<a class="headerlink" href="#configure-provider-credentials" title="Permanent link">&para;</a></h2>
 <p>Providers authenticate using environment variables or credential files. Never hard-code credentials in <code>.tf</code> files.</p>
@@ -7799,27 +7750,8 @@
 <a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>terraform<span class="w"> </span>providers
 <a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>terraform<span class="w"> </span>validate
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>Initializing the backend...
-<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>
-<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>Initializing provider plugins...
-<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a>- Finding latest version of hashicorp/aws...
-<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a>- Installing hashicorp/aws v5.38.0...
-<a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a>- Installed hashicorp/aws v5.38.0 (signed by HashiCorp)
-<a id="__codelineno-33-7" name="__codelineno-33-7" href="#__codelineno-33-7"></a>
-<a id="__codelineno-33-8" name="__codelineno-33-8" href="#__codelineno-33-8"></a>Terraform has been successfully initialized!
-<a id="__codelineno-33-9" name="__codelineno-33-9" href="#__codelineno-33-9"></a>
-<a id="__codelineno-33-10" name="__codelineno-33-10" href="#__codelineno-33-10"></a>You may now begin working with Terraform. Try running "terraform plan" next.
-<a id="__codelineno-33-11" name="__codelineno-33-11" href="#__codelineno-33-11"></a>
-<a id="__codelineno-33-12" name="__codelineno-33-12" href="#__codelineno-33-12"></a>Providers required by configuration:
-<a id="__codelineno-33-13" name="__codelineno-33-13" href="#__codelineno-33-13"></a>
-<a id="__codelineno-33-14" name="__codelineno-33-14" href="#__codelineno-33-14"></a>Provider                  Version
-<a id="__codelineno-33-15" name="__codelineno-33-15" href="#__codelineno-33-15"></a>--------                  -------
-<a id="__codelineno-33-16" name="__codelineno-33-16" href="#__codelineno-33-16"></a>hashicorp/aws             5.38.0
-<a id="__codelineno-33-17" name="__codelineno-33-17" href="#__codelineno-33-17"></a>
-<a id="__codelineno-33-18" name="__codelineno-33-18" href="#__codelineno-33-18"></a>Terraform v1.7.2
-<a id="__codelineno-33-19" name="__codelineno-33-19" href="#__codelineno-33-19"></a>on linux_amd64
-<a id="__codelineno-33-20" name="__codelineno-33-20" href="#__codelineno-33-20"></a>
-<a id="__codelineno-33-21" name="__codelineno-33-21" href="#__codelineno-33-21"></a>Your configuration is valid.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/providers and https://developer.hashicorp.com/terraform/cli/commands/validate
+<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>A valid configuration prints "Success! The configuration is valid."
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7854,9 +7786,8 @@
 <a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>terraform<span class="w"> </span>workspace<span class="w"> </span>new<span class="w"> </span>staging
 <a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a>terraform<span class="w"> </span>workspace<span class="w"> </span>new<span class="w"> </span>prod
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>Created and switched to workspace "dev"
-<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>Created and switched to workspace "staging"
-<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>Created and switched to workspace "prod"
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/workspace/new
+<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>Each command prints: Created and switched to workspace "&lt;name&gt;"!
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7872,20 +7803,16 @@
 <td><code>Error: Workspace "dev" already exists</code></td>
 <td>Delete the existing workspace with <code>terraform workspace delete dev</code> or use <code>terraform workspace select dev</code> to switch to it instead.</td>
 </tr>
-<tr>
-<td><code>Error: Invalid workspace name "dev-test"</code></td>
-<td>Use only alphanumeric characters, hyphens, and underscores in workspace names; rename to a valid format like <code>dev_test</code>.</td>
-</tr>
 </tbody>
 </table>
 </div>
 <p>List workspaces:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>terraform<span class="w"> </span>workspace<span class="w"> </span>list
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>default
-<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>* prod
-<a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a>  staging
-<a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a>  dev
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>  default
+<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>  dev
+<a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a>* prod
+<a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a>  staging
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7911,7 +7838,8 @@
 <p>Switch to an environment:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>terraform<span class="w"> </span>workspace<span class="w"> </span><span class="k">select</span><span class="w"> </span>prod
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/workspace/select
+<a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>Switched to workspace "prod".
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7999,7 +7927,7 @@
 </tr>
 <tr>
 <td><code>Error: resource already exists in state</code></td>
-<td>Run <code>terraform refresh</code> to sync the state file with actual infrastructure, or manually remove the conflicting resource from state.</td>
+<td>The object already exists: bring it under management with an <code>import</code> block or <code>terraform import</code> instead of creating it (https://developer.hashicorp.com/terraform/language/import). To sync state with real infrastructure use <code>terraform apply -refresh-only</code> (<code>terraform refresh</code> is deprecated).</td>
 </tr>
 </tbody>
 </table>
@@ -8029,7 +7957,7 @@
 <a id="__codelineno-43-19" name="__codelineno-43-19" href="#__codelineno-43-19"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v4</span>
 <a id="__codelineno-43-20" name="__codelineno-43-20" href="#__codelineno-43-20"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">hashicorp/setup-terraform@v3</span>
 <a id="__codelineno-43-21" name="__codelineno-43-21" href="#__codelineno-43-21"></a><span class="w">        </span><span class="nt">with</span><span class="p">:</span>
-<a id="__codelineno-43-22" name="__codelineno-43-22" href="#__codelineno-43-22"></a><span class="w">          </span><span class="nt">terraform_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.8.5</span>
+<a id="__codelineno-43-22" name="__codelineno-43-22" href="#__codelineno-43-22"></a><span class="w">          </span><span class="nt">terraform_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.17.2</span>
 <a id="__codelineno-43-23" name="__codelineno-43-23" href="#__codelineno-43-23"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">terraform init</span>
 <a id="__codelineno-43-24" name="__codelineno-43-24" href="#__codelineno-43-24"></a><span class="w">        </span><span class="nt">working-directory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">infra</span>
 <a id="__codelineno-43-25" name="__codelineno-43-25" href="#__codelineno-43-25"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">terraform plan -out=tfplan</span>
@@ -8042,7 +7970,7 @@
 <a id="__codelineno-43-32" name="__codelineno-43-32" href="#__codelineno-43-32"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v4</span>
 <a id="__codelineno-43-33" name="__codelineno-43-33" href="#__codelineno-43-33"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">hashicorp/setup-terraform@v3</span>
 <a id="__codelineno-43-34" name="__codelineno-43-34" href="#__codelineno-43-34"></a><span class="w">        </span><span class="nt">with</span><span class="p">:</span>
-<a id="__codelineno-43-35" name="__codelineno-43-35" href="#__codelineno-43-35"></a><span class="w">          </span><span class="nt">terraform_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.8.5</span>
+<a id="__codelineno-43-35" name="__codelineno-43-35" href="#__codelineno-43-35"></a><span class="w">          </span><span class="nt">terraform_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.17.2</span>
 <a id="__codelineno-43-36" name="__codelineno-43-36" href="#__codelineno-43-36"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">terraform init</span>
 <a id="__codelineno-43-37" name="__codelineno-43-37" href="#__codelineno-43-37"></a><span class="w">        </span><span class="nt">working-directory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">infra</span>
 <a id="__codelineno-43-38" name="__codelineno-43-38" href="#__codelineno-43-38"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">terraform apply -auto-approve</span>
@@ -8074,7 +8002,7 @@
 <a id="__codelineno-44-16" name="__codelineno-44-16" href="#__codelineno-44-16"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v4</span>
 <a id="__codelineno-44-17" name="__codelineno-44-17" href="#__codelineno-44-17"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">hashicorp/setup-terraform@v3</span>
 <a id="__codelineno-44-18" name="__codelineno-44-18" href="#__codelineno-44-18"></a><span class="w">        </span><span class="nt">with</span><span class="p">:</span>
-<a id="__codelineno-44-19" name="__codelineno-44-19" href="#__codelineno-44-19"></a><span class="w">          </span><span class="nt">terraform_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.8.5</span>
+<a id="__codelineno-44-19" name="__codelineno-44-19" href="#__codelineno-44-19"></a><span class="w">          </span><span class="nt">terraform_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.17.2</span>
 <a id="__codelineno-44-20" name="__codelineno-44-20" href="#__codelineno-44-20"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">terraform init</span>
 <a id="__codelineno-44-21" name="__codelineno-44-21" href="#__codelineno-44-21"></a><span class="w">        </span><span class="nt">working-directory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">infra</span>
 <a id="__codelineno-44-22" name="__codelineno-44-22" href="#__codelineno-44-22"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Check for drift</span>
@@ -8128,7 +8056,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 23, 2026 10:48:15 UTC"><span class="timeago" datetime="2026-11-23T10:48:15+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 23, 2026 10:48:15 UTC">2026-11-23</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

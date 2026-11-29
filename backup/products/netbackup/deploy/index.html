@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/backup/products/netbackup/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-07-13", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/backup/products/netbackup/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-29", "datePublished": "2026-06-04"}</script>
   
 
   
@@ -3002,7 +3002,7 @@
   <span class="md-ellipsis">
     
   
-    Veritas NetBackup — Release Notes
+    Cohesity NetBackup — Release Notes
   
 
     
@@ -7344,7 +7344,7 @@
 
     
     <a href="../learning-path/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Veritas NetBackup — Learning Path</span>
+      <span class="kb-topnav__title">Cohesity NetBackup — Learning Path</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7386,7 +7386,7 @@
 </ul>
 <hr />
 <h1 id="netbackup-initial-deployment">NetBackup — Initial Deployment<a class="headerlink" href="#netbackup-initial-deployment" title="Permanent link">&para;</a></h1>
-<p>This guide covers deploying Veritas NetBackup from bare metal through a fully
+<p>This guide covers deploying Cohesity NetBackup (formerly Veritas NetBackup) from bare metal through a fully
 operational backup environment — Primary Server, Media Servers, storage units,
 deduplication pool, client onboarding, and policy creation.</p>
 <hr />
@@ -7424,27 +7424,32 @@ deduplication pool, client onboarding, and policy creation.</p>
 <tr>
 <td>1556</td>
 <td>TCP</td>
-<td>PBX (NetBackup process broker — all communications)</td>
+<td>VERITAS_PBX (Private Branch Exchange — default for NetBackup communications)</td>
 </tr>
 <tr>
 <td>13724</td>
 <td>TCP</td>
-<td>vnetd (legacy daemon, some clients still require this)</td>
+<td>vnetd (NetBackup Network service; Resilient Network and back-level hosts)</td>
 </tr>
 <tr>
 <td>13782</td>
 <td>TCP</td>
-<td>bpcd (client-side daemon for job initiation)</td>
+<td>bpcd (registered port of the NetBackup client daemon)</td>
 </tr>
 <tr>
 <td>443</td>
 <td>TCP</td>
-<td>NetBackup Web UI (HTTPS)</td>
+<td>NetBackup web UI and REST API (NBWMC, HTTPS)</td>
 </tr>
 <tr>
 <td>10082</td>
 <td>TCP</td>
-<td>NetBackup API (REST)</td>
+<td>MSDP Deduplication Engine (spoold)</td>
+</tr>
+<tr>
+<td>10102</td>
+<td>TCP</td>
+<td>MSDP Deduplication Manager (spad)</td>
 </tr>
 <tr>
 <td>1556</td>
@@ -7453,7 +7458,7 @@ deduplication pool, client onboarding, and policy creation.</p>
 </tr>
 </tbody>
 </table>
-<p>Ensure port 1556 is open bidirectionally between all NetBackup hosts.</p>
+<p>Ensure port 1556 is open bidirectionally between all NetBackup hosts. Port reference: <a href="https://docs.cohesity.com/docs/netbackup/11.1/80731497-171082245-0/v124789546-171082245">NetBackup Network Ports Reference Guide</a>.</p>
 <h3 id="service-account">Service Account<a class="headerlink" href="#service-account" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Linux</strong>: NetBackup services run as <code>root</code> by default; a non-root service
@@ -7473,42 +7478,18 @@ deduplication pool, client onboarding, and policy creation.</p>
 <h2 id="install-the-primary-server">Install the Primary Server<a class="headerlink" href="#install-the-primary-server" title="Permanent link">&para;</a></h2>
 <h3 id="step-1-download-the-package">Step 1 — Download the Package<a class="headerlink" href="#step-1-download-the-package" title="Permanent link">&para;</a></h3>
 <ol>
-<li>Log in to the Veritas entitlement portal.</li>
-<li>Download the NetBackup 10.x package:</li>
-<li>Linux: <code>NetBackup_10.x_LinuxR_x86_64.tar.gz</code></li>
-<li>Windows: <code>NetBackup_10.x_Win.exe</code></li>
+<li>Download the NetBackup server package for your platform (Linux or Windows) and the current release (11.2.0.1 at the time of writing) from your Cohesity download entitlement.</li>
+<li>Check the platform and prerequisite requirements in the <a href="https://docs.cohesity.com/docs/netbackup/11.2/27801100-172138806-0">NetBackup Installation Guide</a>.</li>
 <li>Transfer to the Primary Server.</li>
 </ol>
 <h3 id="step-2-linux-installation">Step 2 — Linux Installation<a class="headerlink" href="#step-2-linux-installation" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Extract the tarball</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>tar<span class="w"> </span>-xzf<span class="w"> </span>NetBackup_10.x_LinuxR_x86_64.tar.gz
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">cd</span><span class="w"> </span>NetBackup_10.x_LinuxR_x86_64/
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Run the installer</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>./install
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Extract the downloaded ESD image (file name varies by release and platform)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>tar<span class="w"> </span>-xzf<span class="w"> </span>&lt;NetBackup_server_package&gt;.tar.gz
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">cd</span><span class="w"> </span>&lt;extracted_directory&gt;/
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Run the installer</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>./install
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Extracting NetBackup_10.x_LinuxR_x86_64.tar.gz...
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>NetBackup 10.x Installation Package
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Copyright (c) 2023 Veritas Technologies LLC. All rights reserved.
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Checking system requirements...
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>  OS: Red Hat Enterprise Linux 8.5
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  Kernel: 5.15.0-1234-generic
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  Memory: 16 GB (minimum 8 GB required) ✓
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  Disk space: 45 GB available (minimum 20 GB required) ✓
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Installing NetBackup components...
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  [████████████████████] 100%
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>  - NetBackup Master Server
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>  - NetBackup Media Server
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>  - NetBackup Client
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>Installation completed successfully.
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>NetBackup services started:
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>  nbmaster (PID: 4521)
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>  nbmediasrv (PID: 4589)
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>Installation log: /var/log/netbackup/install.log
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/27801100-172138806-0
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7521,7 +7502,7 @@ deduplication pool, client onboarding, and policy creation.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>tar: NetBackup_10.x_LinuxR_x86_64.tar.gz: No such file or directory</code></td>
+<td><code>tar: &lt;NetBackup_server_package&gt;.tar.gz: No such file or directory</code></td>
 <td>Verify the tarball exists in the current directory with <code>ls -la</code> and check the exact filename matches.</td>
 </tr>
 <tr>
@@ -7529,13 +7510,12 @@ deduplication pool, client onboarding, and policy creation.</p>
 <td>Run <code>chmod +x install</code> to make the installer executable before running it.</td>
 </tr>
 <tr>
-<td><code>Error: Insufficient disk space. Required: 20 GB, Available: 8 GB</code></td>
-<td>Free up disk space on the target partition or mount the installation directory on a volume with adequate free space.</td>
+<td>At the interactive prompts:</td>
+<td></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>At the interactive prompts:</p>
 <ul>
 <li>Select <strong>1</strong> → NetBackup Primary Server</li>
 <li>Confirm the FQDN when prompted for the master server name</li>
@@ -7560,16 +7540,9 @@ deduplication pool, client onboarding, and policy creation.</p>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># bprd    — request daemon</span>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># bpcd    — client daemon (runs on primary too)</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># nbpem   — policy execution manager</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># nbstserv — storage server</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># nbstserv — storage lifecycle services</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>UID        PID  PPID C STIME TTY STAT TIME     CMD
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>root      1234     1 0 08:15 ?   Ss   0:02     /usr/openv/netbackup/bin/bpdbm -d
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>root      1245     1 0 08:15 ?   Ss   0:01     /usr/openv/netbackup/bin/bprd -d
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>root      1256     1 0 08:15 ?   Ss   0:03     /usr/openv/netbackup/bin/bpcd -d
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>root      1267     1 0 08:15 ?   Ss   0:02     /usr/openv/netbackup/bin/nbpem -d
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>root      1278     1 0 08:15 ?   Ss   0:04     /usr/openv/netbackup/bin/nbstserv -d
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>root      1289     1 0 08:16 ?   Ss   0:01     /usr/openv/netbackup/bin/vnetd -d
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>root      1301     1 0 08:16 ?   Ss   0:00     /usr/openv/netbackup/bin/bpjobd -d
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14665732-172138819
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7587,14 +7560,14 @@ deduplication pool, client onboarding, and policy creation.</p>
 </tr>
 <tr>
 <td><code>No matching processes found</code></td>
-<td>Verify NetBackup is installed in <code>/usr/openv/netbackup</code> and start daemons with <code>/usr/openv/netbackup/bin/bpup -start</code>.</td>
+<td>Verify NetBackup is installed in <code>/usr/openv/netbackup</code> and start the NetBackup services.</td>
 </tr>
 </tbody>
 </table>
 </div>
 <h3 id="step-5-access-the-web-ui">Step 5 — Access the Web UI<a class="headerlink" href="#step-5-access-the-web-ui" title="Permanent link">&para;</a></h3>
 <p>Browse to <code>https://&lt;primary-server-fqdn&gt;/webui</code> and log in as the local admin
-or domain account. The web UI is the primary management interface from NBU 9+.</p>
+or domain account. The web UI is the primary management interface.</p>
 <hr />
 <h2 id="install-media-servers">Install Media Servers<a class="headerlink" href="#install-media-servers" title="Permanent link">&para;</a></h2>
 <h3 id="step-1-run-the-installer-on-the-media-server">Step 1 — Run the Installer on the Media Server<a class="headerlink" href="#step-1-run-the-installer-on-the-media-server" title="Permanent link">&para;</a></h3>
@@ -7604,32 +7577,7 @@ or domain account. The web UI is the primary management interface from NBU 9+.</
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># Select: 2 — NetBackup Media Server</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Enter the Primary Server FQDN when prompted</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>NetBackup Installation Wizard v9.1.2
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>=====================================
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>Select installation type:
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>1 — NetBackup Master Server
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>2 — NetBackup Media Server
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>3 — NetBackup Client
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>4 — Custom Installation
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>Enter your selection (1-4): 2
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>NetBackup Media Server Installation
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>====================================
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>Enter the Primary Server FQDN: nbmaster.corp.example.com
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>Validating connection to nbmaster.corp.example.com... OK
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>Detected OS: Linux 8.6 (x86_64)
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>Installation path: /opt/veritas/netbackup
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>Disk space required: 15 GB
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>Disk space available: 487 GB
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>Proceeding with Media Server installation...
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>Installing NetBackup Media Server 9.1.2
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>[████████████████████████████] 100%
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>Installation completed successfully.
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>Media Server hostname: nbmedia01.corp.example.com
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/27801100-172138806-0
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7642,22 +7590,17 @@ or domain account. The web UI is the primary management interface from NBU 9+.</
 </thead>
 <tbody>
 <tr>
-<td><code>Enter your selection (1-4): invalid input</code></td>
-<td>Ensure you enter a single digit (1–4) without extra characters or spaces.</td>
-</tr>
-<tr>
 <td><code>Validating connection to nbmaster.corp.example.com... FAILED</code></td>
-<td>Verify the Primary Server FQDN is correct, reachable on the network, and that port 13782 is open between the two hosts.</td>
+<td>Verify the Primary Server FQDN is correct, reachable on the network, and that PBX port 1556 is open between the two hosts.</td>
 </tr>
 <tr>
-<td><code>Disk space required: 15 GB / Disk space available: 2 GB</code></td>
-<td>Free up at least 15 GB on the target installation disk before running the installer.</td>
+<td>On Windows, choose <strong>NetBackup Media Server</strong> in the setup wizard and enter</td>
+<td></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>On Windows, choose <strong>NetBackup Media Server</strong> in the setup wizard and enter
-the Primary Server hostname.</p>
+<p>the Primary Server hostname.</p>
 <h3 id="step-2-authorize-the-media-server-on-the-primary">Step 2 — Authorize the Media Server on the Primary<a class="headerlink" href="#step-2-authorize-the-media-server-on-the-primary" title="Permanent link">&para;</a></h3>
 <p>After the Media Server installation completes, it must be authorized on the
 Primary Server before it can be used.</p>
@@ -7670,11 +7613,7 @@ pending state → click <strong>Approve</strong>.</p>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>-machinetype<span class="w"> </span>media<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span>-masterserver<span class="w"> </span>&lt;primary-server-fqdn&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Adding host media-server-prod.corp.local as media server...
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Host media-server-prod.corp.local added successfully.
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>Master server: primary-nbk.corp.local
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>Media server role: enabled
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>Configuration synchronized to catalog.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14669671-172138819
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7688,15 +7627,11 @@ pending state → click <strong>Approve</strong>.</p>
 <tbody>
 <tr>
 <td><code>nbemmcmd: host already exists</code></td>
-<td>Remove the existing host entry with <code>nbemmcmd -removehost -machinename &lt;media-server-fqdn&gt;</code> before re-adding it.</td>
+<td>Remove the existing host entry with <code>nbemmcmd -deletehost -machinename &lt;media-server-fqdn&gt; -machinetype media</code> before re-adding it.</td>
 </tr>
 <tr>
 <td><code>nbemmcmd: cannot connect to master server</code></td>
 <td>Verify the Primary Server is running NetBackup services with <code>bpps -a</code> and confirm network connectivity to the master server hostname.</td>
-</tr>
-<tr>
-<td><code>nbemmcmd: invalid machine type 'media'</code></td>
-<td>Use a valid machine type such as <code>media</code>, <code>client</code>, or <code>gateway</code>; confirm the exact spelling matches your NetBackup version documentation.</td>
 </tr>
 </tbody>
 </table>
@@ -7704,14 +7639,8 @@ pending state → click <strong>Approve</strong>.</p>
 <h3 id="step-3-verify-connectivity">Step 3 — Verify Connectivity<a class="headerlink" href="#step-3-verify-connectivity" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># From the Primary Server, test connection to the Media Server</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>/usr/openv/netbackup/bin/admincmd/bptestbpcd<span class="w"> </span>-host<span class="w"> </span>&lt;media-server-fqdn&gt;
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Expected output: EXIT STATUS 0</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Contacting host &lt;media-server-fqdn&gt; ...
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>Connected to host &lt;media-server-fqdn&gt;
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>bptestbpcd: Sending test request to bpcd on host &lt;media-server-fqdn&gt;
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>bptestbpcd: Received response from bpcd on host &lt;media-server-fqdn&gt;
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>bptestbpcd: Host &lt;media-server-fqdn&gt; is reachable
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>EXIT STATUS 0
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14667804-172138819
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7729,11 +7658,11 @@ pending state → click <strong>Approve</strong>.</p>
 </tr>
 <tr>
 <td><code>bptestbpcd: bpcd is not running on host &lt;media-server-fqdn&gt;</code></td>
-<td>Start the NetBackup daemon on the Media Server with <code>/usr/openv/netbackup/bin/bprd</code> or verify it is running via <code>ps -ef | grep bpcd</code>.</td>
+<td>Start the NetBackup services on the Media Server and confirm them with <code>bpps -x</code>.</td>
 </tr>
 <tr>
-<td><code>EXIT STATUS 1</code></td>
-<td>Check firewall rules allow port 13782 (bpcd) between Primary and Media Server, and verify NetBackup is properly installed on the Media Server.</td>
+<td>Non-zero exit status</td>
+<td>Check firewall rules allow PBX port 1556 (and vnetd 13724 if Resilient Network is used) between Primary and Media Server, and verify NetBackup is properly installed on the Media Server.</td>
 </tr>
 </tbody>
 </table>
@@ -7770,14 +7699,7 @@ disk-based backups.</p>
 <a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span>-stype<span class="w"> </span>PureDisk<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span>-media_server<span class="w"> </span>&lt;media-server-fqdn&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Creating storage server configuration...
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>Storage server: backup-media-01.corp.local
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>Storage type: PureDisk
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>Media server: backup-media-01.corp.local
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>Configuration ID: a7f2c8e1-9d4b-4a2f-b1e6-3c5d9f2a8b4e
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>Storage server successfully created and added to NetBackup catalog.
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>Synchronizing with master server...
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>Sync completed in 12 seconds.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14669270-172138819
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7795,11 +7717,11 @@ disk-based backups.</p>
 </tr>
 <tr>
 <td><code>Error: Storage server already exists</code></td>
-<td>Verify the media server FQDN is correct and not already registered; use <code>nbdevconfig -liststs</code> to check existing storage servers.</td>
+<td>Verify the media server FQDN is correct and not already registered; use <code>nbdevquery -liststs -U</code> to check existing storage servers.</td>
 </tr>
 <tr>
 <td><code>Error: Cannot connect to media server &lt;media-server-fqdn&gt;</code></td>
-<td>Confirm the media server hostname resolves correctly and NetBackup services are running on it with <code>nslookup &lt;media-server-fqdn&gt;</code> and <code>bpps -l</code> on the media server.</td>
+<td>Confirm the media server hostname resolves correctly and NetBackup services are running on it with <code>nslookup &lt;media-server-fqdn&gt;</code> and <code>bpps -x</code> on the media server.</td>
 </tr>
 </tbody>
 </table>
@@ -7807,21 +7729,19 @@ disk-based backups.</p>
 <p>Or via web UI: <strong>Storage</strong> → <strong>Storage Servers</strong> → <strong>+ Add</strong> →
 select <strong>Media Server Deduplication Pool</strong>.</p>
 <h3 id="step-2-create-the-dedup-pool">Step 2 — Create the Dedup Pool<a class="headerlink" href="#step-2-create-the-dedup-pool" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>/usr/openv/netbackup/bin/admincmd/nbdevconfig<span class="w"> </span>-createdp<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">  </span>-stype<span class="w"> </span>PureDisk<span class="w"> </span><span class="se">\</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Discover the disk volume of the MSDP storage server into a file</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>/usr/openv/netbackup/bin/admincmd/nbdevconfig<span class="w"> </span>-previewdv<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span>-storage_server<span class="w"> </span>&lt;media-server-fqdn&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">  </span>-dp_name<span class="w"> </span>MSDP-Pool-01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">  </span>-dp_path<span class="w"> </span>/mnt/msdp
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">  </span>-stype<span class="w"> </span>PureDisk<span class="w"> </span>&gt;<span class="w"> </span>/tmp/msdp_dvlist
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="c1"># Create the disk pool from that volume list</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>/usr/openv/netbackup/bin/admincmd/nbdevconfig<span class="w"> </span>-createdp<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="w">  </span>-dp<span class="w"> </span>MSDP-Pool-01<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="w">  </span>-stype<span class="w"> </span>PureDisk<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="w">  </span>-storage_servers<span class="w"> </span>&lt;media-server-fqdn&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="w">  </span>-dvlist<span class="w"> </span>/tmp/msdp_dvlist
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Creating disk pool MSDP-Pool-01...
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>Storage server: media-server-prod-01.corp.local
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>Disk pool path: /mnt/msdp
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>Pool type: PureDisk
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>Disk pool MSDP-Pool-01 created successfully.
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>Pool ID: 8a2f4c9e-1b3d-47f2-9c5a-6d8e2f1a4b7c
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>Status: Active
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>Capacity: 2.5 TB
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14669270-172138819
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7838,12 +7758,8 @@ select <strong>Media Server Deduplication Pool</strong>.</p>
 <td>Verify the media server hostname is correct and the NetBackup daemons are running with <code>bpps -a</code> on the media server.</td>
 </tr>
 <tr>
-<td><code>Error: Disk pool path /mnt/msdp does not exist or is not writable</code></td>
-<td>Create the directory with <code>mkdir -p /mnt/msdp</code> and ensure the NetBackup user has read/write permissions with <code>chown -R nbuser:nbgroup /mnt/msdp</code>.</td>
-</tr>
-<tr>
 <td><code>Error: Disk pool MSDP-Pool-01 already exists</code></td>
-<td>Use a unique pool name or remove the existing pool with <code>nbdevconfig -deletedp -dp_name MSDP-Pool-01</code> before recreating.</td>
+<td>Use a unique pool name or remove the existing pool with <code>nbdevconfig -deletedp -stype PureDisk -dp MSDP-Pool-01</code> before recreating.</td>
 </tr>
 </tbody>
 </table>
@@ -7885,27 +7801,7 @@ vCenter credentials.</p>
 <a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1"># Select: 4 — NetBackup Client</span>
 <a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Enter the Primary Server FQDN</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>NetBackup Client Installer v9.1.2.1
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>=====================================
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>Select installation type:
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>1 — NetBackup Server
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>2 — NetBackup Media Server
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>3 — NetBackup Master Server
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>4 — NetBackup Client
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>5 — Exit
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>Enter selection [1-5]: 4
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>NetBackup Client Installation
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>==============================
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>Enter Primary Server FQDN: nbmaster.corp.example.com
-<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a>Validating server connectivity... OK
-<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a>Installing NetBackup Client 9.1.2.1
-<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a>[████████████████████████] 100%
-<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a>Installation completed successfully.
-<a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a>Client ID: 550e8400-e29b-41d4-a716-446655440000
-<a id="__codelineno-15-21" name="__codelineno-15-21" href="#__codelineno-15-21"></a>NetBackup services started.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/27801100-172138806-0
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8022,24 +7918,10 @@ successfully completed)</strong>.</p>
 <h3 id="step-4-verify-catalog-backup">Step 4 — Verify Catalog Backup<a class="headerlink" href="#step-4-verify-catalog-backup" title="Permanent link">&para;</a></h3>
 <p>The NetBackup catalog must be protected by a catalog backup policy. Confirm
 the catalog backup policy exists and ran successfully:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>/usr/openv/netbackup/bin/admincmd/bpbackupdb
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Start a hot catalog backup with the catalog policy and schedule</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>/usr/openv/netbackup/bin/admincmd/bpbackupdb<span class="w"> </span>-p<span class="w"> </span>&lt;catalog-policy&gt;<span class="w"> </span>-s<span class="w"> </span>&lt;schedule&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>NetBackup Database Backup Utility
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>Version 10.1.0.1 (Build 20230815)
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>Usage: bpbackupdb [-h] [-d &lt;backup_dir&gt;] [-c] [-v] [-f] [-t &lt;timeout&gt;]
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>Options:
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>  -h              Display this help message
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>  -d &lt;backup_dir&gt; Specify backup directory (default: /usr/openv/netbackup/db/data)
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>  -c              Compress backup
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>  -v              Verbose output
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>  -f              Force backup (skip validation checks)
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>  -t &lt;timeout&gt;    Set timeout in seconds (default: 3600)
-<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>
-<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a>Example: bpbackupdb -d /mnt/backup -c -v
-<a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a>
-<a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a>For detailed documentation, visit: https://www.veritas.com/support
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14659710-172138819
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8060,13 +7942,12 @@ the catalog backup policy exists and ran successfully:</p>
 <td>Run the command as root or a user with sudo privileges, as database backup operations require elevated permissions.</td>
 </tr>
 <tr>
-<td><code>Cannot access backup directory: No such file or directory</code></td>
-<td>Create the target backup directory first with <code>mkdir -p /path/to/backup</code> before running bpbackupdb.</td>
+<td>A failed catalog backup is a critical risk; the catalog is required for all restores.</td>
+<td></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>A failed catalog backup is a critical risk; the catalog is required for all restores.</p>
 <h3 id="step-5-document-the-deployment">Step 5 — Document the Deployment<a class="headerlink" href="#step-5-document-the-deployment" title="Permanent link">&para;</a></h3>
 <p>Record the following for the operations runbook:</p>
 <ul>
@@ -8114,7 +7995,7 @@ the catalog backup policy exists and ran successfully:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     
@@ -8162,7 +8043,7 @@ the catalog backup policy exists and ran successfully:</p>
 
     
     <a href="../learning-path/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Veritas NetBackup — Learning Path</span>
+      <span class="kb-topnav__title">Cohesity NetBackup — Learning Path</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8181,7 +8062,7 @@ the catalog backup policy exists and ran successfully:</p>
     </a>
 
     
-    <a href="../learning-path/" class="kb-mobile-nav__btn" title="Next: Veritas NetBackup — Learning Path">
+    <a href="../learning-path/" class="kb-mobile-nav__btn" title="Next: Cohesity NetBackup — Learning Path">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8226,13 +8107,13 @@ the catalog backup policy exists and ran successfully:</p>
         
         
           
-          <a href="../learning-path/" class="md-footer__link md-footer__link--next" aria-label="Next: Veritas NetBackup — Learning Path">
+          <a href="../learning-path/" class="md-footer__link md-footer__link--next" aria-label="Next: Cohesity NetBackup — Learning Path">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Veritas NetBackup — Learning Path
+                Cohesity NetBackup — Learning Path
               </div>
             </div>
             <div class="md-footer__button md-icon">

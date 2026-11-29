@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Common Issues", "url": "https://chrisanastasiadis.com/backup/products/veeam/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Most Veeam job failures fall into a small set of categories: VMware snapshot issues, repository space problems, proxy connectivity timeouts, and Veeam...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Common Issues", "url": "https://chrisanastasiadis.com/backup/products/veeam/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Most Veeam job failures fall into a small set of categories: VMware snapshot issues, repository space problems, proxy connectivity timeouts, and Veeam...", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -7627,13 +7627,13 @@
 <div class="kb-summary">
 Most Veeam job failures fall into a small set of categories: VMware snapshot issues, repository space problems, proxy connectivity timeouts, and Veeam service instability.
 
-*Applies to: Veeam 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
 <p>The first step for any failure is to open the job statistics view in the console — the task-level error message and reason field usually point to the root cause without needing to open log files.</p>
 <p><img alt="Veeam — Common Issues diagram: Diagnostic Flow, Triage Decision Tree, Repository Out of Space, Instant VM Recovery — VM Not Starting" src="kroki-generated-8cfe3e0e-f1ac-35eb-921e-63676a1f0bc6.svg" /></p>
 <h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Diagnostic Flow diagram: What is the symptom?, Backup job failed — cannot connect to guest, Repository full, Restore fails — no valid restore point" src="kroki-generated-06f996e5-5787-32a2-b8c0-b8ae5361d141.svg" /></p>
+<p><img alt="Diagnostic Flow diagram: What is the symptom?, Backup job failed — cannot connect to guest, Repository full, Restore fails — no valid restore point" src="kroki-generated-288f0aab-2916-3340-80b3-c000a652698b.svg" /></p>
 <hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
@@ -7646,7 +7646,7 @@ Most Veeam job failures fall into a small set of categories: VMware snapshot iss
 <hr />
 <h2 id="triage-decision-tree">Triage Decision Tree<a class="headerlink" href="#triage-decision-tree" title="Permanent link">&para;</a></h2>
 <p><img alt="Triage Decision Tree diagram: Job failure or warning detected, Open Job Statistics Expand failed task Read Reason field, Creating or committing?" src="kroki-generated-8be5ea78-6ce0-38e8-9fba-ba0c83aa6817.svg" /></p>
-<p>Veeam uses ports 2500–3300 (TCP) for data channel communication between VBR, proxies, and repositories.</p>
+<p>Veeam Data Mover uses TCP 6162, with 2500–3300 as failover, between the backup server, proxies, and repositories (<a href="https://helpcenter.veeam.com/docs/vbr/userguide/used_ports.html">Ports</a>).</p>
 <p><strong>Check proxy resource exhaustion:</strong> if the proxy CPU or RAM is at capacity, tasks queue and eventually time out. Increase max concurrent tasks or add a proxy.</p>
 <hr />
 <h2 id="repository-out-of-space">Repository Out of Space<a class="headerlink" href="#repository-out-of-space" title="Permanent link">&para;</a></h2>
@@ -7658,12 +7658,7 @@ Most Veeam job failures fall into a small set of categories: VMware snapshot iss
 <p><strong>Immediate remediation:</strong></p>
 <ol>
 <li>Check if SOBR capacity tier offload is configured and working — manually trigger offload if needed.</li>
-<li>Identify large backup chains that can be reduced:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Find largest backup chains</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-VBRBackup</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">JobName</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"SizeGB"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">((</span><span class="nv">$_</span><span class="p">.</span><span class="n">GetStorageFiles</span><span class="p">()</span> <span class="p">|</span> <span class="nb">Measure-Object</span> <span class="n">-Property</span> <span class="n">Stats</span> <span class="n">-Sum</span><span class="p">).</span><span class="n">Sum</span><span class="p">.</span><span class="n">DataSize</span> <span class="p">/</span> <span class="n">1GB</span><span class="p">,</span> <span class="n">1</span><span class="p">)}}</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">SizeGB</span> <span class="n">-Descending</span>
-</code></pre></div>
-<ol>
+<li>Identify large backup chains in <strong>Home &gt; Backups &gt; Disk</strong> (backup properties show the size of each backup file).</li>
 <li>Reduce retention policy on some jobs to free space sooner.</li>
 <li>Delete orphaned backup files (Backups → Orphaned → Remove from disk).</li>
 </ol>
@@ -7672,27 +7667,26 @@ Most Veeam job failures fall into a small set of categories: VMware snapshot iss
 <p><strong>Symptom:</strong> Instant recovery completes but the recovered VM does not boot, cannot be accessed over the network, or vNIC is not working.</p>
 <p><strong>Check in order:</strong></p>
 <ol>
-<li><strong>Datastore access from recovery proxy</strong> — the proxy needs direct access to the backup repository to mount the NFS datastore used for instant recovery.</li>
+<li><strong>Mount server access to the repository</strong> — the mount server running the vPower NFS Service needs TCP 6162 (2500–3300 failover) to the backup repository, and ESXi needs access to the vPower NFS mount ports on the mount server (<a href="https://helpcenter.veeam.com/docs/vbr/userguide/used_ports.html">Ports</a>).</li>
 <li><strong>Network configuration of the recovered VM</strong> — Instant Recovery places the VM in a publish network by default. Verify it is connected to the correct port group.</li>
-<li><strong>Veeam vPower NFS service</strong> — if the NFS service is not running on the proxy, the virtual disk cannot be mounted:</li>
+<li><strong>Veeam vPower NFS Service</strong> (<code>VeeamNFSSvc</code>) — if the service is not running on the mount server, the virtual disk cannot be mounted (<a href="https://helpcenter.veeam.com/docs/vbr/userguide/services_and_components.html">services list</a>):</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a># On the Veeam proxy — check the vPower NFS service
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Get-Service -Name VeeamVssProvider
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Get-Service -Name VeeamNFSSvc
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># On the mount server — check the vPower NFS service</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-Service</span> <span class="n">-Name</span> <span class="n">VeeamNFSSvc</span>
 </code></pre></div>
 <hr />
 <h2 id="vbr-service-crash-instability">VBR Service Crash / Instability<a class="headerlink" href="#vbr-service-crash-instability" title="Permanent link">&para;</a></h2>
 <p><strong>Symptom:</strong> Jobs fail to start, Veeam console cannot connect, or the VBR service restarts repeatedly.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a># Check Windows Event Log on the VBR server
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Get-EventLog -LogName Application -Source "Veeam*" -Newest 50 | Select TimeGenerated, Message | Format-List
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a># Check Veeam service log
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Get-Content "C:\ProgramData\Veeam\Backup\Svc.VeeamBackup.log" -Tail 100
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Check Windows Event Log on the VBR server</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-EventLog</span> <span class="n">-LogName</span> <span class="n">Application</span> <span class="n">-Source</span> <span class="s2">"Veeam*"</span> <span class="n">-Newest</span> <span class="n">50</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">TimeGenerated</span><span class="p">,</span> <span class="n">Message</span> <span class="p">|</span> <span class="nb">Format-List</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Check Veeam service log</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Get-Content</span> <span class="s2">"C:\ProgramData\Veeam\Backup\Svc.VeeamBackup.log"</span> <span class="n">-Tail</span> <span class="n">100</span>
 </code></pre></div>
 <p><strong>Restart the VBR service:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a># Restart the Veeam Backup Service (all running jobs will be interrupted and resume from checkpoint)
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>net stop "Veeam Backup Service"
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>net start "Veeam Backup Service"
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a># Restart the Veeam Backup Service (all running jobs will be interrupted and resume from checkpoint)
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>net stop <span class="s2">"Veeam Backup Service"</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>net start <span class="s2">"Veeam Backup Service"</span>
 </code></pre></div>
 <hr />
 <h2 id="backup-copy-job-never-completes">Backup Copy Job Never Completes<a class="headerlink" href="#backup-copy-job-never-completes" title="Permanent link">&para;</a></h2>
@@ -7700,15 +7694,15 @@ Most Veeam job failures fall into a small set of categories: VMware snapshot iss
 <p><strong>Check:</strong></p>
 <ol>
 <li><strong>WAN Accelerator stats</strong> — if using WAN Acceleration, check if the cache is populated and the source/target accelerators are connected.</li>
-<li><strong>Target repository reachability</strong> — test port 2500–3300 from the source repository server to the target.</li>
+<li><strong>Target repository reachability</strong> — test TCP 6162 (and 2500–3300 failover) from the source to the target repository.</li>
 <li><strong>Retention difference</strong> — the copy job may be waiting for a full restore point that matches the target retention window.</li>
 <li><strong>Seeding</strong> — for a new backup copy job over a slow WAN, seed the initial full backup locally and ship it to the remote site (Veeam seeding procedure).</li>
 </ol>
 <hr />
 <h2 id="surebackup-fails">SureBackup Fails<a class="headerlink" href="#surebackup-fails" title="Permanent link">&para;</a></h2>
 <p><strong>Symptom:</strong> SureBackup verification job reports "VM failed to start" or "application test script failed."</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># Check virtual lab network mapping</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">Get-VBRVirtualLab</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span> <span class="n">Platform</span><span class="p">,</span> <span class="n">Description</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Check virtual lab network mapping</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-VBRVirtualLab</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span> <span class="n">Platform</span><span class="p">,</span> <span class="n">Description</span>
 </code></pre></div>
 <ol>
 <li>Verify the <strong>virtual lab network mapping</strong> — the VLan used inside the isolated lab must be mapped to a real port group.</li>
@@ -7752,7 +7746,7 @@ Most Veeam job failures fall into a small set of categories: VMware snapshot iss
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

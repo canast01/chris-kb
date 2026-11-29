@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/backup/products/commvault/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Commvault operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-22", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/backup/products/commvault/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Commvault operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-29", "datePublished": "2026-06-21"}</script>
   
 
   
@@ -7890,26 +7890,26 @@
 
 
 <h1 id="commvault-frequently-asked-questions">Commvault — Frequently Asked Questions<a class="headerlink" href="#commvault-frequently-asked-questions" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Commvault 11.x</em></p>
+<p><em>Applies to: Commvault 11.44 LTS / 11.46 Innovation</em></p>
 <div class="kb-summary">
 Common questions about Commvault operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
 <p><img alt="Commvault — Frequently Asked Questions" src="../../../../../assets/backup-commvault-operations-faq.svg" /></p>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">&para;</a></h2>
 <p><strong>Q: What Commvault version is recommended for new deployments?</strong>
-A: Commvault 11 SP32+ (Feature Release) for new installations. Check the CommServe version under CommCell Console → Help → About or run <code>qlogin</code> and check build info.</p>
+A: The current long-term support release, 11.44 (latest maintenance release 11.44.30, November 2026). Use an Innovation release (11.46) only if you need a capability not yet in LTS (<a href="https://documentation.commvault.com/11.46/software/commvault_software_releases_release_types_and_release_tracks.html">Commvault releases</a>). Check the CommServe version under CommCell Console → Help → About.</p>
 <p><strong>Q: How do I check the current Commvault version?</strong>
-A: <code>qlogin -cs &lt;hostname&gt; -u admin</code></p>
+A: In the CommCell Console, use Help → About. <code>qlogin</code> only logs on to the CommServe; it does not report the version (<a href="https://documentation.commvault.com/11.46/commcell-console/qlogin.html">qlogin</a>).</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <p><strong>Q: What is the default deduplication setting and when should it change?</strong>
 A: DDB deduplication is enabled by default for disk libraries. Disable it only for already-compressed data (e.g., encrypted backups, video) where dedup ratio is below 1.1x.</p>
 <p><strong>Q: How do I enable Commvault Air Gap Protect for immutable backups?</strong>
-A: Configure a Cloud Library pointing to an immutable object store (S3 Object Lock or Azure Immutable Blob). Set retention locks in the Storage Policy copy. Contact Commvault support for Air Gap Protect licensing.</p>
+A: Configure cloud storage with object lock (for example an Amazon S3 bucket with object lock enabled), then enable <strong>Storage lock</strong> in the Immutability section of the cloud storage in Command Center (<a href="https://documentation.commvault.com/11.46/software/configuring_storage_lock.html">Configuring Storage Lock</a>). Enabling storage lock is irreversible and you cannot lower the retention afterwards. Contact Commvault for Air Gap Protect licensing.</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
 <p><strong>Q: How do I upgrade Commvault across MediaAgents without disrupting jobs?</strong>
 A: Upgrade the CommServe first, then MediaAgents one at a time. Drain running jobs before upgrading each MA. Use the Commvault Update Manager (push upgrades) via CommCell Console → Software → Install/Update Software.</p>
 <p><strong>Q: What is the correct procedure to add a new MediaAgent?</strong>
-A: Install the Commvault package on the new server, register it to the CommServe, then configure disk/tape libraries. Verify connectivity with <code>qping -cs &lt;commserve&gt;</code> from the new MA.</p>
+A: Install the Commvault package on the new server, register it to the CommServe, then configure disk/tape libraries. Verify connectivity with a readiness check, <code>qoperation checkready -c &lt;new_ma_client_name&gt;</code>, from the CommServe (<a href="https://documentation.commvault.com/11.46/commcell-console/qoperation_checkready.html">qoperation checkready</a>).</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <p><strong>Q: Job shows 'Media Mount Timeout'. What does it mean?</strong>
 A: The MediaAgent cannot mount the required media within the timeout period. Check tape library door, drive availability, and scratch pool. For disk, verify the library path is accessible.</p>
@@ -7947,7 +7947,7 @@ A: Yes — use the Browse and Restore wizard in CommCell Console or the Web Cons
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 22, 2026 18:38:48 UTC"><span class="timeago" datetime="2026-11-22T18:38:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 22, 2026 18:38:48 UTC">2026-11-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

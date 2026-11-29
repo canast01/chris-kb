@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Environment Setup", "url": "https://chrisanastasiadis.com/automation/ansible/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Step-by-step guide to installing Ansible, configuring inventory and SSH authentication, testing connectivity, and running your first playbook.", "dateModified": "2026-07-13", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Environment Setup", "url": "https://chrisanastasiadis.com/automation/ansible/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Step-by-step guide to installing Ansible, configuring inventory and SSH authentication, testing connectivity, and running your first playbook.", "dateModified": "2026-11-29", "datePublished": "2026-06-04"}</script>
   
 
   
@@ -7121,7 +7121,7 @@
 <div class="kb-summary">
 Step-by-step guide to installing Ansible, configuring inventory and SSH authentication, testing connectivity, and running your first playbook.
 
-*Applies to: Ansible 2.14+*
+*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 
 <p><img alt="Ansible — Environment Setup diagram: Plan, Install Ansible, Configure Inventory File, Configure SSH Key Authentication, Configure ansible.cfg, Test Connectivity" src="kroki-generated-291c459d-02ac-3f94-b068-0c63c925a92b.svg" /></p>
@@ -7152,15 +7152,7 @@ Step-by-step guide to installing Ansible, configuring inventory and SSH authenti
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Debian / Ubuntu</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>apt<span class="w"> </span>install<span class="w"> </span>ansible
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Collecting ansible
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  Downloading ansible-2.10.7-py3-none-any.whl (24.3 MB)
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>     |████████████████████████████████| 24.3 MB 2.3 MB/s
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Collecting jinja2&gt;=2.11
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  Downloading Jinja2-3.1.2-py3-none-any.whl (133 kB)
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Collecting PyYAML&gt;=5.3.1
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  Downloading PyYAML-6.0-cp39-cp39-linux_x86_64.whl (615 kB)
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Installing collected packages: MarkupSafe, jinja2, PyYAML, ansible
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Successfully installed ansible-2.10.7 jinja2-3.1.2 PyYAML-6.0 MarkupSafe-2.1.1
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies; see https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html (current community package: ansible 15.0.0 on ansible-core 2.22, https://pypi.org/project/ansible/15.0.0/)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7186,12 +7178,7 @@ Step-by-step guide to installing Ansible, configuring inventory and SSH authenti
 <p>Verify the installation:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ansible<span class="w"> </span>--version
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ansible 2.10.7
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  config file = /etc/ansible/ansible.cfg
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  configured module search path = ['/root/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  module cache = /root/.ansible/cache/ansible_plugins
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  executable location = /usr/bin/ansible
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  python version = 3.9.13 (default, Nov 14 2022, 09:47:41) [GCC 9.4.0]
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies; see https://docs.ansible.com/ansible/latest/cli/ansible.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7427,7 +7414,7 @@ Step-by-step guide to installing Ansible, configuring inventory and SSH authenti
 </tr>
 <tr>
 <td><code>fatal: [prod-web-01]: FAILED! =&gt; {"msg": "Missing sudo password"}</code></td>
-<td>Add <code>--ask-become-pass</code> flag or configure passwordless sudo in your inventory file with <code>ansible_become_password</code>.</td>
+<td>Add the <code>-K</code> / <code>--ask-become-pass</code> flag, configure passwordless sudo, or set <code>ansible_become_password</code> (vault-encrypted) in inventory.</td>
 </tr>
 <tr>
 <td><code>[prod-db-01]: UNREACHABLE! =&gt; ... Connection timed out</code></td>
@@ -7445,12 +7432,13 @@ Step-by-step guide to installing Ansible, configuring inventory and SSH authenti
 <a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="na">private_key_file</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s">~/.ssh/id_ed25519</span>
 <a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="na">host_key_checking</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s">False</span>
 <a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="na">retry_files_enabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">False</span>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="na">stdout_callback</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="s">yaml</span>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="k">[privilege_escalation]</span>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="na">become</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="s">True</span>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="na">become_method</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">sudo</span>
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="na">become_user</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s">root</span>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="na">stdout_callback</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="s">ansible.builtin.default</span>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="na">callback_result_format</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">yaml</span>
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="k">[privilege_escalation]</span>
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="na">become</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="s">True</span>
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="na">become_method</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">sudo</span>
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a><span class="na">become_user</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s">root</span>
 </code></pre></div>
 <p>Confirm the active config file is picked up:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>ansible<span class="w"> </span>--version<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"config file"</span>
@@ -7666,7 +7654,7 @@ Step-by-step guide to installing Ansible, configuring inventory and SSH authenti
 </tr>
 <tr>
 <td><code>[ERROR]: Ansible collections not found in expected paths</code></td>
-<td>Install collections using <code>ansible-galaxy collection install -r requirements.yml</code> or verify <code>ANSIBLE_COLLECTIONS_PATHS</code> environment variable is set correctly.</td>
+<td>Install collections using <code>ansible-galaxy collection install -r requirements.yml</code> or verify <code>ANSIBLE_COLLECTIONS_PATH</code> environment variable is set correctly.</td>
 </tr>
 </tbody>
 </table>
@@ -7865,7 +7853,7 @@ Step-by-step guide to installing Ansible, configuring inventory and SSH authenti
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

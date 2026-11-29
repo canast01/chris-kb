@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Escalation", "url": "https://chrisanastasiadis.com/backup/products/veeam/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to escalate Veeam backup issues to Veeam support: what data to collect, how to export the log bundle, step-by-step case creation on the Veeam portal...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Escalation", "url": "https://chrisanastasiadis.com/backup/products/veeam/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to escalate Veeam backup issues to Veeam support: what data to collect, how to export the log bundle, step-by-step case creation on the Veeam portal...", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -7627,7 +7627,7 @@
 <div class="kb-summary">
 How to escalate Veeam backup issues to Veeam support: what data to collect, how to export the log bundle, step-by-step case creation on the Veeam portal, and the escalation path when progress stalls.
 
-*Applies to: Veeam 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
 <hr />
@@ -7653,8 +7653,8 @@ How to escalate Veeam backup issues to Veeam support: what data to collect, how 
 <tbody>
 <tr>
 <td>Veeam version</td>
-<td>VBR Console → Help → About</td>
-<td>Note full version string (e.g. 12.1.2.172)</td>
+<td>VBR Console → Help → About, or <code>Get-VBRBackupServerInfo</code></td>
+<td>Note full build (e.g. 13.1.2.57)</td>
 </tr>
 <tr>
 <td>Job failure error</td>
@@ -7696,7 +7696,7 @@ How to escalate Veeam backup issues to Veeam support: what data to collect, how 
 <hr />
 <h2 id="step-by-step-data-collection">Step-by-Step Data Collection<a class="headerlink" href="#step-by-step-data-collection" title="Permanent link">&para;</a></h2>
 <h3 id="1-get-the-veeam-version-and-build-number">1. Get the Veeam version and build number<a class="headerlink" href="#1-get-the-veeam-version-and-build-number" title="Permanent link">&para;</a></h3>
-<p>In VBR Console: click the <strong>Help</strong> menu → <strong>About</strong>. Note the full version string (example: <code>Veeam Backup &amp; Replication 12.1.2.172</code>). Include this in the case description.</p>
+<p>In VBR Console: click the <strong>Help</strong> menu → <strong>About</strong>. Note the full build number (example: <code>13.1.2.57</code>; builds are listed in <a href="https://www.veeam.com/kb2680">Veeam KB2680</a>). Include this in the case description.</p>
 <h3 id="2-get-the-job-session-id-and-exact-error-text">2. Get the job session ID and exact error text<a class="headerlink" href="#2-get-the-job-session-id-and-exact-error-text" title="Permanent link">&para;</a></h3>
 <ol>
 <li>In VBR Console, click <strong>Jobs</strong> (left panel) → right-click the failing job → <strong>Statistics</strong>.</li>
@@ -7706,18 +7706,16 @@ How to escalate Veeam backup issues to Veeam support: what data to collect, how 
 </ol>
 <h3 id="3-export-the-veeam-log-bundle">3. Export the Veeam log bundle<a class="headerlink" href="#3-export-the-veeam-log-bundle" title="Permanent link">&para;</a></h3>
 <ol>
-<li>In VBR Console: click the <strong>Help</strong> menu (hamburger/menu icon in top left) → <strong>Support Information</strong>.</li>
-<li>Click <strong>Export Logs</strong>.</li>
-<li>In the Export Wizard:</li>
-<li>Select <strong>Backup Server</strong> and any <strong>Backup Proxy</strong> involved in the failing job</li>
-<li>Select the <strong>Time Range</strong> that covers the period of the failure (set start time to 1 hour before the first failure)</li>
-<li>Click <strong>Export</strong></li>
-<li>Wait for the wizard to collect logs from the Backup Server and Proxy nodes.</li>
-<li>The log bundle ZIP is saved to <code>C:\ProgramData\Veeam\Backup\</code> by default. Note the exact path.</li>
+<li>In the VBR Console main menu, select <strong>Help &gt; Support Information</strong> — this launches the Export Logs wizard.</li>
+<li>At the <strong>Scope</strong> step: for backup/replication job failures select <strong>Export logs for this job</strong>; for restore and other issues select <strong>Export all logs for selected components</strong> and pick the related servers.</li>
+<li>At the <strong>Date Range</strong> step, collect logs for the last N+1 days (N = days since the issue occurred).</li>
+<li>At the <strong>Location</strong> step, note the destination folder — by default <code>C:\temp\logs</code> on the backup server.</li>
+<li>Click <strong>Apply</strong>; when finished, <strong>Open folder</strong> shows the .zip to attach to the case.</li>
 </ol>
+<p>Sources: <a href="https://www.veeam.com/kb1832">https://www.veeam.com/kb1832</a>, <a href="https://helpcenter.veeam.com/docs/vbr/userguide/export_logs_destination.html">https://helpcenter.veeam.com/docs/vbr/userguide/export_logs_destination.html</a></p>
 <p>This ZIP file is the most important attachment for the support case. It contains all service logs, job session data, and configuration snapshots.</p>
 <h3 id="4-write-the-timeline">4. Write the timeline<a class="headerlink" href="#4-write-the-timeline" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Veeam version: 12.1.2.172
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Veeam version: 13.1.2.57
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Backup Server: veeam-backup-01.corp.local
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Job name: VMware_Gold_Production
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Session ID: a7f2c4b1-...
@@ -7746,7 +7744,7 @@ How to escalate Veeam backup issues to Veeam support: what data to collect, how 
 <p>Under <strong>Product</strong>, select <strong>Veeam Backup &amp; Replication</strong>.</p>
 </li>
 <li>
-<p>Under <strong>Version</strong>, select your exact version from the drop-down (e.g. <code>12.1</code>).</p>
+<p>Under <strong>Version</strong>, select your exact version from the drop-down (e.g. <code>13.1</code>).</p>
 </li>
 <li>
 <p>Under <strong>Platform / Hypervisor</strong>, select your environment (VMware vSphere, Hyper-V, Physical, etc.).</p>
@@ -7761,7 +7759,7 @@ How to escalate Veeam backup issues to Veeam support: what data to collect, how 
 <p><strong>Severity 4 — Low</strong>: How-to question, configuration advice, or non-urgent inquiry</p>
 </li>
 <li>
-<p>In the <strong>Summary</strong> field: product + symptom + scope. Example: <code>VBR 12.1 — CBT read error on 47 VMware VMs since nightly run 2026-06-14 02:15 UTC; no backup for 24h</code>.</p>
+<p>In the <strong>Summary</strong> field: product + symptom + scope. Example: <code>VBR 13.1 — CBT read error on 47 VMware VMs since nightly run 2026-06-14 02:15 UTC; no backup for 24h</code>.</p>
 </li>
 <li>
 <p>In the <strong>Description</strong> field, paste:</p>
@@ -7774,18 +7772,13 @@ How to escalate Veeam backup issues to Veeam support: what data to collect, how 
 <p>Steps already tried</p>
 </li>
 <li>
-<p>Under <strong>Attachments</strong>, upload the log bundle ZIP from Step 3. If the file exceeds 200 MB, the portal will provide an FTP upload link — use that.</p>
+<p>Under <strong>Attachments</strong>, upload the log bundle ZIP from Step 3.</p>
 </li>
 <li>
 <p>Click <strong>Submit</strong>. You will receive a case number immediately by email.</p>
 </li>
 <li>
-<p><strong>Severity 1 only:</strong> call Veeam support immediately after submission:</p>
-<ul>
-<li>North America: +1-888-VEEAM-7U (check my.veeam.com for current numbers)</li>
-<li>EMEA: check my.veeam.com → Support → Contact Us for your regional number</li>
-<li>State "Severity 1 — active DR restore failing" at the start of the call.</li>
-</ul>
+<p><strong>Severity 1 only:</strong> call Veeam support after submission — phone support requires an existing case number from the Customer Portal; use the regional numbers listed on my.veeam.com. State "Severity 1 — active DR restore failing" at the start of the call (<a href="https://www.veeam.com/legal/support-policy.html">Veeam Customer Support Guide</a>, section 5.4).</p>
 </li>
 </ol>
 <hr />
@@ -7841,62 +7834,52 @@ How to escalate Veeam backup issues to Veeam support: what data to collect, how 
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Connect-VBRServer</span> <span class="n">-Server</span> <span class="n">localhost</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c"># List failed sessions in last 24 hours</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nb">Get-VBRSession</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Result</span> <span class="o">-eq</span> <span class="s2">"Failed"</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="n">CreationTime</span> <span class="o">-gt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddHours</span><span class="p">(-</span><span class="n">24</span><span class="p">)}</span> <span class="p">|</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">CreationTime</span><span class="p">,</span> <span class="n">EndTime</span><span class="p">,</span> <span class="n">Result</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nb">Get-VBRBackupSession</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Result</span> <span class="o">-eq</span> <span class="s2">"Failed"</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="n">CreationTime</span> <span class="o">-gt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddHours</span><span class="p">(-</span><span class="n">24</span><span class="p">)}</span> <span class="p">|</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  <span class="nb">Select-Object</span> <span class="n">JobName</span><span class="p">,</span> <span class="n">CreationTime</span><span class="p">,</span> <span class="n">EndTime</span><span class="p">,</span> <span class="n">Result</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c"># Show the exact error for a specific session</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="nb">Get-VBRSession</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Id</span> <span class="o">-eq</span> <span class="s1">'&lt;session-id&gt;'</span><span class="p">}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-ExpandProperty</span> <span class="n">Log</span> <span class="p">|</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Status</span> <span class="o">-eq</span> <span class="s1">'EFailed'</span><span class="p">}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-ExpandProperty</span> <span class="n">Title</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c"># Check CBT status for VMs in a job</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="nb">Get-VBRJob</span> <span class="n">-Name</span> <span class="s2">"&lt;job-name&gt;"</span> <span class="p">|</span> <span class="nb">Get-VBRJobObject</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>  <span class="nv">$vm</span> <span class="p">=</span> <span class="nb">Find-VBRObject</span> <span class="n">-Entity</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Object</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>  <span class="no">[PSCustomObject]</span><span class="p">@{</span><span class="n">VM</span><span class="p">=</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">;</span> <span class="n">CBT</span><span class="p">=</span><span class="nv">$vm</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Config</span><span class="p">.</span><span class="n">ChangeTrackingEnabled</span><span class="p">}</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="p">}</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="c"># Proxy and repository availability</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="nb">Get-VBRViProxy</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Host</span><span class="p">,</span> <span class="n">Enabled</span><span class="p">,</span> <span class="nb">Type</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="nb">Get-VBRBackupRepository</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">FriendlyPath</span><span class="p">,</span> <span class="n">IsOutOfDate</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c"># Show a specific session (Log property = session log records)</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="nb">Get-VBRBackupSession</span> <span class="n">-Id</span> <span class="s1">'&lt;session-id&gt;'</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-ExpandProperty</span> <span class="n">Log</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c"># Per-VM task results for the session</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="nb">Get-VBRBackupSession</span> <span class="n">-Id</span> <span class="s1">'&lt;session-id&gt;'</span> <span class="p">|</span> <span class="nb">Get-VBRTaskSession</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="c"># Proxy and repository inventory</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="nb">Get-VBRViProxy</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Host</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="nb">Get-VBRBackupRepository</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">FriendlyPath</span>
 </code></pre></div>
 <hr />
 <h2 id="support-tiers-and-sla-reference">Support Tiers and SLA Reference<a class="headerlink" href="#support-tiers-and-sla-reference" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Tier</th>
-<th>Sev 1 SLA</th>
-<th>Availability</th>
+<th>Program</th>
+<th>Sev 1 target response</th>
+<th>Hours</th>
 <th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Standard</td>
-<td>4 hours</td>
-<td>Business hours</td>
-<td>For non-production environments</td>
+<td>Basic</td>
+<td>2 business hours</td>
+<td>Mon–Fri 8 a.m.–8 p.m. (customer local)</td>
+<td>One year included with the license purchase</td>
 </tr>
 <tr>
 <td>Production</td>
-<td>2 hours</td>
-<td>24×7</td>
-<td>Standard enterprise support</td>
-</tr>
-<tr>
-<td>ProSupport</td>
 <td>1 hour</td>
-<td>24×7</td>
-<td>Designated senior engineer; proactive health checks</td>
+<td>24/7/365</td>
+<td>All production sockets must be on Production Support</td>
 </tr>
 <tr>
-<td>ProSupport Plus</td>
+<td>Premier</td>
 <td>30 minutes</td>
-<td>24×7</td>
-<td>TAM + proactive monitoring + quarterly reviews</td>
+<td>24/7/365</td>
+<td>Support Account Manager during local business hours</td>
 </tr>
 </tbody>
 </table>
-<p>Check your support tier under <strong>My Contracts</strong> at my.veeam.com.</p>
+<p>Source: Veeam Customer Support Guide, sections 3 and 4 — <a href="https://www.veeam.com/legal/support-policy.html">https://www.veeam.com/legal/support-policy.html</a>. Sev 2/3/4 targets: Production 3/6/8 hours, Basic 8/12/24 business hours, Premier 30 minutes.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -7935,7 +7918,7 @@ How to escalate Veeam backup issues to Veeam support: what data to collect, how 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

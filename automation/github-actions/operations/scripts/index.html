@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Scripts", "url": "https://chrisanastasiadis.com/automation/github-actions/operations/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Scripts", "url": "https://chrisanastasiadis.com/automation/github-actions/operations/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7597,7 +7597,7 @@
 </tr>
 <tr>
 <td><code>Error: authentication required</code></td>
-<td>Ensure you are authenticated to GitHub CLI with <code>gh auth login</code> and have <code>admin:org_hook</code> permissions on the target repository.</td>
+<td>Ensure you are authenticated to GitHub CLI with <code>gh auth login</code> (<code>gh secret set</code> needs the <code>repo</code> scope; see https://cli.github.com/manual/gh_secret_set).</td>
 </tr>
 <tr>
 <td><code>jq: error (at &lt;stdin&gt;:1): Cannot index null with string "auth"</code></td>
@@ -7697,22 +7697,7 @@
 <a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a><span class="w">    </span>-d<span class="w"> </span><span class="s2">"{\"channel\": \"</span><span class="nv">$SLACK_CHANNEL</span><span class="s2">\", \"text\": \"</span><span class="nv">$MESSAGE</span><span class="s2">\"}"</span>
 <a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a><span class="k">fi</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>[
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  {
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    "name": "build-and-test",
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    "id": 8472651293,
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    "branch": "main"
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>  },
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>  {
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    "name": "security-scan",
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    "id": 8472598447,
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    "branch": "feature/auth-refactor"
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>  }
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>]
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>2 workflow failure(s) in the last 60m on `org/infra`
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>• build-and-test (main): https://github.com/org/infra/actions/runs/8472651293
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>• security-scan (feature/auth-refactor): https://github.com/org/infra/actions/runs/8472598447
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>{"ok":true,"channel":"C04K9QKBLP2","ts":"1699564892.001200","message":{"type":"message","user":"U05LMKQ8Z9P","text":"*2 workflow failure(s) in the last 60m on `org/infra`*\n• build-and-test (main): https://github.com/org/infra/actions/runs/8472651293\n• security-scan (feature/auth-refactor): https://github.com/org/infra/actions/runs/8472598447\n","bot_id":"B05LMKQ8Z9P"}}
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies: the script prints only the Slack API JSON response ("ok": true/false, channel, ts, message); see https://docs.slack.dev/reference/methods/chat.postMessage
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7747,7 +7732,7 @@
 <a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="nv">RUNNER_NAME</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">2</span><span class="k">:-$(</span>hostname<span class="k">)</span><span class="si">}</span><span class="s2">"</span>
 <a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="nv">RUNNER_LABELS</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">3</span><span class="k">:-</span><span class="nv">self</span><span class="p">-hosted,linux,prod</span><span class="si">}</span><span class="s2">"</span>
 <a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="nv">RUNNER_DIR</span><span class="o">=</span><span class="s2">"/home/github-runner/actions-runner"</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="nv">RUNNER_VERSION</span><span class="o">=</span><span class="s2">"2.319.1"</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="nv">RUNNER_VERSION</span><span class="o">=</span><span class="s2">"2.338.2"</span><span class="w">   </span><span class="c1"># latest release 2026-10-26: https://github.com/actions/runner/releases</span>
 <a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
 <a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1"># Download runner</span>
 <a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$RUNNER_DIR</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="nv">$RUNNER_DIR</span><span class="s2">"</span>
@@ -7767,11 +7752,13 @@
 <a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a><span class="w">  </span>--replace
 <a id="__codelineno-6-27" name="__codelineno-6-27" href="#__codelineno-6-27"></a>
 <a id="__codelineno-6-28" name="__codelineno-6-28" href="#__codelineno-6-28"></a><span class="c1"># Install and start service</span>
-<a id="__codelineno-6-29" name="__codelineno-6-29" href="#__codelineno-6-29"></a>sudo<span class="w"> </span>./svc.sh<span class="w"> </span>install<span class="w"> </span>github-runner
-<a id="__codelineno-6-30" name="__codelineno-6-30" href="#__codelineno-6-30"></a>sudo<span class="w"> </span>./svc.sh<span class="w"> </span>start<span class="w"> </span>github-runner
-<a id="__codelineno-6-31" name="__codelineno-6-31" href="#__codelineno-6-31"></a>sudo<span class="w"> </span>./svc.sh<span class="w"> </span>status<span class="w"> </span>github-runner
+<a id="__codelineno-6-29" name="__codelineno-6-29" href="#__codelineno-6-29"></a>sudo<span class="w"> </span>./svc.sh<span class="w"> </span>install<span class="w"> </span>github-runner<span class="w">   </span><span class="c1"># optional argument = user the service runs as</span>
+<a id="__codelineno-6-30" name="__codelineno-6-30" href="#__codelineno-6-30"></a>sudo<span class="w"> </span>./svc.sh<span class="w"> </span>start
+<a id="__codelineno-6-31" name="__codelineno-6-31" href="#__codelineno-6-31"></a>sudo<span class="w"> </span>./svc.sh<span class="w"> </span>status
 <a id="__codelineno-6-32" name="__codelineno-6-32" href="#__codelineno-6-32"></a>
 <a id="__codelineno-6-33" name="__codelineno-6-33" href="#__codelineno-6-33"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Runner </span><span class="nv">$RUNNER_NAME</span><span class="s2"> registered and started."</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies; see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/configure-the-application
 </code></pre></div>
 <p><img alt="GitHub Actions — Scripts diagram: Verify" src="kroki-generated-c21c8749-8fef-3aaa-ae0b-5778b3c42f15.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
@@ -7818,7 +7805,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

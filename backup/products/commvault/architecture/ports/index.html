@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/backup/products/commvault/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Commvault Complete Backup & Recovery. Covers CommServe, Media Agents, IntelliSnap, VSA proxy for VMware, and client data...", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/backup/products/commvault/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Commvault Complete Backup & Recovery. Covers CommServe, Media Agents, IntelliSnap, VSA proxy for VMware, and client data...", "dateModified": "2026-11-29", "datePublished": "2026-06-14"}</script>
   
 
   
@@ -7793,15 +7793,17 @@
 <div class="kb-summary">
 Firewall port reference for Commvault Complete Backup & Recovery. Covers CommServe, Media Agents, IntelliSnap, VSA proxy for VMware, and client data transfer paths.
 
-*Applies to: Commvault 11.x / Commvault Cloud 2024+*
+*Applies to: Commvault 11.44 LTS / 11.46 Innovation / Commvault Cloud*
 </div>
 <p><img alt="Commvault — Ports and Network Requirements" src="../../../../../assets/backup-commvault-architecture-ports.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Commvault uses TCP 8400 as its primary inter-component port (CommServe → Media Agent, CommServe → client push, Media Agent ↔ Media Agent)</li>
-<li>Data transfer between client and Media Agent uses port 8403 (dedicated data channel)</li>
-<li>If clients initiate connections to CommServe (pull mode), only 8400 and 8403 need to be open from client to CommServe/MA</li>
-<li>VSA proxy for VMware requires the same ports as a Veeam proxy: 443 to vCenter and 902 to ESXi</li>
+<li>All Commvault network communication is TCP-based (<a href="https://documentation.commvault.com/v11/commcell-console/port_requirements_for_commvault.html">Required Ports</a>)</li>
+<li>TCP 8400 is the default Commvault Communications Service (CVD/GxCVD) port on every machine; it must be open on MediaAgents for faster data traffic</li>
+<li>TCP 8403 is the Commvault firewall tunnel port (GxFWD, CVD port + 3); it carries all data and control traffic when a firewall or NAT sits in between and must be open bidirectionally (<a href="https://documentation.commvault.com/11.44/commcell-console/tcp_ports_used_for_services.html">TCP Ports Used for Services</a>)</li>
+<li>TCP 8401 is the Server Event Manager (GxEvMgrS) port on the CommServe, used by the CommCell Console</li>
+<li>Without firewall restrictions, jobs also use dynamic ports from the OS dynamic range (GxCVD uses free ports between 49152 and 65535)</li>
+<li>The VSA access node needs 443 (web service) and 902 to vCenter and ESXi hosts</li>
 </ul>
 <hr />
 <h2 id="inbound-admin-access-to-commserve-command-center">Inbound — Admin Access to CommServe / Command Center<a class="headerlink" href="#inbound-admin-access-to-commserve-command-center" title="Permanent link">&para;</a></h2>
@@ -7819,19 +7821,31 @@ Firewall port reference for Commvault Complete Backup & Recovery. Covers CommSer
 <td>443</td>
 <td>TCP</td>
 <td>Admin browsers</td>
-<td>Commvault Command Center / Web Console (HTTPS)</td>
+<td>Command Center (HTTPS)</td>
 </tr>
 <tr>
 <td>80</td>
 <td>TCP</td>
 <td>Admin browsers</td>
-<td>HTTP — redirects to 443</td>
+<td>Command Center (HTTP)</td>
+</tr>
+<tr>
+<td>8401</td>
+<td>TCP</td>
+<td>CommCell Console (Java)</td>
+<td>Administering the CommServe with the CommCell Console</td>
 </tr>
 <tr>
 <td>8400</td>
 <td>TCP</td>
-<td>Admin console (Java), Commvault components</td>
-<td>CommServe primary communication port</td>
+<td>Commvault components</td>
+<td>Default CVD port</td>
+</tr>
+<tr>
+<td>27017</td>
+<td>TCP</td>
+<td>Web Server</td>
+<td>MongoDB cache for Command Center pages (CommServe, Web Server)</td>
 </tr>
 <tr>
 <td>22</td>
@@ -7859,21 +7873,21 @@ Firewall port reference for Commvault Complete Backup & Recovery. Covers CommSer
 <td>TCP</td>
 <td>CommServe</td>
 <td>Media Agent</td>
-<td>Primary Commvault service port — job management</td>
+<td>Default CVD port — job control and faster data traffic</td>
 </tr>
 <tr>
 <td>8403</td>
 <td>TCP</td>
 <td>CommServe</td>
 <td>Media Agent</td>
-<td>Commvault Tunnel Port — data transfer setup</td>
+<td>Tunnel port (GxFWD) — all data and control traffic through firewalls</td>
 </tr>
 <tr>
-<td>9000–9100</td>
+<td>49152–65535</td>
 <td>TCP</td>
 <td>CommServe</td>
 <td>Media Agent</td>
-<td>Dynamic port range for data transfer (if not using 8403 tunnel)</td>
+<td>OS dynamic port range used by GxCVD during jobs (no firewall restrictions)</td>
 </tr>
 </tbody>
 </table>
@@ -7895,38 +7909,39 @@ Firewall port reference for Commvault Complete Backup & Recovery. Covers CommSer
 <td>TCP</td>
 <td>CommServe</td>
 <td>Client (Windows/Linux)</td>
-<td>Push install of client software and job control</td>
+<td>Default CVD port — job control</td>
 </tr>
 <tr>
 <td>8403</td>
 <td>TCP</td>
 <td>CommServe</td>
 <td>Client</td>
-<td>Data transfer</td>
+<td>Tunnel port — data and control traffic through firewalls</td>
 </tr>
 <tr>
 <td>135</td>
 <td>TCP</td>
 <td>CommServe</td>
 <td>Windows clients</td>
-<td>DCOM/RPC (Windows push install)</td>
+<td>DCOM (Windows push install, new clients)</td>
 </tr>
 <tr>
 <td>445</td>
 <td>TCP</td>
 <td>CommServe</td>
 <td>Windows clients</td>
-<td>SMB (agent deployment)</td>
+<td>SMB (Windows push install, new clients)</td>
 </tr>
 <tr>
 <td>22</td>
 <td>TCP</td>
 <td>CommServe</td>
 <td>Linux clients</td>
-<td>SSH (Linux client push install)</td>
+<td>SSH (UNIX/Linux push install)</td>
 </tr>
 </tbody>
 </table>
+<p>Push-install ports are from <a href="https://documentation.commvault.com/11.46/commcell-console/prerequisites_for_installations_using_commcell_console.html">Prerequisites for Installations Using the CommCell Console</a>.</p>
 <hr />
 <h2 id="client-to-media-agent-backup-data-transfer">Client to Media Agent (Backup Data Transfer)<a class="headerlink" href="#client-to-media-agent-backup-data-transfer" title="Permanent link">&para;</a></h2>
 <table>
@@ -7948,17 +7963,24 @@ Firewall port reference for Commvault Complete Backup & Recovery. Covers CommSer
 <td>Job registration and control</td>
 </tr>
 <tr>
+<td>8400</td>
+<td>TCP</td>
+<td>Client</td>
+<td>Media Agent</td>
+<td>Default CVD port — backup data (no firewall)</td>
+</tr>
+<tr>
 <td>8403</td>
 <td>TCP</td>
 <td>Client</td>
 <td>Media Agent</td>
-<td>Data channel — backup data stream</td>
+<td>Tunnel port — backup data through a firewall</td>
 </tr>
 </tbody>
 </table>
 <hr />
 <h2 id="vsa-proxy-for-vmware">VSA Proxy for VMware<a class="headerlink" href="#vsa-proxy-for-vmware" title="Permanent link">&para;</a></h2>
-<p>The IntelliSnap VSA Proxy acts as a backup proxy for VM-level backups (similar to Veeam's proxy role).</p>
+<p>The Virtual Server Agent (VSA) access node acts as the backup proxy for VM-level backups.</p>
 <table>
 <thead>
 <tr>
@@ -7973,30 +7995,37 @@ Firewall port reference for Commvault Complete Backup & Recovery. Covers CommSer
 <tr>
 <td>443</td>
 <td>TCP</td>
-<td>VSA Proxy</td>
-<td>vCenter Server</td>
-<td>vCenter API — VM inventory, CBT, VADP snapshot control</td>
+<td>VSA access node</td>
+<td>vCenter Server / ESXi</td>
+<td>Web service — data transfer and metadata operations</td>
 </tr>
 <tr>
 <td>902</td>
 <td>TCP</td>
-<td>VSA Proxy</td>
-<td>ESXi hosts</td>
-<td>vmware-authd — hot-add transport mode</td>
+<td>VSA access node</td>
+<td>vCenter Server / ESXi</td>
+<td>TCP/IP — data transfer and metadata operations</td>
 </tr>
 <tr>
 <td>8400</td>
 <td>TCP</td>
-<td>VSA Proxy</td>
+<td>VSA access node</td>
 <td>CommServe</td>
-<td>Job status reporting</td>
+<td>Default CVD port — job control</td>
 </tr>
 <tr>
 <td>8403</td>
 <td>TCP</td>
-<td>VSA Proxy</td>
+<td>VSA access node</td>
 <td>Media Agent</td>
-<td>Data transfer to repository</td>
+<td>Tunnel port — data through a firewall</td>
+</tr>
+<tr>
+<td>111, 2049, 2050</td>
+<td>TCP</td>
+<td>Database server or hypervisor</td>
+<td>Media Agent (3DFS)</td>
+<td>Live mount and live restore for VSA</td>
 </tr>
 </tbody>
 </table>
@@ -8092,10 +8121,10 @@ Firewall port reference for Commvault Complete Backup & Recovery. Covers CommSer
 </thead>
 <tbody>
 <tr>
-<td>1433</td>
-<td>TCP</td>
-<td>CommServe</td>
-<td>SQL Server (if external DB)</td>
+<td>1433 (TCP), 1434 (UDP)</td>
+<td>TCP/UDP</td>
+<td>Web Server, Workflow Engine → CommServe</td>
+<td>Direct database access</td>
 </tr>
 </tbody>
 </table>
@@ -8113,15 +8142,21 @@ Firewall port reference for Commvault Complete Backup & Recovery. Covers CommSer
 <tbody>
 <tr>
 <td>Admin browsers</td>
-<td>CommServe / Command Center</td>
-<td>443, 8400</td>
-<td>Web UI and console</td>
+<td>Command Center</td>
+<td>80, 443</td>
+<td>Web UI</td>
+</tr>
+<tr>
+<td>CommCell Console</td>
+<td>CommServe</td>
+<td>8401</td>
+<td>Java console</td>
 </tr>
 <tr>
 <td>CommServe</td>
 <td>Media Agents</td>
 <td>8400, 8403</td>
-<td>Job control and data setup</td>
+<td>Job control and data</td>
 </tr>
 <tr>
 <td>CommServe</td>
@@ -8138,20 +8173,14 @@ Firewall port reference for Commvault Complete Backup & Recovery. Covers CommSer
 <tr>
 <td>Clients</td>
 <td>Media Agent</td>
-<td>8403</td>
-<td>Data transfer channel</td>
+<td>8400, 8403</td>
+<td>Data transfer (8403 when tunnelled)</td>
 </tr>
 <tr>
-<td>VSA Proxy</td>
-<td>vCenter</td>
-<td>443</td>
-<td>VADP backup</td>
-</tr>
-<tr>
-<td>VSA Proxy</td>
-<td>ESXi hosts</td>
-<td>902</td>
-<td>Hot-add transport</td>
+<td>VSA access node</td>
+<td>vCenter / ESXi</td>
+<td>443, 902</td>
+<td>Data transfer and metadata</td>
 </tr>
 <tr>
 <td>Media Agent</td>
@@ -8182,13 +8211,8 @@ Firewall port reference for Commvault Complete Backup & Recovery. Covers CommSer
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># From Media Agent — test S3 cloud library</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://s3.amazonaws.com/
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>200
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Connection to 192.168.1.50 port 8400 (tcp) succeeded!
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Connection to 192.168.1.50 port 8403 (tcp) succeeded!
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Connection to 10.20.15.100 port 443 (tcp) succeeded!
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Connection to 10.20.15.101 port 902 (tcp) succeeded!
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Connection to 192.168.1.50 port 8400 (tcp) succeeded!
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>200
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies: curl prints the HTTP status code of the Command Center page, and
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>nc -zv reports whether each TCP connection succeeded or was refused.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8246,7 +8270,7 @@ Firewall port reference for Commvault Complete Backup & Recovery. Covers CommSer
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

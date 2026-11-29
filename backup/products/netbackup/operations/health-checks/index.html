@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Health Checks", "url": "https://chrisanastasiadis.com/backup/products/netbackup/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health Checks reference covering Daily Check Flow, Daily Checklist, Job Monitoring, Validation.", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Health Checks", "url": "https://chrisanastasiadis.com/backup/products/netbackup/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health Checks reference covering Daily Check Flow, Daily Checklist, Job Monitoring, Validation.", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -3002,7 +3002,7 @@
   <span class="md-ellipsis">
     
   
-    Veritas NetBackup — Release Notes
+    Cohesity NetBackup — Release Notes
   
 
     
@@ -3303,7 +3303,7 @@
   <span class="md-ellipsis">
     
   
-    Veritas NetBackup — Frequently Asked Questions
+    Cohesity NetBackup — Frequently Asked Questions
   
 
     
@@ -7805,7 +7805,7 @@
 <div class="kb-summary">
 Health Checks reference covering Daily Check Flow, Daily Checklist, Job Monitoring, Validation.
 
-*Applies to: NetBackup 10.x*
+*Applies to: NetBackup 11.x (commands checked against the 11.2 Commands Reference Guide)*
 </div>
 
 <p><img alt="NetBackup — Health Checks diagram: Begin Checks, Run This Routine, Daily Check Flow, Daily Checklist, Job Monitoring, Validation, Verify, Generate Report" src="kroki-generated-863ee73a-1267-31d3-92aa-8ea4c8224022.svg" /></p>
@@ -7821,51 +7821,48 @@ Health Checks reference covering Daily Check Flow, Daily Checklist, Job Monitori
 <p>Run these commands on the NetBackup Primary Server each morning for a complete health snapshot.</p>
 <ol>
 <li><strong>NBU services status</strong> — confirm all NetBackup daemons/services are running:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nbservices
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>bpps<span class="w"> </span>-x
 </code></pre></div></li>
 <li><strong>Job activity summary</strong> — review active and queued job counts:
    <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>bpdbjobs<span class="w"> </span>-summary
 </code></pre></div></li>
-<li><strong>Failed jobs (last 24 h)</strong> — list all failed jobs with detail:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>bpdbjobs<span class="w"> </span>-filter<span class="w"> </span><span class="nv">starttime</span><span class="o">=</span>-24:00:00,status<span class="o">=</span>FAILED<span class="w"> </span>-l<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-50
+<li><strong>Backup status (last 24 h)</strong> — review the backup status report for non-zero status codes:
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>bperror<span class="w"> </span>-backstat<span class="w"> </span>-hoursago<span class="w"> </span><span class="m">24</span><span class="w"> </span>-U
 </code></pre></div></li>
 <li><strong>Media server connectivity</strong> — test connectivity to each media server (repeat per host):
    <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>bptestbpcd<span class="w"> </span>-host<span class="w"> </span>&lt;media-server&gt;
 </code></pre></div></li>
-<li><strong>Storage unit status</strong> — confirm all STUs are Online:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>nbdevquery<span class="w"> </span>-liststu<span class="w"> </span>-U
+<li><strong>Storage unit configuration</strong> — list all storage units:
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>bpstulist<span class="w"> </span>-U
 </code></pre></div></li>
 <li><strong>MSDP pool status</strong> — check dedup pool free space:
    <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>nbdevquery<span class="w"> </span>-listdp<span class="w"> </span>-U
 </code></pre></div></li>
 <li><strong>Client connectivity sample</strong> — spot-check critical clients (repeat per host):
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>bptestbpcd<span class="w"> </span>-host<span class="w"> </span>&lt;client&gt;
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>bptestbpcd<span class="w"> </span>-client<span class="w"> </span>&lt;client&gt;
 </code></pre></div></li>
-<li><strong>Catalog backup recency</strong> — confirm catalog was backed up recently:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>bpbackupdb<span class="w"> </span>-h<span class="w"> </span>&lt;primary-server&gt;<span class="w"> </span>-l<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-5
+<li><strong>Catalog backup recency</strong> — confirm the catalog policy wrote an image in the last 24 h:
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>bpimagelist<span class="w"> </span>-hoursago<span class="w"> </span><span class="m">24</span><span class="w"> </span>-policy<span class="w"> </span>&lt;catalog-policy&gt;<span class="w"> </span>-U
 </code></pre></div></li>
-<li><strong>Policy compliance</strong> — verify a critical policy completed successfully in the last 24 h:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>bpdbjobs<span class="w"> </span>-filter<span class="w"> </span><span class="nv">policy</span><span class="o">=</span>&lt;critical-policy&gt;,starttime<span class="o">=</span>-24:00:00<span class="w"> </span>-l
+<li><strong>Policy compliance</strong> — verify a critical policy wrote backup images in the last 24 h:
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>bpimagelist<span class="w"> </span>-hoursago<span class="w"> </span><span class="m">24</span><span class="w"> </span>-policy<span class="w"> </span>&lt;critical-policy&gt;<span class="w"> </span>-U
 </code></pre></div></li>
-<li><strong>License check</strong> — confirm licence keys are valid and not expired:
-    <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>nbdevconfig<span class="w"> </span>-listconfig<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>license
-</code></pre></div>
-    Or check Admin Console → Host Properties → License Keys.</li>
+<li><strong>License check</strong> — confirm licensing status in the NetBackup web UI.</li>
 </ol>
 <h2 id="daily-check-flow">Daily Check Flow<a class="headerlink" href="#daily-check-flow" title="Permanent link">&para;</a></h2>
 <h2 id="daily-checklist">Daily Checklist<a class="headerlink" href="#daily-checklist" title="Permanent link">&para;</a></h2>
 <p>Run these checks each morning to confirm a healthy NetBackup environment.</p>
 <ul>
-<li>[ ] <code>bpjobs -summary</code> — review totals; zero failed is the target</li>
-<li>[ ] <code>bpdbjobs -report -failed -hoursago 24</code> — investigate each failure</li>
+<li>[ ] <code>bpdbjobs -summary</code> — review totals; zero failed is the target</li>
+<li>[ ] <code>bperror -backstat -hoursago 24 -U</code> — investigate each non-zero status</li>
 <li>[ ] Confirm catalog backup job completed successfully</li>
-<li>[ ] <code>bpstulist</code> — check <code>Total Capacity</code> vs <code>Free Space</code> on all disk STUs</li>
+<li>[ ] <code>nbdevquery -listdp -U</code> — check used vs available capacity on all disk pools</li>
 <li>[ ] <code>nbemmcmd -listhosts</code> — verify all media servers are registered and reachable</li>
 <li>[ ] OpsCenter / Admin Console — review any active alerts</li>
 </ul>
 <p><strong>Weekly</strong></p>
 <ul>
-<li>Verify tape media inventory if tape library in use (<code>tpconfig -d</code>, <code>vmquery -b</code>)</li>
+<li>Verify tape media inventory if tape library in use (<code>tpconfig -d</code>, <code>vmquery -a -b</code>)</li>
 <li>Review policy schedule calendar for upcoming full backup windows</li>
 <li>Confirm deduplication ratio on OST storage units (Data Domain DDOS UI)</li>
 </ul>
@@ -7978,7 +7975,7 @@ Health Checks reference covering Daily Check Flow, Daily Checklist, Job Monitori
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

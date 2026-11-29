@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Elastic VMware Service (EVS) — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/cloud/aws/evs/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for AWS Elastic VMware Service (EVS). EVS runs VMware vSphere, vSAN, and NSX-T natively on AWS bare-metal infrastructure inside...", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Elastic VMware Service (EVS) — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/cloud/aws/evs/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for AWS Elastic VMware Service (EVS). EVS runs VMware vSphere, vSAN, and NSX-T natively on AWS bare-metal infrastructure inside...", "dateModified": "2026-11-29", "datePublished": "2026-06-14"}</script>
   
 
   
@@ -8624,14 +8624,14 @@
 <div class="kb-summary">
 Firewall port reference for AWS Elastic VMware Service (EVS). EVS runs VMware vSphere, vSAN, and NSX-T natively on AWS bare-metal infrastructure inside customer VPCs. Port requirements are identical to a standard VMware SDDC — traffic flows within the VPC using the same protocols as on-premises VMware.
 
-*Applies to: AWS EVS (generally available 2025)*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 <p><img alt="AWS Elastic VMware Service (EVS) — Ports and Network Requirements" src="../../../../../assets/cloud-aws-evs-architecture-ports.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
 <li>EVS hosts run inside the customer's <strong>VPC</strong> — all inter-host traffic (vSAN, vMotion, NSX Geneve) is VPC-internal and not subject to AWS internet firewalls.</li>
-<li>AWS <strong>Security Groups</strong> on the EVS management network must allow the same ports as a standard vSphere deployment.</li>
-<li>External access to vCenter and NSX Manager goes through the <strong>VPC</strong> (no internet exposure required — use Direct Connect or VPN for corporate access).</li>
+<li>AWS <strong>security groups don't apply</strong> to traffic on the ENIs in EVS VLAN subnets; control it with <strong>network ACLs</strong> (stateless — allow the return traffic too), which must allow the same ports as a standard vSphere deployment plus the traffic EVS requires (<a href="https://docs.aws.amazon.com/evs/latest/userguide/evs-env-nacl-cong.html">Create a network ACL for VLAN subnet traffic</a>).</li>
+<li>External access to vCenter and NSX Manager goes through the <strong>VPC</strong> (no internet exposure required — use Direct Connect or Site-to-Site VPN attached to a transit gateway; EVS requires the transit gateway for on-premises connectivity).</li>
 <li>EC2 instances in the same VPC can access EVS datastores via iSCSI or NFS through the VPC fabric.</li>
 </ul>
 <h2 id="management-access-vpndirect-connect-evs-vpc">Management Access (VPN/Direct Connect → EVS VPC)<a class="headerlink" href="#management-access-vpndirect-connect-evs-vpc" title="Permanent link">&para;</a></h2>
@@ -8698,12 +8698,6 @@ Firewall port reference for AWS Elastic VMware Service (EVS). EVS runs VMware vS
 <td>TCP</td>
 <td>ESXi ↔ ESXi</td>
 <td>vMotion migration traffic</td>
-</tr>
-<tr>
-<td>2233</td>
-<td>TCP</td>
-<td>ESXi ↔ ESXi</td>
-<td>Fault Tolerance</td>
 </tr>
 <tr>
 <td>6081</td>
@@ -8794,19 +8788,34 @@ Firewall port reference for AWS Elastic VMware Service (EVS). EVS runs VMware vS
 <tr>
 <td>443</td>
 <td>TCP</td>
-<td>EVS management network</td>
-<td>evs.<region>.amazonaws.com</td>
-<td>AWS EVS control plane API — lifecycle management, instance operations</td>
+<td>Amazon EVS (service access subnet)</td>
+<td>Host management VLAN and management VLAN subnets</td>
+<td>HTTPS access that EVS requires</td>
 </tr>
 <tr>
-<td>443</td>
+<td>22</td>
 <td>TCP</td>
-<td>vCenter / NSX</td>
-<td>*.amazonaws.com</td>
-<td>Cloud connectivity for licensing, updates</td>
+<td>Amazon EVS (service access subnet)</td>
+<td>Host management VLAN and management VLAN subnets</td>
+<td>SSH access that EVS requires</td>
+</tr>
+<tr>
+<td>53</td>
+<td>TCP/UDP</td>
+<td>Amazon EVS</td>
+<td>DNS servers in the DHCP option set</td>
+<td>DNS queries from EVS</td>
+</tr>
+<tr>
+<td>179</td>
+<td>TCP</td>
+<td>NSX Edge uplink IPs</td>
+<td>VPC Route Server endpoints</td>
+<td>BGP with Amazon VPC Route Server</td>
 </tr>
 </tbody>
 </table>
+<p>Source: <a href="https://docs.aws.amazon.com/evs/latest/userguide/evs-env-nacl-cong.html">Create a network ACL for VLAN subnet traffic</a> (required traffic table, checked 2026-11-26). vSphere Fault Tolerance is not supported on EVS (<a href="https://docs.aws.amazon.com/evs/latest/userguide/vcf-feature-support.html">VCF feature support</a>).</p>
 <h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -8834,7 +8843,7 @@ Firewall port reference for AWS Elastic VMware Service (EVS). EVS runs VMware vS
 <td>ESXi ↔ ESXi (VPC-internal)</td>
 <td>ESXi ↔ ESXi</td>
 <td>8000, 2233, 6081, 12345-12346</td>
-<td>vMotion, vSAN, NSX — VPC security group</td>
+<td>vMotion, vSAN, NSX — network ACL on the VLAN subnets (security groups don't apply)</td>
 </tr>
 <tr>
 <td>Transport nodes</td>
@@ -8843,10 +8852,10 @@ Firewall port reference for AWS Elastic VMware Service (EVS). EVS runs VMware vS
 <td>NSX fabric control</td>
 </tr>
 <tr>
-<td>EVS mgmt</td>
-<td>evs.<region>.amazonaws.com</td>
-<td>443</td>
-<td>AWS control plane</td>
+<td>Amazon EVS</td>
+<td>Host management + management VLAN subnets</td>
+<td>443, 22</td>
+<td>EVS control-plane access (required)</td>
 </tr>
 </tbody>
 </table>
@@ -8860,43 +8869,14 @@ Firewall port reference for AWS Elastic VMware Service (EVS). EVS runs VMware vS
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># From ESXi host (VPC-internal) — test vSAN port to peer</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;peer-esxi-ip&gt;<span class="w"> </span><span class="m">2233</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Verify AWS EVS security group allows vSAN ports</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-security-groups<span class="w"> </span>--group-ids<span class="w"> </span>&lt;evs-sg-id&gt;
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Verify the network ACL on the EVS VLAN subnets allows vSAN ports</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># (security groups don't apply to VLAN-subnet ENIs)</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-network-acls<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>association.subnet-id,Values<span class="o">=</span>&lt;vlan-subnet-id&gt;
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>200
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>200
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Connection to 10.42.18.15 port 2233 [tcp/*] succeeded!
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>{
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    "SecurityGroups": [
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>        {
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>            "GroupId": "sg-0a7f2c8e9d1b4f3c2",
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>            "GroupName": "evs-vsan-cluster",
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>            "IpPermissions": [
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>                {
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>                    "IpProtocol": "tcp",
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>                    "FromPort": 2233,
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>                    "ToPort": 2233,
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>                    "IpRanges": [
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>                        {
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>                            "CidrIp": "10.42.18.0/24",
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>                            "Description": "vSAN peer communication"
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>                        }
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>                    ]
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>                },
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>                {
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>                    "IpProtocol": "tcp",
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>                    "FromPort": 8182,
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>                    "ToPort": 8182,
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>                    "IpRanges": [
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>                        {
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>                            "CidrIp": "10.42.18.0/24"
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>                        }
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>                    ]
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>                }
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>            ]
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>        }
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>    ]
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>}
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>(describe-network-acls output varies; see https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-network-acls.html)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8914,11 +8894,7 @@ Firewall port reference for AWS Elastic VMware Service (EVS). EVS runs VMware vS
 </tr>
 <tr>
 <td><code>Connection to &lt;peer-esxi-ip&gt; port 2233 [tcp/*] failed!</code></td>
-<td>Verify the peer ESXi host IP is correct, the security group allows inbound port 2233 from the source ESXi host's security group, and the host is running.</td>
-</tr>
-<tr>
-<td><code>An error occurred (InvalidGroupId.NotFound) when calling the DescribeSecurityGroups operation: The security group 'sg-xxxxx' does not exist</code></td>
-<td>Confirm the EVS security group ID is correct and exists in the same AWS region and VPC as your EVS cluster.</td>
+<td>Verify the peer ESXi host IP is correct, the network ACL on the vSan VLAN subnet allows port 2233 in both directions (NACLs are stateless), and the host is running.</td>
 </tr>
 </tbody>
 </table>
@@ -8953,7 +8929,7 @@ Firewall port reference for AWS Elastic VMware Service (EVS). EVS runs VMware vS
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How to escalate Commvault backup issues to Commvault support: what data to collect, how to generate the CV_DIAG bundle, step-by-step case creation on the...">
+        <meta name="description" content="How to escalate Commvault backup issues to Commvault support: what data to collect, how to send log files, step-by-step case creation on the...">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Escalation", "url": "https://chrisanastasiadis.com/backup/products/commvault/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to escalate Commvault backup issues to Commvault support: what data to collect, how to generate the CV_DIAG bundle, step-by-step case creation on the...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Escalation", "url": "https://chrisanastasiadis.com/backup/products/commvault/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to escalate Commvault backup issues to Commvault support: what data to collect, how to send log files, step-by-step case creation on the...", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Commvault — Escalation - Chris KB" />
-<meta property="og:description" content="How to escalate Commvault backup issues to Commvault support: what data to collect, how to generate the CV_DIAG bundle, step-by-step case creation on the..." />
+<meta property="og:description" content="How to escalate Commvault backup issues to Commvault support: what data to collect, how to send log files, step-by-step case creation on the..." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/commvault/troubleshooting/escalation/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/commvault/troubleshooting/escalation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Commvault — Escalation - Chris KB" />
-<meta property="twitter:description" content="How to escalate Commvault backup issues to Commvault support: what data to collect, how to generate the CV_DIAG bundle, step-by-step case creation on the..." />
+<meta property="twitter:description" content="How to escalate Commvault backup issues to Commvault support: what data to collect, how to send log files, step-by-step case creation on the..." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/commvault/troubleshooting/escalation/index.png" />
 </head>
   
@@ -7623,18 +7623,18 @@
 
 <h1 id="commvault-escalation">Commvault — Escalation<a class="headerlink" href="#commvault-escalation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-How to escalate Commvault backup issues to Commvault support: what data to collect, how to generate the CV_DIAG bundle, step-by-step case creation on the Commvault portal, and the escalation path when progress stalls.
+How to escalate Commvault backup issues to Commvault support: what data to collect, how to send log files with Send Log Files, step-by-step case creation on the Commvault portal, and the escalation path when progress stalls.
 
-*Applies to: Commvault 2024.x / CS 11.x*
+*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
 </div>
 
 <hr />
 <p><img alt="Commvault — Escalation diagram: On-Call Engineer, Commvault System, Vendor Support" src="kroki-generated-a5eceea4-f7df-3505-8476-88c0a2db8be5.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access required:</strong> Commvault Administrator role on CommServe; access to CommCell Console; Commvault support account at ma.commvault.com with active support entitlement</li>
-<li><strong>Do this first:</strong> collect the CV_DIAG bundle before restarting any services or changing configuration. Commvault support will ask for it in their first response</li>
-<li><strong>Do NOT restart all GxCVD services</strong> at once without guidance — CommServe may be in the middle of an operation; a mass restart can corrupt job state</li>
+<li><strong>Access required:</strong> Commvault Administrator role on CommServe; access to CommCell Console; Commvault Support Portal (Maintenance Advantage) account at support.commvault.com with an active maintenance contract</li>
+<li><strong>Do this first:</strong> collect logs with <strong>Send Log Files</strong> before restarting any services or changing configuration. Commvault support will ask for logs in their first response</li>
+<li><strong>Do NOT restart all Commvault services</strong> at once without guidance — CommServe may be in the middle of an operation; a mass restart can corrupt job state</li>
 <li><strong>Do NOT run DDB repair</strong> without Commvault directing you to. An incorrect DDB repair can make deduplication data unreadable</li>
 </ul>
 <hr />
@@ -7650,13 +7650,13 @@ How to escalate Commvault backup issues to Commvault support: what data to colle
 </thead>
 <tbody>
 <tr>
-<td>CS version + SP</td>
+<td>CS release + maintenance release</td>
 <td>CommCell Console → Help → About</td>
-<td>Note full version (e.g. 11.24 SP10)</td>
+<td>Note full version (e.g. 11.44.30)</td>
 </tr>
 <tr>
-<td>CommServe service</td>
-<td>Windows Services on CommServe host: GxCVD</td>
+<td>CommServe services</td>
+<td>Commvault &gt; Process Manager on CommServe host (GxCVD, GxEvMgrS, GxJobMgr)</td>
 <td>Running</td>
 </tr>
 <tr>
@@ -7700,56 +7700,55 @@ How to escalate Commvault backup issues to Commvault support: what data to colle
 <h2 id="step-by-step-data-collection">Step-by-Step Data Collection<a class="headerlink" href="#step-by-step-data-collection" title="Permanent link">&para;</a></h2>
 <h3 id="1-get-the-commserve-version-and-commcell-id">1. Get the CommServe version and CommCell ID<a class="headerlink" href="#1-get-the-commserve-version-and-commcell-id" title="Permanent link">&para;</a></h3>
 <p>In CommCell Console: click the <strong>Help</strong> menu → <strong>About CommCell</strong>. Note:
-- <strong>Version</strong>: e.g. <code>Commvault 11.24.0</code> 
-- <strong>Service Pack</strong>: e.g. <code>SP10</code>
+- <strong>Release</strong>: e.g. <code>11.44</code> (LTS) or <code>11.46</code> (Innovation)
+- <strong>Maintenance release</strong>: e.g. <code>11.44.30</code>
 - <strong>CommCell ID</strong>: the numeric ID shown at the bottom — required for the support case entitlement check</p>
 <h3 id="2-get-the-failing-job-id-and-exact-error-text">2. Get the failing Job ID and exact error text<a class="headerlink" href="#2-get-the-failing-job-id-and-exact-error-text" title="Permanent link">&para;</a></h3>
 <ol>
 <li>In CommCell Console, click <strong>Job Activity Controller</strong> (or <strong>Reports</strong> → <strong>Job Summary</strong>).</li>
 <li>Right-click the failing job → <strong>View Events</strong>.</li>
-<li>Find the error event and copy the full error message text, including the Commvault error code (e.g. <code>[CVU4015] Failed to connect to MediaAgent...</code>).</li>
+<li>Find the error event and copy the full error message text, including the Commvault error code exactly as shown.</li>
 <li>Note the <strong>Job ID</strong> shown in the job list (a numeric ID like <code>84321</code>).</li>
 </ol>
-<h3 id="3-collect-the-cv_diag-bundle">3. Collect the CV_DIAG bundle<a class="headerlink" href="#3-collect-the-cv_diag-bundle" title="Permanent link">&para;</a></h3>
+<h3 id="3-collect-logs-with-send-log-files">3. Collect logs with Send Log Files<a class="headerlink" href="#3-collect-logs-with-send-log-files" title="Permanent link">&para;</a></h3>
 <ol>
-<li>In CommCell Console: click the <strong>Help</strong> menu → <strong>Diagnostics and Usage Information</strong>.</li>
-<li>Click <strong>Collect Diagnostic Information</strong>.</li>
-<li>In the wizard:</li>
-<li>Select <strong>CommServe</strong> and any <strong>MediaAgents</strong> involved in the failing jobs</li>
-<li>Select the <strong>Time Range</strong> covering the failure period (start 1 hour before the first failure)</li>
-<li>Tick <strong>Include Job Logs</strong> and enter the failing Job ID(s) in the job ID field</li>
-<li>Click <strong>Collect</strong></li>
-<li>The wizard packages logs, configuration, and database state into a ZIP file.</li>
-<li>Default output location: <code>C:\Program Files\Commvault\ContentStore\Logs\DiagnosticFiles\</code></li>
+<li>In the CommCell Browser, right-click the <strong>CommServe</strong> → <strong>All Tasks</strong> → <strong>Send Log Files</strong>.</li>
+<li>On the <strong>Computers</strong> tab, select the CommServe and any <strong>MediaAgents</strong> and clients involved in the failing jobs.</li>
+<li>On the <strong>CommCell Information</strong> tab, select the CommServe Database options if support needs them.</li>
+<li>On the <strong>Machine Information</strong> tab, select <strong>Logs</strong> (and <strong>Job Results</strong> if relevant).</li>
+<li>On the <strong>Output</strong> tab, keep <strong>Upload to HTTPS</strong> (default target <code>https://logs.commvault.com/webconsole</code>), or choose <strong>Output To</strong> a local or network path (it needs free space double the size of the CommServe database).</li>
+<li>Optionally, on the <strong>Notifications</strong> tab, enter the case number in <strong>Subject (Ticket Number)</strong>.</li>
+<li>Click <strong>OK</strong>.</li>
 </ol>
-<p>This ZIP file is the most important attachment for the support case.</p>
-<h3 id="4-collect-the-commserve-service-log-for-service-level-failures">4. Collect the CommServe service log (for service-level failures)<a class="headerlink" href="#4-collect-the-commserve-service-log-for-service-level-failures" title="Permanent link">&para;</a></h3>
+<p>Source: <a href="https://documentation.commvault.com/11.46/commcell-console/sending_log_files.html">Sending Log Files</a>. These logs are the most important attachment for the support case.</p>
+<h3 id="4-collect-the-commserve-service-logs-for-service-level-failures">4. Collect the CommServe service logs (for service-level failures)<a class="headerlink" href="#4-collect-the-commserve-service-logs-for-service-level-failures" title="Permanent link">&para;</a></h3>
 <p>If CommServe services are down or failing to start:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># CommServe main service log location</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$logdir</span> <span class="p">=</span> <span class="s2">"C:\Program Files\Commvault\ContentStore\Log Files\"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># CommServe log directory (default install path)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$logdir</span> <span class="p">=</span> <span class="s2">"C:\Program Files\Commvault\ContentStore\Log Files"</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Most recent CS log</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-ChildItem</span> <span class="s2">"$logdir\CommServ.log"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Length</span><span class="p">,</span> <span class="n">LastWriteTime</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Server Event Manager and Job Manager logs</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-ChildItem</span> <span class="s2">"$logdir\EvMgrS.log"</span><span class="p">,</span> <span class="s2">"$logdir\JobManager.log"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Length</span><span class="p">,</span> <span class="n">LastWriteTime</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># Copy the most recent log to a temp location</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">Copy-Item</span> <span class="s2">"$logdir\CommServ.log"</span> <span class="s2">"C:\Temp\CommServ-</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="s1">'yyyyMMdd'</span><span class="p">)</span><span class="s2">.log"</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c"># Also collect the GxCVD Windows Event entries</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">Get-EventLog</span> <span class="n">-LogName</span> <span class="n">Application</span> <span class="n">-Source</span> <span class="s2">"*Commvault*"</span> <span class="n">-Newest</span> <span class="n">50</span> <span class="p">|</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>  <span class="nb">Select-Object</span> <span class="n">TimeGenerated</span><span class="p">,</span> <span class="n">EntryType</span><span class="p">,</span> <span class="n">Source</span><span class="p">,</span> <span class="n">EventID</span><span class="p">,</span> <span class="n">Message</span> <span class="p">|</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  <span class="nb">Out-File</span> <span class="s2">"C:\Temp\commvault-events-</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="s1">'yyyyMMdd'</span><span class="p">)</span><span class="s2">.txt"</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># Copy them to a temp location</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">Copy-Item</span> <span class="s2">"$logdir\EvMgrS.log"</span> <span class="s2">"C:\Temp\EvMgrS-</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="s1">'yyyyMMdd'</span><span class="p">)</span><span class="s2">.log"</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">Copy-Item</span> <span class="s2">"$logdir\JobManager.log"</span> <span class="s2">"C:\Temp\JobManager-</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="s1">'yyyyMMdd'</span><span class="p">)</span><span class="s2">.log"</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c"># Also collect Windows Application event entries from Commvault sources</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="nb">Get-EventLog</span> <span class="n">-LogName</span> <span class="n">Application</span> <span class="n">-Source</span> <span class="s2">"*Commvault*"</span> <span class="n">-Newest</span> <span class="n">50</span> <span class="p">|</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  <span class="nb">Select-Object</span> <span class="n">TimeGenerated</span><span class="p">,</span> <span class="n">EntryType</span><span class="p">,</span> <span class="n">Source</span><span class="p">,</span> <span class="n">EventID</span><span class="p">,</span> <span class="n">Message</span> <span class="p">|</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>  <span class="nb">Out-File</span> <span class="s2">"C:\Temp\commvault-events-</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="s1">'yyyyMMdd'</span><span class="p">)</span><span class="s2">.txt"</span>
 </code></pre></div>
 <h3 id="5-write-the-timeline">5. Write the timeline<a class="headerlink" href="#5-write-the-timeline" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>CommServe version: 11.24.0 SP10
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>CommServe version: 11.44.30
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>CommCell ID: 12345
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>CommServe host: cs01.corp.local
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Issue first observed: 2026-06-14 02:15 UTC (nightly backup run)
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Last known good backup: 2026-06-13 02:30 UTC
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Changes in 24h before the issue:
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  - 2026-06-13 20:00: CommServe SP9 → SP10 upgrade applied
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  - 2026-06-14 02:15: All backup jobs failed with error CVU4015
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  - 2026-06-13 20:00: CommServe 11.44.20 → 11.44.30 maintenance release applied
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  - 2026-06-14 02:15: All backup jobs failed with error &lt;error code from job events&gt;
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  - 2026-06-14 02:30: CommServe service shows Running; MAs show Connected in console
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Error: [CVU4015] Failed to connect to MediaAgent ma01.corp.local
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Error: &lt;exact error text and code from job events&gt;
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Job IDs failing: 84321, 84322, 84323 (all production backup jobs)
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>Steps already taken:
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>  - Confirmed MA service is running on ma01.corp.local
@@ -7761,53 +7760,37 @@ How to escalate Commvault backup issues to Commvault support: what data to colle
 <h2 id="how-to-open-the-case-on-the-commvault-support-portal">How to Open the Case on the Commvault Support Portal<a class="headerlink" href="#how-to-open-the-case-on-the-commvault-support-portal" title="Permanent link">&para;</a></h2>
 <ol>
 <li>
-<p>Go to <strong>ma.commvault.com</strong> and sign in with your Commvault account. If you do not have one: click <strong>Register</strong> and use your company email — entitlement is linked to your CommCell ID and support contract.</p>
+<p>Go to <strong>support.commvault.com</strong> (Support Portal, Maintenance Advantage) and sign in. If you have a current maintenance contract but no login, email <code>support@commvault.com</code> with your CommCell ID and contact details; credentials arrive within 24-48 hours.</p>
 </li>
 <li>
-<p>Click <strong>Create a Case</strong> or navigate to <strong>Support</strong> → <strong>Open a Case</strong>.</p>
+<p>Click the <strong>Case Management</strong> link to open a new case.</p>
 </li>
 <li>
-<p>Under <strong>Product</strong>, select <strong>Commvault Complete</strong> (or your specific Commvault product).</p>
+<p>Select your product and the CommServe release and maintenance release from Step 1.</p>
 </li>
 <li>
-<p>Under <strong>Version</strong>, select your CommServe version and SP level.</p>
+<p>Enter the <strong>CommCell ID</strong> from Step 1. It is used to validate your support entitlement.</p>
 </li>
 <li>
-<p>Under <strong>CommCell ID</strong>, enter the numeric ID from Step 1. This is required to validate your support entitlement.</p>
+<p>Under <strong>Severity</strong>, choose the level that matches the business impact. Commvault defines the levels in section 2.2.9 of the <a href="https://support.commvault.com/AdditionalInfo/GlobalTechnicalSupportGuide">Global Customer Support Services Guide</a>. Severity 0 (Catastrophic) cases cannot be opened through the portal; call support directly. Severity 1 (Critical) needs a valid business reason. Severity can be changed on the portal only after the first response.</p>
 </li>
 <li>
-<p>Under <strong>Severity</strong>, select:</p>
-</li>
-<li><strong>Severity 1 — Critical</strong>: CommServe is completely down; all backup jobs are failing; an active restore is failing in a DR scenario; no workaround</li>
-<li><strong>Severity 2 — High</strong>: A significant subset of jobs is failing; a critical backup chain is broken; DDB is showing corruption warnings; data protection gap exists</li>
-<li><strong>Severity 3 — Medium</strong>: Some jobs failing with a workaround available; single MediaAgent issue; non-critical data not being backed up</li>
-<li>
-<p><strong>Severity 4 — Low</strong>: How-to question, pre-upgrade planning, or non-urgent configuration review</p>
-</li>
-<li>
-<p>In the <strong>Summary</strong> field: product + symptom + scope. Example: <code>CV 11.24 SP10 — all backup jobs failing with CVU4015 after SP upgrade, 150 VMs unprotected</code>.</p>
+<p>In the <strong>Summary</strong> field: product + symptom + scope. Example: <code>CV 11.44.30 — all backup jobs failing after maintenance release update, 150 VMs unprotected</code>.</p>
 </li>
 <li>
 <p>In the <strong>Description</strong> field, paste:</p>
 </li>
-<li>CommServe version and SP level from Step 1</li>
+<li>CommServe release and maintenance release from Step 1</li>
 <li>CommCell ID</li>
 <li>The exact error text and Job IDs from Step 2</li>
 <li>
 <p>The timeline from Step 5</p>
 </li>
 <li>
-<p>Under <strong>Attachments</strong>, upload the CV_DIAG bundle ZIP from Step 3. If the file exceeds 2 GB, the portal will provide an FTP upload link.</p>
+<p>Submit the case. The confirmation email includes the case number and a link to upload logs with the HTTP log uploader. Upload the logs from Step 3 promptly.</p>
 </li>
 <li>
-<p>Click <strong>Submit</strong>. You will receive a case number by email immediately.</p>
-</li>
-<li>
-<p><strong>Severity 1 only:</strong> call Commvault support after submission:</p>
-<ul>
-<li>Find the phone number at <strong>ma.commvault.com → Support → Contact Support</strong> (regional numbers vary)</li>
-<li>State "Severity 1 — CommServe down / all backups failing" at the start of the call.</li>
-</ul>
+<p><strong>For critical issues:</strong> call Commvault support after submission. Regional phone numbers are listed in the <a href="https://support.commvault.com/AdditionalInfo/GlobalTechnicalSupportGuide">Global Customer Support Services Guide</a>.</p>
 </li>
 </ol>
 <hr />
@@ -7835,7 +7818,7 @@ How to escalate Commvault backup issues to Commvault support: what data to colle
 <td>Leave Job History intact; just note the Job IDs in the case</td>
 </tr>
 <tr>
-<td>Restart all GxCVD services at once</td>
+<td>Restart all Commvault services at once</td>
 <td>May abort an in-progress operation; can corrupt job state</td>
 <td>Only restart specific services if Commvault instructs you to</td>
 </tr>
@@ -7846,8 +7829,8 @@ How to escalate Commvault backup issues to Commvault support: what data to colle
 </tr>
 <tr>
 <td>Clear Commvault log files</td>
-<td>Destroys the CV_DIAG content Commvault support needs</td>
-<td>Export CV_DIAG first; do not clear logs during the case</td>
+<td>Destroys the log content Commvault support needs</td>
+<td>Run Send Log Files first; do not clear logs during the case</td>
 </tr>
 <tr>
 <td>Rebuild the DDB index without guidance</td>
@@ -7858,55 +7841,55 @@ How to escalate Commvault backup issues to Commvault support: what data to colle
 </table>
 <hr />
 <h2 id="useful-commands-for-case-updates">Useful Commands for Case Updates<a class="headerlink" href="#useful-commands-for-case-updates" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># CommServe service status (on CommServe host)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-Service</span> <span class="n">GxCVD</span><span class="p">,</span><span class="n">GxIMON</span><span class="p">,</span><span class="n">GxFWD</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Status</span><span class="p">,</span> <span class="n">StartType</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># CommServe log — recent errors</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nv">$log</span> <span class="p">=</span> <span class="s2">"C:\Program Files\Commvault\ContentStore\Log Files\CommServ.log"</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nb">Select-String</span> <span class="n">-Path</span> <span class="nv">$log</span> <span class="n">-Pattern</span> <span class="s2">"error|fail|exception"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-Last</span> <span class="n">50</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c"># MediaAgent service status (on each MA host)</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nb">Get-Service</span> <span class="n">GxCVD</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Status</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c"># Disk space on backup repositories</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nb">Get-PSDrive</span> <span class="n">-PSProvider</span> <span class="n">FileSystem</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'UsedGB'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Used</span><span class="p">/</span><span class="n">1GB</span><span class="p">,</span><span class="n">1</span><span class="p">)}},</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'FreeGB'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Free</span><span class="p">/</span><span class="n">1GB</span><span class="p">,</span><span class="n">1</span><span class="p">)}}</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c"># CommServe DB size (run in SQL Server Management Studio on CommServe SQL instance)</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c"># SELECT name, SUM(size)*8/1024 AS 'SizeMB' FROM sys.database_files GROUP BY name</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># CommServe service status: use Commvault &gt; Process Manager &gt; Services tab (Windows)</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c"># or, on a Linux CommServe/MediaAgent:</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c">#   commvault -all list</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c"># CommServe logs — recent errors</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nv">$log</span> <span class="p">=</span> <span class="s2">"C:\Program Files\Commvault\ContentStore\Log Files\EvMgrS.log"</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">Select-String</span> <span class="n">-Path</span> <span class="nv">$log</span> <span class="n">-Pattern</span> <span class="s2">"error|fail|exception"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-Last</span> <span class="n">50</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c"># Disk space on backup repositories</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="nb">Get-PSDrive</span> <span class="n">-PSProvider</span> <span class="n">FileSystem</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'UsedGB'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Used</span><span class="p">/</span><span class="n">1GB</span><span class="p">,</span><span class="n">1</span><span class="p">)}},</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'FreeGB'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Free</span><span class="p">/</span><span class="n">1GB</span><span class="p">,</span><span class="n">1</span><span class="p">)}}</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c"># CommServe DB size (run in SQL Server Management Studio on CommServe SQL instance)</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c"># SELECT name, SUM(size)*8/1024 AS 'SizeMB' FROM sys.database_files GROUP BY name</span>
 </code></pre></div>
 <hr />
 <h2 id="support-sla-reference">Support SLA Reference<a class="headerlink" href="#support-sla-reference" title="Permanent link">&para;</a></h2>
+<p>Initial response targets for web-submitted cases, from section 3.2 of the
+<a href="https://support.commvault.com/AdditionalInfo/GlobalTechnicalSupportGuide">Global Customer Support Services Guide (March 2025)</a>:</p>
 <table>
 <thead>
 <tr>
 <th>Severity</th>
-<th>Definition</th>
-<th>Initial Response SLA</th>
+<th>Web-submitted initial response</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>Sev 0 — Catastrophic</td>
+<td>Cannot be opened via the portal; call directly (Enterprise Success customers only)</td>
+</tr>
+<tr>
 <td>Sev 1 — Critical</td>
-<td>CommServe down; all jobs failing; active restore failure</td>
-<td>1 hour (24×7)</td>
+<td>1 hour</td>
 </tr>
 <tr>
 <td>Sev 2 — High</td>
-<td>Significant subset of jobs failing; DDB warnings; restore degraded</td>
-<td>4 hours (24×7)</td>
+<td>2 hours</td>
 </tr>
 <tr>
 <td>Sev 3 — Medium</td>
-<td>Some jobs failing; limited impact; workaround exists</td>
-<td>Next business day</td>
+<td>3 hours</td>
 </tr>
 <tr>
 <td>Sev 4 — Low</td>
-<td>How-to, pre-upgrade, non-urgent configuration</td>
-<td>Best effort</td>
+<td>Next business day</td>
 </tr>
 </tbody>
 </table>
+<p>Full severity definitions and the contract-specific response matrix are in sections 2.2.8 and 2.2.9 of the same guide.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -7916,10 +7899,10 @@ How to escalate Commvault backup issues to Commvault support: what data to colle
 <hr />
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Run <code>Get-Service GxCVD | Select-Object Name, Status</code> on CommServe and all MAs — all show Running</li>
+<li>Check <strong>Commvault &gt; Process Manager</strong> (Windows) or run <code>commvault -all list</code> (Linux) on CommServe and all MAs — all services show Running</li>
 <li>Manually trigger a backup job for one of the previously failing workloads and confirm it completes with <code>Completed</code> status</li>
 <li>Check CommCell Console → Job Activity Controller and confirm no jobs show <code>Failed</code> status</li>
-<li>Verify DDB status: CommCell Console → Storage Resources → Deduplication Databases — all show <code>Enabled</code></li>
+<li>Verify DDB status: CommCell Console → Storage Resources → Deduplication Engines — no DDB errors</li>
 <li>Check CommCell Console → Storage Resources → MediaAgents — all MAs show Connected (green)</li>
 <li>Monitor the next two scheduled backup runs to confirm the fix is stable before closing the case</li>
 </ul>
@@ -7945,7 +7928,7 @@ How to escalate Commvault backup issues to Commvault support: what data to colle
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

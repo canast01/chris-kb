@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Diagnostics", "url": "https://chrisanastasiadis.com/automation/terraform/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Terraform diagnostic commands: enable TF_LOG trace logging, inspect plan output as JSON, audit state with terraform state commands, debug provider...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Diagnostics", "url": "https://chrisanastasiadis.com/automation/terraform/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Terraform diagnostic commands: enable TF_LOG trace logging, inspect plan output as JSON, audit state with terraform state commands, debug provider...", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7366,16 +7366,16 @@
 <div class="kb-summary">
 Terraform diagnostic commands: enable TF_LOG trace logging, inspect plan output as JSON, audit state with terraform state commands, debug provider authentication, diagnose backend connectivity, and safely recover from state lock incidents.
 
-*Applies to: Terraform 1.x / OpenTofu 1.x*
+*Applies to: Terraform CLI 1.x (checked against 1.17.2) / OpenTofu 1.x*
 </div>
 
-<p><img alt="Terraform — Diagnostics diagram: Terraform Error, terraform validate Syntax check, Fix HCL syntax terraform fmt -recursive" src="kroki-generated-e6a1cb5c-ad41-38ad-8d42-878c62b74004.svg" /></p>
+<p><img alt="Terraform — Diagnostics diagram: Terraform Error, terraform validate Syntax check, Fix HCL syntax terraform fmt -recursive" src="kroki-generated-aa4a1ea4-9566-3ca3-a8c4-ceeb2639d54d.svg" /></p>
 <p><img alt="Terraform — Diagnostics diagram: Step 1 — Validate and format, Step 2 — Enable debug logging, Step 3 — Debug provider authentication" src="kroki-generated-206948b8-c0b7-321e-86a9-fc7ef7b98d1e.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Provider credentials configured (env vars, credential file, or <code>terraform login</code>); read access to the backend (S3 bucket, Azure container, Terraform Cloud workspace)</li>
+<li><strong>Access:</strong> Provider credentials configured (env vars, credential file, or <code>terraform login</code>); read access to the backend (S3 bucket, Azure container, HCP Terraform workspace)</li>
 <li><strong>Gather first:</strong> the exact error message from <code>terraform plan</code> or <code>terraform apply</code>, the provider name and version, and whether a state lock is present</li>
-<li><strong>Never edit <code>.tfstate</code> directly:</strong> the JSON structure has checksums; manual edits corrupt state and may require full re-import</li>
+<li><strong>Never edit <code>.tfstate</code> directly:</strong> Terraform tracks <code>lineage</code> and <code>serial</code> and <code>state push</code> refuses mismatches (https://developer.hashicorp.com/terraform/cli/commands/state/push); manual edits can corrupt state and may require re-import</li>
 <li><strong>State backups:</strong> <code>terraform state pull &gt; backup-$(date +%F).tfstate</code> before any state manipulation command</li>
 <li><strong>force-unlock caution:</strong> only use <code>terraform force-unlock</code> after confirming the process that set the lock is truly gone — removing an active lock allows concurrent applies, which corrupts state</li>
 </ul>
@@ -7398,25 +7398,8 @@ Terraform diagnostic commands: enable TF_LOG trace logging, inspect plan output 
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>terraform<span class="w"> </span>providers
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Output: dependency tree of modules → providers</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Success! The configuration is valid.
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Terraform has been successfully initialized!
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Terraform v1.5.7
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>on linux_amd64
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>+ provider registry.terraform.io/hashicorp/aws v5.31.0
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>+ provider registry.terraform.io/hashicorp/azurerm v3.85.0
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>+ provider registry.terraform.io/hashicorp/null v3.2.2
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Providers required by configuration:
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>.
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>├── provider[registry.terraform.io/hashicorp/aws] (v5.31.0)
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>├── provider[registry.terraform.io/hashicorp/azurerm] (v3.85.0)
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>└── provider[registry.terraform.io/hashicorp/null] (v3.2.2)
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>module.networking
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>├── provider[registry.terraform.io/hashicorp/aws] (v5.31.0)
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>└── provider[registry.terraform.io/hashicorp/null] (v3.2.2)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/validate, https://developer.hashicorp.com/terraform/cli/commands/version and https://developer.hashicorp.com/terraform/cli/commands/providers
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>terraform validate prints "Success! The configuration is valid."; terraform version prints "Terraform v&lt;version&gt;", the platform and "+ provider &lt;address&gt; v&lt;version&gt;" lines.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7451,8 +7434,8 @@ Terraform diagnostic commands: enable TF_LOG trace logging, inspect plan output 
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>terraform<span class="w"> </span>plan<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>/tmp/tf-plan-output.txt
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Provider-only trace (reduces noise if only provider API calls are needed)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">export</span><span class="w"> </span><span class="nv">TF_LOG_PROVIDER</span><span class="o">=</span>DEBUG
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">export</span><span class="w"> </span><span class="nv">TF_LOG</span><span class="o">=</span>INFO
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">export</span><span class="w"> </span><span class="nv">TF_LOG_PROVIDER</span><span class="o">=</span>DEBUG<span class="w">   </span><span class="c1"># provider logs only; TF_LOG_CORE does the same for core</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">unset</span><span class="w"> </span>TF_LOG
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>terraform<span class="w"> </span>plan<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>/tmp/tf-plan-output.txt
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
 <a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># After diagnosis — unset to avoid trace log overhead</span>
@@ -7464,31 +7447,8 @@ Terraform diagnostic commands: enable TF_LOG trace logging, inspect plan output 
 <a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="c1"># Find provider API calls and their response codes</span>
 <a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"HTTP.*[45][0-9][0-9]"</span><span class="w"> </span>terraform-debug-*.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>terraform-debug-2025-01-15-1423.log
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the following symbols:
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  ~ update in-place
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Terraform will perform the following actions:
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>  # aws_instance.web[0] will be updated in-place
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>  ~ resource "aws_instance" "web" {
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>      ~ tags = {
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>          ~ "Environment" = "staging" -&gt; "production"
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>        }
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    }
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>Plan: 0 to add, 1 to change, 0 to destroy.
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>2025-01-15T14:23:47.823Z [DEBUG] provider.terraform-provider-aws: {"jsonrpc":"2.0","id":42,"method":"ApplyResourceChange","params":{"typeName":"aws_instance","priorState":{"values":{"ami":"ami-0c55b159cbfafe1f0"}}}}
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>2025-01-15T14:23:48.156Z [DEBUG] provider.terraform-provider-aws: HTTP 200 OK - DescribeInstances completed successfully
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>2025-01-15T14:23:49.234Z [WARN] provider.terraform-provider-aws: Rate limit approaching - 45 requests remaining in current window
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>terraform-debug-2025-01-15-1423.log:2025-01-15T14:23:50.891Z [ERROR] provider.terraform-provider-aws: AccessDenied: User: arn:aws:iam::123456789012:user/terraform is not authorized to perform: ec2:ModifyInstanceAttribute on resource: arn:aws:ec2:us-east-1:123456789012:instance/i-0abcd1234efgh5678
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>terraform-debug-2025-01-15-1423.log:2025-01-15T14:23:51.102Z [ERROR] Terraform encountered an error: failed to update resource
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>terraform-debug-2025-01-15-1423.log:2025-01-15T14:23:48.445Z [DEBUG] provider.terraform-provider-aws: HTTP 403 Forbidden - ModifyInstanceAttribute denied
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>terraform-debug-2025-01-15-1423.log:2025-01-15T14:23:49.667Z [DEBUG] provider.terraform-provider-aws: HTTP 401 Unauthorized - Invalid AWS credentials
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies; see https://developer.hashicorp.com/terraform/internals/debugging
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Log lines carry a timestamp and a [TRACE]/[DEBUG]/[INFO]/[WARN]/[ERROR] level; the exact provider messages depend on the provider.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7543,7 +7503,7 @@ Terraform diagnostic commands: enable TF_LOG trace logging, inspect plan output 
 <a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="c1"># To use a specific profile in Terraform:</span>
 <a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="nb">export</span><span class="w"> </span><span class="nv">AWS_PROFILE</span><span class="o">=</span>&lt;profile-name&gt;
 <a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a>
-<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="c1"># For Terraform Cloud authentication:</span>
+<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="c1"># For HCP Terraform / Terraform Enterprise authentication:</span>
 <a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a>terraform<span class="w"> </span>login
 <a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a><span class="c1"># Verify: ~/.terraform.d/credentials.tfrc.json exists and contains token for app.terraform.io</span>
 </code></pre></div>
@@ -7588,10 +7548,7 @@ Terraform diagnostic commands: enable TF_LOG trace logging, inspect plan output 
 <a id="__codelineno-5-39" name="__codelineno-5-39" href="#__codelineno-5-39"></a>aws_access_key_id = AKIA3EXAMPLE9876543
 <a id="__codelineno-5-40" name="__codelineno-5-40" href="#__codelineno-5-40"></a>aws_secret_access_key = aBc1XyZ9DefGhIjKlMnOpQrStUvWxYz2Example
 <a id="__codelineno-5-41" name="__codelineno-5-41" href="#__codelineno-5-41"></a>
-<a id="__codelineno-5-42" name="__codelineno-5-42" href="#__codelineno-5-42"></a>Terraform will be configured to use the Terraform Cloud/Enterprise credentials in:
-<a id="__codelineno-5-43" name="__codelineno-5-43" href="#__codelineno-5-43"></a>  /home/user/.terraform.d/credentials.tfrc.json
-<a id="__codelineno-5-44" name="__codelineno-5-44" href="#__codelineno-5-44"></a>
-<a id="__codelineno-5-45" name="__codelineno-5-45" href="#__codelineno-5-45"></a>Success! Terraform has obtained and saved an API token.
+<a id="__codelineno-5-42" name="__codelineno-5-42" href="#__codelineno-5-42"></a>Success! Terraform has obtained and saved an API token.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7629,7 +7586,7 @@ Terraform diagnostic commands: enable TF_LOG trace logging, inspect plan output 
 <a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Show all attributes for a specific resource</span>
 <a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>terraform<span class="w"> </span>state<span class="w"> </span>show<span class="w"> </span>aws_instance.web01
 <a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># Compare these values to what the cloud console shows</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Discrepancies = drift; resolve with terraform refresh or targeted import</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Discrepancies = drift; review with terraform plan -refresh-only (terraform refresh is deprecated)</span>
 <a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
 <a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># Pull remote state as JSON for offline inspection</span>
 <a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>terraform<span class="w"> </span>state<span class="w"> </span>pull<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.'</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/state-<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span>.json
@@ -7639,57 +7596,13 @@ Terraform diagnostic commands: enable TF_LOG trace logging, inspect plan output 
 <a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>terraform<span class="w"> </span>state<span class="w"> </span>pull<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.resources[] | select(.type == "aws_s3_bucket") | {name, instances}'</span>
 <a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>
 <a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="c1"># Check backend configuration</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>cat<span class="w"> </span>.terraform/terraform.tfstate<span class="w">          </span><span class="c1"># local; shows which workspace is active</span>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="c1"># For S3 backend: also check DynamoDB for an active lock entry</span>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>aws<span class="w"> </span>dynamodb<span class="w"> </span>scan<span class="w"> </span>--table-name<span class="w"> </span>&lt;lock-table-name&gt;<span class="w"> </span>--filter-expression<span class="w"> </span><span class="s2">"attribute_exists(LockID)"</span>
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>cat<span class="w"> </span>.terraform/terraform.tfstate<span class="w">          </span><span class="c1"># last-known backend configuration</span>
+<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>cat<span class="w"> </span>.terraform/environment<span class="w">                </span><span class="c1"># name of the active workspace</span>
+<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="c1"># For S3 backend: also check DynamoDB for an active lock entry</span>
+<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>aws<span class="w"> </span>dynamodb<span class="w"> </span>scan<span class="w"> </span>--table-name<span class="w"> </span>&lt;lock-table-name&gt;<span class="w"> </span>--filter-expression<span class="w"> </span><span class="s2">"attribute_exists(LockID)"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>aws_instance.web01
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>aws_instance.web02
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>aws_s3_bucket.logs
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>aws_iam_role.lambda_exec
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>aws_dynamodb_table.sessions
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>...
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a># resource "aws_instance" "web01":
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>resource "aws_instance" "web01" {
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>  id                   = "i-0a7f2c9e1b4d5f8a2"
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>  ami                  = "ami-0c55b159cbfafe1f0"
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>  instance_type        = "t3.medium"
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>  private_ip           = "10.0.1.42"
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>  public_ip            = "203.0.113.87"
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>  availability_zone    = "us-east-1a"
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>  vpc_security_group_ids = ["sg-0f1a2b3c4d5e6f7a8"]
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>  tags = {
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>    Name = "web01"
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>    Environment = "production"
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>  }
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>}
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>5
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>{
-<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>  "name": "prod-logs",
-<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>  "instances": [
-<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>    {
-<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a>      "index_key": null,
-<a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a>      "attributes": {
-<a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a>        "bucket": "prod-logs-2024",
-<a id="__codelineno-7-32" name="__codelineno-7-32" href="#__codelineno-7-32"></a>        "region": "us-east-1"
-<a id="__codelineno-7-33" name="__codelineno-7-33" href="#__codelineno-7-33"></a>      }
-<a id="__codelineno-7-34" name="__codelineno-7-34" href="#__codelineno-7-34"></a>    }
-<a id="__codelineno-7-35" name="__codelineno-7-35" href="#__codelineno-7-35"></a>  ]
-<a id="__codelineno-7-36" name="__codelineno-7-36" href="#__codelineno-7-36"></a>}
-<a id="__codelineno-7-37" name="__codelineno-7-37" href="#__codelineno-7-37"></a>
-<a id="__codelineno-7-38" name="__codelineno-7-38" href="#__codelineno-7-38"></a>{
-<a id="__codelineno-7-39" name="__codelineno-7-39" href="#__codelineno-7-39"></a>  "version": 4,
-<a id="__codelineno-7-40" name="__codelineno-7-40" href="#__codelineno-7-40"></a>  "terraform_version": "1.6.2",
-<a id="__codelineno-7-41" name="__codelineno-7-41" href="#__codelineno-7-41"></a>  "serial": 247,
-<a id="__codelineno-7-42" name="__codelineno-7-42" href="#__codelineno-7-42"></a>  "lineage": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-<a id="__codelineno-7-43" name="__codelineno-7-43" href="#__codelineno-7-43"></a>  "outputs": {},
-<a id="__codelineno-7-44" name="__codelineno-7-44" href="#__codelineno-7-44"></a>  "resources": [...]
-<a id="__codelineno-7-45" name="__codelineno-7-45" href="#__codelineno-7-45"></a>}
-<a id="__codelineno-7-46" name="__codelineno-7-46" href="#__codelineno-7-46"></a>
-<a id="__codelineno-7-47" name="__codelineno-7-47" href="#__codelineno-7-47"></a>Item: {LockID: {S: "prod/terraform.tfstate"}, Digest: {S: "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6"}, Operation: {S: "OperationTypeApply"}, Info: {S: "user@admin-laptop"}, Path: {S: "prod"}, Created: {N: "1704067200"}}
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/state/list, https://developer.hashicorp.com/terraform/cli/commands/state/show and https://developer.hashicorp.com/terraform/cli/commands/state/pull
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>With deprecated DynamoDB locking, a lock item has LockID = "&lt;bucket&gt;/&lt;key&gt;" and an Info attribute holding the lock details as JSON; a separate "&lt;bucket&gt;/&lt;key&gt;-md5" item holds the state Digest (https://github.com/hashicorp/terraform/blob/main/internal/backend/remote-state/s3/client.go).
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7729,58 +7642,23 @@ Terraform diagnostic commands: enable TF_LOG trace logging, inspect plan output 
 <a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">  </span>--prefix<span class="w"> </span>&lt;workspace-key&gt;<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="w">  </span>--auth-mode<span class="w"> </span>login
 <a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="c1"># For Terraform Cloud</span>
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="c1"># For HCP Terraform</span>
 <a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>curl<span class="w"> </span>-s<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="k">$(</span>cat<span class="w"> </span>~/.terraform.d/credentials.tfrc.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.credentials."app.terraform.io".token'</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="w">  </span><span class="s2">"https://app.terraform.io/api/v2/organizations"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.data[].attributes.name'</span>
 <a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="c1"># Expected: your organization name</span>
 <a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="c1"># Diagnose state lock (S3 + DynamoDB backend)</span>
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a><span class="c1"># Check if a lock exists in DynamoDB</span>
+<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="c1"># Diagnose state lock (S3 backend with deprecated DynamoDB locking)</span>
+<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a><span class="c1"># Check if a lock exists in DynamoDB (LockID = "&lt;bucket&gt;/&lt;key&gt;"; the "-md5" item is the state digest, not the lock)</span>
 <a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>aws<span class="w"> </span>dynamodb<span class="w"> </span>get-item<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a><span class="w">  </span>--table-name<span class="w"> </span>&lt;dynamodb-lock-table&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a><span class="w">  </span>--key<span class="w"> </span><span class="s1">'{"LockID": {"S": "&lt;s3-bucket&gt;/&lt;state-prefix&gt;/terraform.tfstate-md5"}}'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a><span class="w">  </span>--key<span class="w"> </span><span class="s1">'{"LockID": {"S": "&lt;s3-bucket&gt;/&lt;state-prefix&gt;/terraform.tfstate"}}'</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Item'</span>
-<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a><span class="c1"># If output is non-empty, a lock is active; note the LockID for force-unlock</span>
+<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a><span class="c1"># If output is non-empty, a lock is active; the lock ID for force-unlock is in the Info JSON</span>
+<a id="__codelineno-8-28" name="__codelineno-8-28" href="#__codelineno-8-28"></a><span class="c1"># With use_lockfile = true, check for the S3 object &lt;key&gt;.tflock instead:</span>
+<a id="__codelineno-8-29" name="__codelineno-8-29" href="#__codelineno-8-29"></a>aws<span class="w"> </span>s3<span class="w"> </span>ls<span class="w"> </span>s3://&lt;s3-bucket&gt;/&lt;state-prefix&gt;/terraform.tfstate.tflock
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Initializing the backend...
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>Successfully configured the backend "s3"!
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>Terraform has been successfully initialized!
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>2024-01-15T09:42:33Z        0 2024-01-15T08:12:44Z PRD/terraform.tfstate
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>2024-01-15T09:42:33Z        0 2024-01-15T08:12:44Z PRD/terraform.tfstate.backup
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>{
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>  "name": "my-org",
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>  "created-at": "2023-11-20T14:22:15.000Z",
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>  "email": "ops@example.com"
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>}
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>{
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>    "Item": {
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>        "LockID": {
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>            "S": "terraform-state-prod/terraform.tfstate-md5"
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>        },
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>        "Digest": {
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>            "S": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6"
-<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>        },
-<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>        "Operation": {
-<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a>            "S": "OperationTypeApply"
-<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a>        },
-<a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a>        "Info": {
-<a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a>            "S": "user@hostname"
-<a id="__codelineno-9-28" name="__codelineno-9-28" href="#__codelineno-9-28"></a>        },
-<a id="__codelineno-9-29" name="__codelineno-9-29" href="#__codelineno-9-29"></a>        "Who": {
-<a id="__codelineno-9-30" name="__codelineno-9-30" href="#__codelineno-9-30"></a>            "S": "terraform@prod-runner"
-<a id="__codelineno-9-31" name="__codelineno-9-31" href="#__codelineno-9-31"></a>        },
-<a id="__codelineno-9-32" name="__codelineno-9-32" href="#__codelineno-9-32"></a>        "Version": {
-<a id="__codelineno-9-33" name="__codelineno-9-33" href="#__codelineno-9-33"></a>            "S": "1.6.2"
-<a id="__codelineno-9-34" name="__codelineno-9-34" href="#__codelineno-9-34"></a>        },
-<a id="__codelineno-9-35" name="__codelineno-9-35" href="#__codelineno-9-35"></a>        "Created": {
-<a id="__codelineno-9-36" name="__codelineno-9-36" href="#__codelineno-9-36"></a>            "N": "1705318953"
-<a id="__codelineno-9-37" name="__codelineno-9-37" href="#__codelineno-9-37"></a>        }
-<a id="__codelineno-9-38" name="__codelineno-9-38" href="#__codelineno-9-38"></a>    }
-<a id="__codelineno-9-39" name="__codelineno-9-39" href="#__codelineno-9-39"></a>}
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/init and https://developer.hashicorp.com/terraform/language/backend/s3
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>A DynamoDB lock item contains only LockID and Info (lock details as JSON) (https://github.com/hashicorp/terraform/blob/main/internal/backend/remote-state/s3/client.go).
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7795,10 +7673,6 @@ Terraform diagnostic commands: enable TF_LOG trace logging, inspect plan output 
 <tr>
 <td><code>An error occurred (AccessDenied) when calling the ListBucket operation: Access Denied</code></td>
 <td>Verify the IAM role/user has <code>s3:ListBucket</code> and <code>s3:GetObject</code> permissions on the state bucket.</td>
-</tr>
-<tr>
-<td><code>Error: error reading the backend configuration: unsupported attribute "region"</code></td>
-<td>Remove or correct the region attribute in the backend block; use <code>aws_region</code> environment variable instead.</td>
 </tr>
 <tr>
 <td><code>error: Item not found</code></td>
@@ -7885,57 +7759,8 @@ Terraform diagnostic commands: enable TF_LOG trace logging, inspect plan output 
 <a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>terraform<span class="w"> </span>graph<span class="w"> </span><span class="p">|</span><span class="w"> </span>dot<span class="w"> </span>-Tsvg<span class="w"> </span>&gt;<span class="w"> </span>/tmp/tf-graph.svg
 <a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a><span class="c1"># Open in a browser or SVG viewer to trace dependency cycles</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Terraform used the following default actions for this workspace: apply
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>Terraform will perform the following actions:
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>  # aws_instance.web[0] will be created
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>  + resource "aws_instance" "web" {
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>      + ami           = "ami-0c55b159cbfafe1f0"
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>      + instance_type = "t3.micro"
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>      + tags          = {
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>          + "Name" = "web-server-01"
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>        }
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>    }
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>  # aws_security_group.allow_http will be updated in-place
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>  ~ resource "aws_security_group" "allow_http" {
-<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>      ~ ingress {
-<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>          + cidr_blocks = [
-<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>              + "0.0.0.0/0",
-<a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a>            ]
-<a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a>          + from_port   = 80
-<a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a>          + protocol    = "tcp"
-<a id="__codelineno-13-22" name="__codelineno-13-22" href="#__codelineno-13-22"></a>          + to_port     = 80
-<a id="__codelineno-13-23" name="__codelineno-13-23" href="#__codelineno-13-23"></a>        }
-<a id="__codelineno-13-24" name="__codelineno-13-24" href="#__codelineno-13-24"></a>    }
-<a id="__codelineno-13-25" name="__codelineno-13-25" href="#__codelineno-13-25"></a>
-<a id="__codelineno-13-26" name="__codelineno-13-26" href="#__codelineno-13-26"></a>  # aws_rds_instance.primary will be destroyed
-<a id="__codelineno-13-27" name="__codelineno-13-27" href="#__codelineno-13-27"></a>  - resource "aws_rds_instance" "primary" {
-<a id="__codelineno-13-28" name="__codelineno-13-28" href="#__codelineno-13-28"></a>      - allocated_storage    = 20
-<a id="__codelineno-13-29" name="__codelineno-13-29" href="#__codelineno-13-29"></a>      - engine               = "postgres"
-<a id="__codelineno-13-30" name="__codelineno-13-30" href="#__codelineno-13-30"></a>      - identifier           = "prod-db-01"
-<a id="__codelineno-13-31" name="__codelineno-13-31" href="#__codelineno-13-31"></a>    }
-<a id="__codelineno-13-32" name="__codelineno-13-32" href="#__codelineno-13-32"></a>
-<a id="__codelineno-13-33" name="__codelineno-13-33" href="#__codelineno-13-33"></a>Plan: 2 to add, 1 to change, 1 to destroy.
-<a id="__codelineno-13-34" name="__codelineno-13-34" href="#__codelineno-13-34"></a>
-<a id="__codelineno-13-35" name="__codelineno-13-35" href="#__codelineno-13-35"></a>────────────────────────────────────────────────────────────────────────────────
-<a id="__codelineno-13-36" name="__codelineno-13-36" href="#__codelineno-13-36"></a>
-<a id="__codelineno-13-37" name="__codelineno-13-37" href="#__codelineno-13-37"></a>Saved the plan to: tfplan
-<a id="__codelineno-13-38" name="__codelineno-13-38" href="#__codelineno-13-38"></a>
-<a id="__codelineno-13-39" name="__codelineno-13-39" href="#__codelineno-13-39"></a>To perform exactly these actions, run the command below
-<a id="__codelineno-13-40" name="__codelineno-13-40" href="#__codelineno-13-40"></a>to apply:
-<a id="__codelineno-13-41" name="__codelineno-13-41" href="#__codelineno-13-41"></a>    terraform apply tfplan
-<a id="__codelineno-13-42" name="__codelineno-13-42" href="#__codelineno-13-42"></a>
-<a id="__codelineno-13-43" name="__codelineno-13-43" href="#__codelineno-13-43"></a>digraph {
-<a id="__codelineno-13-44" name="__codelineno-13-44" href="#__codelineno-13-44"></a>    compound = true
-<a id="__codelineno-13-45" name="__codelineno-13-45" href="#__codelineno-13-45"></a>    newrank = true
-<a id="__codelineno-13-46" name="__codelineno-13-46" href="#__codelineno-13-46"></a>    subgraph "root" {
-<a id="__codelineno-13-47" name="__codelineno-13-47" href="#__codelineno-13-47"></a>        "[root] aws_instance.web[0]" [label = "aws_instance.web[0]", shape = "box"]
-<a id="__codelineno-13-48" name="__codelineno-13-48" href="#__codelineno-13-48"></a>        "[root] aws_security_group.allow_http" [label = "aws_security_group.allow_http", shape = "box"]
-<a id="__codelineno-13-49" name="__codelineno-13-49" href="#__codelineno-13-49"></a>        "[root] aws_instance.web[0]" -&gt; "[root] aws_security_group.allow_http"
-<a id="__codelineno-13-50" name="__codelineno-13-50" href="#__codelineno-13-50"></a>    }
-<a id="__codelineno-13-51" name="__codelineno-13-51" href="#__codelineno-13-51"></a>}
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/show and https://developer.hashicorp.com/terraform/cli/commands/graph
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>terraform show tfplan prints the saved plan; the jq filters print resource addresses and actions from resource_changes; terraform graph prints DOT text.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7999,7 +7824,7 @@ Terraform diagnostic commands: enable TF_LOG trace logging, inspect plan output 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

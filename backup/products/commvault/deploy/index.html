@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/backup/products/commvault/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-07-02", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/backup/products/commvault/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-29", "datePublished": "2026-06-04"}</script>
   
 
   
@@ -7400,15 +7400,15 @@ creation, and first-backup validation.</p>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
 <h3 id="hardware-and-os">Hardware and OS<a class="headerlink" href="#hardware-and-os" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Windows Server 2019 or 2022, 64-bit (CommServe is Windows-only)</li>
+<li>Windows Server 2016, 2019, 2022 or 2025 (<a href="https://documentation.commvault.com/11.46/commcell-console/commserve_server_system_requirements_windows.html">CommServe system requirements</a>); a Linux CommServe is also supported (<a href="https://documentation.commvault.com/11.44/commcell-console/installing_commserve_server_in_linux_environment.html">Installing the CommServe Server in a Linux Environment</a>)</li>
 <li>Minimum 8 vCPU, 16 GB RAM for CommServe; 32 GB recommended in production</li>
 <li>200 GB+ free disk for CommServe DB and working space (SSD strongly recommended)</li>
 <li>MediaAgent servers: Windows or Linux, sized by throughput requirements</li>
 </ul>
 <h3 id="sql-server">SQL Server<a class="headerlink" href="#sql-server" title="Permanent link">&para;</a></h3>
 <ul>
-<li>SQL Server 2016, 2017, 2019, or 2022 (Standard or Enterprise)</li>
-<li>SQL Express is not supported for CommServe in production</li>
+<li>Microsoft SQL Server 2022 Standard is installed during a fresh CommServe installation; upgrades to 11.36 and later move existing instances to SQL Server 2022</li>
+<li>The SQL Server instance must be dedicated to Commvault and cannot be shared with other applications</li>
 <li>CommVault creates its own database (<code>CommServ</code>); the installer handles schema</li>
 <li>The CommServe service account needs <code>sysadmin</code> on the SQL instance during install,
   <code>db_owner</code> ongoing</li>
@@ -7440,35 +7440,33 @@ creation, and first-backup validation.</p>
 <tr>
 <td>8400</td>
 <td>TCP</td>
-<td>CommServe communication (clients and MediaAgents)</td>
+<td>Commvault Communications Service (GxCVD), default CVD port on all machines</td>
 </tr>
 <tr>
 <td>8401</td>
 <td>TCP</td>
-<td>CommServe GUI/Console to server</td>
+<td>Server Event Manager (GxEvMgrS) on the CommServe — CommCell Console access</td>
 </tr>
 <tr>
 <td>8403</td>
 <td>TCP</td>
-<td>Web Console (Command Center) HTTPS</td>
+<td>Commvault firewall/tunnel port (GxFWD, CVD port + 3) — all data and control traffic through firewalls</td>
 </tr>
 <tr>
-<td>8600–8699</td>
+<td>80, 443</td>
 <td>TCP</td>
-<td>Client data transfer to MediaAgent</td>
+<td>Command Center (browser access)</td>
 </tr>
 <tr>
-<td>443</td>
-<td>TCP</td>
-<td>Cloud storage connectors, Command Center</td>
-</tr>
-<tr>
-<td>1433</td>
-<td>TCP</td>
-<td>SQL Server access from CommServe</td>
+<td>1433 (TCP), 1434 (UDP)</td>
+<td>TCP/UDP</td>
+<td>Direct SQL Server access to the CommServe from Web Server / Workflow Engine</td>
 </tr>
 </tbody>
 </table>
+<p>Source: <a href="https://documentation.commvault.com/v11/commcell-console/port_requirements_for_commvault.html">Required Ports and Use Case-Specific Ports</a>,
+<a href="https://documentation.commvault.com/11.44/commcell-console/tcp_ports_used_for_services.html">TCP Ports Used for Services</a>.
+Jobs also use dynamic ports from the OS range unless a firewall configuration restricts them.</p>
 <p>Ensure all firewall rules are in place before starting installation.</p>
 <h3 id="storage-planning">Storage Planning<a class="headerlink" href="#storage-planning" title="Permanent link">&para;</a></h3>
 <ul>
@@ -7481,8 +7479,8 @@ creation, and first-backup validation.</p>
 <h2 id="install-commserve-primary-server">Install CommServe (Primary Server)<a class="headerlink" href="#install-commserve-primary-server" title="Permanent link">&para;</a></h2>
 <h3 id="step-1-download-the-installer">Step 1 — Download the Installer<a class="headerlink" href="#step-1-download-the-installer" title="Permanent link">&para;</a></h3>
 <ol>
-<li>Log in to the CommVault Software Store (<code>cloud.commvault.com</code>).</li>
-<li>Download the latest <code>CommVault_11.x_Windows.exe</code> or the full installer package.</li>
+<li>Log in to the Commvault Support Portal (<code>support.commvault.com</code>) and open <strong>Downloads &amp; Packages</strong>.</li>
+<li>Download the installation package for the current LTS release (11.44) or the release you have chosen.</li>
 <li>Copy to the CommServe target server.</li>
 </ol>
 <h3 id="step-2-launch-setup">Step 2 — Launch Setup<a class="headerlink" href="#step-2-launch-setup" title="Permanent link">&para;</a></h3>
@@ -7507,17 +7505,17 @@ creation, and first-backup validation.</p>
 </ul>
 <h3 id="step-5-firewall-exceptions">Step 5 — Firewall Exceptions<a class="headerlink" href="#step-5-firewall-exceptions" title="Permanent link">&para;</a></h3>
 <ul>
-<li>The installer prompts to create Windows Firewall exceptions for ports 8400, 8401,
-  8403, and the data transfer range (8600–8699).</li>
+<li>Open the Commvault ports 8400, 8401 and 8403 in Windows Firewall (or your
+  third-party firewall) on the CommServe.</li>
 <li>Accept, or configure manually if a third-party firewall is in use.</li>
 </ul>
 <h3 id="step-6-complete-installation">Step 6 — Complete Installation<a class="headerlink" href="#step-6-complete-installation" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Click <strong>Finish</strong> and wait 20–30 minutes for the CommServe to initialize.</li>
 <li>After completion, open the <strong>CommCell Console</strong> (Java-based) or browse to
-  <code>https://&lt;commserve&gt;:8403</code> for the <strong>Command Center</strong> (web UI).</li>
-<li>Verify the CommServe service is running: <code>CommVault Communications Service</code>
-  in <code>services.msc</code>.</li>
+  <code>https://&lt;webserver&gt;/commandcenter</code> for the <strong>Command Center</strong> (web UI, ports 80/443).</li>
+<li>Verify the CommServe services are running (for example <strong>Commvault Communications
+  Service (GxCVD)</strong>) in <strong>Commvault &gt; Process Manager</strong>.</li>
 </ul>
 <hr />
 <h2 id="install-mediaagent">Install MediaAgent<a class="headerlink" href="#install-mediaagent" title="Permanent link">&para;</a></h2>
@@ -7691,8 +7689,9 @@ a general file system volume to assign different retention.</p>
 <li>Right-click the subclient → <strong>Backup</strong> → <strong>Full</strong>.</li>
 <li>Monitor progress in <strong>Job Controller</strong> (CommCell Console) or <strong>Job History</strong>
    in Command Center.</li>
-<li>A successful job ends in <strong>Committed</strong> state. Any other terminal state
-   (Failed, Killed) indicates a problem to investigate.</li>
+<li>A successful job ends in <strong>Completed</strong> state. Other terminal states
+   (Completed w/ one or more errors, Failed, Killed) indicate a problem to investigate
+   (<a href="https://documentation.commvault.com/11.46/commcell-console/qlist_job.html">job statuses</a>).</li>
 </ol>
 <h3 id="step-2-review-job-details">Step 2 — Review Job Details<a class="headerlink" href="#step-2-review-job-details" title="Permanent link">&para;</a></h3>
 <ul>
@@ -7761,7 +7760,7 @@ a general file system volume to assign different retention.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 2, 2026 01:09:10 UTC"><span class="timeago" datetime="2026-07-02T01:09:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 2, 2026 01:09:10 UTC">2026-07-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

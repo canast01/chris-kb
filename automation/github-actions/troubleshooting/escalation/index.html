@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Escalation", "url": "https://chrisanastasiadis.com/automation/github-actions/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "GitHub Actions escalation: when to escalate to GitHub Enterprise Support, how to collect runner diagnostics, how to open a support case, and internal...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Escalation", "url": "https://chrisanastasiadis.com/automation/github-actions/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "GitHub Actions escalation: when to escalate to GitHub Enterprise Support, how to collect runner diagnostics, how to open a support case, and internal...", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7376,7 +7376,7 @@ GitHub Actions escalation: when to escalate to GitHub Enterprise Support, how to
 <li><strong>Gather first:</strong> run ID, workflow name, runner name, and exact error message from the failed job log</li>
 <li><strong>Scope:</strong> confirm whether the issue affects a single workflow, all workflows on one runner, or all runners org-wide</li>
 <li><strong>Platform check:</strong> always check <code>githubstatus.com</code> before escalating — GitHub incidents account for many runner and API failures</li>
-<li><strong>Logging:</strong> enable step debug logging first (<code>ACTIONS_STEP_DEBUG: true</code> secret) to capture detailed output</li>
+<li><strong>Logging:</strong> enable step debug logging first (<code>ACTIONS_STEP_DEBUG</code> = <code>true</code> as a secret or variable) to capture detailed output</li>
 </ul>
 <hr />
 <h2 id="severity-levels">Severity Levels<a class="headerlink" href="#severity-levels" title="Permanent link">&para;</a></h2>
@@ -7445,12 +7445,12 @@ GitHub Actions escalation: when to escalate to GitHub Enterprise Support, how to
 <tr>
 <td>Runner registration valid</td>
 <td>Organization Settings → Actions → Runners</td>
-<td>Runner shows "Active" or "Idle"</td>
+<td>Runner shows "Active" or "Idle" (not "Offline")</td>
 </tr>
 <tr>
 <td>Runner version current</td>
-<td>Compare runner version to github.com/actions/runner/releases</td>
-<td>Outdated runner versions cause authentication errors</td>
+<td>Compare <code>./config.sh --version</code> to github.com/actions/runner/releases</td>
+<td>Runners not updated within 63 days of a new version stop receiving jobs (https://docs.github.com/en/actions/reference/runners/self-hosted-runners)</td>
 </tr>
 <tr>
 <td>OIDC token endpoint reachable</td>
@@ -7469,29 +7469,13 @@ GitHub Actions escalation: when to escalate to GitHub Enterprise Support, how to
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># View run details and logs for a specific run ID</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>gh<span class="w"> </span>run<span class="w"> </span>view<span class="w"> </span>&lt;run-id&gt;<span class="w"> </span>--log
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Download all logs for a run (saves to ./run-&lt;id&gt;/)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>gh<span class="w"> </span>run<span class="w"> </span>download<span class="w"> </span>&lt;run-id&gt;<span class="w"> </span>--dir<span class="w"> </span>./run-logs-<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Download the full log archive for a run (gh run download fetches artifacts, not logs)</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>gh<span class="w"> </span>api<span class="w"> </span>repos/<span class="o">{</span>owner<span class="o">}</span>/<span class="o">{</span>repo<span class="o">}</span>/actions/runs/&lt;run-id&gt;/logs<span class="w"> </span>&gt;<span class="w"> </span>run-logs-<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span>.zip
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># List recent failed runs for a repository</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>gh<span class="w"> </span>run<span class="w"> </span>list<span class="w"> </span>--status<span class="w"> </span>failure<span class="w"> </span>--limit<span class="w"> </span><span class="m">20</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>? What is your preferred protocol for git operations? HTTPS
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>? Authenticate Git with your GitHub credentials? Yes
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>? How would you like to authenticate GitHub CLI? Login with a web browser
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>! First copy your one-time code: F4D2-A8C9
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Press Enter to open github.com in your browser...
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>✓ Authentication complete. Logged in as devops-admin
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Name                                    Status      Conclusion  Workflow              Run ID    Created
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Deploy to Production                    completed   failure     deploy.yml            8472651   2024-01-15T14:32:10Z
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Build and Test Suite                    completed   failure     ci.yml                8472598   2024-01-15T13:18:45Z
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>Security Scan                           completed   success     security.yml          8472547   2024-01-15T12:05:22Z
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>Unit Tests                              completed   failure     test.yml              8472489   2024-01-15T11:42:18Z
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>...
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>Downloading logs for run 8472651...
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>✓ Downloaded to ./run-logs-2024-01-15/
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies; see https://cli.github.com/manual/gh_auth_login , https://cli.github.com/manual/gh_run_view and https://cli.github.com/manual/gh_run_list
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7524,7 +7508,7 @@ GitHub Actions escalation: when to escalate to GitHub Enterprise Support, how to
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Collect the most recent runner log files</span>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>ls<span class="w"> </span>-lt<span class="w"> </span>/opt/actions-runner/_diag/<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-10
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>cp<span class="w"> </span>/opt/actions-runner/_diag/*.log<span class="w"> </span>/tmp/runner-diag-<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span>/
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>/tmp/runner-diag-<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>cp<span class="w"> </span>/opt/actions-runner/_diag/*.log<span class="w"> </span>/tmp/runner-diag-<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span>/
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Get runner registration info (includes runner ID and org)</span>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>cat<span class="w"> </span>/opt/actions-runner/.runner
@@ -7536,29 +7520,9 @@ GitHub Actions escalation: when to escalate to GitHub Enterprise Support, how to
 <a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>launchctl<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>actions.runner
 <a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
 <a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="c1"># Get runner application version</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>cat<span class="w"> </span>/opt/actions-runner/package.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; d=json.load(sys.stdin); print(d.get('version','unknown'))"</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>/opt/actions-runner/config.sh<span class="w"> </span>--version
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>total 2048
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>drwxr-xr-x  8 runner runner    4096 Jan 15 10:42 .
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>drwxr-xr-x  5 runner runner    4096 Jan 10 09:15 ..
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>-rw-r--r--  1 runner runner  512000 Jan 15 10:42 Worker_20250115-104215_abc123de.log
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>-rw-r--r--  1 runner runner  384000 Jan 15 10:15 Worker_20250115-101530_xyz789ab.log
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>-rw-r--r--  1 runner runner  256000 Jan 15 09:45 Runner_20250115-094512_def456gh.log
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>-rw-r--r--  1 runner runner  128000 Jan 15 09:12 Runner_20250115-091200_ijk012mn.log
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>-rw-r--r--  1 runner runner   64000 Jan 15 08:30 Startup_20250115-083000_opq345rs.log
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>...
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>{
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>  "runnerId": 42,
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>  "runnerName": "ubuntu-runner-01",
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>  "runnerGroupId": 1,
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>  "workFolder": "_work"
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>}
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>● actions.runner.myorg.ubuntu-runner-01.service - GitHub Actions Runner (myorg.ubuntu-runner-01)
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>     Loaded: loaded (/etc/systemd/system/actions.runner.myorg.ubuntu-runner-01.service; enabled; vendor preset: enabled)
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>     Active: active (running) since Mon 2025-01-15 08:22:14 UTC; 2h 20min ago
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>     Main PID: 3847 (Runner.Listener)
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>       CGroup: /system.slice/actions.runner.myorg.ubuntu-runner-01.service
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>2.315.0
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies: _diag/ holds Runner_*.log and Worker_*.log files named with a UTC timestamp; .runner is the runner's JSON registration file; config.sh --version prints the version number. See https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/monitor-and-troubleshoot
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7578,10 +7542,6 @@ GitHub Actions escalation: when to escalate to GitHub Enterprise Support, how to
 <td><code>sudo: systemctl: command not found</code></td>
 <td>Use <code>launchctl list | grep actions.runner</code> on macOS instead, or verify systemd is available on Linux systems.</td>
 </tr>
-<tr>
-<td><code>json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</code></td>
-<td>Ensure /opt/actions-runner/package.json exists and is valid JSON; reinstall the runner if the file is corrupted.</td>
-</tr>
 </tbody>
 </table>
 </div>
@@ -7589,28 +7549,13 @@ GitHub Actions escalation: when to escalate to GitHub Enterprise Support, how to
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check OIDC subject customization for the repo</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>gh<span class="w"> </span>api<span class="w"> </span>/repos/<span class="o">{</span>owner<span class="o">}</span>/<span class="o">{</span>repo<span class="o">}</span>/actions/oidc/customization/sub
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Check org-level OIDC policy</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>gh<span class="w"> </span>api<span class="w"> </span>/orgs/<span class="o">{</span>org<span class="o">}</span>/actions/oidc/customization/issuer
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Check org-level OIDC subject claim template</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>gh<span class="w"> </span>api<span class="w"> </span>/orgs/&lt;org&gt;/actions/oidc/customization/sub
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
 <a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Verify the workflow has correct permissions</span>
 <a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>grep<span class="w"> </span>-A5<span class="w"> </span><span class="s1">'permissions:'</span><span class="w"> </span>.github/workflows/failing-workflow.yml
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>{
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  "use_default": false,
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  "include_claim_keys": [
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    "repo",
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    "context",
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    "actor"
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>  ]
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>}
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>{
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>  "issuer_url": "https://token.actions.githubusercontent.com",
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>  "audiance": "sts.amazonaws.com"
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>}
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>permissions:
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>  id-token: write
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>  contents: read
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>  deployments: write
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Each call returns the subject claim template, e.g. {"use_default": false, "include_claim_keys": ["repo", "context"]} (the org endpoint returns "include_claim_keys" and "use_immutable_subject", without "use_default"); see https://docs.github.com/en/rest/actions/oidc
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7639,12 +7584,7 @@ GitHub Actions escalation: when to escalate to GitHub Enterprise Support, how to
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--paginate<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; [print(json.dumps(e)) for e in json.load(sys.stdin)]"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>&gt;<span class="w"> </span>audit-log-<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span>.jsonl
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>{"timestamp":"2024-01-15T14:32:18Z","action":"workflows.approve_workflow_run","actor":"alice-dev","org":"acme-corp","repo":"backend-service","workflow_id":2847,"conclusion":"success"}
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>{"timestamp":"2024-01-15T14:28:55Z","action":"workflows.disable_workflow","actor":"bob-admin","org":"acme-corp","repo":"infra-automation","workflow_name":"deploy-prod.yml","reason":"manual_disable"}
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>{"timestamp":"2024-01-15T13:45:22Z","action":"workflows.create_workflow_run","actor":"ci-bot","org":"acme-corp","repo":"frontend-app","branch":"main","workflow_id":1923}
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>{"timestamp":"2024-01-15T13:12:09Z","action":"workflows.approve_workflow_run","actor":"carol-lead","org":"acme-corp","repo":"data-pipeline","run_number":487}
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>{"timestamp":"2024-01-15T12:58:33Z","action":"workflows.update_workflow","actor":"alice-dev","org":"acme-corp","repo":"backend-service","file":".github/workflows/test.yml"}
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>...
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>(no terminal output — one JSON event per line is written to the .jsonl file; workflows events include workflows.created_workflow_run, workflows.completed_workflow_run, workflows.approve_workflow_job, workflows.disable_workflow); see https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/audit-log-events-for-your-organization
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7676,7 +7616,7 @@ GitHub Actions escalation: when to escalate to GitHub Enterprise Support, how to
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>GitHub org / repo: myorg/myrepo
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>Runner label: self-hosted, linux, x64
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>Runner hostname: runner-001.example.com
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>Runner version: 2.314.1
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>Runner version: &lt;output of ./config.sh --version, e.g. 2.338.2&gt;
 <a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
 <a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>Issue first observed: 2026-06-15 10:30 UTC
 <a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>Last known good run: 2026-06-15 09:00 UTC
@@ -7735,7 +7675,7 @@ GitHub Actions escalation: when to escalate to GitHub Enterprise Support, how to
 </li>
 <li>Runner diagnostic logs from <code>_diag/</code></li>
 <li>Workflow YAML file (<code>failing-workflow.yml</code>)</li>
-<li>Run log download from <code>gh run download</code></li>
+<li>Run log archive (<code>gh api repos/{owner}/{repo}/actions/runs/&lt;run-id&gt;/logs</code>)</li>
 <li>
 <p>Audit log export (if OIDC or secret issue)</p>
 </li>
@@ -7758,11 +7698,6 @@ GitHub Actions escalation: when to escalate to GitHub Enterprise Support, how to
 </thead>
 <tbody>
 <tr>
-<td>Delete and re-register the runner while jobs are queued</td>
-<td>Queued jobs stay assigned to the old runner and will never run</td>
-<td>Drain the runner first: disable it in org settings, wait for queue to clear</td>
-</tr>
-<tr>
 <td>Rotate organisation secrets during an active incident</td>
 <td>All in-flight workflows will fail immediately with auth errors</td>
 <td>Only rotate after confirming the exact secret affected; communicate the outage window</td>
@@ -7779,8 +7714,8 @@ GitHub Actions escalation: when to escalate to GitHub Enterprise Support, how to
 </tr>
 <tr>
 <td>Downgrade the runner binary manually</td>
-<td>Unsigned binaries may not authenticate; runner auto-updates will re-upgrade</td>
-<td>Pin runner versions at org level through GitHub settings, not manual binary replacement</td>
+<td>Automatic updates will re-upgrade it, and a runner more than 63 days behind a new release stops receiving jobs</td>
+<td>To control updates, register with <code>./config.sh ... --disableupdate</code> and update within 63 days (https://docs.github.com/en/actions/reference/runners/self-hosted-runners)</td>
 </tr>
 </tbody>
 </table>
@@ -7806,71 +7741,8 @@ GitHub Actions escalation: when to escalate to GitHub Enterprise Support, how to
 <a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a><span class="c1"># List org-level secrets (names only, not values)</span>
 <a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>gh<span class="w"> </span>secret<span class="w"> </span>list<span class="w"> </span>--org<span class="w"> </span><span class="o">{</span>org<span class="o">}</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>GitHub: operational
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>Actions: operational
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>API Requests: operational
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>Webhooks: operational
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>Pages: operational
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>Codespaces: operational
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>[
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>  {
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>    "databaseId": 8947562341,
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>    "displayTitle": "Deploy to production",
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>    "conclusion": "failure",
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>    "createdAt": "2026-06-14T18:32:15Z"
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>  },
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>  {
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>    "databaseId": 8947501289,
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>    "displayTitle": "Unit tests",
-<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a>    "conclusion": "failure",
-<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a>    "createdAt": "2026-06-14T14:21:09Z"
-<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a>  },
-<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a>  {
-<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a>    "databaseId": 8947445672,
-<a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a>    "displayTitle": "Build and push image",
-<a id="__codelineno-10-24" name="__codelineno-10-24" href="#__codelineno-10-24"></a>    "conclusion": "failure",
-<a id="__codelineno-10-25" name="__codelineno-10-25" href="#__codelineno-10-25"></a>    "createdAt": "2026-06-14T09:15:43Z"
-<a id="__codelineno-10-26" name="__codelineno-10-26" href="#__codelineno-10-26"></a>  }
-<a id="__codelineno-10-27" name="__codelineno-10-27" href="#__codelineno-10-27"></a>]
-<a id="__codelineno-10-28" name="__codelineno-10-28" href="#__codelineno-10-28"></a>
-<a id="__codelineno-10-29" name="__codelineno-10-29" href="#__codelineno-10-29"></a>{
-<a id="__codelineno-10-30" name="__codelineno-10-30" href="#__codelineno-10-30"></a>  "runners": [
-<a id="__codelineno-10-31" name="__codelineno-10-31" href="#__codelineno-10-31"></a>    {
-<a id="__codelineno-10-32" name="__codelineno-10-32" href="#__codelineno-10-32"></a>      "id": 742,
-<a id="__codelineno-10-33" name="__codelineno-10-33" href="#__codelineno-10-33"></a>      "name": "ubuntu-runner-01",
-<a id="__codelineno-10-34" name="__codelineno-10-34" href="#__codelineno-10-34"></a>      "status": "online",
-<a id="__codelineno-10-35" name="__codelineno-10-35" href="#__codelineno-10-35"></a>      "busy": true
-<a id="__codelineno-10-36" name="__codelineno-10-36" href="#__codelineno-10-36"></a>    },
-<a id="__codelineno-10-37" name="__codelineno-10-37" href="#__codelineno-10-37"></a>    {
-<a id="__codelineno-10-38" name="__codelineno-10-38" href="#__codelineno-10-38"></a>      "id": 741,
-<a id="__codelineno-10-39" name="__codelineno-10-39" href="#__codelineno-10-39"></a>      "name": "ubuntu-runner-02",
-<a id="__codelineno-10-40" name="__codelineno-10-40" href="#__codelineno-10-40"></a>      "status": "online",
-<a id="__codelineno-10-41" name="__codelineno-10-41" href="#__codelineno-10-41"></a>      "busy": false
-<a id="__codelineno-10-42" name="__codelineno-10-42" href="#__codelineno-10-42"></a>    },
-<a id="__codelineno-10-43" name="__codelineno-10-43" href="#__codelineno-10-43"></a>    {
-<a id="__codelineno-10-44" name="__codelineno-10-44" href="#__codelineno-10-44"></a>      "id": 739,
-<a id="__codelineno-10-45" name="__codelineno-10-45" href="#__codelineno-10-45"></a>      "name": "macos-runner-prod",
-<a id="__codelineno-10-46" name="__codelineno-10-46" href="#__codelineno-10-46"></a>      "status": "offline",
-<a id="__codelineno-10-47" name="__codelineno-10-47" href="#__codelineno-10-47"></a>      "busy": false
-<a id="__codelineno-10-48" name="__codelineno-10-48" href="#__codelineno-10-48"></a>    }
-<a id="__codelineno-10-49" name="__codelineno-10-49" href="#__codelineno-10-49"></a>  ]
-<a id="__codelineno-10-50" name="__codelineno-10-50" href="#__codelineno-10-50"></a>}
-<a id="__codelineno-10-51" name="__codelineno-10-51" href="#__codelineno-10-51"></a>
-<a id="__codelineno-10-52" name="__codelineno-10-52" href="#__codelineno-10-52"></a>2026-06-14T18:32:15Z ##[error] Docker image build failed: exit code 1
-<a id="__codelineno-10-53" name="__codelineno-10-53" href="#__codelineno-10-53"></a>2026-06-14T18:32:16Z Error: failed to push image to registry.example.com/app:latest
-<a id="__codelineno-10-54" name="__codelineno-10-54" href="#__codelineno-10-54"></a>2026-06-14T18:32:17Z ##[error] Authentication token expired
-<a id="__codelineno-10-55" name="__codelineno-10-55" href="#__codelineno-10-55"></a>
-<a id="__codelineno-10-56" name="__codelineno-10-56" href="#__codelineno-10-56"></a>{
-<a id="__codelineno-10-57" name="__codelineno-10-57" href="#__codelineno-10-57"></a>  "enabled": true,
-<a id="__codelineno-10-58" name="__codelineno-10-58" href="#__codelineno-10-58"></a>  "allowed_actions": "all",
-<a id="__codelineno-10-59" name="__codelineno-10-59" href="#__codelineno-10-59"></a>  "selected_actions_url": ""
-<a id="__codelineno-10-60" name="__codelineno-10-60" href="#__codelineno-10-60"></a>}
-<a id="__codelineno-10-61" name="__codelineno-10-61" href="#__codelineno-10-61"></a>
-<a id="__codelineno-10-62" name="__codelineno-10-62" href="#__codelineno-10-62"></a>✓ SECRET_REGISTRY_TOKEN
-<a id="__codelineno-10-63" name="__codelineno-10-63" href="#__codelineno-10-63"></a>✓ SLACK_WEBHOOK_URL
-<a id="__codelineno-10-64" name="__codelineno-10-64" href="#__codelineno-10-64"></a>✓ DATABASE_PASSWORD
-<a id="__codelineno-10-65" name="__codelineno-10-65" href="#__codelineno-10-65"></a>✓ DEPLOY_KEY
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Output varies. The status script prints one "&lt;component&gt;: &lt;status&gt;" line per component; /repos/{owner}/{repo}/actions/permissions/workflow returns {"default_workflow_permissions": "read", "can_approve_pull_request_reviews": true}; gh secret list --org prints NAME, UPDATED, VISIBILITY columns.
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>See https://docs.github.com/en/rest/actions/permissions and https://cli.github.com/manual/gh_secret_list
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7933,7 +7805,7 @@ GitHub Actions escalation: when to escalate to GitHub Enterprise Support, how to
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

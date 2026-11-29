@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Python — Learning Path", "url": "https://chrisanastasiadis.com/automation/python/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Python infrastructure automation. Follow these stages in order to build a complete mental model before working with it in...", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Python — Learning Path", "url": "https://chrisanastasiadis.com/automation/python/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Python infrastructure automation. Follow these stages in order to build a complete mental model before working with it in...", "dateModified": "2026-11-29", "datePublished": "2026-06-13"}</script>
   
 
   
@@ -7137,9 +7137,9 @@ Recommended reading order for Python infrastructure automation. Follow these sta
 <p><strong>Goal</strong>: Understand Python's role in infrastructure automation — how scripts interact with remote systems and APIs, and how to structure reusable code that others can maintain.</p>
 <p><strong>Read in this order</strong>:</p>
 <ul>
-<li><a href="../architecture/how-it-works/">How It Works</a> — CPython interpreter model, the GIL, virtual environment isolation, <code>pip</code> dependency resolution, and the standard library (subprocess, os, pathlib, logging, argparse)</li>
-<li><a href="../architecture/design-standards/">Design Standards</a> — project layout (<code>src/</code> layout vs flat), virtual environment conventions, <code>requirements.txt</code> vs <code>pyproject.toml</code>, structured logging patterns, and CLI entry points via <code>argparse</code> or <code>click</code></li>
-<li><a href="../architecture/integrations/">Integrations</a> — <code>paramiko</code> for SSH automation, <code>requests</code> for REST API calls, <code>pyVmomi</code> for vSphere, <code>netmiko</code> for network device CLI, and <code>boto3</code>/<code>azure-mgmt</code> for cloud providers</li>
+<li><a href="../architecture/how-it-works/">How It Works</a> — runtime architecture model, when to use <code>asyncio</code> (with an <code>aiohttp</code> example), and a Docker image pattern for automation</li>
+<li><a href="../architecture/design-standards/">Design Standards</a> — type-hinted functions, <code>structlog</code> structured logging, domain exceptions, pinned requirements, pre-commit/ruff configuration, and pytest with <code>responses</code></li>
+<li><a href="../architecture/integrations/">Integrations</a> — <code>requests</code> REST call patterns: pagination, retry sessions with <code>urllib3</code> <code>Retry</code>, HTTP error handling, and auth patterns</li>
 </ul>
 <p><strong>Key concepts before moving on</strong>:</p>
 <ul>
@@ -7154,8 +7154,8 @@ Recommended reading order for Python infrastructure automation. Follow these sta
 <p><strong>Goal</strong>: Package and deploy Python automation so it runs reliably in CI pipelines, scheduled jobs, and operator workstations.</p>
 <p><strong>Read</strong>:</p>
 <ul>
-<li><a href="../deploy/">Deploy</a> — virtual environment creation and activation, <code>pip install -r requirements.txt</code>, script packaging with <code>setuptools</code>, and distribution to shared execution environments (CI runner, cron server, AWX EE)</li>
-<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — Python version management with <code>pyenv</code>, <code>pip-audit</code> for vulnerability scanning, library upgrades and compatibility testing, and <code>pip-compile</code> for deterministic lock files</li>
+<li><a href="../deploy/">Deploy</a> — installing Python, virtual environment creation and activation, <code>pip install -r requirements.txt</code>, <code>.env</code> secrets with <code>python-dotenv</code>, VS Code setup, and a GitHub Actions CI workflow</li>
+<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — Python version management with <code>pyenv</code>, <code>pip-audit</code> for vulnerability scanning, library upgrades and compatibility testing, Poetry updates, and Python 2 to 3 migration tools</li>
 </ul>
 <p><strong>Deployment principles</strong>:</p>
 <ul>
@@ -7169,10 +7169,10 @@ Recommended reading order for Python infrastructure automation. Follow these sta
 <p><strong>Read in this order</strong>:</p>
 <ul>
 <li><a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift; scheduled script exit codes (non-zero = failure), log output review for ERROR/WARNING entries, and API endpoint connectivity checks</li>
-<li><a href="../operations/cli-reference/">CLI Reference</a> — <code>python</code>, <code>pip</code>, <code>pip-compile</code>, <code>venv</code>, <code>pytest</code>, <code>pylint</code>/<code>ruff</code>, <code>bandit</code>, <code>black</code> command patterns for daily development and maintenance</li>
-<li><a href="../operations/procedures/">Procedures</a> — adding a new library (add to <code>requirements.in</code>, run <code>pip-compile</code>, test), updating a script for API breaking changes, and rotating credentials used by automation scripts</li>
+<li><a href="../operations/cli-reference/">CLI Reference</a> — common infrastructure packages, <code>pip</code>, environment variables, running and debugging scripts, logging, Windows <code>py</code> launcher usage, and <code>requirements.txt</code> practices</li>
+<li><a href="../operations/procedures/">Procedures</a> — change readiness and maintenance-window steps, job scheduling and logging, lock files and idempotency, reports (pandas, Jinja2, email), packaging to PyPI, and pytest</li>
 <li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — script repository backup (Git remote), virtual environment recreation from lock file, and API credential backup in a secret store</li>
-<li><a href="../operations/scripts/">Scripts</a> — reusable helper modules: bulk SSH command runner via <code>paramiko</code>, vSphere inventory export via <code>pyVmomi</code>, REST API polling template with retry/backoff, and Jinja2 config templating</li>
+<li><a href="../operations/scripts/">Scripts</a> — Windows Python environment setup flow</li>
 </ul>
 <p><strong>Daily rhythm</strong>: Review overnight job logs → check exit codes → validate API credential expiry dates → run <code>pip-audit</code> weekly.</p>
 <hr />
@@ -7180,19 +7180,19 @@ Recommended reading order for Python infrastructure automation. Follow these sta
 <p><strong>Goal</strong>: Prevent credentials from appearing in code or logs, and ensure scripts fail safely on unexpected conditions.</p>
 <p><strong>Read</strong>:</p>
 <ul>
-<li><a href="../security/access-control/">Access Control</a> — service account scoping for automation (least-privilege API tokens), per-script credential isolation, and audit logging for all privileged API calls made by scripts</li>
-<li><a href="../security/authentication/">Authentication</a> — reading credentials from environment variables or secret stores (Vault, AWS Secrets Manager), avoiding hardcoded passwords, SSH key-only authentication with <code>paramiko</code>, and token rotation automation</li>
-<li><a href="../security/encryption/">Encryption</a> — enforcing TLS verification in <code>requests</code> (<code>verify=True</code> always), encrypted secret storage, <code>cryptography</code> library for any in-script encryption, and secure random generation with <code>secrets</code> module</li>
-<li><a href="../security/hardening/">Hardening</a> — input validation with <code>argparse</code> types, exception handling that logs and exits cleanly rather than swallowing errors, <code>bandit</code> static analysis in CI, and <code>pip-audit</code> for dependency vulnerability scanning</li>
+<li><a href="../security/access-control/">Access Control</a> — least-privilege model for automation service accounts, checking AWS IAM permissions with <code>simulate-principal-policy</code>, and access-policy principles</li>
+<li><a href="../security/authentication/">Authentication</a> — reading credentials from environment variables and <code>.env</code> files, the OAuth 2.0 client-credentials flow with <code>requests</code>, and where to store each kind of secret</li>
+<li><a href="../security/encryption/">Encryption</a> — secrets and encryption architecture, Fernet file encryption with the <code>cryptography</code> library, and TLS verification (<code>verify=True</code>)</li>
+<li><a href="../security/hardening/">Hardening</a> — secure script development checklist, restrictive file permissions for secrets, and a hardening checklist including <code>pip-audit</code> dependency scanning</li>
 </ul>
 <hr />
 <h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
 <p><strong>Goal</strong>: Diagnose script failures, API errors, and environment issues without destructive re-runs against production systems.</p>
 <p><strong>Read</strong>:</p>
 <ul>
-<li><a href="../troubleshooting/common-issues/">Common Issues</a> — <code>ModuleNotFoundError</code> (wrong venv activated), SSL certificate verification failure, SSH <code>AuthenticationException</code>, <code>pyVmomi</code> API version mismatch after vCenter upgrade, and <code>requests.exceptions.Timeout</code></li>
-<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — structured <code>logging</code> DEBUG output, <code>pdb.set_trace()</code> breakpoints for interactive debugging, full <code>traceback</code> analysis, and <code>requests</code> session hooks for HTTP request/response logging</li>
-<li><a href="../troubleshooting/escalation/">Escalation</a> — library GitHub issues (check closed issues first), PyPI package maintainer contact for security vulnerabilities, and vendor API support for <code>pyVmomi</code>/<code>netmiko</code> unexpected behaviour</li>
+<li><a href="../troubleshooting/common-issues/">Common Issues</a> — <code>ModuleNotFoundError</code> (wrong venv activated), SSL certificate verification failure, <code>JSONDecodeError</code>, and <code>requests</code> connect/read timeouts</li>
+<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — full <code>traceback</code> analysis, environment and import checks, <code>pdb</code> and <code>breakpoint()</code>, DEBUG logging, and profiling with <code>py-spy</code> and <code>memory_profiler</code></li>
+<li><a href="../troubleshooting/escalation/">Escalation</a> — internal severity levels, pre-escalation triage checklist, data collection (environment, traceback, dependency, HTTP debug logging), and what not to do</li>
 </ul>
 <p><strong>Why last</strong>: Troubleshooting makes most sense once you understand the script's dependencies, the target API contract, and what a successful run produces end to end.</p>
 <hr />
@@ -7224,7 +7224,7 @@ Recommended reading order for Python infrastructure automation. Follow these sta
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

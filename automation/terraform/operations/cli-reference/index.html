@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform CLI Reference", "url": "https://chrisanastasiadis.com/automation/terraform/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Terraform is HashiCorp's infrastructure-as-code tool. You describe your desired infrastructure in .tf files, and Terraform figures out what to create...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform CLI Reference", "url": "https://chrisanastasiadis.com/automation/terraform/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Terraform is HashiCorp's infrastructure-as-code tool. You describe your desired infrastructure in .tf files, and Terraform figures out what to create...", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -7546,16 +7546,16 @@
 <div class="kb-summary">
 Terraform is HashiCorp's infrastructure-as-code tool. You describe your desired infrastructure in `.tf` files, and Terraform figures out what to create, change, or delete to reach that state.
 
-*Applies to: Terraform 1.x*
+*Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
 </div>
 
 <p>State is stored in a <code>.tfstate</code> file — it's Terraform's record of what it has actually deployed.</p>
 <blockquote>
-<p>Install with <code>brew install terraform</code> (macOS), <code>apt install terraform</code> (Debian), or download from terraform.io. Run <code>terraform init</code> in any new working directory before other commands.</p>
+<p>Install with <code>brew tap hashicorp/tap &amp;&amp; brew install hashicorp/tap/terraform</code> (macOS), <code>apt install terraform</code> after adding the HashiCorp apt repository (Debian/Ubuntu), or download from https://developer.hashicorp.com/terraform/install. Run <code>terraform init</code> in any new working directory before other commands.</p>
 </blockquote>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Provider credentials configured (<code>terraform login</code> or env vars)</li>
+<li><strong>Access:</strong> Provider credentials configured (env vars or credential files); <code>terraform login</code> only stores an HCP Terraform / Terraform Enterprise API token</li>
 <li><strong>Timing:</strong> safe to run during business hours unless a step is marked ⚠ (causes interruption)</li>
 <li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
 <li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
@@ -7573,7 +7573,7 @@ Terraform is HashiCorp's infrastructure-as-code tool. You describe your desired 
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>terraform<span class="w"> </span>fmt
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>terraform<span class="w"> </span>fmt<span class="w"> </span>-recursive<span class="w">            </span><span class="c1"># format all subdirectories</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>terraform<span class="w"> </span>fmt<span class="w"> </span>-check<span class="w">                </span><span class="c1"># exit non-zero if any files need formatting (CI use)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>terraform<span class="w"> </span>fmt<span class="w"> </span>-diff<span class="w">                 </span><span class="c1"># show what would change without writing</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>terraform<span class="w"> </span>fmt<span class="w"> </span>-diff<span class="w"> </span>-write<span class="o">=</span><span class="nb">false</span><span class="w">    </span><span class="c1"># show what would change without writing</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Provider management</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>terraform<span class="w"> </span>providers<span class="w">                 </span><span class="c1"># list required providers and their versions</span>
@@ -7585,42 +7585,8 @@ Terraform is HashiCorp's infrastructure-as-code tool. You describe your desired 
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>terraform<span class="w"> </span>graph<span class="w"> </span><span class="p">|</span><span class="w"> </span>dot<span class="w"> </span>-Tsvg<span class="w"> </span>&gt;<span class="w"> </span>graph.svg
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>terraform<span class="w"> </span>graph<span class="w"> </span>-type<span class="o">=</span>plan<span class="w"> </span><span class="p">|</span><span class="w"> </span>dot<span class="w"> </span>-Tpng<span class="w"> </span>&gt;<span class="w"> </span>plan.png
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Success! The configuration is valid.
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>(no output — command completes silently)
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>(no output — command completes silently)
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>(no output — command completes silently)
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Providers required by this configuration:
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  provider[registry.terraform.io/hashicorp/aws]
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    version = "~&gt; 5.0"
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    constraints = "~&gt; 5.0"
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    hashes = [
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>      "h1:R+ObqmweUWxJ/9tIore2p+VHxfDJN51eKtyrnLul5s=",
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>      "zh:1d2b7693efadc0b1fd92145b510ce65c32c06ccd901617270bcc287f5e1f854",
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    ]
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>  provider[registry.terraform.io/hashicorp/null]
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    version = "~&gt; 3.2"
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>    constraints = "~&gt; 3.2"
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>(no output — command completes silently)
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>Downloading 1.2.0 from registry.terraform.io/terraform-aws-modules/vpc/aws...
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>- vpc in .terraform/modules/vpc
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>(no output — command completes silently)
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>digraph {
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>  compound = true
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>  newrank = true
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>  subgraph "root" {
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>    "[root] aws_vpc.main" [label = "aws_vpc.main", shape = "box"]
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>    "[root] aws_subnet.private" [label = "aws_subnet.private", shape = "box"]
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>    "[root] aws_subnet.private" -&gt; "[root] aws_vpc.main"
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>  }
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>}
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/validate, https://developer.hashicorp.com/terraform/cli/commands/fmt and https://developer.hashicorp.com/terraform/cli/commands/providers
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>terraform validate prints "Success! The configuration is valid."; terraform fmt lists the files it rewrote; terraform graph prints DOT (digraph) text.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7675,7 +7641,7 @@ Terraform is HashiCorp's infrastructure-as-code tool. You describe your desired 
 <a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>terraform<span class="w"> </span>import<span class="w"> </span>resource_type.name<span class="w"> </span>&lt;resource_id&gt;
 <a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>terraform<span class="w"> </span>import<span class="w"> </span>-var-file<span class="o">=</span>prod.tfvars<span class="w"> </span>resource_type.name<span class="w"> </span>&lt;id&gt;
 <a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="c1"># Generate config from existing resources (Terraform 1.5+)</span>
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="c1"># Generate config for resources named in import blocks (Terraform 1.5+, experimental)</span>
 <a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-generate-config-out<span class="o">=</span>generated.tf
 <a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>
 <a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a><span class="c1"># Outputs</span>
@@ -7684,46 +7650,8 @@ Terraform is HashiCorp's infrastructure-as-code tool. You describe your desired 
 <a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>terraform<span class="w"> </span>output<span class="w"> </span>-json
 <a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>terraform<span class="w"> </span>output<span class="w"> </span>-raw<span class="w"> </span>&lt;output_name&gt;<span class="w">   </span><span class="c1"># plain string without quotes</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws_instance.web_server
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>aws_instance.db_server
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>aws_security_group.main
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>module.vpc.aws_vpc.primary
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>module.vpc.aws_subnet.private[0]
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>module.vpc.aws_subnet.private[1]
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a># resource_type.name = {
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>  "ami"           = "ami-0c55b159cbfafe1f0"
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>  "availability_zone" = "us-east-1a"
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>  "id"            = "i-0abcd1234efgh5678"
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>  "instance_type" = "t3.medium"
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>  "private_ip"    = "10.0.1.42"
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>  "tags" = {
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>    "Name" = "production-web"
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>  }
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>}
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>(no output — command completes silently)
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>(no output — command completes silently)
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>State pulled and saved to backup.tfstate
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>Successfully released lock ID: 7f8e9d0c-1a2b-3c4d-5e6f-7g8h9i0j1k2l
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>aws_instance.imported_server: Importing from ID `i-0xyz9876abcd5432`...
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>aws_instance.imported_server: Import complete!
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>
-<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>Generated configuration written to generated.tf
-<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>
-<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>database_url = "postgresql://prod-db.c9akciq32.us-east-1.rds.amazonaws.com:5432/maindb"
-<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>api_endpoint = "https://api.example.com"
-<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>
-<a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a>{
-<a id="__codelineno-3-36" name="__codelineno-3-36" href="#__codelineno-3-36"></a>  "database_url": "postgresql://prod-db.c9akciq32.us-east-1.rds.amazonaws.com:5432/maindb",
-<a id="__codelineno-3-37" name="__codelineno-3-37" href="#__codelineno-3-37"></a>  "api_endpoint": "https://api.example.com"
-<a id="__codelineno-3-38" name="__codelineno-3-38" href="#__codelineno-3-38"></a>}
-<a id="__codelineno-3-39" name="__codelineno-3-39" href="#__codelineno-3-39"></a>
-<a id="__codelineno-3-40" name="__codelineno-3-40" href="#__codelineno-3-40"></a>postgresql://prod-db.c9akciq32.us-east-1.rds.amazonaws.com:5432/maindb
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/state/list, https://developer.hashicorp.com/terraform/cli/commands/import and https://developer.hashicorp.com/terraform/cli/commands/output
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>terraform force-unlock asks "Do you really want to force-unlock?" unless -force is given (https://github.com/hashicorp/terraform/blob/main/internal/command/unlock.go).
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7770,13 +7698,12 @@ Terraform is HashiCorp's infrastructure-as-code tool. You describe your desired 
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  staging
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  production
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>(no output — command completes silently)
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>(no output — command completes silently)
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>staging
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>(no output — command completes silently)
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>Created and switched to workspace "&lt;name&gt;"!
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>Switched to workspace "&lt;name&gt;".
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>staging
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>Deleted workspace "&lt;name&gt;".
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7793,7 +7720,7 @@ Terraform is HashiCorp's infrastructure-as-code tool. You describe your desired 
 <td>Verify the workspace name with <code>terraform workspace list</code> before selecting.</td>
 </tr>
 <tr>
-<td><code>Error: workspace cannot be deleted while it is the current workspace</code></td>
+<td><code>Workspace "&lt;name&gt;" is your active workspace.</code> / <code>You cannot delete the currently active workspace.</code></td>
 <td>Switch to a different workspace with <code>terraform workspace select &lt;other-name&gt;</code> before deleting.</td>
 </tr>
 </tbody>
@@ -7811,7 +7738,7 @@ Terraform is HashiCorp's infrastructure-as-code tool. You describe your desired 
 <a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Debug logging</span>
 <a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="nv">TF_LOG</span><span class="o">=</span>DEBUG<span class="w"> </span>terraform<span class="w"> </span>plan
 <a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="nv">TF_LOG</span><span class="o">=</span>TRACE<span class="w"> </span>terraform<span class="w"> </span>apply
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="nv">TF_LOG_PATH</span><span class="o">=</span>./debug.log<span class="w"> </span>terraform<span class="w"> </span>plan
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="nv">TF_LOG</span><span class="o">=</span>DEBUG<span class="w"> </span><span class="nv">TF_LOG_PATH</span><span class="o">=</span>./debug.log<span class="w"> </span>terraform<span class="w"> </span>plan<span class="w">   </span><span class="c1"># TF_LOG_PATH needs TF_LOG set</span>
 <a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
 <a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># Common workflow patterns</span>
 <a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># Full cycle (plan → save → apply saved plan)</span>
@@ -7828,37 +7755,8 @@ Terraform is HashiCorp's infrastructure-as-code tool. You describe your desired 
 <a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-input<span class="o">=</span><span class="nb">false</span><span class="w"> </span>-out<span class="o">=</span>tfplan
 <a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a>terraform<span class="w"> </span>apply<span class="w"> </span>-input<span class="o">=</span><span class="nb">false</span><span class="w"> </span>tfplan
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>&gt; module.vpc.subnet_id
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>"subnet-0a1b2c3d4e5f6g7h8"
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>&gt; var.environment
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>"production"
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>&gt; length(var.availability_zones)
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>3
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>&gt; 
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>2024-10-15T14:23:45.123Z [DEBUG] Initializing the backend...
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>2024-10-15T14:23:46.456Z [DEBUG] Backend initialized successfully
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>2024-10-15T14:23:47.789Z [DEBUG] Terraform has been successfully initialized!
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>2024-10-15T14:23:48.012Z [DEBUG] Refreshing Terraform state in-memory prior to plan...
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>2024-10-15T14:23:49.345Z [TRACE] Evaluating variable "instance_count"...
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>Initializing the backend...
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>Initializing provider plugins...
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>Terraform has been successfully initialized!
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the following symbols:
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>  + create
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>  - destroy
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>  ~ modify
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>Plan: 3 to add, 0 to destroy, 1 to modify.
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>
-<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>Saved a plan to: tfplan
-<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>
-<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>aws_instance.web[0]: Importing from ID "i-0123456789abcdef0"...
-<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a>aws_instance.web[0]: Import complete!
-<a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a>
-<a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a>Apply complete! Resources: 0 added, 0 destroyed, 0 modified.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/console and https://developer.hashicorp.com/terraform/internals/debugging
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>TF_LOG writes timestamped log lines to stderr (or to TF_LOG_PATH); TF_LOG_PATH has no effect unless TF_LOG is also set.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7921,7 +7819,7 @@ Terraform is HashiCorp's infrastructure-as-code tool. You describe your desired 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Operations — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/cloud/aws/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Operations — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/cloud/aws/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -8419,8 +8419,8 @@
 <td>Verify your AWS credentials and region are configured correctly with <code>aws configure</code>.</td>
 </tr>
 <tr>
-<td><code>An error occurred (InvalidParameterValueException) when calling the UpdateFunctionConfiguration operation: The runtime parameter of python3.12 is not supported.</code></td>
-<td>Check the Lambda runtime is available in your region using <code>aws lambda list-runtimes</code> and ensure the function's architecture supports it.</td>
+<td><code>InvalidParameterValueException</code> from <code>UpdateFunctionConfiguration</code> naming the runtime</td>
+<td>Check the identifier against the supported-runtimes table (https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html); deprecated runtimes block function updates after their published date.</td>
 </tr>
 </tbody>
 </table>
@@ -8428,17 +8428,17 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check current EKS version</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>aws<span class="w"> </span>eks<span class="w"> </span>describe-cluster<span class="w"> </span>--name<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'cluster.version'</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># List available upgrade versions</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>aws<span class="w"> </span>eks<span class="w"> </span>describe-addon-versions<span class="w"> </span>--kubernetes-version<span class="w"> </span><span class="m">1</span>.30
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># List add-on versions compatible with the target Kubernetes version</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>aws<span class="w"> </span>eks<span class="w"> </span>describe-addon-versions<span class="w"> </span>--kubernetes-version<span class="w"> </span><span class="m">1</span>.35
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
 <a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Upgrade cluster control plane</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>aws<span class="w"> </span>eks<span class="w"> </span>update-cluster-version<span class="w"> </span>--name<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span>--kubernetes-version<span class="w"> </span><span class="m">1</span>.30
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>aws<span class="w"> </span>eks<span class="w"> </span>update-cluster-version<span class="w"> </span>--name<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span>--kubernetes-version<span class="w"> </span><span class="m">1</span>.35
 <a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
 <a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Upgrade node groups after control plane</span>
 <a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>aws<span class="w"> </span>eks<span class="w"> </span>update-nodegroup-version<span class="w"> </span>--cluster-name<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">    </span>--nodegroup-name<span class="w"> </span>&lt;nodegroup-name&gt;<span class="w"> </span>--kubernetes-version<span class="w"> </span><span class="m">1</span>.30
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">    </span>--nodegroup-name<span class="w"> </span>&lt;nodegroup-name&gt;<span class="w"> </span>--kubernetes-version<span class="w"> </span><span class="m">1</span>.35
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>"1.29"
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>"1.34"
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>{
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    "addons": [
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>        {
@@ -8473,7 +8473,7 @@
 <a id="__codelineno-5-33" name="__codelineno-5-33" href="#__codelineno-5-33"></a>        "params": [
 <a id="__codelineno-5-34" name="__codelineno-5-34" href="#__codelineno-5-34"></a>            {
 <a id="__codelineno-5-35" name="__codelineno-5-35" href="#__codelineno-5-35"></a>                "key": "version",
-<a id="__codelineno-5-36" name="__codelineno-5-36" href="#__codelineno-5-36"></a>                "value": "1.30"
+<a id="__codelineno-5-36" name="__codelineno-5-36" href="#__codelineno-5-36"></a>                "value": "1.35"
 <a id="__codelineno-5-37" name="__codelineno-5-37" href="#__codelineno-5-37"></a>            }
 <a id="__codelineno-5-38" name="__codelineno-5-38" href="#__codelineno-5-38"></a>        ],
 <a id="__codelineno-5-39" name="__codelineno-5-39" href="#__codelineno-5-39"></a>        "createdAt": "2024-01-20T14:32:18.123456+00:00",
@@ -8488,7 +8488,7 @@
 <a id="__codelineno-5-48" name="__codelineno-5-48" href="#__codelineno-5-48"></a>        "params": [
 <a id="__codelineno-5-49" name="__codelineno-5-49" href="#__codelineno-5-49"></a>            {
 <a id="__codelineno-5-50" name="__codelineno-5-50" href="#__codelineno-5-50"></a>                "key": "version",
-<a id="__codelineno-5-51" name="__codelineno-5-51" href="#__codelineno-5-51"></a>                "value": "1.30"
+<a id="__codelineno-5-51" name="__codelineno-5-51" href="#__codelineno-5-51"></a>                "value": "1.35"
 <a id="__codelineno-5-52" name="__codelineno-5-52" href="#__codelineno-5-52"></a>            }
 <a id="__codelineno-5-53" name="__codelineno-5-53" href="#__codelineno-5-53"></a>        ],
 <a id="__codelineno-5-54" name="__codelineno-5-54" href="#__codelineno-5-54"></a>        "createdAt": "2024-01-20T14:35:42.654321+00:00",
@@ -8511,8 +8511,8 @@
 <td>Replace <code>&lt;cluster-name&gt;</code> with your actual EKS cluster name and verify the cluster exists in the current AWS region.</td>
 </tr>
 <tr>
-<td><code>An error occurred (InvalidParameterException) when calling the UpdateClusterVersion operation: Cluster version 1.30 is not available for upgrade from version 1.29</code></td>
-<td>Check available versions with <code>aws eks describe-addon-versions</code> and ensure you're upgrading to a version newer than your current version.</td>
+<td><code>An error occurred (InvalidParameterException) when calling the UpdateClusterVersion operation: Cluster version 1.35 is not available for upgrade from version 1.34</code></td>
+<td>Check available versions with <code>aws eks describe-cluster-versions</code> and ensure you're upgrading to a version newer than your current version.</td>
 </tr>
 <tr>
 <td><code>An error occurred (InvalidParameterException) when calling the UpdateNodegroupVersion operation: NodeGroup &lt;nodegroup-name&gt; not found</code></td>
@@ -8571,7 +8571,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

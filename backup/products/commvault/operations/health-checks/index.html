@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Health Checks", "url": "https://chrisanastasiadis.com/backup/products/commvault/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health Checks reference covering Daily Checklist, Weekly Checks.", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — Health Checks", "url": "https://chrisanastasiadis.com/backup/products/commvault/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health Checks reference covering Daily Checklist, Weekly Checks.", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -7805,7 +7805,7 @@
 <div class="kb-summary">
 Health Checks reference covering Daily Checklist, Weekly Checks.
 
-*Applies to: Commvault 2024.x*
+*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
 </div>
 
 <p><img alt="Commvault — Health Checks diagram: Begin Checks, Run This Routine, Daily Checklist, Weekly Checks, Verify, Generate Report" src="kroki-generated-0e8e6411-d9fe-34ca-bf5c-87fd42cf538b.svg" /></p>
@@ -7821,24 +7821,27 @@ Health Checks reference covering Daily Checklist, Weekly Checks.
 <p>Run these steps each morning for a complete CommVault CommServe health snapshot.</p>
 <ol>
 <li><strong>CommServe services</strong> — confirm core services are running:</li>
-<li>Linux: <code>commvault list</code></li>
+<li>Linux: <code>commvault -all list</code></li>
 <li>Windows: <code>net start | findstr /i "commvault"</code></li>
 <li><strong>Job activity summary</strong> — CommCell Console → Job Controller → count Active / Waiting / Pending jobs; investigate any unexpected Pending or Waiting queue build-up.</li>
 <li><strong>Alert console</strong> — CommCell Console → Alerts → review all open Critical and High alerts; acknowledge resolved ones and action any new ones.</li>
-<li><strong>MediaAgent connectivity</strong> — verify all MAs show Ready status:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>qoperation<span class="w"> </span>execscript<span class="w"> </span>-sn<span class="w"> </span>GetMediaAgentStatus.sql
-</code></pre></div>
-   Or check MA status directly in CommCell Console → MediaAgents.</li>
+<li><strong>MediaAgent connectivity</strong> — verify all MAs show Ready status in CommCell Console → MediaAgents (or Command Center). <code>qlist mediaagent</code> lists MediaAgent names only, not their status.</li>
 <li><strong>Library and drive status</strong> — CommCell Console → Storage Resources → Libraries → confirm all drives show Online; investigate any Offline or Error state.</li>
 <li><strong>Storage policy RPO compliance</strong> — CommCell Console → Storage Policies → review last backup completion time per policy; flag any policy that has not completed within its RPO window.</li>
 <li><strong>Failed jobs (last 24 h)</strong> — CommCell Console → Reports → Backup Job Summary → filter Last 24 h + Failed; document each failure with error code and next action.</li>
 <li><strong>CommServe disk space</strong> — check host disk usage on the CommServe server:</li>
 <li>Windows: <code>C:\Program Files\CommVault\ContentStore</code> — alert if &gt;80 % used</li>
 <li>Linux: <code>/opt/commvault/</code> — alert if &gt;80 % used</li>
-<li><strong>Client connectivity</strong> — count offline clients:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>qinfo<span class="w"> </span>-info<span class="w"> </span>clientlist
+<li><strong>Client connectivity</strong> — list clients and their active state, then run a readiness check on any suspect client:
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>qlist<span class="w"> </span>client
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>qoperation<span class="w"> </span>checkready<span class="w"> </span>-c<span class="w"> </span>&lt;client_name&gt;<span class="w"> </span>-sm<span class="w"> </span>&gt;<span class="w"> </span>checkready_summary.html
 </code></pre></div>
-   Or CommCell Console → Clients → filter for Offline; investigate any unexpected offline client.</li>
+   <div class="highlight"><span class="filename">Expected output (vendor documentation example for qlist client)</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a> NAME          OS                   ACTIVE
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a> ----          --                   ------
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a> spock         Windows Server 2003  Yes
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a> copper-Irina  Windows Server 2003  No
+</code></pre></div>
+   Or CommCell Console → Clients → filter for Offline; investigate any unexpected offline client (<a href="https://documentation.commvault.com/11.46/commcell-console/qlist_client.html">qlist client</a>, <a href="https://documentation.commvault.com/11.46/commcell-console/qoperation_checkready.html">qoperation checkready</a>).</li>
 <li><strong>License usage</strong> — CommCell Console → Control Panel → License Administration → confirm licence capacity is not exceeded and no component licences are expired.</li>
 </ol>
 <p>Daily CommVault operations begin in the Job Controller (Command Center or Java GUI) to review all jobs from the previous 24 hours. Failed jobs display a status code — hovering reveals a description, and the job detail view shows phase-level failure logs. MediaAgent connectivity status and library health (if tape is in use) must be checked each morning, as a downed MediaAgent silently prevents any job targeting its storage pools from running. DDB space must be monitored closely; a full DDB causes all deduplication-enabled jobs to fail.</p>
@@ -7848,7 +7851,7 @@ Health Checks reference covering Daily Checklist, Weekly Checks.
 <li>[ ] Alert Console — clear or acknowledge resolved alerts; investigate new ones</li>
 <li>[ ] MediaAgent status — all MediaAgents online and communicating with CommServe</li>
 <li>[ ] Library status (if tape) — all drives online; no media errors</li>
-<li>[ ] DDB space — <code>qlist ddb</code> or Command Center Storage &gt; Deduplication; alert if &lt;20% free</li>
+<li>[ ] DDB space — CommCell Console Storage Resources &gt; Deduplication Engines or Command Center storage view; alert if &lt;20% free</li>
 <li>[ ] CommServe DB backup — confirm it completed last night</li>
 </ul>
 <h2 id="weekly-checks">Weekly Checks<a class="headerlink" href="#weekly-checks" title="Permanent link">&para;</a></h2>
@@ -7893,7 +7896,7 @@ Health Checks reference covering Daily Checklist, Weekly Checks.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

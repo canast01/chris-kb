@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Procedures", "url": "https://chrisanastasiadis.com/backup/products/veeam/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Operational procedures covering backup job creation, copy job setup, SOBR management, and restore testing.", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Procedures", "url": "https://chrisanastasiadis.com/backup/products/veeam/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Operational procedures covering backup job creation, copy job setup, SOBR management, and restore testing.", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7867,7 +7867,7 @@
 <div class="kb-summary">
 Operational procedures covering backup job creation, copy job setup, SOBR management, and restore testing.
 
-*Applies to: Veeam 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
@@ -7880,7 +7880,7 @@ Operational procedures covering backup job creation, copy job setup, SOBR manage
 <hr />
 <h2 id="instant-vm-recovery-flow">Instant VM Recovery Flow<a class="headerlink" href="#instant-vm-recovery-flow" title="Permanent link">&para;</a></h2>
 <p>The Instant VM Recovery (IVR) sequence mounts the backup file directly as an NFS datastore — the VM starts from the backup without waiting for a full restore.</p>
-<p><img alt="Instant VM Recovery Flow diagram" src="kroki-generated-cc615317-7b1a-3f92-a93a-f59c86d9449b.svg" /></p>
+<p><img alt="Instant VM Recovery Flow diagram" src="kroki-generated-482e81b5-9454-37cf-a39b-e3bb936c1fa0.svg" /></p>
 <hr />
 <h2 id="configure-veeam-backup-job-granular-options">Configure Veeam Backup Job (Granular Options)<a class="headerlink" href="#configure-veeam-backup-job-granular-options" title="Permanent link">&para;</a></h2>
 <p>The backup job wizard exposes advanced options beyond the defaults — configure these for production workloads to meet RPO and retention requirements.</p>
@@ -7899,7 +7899,7 @@ Operational procedures covering backup job creation, copy job setup, SOBR manage
 </ol>
 <hr />
 <h2 id="run-instant-vm-recovery">Run Instant VM Recovery<a class="headerlink" href="#run-instant-vm-recovery" title="Permanent link">&para;</a></h2>
-<p>Instant VM Recovery (IVR) starts a VM directly from a backup file in seconds, enabling rapid RTO without waiting for a full restore. The VM runs on the backup proxy (vPower NFS) until migrated to production storage.</p>
+<p>Instant VM Recovery (IVR) starts a VM directly from a backup file in seconds, enabling rapid RTO without waiting for a full restore. The VM runs from the vPower NFS datastore published by the mount server until migrated to production storage.</p>
 <ol>
 <li>In the VBR console, navigate to <strong>Home &gt; Backups &gt; Disk</strong> and locate the VM to recover.</li>
 <li>Right-click the restore point and select <strong>Instant Recovery &gt; VMware vSphere</strong>.</li>
@@ -8010,16 +8010,16 @@ Operational procedures covering backup job creation, copy job setup, SOBR manage
 <li><strong>Copy backups to object storage as soon as they are created</strong> — use this for a continuous offload model (no delay).</li>
 <li><strong>Encrypt data uploaded to object storage</strong> — always enable for cloud targets.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Trigger SOBR offload (capacity tier upload)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$sobr</span> <span class="p">=</span> <span class="nb">Get-VBRScaleOutBackupRepository</span> <span class="n">-Name</span> <span class="s2">"SOBR-Primary"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Invoke-VBRScaleOutBackupRepositoryOffload</span> <span class="n">-ScaleOutBackupRepository</span> <span class="nv">$sobr</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Start offload from the performance tier to the capacity tier</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$sobr</span> <span class="p">=</span> <span class="nb">Get-VBRBackupRepository</span> <span class="n">-ScaleOut</span> <span class="n">-Name</span> <span class="s2">"SOBR-Primary"</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Start-VBRCapacityTierSync</span> <span class="n">-Repository</span> <span class="nv">$sobr</span>
 </code></pre></div>
-<h3 id="sealing-extents">Sealing Extents<a class="headerlink" href="#sealing-extents" title="Permanent link">&para;</a></h3>
+<h3 id="sealing-and-evacuating-extents">Sealing and Evacuating Extents<a class="headerlink" href="#sealing-and-evacuating-extents" title="Permanent link">&para;</a></h3>
 <p>When an extent needs to be decommissioned:</p>
 <ol>
-<li>Right-click the extent and select <strong>Set to Seal</strong> — Veeam will evacuate data to other extents during the next job run.</li>
-<li>Monitor evacuation progress in <strong>Backup Infrastructure</strong> until the extent shows 0 restore points.</li>
-<li>Remove the extent only after it is fully evacuated.</li>
+<li><strong>Seal</strong> (gradual): in <strong>Backup Infrastructure &gt; Scale-out Repositories</strong>, select the extent and click <strong>Seal extent</strong>. No new data is written; jobs with active chains on the extent create a new active full on another extent, and old restore points are removed from the sealed extent by retention (<a href="https://helpcenter.veeam.com/docs/vbr/userguide/sobr_seal.html">Switching to Sealed Mode</a>).</li>
+<li><strong>Evacuate</strong> (immediate): to remove an extent, first evacuate backups — Veeam moves the backup files to other extents in the same SOBR (<a href="https://helpcenter.veeam.com/docs/vbr/userguide/sobr_evacuate.html">Evacuating Backups from Extents</a>).</li>
+<li>Remove the extent only after it holds no backups.</li>
 </ol>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
@@ -8057,7 +8057,7 @@ Operational procedures covering backup job creation, copy job setup, SOBR manage
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

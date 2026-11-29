@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Escalation", "url": "https://chrisanastasiadis.com/automation/ansible/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ansible escalation: when to open a Red Hat support case for AAP, how to file a community bug, how to collect AWX logs and execution environment info, and...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Escalation", "url": "https://chrisanastasiadis.com/automation/ansible/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ansible escalation: when to open a Red Hat support case for AAP, how to file a community bug, how to collect AWX logs and execution environment info, and...", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7366,7 +7366,7 @@
 <div class="kb-summary">
 Ansible escalation: when to open a Red Hat support case for AAP, how to file a community bug, how to collect AWX logs and execution environment info, and the internal escalation path for playbook failures, AWX outages, and Vault issues.
 
-*Applies to: Ansible 2.14+ / AWX / Ansible Automation Platform (AAP)*
+*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 
 <p><img alt="Ansible — Escalation diagram: L1 Ops Run diagnostics Check logs, Red Hat Support or GitHub issue" src="kroki-generated-bdf78dea-8569-3948-a5cb-6500a7394077.svg" /></p>
@@ -7603,7 +7603,7 @@ Ansible escalation: when to open a Red Hat support case for AAP, how to file a c
 </table>
 </div>
 <h3 id="3-collect-awx-job-details-if-using-awx">3. Collect AWX job details (if using AWX)<a class="headerlink" href="#3-collect-awx-job-details-if-using-awx" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Get job output for a specific job ID (via AWX API)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Get job output for a specific job ID (via AWX API; AAP 2.5+ uses /api/controller/v2/)</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">AWX_URL</span><span class="o">=</span><span class="s2">"https://&lt;awx-hostname&gt;"</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nv">TOKEN</span><span class="o">=</span><span class="s2">"&lt;awx-oauth-token&gt;"</span>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nv">JOB_ID</span><span class="o">=</span>&lt;job-id&gt;
@@ -7642,7 +7642,7 @@ Ansible escalation: when to open a Red Hat support case for AAP, how to file a c
 <tbody>
 <tr>
 <td><code>curl: (7) Failed to connect to &lt;awx-hostname&gt; port 443: Connection refused</code></td>
-<td>Verify the AWX_URL is correct and the AWX service is running with <code>systemctl status awx-service</code> or equivalent.</td>
+<td>Verify the AWX_URL is correct and the AWX service is running (for example <code>kubectl get pods -n awx</code> on an operator install).</td>
 </tr>
 <tr>
 <td><code>{"detail":"Invalid token","status_code":401}</code></td>
@@ -7662,35 +7662,17 @@ Ansible escalation: when to open a Red Hat support case for AAP, how to file a c
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Logs for each component pod (replace with actual pod names)</span>
 <a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>kubectl<span class="w"> </span>logs<span class="w"> </span>-n<span class="w"> </span>awx<span class="w"> </span>deployment/awx-web<span class="w">     </span>--since<span class="o">=</span>1h<span class="w"> </span>&gt;<span class="w"> </span>/tmp/awx-web.log
 <a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>kubectl<span class="w"> </span>logs<span class="w"> </span>-n<span class="w"> </span>awx<span class="w"> </span>deployment/awx-task<span class="w">    </span>--since<span class="o">=</span>1h<span class="w"> </span>&gt;<span class="w"> </span>/tmp/awx-task.log
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>kubectl<span class="w"> </span>logs<span class="w"> </span>-n<span class="w"> </span>awx<span class="w"> </span>deployment/awx-ee<span class="w">      </span>--since<span class="o">=</span>1h<span class="w"> </span>&gt;<span class="w"> </span>/tmp/awx-ee.log<span class="w">  </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>kubectl<span class="w"> </span>logs<span class="w"> </span>-n<span class="w"> </span>awx<span class="w"> </span>deployment/awx-task<span class="w"> </span>-c<span class="w"> </span>awx-ee<span class="w"> </span>--since<span class="o">=</span>1h<span class="w"> </span>&gt;<span class="w"> </span>/tmp/awx-ee.log<span class="w">  </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
 <a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>kubectl<span class="w"> </span>logs<span class="w"> </span>-n<span class="w"> </span>awx<span class="w"> </span>statefulset/awx-postgres-15<span class="w"> </span>--since<span class="o">=</span>1h<span class="w"> </span>&gt;<span class="w"> </span>/tmp/awx-db.log<span class="w">  </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
 <a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
 <a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Get events for the awx namespace (pod crashes, OOM kills)</span>
 <a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>kubectl<span class="w"> </span>get<span class="w"> </span>events<span class="w"> </span>-n<span class="w"> </span>awx<span class="w"> </span>--sort-by<span class="o">=</span><span class="s1">'.lastTimestamp'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50<span class="w"> </span>&gt;<span class="w"> </span>/tmp/awx-events.txt
 <a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># AWX support bundle (from AWX Settings → Subscriptions → Download Support Bundle)</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="c1"># This is the primary artifact for Red Hat support — attach to all SR cases</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># AAP on OpenShift: collect a must-gather archive for the support case</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="c1"># oc adm must-gather --image=registry.redhat.io/ansible-automation-platform-25/aap-must-gather-rhel8 --dest-dir &lt;dest_dir&gt;</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="c1"># AAP on VMs: generate an sos report (see the AAP troubleshooting guide)</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>NAME                                    READY   STATUS    RESTARTS   AGE
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>awx-web-5d8c9f4b7-km2xj                 1/1     Running   0          2d14h
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>awx-task-7f6e2a1c3-np9qr                1/1     Running   2          2d10h
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>awx-ee-deployment-4b3e8d2f-lq5rs        1/1     Running   0          1d23h
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>awx-postgres-15-0                       1/1     Running   0          5d8h
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>awx-redis-0                             1/1     Running   1          3d12h
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>awx-receptor-worker-6c4d9e1a-vx2k8      1/1     Running   0          18h
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>awx-operator-controller-mgr-8f7b2c-9kl  1/1     Running   0          6d4h
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>[Logs written to /tmp/awx-web.log (2847 lines)]
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>[Logs written to /tmp/awx-task.log (5123 lines)]
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>[Logs written to /tmp/awx-ee.log (412 lines)]
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>[Logs written to /tmp/awx-db.log (1956 lines)]
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>LAST SEEN   TYPE      REASON                 OBJECT                          MESSAGE
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>2m          Warning   BackOff                pod/awx-task-7f6e2a1c3-np9qr    Back-off restarting failed container
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>5m          Normal    Pulled                 pod/awx-web-5d8c9f4b7-km2xj     Container image already present on host
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>12m         Warning   FailedScheduling       pod/awx-ee-deployment-4b3e8d2f  0/3 nodes available: insufficient memory
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>18m         Normal    Created                pod/awx-postgres-15-0           Created container postgres
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>25m         Warning   OOMKilled              pod/awx-task-7f6e2a1c3-np9qr    Container awx-task was OOMKilled
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies; see https://github.com/ansible/awx-operator/blob/devel/docs/installation/basic-install.md (an AWX named awx runs deployments awx-web and awx-task, statefulset awx-postgres-15, and awx-operator-controller-manager)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7785,7 +7767,7 @@ Ansible escalation: when to open a Red Hat support case for AAP, how to file a c
 <li>
 <p>Upload attachments:</p>
 </li>
-<li>AWX support bundle (from Settings → Subscriptions → Download Support Bundle)</li>
+<li>must-gather archive (OpenShift) or sos report (VM-based AAP) — see the <a href="https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/2.5/html-single/troubleshooting_ansible_automation_platform/index">AAP troubleshooting guide</a></li>
 <li><code>ansible-vvv-&lt;date&gt;.log</code> — full <code>-vvv</code> output</li>
 <li><code>awx-task.log</code> and <code>awx-web.log</code></li>
 <li>
@@ -7907,7 +7889,7 @@ Ansible escalation: when to open a Red Hat support case for AAP, how to file a c
 </tr>
 <tr>
 <td><code>servicenow.itsm</code></td>
-<td>github.com/ServiceNowITOM/servicenow-ansible</td>
+<td>github.com/ansible-collections/servicenow.itsm</td>
 </tr>
 </tbody>
 </table>
@@ -8029,7 +8011,7 @@ Ansible escalation: when to open a Red Hat support case for AAP, how to file a c
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerShell — Diagnostics", "url": "https://chrisanastasiadis.com/automation/powershell/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PowerShell diagnostic techniques: inspect the $Error automatic variable for exception type and stack trace, enable Set-PSDebug -Trace 2 or Trace-Command...", "dateModified": "2026-11-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerShell — Diagnostics", "url": "https://chrisanastasiadis.com/automation/powershell/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PowerShell diagnostic techniques: inspect the $Error automatic variable for exception type and stack trace, enable Set-PSDebug -Trace 2 or Trace-Command...", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7366,7 +7366,7 @@
 <div class="kb-summary">
 PowerShell diagnostic techniques: inspect the $Error automatic variable for exception type and stack trace, enable Set-PSDebug -Trace 2 or Trace-Command for targeted subsystem tracing, capture a full transcript log to reproduce failures, diagnose WinRM connectivity issues with Test-WSMan and winrm enumerate, check execution policy at every scope, and collect a PS environment diagnostic snapshot for escalation.
 
-*Applies to: PowerShell 7.x / Windows PowerShell 5.1*
+*Applies to: PowerShell 7.6 (LTS) and 7.7 · Windows PowerShell 5.1*
 </div>
 
 <p><img alt="PowerShell — Diagnostics diagram: Inspect $Error[0, Test-WSMan -ComputerName srv winrm get winrm/config" src="kroki-generated-d32120ab-e6f2-33c2-86dc-549a60799fbe.svg" /></p>
@@ -7374,7 +7374,7 @@ PowerShell diagnostic techniques: inspect the $Error automatic variable for exce
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Access:</strong> Terminal on the affected workstation or automation server; admin rights for execution policy changes and module installation; target system credentials for WinRM issues</li>
-<li><strong>Gather first:</strong> the exact error message (<code>$Error[0].Message</code>), the script name and line number (<code>$Error[0].InvocationInfo</code>), and whether the issue occurs on a specific system only or all targets</li>
+<li><strong>Gather first:</strong> the exact error message (<code>$Error[0].Exception.Message</code>), the script name and line number (<code>$Error[0].InvocationInfo</code>), and whether the issue occurs on a specific system only or all targets</li>
 <li><strong>Scope:</strong> confirm whether the error occurs locally or only during remoting — <code>Test-WSMan -ComputerName &lt;target&gt;</code> confirms basic WinRM connectivity without triggering auth</li>
 </ul>
 <hr />
@@ -7382,39 +7382,41 @@ PowerShell diagnostic techniques: inspect the $Error automatic variable for exce
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Most recent error — full detail</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$Error</span><span class="p">[</span><span class="n">0</span><span class="p">]</span> <span class="p">|</span> <span class="nb">Format-List</span> <span class="p">*</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Inner exception (for wrapped .NET exceptions)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nv">$Error</span><span class="p">[</span><span class="n">0</span><span class="p">].</span><span class="n">InnerException</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nv">$Error</span><span class="p">[</span><span class="n">0</span><span class="p">].</span><span class="n">InnerException</span><span class="p">.</span><span class="n">Message</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c"># Stack trace at the point of error</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nv">$Error</span><span class="p">[</span><span class="n">0</span><span class="p">].</span><span class="n">ScriptStackTrace</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c"># Call info — which script, line number, and command</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="nv">$Error</span><span class="p">[</span><span class="n">0</span><span class="p">].</span><span class="n">InvocationInfo</span> <span class="p">|</span> <span class="nb">Format-List</span> <span class="p">*</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c"># All recent errors (last 5)</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="nv">$Error</span><span class="p">[</span><span class="n">0</span><span class="p">..</span><span class="n">4</span><span class="p">]</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Exception</span><span class="p">.</span><span class="n">Message</span> <span class="p">}</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c"># Modern PowerShell 7+ — formatted error with hints</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="nb">Get-Error</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Inner exception (for wrapped .NET exceptions) — ErrorRecord has no InnerException;</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c"># it lives on the Exception object</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nv">$Error</span><span class="p">[</span><span class="n">0</span><span class="p">].</span><span class="n">Exception</span><span class="p">.</span><span class="n">InnerException</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nv">$Error</span><span class="p">[</span><span class="n">0</span><span class="p">].</span><span class="n">Exception</span><span class="p">.</span><span class="n">InnerException</span><span class="p">.</span><span class="n">Message</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c"># Stack trace at the point of error</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nv">$Error</span><span class="p">[</span><span class="n">0</span><span class="p">].</span><span class="n">ScriptStackTrace</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c"># Call info — which script, line number, and command</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nv">$Error</span><span class="p">[</span><span class="n">0</span><span class="p">].</span><span class="n">InvocationInfo</span> <span class="p">|</span> <span class="nb">Format-List</span> <span class="p">*</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c"># All recent errors (last 5)</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="nv">$Error</span><span class="p">[</span><span class="n">0</span><span class="p">..</span><span class="n">4</span><span class="p">]</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Exception</span><span class="p">.</span><span class="n">Message</span> <span class="p">}</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c"># Modern PowerShell 7+ — formatted error with hints</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="nb">Get-Error</span>
 </code></pre></div>
 <hr />
 <h2 id="step-2-enable-trace-logging">Step 2 — Enable trace logging<a class="headerlink" href="#step-2-enable-trace-logging" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Trace every line executed (Trace 1 = calls only, Trace 2 = + variable values)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Set-PSDebug</span> <span class="n">-Trace</span> <span class="n">2</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">.\</span><span class="n">MyScript</span><span class="p">.</span><span class="n">ps1</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">Set-PSDebug</span> <span class="n">-Off</span>   <span class="c"># disable when done</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c"># Redirect trace output to a file (useful for large scripts)</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nb">Set-PSDebug</span> <span class="n">-Trace</span> <span class="n">2</span><span class="p">;</span> <span class="p">.\</span><span class="n">MyScript</span><span class="p">.</span><span class="n">ps1</span> <span class="p">*&gt;&amp;</span><span class="n">1</span> <span class="p">|</span> <span class="nb">Out-File</span> <span class="n">C</span><span class="p">:\</span><span class="n">Logs</span><span class="p">\</span><span class="n">trace</span><span class="p">.</span><span class="n">txt</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c"># Enable verbose output for all commands in the session</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="nv">$VerbosePreference</span> <span class="p">=</span> <span class="s2">"Continue"</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="p">.\</span><span class="n">MyScript</span><span class="p">.</span><span class="n">ps1</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="nv">$VerbosePreference</span> <span class="p">=</span> <span class="s2">"SilentlyContinue"</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="c"># Catch undefined variables and property access errors (good for debugging)</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="nb">Set-StrictMode</span> <span class="n">-Version</span> <span class="n">Latest</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Trace script execution (Trace 1 = each line as it runs; Trace 2 = lines plus</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c"># variable assignments, function calls, and script calls)</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Set-PSDebug</span> <span class="n">-Trace</span> <span class="n">2</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="p">.\</span><span class="n">MyScript</span><span class="p">.</span><span class="n">ps1</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Set-PSDebug</span> <span class="n">-Off</span>   <span class="c"># disable when done</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># Redirect trace output to a file (useful for large scripts)</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">Set-PSDebug</span> <span class="n">-Trace</span> <span class="n">2</span><span class="p">;</span> <span class="p">.\</span><span class="n">MyScript</span><span class="p">.</span><span class="n">ps1</span> <span class="p">*&gt;&amp;</span><span class="n">1</span> <span class="p">|</span> <span class="nb">Out-File</span> <span class="n">C</span><span class="p">:\</span><span class="n">Logs</span><span class="p">\</span><span class="n">trace</span><span class="p">.</span><span class="n">txt</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c"># Enable verbose output for all commands in the session</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="nv">$VerbosePreference</span> <span class="p">=</span> <span class="s2">"Continue"</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="p">.\</span><span class="n">MyScript</span><span class="p">.</span><span class="n">ps1</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="nv">$VerbosePreference</span> <span class="p">=</span> <span class="s2">"SilentlyContinue"</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="c"># Catch undefined variables and property access errors (good for debugging)</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="nb">Set-StrictMode</span> <span class="n">-Version</span> <span class="n">Latest</span>
 </code></pre></div>
 <h3 id="trace-command-for-targeted-subsystem-tracing">Trace-Command for targeted subsystem tracing<a class="headerlink" href="#trace-command-for-targeted-subsystem-tracing" title="Permanent link">&para;</a></h3>
 <p><code>Trace-Command</code> provides targeted tracing of specific PowerShell subsystems without the full overhead of <code>Set-PSDebug</code>.</p>
@@ -7436,7 +7438,7 @@ PowerShell diagnostic techniques: inspect the $Error automatic variable for exce
 <a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c"># Write trace to file</span>
 <a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="nb">Trace-Command</span> <span class="n">-Name</span> <span class="n">ParameterBinding</span> <span class="n">-Expression</span> <span class="p">{</span>
 <a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    <span class="nb">Set-Widget</span> <span class="n">-Name</span> <span class="s1">'widget-01'</span> <span class="n">-Priority</span> <span class="n">5</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="p">}</span> <span class="n">-FilePath</span> <span class="n">C</span><span class="p">:\</span><span class="n">Logs</span><span class="p">\</span><span class="n">trace</span><span class="p">.</span><span class="n">log</span> <span class="n">-FileAppend</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="p">}</span> <span class="n">-FilePath</span> <span class="n">C</span><span class="p">:\</span><span class="n">Logs</span><span class="p">\</span><span class="n">trace</span><span class="p">.</span><span class="n">log</span>
 </code></pre></div>
 <p>Available trace sources:</p>
 <table>
@@ -7458,10 +7460,6 @@ PowerShell diagnostic techniques: inspect the $Error automatic variable for exce
 <tr>
 <td><code>Modules</code></td>
 <td>Module load, import, export</td>
-</tr>
-<tr>
-<td><code>PipelineProcessor</code></td>
-<td>Pipeline object flow</td>
 </tr>
 <tr>
 <td><code>TypeConversion</code></td>
@@ -7487,18 +7485,22 @@ PowerShell diagnostic techniques: inspect the $Error automatic variable for exce
 </code></pre></div>
 <h3 id="automatic-transcripts-via-group-policy">Automatic transcripts via Group Policy<a class="headerlink" href="#automatic-transcripts-via-group-policy" title="Permanent link">&para;</a></h3>
 <p>For production environments, enforce transcript logging centrally:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Computer Configuration → Administrative Templates → Windows Components →
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>Windows PowerShell → Turn on PowerShell Transcription
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  → Enable: Yes
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  → Output Directory: \\fileserver\logs\pstranscripts\%COMPUTERNAME%
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  → Include invocation headers: Yes
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Computer Configuration → Administrative Templates → PowerShell Core →
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>Turn on PowerShell Transcription
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  (Windows PowerShell 5.1: Administrative Templates → Windows Components →
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>   Windows PowerShell → Turn on PowerShell Transcription)
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  → Enable: Yes
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  → Output Directory: \\fileserver\logs\pstranscripts\%COMPUTERNAME%
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>  → Include invocation headers: Yes
 </code></pre></div>
 <h3 id="script-block-logging-security-and-deobfuscation">Script block logging (security and deobfuscation)<a class="headerlink" href="#script-block-logging-security-and-deobfuscation" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># Enable script block logging — captures deobfuscated code before execution</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nv">$path</span> <span class="p">=</span> <span class="s1">'HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging'</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nb">New-Item</span> <span class="nv">$path</span> <span class="n">-Force</span> <span class="p">|</span> <span class="nb">Out-Null</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nb">Set-ItemProperty</span> <span class="nv">$path</span> <span class="n">-Name</span> <span class="n">EnableScriptBlockLogging</span> <span class="n">-Value</span> <span class="n">1</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c"># Logged to: Windows Event Log → Microsoft-Windows-PowerShell/Operational (Event ID 4104)</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c"># PowerShell 7 policy key (Windows PowerShell 5.1 uses ...\Microsoft\Windows\PowerShell\ScriptBlockLogging)</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nv">$path</span> <span class="p">=</span> <span class="s1">'HKLM:\SOFTWARE\Policies\Microsoft\PowerShellCore\ScriptBlockLogging'</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nb">New-Item</span> <span class="nv">$path</span> <span class="n">-Force</span> <span class="p">|</span> <span class="nb">Out-Null</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nb">Set-ItemProperty</span> <span class="nv">$path</span> <span class="n">-Name</span> <span class="n">EnableScriptBlockLogging</span> <span class="n">-Value</span> <span class="n">1</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c"># Logged to: PowerShellCore/Operational (Event ID 4104) for PowerShell 7;</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c"># Microsoft-Windows-PowerShell/Operational for Windows PowerShell 5.1</span>
 </code></pre></div>
 <hr />
 <h2 id="step-4-winrm-connectivity-diagnostics">Step 4 — WinRM connectivity diagnostics<a class="headerlink" href="#step-4-winrm-connectivity-diagnostics" title="Permanent link">&para;</a></h2>
@@ -7572,7 +7574,7 @@ PowerShell diagnostic techniques: inspect the $Error automatic variable for exce
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
 <a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c"># Check why a script is blocked</span>
 <a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="nb">Get-Item</span> <span class="p">.\</span><span class="n">MyScript</span><span class="p">.</span><span class="n">ps1</span> <span class="p">|</span> <span class="nb">Get-AuthenticodeSignature</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="p">(</span><span class="nb">Get-Item</span> <span class="p">.\</span><span class="n">MyScript</span><span class="p">.</span><span class="n">ps1</span><span class="p">).</span><span class="n">Attributes</span>   <span class="c"># Look for Zone.Identifier alternate data stream</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="nb">Get-Item</span> <span class="p">.\</span><span class="n">MyScript</span><span class="p">.</span><span class="n">ps1</span> <span class="n">-Stream</span> <span class="n">Zone</span><span class="p">.</span><span class="n">Identifier</span>   <span class="c"># present = file is marked as downloaded</span>
 <a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
 <a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c"># Unblock a downloaded script (removes Zone.Identifier ADS)</span>
 <a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="nb">Unblock-File</span> <span class="n">-Path</span> <span class="p">.\</span><span class="n">MyScript</span><span class="p">.</span><span class="n">ps1</span>
@@ -7652,7 +7654,7 @@ PowerShell diagnostic techniques: inspect the $Error automatic variable for exce
 </tr>
 <tr>
 <td>Script block log</td>
-<td>Windows Event Log → PowerShell/Operational (Event 4104)</td>
+<td>PowerShellCore/Operational (PS 7) or Microsoft-Windows-PowerShell/Operational (PS 5.1), Event 4104</td>
 <td>Deobfuscated script content before execution</td>
 </tr>
 <tr>
@@ -7710,7 +7712,7 @@ PowerShell diagnostic techniques: inspect the $Error automatic variable for exce
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 22, 2026 18:38:52 UTC"><span class="timeago" datetime="2026-11-22T18:38:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 22, 2026 18:38:52 UTC">2026-11-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Diagnostics", "url": "https://chrisanastasiadis.com/backup/products/veeam/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Veeam diagnostic commands: check job status and session history with PowerShell, identify proxy and repository issues, collect the support bundle, and...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Diagnostics", "url": "https://chrisanastasiadis.com/backup/products/veeam/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Veeam diagnostic commands: check job status and session history with PowerShell, identify proxy and repository issues, collect the support bundle, and...", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7627,14 +7627,14 @@
 <div class="kb-summary">
 Veeam diagnostic commands: check job status and session history with PowerShell, identify proxy and repository issues, collect the support bundle, and gather log files for Veeam B&R and Veeam ONE cases.
 
-*Applies to: Veeam Backup & Replication 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
-<p><img alt="Veeam — Diagnostics diagram: Veeam Issue, Check Dashboard Failed jobs list, Get-VBRBackupSession Last 20 sessions, Check infra health Proxy / Repo status" src="kroki-generated-471e2b94-8da6-30e4-afc3-1936b7997c6e.svg" /></p>
+<p><img alt="Veeam — Diagnostics diagram: Veeam Issue, Check Dashboard Failed jobs list, Get-VBRBackupSession Last 20 sessions, Check infra health Proxy / Repo status" src="kroki-generated-4af572ab-dc45-3236-9f57-92f64c3d57b3.svg" /></p>
 <p><img alt="Veeam — Diagnostics diagram: Step 1 — Check job and session status, Step 2 — Check proxy and repository health" src="kroki-generated-5a3b2f0d-ffbb-377d-9edd-3363f03afc5a.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Veeam Backup &amp; Replication console (local admin or Veeam Administrator role); PowerShell with Veeam snap-in (<code>Add-PSSnapin VeeamPSSnapIn</code>)</li>
+<li><strong>Access:</strong> Veeam Backup &amp; Replication console (local admin or Veeam Administrator role); PowerShell with the <code>Veeam.Backup.PowerShell</code> module (installed with the console; the old snap-in is not used)</li>
 <li><strong>Gather first:</strong> the failing job name, last successful run time, and the exact error message from the job session log</li>
 <li><strong>Scope:</strong> confirm whether the issue affects a single VM, a single job, all jobs on one proxy, or all jobs platform-wide</li>
 <li><strong>CBT caution:</strong> resetting CBT forces a full VM scan on the next backup run — only do this for a single VM, not all VMs at once</li>
@@ -7642,9 +7642,9 @@ Veeam diagnostic commands: check job status and session history with PowerShell,
 </ul>
 <hr />
 <h2 id="step-1-check-job-and-session-status">Step 1 — Check job and session status<a class="headerlink" href="#step-1-check-job-and-session-status" title="Permanent link">&para;</a></h2>
-<p>Run these commands in PowerShell on the Backup Server with the Veeam snap-in loaded:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Load Veeam PowerShell snap-in (if not auto-loaded)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Add-PSSnapin</span> <span class="n">VeeamPSSnapIn</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
+<p>Run these commands in a Veeam PowerShell session (main menu <strong>Console &gt; PowerShell</strong>, or <code>Connect-VBRServer</code> from Windows PowerShell):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Connect to the backup server (not needed when started from Console &gt; PowerShell)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Connect-VBRServer</span> <span class="n">-Server</span> <span class="n">localhost</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># List all jobs with last result and last run time</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-VBRJob</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">JobType</span><span class="p">,</span> <span class="n">LastResult</span><span class="p">,</span>
@@ -7658,14 +7658,9 @@ Veeam diagnostic commands: check job status and session history with PowerShell,
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c"># Result column: Success, Failed, Warning</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c"># Get session log for a specific failed job</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="nv">$session</span> <span class="p">=</span> <span class="nb">Get-VBRBackupSession</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">JobName</span> <span class="o">-eq</span> <span class="s2">"&lt;job-name&gt;"</span><span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>  <span class="nb">Sort-Object</span> <span class="n">EndTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">1</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="nv">$session</span><span class="p">.</span><span class="n">GetTaskSessions</span><span class="p">()</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>  <span class="nb">Write-Host</span> <span class="s2">"VM: </span><span class="p">$(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">)</span><span class="s2"> — </span><span class="p">$(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Status</span><span class="p">)</span><span class="s2">"</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>  <span class="nv">$_</span><span class="p">.</span><span class="n">Logger</span><span class="p">.</span><span class="n">GetLog</span><span class="p">().</span><span class="n">UpdatedRecords</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Status</span> <span class="o">-ne</span> <span class="s2">"ESucceed"</span><span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="nb">Select-Object</span> <span class="n">-Last</span> <span class="n">30</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="nb">Write-Host</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Title</span> <span class="p">}</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="p">}</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c"># Task (per-VM) results for a job's sessions; session names are</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c"># "&lt;job-name&gt; (Incremental)" / "(Full)" / "(Synthetic Full)"</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="nb">Get-VBRBackupSession</span> <span class="n">-Name</span> <span class="s2">"&lt;job-name&gt; (Incremental)"</span> <span class="p">|</span> <span class="nb">Get-VBRTaskSession</span>
 </code></pre></div>
 <hr />
 <h2 id="step-2-check-proxy-and-repository-health">Step 2 — Check proxy and repository health<a class="headerlink" href="#step-2-check-proxy-and-repository-health" title="Permanent link">&para;</a></h2>
@@ -7687,26 +7682,25 @@ Veeam diagnostic commands: check job status and session history with PowerShell,
 <a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>  <span class="p">}}</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
 <a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="c"># Alert if AvailPct &lt; 10%</span>
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="c"># SOBR extent status (if Scale-Out Backup Repository in use)</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="c"># SOBR performance extents (if Scale-Out Backup Repository in use)</span>
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="nb">Get-VBRBackupRepository</span> <span class="n">-ScaleOut</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>  <span class="nv">$_</span><span class="p">.</span><span class="n">Extents</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="p">@{</span><span class="n">n</span><span class="p">=</span><span class="s1">'SOBR'</span><span class="p">;</span><span class="n">e</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Repository</span><span class="p">.</span><span class="n">Name</span><span class="p">}},</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>    <span class="p">@{</span><span class="n">n</span><span class="p">=</span><span class="s1">'FreeGB'</span><span class="p">;</span><span class="n">e</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Repository</span><span class="p">.</span><span class="n">GetContainer</span><span class="p">().</span><span class="n">CachedFreeSpace</span><span class="p">/</span><span class="n">1GB</span><span class="p">,</span><span class="n">1</span><span class="p">)}}</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="p">}</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>  <span class="nb">Get-VBRRepositoryExtent</span> <span class="n">-Repository</span> <span class="nv">$_</span>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="p">}</span>
 </code></pre></div>
 <hr />
 <h2 id="step-3-test-network-connectivity-to-proxies-and-repositories">Step 3 — Test network connectivity to proxies and repositories<a class="headerlink" href="#step-3-test-network-connectivity-to-proxies-and-repositories" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Test Veeam data transport port (2500) to each proxy</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Test Veeam Data Mover port (6162) to each proxy</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-VBRViProxy</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  <span class="nv">$result</span> <span class="p">=</span> <span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Host</span><span class="p">.</span><span class="n">Name</span> <span class="n">-Port</span> <span class="n">2500</span> <span class="n">-WarningAction</span> <span class="n">SilentlyContinue</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  <span class="nv">$result</span> <span class="p">=</span> <span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Host</span><span class="p">.</span><span class="n">Name</span> <span class="n">-Port</span> <span class="n">6162</span> <span class="n">-WarningAction</span> <span class="n">SilentlyContinue</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">Proxy</span>  <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Host</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">Port2500</span> <span class="p">=</span> <span class="nv">$result</span><span class="p">.</span><span class="n">TcpTestSucceeded</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">Proxy</span>    <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Host</span><span class="p">.</span><span class="n">Name</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">Port6162</span> <span class="p">=</span> <span class="nv">$result</span><span class="p">.</span><span class="n">TcpTestSucceeded</span>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>  <span class="p">}</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c"># Expected: all TcpTestSucceeded = True</span>
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c"># Test Veeam transport port to repository (if remote repo)</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">repo-hostname</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">2500</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c"># Test Veeam Data Mover port to repository (2500–3300 is the failover range)</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">repo-hostname</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">6162</span>
 <a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
 <a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c"># For SMB/CIFS repositories: also test port 445</span>
 <a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">repo-hostname</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">445</span>
@@ -7718,39 +7712,29 @@ Veeam diagnostic commands: check job status and session history with PowerShell,
 <hr />
 <h2 id="step-4-check-cbt-status-and-reset-if-needed">Step 4 — Check CBT status and reset if needed<a class="headerlink" href="#step-4-check-cbt-status-and-reset-if-needed" title="Permanent link">&para;</a></h2>
 <p>CBT (Changed Block Tracking) failures cause "Failed to read changed block tracking data" errors in backup jobs.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Check CBT state for all VMs in a job</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">$job</span> <span class="p">=</span> <span class="nb">Get-VBRJob</span> <span class="n">-Name</span> <span class="s2">"&lt;job-name&gt;"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nv">$job</span><span class="p">.</span><span class="n">GetObjectsInJob</span><span class="p">()</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  <span class="nv">$vm</span> <span class="p">=</span> <span class="nb">Find-VBRViEntity</span> <span class="n">-Name</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">VM</span>   <span class="p">=</span> <span class="nv">$vm</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="n">CBT</span>  <span class="p">=</span> <span class="nv">$vm</span><span class="p">.</span><span class="n">ExtendedDetails</span><span class="p">.</span><span class="n">IsCBTEnabled</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>  <span class="p">}</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c"># Reset CBT for a specific VM (forces full scan on next run)</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="nv">$vm</span> <span class="p">=</span> <span class="nb">Find-VBRViEntity</span> <span class="n">-Name</span> <span class="s2">"&lt;vm-name&gt;"</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="nb">Disable-VBRViChangeTracking</span> <span class="n">-Entity</span> <span class="nv">$vm</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="nb">Enable-VBRViChangeTracking</span> <span class="n">-Entity</span> <span class="nv">$vm</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="c"># Run active full backup after reset to establish a new CBT baseline</span>
-</code></pre></div>
+<p>Reset CBT on the affected VM as described in Veeam KB1113, "How to reset vSphere Virtual Machine CBT": <a href="https://www.veeam.com/kb1113">https://www.veeam.com/kb1113</a>. Run an active full backup afterwards to establish a new CBT baseline.</p>
 <p><strong>When to reset CBT:</strong>
 - Error: <code>"Failed to read CBT data"</code> or <code>"CBT is unsupported"</code>
 - After a vSphere host crash or storage vMotion without snapshot removal
 - After reverting a VM to snapshot outside of Veeam</p>
 <hr />
 <h2 id="step-5-collect-the-support-bundle">Step 5 — Collect the support bundle<a class="headerlink" href="#step-5-collect-the-support-bundle" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Method 1: VBR Console (recommended)
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  1. Open VBR Console → Main Menu → Help → Technical Support
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  2. Select "Export Logs" in the Support Information wizard
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  3. Select the relevant job(s) and time range
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  4. Click "Save" — the wizard creates a ZIP: VeeamSupport_&lt;date&gt;.zip
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  5. The ZIP includes: Backup Server logs, database log excerpts, and proxy logs for the selected job
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>Method 2: Manual log collection
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>  - Backup Server logs: C:\ProgramData\Veeam\Backup\
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>  - Proxy logs:        C:\ProgramData\Veeam\Backup\ (on the proxy Windows host)
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>  - Veeam ONE logs:    C:\ProgramData\Veeam\Veeam ONE\ (if Veeam ONE is deployed)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Method 1: VBR Console (recommended)
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  1. Main menu → Help → Support Information (launches the Export Logs wizard)
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  2. Scope: "Export logs for this job" (job issues) or
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>     "Export all logs for selected components" (restore / other issues)
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  3. Date range: last N+1 days, where N = days since the issue occurred
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  4. Location: default C:\temp\logs on the backup server
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>  5. Apply — when finished, "Open folder" shows the .zip for Veeam Support
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>  Sources: https://helpcenter.veeam.com/docs/vbr/userguide/launch_export_logs_wizard.html
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>           https://www.veeam.com/kb1832
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>Method 2: Manual log collection
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>  - Windows backup server / Windows proxies and repositories: %ProgramData%\Veeam\Backup
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>  - Linux backup server (Veeam Software Appliance): /var/log/VeeamBackup
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    (clean 13.1 installs: /var/lib/veeam/VeeamBackupLogFolder for backup service logs)
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>  - Linux servers and ESXi hosts: /var/log/VeeamBackup or /tmp/VeeamBackup
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>  Source: https://helpcenter.veeam.com/docs/vbr/userguide/logging.html
 </code></pre></div>
 <hr />
 <h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
@@ -7764,36 +7748,41 @@ Veeam diagnostic commands: check job status and session history with PowerShell,
 </thead>
 <tbody>
 <tr>
-<td>Backup Server</td>
-<td><code>C:\ProgramData\Veeam\Backup\Backup.log</code></td>
+<td>Veeam Backup Service</td>
+<td><code>%ProgramData%\Veeam\Backup\Svc.VeeamBackup.log</code> (<a href="https://www.veeam.com/kb1825">KB1825</a>)</td>
+<td>Service-level errors</td>
+</tr>
+<tr>
+<td>Jobs, components, services</td>
+<td><code>%ProgramData%\Veeam\Backup\</code> (separate folders per job)</td>
 <td>Job errors, transport errors</td>
 </tr>
 <tr>
-<td>Transport service</td>
-<td><code>C:\ProgramData\Veeam\Backup\Svc.VeeamTransport.log</code></td>
-<td>Data mover connection failures</td>
+<td>PowerShell cmdlets</td>
+<td><code>%UserProfile%\AppData\Local\Veeam\Backup\VeeamPowerShell.log</code></td>
+<td>Cmdlet errors</td>
 </tr>
 <tr>
-<td>Veeam ONE server</td>
-<td><code>C:\ProgramData\Veeam\Veeam ONE\Veeam.ONE.log</code></td>
-<td>Reporting / monitoring errors</td>
+<td>Installation / upgrade</td>
+<td><code>%ProgramData%\Veeam\Setup\Temp</code></td>
+<td>Setup failures</td>
+</tr>
+<tr>
+<td>Linux backup server</td>
+<td><code>/var/log/VeeamBackup</code></td>
+<td>Job and service logs (v13 appliance)</td>
 </tr>
 <tr>
 <td>Windows Event log</td>
-<td>Application log: source = <code>Veeam Backup</code></td>
+<td>Application log (Veeam providers)</td>
 <td>Service crashes, disk errors</td>
-</tr>
-<tr>
-<td>Configuration DB</td>
-<td>SQL: <code>VeeamBackup</code> database → <code>Jobs</code> table</td>
-<td>Job configuration and history</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># Windows Event log for Veeam errors (last 24 hours)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="n">Application</span> <span class="n">-StartTime</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddHours</span><span class="p">(-</span><span class="n">24</span><span class="p">)</span> <span class="p">|</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ProviderName</span> <span class="o">-like</span> <span class="s2">"Veeam*"</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="n">LevelDisplayName</span> <span class="n">-in</span> <span class="s2">"Error"</span><span class="p">,</span><span class="s2">"Warning"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">LevelDisplayName</span><span class="p">,</span> <span class="n">Message</span> <span class="p">|</span> <span class="nb">Format-List</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Windows Event log for Veeam errors (last 24 hours)</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="n">Application</span> <span class="n">-StartTime</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddHours</span><span class="p">(-</span><span class="n">24</span><span class="p">)</span> <span class="p">|</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ProviderName</span> <span class="o">-like</span> <span class="s2">"Veeam*"</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="n">LevelDisplayName</span> <span class="n">-in</span> <span class="s2">"Error"</span><span class="p">,</span><span class="s2">"Warning"</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">LevelDisplayName</span><span class="p">,</span> <span class="n">Message</span> <span class="p">|</span> <span class="nb">Format-List</span>
 </code></pre></div>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -7832,7 +7821,7 @@ Veeam diagnostic commands: check job status and session history with PowerShell,
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — CLI Reference", "url": "https://chrisanastasiadis.com/backup/products/commvault/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CLI Reference reference covering Backup Job Lifecycle, Backup Operations, Restore Operations, Clients & Policies, CommServe Maintenance and 1 more...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Commvault — CLI Reference", "url": "https://chrisanastasiadis.com/backup/products/commvault/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CLI Reference reference covering Backup Job Lifecycle, Backup Operations, Restore Operations, Clients & Policies, CommServe Maintenance and 1 more...", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -7805,7 +7805,7 @@
 <div class="kb-summary">
 CLI Reference reference covering Backup Job Lifecycle, Backup Operations, Restore Operations, Clients & Policies, CommServe Maintenance and 1 more sections.
 
-*Applies to: Commvault 2024.x*
+*Applies to: Commvault 11.44 LTS / 11.46 Innovation (and supported LTS 11.36, 11.40)*
 </div>
 
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
@@ -7818,257 +7818,126 @@ CLI Reference reference covering Backup Job Lifecycle, Backup Operations, Restor
 <hr />
 <h2 id="backup-job-lifecycle">Backup Job Lifecycle<a class="headerlink" href="#backup-job-lifecycle" title="Permanent link">&para;</a></h2>
 <p>From schedule trigger to media write, every CommVault backup job moves through a defined sequence of states.</p>
-<p><img alt="Backup Job Lifecycle diagram" src="kroki-generated-b23374ad-8ec0-3ec2-b87d-6344768ab837.svg" /></p>
+<p><img alt="Backup Job Lifecycle diagram" src="kroki-generated-b0f4253d-b116-39c8-a9b6-6b291b733efd.svg" /></p>
 <hr />
 <h2 id="restore-operations">Restore Operations<a class="headerlink" href="#restore-operations" title="Permanent link">&para;</a></h2>
 <h3 id="restore-workflow-decision-tree">Restore Workflow Decision Tree<a class="headerlink" href="#restore-workflow-decision-tree" title="Permanent link">&para;</a></h3>
-<p><img alt="Restore Workflow Decision Tree diagram: Volume-level restore qoperation restore -subclient -topath, Full VM restore (VSA subclient)" src="kroki-generated-efc18c4d-c705-3e8b-bc1c-0fb5d4411c70.svg" /></p>
+<p><img alt="Restore Workflow Decision Tree diagram: Volume-level restore restore XML via qoperation execute -af, Full VM restore (VSA subclient)" src="kroki-generated-e65222dd-259d-3df8-8f18-176429229107.svg" /></p>
 <p>Always verify destination and time range before executing a restore.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Restore to original location at a point in time</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>qoperation<span class="w"> </span>restore<span class="w"> </span>-subclient<span class="w"> </span>&lt;name&gt;<span class="w"> </span>-totime<span class="w"> </span><span class="s2">"2024-01-01 12:00:00"</span>
+<p>The old <code>qoperation restore</code> QCommand is deprecated; command-line restores are now run from XML
+files with <code>qoperation execute -af &lt;restore_xml&gt;</code> (see the
+<a href="https://documentation.commvault.com/11.44/commcell-console/command_line_interface_obsolete_commands.html">obsolete commands list</a>).
+Use <code>qlist job</code> to watch the restore once it is submitted.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List active restore jobs (without -j, qlist job shows only active jobs)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>qlist<span class="w"> </span>job<span class="w"> </span>-jt<span class="w"> </span>restore
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Restore to alternate path</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>qoperation<span class="w"> </span>restore<span class="w"> </span>-subclient<span class="w"> </span>&lt;name&gt;<span class="w"> </span>-topath<span class="w"> </span>/restore/destination
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># List recent restore jobs</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>qlist<span class="w"> </span><span class="nb">jobs</span><span class="w"> </span>-d<span class="w"> </span><span class="m">1</span><span class="w"> </span>-restore
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Show the failure/pending reason for one job (any status)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>qlist<span class="w"> </span>job<span class="w"> </span>-j<span class="w"> </span>&lt;job_id&gt;<span class="w"> </span>-co<span class="w"> </span>r
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Commvault Command Line Interface
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>(c) Commvault Systems, Inc.
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Job ID: 12847
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Subclient: database_backup_01
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Restore Point: 2024-01-01 12:00:00
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Status: Submitted
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Destination: Original Location
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Job submitted successfully.
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Job ID: 12848
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>Subclient: database_backup_01
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>Restore Path: /restore/destination
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>Status: Submitted
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>Job submitted successfully.
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>Job ID    | Subclient            | Type    | Status      | Start Time          | End Time
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>-----------|----------------------|---------|-------------|---------------------|---------------------
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>12848      | database_backup_01   | Restore | Completed   | 2024-01-15 14:22:10 | 2024-01-15 14:35:45
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>12847      | database_backup_01   | Restore | Running     | 2024-01-15 14:20:00 | -
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>12846      | web_app_backup       | Restore | Completed   | 2024-01-15 13:15:22 | 2024-01-15 13:28:10
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>12845      | database_backup_01   | Restore | Failed      | 2024-01-15 12:45:00 | 2024-01-15 12:47:33
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies; see https://documentation.commvault.com/11.46/commcell-console/qlist_job.html
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>When no jobs match the filter, qlist job returns: No jobs to display
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Invalid subclient name '&lt;name&gt;'</code></td>
-<td>Replace <code>&lt;name&gt;</code> with the actual subclient name from your backup policy (use <code>qlist subclients</code> to list available subclients).</td>
-</tr>
-<tr>
-<td><code>Error: Restore path '/restore/destination' does not exist or is not writable</code></td>
-<td>Ensure the destination directory exists and the Commvault service account has write permissions to it.</td>
-</tr>
-<tr>
-<td><code>Error: No restore points available for the specified time '2024-01-01 12:00:00'</code></td>
-<td>Verify the restore point exists within your backup retention period using <code>qlist backupsets -subclient &lt;name&gt;</code> to check available recovery points.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="clients-policies">Clients &amp; Policies<a class="headerlink" href="#clients-policies" title="Permanent link">&para;</a></h2>
 <p>Manage client registration, storage policies, and schedules.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List all clients</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List all clients (name, OS, active state)</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>qlist<span class="w"> </span>client
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># List storage policies</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>qlist<span class="w"> </span>storagepolicy
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>qlist<span class="w"> </span>sp
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># List schedules</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># List weekly/daily schedules</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>qlist<span class="w"> </span>schedule
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># List deduplication databases</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>qlist<span class="w"> </span>ddb
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># List MediaAgents</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>qlist<span class="w"> </span>mediaagent
 <a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Check client connectivity readiness</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>qoperation<span class="w"> </span>execscript<span class="w"> </span>-sn<span class="w"> </span>QS_CheckReadiness
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Check client readiness (summary report, HTML)</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>qoperation<span class="w"> </span>checkready<span class="w"> </span>-c<span class="w"> </span>&lt;client_name&gt;<span class="w"> </span>-sm<span class="w"> </span>&gt;<span class="w"> </span>checkready_summary.html
 <a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># List backup sets for a client</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>qlist<span class="w"> </span>backupset<span class="w"> </span>-c<span class="w"> </span>&lt;client_name&gt;
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># List backup sets for a client and agent type</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>qlist<span class="w"> </span>backupset<span class="w"> </span>-c<span class="w"> </span>&lt;client_name&gt;<span class="w"> </span>-a<span class="w"> </span>&lt;agent_type&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Client Name                          Client ID    OS Type         Status
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>================================================================================
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>prod-db-01.corp.local                2            Windows         Active
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>prod-web-02.corp.local               3            Linux           Active
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>backup-vault-01.corp.local           5            Windows         Active
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>dev-app-03.corp.local                7            Linux           Inactive
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>nas-storage-01.corp.local            9            Windows         Active
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>Storage Policy Name                  Type         Copies
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>================================================================================
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>Daily_Incremental                    Backup       2
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>Weekly_Full                          Backup       3
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>Archive_Policy_90d                   Archive      1
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>Dedup_Policy_Fast                    Backup       2
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>Schedule Name                        Policy Name              Frequency
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>================================================================================
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>Daily_Incremental_0200               Daily_Incremental       Daily
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>Weekly_Full_Sunday                   Weekly_Full             Weekly
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>Monthly_Archive                      Archive_Policy_90d      Monthly
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>Deduplication Database               Size (GB)    Dedup Ratio    Status
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>================================================================================
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>DDB_Pool_Primary                     2847.5       4.2:1          Healthy
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>DDB_Pool_Secondary                   1563.2       3.8:1          Healthy
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>Script execution completed successfully.
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>Job ID: JID-20250117-004521
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>Status: Ready
-<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>
-<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>Backup Set Name                      Agent Type               Status
-<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>================================================================================
-<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>FileSystem_Full                      File System              Active
-<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>Database_Incremental                 SQL Server               Active
-<a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a>Exchange_Mailbox                     Exchange                 Active
+<div class="highlight"><span class="filename">Expected output (vendor documentation examples)</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>qlist client:
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a> NAME          OS                   ACTIVE
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a> ----          --                   ------
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a> spock         Windows Server 2003  Yes
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a> copper-Irina  Windows Server 2003  No
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>qlist sp:
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a> policy1
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>qlist schedule:
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a> TIME          BACKUPJOBS  RESTOREJOBS  ADMINJOBS
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a> Sun 12:30:45  0           0            4
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>qlist mediaagent:
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a> client1
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>qlist backupset:
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a> defaultBackupSet
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a> bs1
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>qlist: command not found</code></td>
-<td>Ensure the CommVault command line tools are installed and the PATH includes the CommVault bin directory (typically <code>/opt/commvault/Base/bin</code> on Linux or <code>C:\Program Files\CommVault\Base\bin</code> on Windows).</td>
-</tr>
-<tr>
-<td><code>Error: Client '&lt;client_name&gt;' not found</code></td>
-<td>Verify the exact client name using <code>qlist client</code> first, as client names are case-sensitive and must match the registered hostname exactly.</td>
-</tr>
-<tr>
-<td><code>Error: Access denied - insufficient privileges</code></td>
-<td>Run the command with appropriate CommVault admin credentials or ensure your user account has the necessary CommVault administrator role permissions.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition note">
+<p class="admonition-title">Verified syntax</p>
+<p><code>qlist sp</code>, <code>qlist schedule</code>, <code>qlist mediaagent</code>, <code>qoperation checkready</code> and
+<code>qlist backupset</code> are documented under
+<a href="https://documentation.commvault.com/11.46/commcell-console/qlist_client.html">CommServe QCommands</a>.
+Run <code>qlogin</code> first. Errors are printed as <code>"&lt;command&gt;: Error errorcode : errordescription"</code>.
+No documented qlist QCommand reports DDB status; check DDBs in Command Center or the CommCell Console.</p>
 </div>
 <hr />
 <h2 id="commserve-maintenance">CommServe Maintenance<a class="headerlink" href="#commserve-maintenance" title="Permanent link">&para;</a></h2>
 <p>Database backup and health tasks for CommServe.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Trigger CommServe database backup</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>qsystem<span class="w"> </span>dbbackup
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Start a full disaster recovery (DR) backup of the CommServe database</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>qoperation<span class="w"> </span>drbackup<span class="w"> </span>-t<span class="w"> </span>Q_FULL
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Commit pending configuration changes</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>qcommit
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Check CommServe services status</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>qlist<span class="w"> </span>services
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Check license usage</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>qlist<span class="w"> </span>license
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Linux CommServe: list running Commvault services</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>commvault<span class="w"> </span>-all<span class="w"> </span>list
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>CommServe database backup initiated successfully.
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Backup job ID: 123456
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Backup destination: /commvault/backup/db_backup_20240115_143022.bkp
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>Estimated time: 45 minutes
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>Configuration changes committed successfully.
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>Commit ID: cv_commit_20240115_143022
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>Changes applied to all MediaAgents.
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>Service Name                          Status          PID
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>CommServe                             Running         2847
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>EventManager                          Running         3102
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>CVD                                   Running         3156
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>MediaAgent                            Running         3201
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>GxEvMgrC                              Running         3245
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>License Usage Report
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>License Type              Total Seats    Used Seats    Expiry Date
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>CommServe                 100            87            2025-06-30
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>MediaAgent                 50            48            2025-06-30
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>Backup Exec               25            12            2025-03-15
+<div class="highlight"><span class="filename">Expected output (vendor documentation examples)</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>qoperation drbackup returns the DR backup job ID:
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>175
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>commvault -all list:
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>| Service   | PID  | Description                      |
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>| cvd       | 3826 | Commvault Communications Service |
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>| ClMgrS    | 3824 | Commvault Client Event Manager   |
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>qsystem: command not found</code></td>
-<td>Ensure the CommVault installation directory is in your PATH or source the environment setup script (typically <code>. /opt/commvault/base/setenv.sh</code>).</td>
-</tr>
-<tr>
-<td><code>Error: Cannot commit changes - pending validation errors detected</code></td>
-<td>Review pending configuration changes with <code>qlist pendingchanges</code> and resolve validation issues before running <code>qcommit</code>.</td>
-</tr>
-<tr>
-<td><code>License limit exceeded for MediaAgent</code></td>
-<td>Purchase additional MediaAgent licenses or deactivate unused agents to free up license seats.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>On Windows, view and restart services from <strong>Commvault &gt; Process Manager</strong>
+(<a href="https://documentation.commvault.com/v11/software/viewing_services_on_windows.html">Viewing Services on Windows</a>).
+Sources: <a href="https://documentation.commvault.com/11.46/commcell-console/qoperation_drbackup.html">qoperation drbackup</a>,
+<a href="https://documentation.commvault.com/11.46/commcell-console/commands_to_control_services_on_unix_clients.html">Commands to Control Services on UNIX Clients</a>.</p>
 <hr />
 <h2 id="rest-api">REST API<a class="headerlink" href="#rest-api" title="Permanent link">&para;</a></h2>
-<p>All operations are also available via REST API for automation.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Authenticate and get token</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://&lt;CommServe&gt;/webconsole/api/Login"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"username":"admin","password":"&lt;password&gt;","domain":""}'</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># List all clients</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>curl<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://&lt;CommServe&gt;/webconsole/api/Client"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authtoken: &lt;token&gt;"</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># List active jobs</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>curl<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://&lt;CommServe&gt;/webconsole/api/Job?jobFilter=Active"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authtoken: &lt;token&gt;"</span>
+<p>Most operations are also available via the REST API. Since Platform Release 2024E,
+<code>webconsole/api</code> calls are directed to <code>commandcenter/api</code>
+(<a href="https://documentation.commvault.com/11.40/software/available_web_services_for_rest_api.html">Available Web Services</a>).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Authenticate and get a token (password must be Base64 UTF-8 encoded)</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://&lt;CommandCenterHost&gt;/commandcenter/api/Login"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Accept: application/json"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"username":"admin","password":"&lt;base64-password&gt;"}'</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># List all clients</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>curl<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://&lt;CommandCenterHost&gt;/commandcenter/api/Client"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Accept: application/json"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authtoken: &lt;token&gt;"</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># List active jobs</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>curl<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://&lt;CommandCenterHost&gt;/commandcenter/api/Job?jobCategory=Active"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Accept: application/json"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authtoken: &lt;token&gt;"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>{"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9eyJleHAiOjE3MDk4MzIwMDB9","userId":1,"userName":"admin"}
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>{"clients":[{"clientId":2,"clientName":"fileserver-01.corp.local","hostName":"192.168.1.45","osType":"Windows","lastBackupTime":1709745600},{"clientId":3,"clientName":"db-server-prod.corp.local","hostName":"192.168.1.67","osType":"Linux","lastBackupTime":1709829120},{"clientId":5,"clientName":"exchange-01.corp.local","hostName":"192.168.1.89","osType":"Windows","lastBackupTime":1709658900}],"totalClients":3}
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>{"jobs":[{"jobId":12847,"jobType":"Backup","clientName":"fileserver-01.corp.local","status":"Running","percentComplete":67,"startTime":1709831400},{"jobId":12851,"jobType":"Restore","clientName":"db-server-prod.corp.local","status":"Running","percentComplete":34,"startTime":1709831680}],"totalJobs":2}
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies; see https://documentation.commvault.com/11.46/software/rest_api_authentication_post_login.html
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>The Login response includes a "token" value (it starts with "QSDK "); send it in the
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>Authtoken header of every later request. The token expires after 30 minutes of inactivity.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>{"error":{"errorCode":401,"errorMessage":"Invalid credentials"}}</code></td>
-<td>Verify the username, password, and domain are correct in the login request.</td>
-</tr>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add <code>-k</code> flag to curl to skip SSL verification, or configure proper CA certificates for the CommServe HTTPS endpoint.</td>
-</tr>
-<tr>
-<td><code>{"error":{"errorCode":403,"errorMessage":"Invalid or expired token"}}</code></td>
-<td>Re-authenticate to obtain a fresh token, as the previous token has expired or is malformed.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition note">
+<p class="admonition-title">Verified parameters</p>
+<p><code>GET /Job</code> takes <code>jobCategory</code> (Active, Finished, All) and <code>jobFilter</code> (job type, for
+example <code>backup,restore</code>); see
+<a href="https://documentation.commvault.com/11.40/commcell-console/rest_api_get_job.html">REST API - GET Job</a>
+and <a href="https://documentation.commvault.com/11.40/commcell-console/rest_api_get_client.html">REST API - GET Client</a>.</p>
 </div>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
@@ -8106,7 +7975,7 @@ CLI Reference reference covering Backup Job Lifecycle, Backup Operations, Restor
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

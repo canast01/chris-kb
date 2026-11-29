@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Scripts", "url": "https://chrisanastasiadis.com/automation/terraform/operations/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Scripts reference covering Purpose, Multi-Workspace Deploy Pipeline, Windows: Terraform Plan and Apply (CMD Batch), Windows: Terraform State Audit...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Scripts", "url": "https://chrisanastasiadis.com/automation/terraform/operations/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Scripts reference covering Purpose, Multi-Workspace Deploy Pipeline, Windows: Terraform Plan and Apply (CMD Batch), Windows: Terraform State Audit...", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7546,12 +7546,12 @@
 <div class="kb-summary">
 Scripts reference covering Purpose, Multi-Workspace Deploy Pipeline, Windows: Terraform Plan and Apply (CMD Batch), Windows: Terraform State Audit (PowerShell).
 
-*Applies to: Terraform 1.x*
+*Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
 </div>
 
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Provider credentials configured (<code>terraform login</code> or env vars)</li>
+<li><strong>Access:</strong> Provider credentials configured (env vars or credential files; <code>terraform login</code> only stores an HCP Terraform / Terraform Enterprise API token)</li>
 <li><strong>Timing:</strong> safe to run during business hours unless a step is marked ⚠ (causes interruption)</li>
 <li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
 <li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
@@ -7565,7 +7565,7 @@ Scripts reference covering Purpose, Multi-Workspace Deploy Pipeline, Windows: Te
 <p>The script works through each workspace (dev, staging, prod) in order. For each workspace it prints a header, runs init and plan, then prompts <code>Apply changes for workspace '&lt;name&gt;'? [yes/no]:</code>. Type <code>yes</code> and press Enter to apply. If any workspace fails the script stops immediately and prints an alert with remediation instructions. A timestamped log file is written to <code>/var/log/</code> throughout.</p>
 <hr />
 <h2 id="windows-terraform-plan-and-apply-cmd-batch">Windows: Terraform Plan and Apply (CMD Batch)<a class="headerlink" href="#windows-terraform-plan-and-apply-cmd-batch" title="Permanent link">&para;</a></h2>
-<p>Automates the full Terraform workflow on Windows: checks for terraform.exe, runs init, validate, and plan, prompts for confirmation, applies if confirmed, and logs everything to a timestamped file.</p>
+<p>Automates the full Terraform workflow on Windows: checks for terraform.exe, runs init, validate, and plan, prompts for confirmation, and applies if confirmed. It builds a timestamped log file name (<code>LOGFILE</code>) but does not write to it; redirect output yourself if you need a log.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">@</span><span class="k">echo</span> off
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1">REM tf-plan-apply.bat</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1">REM Usage: Edit the TF_DIR and TF_VAR_ values below, then run from Command Prompt.</span>
@@ -7599,7 +7599,7 @@ Scripts reference covering Purpose, Multi-Workspace Deploy Pipeline, Windows: Te
 <a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>terraform -version <span class="p">&gt;</span>nul <span class="mi">2</span><span class="p">&gt;&amp;</span><span class="mi">1</span>
 <a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="k">if</span> <span class="k">errorlevel</span> <span class="mi">1</span> <span class="p">(</span>
 <a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>    <span class="k">echo</span> ERROR: terraform.exe not found in PATH.
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>    <span class="k">echo</span> Download from https://terraform.io/downloads, extract to C:\Tools, add C:\Tools to PATH.
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>    <span class="k">echo</span> Download from https://developer.hashicorp.com/terraform/install, extract to C:\Tools, add C:\Tools to PATH.
 <a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>    <span class="k">pause</span>
 <a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>    <span class="k">exit</span> /b 1
 <a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="p">)</span>
@@ -7703,24 +7703,8 @@ Scripts reference covering Purpose, Multi-Workspace Deploy Pipeline, Windows: Te
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">cd</span><span class="w"> </span>C:<span class="se">\U</span>sers<span class="se">\Y</span>ourName<span class="se">\D</span>esktop
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>tf-plan-apply.bat
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Microsoft Windows [Version 10.0.19045]
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>(c) Microsoft Corporation. All rights reserved.
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>C:\Users\YourName\Desktop&gt;tf-plan-apply.bat
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>Running Terraform plan and apply workflow...
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>Initializing Terraform working directory...
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>Terraform has been successfully initialized!
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>Terraform plan output:
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>Plan: 3 to add, 0 to change, 0 to destroy.
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>Apply in progress...
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>aws_instance.web_server: Creating...
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>aws_security_group.allow_http: Creating...
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>aws_instance.web_server: Creation complete after 45s [id=i-0a7f8c2e9b1d3f5a]
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>aws_security_group.allow_http: Creation complete after 12s [id=sg-087c3f9e2b1a4d6f]
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>Apply complete! Resources: 3 added, 0 changed, 0 destroyed.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Output varies; see the script above
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>The script prints its own step headers ("=== Terraform Plan and Apply ===", "[1/6] Checking for terraform.exe..." through "[6/6] Review the plan output above."), the terraform init/validate/plan output, the "Type YES to apply" prompt and, if confirmed, the terraform apply output.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7748,7 +7732,7 @@ Scripts reference covering Purpose, Multi-Workspace Deploy Pipeline, Windows: Te
 </table>
 </div>
 <p><strong>What you should see</strong></p>
-<p>The script runs through 6 numbered steps. After the plan output you are prompted to type <code>YES</code> to apply. A log file is saved to your Desktop with a timestamp in the filename.</p>
+<p>The script runs through 6 numbered steps. After the plan output you are prompted to type <code>YES</code> to apply.</p>
 <hr />
 <h2 id="windows-terraform-state-audit-powershell">Windows: Terraform State Audit (PowerShell)<a class="headerlink" href="#windows-terraform-state-audit-powershell" title="Permanent link">&para;</a></h2>
 <p>Reads the current Terraform state, lists all resources with their type and provider, groups by resource type with counts, and flags tainted resources.</p>
@@ -7840,26 +7824,8 @@ Scripts reference covering Purpose, Multi-Workspace Deploy Pipeline, Windows: Te
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>Set-ExecutionPolicy<span class="w"> </span>-Scope<span class="w"> </span>Process<span class="w"> </span>-ExecutionPolicy<span class="w"> </span>Bypass
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>.<span class="se">\t</span>f-state-audit.ps1
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Terraform State Audit Report
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Generated: 2024-01-15 14:32:47 UTC
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Project: prod-infrastructure
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>State File: terraform.tfstate
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>State Version: 4
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>Audit Results:
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  Total Resources: 247
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>  Managed Resources: 189
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>  Data Sources: 58
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>  Drift Detected: 3 resources
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>  Last Modified: 2024-01-15 09:22:15 UTC
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>  Checksum: a7f3e9c2d1b4f8e6
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>Drift Summary:
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>  - aws_instance.web-01: Security group mismatch
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>  - aws_s3_bucket.logs: Versioning disabled (expected: enabled)
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>  - aws_rds_instance.primary: Parameter group out of sync
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>Audit Complete. No critical issues found.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies; see the script above and https://developer.hashicorp.com/terraform/internals/json-format
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>The script prints "=== Terraform State Audit ===", the run time and folder, a table of Address/Type/Provider for each resource, a count per resource type, a "=== Tainted Resources ===" section, and the report path.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7924,7 +7890,7 @@ Scripts reference covering Purpose, Multi-Workspace Deploy Pipeline, Windows: Te
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

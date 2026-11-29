@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Scripts", "url": "https://chrisanastasiadis.com/automation/ansible/operations/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ansible automation scripts: wrapper scripts for playbook execution, dynamic inventory queries, vault-encrypted credential injection, and CI/CD pipeline...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Scripts", "url": "https://chrisanastasiadis.com/automation/ansible/operations/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ansible automation scripts: wrapper scripts for playbook execution, dynamic inventory queries, vault-encrypted credential injection, and CI/CD pipeline...", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -7546,7 +7546,7 @@
 <div class="kb-summary">
 Ansible automation scripts: wrapper scripts for playbook execution, dynamic inventory queries, vault-encrypted credential injection, and CI/CD pipeline integration patterns.
 
-*Applies to: Ansible 2.14+*
+*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 
 <hr />
@@ -8485,7 +8485,7 @@ Ansible automation scripts: wrapper scripts for playbook execution, dynamic inve
 <a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="nv">PLAYBOOK</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">PLAYBOOK</span><span class="p">:?PLAYBOOK is required</span><span class="si">}</span><span class="s2">"</span>
 <a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="nv">INVENTORY</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">INVENTORY_FILE</span><span class="k">:-</span><span class="p">/etc/ansible/hosts</span><span class="si">}</span><span class="s2">"</span>
 <a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="nv">VAULT_PASSWORD_FILE</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">VAULT_PASSWORD_FILE</span><span class="k">:-</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="nv">REQUIRED_COLLECTIONS</span><span class="o">=(</span><span class="s2">"ansible.builtin"</span><span class="w"> </span><span class="s2">"community.general"</span><span class="o">)</span>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="nv">REQUIRED_COLLECTIONS</span><span class="o">=(</span><span class="s2">"community.general"</span><span class="o">)</span><span class="w">   </span><span class="c1"># ansible.builtin ships with ansible-core and is not listed</span>
 <a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="nv">FAIL</span><span class="o">=</span><span class="m">0</span>
 <a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>
 <a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>fail<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"[FAIL] </span><span class="nv">$1</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="nv">FAIL</span><span class="o">=</span><span class="k">$((</span><span class="nv">FAIL</span><span class="o">+</span><span class="m">1</span><span class="k">))</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
@@ -8512,7 +8512,7 @@ Ansible automation scripts: wrapper scripts for playbook execution, dynamic inve
 <a id="__codelineno-16-30" name="__codelineno-16-30" href="#__codelineno-16-30"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">""</span>
 <a id="__codelineno-16-31" name="__codelineno-16-31" href="#__codelineno-16-31"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"--- Required Collections ---"</span>
 <a id="__codelineno-16-32" name="__codelineno-16-32" href="#__codelineno-16-32"></a><span class="k">for</span><span class="w"> </span>col<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">REQUIRED_COLLECTIONS</span><span class="p">[@]</span><span class="si">}</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-16-33" name="__codelineno-16-33" href="#__codelineno-16-33"></a><span class="w">  </span>ansible-galaxy<span class="w"> </span>collection<span class="w"> </span>list<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-q<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">col</span><span class="p">//.//</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-33" name="__codelineno-16-33" href="#__codelineno-16-33"></a><span class="w">  </span>ansible-galaxy<span class="w"> </span>collection<span class="w"> </span>list<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-qE<span class="w"> </span><span class="s2">"^</span><span class="si">${</span><span class="nv">col</span><span class="p">//./</span><span class="se">\\</span><span class="p">.</span><span class="si">}</span><span class="s2">[[:space:]]"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-16-34" name="__codelineno-16-34" href="#__codelineno-16-34"></a><span class="w">    </span><span class="o">&amp;&amp;</span><span class="w"> </span>ok<span class="w"> </span><span class="s2">"Collection installed: </span><span class="nv">$col</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-16-35" name="__codelineno-16-35" href="#__codelineno-16-35"></a><span class="w">    </span><span class="o">||</span><span class="w"> </span>fail<span class="w"> </span><span class="s2">"Collection missing: </span><span class="nv">$col</span><span class="s2"> (run: ansible-galaxy collection install </span><span class="nv">$col</span><span class="s2">)"</span>
 <a id="__codelineno-16-36" name="__codelineno-16-36" href="#__codelineno-16-36"></a><span class="k">done</span>
@@ -8552,33 +8552,32 @@ Ansible automation scripts: wrapper scripts for playbook execution, dynamic inve
 <a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>[OK]   All hosts reachable
 <a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>
 <a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>--- Required Collections ---
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>[OK]   Collection installed: ansible.builtin
-<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>[OK]   Collection installed: community.general
-<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a>
-<a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a>--- Vault Password ---
-<a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a>[OK]   No vault usage detected in playbook
-<a id="__codelineno-17-17" name="__codelineno-17-17" href="#__codelineno-17-17"></a>
-<a id="__codelineno-17-18" name="__codelineno-17-18" href="#__codelineno-17-18"></a>--- Dry-Run (--check mode) ---
-<a id="__codelineno-17-19" name="__codelineno-17-19" href="#__codelineno-17-19"></a>PLAY [Deploy Web Servers] *****************************************************
-<a id="__codelineno-17-20" name="__codelineno-17-20" href="#__codelineno-17-20"></a>
-<a id="__codelineno-17-21" name="__codelineno-17-21" href="#__codelineno-17-21"></a>TASK [Gather Facts] ***********************************************************
-<a id="__codelineno-17-22" name="__codelineno-17-22" href="#__codelineno-17-22"></a>ok: [web-prod-01.internal]
-<a id="__codelineno-17-23" name="__codelineno-17-23" href="#__codelineno-17-23"></a>ok: [web-prod-02.internal]
-<a id="__codelineno-17-24" name="__codelineno-17-24" href="#__codelineno-17-24"></a>ok: [web-prod-03.internal]
-<a id="__codelineno-17-25" name="__codelineno-17-25" href="#__codelineno-17-25"></a>
-<a id="__codelineno-17-26" name="__codelineno-17-26" href="#__codelineno-17-26"></a>TASK [Install nginx] **********************************************************
-<a id="__codelineno-17-27" name="__codelineno-17-27" href="#__codelineno-17-27"></a>changed: [web-prod-01.internal]
-<a id="__codelineno-17-28" name="__codelineno-17-28" href="#__codelineno-17-28"></a>changed: [web-prod-02.internal]
-<a id="__codelineno-17-29" name="__codelineno-17-29" href="#__codelineno-17-29"></a>changed: [web-prod-03.internal]
-<a id="__codelineno-17-30" name="__codelineno-17-30" href="#__codelineno-17-30"></a>
-<a id="__codelineno-17-31" name="__codelineno-17-31" href="#__codelineno-17-31"></a>PLAY RECAP ********************************************************************
-<a id="__codelineno-17-32" name="__codelineno-17-32" href="#__codelineno-17-32"></a>web-prod-01.internal       : ok=2    changed=1    unreachable=0    failed=0
-<a id="__codelineno-17-33" name="__codelineno-17-33" href="#__codelineno-17-33"></a>web-prod-02.internal       : ok=2    changed=1    unreachable=0    failed=0
-<a id="__codelineno-17-34" name="__codelineno-17-34" href="#__codelineno-17-34"></a>web-prod-03.internal       : ok=2    changed=1    unreachable=0    failed=0
-<a id="__codelineno-17-35" name="__codelineno-17-35" href="#__codelineno-17-35"></a>
-<a id="__codelineno-17-36" name="__codelineno-17-36" href="#__codelineno-17-36"></a>[OK]   Dry-run completed without errors
-<a id="__codelineno-17-37" name="__codelineno-17-37" href="#__codelineno-17-37"></a>
-<a id="__codelineno-17-38" name="__codelineno-17-38" href="#__codelineno-17-38"></a>Pre-check complete: 0 failure(s)
+<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>[OK]   Collection installed: community.general
+<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>
+<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a>--- Vault Password ---
+<a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a>[OK]   No vault usage detected in playbook
+<a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a>
+<a id="__codelineno-17-17" name="__codelineno-17-17" href="#__codelineno-17-17"></a>--- Dry-Run (--check mode) ---
+<a id="__codelineno-17-18" name="__codelineno-17-18" href="#__codelineno-17-18"></a>PLAY [Deploy Web Servers] *****************************************************
+<a id="__codelineno-17-19" name="__codelineno-17-19" href="#__codelineno-17-19"></a>
+<a id="__codelineno-17-20" name="__codelineno-17-20" href="#__codelineno-17-20"></a>TASK [Gather Facts] ***********************************************************
+<a id="__codelineno-17-21" name="__codelineno-17-21" href="#__codelineno-17-21"></a>ok: [web-prod-01.internal]
+<a id="__codelineno-17-22" name="__codelineno-17-22" href="#__codelineno-17-22"></a>ok: [web-prod-02.internal]
+<a id="__codelineno-17-23" name="__codelineno-17-23" href="#__codelineno-17-23"></a>ok: [web-prod-03.internal]
+<a id="__codelineno-17-24" name="__codelineno-17-24" href="#__codelineno-17-24"></a>
+<a id="__codelineno-17-25" name="__codelineno-17-25" href="#__codelineno-17-25"></a>TASK [Install nginx] **********************************************************
+<a id="__codelineno-17-26" name="__codelineno-17-26" href="#__codelineno-17-26"></a>changed: [web-prod-01.internal]
+<a id="__codelineno-17-27" name="__codelineno-17-27" href="#__codelineno-17-27"></a>changed: [web-prod-02.internal]
+<a id="__codelineno-17-28" name="__codelineno-17-28" href="#__codelineno-17-28"></a>changed: [web-prod-03.internal]
+<a id="__codelineno-17-29" name="__codelineno-17-29" href="#__codelineno-17-29"></a>
+<a id="__codelineno-17-30" name="__codelineno-17-30" href="#__codelineno-17-30"></a>PLAY RECAP ********************************************************************
+<a id="__codelineno-17-31" name="__codelineno-17-31" href="#__codelineno-17-31"></a>web-prod-01.internal       : ok=2    changed=1    unreachable=0    failed=0
+<a id="__codelineno-17-32" name="__codelineno-17-32" href="#__codelineno-17-32"></a>web-prod-02.internal       : ok=2    changed=1    unreachable=0    failed=0
+<a id="__codelineno-17-33" name="__codelineno-17-33" href="#__codelineno-17-33"></a>web-prod-03.internal       : ok=2    changed=1    unreachable=0    failed=0
+<a id="__codelineno-17-34" name="__codelineno-17-34" href="#__codelineno-17-34"></a>
+<a id="__codelineno-17-35" name="__codelineno-17-35" href="#__codelineno-17-35"></a>[OK]   Dry-run completed without errors
+<a id="__codelineno-17-36" name="__codelineno-17-36" href="#__codelineno-17-36"></a>
+<a id="__codelineno-17-37" name="__codelineno-17-37" href="#__codelineno-17-37"></a>Pre-check complete: 0 failure(s)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8764,12 +8763,7 @@ Ansible automation scripts: wrapper scripts for playbook execution, dynamic inve
 <a id="__codelineno-20-45" name="__codelineno-20-45" href="#__codelineno-20-45"></a><span class="k">esac</span>
 <a id="__codelineno-20-46" name="__codelineno-20-46" href="#__codelineno-20-46"></a><span class="nb">exit</span><span class="w"> </span><span class="nv">$STATUS</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>=== Ansible Health Check — 2024-01-15 14:32:47 ===
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>Ansible version : ansible 2.10.7
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>Hosts reachable : 12  |  unreachable: 0
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>Collections installed: 8
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>Log errors (24h): 2
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>Status: WARNING
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Output varies; see https://docs.ansible.com/ansible/latest/cli/ansible.html (the script prints the first line of `ansible --version`)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8832,7 +8826,7 @@ Ansible automation scripts: wrapper scripts for playbook execution, dynamic inve
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

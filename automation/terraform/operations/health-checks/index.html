@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Health Checks", "url": "https://chrisanastasiadis.com/automation/terraform/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health Checks reference covering Drift Detection Flow, Daily Checks.", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Health Checks", "url": "https://chrisanastasiadis.com/automation/terraform/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health Checks reference covering Drift Detection Flow, Daily Checks.", "dateModified": "2026-11-29", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -7546,13 +7546,13 @@
 <div class="kb-summary">
 Health Checks reference covering Drift Detection Flow, Daily Checks.
 
-*Applies to: Terraform 1.x*
+*Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
 </div>
 
 <p><img alt="Terraform — Health Checks diagram: Begin Checks, Run This Routine, Provider Drift, Workspace Management, Backend Connectivity, Drift Detection Flow" src="kroki-generated-ebb94b71-7241-38d8-adbf-41feebdca9b1.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Provider credentials configured (<code>terraform login</code> or env vars)</li>
+<li><strong>Access:</strong> Provider credentials configured (env vars or credential files; <code>terraform login</code> only stores an HCP Terraform / Terraform Enterprise API token)</li>
 <li><strong>Timing:</strong> safe to run during business hours unless a step is marked ⚠ (causes interruption)</li>
 <li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
 <li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
@@ -7583,41 +7583,8 @@ Health Checks reference covering Drift Detection Flow, Daily Checks.
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># 8. State lock check — inspect backend for stale locks; this is informational</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>terraform<span class="w"> </span>force-unlock<span class="w"> </span>--help
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Terraform v1.5.7
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>on linux_amd64
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Your version of Terraform is out of date! The newest version
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>is 1.6.2. You can update by downloading from https://www.terraform.io/downloads.html
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Providers used by the current state:
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>provider[registry.terraform.io/hashicorp/aws]
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>  version = 1.2.3
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  locked version = 1.2.3
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>provider[registry.terraform.io/hashicorp/kubernetes]
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>  version = 2.18.1
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>  locked version = 2.18.1
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>47
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>No changes. Your infrastructure matches the configuration.
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>Exit: 0
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>  default
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>* prod
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>  staging
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>Successfully configured the backend "s3"! Terraform will automatically
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>use this backend in subsequent commands.
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>Success! The configuration is valid.
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>Usage: terraform force-unlock [options] LOCK_ID
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>  Manually unlock the state for the defined backend, which removes the lock on
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>  the state file database.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/version, https://developer.hashicorp.com/terraform/cli/commands/providers and https://developer.hashicorp.com/terraform/cli/commands/force-unlock
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>terraform plan -detailed-exitcode exits 0 (no changes), 1 (error) or 2 (changes present); terraform validate prints "Success! The configuration is valid."
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7690,7 +7657,7 @@ Health Checks reference covering Drift Detection Flow, Daily Checks.
 <p><strong>Remove a stale resource from state (non-destructive)</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>terraform<span class="w"> </span>state<span class="w"> </span>rm<span class="w"> </span>&lt;resource_address&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Removed aws_instance.web_server from state
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/state/rm
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7935,10 +7902,10 @@ Health Checks reference covering Drift Detection Flow, Daily Checks.
 <p><strong>List all workspaces</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>terraform<span class="w"> </span>workspace<span class="w"> </span>list
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>default
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>* prod
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>  staging
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>  dev
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>  default
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>  dev
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>* prod
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>  staging
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7991,7 +7958,8 @@ Health Checks reference covering Drift Detection Flow, Daily Checks.
 <p><strong>Switch workspace</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>terraform<span class="w"> </span>workspace<span class="w"> </span><span class="k">select</span><span class="w"> </span>&lt;workspace_name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/workspace/select
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>Switched to workspace "&lt;workspace_name&gt;".
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8008,8 +7976,8 @@ Health Checks reference covering Drift Detection Flow, Daily Checks.
 <td>Run <code>terraform workspace list</code> to see available workspaces, then use the correct name.</td>
 </tr>
 <tr>
-<td><code>Error: Failed to select workspace: invalid character in workspace name</code></td>
-<td>Workspace names must contain only alphanumeric characters, hyphens, and underscores; rename or use a valid existing workspace.</td>
+<td><code>The workspace name "&lt;name&gt;" is not allowed.</code></td>
+<td>Workspace names must be URL-safe (unchanged by URL path escaping); rename or use a valid existing workspace (https://github.com/hashicorp/terraform/blob/main/internal/command/arguments/workspace.go).</td>
 </tr>
 </tbody>
 </table>
@@ -8022,7 +7990,7 @@ Health Checks reference covering Drift Detection Flow, Daily Checks.
 <a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>aws_instance.database_primary
 <a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>aws_security_group.app_tier
 <a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>aws_security_group.db_tier
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>aws_rds_instance.postgres_main
+<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>aws_db_instance.postgres_main
 <a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>aws_s3_bucket.logs_archive
 <a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>aws_cloudwatch_log_group.application_logs
 </code></pre></div>
@@ -8077,25 +8045,12 @@ Health Checks reference covering Drift Detection Flow, Daily Checks.
 </table>
 <hr />
 <h2 id="backend-connectivity">Backend Connectivity<a class="headerlink" href="#backend-connectivity" title="Permanent link">&para;</a></h2>
-<p>The remote backend (S3, Terraform Cloud, Azure Blob, GCS, etc.) must be reachable and properly authenticated for state reads, writes, and locking.</p>
+<p>The remote backend (S3, HCP Terraform, Azure Blob, GCS, etc.) must be reachable and properly authenticated for state reads, writes, and locking.</p>
 <p><strong>Test backend connectivity</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>terraform<span class="w"> </span>init<span class="w"> </span>-backend<span class="o">=</span><span class="nb">true</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Initializing the backend...
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>Successfully configured the backend "local"! Terraform will automatically
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>use this backend in subsequent commands provided the backend configuration
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>remains at these settings.
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>Initializing provider plugins...
-<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>- Finding latest version of hashicorp/aws...
-<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a>- Installing hashicorp/aws v5.38.0...
-<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a>- Installed hashicorp/aws v5.38.0 (signed by HashiCorp)
-<a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a>
-<a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a>Terraform has been successfully initialized!
-<a id="__codelineno-23-13" name="__codelineno-23-13" href="#__codelineno-23-13"></a>
-<a id="__codelineno-23-14" name="__codelineno-23-14" href="#__codelineno-23-14"></a>You may now begin working with Terraform. Try running "terraform plan" to see
-<a id="__codelineno-23-15" name="__codelineno-23-15" href="#__codelineno-23-15"></a>any changes that would be required to apply your current configuration.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/init
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>With an already-initialized backend, init reports "Initializing the backend..." and ends with "Terraform has been successfully initialized!".
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8136,7 +8091,7 @@ Health Checks reference covering Drift Detection Flow, Daily Checks.
 <a id="__codelineno-25-12" name="__codelineno-25-12" href="#__codelineno-25-12"></a>    key            = "health-checks/terraform.tfstate"
 <a id="__codelineno-25-13" name="__codelineno-25-13" href="#__codelineno-25-13"></a>    region         = "us-east-1"
 <a id="__codelineno-25-14" name="__codelineno-25-14" href="#__codelineno-25-14"></a>    encrypt        = true
-<a id="__codelineno-25-15" name="__codelineno-25-15" href="#__codelineno-25-15"></a>    dynamodb_table = "terraform-locks"
+<a id="__codelineno-25-15" name="__codelineno-25-15" href="#__codelineno-25-15"></a>    use_lockfile   = true   # S3 native locking (Terraform 1.11+); dynamodb_table is deprecated
 <a id="__codelineno-25-16" name="__codelineno-25-16" href="#__codelineno-25-16"></a>  }
 <a id="__codelineno-25-17" name="__codelineno-25-17" href="#__codelineno-25-17"></a>}
 </code></pre></div>
@@ -8196,7 +8151,8 @@ Health Checks reference covering Drift Detection Flow, Daily Checks.
 <p><strong>Force-unlock a stale lock (use with caution)</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>terraform<span class="w"> </span>force-unlock<span class="w"> </span>&lt;lock-id&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>Terraform state lock with ID "8f4c2a91-7e3b-4d19-b8f2-1a6c5e9d2b3f" forcefully unlocked.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/force-unlock
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>Terraform asks "Do you really want to force-unlock?" and requires "yes" unless -force is given.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8265,17 +8221,7 @@ Health Checks reference covering Drift Detection Flow, Daily Checks.
 <a id="__codelineno-30-7" name="__codelineno-30-7" href="#__codelineno-30-7"></a><span class="c1"># Import an Azure resource</span>
 <a id="__codelineno-30-8" name="__codelineno-30-8" href="#__codelineno-30-8"></a>terraform<span class="w"> </span>import<span class="w"> </span>azurerm_resource_group.rg<span class="w"> </span>/subscriptions/SUB_ID/resourceGroups/my-rg
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>aws_instance.web01: Importing from ID "i-0abcd1234efgh5678"...
-<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>aws_instance.web01: Import complete!
-<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>  Imported aws_instance (ID: i-0abcd1234efgh5678)
-<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a>
-<a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a>module.network.aws_vpc.main: Importing from ID "vpc-0a1b2c3d4e5f"...
-<a id="__codelineno-31-6" name="__codelineno-31-6" href="#__codelineno-31-6"></a>module.network.aws_vpc.main: Import complete!
-<a id="__codelineno-31-7" name="__codelineno-31-7" href="#__codelineno-31-7"></a>  Imported aws_vpc (ID: vpc-0a1b2c3d4e5f)
-<a id="__codelineno-31-8" name="__codelineno-31-8" href="#__codelineno-31-8"></a>
-<a id="__codelineno-31-9" name="__codelineno-31-9" href="#__codelineno-31-9"></a>azurerm_resource_group.rg: Importing from ID "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/my-rg"...
-<a id="__codelineno-31-10" name="__codelineno-31-10" href="#__codelineno-31-10"></a>azurerm_resource_group.rg: Import complete!
-<a id="__codelineno-31-11" name="__codelineno-31-11" href="#__codelineno-31-11"></a>  Imported azurerm_resource_group (ID: /subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/my-rg)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/import
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8302,7 +8248,7 @@ Health Checks reference covering Drift Detection Flow, Daily Checks.
 </tbody>
 </table>
 </div>
-<p>After import, add the matching resource block to your <code>.tf</code> files, then run <code>terraform plan</code> to verify state matches configuration.</p>
+<p><code>terraform import</code> requires the matching resource block to exist in your <code>.tf</code> files before you run it; afterwards run <code>terraform plan</code> to verify state matches configuration (https://developer.hashicorp.com/terraform/cli/commands/import).</p>
 <h3 id="moved-blocks">moved Blocks<a class="headerlink" href="#moved-blocks" title="Permanent link">&para;</a></h3>
 <p>The <code>moved</code> block updates state when you rename or move resources without recreating them.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="c1"># terraform/moved.tf</span>
@@ -8320,19 +8266,8 @@ Health Checks reference covering Drift Detection Flow, Daily Checks.
 <a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>terraform<span class="w"> </span>plan
 <a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a><span class="c1"># Should show: "0 to add, 0 to change, 0 to destroy"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>Terraform used the following state to generate this plan:
-<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>
-<a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a>resource "aws_instance" "web_server" is read as:
-<a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a>  - id = "i-0a7f3c8e9b2d1f4a6"
-<a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a>  - ami = "ami-0c55b159cbfafe1f0"
-<a id="__codelineno-34-6" name="__codelineno-34-6" href="#__codelineno-34-6"></a>  - instance_type = "t3.micro"
-<a id="__codelineno-34-7" name="__codelineno-34-7" href="#__codelineno-34-7"></a>  - tags = {
-<a id="__codelineno-34-8" name="__codelineno-34-8" href="#__codelineno-34-8"></a>      "Name" = "production-web-01"
-<a id="__codelineno-34-9" name="__codelineno-34-9" href="#__codelineno-34-9"></a>    }
-<a id="__codelineno-34-10" name="__codelineno-34-10" href="#__codelineno-34-10"></a>
-<a id="__codelineno-34-11" name="__codelineno-34-11" href="#__codelineno-34-11"></a>No changes. Infrastructure is up-to-date.
-<a id="__codelineno-34-12" name="__codelineno-34-12" href="#__codelineno-34-12"></a>
-<a id="__codelineno-34-13" name="__codelineno-34-13" href="#__codelineno-34-13"></a>Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>Output varies; see https://developer.hashicorp.com/terraform/language/modules/develop/refactoring
+<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>The plan reports each moved address as a move, not a destroy/create, and ends with no resources to add, change or destroy.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8439,7 +8374,7 @@ Health Checks reference covering Drift Detection Flow, Daily Checks.
 <td></td>
 </tr>
 <tr>
-<td>[ ] Confirm remote backend (S3, Azure Blob, or Terraform Cloud) is acc</td>
+<td>[ ] Confirm remote backend (S3, Azure Blob, or HCP Terraform) is acc</td>
 <td></td>
 <td></td>
 </tr>
@@ -8506,7 +8441,7 @@ Health Checks reference covering Drift Detection Flow, Daily Checks.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

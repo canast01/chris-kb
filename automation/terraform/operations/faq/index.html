@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/automation/terraform/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Terraform operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-22", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/automation/terraform/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Terraform operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-29", "datePublished": "2026-06-21"}</script>
   
 
   
@@ -7631,26 +7631,26 @@
 
 
 <h1 id="terraform-frequently-asked-questions">Terraform — Frequently Asked Questions<a class="headerlink" href="#terraform-frequently-asked-questions" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Terraform 1.x</em></p>
+<p><em>Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)</em></p>
 <div class="kb-summary">
 Common questions about Terraform operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
 <p><img alt="Terraform — Frequently Asked Questions" src="../../../../assets/automation-terraform-operations-faq.svg" /></p>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">&para;</a></h2>
 <p><strong>Q: What version of Terraform is recommended for new deployments?</strong>
-A: Terraform 1.7+ (OpenTofu 1.7+ if using the OSS fork). Pin the version in <code>.terraform-version</code> or <code>required_version</code> in <code>terraform.tf</code>. Check with <code>terraform version</code>.</p>
+A: The current Terraform release is 1.17.2 (2026-11-11, per https://github.com/hashicorp/terraform/releases); use a supported 1.x release and pin it with <code>required_version</code> (and <code>.terraform-version</code> if you use tfenv). Check with <code>terraform version</code>.</p>
 <p><strong>Q: How do I check the current Terraform version?</strong>
 A: <code>terraform version</code></p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <p><strong>Q: What is the default state backend and when should it change?</strong>
-A: Local state (<code>terraform.tfstate</code>) is the default but unsuitable for teams. Use remote state immediately: S3+DynamoDB for AWS, Azure Blob for Azure, or Terraform Cloud. Never commit <code>.tfstate</code> to Git.</p>
+A: Local state (<code>terraform.tfstate</code>) is the default but unsuitable for teams. Use remote state immediately: S3 (with <code>use_lockfile = true</code>) for AWS, Azure Blob for Azure, or HCP Terraform (formerly Terraform Cloud). Never commit <code>.tfstate</code> to Git.</p>
 <p><strong>Q: How do I enable state locking to prevent concurrent runs?</strong>
-A: State locking is automatic with S3+DynamoDB backend (set <code>dynamodb_table</code> in the backend config). For Terraform Cloud, locking is built-in. Local state has no locking.</p>
+A: For the S3 backend set <code>use_lockfile = true</code> (S3 native locking, GA in Terraform 1.11); the <code>dynamodb_table</code> argument still works but is deprecated (https://developer.hashicorp.com/terraform/language/backend/s3). For HCP Terraform, locking is built-in. The local backend locks the state file using system APIs (https://developer.hashicorp.com/terraform/language/backend/local).</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
 <p><strong>Q: How do I upgrade Terraform provider versions without disruption?</strong>
-A: Update <code>required_providers</code> version constraint, run <code>terraform init -upgrade</code>, then <code>terraform plan</code> to review changes. Test in dev first. Use <code>~&gt;</code> constraints (e.g., <code>~&gt; 5.0</code>) to allow patch updates.</p>
+A: Update <code>required_providers</code> version constraint, run <code>terraform init -upgrade</code>, then <code>terraform plan</code> to review changes. Test in dev first. Use <code>~&gt;</code> constraints: <code>~&gt; 5.0</code> allows any 5.x release, <code>~&gt; 5.0.1</code> allows only 5.0.x patches (https://developer.hashicorp.com/terraform/language/expressions/version-constraints).</p>
 <p><strong>Q: What is the correct procedure to import an existing resource into Terraform state?</strong>
-A: Run <code>terraform import &lt;resource_type&gt;.&lt;name&gt; &lt;provider_id&gt;</code>. Verify with <code>terraform plan</code> — it should show no changes if the config matches. Document the import in a comment.</p>
+A: Either add an <code>import</code> block with <code>to = &lt;resource_type&gt;.&lt;name&gt;</code> and <code>id = "&lt;provider_id&gt;"</code> arguments and run <code>terraform plan</code>/<code>apply</code> (https://developer.hashicorp.com/terraform/language/import), or write the resource block first and run <code>terraform import &lt;resource_type&gt;.&lt;name&gt; &lt;provider_id&gt;</code>. Verify with <code>terraform plan</code> — it should show no changes if the config matches.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <p><strong>Q: Plan shows 'Warning: Deprecated attribute'. What does it mean?</strong>
 A: A provider attribute has been renamed or removed in a newer version. Update the resource block to use the new attribute name. Check the provider changelog for migration guidance.</p>
@@ -7658,7 +7658,7 @@ A: A provider attribute has been renamed or removed in a newer version. Update t
 A: Use <code>-target</code> to scope applies to specific resources during debugging. Split large monolithic state into smaller workspaces. Use <code>terraform plan -parallelism=20</code> (default 10) for faster refreshes.</p>
 <h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
 <p><strong>Q: How often should I back up Terraform state?</strong>
-A: Remote backends (S3, Azure Blob) support versioning — enable it. For Terraform Cloud, history is kept automatically. Never rely on local state in production.</p>
+A: Remote backends (S3, Azure Blob) support versioning — enable it. For HCP Terraform, state version history is kept automatically. Never rely on local state in production.</p>
 <p><strong>Q: Can I restore a single resource in state without a full restore?</strong>
 A: Yes — use <code>terraform state rm &lt;resource&gt;</code> to remove a drifted resource, then <code>terraform import</code> to re-import the current real-world state. Alternatively, restore a previous state version from S3 versioning.</p>
 <h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -7688,7 +7688,7 @@ A: Yes — use <code>terraform state rm &lt;resource&gt;</code> to remove a drif
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 22, 2026 18:38:48 UTC"><span class="timeago" datetime="2026-11-22T18:38:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 22, 2026 18:38:48 UTC">2026-11-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

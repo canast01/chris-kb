@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/cloud/aws/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-07-13", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/cloud/aws/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-29", "datePublished": "2026-06-04"}</script>
   
 
   
@@ -7877,7 +7877,7 @@
   
 
 
-<p><img alt="Index diagram: Plan, Prerequisites, Create AWS Organization and Enable AWS SSO, Create Accounts and OUs, Configure CloudTrail (All Regions)" src="kroki-generated-2ae24cd8-857c-349e-8f75-e8259c871dab.svg" /></p>
+<p><img alt="Index diagram: Plan, Prerequisites, Create AWS Organization and Enable IAM Identity Center, Create Accounts and OUs, Configure CloudTrail (All Regions)" src="kroki-generated-fdec1ee7-07a1-3981-9cbb-042384c8078c.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
@@ -7923,7 +7923,7 @@
 <p>Before creating any accounts, define your OU structure on paper:</p>
 <p><img alt="AWS — Account and Landing Zone Setup — Diagram" src="../../../assets/cloud-aws-deploy-diagram.svg" /></p>
 <hr />
-<h2 id="create-aws-organization-and-enable-aws-sso">Create AWS Organization and Enable AWS SSO<a class="headerlink" href="#create-aws-organization-and-enable-aws-sso" title="Permanent link">&para;</a></h2>
+<h2 id="create-aws-organization-and-enable-iam-identity-center">Create AWS Organization and Enable IAM Identity Center<a class="headerlink" href="#create-aws-organization-and-enable-iam-identity-center" title="Permanent link">&para;</a></h2>
 <p><strong>Create the organization from the management account:</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>organizations<span class="w"> </span>create-organization<span class="w"> </span>--feature-set<span class="w"> </span>ALL
 </code></pre></div>
@@ -8010,7 +8010,7 @@
 </tbody>
 </table>
 </div>
-<p><strong>Enable IAM Identity Center (AWS SSO):</strong></p>
+<p><strong>Enable IAM Identity Center (renamed from AWS SSO on July 26, 2022):</strong></p>
 <ol>
 <li>Console → IAM Identity Center → Enable.</li>
 <li>Choose your identity source:</li>
@@ -8517,12 +8517,12 @@
 </thead>
 <tbody>
 <tr>
-<td><code>An error occurred (ConformancePackNotFoundException) when calling the DescribeConformancePack operation: Conformance pack with name CIS-AWS-Foundations does not exist</code></td>
-<td>Verify the conformance pack name matches exactly using <code>aws configservice list-conformance-packs</code> and check the correct AWS region is configured.</td>
+<td><code>NoSuchConformancePackException</code> from <code>DescribeConformancePackCompliance</code></td>
+<td>Verify the conformance pack name matches exactly using <code>aws configservice describe-conformance-packs</code> and check the correct AWS region is configured.</td>
 </tr>
 <tr>
-<td><code>An error occurred (AccessDenied) when calling the DescribeConformancePack operation: User is not authorized to perform: config:DescribeConformancePack</code></td>
-<td>Ensure your IAM user or role has the <code>config:DescribeConformancePack</code> permission attached via an appropriate policy.</td>
+<td>Not-authorized error on <code>DescribeConformancePackCompliance</code></td>
+<td>Ensure your IAM user or role has the <code>config:DescribeConformancePackCompliance</code> permission attached via an appropriate policy.</td>
 </tr>
 </tbody>
 </table>
@@ -8862,28 +8862,10 @@
 <a id="__codelineno-38-4" name="__codelineno-38-4" href="#__codelineno-38-4"></a><span class="w">    </span>--control-finding-generator<span class="w"> </span>SECURITY_CONTROL
 <a id="__codelineno-38-5" name="__codelineno-38-5" href="#__codelineno-38-5"></a>
 <a id="__codelineno-38-6" name="__codelineno-38-6" href="#__codelineno-38-6"></a><span class="c1"># Verify enabled standards</span>
-<a id="__codelineno-38-7" name="__codelineno-38-7" href="#__codelineno-38-7"></a>aws<span class="w"> </span>securityhub<span class="w"> </span>describe-standards-subscriptions
+<a id="__codelineno-38-7" name="__codelineno-38-7" href="#__codelineno-38-7"></a>aws<span class="w"> </span>securityhub<span class="w"> </span>get-enabled-standards
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>{
-<a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>    "SecurityHubArn": "arn:aws:securityhub:us-east-1:123456789012:hub/default"
-<a id="__codelineno-39-3" name="__codelineno-39-3" href="#__codelineno-39-3"></a>}
-<a id="__codelineno-39-4" name="__codelineno-39-4" href="#__codelineno-39-4"></a>{
-<a id="__codelineno-39-5" name="__codelineno-39-5" href="#__codelineno-39-5"></a>    "StandardsSubscriptions": [
-<a id="__codelineno-39-6" name="__codelineno-39-6" href="#__codelineno-39-6"></a>        {
-<a id="__codelineno-39-7" name="__codelineno-39-7" href="#__codelineno-39-7"></a>            "StandardsSubscriptionArn": "arn:aws:securityhub:us-east-1:123456789012:subscription/aws-foundational-security-best-practices/v/1.0.0",
-<a id="__codelineno-39-8" name="__codelineno-39-8" href="#__codelineno-39-8"></a>            "StandardsArn": "arn:aws:securityhub:::standards/aws-foundational-security-best-practices/v/1.0.0",
-<a id="__codelineno-39-9" name="__codelineno-39-9" href="#__codelineno-39-9"></a>            "StandardsControlArn": "arn:aws:securityhub:us-east-1:123456789012:control/aws-foundational-security-best-practices/v/1.0.0/...",
-<a id="__codelineno-39-10" name="__codelineno-39-10" href="#__codelineno-39-10"></a>            "StandardsName": "AWS Foundational Security Best Practices",
-<a id="__codelineno-39-11" name="__codelineno-39-11" href="#__codelineno-39-11"></a>            "StandardsStatus": "READY"
-<a id="__codelineno-39-12" name="__codelineno-39-12" href="#__codelineno-39-12"></a>        },
-<a id="__codelineno-39-13" name="__codelineno-39-13" href="#__codelineno-39-13"></a>        {
-<a id="__codelineno-39-14" name="__codelineno-39-14" href="#__codelineno-39-14"></a>            "StandardsSubscriptionArn": "arn:aws:securityhub:us-east-1:123456789012:subscription/cis-aws-foundations-benchmark/v/1.2.0",
-<a id="__codelineno-39-15" name="__codelineno-39-15" href="#__codelineno-39-15"></a>            "StandardsArn": "arn:aws:securityhub:::standards/cis-aws-foundations-benchmark/v/1.2.0",
-<a id="__codelineno-39-16" name="__codelineno-39-16" href="#__codelineno-39-16"></a>            "StandardsName": "CIS AWS Foundations Benchmark",
-<a id="__codelineno-39-17" name="__codelineno-39-17" href="#__codelineno-39-17"></a>            "StandardsStatus": "READY"
-<a id="__codelineno-39-18" name="__codelineno-39-18" href="#__codelineno-39-18"></a>        }
-<a id="__codelineno-39-19" name="__codelineno-39-19" href="#__codelineno-39-19"></a>    ]
-<a id="__codelineno-39-20" name="__codelineno-39-20" href="#__codelineno-39-20"></a>}
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>enable-security-hub returns an empty body on success (https://docs.aws.amazon.com/securityhub/1.0/APIReference/API_EnableSecurityHub.html).
+<a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>get-enabled-standards output varies; see https://awscli.amazonaws.com/v2/documentation/api/latest/reference/securityhub/get-enabled-standards.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8897,11 +8879,7 @@
 <tbody>
 <tr>
 <td><code>An error occurred (ResourceConflictException) when calling the EnableSecurityHub operation: Security Hub is already enabled in this account.</code></td>
-<td>Security Hub is already active; remove the enable command or use <code>describe-standards-subscriptions</code> alone to verify current state.</td>
-</tr>
-<tr>
-<td><code>An error occurred (InvalidInputException) when calling the EnableSecurityHub operation: Invalid control finding generator: SECURITY_CONTROL</code></td>
-<td>Use a valid value like <code>SECURITY_CONTROL</code> or <code>STANDARD_CONTROL</code>, or omit the parameter to use the default.</td>
+<td>Security Hub is already active; remove the enable command or use <code>get-enabled-standards</code> alone to verify current state.</td>
 </tr>
 </tbody>
 </table>
@@ -9026,7 +9004,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

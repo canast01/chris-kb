@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/automation/github-actions/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about GitHub Actions operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-22", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/automation/github-actions/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about GitHub Actions operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-29", "datePublished": "2026-06-21"}</script>
   
 
   
@@ -7640,7 +7640,7 @@ Common questions about GitHub Actions operations, configuration, and troubleshoo
 <p><strong>Q: What runner version is in use and how do I check it?</strong>
 A: For GitHub-hosted runners, the version is managed by GitHub. For self-hosted runners, run <code>./actions-runner/config.sh --version</code> or check the runner's <code>_diag/</code> logs.</p>
 <p><strong>Q: How do I check the current GitHub Actions version?</strong>
-A: <code>cat /usr/local/share/runner/version</code></p>
+A: GitHub Actions is a hosted service; the component you version is the self-hosted runner application. Run <code>./config.sh --version</code> in the runner directory and compare it with https://github.com/actions/runner/releases (v2.338.2, 26 Oct 2026).</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <p><strong>Q: What is the default workflow trigger and when should it be changed?</strong>
 A: <code>on: push</code> is most common. Use <code>on: workflow_dispatch</code> for manual runs, <code>on: schedule</code> for cron jobs, and <code>on: pull_request</code> for CI gating. Combine triggers as needed.</p>
@@ -7650,7 +7650,7 @@ A: Use the <code>actions/cache</code> action with a key based on the lockfile ha
 <p><strong>Q: How do I deploy to multiple environments in sequence without downtime?</strong>
 A: Use <code>needs:</code> to chain jobs sequentially. Use <code>environment:</code> with required reviewers for production gates. Use matrix strategy with <code>max-parallel: 1</code> for staged rollouts.</p>
 <p><strong>Q: What is the correct procedure to add a new self-hosted runner?</strong>
-A: Go to Settings → Actions → Runners → New self-hosted runner. Follow the install steps. Add appropriate labels. Ensure the runner service starts on boot (<code>./svc.sh install &amp;&amp; ./svc.sh start</code>).</p>
+A: Go to Settings → Actions → Runners → New self-hosted runner. Follow the install steps. Add appropriate labels. Ensure the runner service starts on boot (<code>sudo ./svc.sh install &amp;&amp; sudo ./svc.sh start</code>).</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <p><strong>Q: A workflow shows 'Resource not accessible by integration'. What does it mean?</strong>
 A: The <code>GITHUB_TOKEN</code> lacks permissions for the requested API. Add explicit <code>permissions:</code> block to the workflow (e.g., <code>pull-requests: write</code>) or grant the token broader scope in repository settings.</p>
@@ -7660,7 +7660,7 @@ A: Check runner availability under Settings → Actions → Runners. Confirm sel
 <p><strong>Q: How often should I back up workflow definitions?</strong>
 A: Workflows live in <code>.github/workflows/</code> and are version-controlled with the repo. Ensure secrets are documented in a secrets manager (e.g., Vault) since they cannot be read back from GitHub.</p>
 <p><strong>Q: Can I restore a deleted workflow run's logs?</strong>
-A: No — once a run is deleted or expired (default 90 days), logs are gone. Download artifacts and logs during the retention window using the GitHub API or <code>gh run download</code>.</p>
+A: No — once a run is deleted or expired (default 90 days), logs are gone. Download logs during the retention window with <code>gh run view &lt;run-id&gt; --log</code> or the REST "download workflow run logs" endpoint, and artifacts with <code>gh run download</code>.</p>
 <h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../">GitHub Actions Operations</a></li>
@@ -7688,7 +7688,7 @@ A: No — once a run is deleted or expired (default 90 days), logs are gone. Dow
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 22, 2026 18:38:48 UTC"><span class="timeago" datetime="2026-11-22T18:38:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 22, 2026 18:38:48 UTC">2026-11-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

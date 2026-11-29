@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/backup/products/veeam/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Veeam Backup & Replication. Covers VBR server, backup proxies, repositories, VMware infrastructure access, guest processing...", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/backup/products/veeam/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Veeam Backup & Replication. Covers VBR server, backup proxies, repositories, VMware infrastructure access, guest processing...", "dateModified": "2026-11-29", "datePublished": "2026-06-14"}</script>
   
 
   
@@ -3247,10 +3247,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#inbound-client-to-vbr-server" class="md-nav__link">
+  <a href="#inbound-clients-to-backup-server" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Inbound — Client to VBR Server
+        Inbound — Clients to Backup Server
       
     </span>
   </a>
@@ -3258,10 +3258,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vbr-server-to-backup-infrastructure" class="md-nav__link">
+  <a href="#backup-server-to-backup-proxy-repository" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VBR Server to Backup Infrastructure
+        Backup Server to Backup Proxy / Repository
       
     </span>
   </a>
@@ -7834,18 +7834,19 @@
 <div class="kb-summary">
 Firewall port reference for Veeam Backup & Replication. Covers VBR server, backup proxies, repositories, VMware infrastructure access, guest processing, and Veeam ONE monitoring.
 
-*Applies to: Veeam Backup & Replication v12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 <p><img alt="Veeam — Ports and Network Requirements" src="../../../../../assets/backup-veeam-architecture-ports.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Veeam B&amp;R uses a dynamic data mover port range (2500–5000 TCP) for backup data transfer — this range must be open between proxies, repositories, and VBR server</li>
-<li>Guest processing for Windows VMs uses VBR → guest VM on 6160 (Veeam Installer Service) and 6162 (Veeam Data Mover); for Linux VMs, SSH is used</li>
-<li>If using a DMZ or isolated network for backup, all ports below must be open inbound on the backup network interface</li>
-<li>Windows repositories may require DCOM/RPC ports (135 + ephemeral range); Linux repositories only need 22</li>
+<li>Sources: Veeam Help Center "Ports" for v13 (https://helpcenter.veeam.com/docs/vbr/userguide/used_ports.html) and the v12 archive (https://helpcenter.veeam.com/archive/backup/120/vsphere/used_ports.html). Check the page for your exact build before writing firewall rules.</li>
+<li>Veeam Data Mover traffic uses TCP 6162, with TCP 2500–3300 used for failover if 6162 is unavailable (v13). Open this between backup server, proxies, repositories, gateway and mount servers.</li>
+<li>In v13 the backup server consolidates console, Web UI and REST traffic on TCP 443 (reverse proxy). v12 Windows backup servers use TCP 9392 + 9420 for the console and TCP 9419 for REST.</li>
+<li>Guest processing uses 445/135 or 6173 (non-persistent components) or 6160/11731 (persistent agent components) for Windows guests, and 22 for Linux guests.</li>
+<li>On Windows-based components, Veeam creates Windows Firewall rules automatically; third-party firewalls need manual rules.</li>
 </ul>
 <hr />
-<h2 id="inbound-client-to-vbr-server">Inbound — Client to VBR Server<a class="headerlink" href="#inbound-client-to-vbr-server" title="Permanent link">&para;</a></h2>
+<h2 id="inbound-clients-to-backup-server">Inbound — Clients to Backup Server<a class="headerlink" href="#inbound-clients-to-backup-server" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -7857,33 +7858,39 @@ Firewall port reference for Veeam Backup & Replication. Covers VBR server, backu
 </thead>
 <tbody>
 <tr>
-<td>9392</td>
+<td>443</td>
 <td>TCP</td>
-<td>Admin consoles, automation</td>
-<td>VBR Console and component communication</td>
+<td>Web UI / Host Management console PC, VBR console, mount server, Veeam Infrastructure Appliance, REST clients</td>
+<td>Backup server (v13); REST API also listens on 443 in v13</td>
 </tr>
 <tr>
-<td>9396</td>
+<td>10443</td>
 <td>TCP</td>
-<td>REST API clients, Kasten, automation</td>
-<td>Veeam REST API (v12)</td>
-</tr>
-<tr>
-<td>9401</td>
-<td>TCP</td>
-<td>Veeam Enterprise Manager</td>
-<td>EM-to-VBR communication</td>
+<td>Web UI / Host Management console PC</td>
+<td>Veeam Software Appliance only</td>
 </tr>
 <tr>
 <td>9419</td>
 <td>TCP</td>
-<td>Veeam agents (Windows/Linux)</td>
-<td>Veeam Agent Management</td>
+<td>REST clients</td>
+<td>v13: Swagger, and REST backward compatibility. v12: default REST API port</td>
+</tr>
+<tr>
+<td>9420</td>
+<td>TCP</td>
+<td>VBR console</td>
+<td>v13 Windows backup server: console automatic update (12.3.2 P1 and later)</td>
+</tr>
+<tr>
+<td>9392</td>
+<td>TCP</td>
+<td>VBR console</td>
+<td>v12 only: console to backup server (together with 9420)</td>
 </tr>
 </tbody>
 </table>
 <hr />
-<h2 id="vbr-server-to-backup-infrastructure">VBR Server to Backup Infrastructure<a class="headerlink" href="#vbr-server-to-backup-infrastructure" title="Permanent link">&para;</a></h2>
+<h2 id="backup-server-to-backup-proxy-repository">Backup Server to Backup Proxy / Repository<a class="headerlink" href="#backup-server-to-backup-proxy-repository" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -7896,46 +7903,39 @@ Firewall port reference for Veeam Backup & Replication. Covers VBR server, backu
 </thead>
 <tbody>
 <tr>
-<td>9392</td>
+<td>6162, 2500–3300</td>
 <td>TCP</td>
-<td>VBR Server</td>
-<td>Backup Proxy</td>
-<td>VBR ↔ Proxy component communication</td>
+<td>Backup proxy, repository, gateway, mount server</td>
+<td>Backup server</td>
+<td>Veeam Data Mover (2500–3300 is failover)</td>
 </tr>
 <tr>
-<td>9392</td>
+<td>6160</td>
 <td>TCP</td>
-<td>VBR Server</td>
-<td>Backup Repository</td>
-<td>VBR ↔ Repository communication</td>
+<td>Backup server</td>
+<td>Proxy / repository (Windows and Linux)</td>
+<td>Veeam Installer Service</td>
 </tr>
 <tr>
-<td>2500–5000</td>
+<td>445, 137, 139</td>
 <td>TCP</td>
-<td>VBR Server</td>
-<td>Proxy / Repository</td>
-<td>Data mover — backup job data transfer</td>
-</tr>
-<tr>
-<td>135</td>
-<td>TCP</td>
-<td>VBR Server</td>
-<td>Windows Proxy / Repository</td>
-<td>Microsoft RPC Endpoint Mapper</td>
-</tr>
-<tr>
-<td>445</td>
-<td>TCP</td>
-<td>VBR Server</td>
-<td>Windows Proxy / Repository</td>
-<td>SMB — deployment, component push</td>
+<td>Backup server</td>
+<td>Windows proxy / repository</td>
+<td>Component deployment (not needed if the Veeam Deployment Kit is installed; 137/139 only for SMB 1.0)</td>
 </tr>
 <tr>
 <td>22</td>
 <td>TCP</td>
-<td>VBR Server</td>
-<td>Linux Proxy / Repository</td>
-<td>SSH — deployment and management</td>
+<td>Backup server</td>
+<td>Linux proxy / repository</td>
+<td>SSH (not needed when the role runs on a Veeam Infrastructure Appliance)</td>
+</tr>
+<tr>
+<td>6162, 2500–3300</td>
+<td>TCP</td>
+<td>Backup server</td>
+<td>Linux repository</td>
+<td>Veeam Data Mover</td>
 </tr>
 </tbody>
 </table>
@@ -7955,23 +7955,23 @@ Firewall port reference for Veeam Backup & Replication. Covers VBR server, backu
 <tr>
 <td>443</td>
 <td>TCP</td>
-<td>Backup Proxy</td>
+<td>Backup proxy</td>
 <td>vCenter Server</td>
-<td>vCenter API — VM inventory, VADP snapshot management</td>
+<td>vCenter connection (can be customized in vCenter)</td>
 </tr>
 <tr>
 <td>902</td>
 <td>TCP</td>
-<td>Backup Proxy</td>
+<td>Backup proxy</td>
 <td>ESXi hosts</td>
-<td>vmware-authd — hot-add and network data transfer modes</td>
+<td>ESXi data transfer (not required for VMware Cloud on AWS)</td>
 </tr>
 <tr>
-<td>903</td>
+<td>443</td>
 <td>TCP</td>
-<td>Backup Proxy</td>
+<td>Backup proxy / backup server</td>
 <td>ESXi hosts</td>
-<td>VMRC (remote console, used by some proxy modes)</td>
+<td>Not required if a vCenter connection is used</td>
 </tr>
 </tbody>
 </table>
@@ -7988,22 +7988,16 @@ Firewall port reference for Veeam Backup & Replication. Covers VBR server, backu
 </thead>
 <tbody>
 <tr>
-<td>2500–5000</td>
+<td>6162, 2500–3300</td>
 <td>TCP</td>
-<td>Proxy ↔ Repository</td>
-<td>Veeam Data Mover — backup data stream</td>
+<td>Proxy → repository</td>
+<td>Veeam Data Mover (2500–3300 is failover)</td>
 </tr>
 <tr>
-<td>445</td>
+<td>6162, 2500–3300</td>
 <td>TCP</td>
-<td>Proxy → Windows Repository</td>
-<td>SMB (Direct to repository share, if SMB repo)</td>
-</tr>
-<tr>
-<td>22</td>
-<td>TCP</td>
-<td>Proxy → Linux Repository</td>
-<td>SSH + SFTP (Linux repository data path)</td>
+<td>Mount server (vPower NFS) → repository</td>
+<td>Instant Recovery, SureBackup, Linux file-level recovery</td>
 </tr>
 </tbody>
 </table>
@@ -8022,32 +8016,32 @@ Firewall port reference for Veeam Backup & Replication. Covers VBR server, backu
 </thead>
 <tbody>
 <tr>
-<td>6160</td>
+<td>445, 135</td>
 <td>TCP</td>
-<td>VBR Server / Proxy</td>
-<td>Guest VM IP</td>
-<td>Veeam Installer Service — push/install guest agent</td>
+<td>Guest interaction proxy</td>
+<td>Guest VM</td>
+<td>Non-persistent runtime components (not needed in networkless mode)</td>
 </tr>
 <tr>
-<td>6162</td>
+<td>6173</td>
 <td>TCP</td>
-<td>VBR Server / Proxy</td>
-<td>Guest VM IP</td>
-<td>Veeam Data Mover (within guest)</td>
+<td>Guest interaction proxy</td>
+<td>Guest VM</td>
+<td>Non-persistent runtime components (not needed in networkless mode)</td>
 </tr>
 <tr>
-<td>445</td>
+<td>6160, 11731</td>
 <td>TCP</td>
-<td>VBR Server</td>
-<td>Guest VM IP</td>
-<td>SMB — fallback for agent push without VBS</td>
+<td>Guest interaction proxy</td>
+<td>Guest VM</td>
+<td>Persistent agent components (11731 is failover)</td>
 </tr>
 <tr>
-<td>135</td>
+<td>6173</td>
 <td>TCP</td>
-<td>VBR Server</td>
-<td>Guest VM IP</td>
-<td>DCOM/RPC (WMI-based application discovery)</td>
+<td>Guest interaction proxy</td>
+<td>Guest VM</td>
+<td>Persistent agent components</td>
 </tr>
 </tbody>
 </table>
@@ -8066,9 +8060,23 @@ Firewall port reference for Veeam Backup & Replication. Covers VBR server, backu
 <tr>
 <td>22</td>
 <td>TCP</td>
-<td>VBR Server / Proxy</td>
-<td>Guest VM IP</td>
-<td>SSH — guest script execution, pre/post freeze scripts</td>
+<td>Guest interaction proxy</td>
+<td>Guest VM</td>
+<td>Non-persistent runtime components (not needed in networkless mode)</td>
+</tr>
+<tr>
+<td>22, 2500–3300</td>
+<td>TCP</td>
+<td>Backup server</td>
+<td>Guest VM</td>
+<td>Persistent agent components</td>
+</tr>
+<tr>
+<td>6160, 6162</td>
+<td>TCP</td>
+<td>Guest interaction proxy</td>
+<td>Guest VM</td>
+<td>Persistent agent components (6162 if used as control channel instead of SSH)</td>
 </tr>
 </tbody>
 </table>
@@ -8088,16 +8096,9 @@ Firewall port reference for Veeam Backup & Replication. Covers VBR server, backu
 <tr>
 <td>443</td>
 <td>TCP</td>
-<td>VBR Server / Repository</td>
+<td>Gateway server / backup server</td>
 <td>S3-compatible endpoint or Azure Blob</td>
 <td>Object storage offload</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>VBR Server / Repository</td>
-<td>AWS S3 / Azure endpoint</td>
-<td>Cloud tier — immutable backups</td>
 </tr>
 </tbody>
 </table>
@@ -8115,36 +8116,32 @@ Firewall port reference for Veeam Backup & Replication. Covers VBR server, backu
 </thead>
 <tbody>
 <tr>
-<td>9394</td>
+<td>2741, 2805</td>
 <td>TCP</td>
+<td>Backup server</td>
 <td>Veeam ONE Server</td>
-<td>VBR Server</td>
-<td>Veeam ONE ↔ VBR data collection</td>
+<td>Required for Veeam ONE only</td>
 </tr>
 <tr>
 <td>1239</td>
 <td>TCP</td>
-<td>Veeam ONE Agent</td>
-<td>Veeam ONE Server</td>
-<td>Agent-based monitoring (Veeam ONE agents on managed hosts)</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Veeam ONE Server</td>
-<td>vCenter Server</td>
-<td>vCenter API for infrastructure data</td>
+<td>Backup server</td>
+<td>Veeam ONE Web Services Server</td>
+<td>Required for Veeam ONE only</td>
 </tr>
 </tbody>
 </table>
+<p>For ports used by the Veeam ONE server itself, see the Veeam ONE deployment guide.</p>
 <hr />
 <h2 id="enterprise-manager">Enterprise Manager<a class="headerlink" href="#enterprise-manager" title="Permanent link">&para;</a></h2>
+<p>Source: https://helpcenter.veeam.com/docs/vbr/em/used_ports.html?ver=13</p>
 <table>
 <thead>
 <tr>
 <th>Port</th>
 <th>Protocol</th>
 <th>Source</th>
+<th>Destination</th>
 <th>Purpose</th>
 </tr>
 </thead>
@@ -8153,19 +8150,29 @@ Firewall port reference for Veeam Backup & Replication. Covers VBR server, backu
 <td>9080</td>
 <td>TCP</td>
 <td>Admin workstations</td>
-<td>Enterprise Manager web UI (HTTP)</td>
+<td>Enterprise Manager</td>
+<td>Web UI (HTTP)</td>
 </tr>
 <tr>
 <td>9443</td>
 <td>TCP</td>
 <td>Admin workstations</td>
-<td>Enterprise Manager web UI (HTTPS)</td>
+<td>Enterprise Manager</td>
+<td>Web UI (HTTPS)</td>
 </tr>
 <tr>
-<td>9401</td>
+<td>443</td>
 <td>TCP</td>
 <td>Enterprise Manager</td>
-<td>VBR Servers</td>
+<td>v13 backup server</td>
+<td>Initial connection, Identity Service, data collection</td>
+</tr>
+<tr>
+<td>9392, 9405</td>
+<td>TCP</td>
+<td>Enterprise Manager</td>
+<td>v12 Windows backup server</td>
+<td>Initial connection (9392) and certificate-based data collection (9405)</td>
 </tr>
 </tbody>
 </table>
@@ -8184,8 +8191,14 @@ Firewall port reference for Veeam Backup & Replication. Covers VBR server, backu
 <tr>
 <td>443</td>
 <td>TCP</td>
-<td>veeam.com, my.veeam.com</td>
-<td>License activation, update check</td>
+<td>vbr.butler.veeam.com</td>
+<td>License updates (13.1+: also update rollout)</td>
+</tr>
+<tr>
+<td>443</td>
+<td>TCP</td>
+<td>download2.veeam.com</td>
+<td>Product and security updates (Windows backup server)</td>
 </tr>
 <tr>
 <td>443</td>
@@ -8194,10 +8207,10 @@ Firewall port reference for Veeam Backup & Replication. Covers VBR server, backu
 <td>Object storage targets (if configured)</td>
 </tr>
 <tr>
-<td>25</td>
+<td>25 / 587</td>
 <td>TCP</td>
 <td>SMTP relay</td>
-<td>Email notifications</td>
+<td>Email notifications (587 when SSL is enabled)</td>
 </tr>
 </tbody>
 </table>
@@ -8214,106 +8227,86 @@ Firewall port reference for Veeam Backup & Replication. Covers VBR server, backu
 </thead>
 <tbody>
 <tr>
-<td>Admin consoles</td>
-<td>VBR Server</td>
-<td>9392, 9396</td>
-<td>VBR console + REST API</td>
+<td>Admin consoles / REST clients</td>
+<td>Backup server</td>
+<td>443 (v13); 9392, 9420, 9419 (v12)</td>
+<td>Console, Web UI, REST</td>
 </tr>
 <tr>
-<td>VBR Server</td>
-<td>Backup Proxy</td>
-<td>9392, 2500-5000, 135, 445</td>
-<td>Or 22 for Linux proxy</td>
+<td>Backup server</td>
+<td>Backup proxy / repository</td>
+<td>6160, 6162, 2500–3300, 445 (Windows) or 22 (Linux)</td>
+<td>Deployment and data mover</td>
 </tr>
 <tr>
-<td>VBR Server</td>
-<td>Backup Repository</td>
-<td>9392, 2500-5000, 445</td>
-<td>Or 22 for Linux repo</td>
-</tr>
-<tr>
-<td>Backup Proxy</td>
+<td>Backup proxy</td>
 <td>vCenter</td>
 <td>443</td>
-<td>VADP snapshot control</td>
+<td>vCenter connection</td>
 </tr>
 <tr>
-<td>Backup Proxy</td>
+<td>Backup proxy</td>
 <td>ESXi hosts</td>
 <td>902</td>
-<td>Hot-add and NBD data transfer</td>
+<td>Data transfer</td>
 </tr>
 <tr>
 <td>Proxy</td>
 <td>Repository</td>
-<td>2500-5000</td>
-<td>Data mover; this range must be fully open</td>
+<td>6162, 2500–3300</td>
+<td>Data mover</td>
 </tr>
 <tr>
-<td>VBR Server</td>
+<td>Guest interaction proxy</td>
 <td>Windows guest VMs</td>
-<td>6160, 6162, 445</td>
+<td>445, 135, 6173 or 6160, 11731</td>
 <td>Application-aware processing</td>
 </tr>
 <tr>
-<td>VBR Server</td>
+<td>Guest interaction proxy</td>
 <td>Linux guest VMs</td>
 <td>22</td>
-<td>Guest script execution</td>
+<td>Guest processing</td>
 </tr>
 <tr>
-<td>VBR / Repository</td>
+<td>Gateway / backup server</td>
 <td>S3 endpoint</td>
 <td>443</td>
-<td>Object storage / cloud tier</td>
+<td>Object storage / capacity tier</td>
 </tr>
 <tr>
+<td>Backup server</td>
 <td>Veeam ONE</td>
-<td>VBR Server</td>
-<td>9394</td>
-<td>Monitoring data collection</td>
+<td>2741, 2805, 1239</td>
+<td>Veeam ONE integration</td>
 </tr>
 </tbody>
 </table>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From admin workstation — test VBR REST API</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://&lt;vbr-server&gt;:9396/api/v1/serverInfo
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># From VBR Server — test proxy reachability</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>Test-NetConnection<span class="w"> </span>-ComputerName<span class="w"> </span>&lt;proxy-hostname&gt;<span class="w"> </span>-Port<span class="w"> </span><span class="m">9392</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># From proxy — test vCenter API port</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;vcenter-fqdn&gt;<span class="w"> </span><span class="m">443</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># From proxy — test ESXi agent port</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;esxi-ip&gt;<span class="w"> </span><span class="m">902</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># From proxy — test repository data mover port</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>Test-NetConnection<span class="w"> </span>-ComputerName<span class="w"> </span>&lt;repo-server&gt;<span class="w"> </span>-Port<span class="w"> </span><span class="m">2500</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># From VBR Server — test guest processing port (Windows guest)</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>Test-NetConnection<span class="w"> </span>-ComputerName<span class="w"> </span>&lt;vm-ip&gt;<span class="w"> </span>-Port<span class="w"> </span><span class="m">6160</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From admin workstation — test VBR REST API reachability (v13: port 443; v12: port 9419)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Unauthenticated request: a 401 response proves the REST service is reachable</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://&lt;vbr-server&gt;/api/v1/serverInfo
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># From proxy — test vCenter API port</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;vcenter-fqdn&gt;<span class="w"> </span><span class="m">443</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># From proxy — test ESXi data transfer port</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;esxi-ip&gt;<span class="w"> </span><span class="m">902</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>200
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ComputerName     : backup-proxy-01.corp.local
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>RemoteAddress    : 10.45.22.18
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>RemotePort       : 9392
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>TcpTestSucceeded : True
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Connection to vcenter.corp.local 443 port [tcp/https] succeeded!
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Connection to 10.50.15.42 902 port [tcp/*] succeeded!
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>ComputerName     : repo-nas-02.corp.local
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>RemoteAddress    : 10.60.8.44
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>RemotePort       : 2500
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>TcpTestSucceeded : True
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>ComputerName     : prod-web-vm-07.corp.local
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>RemoteAddress    : 10.72.44.19
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>RemotePort       : 6160
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>TcpTestSucceeded : True
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>401
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Output of nc varies by platform. The 401 code is the documented response
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>for a request without an authorization header; see
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>https://helpcenter.veeam.com/references/vbr/13/rest/1.3-rev2/tag/Service
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># From VBR Server — test Installer Service port on a proxy</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">proxy-hostname</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">6160</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># From proxy — test repository data mover port</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">repo-server</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">6162</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c"># From guest interaction proxy — test persistent guest agent port (Windows guest)</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">vm-ip</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">6160</span>
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8370,7 +8363,7 @@ Firewall port reference for Veeam Backup & Replication. Covers VBR server, backu
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

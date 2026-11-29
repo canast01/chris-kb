@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for Veritas NetBackup. Covers the Primary Server (formerly Master), Media Servers, client VNETD communication, REST API...">
+        <meta name="description" content="Firewall port reference for Cohesity NetBackup. Covers the Primary Server (formerly Master), Media Servers, client VNETD communication, REST API...">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/backup/products/netbackup/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Veritas NetBackup. Covers the Primary Server (formerly Master), Media Servers, client VNETD communication, REST API...", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/backup/products/netbackup/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Cohesity NetBackup. Covers the Primary Server (formerly Master), Media Servers, client VNETD communication, REST API...", "dateModified": "2026-11-29", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetBackup — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for Veritas NetBackup. Covers the Primary Server (formerly Master), Media Servers, client VNETD communication, REST API..." />
+<meta property="og:description" content="Firewall port reference for Cohesity NetBackup. Covers the Primary Server (formerly Master), Media Servers, client VNETD communication, REST API..." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/netbackup/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetBackup — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for Veritas NetBackup. Covers the Primary Server (formerly Master), Media Servers, client VNETD communication, REST API..." />
+<meta property="twitter:description" content="Firewall port reference for Cohesity NetBackup. Covers the Primary Server (formerly Master), Media Servers, client VNETD communication, REST API..." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/netbackup/architecture/ports.png" />
 </head>
   
@@ -3002,7 +3002,7 @@
   <span class="md-ellipsis">
     
   
-    Veritas NetBackup — Release Notes
+    Cohesity NetBackup — Release Notes
   
 
     
@@ -7802,17 +7802,17 @@
 
 <h1 id="netbackup-ports-and-network-requirements">NetBackup — Ports and Network Requirements<a class="headerlink" href="#netbackup-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Firewall port reference for Veritas NetBackup. Covers the Primary Server (formerly Master), Media Servers, client VNETD communication, REST API, OpsCenter, and VSA proxy for VMware.
+Firewall port reference for Cohesity NetBackup (formerly Veritas NetBackup). Covers the Primary Server (formerly Master), Media Servers, client VNETD communication, REST API, OpsCenter, and VSA proxy for VMware.
 
-*Applies to: NetBackup 10.x / NetBackup IT Analytics 10.x*
+*Applies to: NetBackup 11.x (ports checked against the 11.1 Network Ports Reference Guide)*
 </div>
 <p><img alt="NetBackup — Ports and Network Requirements" src="../../../../../assets/backup-netbackup-architecture-ports.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>All inter-component communication in modern NetBackup (10.x) flows through port 1556 (VNETD / PBX — Process Bus eXchange)</li>
-<li>The REST API and Web Console use 443 — this is separate from the 1556 operational channel</li>
+<li>NetBackup components connect through port 1556 (VERITAS_PBX — Private Branch Exchange); vnetd (13724) is used only with the Resilient Network feature or back-level hosts (<a href="https://docs.cohesity.com/docs/netbackup/11.1/80731497-171082245-0/v124789546-171082245">default ports</a>)</li>
+<li>The web UI and REST API use NBWMC on 443 (13731 only for smart card authentication) — <a href="https://docs.cohesity.com/docs/netbackup/11.1/80731497-171082245-0/v145994452-171082245">web UI ports</a></li>
 <li>Clients must be able to reach the Primary Server and Media Server on 1556 for backup and restore operations</li>
-<li>For VMware backups, the Media Server (or dedicated VADP proxy) needs 443 to vCenter and 902 to ESXi hosts</li>
+<li>For VMware backups, the backup host needs 443 to vCenter and 902 to ESXi hosts for HotAdd/NBD/NBDSSL transport (<a href="https://docs.cohesity.com/docs/netbackup/11.1/80731497-171082245-0/v124789778-171082245">VMware ports</a>)</li>
 </ul>
 <hr />
 <h2 id="inbound-admin-to-netbackup-primary-server">Inbound — Admin to NetBackup Primary Server<a class="headerlink" href="#inbound-admin-to-netbackup-primary-server" title="Permanent link">&para;</a></h2>
@@ -7836,13 +7836,13 @@ Firewall port reference for Veritas NetBackup. Covers the Primary Server (former
 <td>443</td>
 <td>TCP</td>
 <td>REST API clients, automation</td>
-<td>NetBackup REST API (nbwebservices)</td>
+<td>NetBackup REST API (NBWMC web service)</td>
 </tr>
 <tr>
 <td>1556</td>
 <td>TCP</td>
 <td>Admin console (Java), NetBackup components</td>
-<td>VNETD / PBX — NetBackup primary communication bus</td>
+<td>VERITAS_PBX — NetBackup communication (vnetd 13724 for Resilient Network)</td>
 </tr>
 <tr>
 <td>22</td>
@@ -7939,11 +7939,18 @@ Firewall port reference for Veritas NetBackup. Covers the Primary Server (former
 </thead>
 <tbody>
 <tr>
-<td>2052</td>
-<td>TCP</td>
+<td>2049, 2052, 111 (TCP); 111 (UDP)</td>
+<td>TCP/UDP</td>
 <td>Media Server</td>
 <td>Dell Data Domain (DD Boost)</td>
-<td>OpenStorage Technology (OST) — deduplicated backup</td>
+<td>OST storage server: nfs, mountd, portmapper</td>
+</tr>
+<tr>
+<td>2051</td>
+<td>TCP</td>
+<td>Media Server</td>
+<td>Dell Data Domain</td>
+<td>Optimized duplication (replication)</td>
 </tr>
 <tr>
 <td>443</td>
@@ -7993,7 +8000,7 @@ Firewall port reference for Veritas NetBackup. Covers the Primary Server (former
 <td>TCP</td>
 <td>NetBackup Media Server / VADP proxy</td>
 <td>ESXi hosts</td>
-<td>vmware-authd — hot-add transport mode</td>
+<td>HotAdd / NBD / NBDSSL transport, and restores through an ESXi host</td>
 </tr>
 </tbody>
 </table>
@@ -8039,14 +8046,14 @@ Firewall port reference for Veritas NetBackup. Covers the Primary Server (former
 <tr>
 <td>1556</td>
 <td>TCP</td>
-<td>Source Media Server ↔ Target Media Server</td>
-<td>AIR — image replication data</td>
+<td>Between the source and target NetBackup domains</td>
+<td>AIR — PBX</td>
 </tr>
 <tr>
-<td>443</td>
+<td>10082, 10102</td>
 <td>TCP</td>
-<td>Source Primary ↔ Target Primary</td>
-<td>Cross-domain trust and replication coordination</td>
+<td>Between the source and target MSDP servers</td>
+<td>AIR optimized duplication — spoold and spad (<a href="https://docs.cohesity.com/docs/netbackup/11.1/80731497-171082245-0/v124789758-171082245">deduplication ports</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -8139,8 +8146,8 @@ Firewall port reference for Veritas NetBackup. Covers the Primary Server (former
 <tr>
 <td>Media Server</td>
 <td>Data Domain</td>
-<td>2052</td>
-<td>OST / DD Boost</td>
+<td>2049, 2052, 111 (TCP/UDP), 2051</td>
+<td>OST / DD Boost and optimized duplication</td>
 </tr>
 <tr>
 <td>Media Server</td>
@@ -8158,36 +8165,22 @@ Firewall port reference for Veritas NetBackup. Covers the Primary Server (former
 </table>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From admin workstation — test REST API</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From admin workstation — test the REST API (GET /ping needs no authentication)</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://&lt;primary-server&gt;/netbackup/ping
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># From client — test VNETD port to Primary Server</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;primary-server&gt;<span class="w"> </span><span class="m">1556</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># From client — test VNETD port to Media Server</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;media-server&gt;<span class="w"> </span><span class="m">1556</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># From Media Server — test vCenter VADP port</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;vcenter-fqdn&gt;<span class="w"> </span><span class="m">443</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># From Media Server — test ESXi agent port</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;esxi-ip&gt;<span class="w"> </span><span class="m">902</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># From Media Server — test DD Boost port</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;data-domain-ip&gt;<span class="w"> </span><span class="m">2052</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># From Primary Server CLI — check client status</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>bpclntcmd<span class="w"> </span>-pn<span class="w"> </span>-client<span class="w"> </span>&lt;client-hostname&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># From client — test PBX port to Primary Server</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;primary-server&gt;<span class="w"> </span><span class="m">1556</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># From client — test PBX port to Media Server</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;media-server&gt;<span class="w"> </span><span class="m">1556</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># From Media Server — test vCenter port</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;vcenter-fqdn&gt;<span class="w"> </span><span class="m">443</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># From Media Server — test ESXi port</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;esxi-ip&gt;<span class="w"> </span><span class="m">902</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># From Media Server — test Data Domain mountd port</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;data-domain-ip&gt;<span class="w"> </span><span class="m">2052</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># From Primary Server CLI — test bpcd connectivity to a client</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>bptestbpcd<span class="w"> </span>-client<span class="w"> </span>&lt;client-hostname&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>200
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Connection to primary-server.corp.local 1556 port [tcp/*] succeeded!
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Connection to media-server.corp.local 1556 port [tcp/*] succeeded!
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Connection to vcenter.corp.local 443 port [tcp/*] succeeded!
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Connection to esxi-prod-01.corp.local 902 port [tcp/*] succeeded!
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Connection to dd-boost-01.corp.local 2052 port [tcp/*] succeeded!
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Client Name                 Host Name              Status
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>================================================================================
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>backup-client-07            backup-client-07       ACTIVE
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by environment; see https://sort.veritas.com/public/documents/nbu/11.2/windowsandunix/productguides/html/getting-started/ and https://sort.veritas.com/public/documents/nbu/11.2/windowsandunix/productguides/html/gateway/ and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14667804-172138819
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8201,14 +8194,14 @@ Firewall port reference for Veritas NetBackup. Covers the Primary Server (former
 <tbody>
 <tr>
 <td><code>Connection to &lt;primary-server&gt; 1556 port [tcp/*] failed: Connection refused</code></td>
-<td>Verify VNETD daemon is running on the primary server with <code>bpps -a</code> and restart NetBackup services if needed.</td>
+<td>Verify PBX (<code>pbx_exchange</code>) is running on the primary server with <code>bpps -x</code> and restart NetBackup services if needed.</td>
 </tr>
 <tr>
 <td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
 <td>Remove the <code>-k</code> flag if using a valid certificate, or ensure the certificate is trusted on the admin workstation.</td>
 </tr>
 <tr>
-<td><strong><code>Client Name                 Host Name              Status</code></strong> (no client listed) — Confirm the client hostname matches exactly in NetBackup configuration and that the client has successfully registered with <code>bpclntcmd -hn</code>.</td>
+<td><strong><code>bptestbpcd</code> fails</strong> — Confirm the client hostname resolves (<code>bpclntcmd -hn &lt;client-hostname&gt;</code>) and matches the name in the NetBackup configuration.</td>
 <td></td>
 </tr>
 </tbody>
@@ -8245,7 +8238,7 @@ Firewall port reference for Veritas NetBackup. Covers the Primary Server (former
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

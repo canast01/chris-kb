@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS — Learning Path", "url": "https://chrisanastasiadis.com/cloud/aws/evs/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Amazon Elastic VMware Service (EVS). Follow these stages in order to build a complete mental model before working with it in...", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS — Learning Path", "url": "https://chrisanastasiadis.com/cloud/aws/evs/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Amazon Elastic VMware Service (EVS). Follow these stages in order to build a complete mental model before working with it in...", "dateModified": "2026-11-29", "datePublished": "2026-06-13"}</script>
   
 
   
@@ -8344,7 +8344,7 @@
 <div class="kb-summary">
 Recommended reading order for Amazon Elastic VMware Service (EVS). Follow these stages in order to build a complete mental model before working with it in production.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 
 <p><img alt="Amazon EVS — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-3070ed01-b8fb-39d5-add4-fc104417d747.svg" />
@@ -8357,16 +8357,16 @@ Recommended reading order for Amazon Elastic VMware Service (EVS). Follow these 
 | 5 — Troubleshooting | Multi-layer isolation, AWS + VMware tooling | as needed |</p>
 <hr />
 <h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand how Amazon EVS maps VCF components onto dedicated i4i.metal hosts inside a customer VPC, and what that means for networking and control-plane access.</p>
+<p><strong>Goal</strong>: Understand how Amazon EVS maps VCF components onto EC2 bare-metal hosts (i4i, i7i, or diskless r7i for VCF 9.x) inside a customer VPC, and what that means for networking and control-plane access.</p>
 <p><strong>Read in this order</strong>:</p>
 <ul>
 <li><a href="../architecture/how-it-works/">How It Works</a> — dedicated bare-metal host model, ENI attachment for management and vSAN, and the full VCF software stack (vCenter, NSX, SDDC Manager) running on EVS</li>
-<li><a href="../architecture/design-standards/">Design Standards</a> — host sizing for i4i.metal, cluster topology and failure domains, NSX segment design for workload isolation, and SDDC Manager placement in the management cluster</li>
+<li><a href="../architecture/design-standards/">Design Standards</a> — host sizing for the supported bare-metal types, cluster topology and failure domains, NSX segment design for workload isolation, and SDDC Manager placement in the management cluster</li>
 <li><a href="../architecture/integrations/">Integrations</a> — Direct Connect for on-premises network extension, VPC peering to native AWS services (S3, RDS, EKS), and the AWS Console provisioning path via the EVS API</li>
 </ul>
 <p><strong>Key concepts before moving on</strong>:</p>
 <ul>
-<li>Each i4i.metal host runs ESXi and contributes CPU, RAM, and NVMe storage to vSAN — there is no shared SAN</li>
+<li>Each i4i/i7i host runs ESXi and contributes CPU, RAM, and NVMe storage to vSAN ESA — there is no shared SAN (diskless r7i hosts, VCF 9.x only, use external principal storage such as FSx for NetApp ONTAP)</li>
 <li>Management traffic (vCenter, NSX, SDDC Manager) flows over dedicated ENIs attached to the host; workload traffic uses a separate ENI</li>
 <li>EVS VPCs must not overlap with on-premises CIDRs extended via Direct Connect — plan IP addressing before provisioning</li>
 <li>NSX on EVS uses the same control plane as on-premises NSX; policy objects are compatible</li>
@@ -8406,14 +8406,14 @@ Recommended reading order for Amazon Elastic VMware Service (EVS). Follow these 
 <li><a href="../security/access-control/">Access Control</a> — IAM roles for EVS API operations, vCenter SSO group mapping to roles, NSX role-based access (auditor vs operator vs admin), and SDDC Manager user permissions</li>
 <li><a href="../security/authentication/">Authentication</a> — vCenter SSO federation with IAM Identity Center (SAML), MFA enforcement for vCenter and SDDC Manager UIs, and certificate-based API authentication</li>
 <li><a href="../security/encryption/">Encryption</a> — vSAN data-at-rest encryption with HCI mesh key provider, TLS enforcement for vCenter and NSX API endpoints, and ESXi host certificate management</li>
-<li><a href="../security/hardening/">Hardening</a> — security group rules for management ENIs (limit to bastion/jump host CIDRs), ESXi lockdown mode configuration, audit log forwarding to CloudWatch Logs, and vCenter alarm on failed logins</li>
+<li><a href="../security/hardening/">Hardening</a> — network ACL rules for the VLAN subnets (security groups don't apply there; limit to bastion/jump host CIDRs), ESXi lockdown mode configuration, audit log forwarding to CloudWatch Logs, and vCenter alarm on failed logins</li>
 </ul>
 <hr />
 <h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
 <p><strong>Goal</strong>: Isolate failures in EVS across the AWS infrastructure layer, the VMware control plane, and the guest workload layer.</p>
 <p><strong>Read</strong>:</p>
 <ul>
-<li><a href="../troubleshooting/common-issues/">Common Issues</a> — host disconnected from vCenter (MTU mismatch or security group), NSX transport node degraded (BFD session loss), VPC routing broken for EVS management subnets, and vSAN health alarm</li>
+<li><a href="../troubleshooting/common-issues/">Common Issues</a> — host disconnected from vCenter (MTU mismatch or network ACL), NSX transport node degraded (BFD session loss), VPC routing broken for EVS management subnets, and vSAN health alarm</li>
 <li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — VPC Flow Logs on EVS ENIs for dropped traffic, vCenter events and tasks view, NSX intelligence traceflow for East-West packet trace, and <code>esxcli network</code> for host-side NIC diagnostics</li>
 <li><a href="../troubleshooting/escalation/">Escalation</a> — AWS Support for EVS infrastructure issues (host hardware, ENI, VPC), VMware GSS engagement for VCF software bugs (routed through AWS Support for EVS customers), and severity criteria for both</li>
 </ul>
@@ -8447,7 +8447,7 @@ Recommended reading order for Amazon Elastic VMware Service (EVS). Follow these 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

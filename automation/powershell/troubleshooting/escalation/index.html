@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerShell — Escalation", "url": "https://chrisanastasiadis.com/automation/powershell/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PowerShell escalation: when to escalate to Microsoft support, how to file a PowerShell Core bug, how to collect WinRM and DSC diagnostics, and the...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerShell — Escalation", "url": "https://chrisanastasiadis.com/automation/powershell/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PowerShell escalation: when to escalate to Microsoft support, how to file a PowerShell Core bug, how to collect WinRM and DSC diagnostics, and the...", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7366,7 +7366,7 @@
 <div class="kb-summary">
 PowerShell escalation: when to escalate to Microsoft support, how to file a PowerShell Core bug, how to collect WinRM and DSC diagnostics, and the escalation path for remoting, module, and scheduled-task failures.
 
-*Applies to: PowerShell 5.1 / PowerShell 7.x*
+*Applies to: Windows PowerShell 5.1 · PowerShell 7.6 (LTS) and 7.7*
 </div>
 
 <p><img alt="PowerShell — Escalation diagram: On-Call Engineer, PowerShell System, Vendor Support" src="kroki-generated-1226e344-0501-31b5-bc1c-e3ad5fe0a906.svg" /></p>
@@ -7424,7 +7424,7 @@ PowerShell escalation: when to escalate to Microsoft support, how to file a Powe
 <tr>
 <td>PS version matches expected</td>
 <td><code>$PSVersionTable</code></td>
-<td><code>PSVersion: 7.4.x</code> or <code>5.1.x</code></td>
+<td><code>PSVersion: 7.6.x</code> (LTS) / <code>7.7.x</code>, or <code>5.1.x</code></td>
 </tr>
 <tr>
 <td>WinRM service running</td>
@@ -7457,7 +7457,7 @@ PowerShell escalation: when to escalate to Microsoft support, how to file a Powe
 <td>Target endpoint visible in list</td>
 </tr>
 <tr>
-<td>DSC status clean</td>
+<td>DSC status clean (Windows PowerShell 5.1)</td>
 <td><code>Get-DscConfigurationStatus</code></td>
 <td><code>Status: Success</code> on last enactment</td>
 </tr>
@@ -7506,15 +7506,17 @@ PowerShell escalation: when to escalate to Microsoft support, how to file a Powe
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">Remove-PSSession</span> <span class="nv">$session</span>
 </code></pre></div>
 <h3 id="4-collect-dsc-diagnostics">4. Collect DSC diagnostics<a class="headerlink" href="#4-collect-dsc-diagnostics" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># DSC configuration status and LCM settings</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-DscConfigurationStatus</span> <span class="p">|</span> <span class="nb">Format-List</span> <span class="p">|</span> <span class="nb">Out-File</span> <span class="s2">"$outDir\DSCStatus.txt"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nb">Get-DscLocalConfigurationManager</span> <span class="p">|</span> <span class="nb">Format-List</span> <span class="p">|</span> <span class="nb">Out-File</span> <span class="s2">"$outDir\LCMConfig.txt"</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nb">Get-DscResource</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Module</span><span class="p">,</span> <span class="n">Version</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="s2">"$outDir\DSCResources.csv"</span> <span class="n">-NoTypeInformation</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c"># DSC event log</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="s2">"Microsoft-Windows-DSC/Operational"</span> <span class="n">-MaxEvents</span> <span class="n">100</span> <span class="p">|</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>  <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">LevelDisplayName</span><span class="p">,</span> <span class="n">Message</span> <span class="p">|</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>  <span class="nb">Export-Csv</span> <span class="s2">"$outDir\DSCEvents.csv"</span> <span class="n">-NoTypeInformation</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Run in Windows PowerShell 5.1 — these DSC 1.1 cmdlets are not in PowerShell 7</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c"># (https://learn.microsoft.com/en-us/powershell/scripting/whats-new/differences-from-windows-powershell)</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c"># DSC configuration status and LCM settings</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nb">Get-DscConfigurationStatus</span> <span class="p">|</span> <span class="nb">Format-List</span> <span class="p">|</span> <span class="nb">Out-File</span> <span class="s2">"$outDir\DSCStatus.txt"</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">Get-DscLocalConfigurationManager</span> <span class="p">|</span> <span class="nb">Format-List</span> <span class="p">|</span> <span class="nb">Out-File</span> <span class="s2">"$outDir\LCMConfig.txt"</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nb">Get-DscResource</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Module</span><span class="p">,</span> <span class="n">Version</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="s2">"$outDir\DSCResources.csv"</span> <span class="n">-NoTypeInformation</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c"># DSC event log</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="s2">"Microsoft-Windows-DSC/Operational"</span> <span class="n">-MaxEvents</span> <span class="n">100</span> <span class="p">|</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>  <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">LevelDisplayName</span><span class="p">,</span> <span class="n">Message</span> <span class="p">|</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>  <span class="nb">Export-Csv</span> <span class="s2">"$outDir\DSCEvents.csv"</span> <span class="n">-NoTypeInformation</span>
 </code></pre></div>
 <h3 id="5-capture-the-issue-with-transcript">5. Capture the issue with transcript<a class="headerlink" href="#5-capture-the-issue-with-transcript" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Start a transcript BEFORE reproducing the failure</span>
@@ -7526,7 +7528,7 @@ PowerShell escalation: when to escalate to Microsoft support, how to file a Powe
 <a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nb">Stop-Transcript</span>
 </code></pre></div>
 <h3 id="6-write-the-timeline">6. Write the timeline<a class="headerlink" href="#6-write-the-timeline" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>PowerShell version: 7.4.2 (Windows Server 2022)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>PowerShell version: 7.6.10 (Windows Server 2022)
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Module (if applicable): &lt;module-name&gt; version &lt;version&gt;
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Issue first observed: 2026-06-15 11:00 UTC
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>Last known good: 2026-06-15 09:30 UTC
@@ -7557,15 +7559,9 @@ PowerShell escalation: when to escalate to Microsoft support, how to file a Powe
 </ol>
 <p><strong>For WinRM / DSC / Windows-level issues</strong> (Microsoft support):</p>
 <ol>
-<li>Go to <strong>support.microsoft.com</strong> and sign in with a Microsoft account linked to your Microsoft contract.</li>
-<li>Select <strong>Create a support request</strong>.</li>
-<li>Under <strong>Product family</strong>, choose <strong>Windows Server</strong>.</li>
-<li>Under <strong>Problem type</strong>, select <strong>Remote Management (WinRM/PowerShell)</strong> or <strong>Desired State Configuration</strong>.</li>
-<li>Under <strong>Severity</strong>, select:</li>
-<li><strong>A — Critical</strong>: All remote management broken; automation pipeline down</li>
-<li><strong>B — High</strong>: WinRM broken on a group of servers; workaround available</li>
-<li><strong>C — Moderate</strong>: Non-critical endpoint issue; reproducible but not blocking</li>
-<li>In the <strong>Description</strong>, paste: PS version, OS version, WinRM config output, event log entries, transcript.</li>
+<li>Open a case through your paid support channel: <strong>Support for business</strong> (https://support.serviceshub.microsoft.com/) or <strong>Contact support</strong> (https://support.microsoft.com/contactus). Windows PowerShell 5.1, WinRM, and DSC issues go through Windows support channels (<a href="https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle#support-options">PowerShell support lifecycle</a>).</li>
+<li>Set the case severity to match the impact table above (for example: all remote management broken and the automation pipeline down).</li>
+<li>In the description, paste: PS version, OS version, WinRM config output, event log entries, transcript.</li>
 <li>Upload the <code>$outDir</code> folder as a ZIP.</li>
 </ol>
 <p><strong>For module-specific bugs</strong>: use the module vendor's support portal:
@@ -7653,10 +7649,11 @@ PowerShell escalation: when to escalate to Microsoft support, how to file a Powe
 <a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a><span class="s2">"Exit code: $result (0x{0:X8})"</span> <span class="o">-f</span> <span class="nv">$result</span>
 <a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>
 <a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a><span class="c"># Windows event log for PowerShell script block logging</span>
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="s2">"Microsoft-Windows-PowerShell/Operational"</span> <span class="n">-MaxEvents</span> <span class="n">50</span> <span class="p">|</span>
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Id</span> <span class="n">-in</span> <span class="n">4103</span><span class="p">,</span> <span class="n">4104</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>  <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">Message</span> <span class="p">|</span>
-<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>  <span class="nb">Format-List</span>
+<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a><span class="c"># (Windows PowerShell 5.1 log; PowerShell 7 logs to "PowerShellCore/Operational")</span>
+<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="s2">"Microsoft-Windows-PowerShell/Operational"</span> <span class="n">-MaxEvents</span> <span class="n">50</span> <span class="p">|</span>
+<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Id</span> <span class="n">-in</span> <span class="n">4103</span><span class="p">,</span> <span class="n">4104</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>  <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">Message</span> <span class="p">|</span>
+<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>  <span class="nb">Format-List</span>
 </code></pre></div>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -7694,7 +7691,7 @@ PowerShell escalation: when to escalate to Microsoft support, how to file a Powe
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

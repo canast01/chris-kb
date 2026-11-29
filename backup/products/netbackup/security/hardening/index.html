@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Hardening", "url": "https://chrisanastasiadis.com/backup/products/netbackup/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Hardening reference covering NetBackup Security Architecture, Firewall Ports.", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetBackup — Hardening", "url": "https://chrisanastasiadis.com/backup/products/netbackup/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Hardening reference covering NetBackup Security Architecture, Firewall Ports.", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -3002,7 +3002,7 @@
   <span class="md-ellipsis">
     
   
-    Veritas NetBackup — Release Notes
+    Cohesity NetBackup — Release Notes
   
 
     
@@ -7657,7 +7657,7 @@
 <div class="kb-summary">
 Hardening reference covering NetBackup Security Architecture, Firewall Ports.
 
-*Applies to: NetBackup 10.x*
+*Applies to: NetBackup 11.x*
 </div>
 
 <p><img alt="NetBackup — Hardening diagram: NetBackup Security Architecture, Firewall Ports" src="kroki-generated-fae9c1b8-0461-398a-ad04-231e2534c3dc.svg" /></p>
@@ -7670,7 +7670,7 @@ Hardening reference covering NetBackup Security Architecture, Firewall Ports.
 </ul>
 <hr />
 <h2 id="netbackup-security-architecture">NetBackup Security Architecture<a class="headerlink" href="#netbackup-security-architecture" title="Permanent link">&para;</a></h2>
-<p>Forward to SIEM: configure <code>nblog</code> syslog output or use a log shipper agent pointing to <code>/usr/openv/netbackup/logs/audit/</code>.</p>
+<p>Forward to SIEM: export NetBackup audit records (for example with <code>nbauditreport</code>) and ship them with your log forwarder. See the <a href="https://docs.cohesity.com/docs/netbackup/11.2.0.1/21733320-173772184-0">Security and Encryption Guide</a>.</p>
 <h2 id="firewall-ports">Firewall Ports<a class="headerlink" href="#firewall-ports" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -7683,16 +7683,16 @@ Hardening reference covering NetBackup Security Architecture, Firewall Ports.
 </thead>
 <tbody>
 <tr>
-<td>Master</td>
+<td>Primary</td>
 <td>Media, Clients</td>
-<td>13724, 13782</td>
-<td>bpcd, bpbrm</td>
+<td>1556 (13724 with Resilient Network)</td>
+<td>PBX (vnetd)</td>
 </tr>
 <tr>
 <td>Clients</td>
-<td>Master</td>
-<td>1556</td>
-<td>vnetd</td>
+<td>Primary</td>
+<td>1556 (13724 with Resilient Network)</td>
+<td>PBX (vnetd)</td>
 </tr>
 <tr>
 <td>OpsCenter</td>
@@ -7702,9 +7702,15 @@ Hardening reference covering NetBackup Security Architecture, Firewall Ports.
 </tr>
 <tr>
 <td>Admin workstation</td>
-<td>Admin Console</td>
-<td>1556</td>
-<td>Management</td>
+<td>Primary (web UI / API)</td>
+<td>443</td>
+<td>NBWMC</td>
+</tr>
+<tr>
+<td>Java console host</td>
+<td>Primary</td>
+<td>1556, 13724</td>
+<td>PBX, vnetd</td>
 </tr>
 </tbody>
 </table>
@@ -7737,7 +7743,7 @@ Hardening reference covering NetBackup Security Architecture, Firewall Ports.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

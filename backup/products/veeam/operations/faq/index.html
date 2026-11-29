@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam Backup &amp; Replication — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/backup/products/veeam/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Veeam Backup & Replication operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-22", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam Backup &amp; Replication — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/backup/products/veeam/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Veeam Backup & Replication operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-29", "datePublished": "2026-06-21"}</script>
   
 
   
@@ -7952,21 +7952,21 @@
 
 
 <h1 id="veeam-backup-replication-frequently-asked-questions">Veeam Backup &amp; Replication — Frequently Asked Questions<a class="headerlink" href="#veeam-backup-replication-frequently-asked-questions" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Veeam Backup &amp; Replication 12.x</em></p>
+<p><em>Applies to: Veeam Backup &amp; Replication v13 (13.1.2) · VBR 12.3 (legacy)</em></p>
 <div class="kb-summary">
 Common questions about Veeam Backup & Replication operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
 <p><img alt="Veeam Backup &amp; Replication — Frequently Asked Questions" src="../../../../../assets/backup-veeam-operations-faq.svg" /></p>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">&para;</a></h2>
 <p><strong>Q: What Veeam version is recommended for new deployments?</strong>
-A: Veeam v12.1+ is the current recommendation. Check under Main Menu → Help → About. Keep the VBR server updated — older agents and proxies continue to work with newer VBR servers.</p>
+A: Veeam Backup &amp; Replication v13 (13.1.2, build 13.1.2.57, released 2026-10-27 per <a href="https://www.veeam.com/kb2680">Veeam KB2680</a>) is current; 12.3.2 remains the latest v12 line. Check under Main Menu → Help → About. Keep the VBR server updated — older agents and proxies continue to work with newer VBR servers.</p>
 <p><strong>Q: How do I check the current Veeam Backup &amp; Replication version?</strong>
-A: <code>Get-VBRVersion  # in Veeam PowerShell console</code></p>
+A: <code>Get-VBRBackupServerInfo</code> in Veeam PowerShell returns the backup server name, build and patch level (<a href="https://helpcenter.veeam.com/docs/vbr/powershell/get-vbrbackupserverinfo.html">cmdlet reference</a>).</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <p><strong>Q: What is the difference between SOBR and a simple repository, and when to use each?</strong>
 A: Scale-Out Backup Repository (SOBR) spans multiple extents and supports capacity tier offload to object storage. Use SOBR for large environments. Simple repositories suit small setups or dedicated extents within a SOBR.</p>
 <p><strong>Q: How do I enable immutability on a Linux hardened repository?</strong>
-A: During repository configuration, select 'Make recent backups immutable for X days'. The Linux host must run as a non-root single-use account. SSH key auth is required; password auth is blocked for hardened repos.</p>
+A: During repository configuration, select 'Make recent backups immutable for X days'. The Linux machine needs local or remotely attached block storage (not NFS/SMB) with a file system that supports immutable files and extended attributes (XFS recommended); the backup directory must be owned by the connecting account with 0700 permissions; only forward incremental with active or synthetic fulls is supported. A Veeam Infrastructure Appliance hardened repository uses certificate-based authentication, not SSH. See <a href="https://helpcenter.veeam.com/docs/vbr/userguide/hardened_repository_limitations.html">Requirements and Limitations</a>.</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
 <p><strong>Q: How do I perform a rolling upgrade of Veeam proxies without disrupting jobs?</strong>
 A: Upgrade VBR server first. Then upgrade proxies via VBR Console → Backup Infrastructure → right-click proxy → Upgrade. VBR will drain jobs from the proxy before upgrading. Upgrade one proxy at a time.</p>
@@ -7976,7 +7976,7 @@ A: In VBR Console, go to Backup Infrastructure → Backup Proxies → Add VMware
 <p><strong>Q: Job shows 'Warning: Backup file is located on the same datastore as the processed VM'. What does it mean?</strong>
 A: The target repository is on the same datastore as source VMs. This reduces resilience and can cause storage contention. Move the repository to a separate storage device.</p>
 <p><strong>Q: Synthetic full backup takes much longer than expected — where do I start?</strong>
-A: Check repository disk I/O (synthetic full reads all increments). Consider switching to Active Full if repository IOPS are a bottleneck. Review proxy transport mode — Direct SAN is fastest for synthetic operations.</p>
+A: Check repository disk I/O (synthetic full reads all increments). Consider switching to Active Full if repository IOPS are a bottleneck.</p>
 <h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
 <p><strong>Q: How often should I run SureBackup verification?</strong>
 A: Weekly for critical VMs, monthly for non-critical. SureBackup uses an isolated virtual lab — it does not affect production. Results are emailed and logged in VBR reports.</p>
@@ -8009,7 +8009,7 @@ A: Yes — use Instant File-Level Recovery (FLR). In VBR Console, right-click th
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 22, 2026 18:38:48 UTC"><span class="timeago" datetime="2026-11-22T18:38:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 22, 2026 18:38:48 UTC">2026-11-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

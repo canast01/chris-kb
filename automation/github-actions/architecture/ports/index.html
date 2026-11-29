@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/automation/github-actions/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for GitHub Actions with self-hosted runners. GitHub-hosted runners run in GitHub's cloud — no on-premise firewall rules needed for...", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GitHub Actions — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/automation/github-actions/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for GitHub Actions with self-hosted runners. GitHub-hosted runners run in GitHub's cloud — no on-premise firewall rules needed for...", "dateModified": "2026-11-29", "datePublished": "2026-06-14"}</script>
   
 
   
@@ -7480,6 +7480,7 @@ Firewall port reference for GitHub Actions with self-hosted runners. GitHub-host
 <p><img alt="GitHub Actions — Ports and Network Requirements" src="../../../../assets/automation-github-actions-architecture-ports.svg" /></p>
 <h2 id="self-hosted-runner-outbound-to-github">Self-Hosted Runner — Outbound to GitHub<a class="headerlink" href="#self-hosted-runner-outbound-to-github" title="Permanent link">&para;</a></h2>
 <p>Self-hosted runners connect <strong>outbound</strong> to GitHub — no inbound from GitHub to the runner is required.</p>
+<p>Domain list per <a href="https://docs.github.com/en/actions/reference/runners/self-hosted-runners">Self-hosted runners reference — Communication</a>.</p>
 <table>
 <thead>
 <tr>
@@ -7493,20 +7494,32 @@ Firewall port reference for GitHub Actions with self-hosted runners. GitHub-host
 <tr>
 <td>443</td>
 <td>TCP</td>
-<td>github.com, api.github.com</td>
-<td>Job polling, artifact upload/download, webhook processing</td>
+<td>github.com, api.github.com, *.actions.githubusercontent.com</td>
+<td>Essential operations (job assignment); OIDC tokens</td>
 </tr>
 <tr>
 <td>443</td>
 <td>TCP</td>
-<td>*.actions.githubusercontent.com</td>
-<td>Action runner runtime and caches</td>
+<td>codeload.github.com</td>
+<td>Downloading actions</td>
 </tr>
 <tr>
 <td>443</td>
 <td>TCP</td>
-<td>ghcr.io, *.pkg.github.com</td>
-<td>GitHub Container Registry (image pull for container jobs)</td>
+<td>results-receiver.actions.githubusercontent.com, *.blob.core.windows.net</td>
+<td>Job summaries, logs, artifacts and caches</td>
+</tr>
+<tr>
+<td>443</td>
+<td>TCP</td>
+<td>objects.githubusercontent.com, objects-origin.githubusercontent.com, github-releases.githubusercontent.com, github-registry-files.githubusercontent.com</td>
+<td>Runner version updates</td>
+</tr>
+<tr>
+<td>443</td>
+<td>TCP</td>
+<td>ghcr.io, *.pkg.github.com, pkg-containers.githubusercontent.com</td>
+<td>GitHub Packages / Container Registry</td>
 </tr>
 </tbody>
 </table>
@@ -7614,15 +7627,13 @@ Firewall port reference for GitHub Actions with self-hosted runners. GitHub-host
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From self-hosted runner host — test GitHub connectivity</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://api.github.com/
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Test runner registration</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>./config.sh<span class="w"> </span>--url<span class="w"> </span>https://github.com/&lt;org&gt;/&lt;repo&gt;<span class="w"> </span>--token<span class="w"> </span>&lt;token&gt;<span class="w"> </span>--check
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Test runner network access to GitHub services (PAT needs the workflow scope)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>./config.sh<span class="w"> </span>--check<span class="w"> </span>--url<span class="w"> </span>https://github.com/&lt;org&gt;/&lt;repo&gt;<span class="w"> </span>--pat<span class="w"> </span>&lt;personal-access-token&gt;
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># From runner — test deployment target</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;linux-deploy-target&gt;<span class="w"> </span><span class="m">22</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>200
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Runner registration check: OK
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Connection to 192.168.1.45 22 port [tcp/ssh] succeeded!
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies: curl prints the HTTP status code; `config.sh --check` prints PASS or FAIL for each service (details in `_diag/`); see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/monitor-and-troubleshoot
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7639,8 +7650,8 @@ Firewall port reference for GitHub Actions with self-hosted runners. GitHub-host
 <td>Remove the <code>-k</code> flag if testing against a properly signed certificate, or ensure your corporate CA bundle is in the system trust store.</td>
 </tr>
 <tr>
-<td><code>Error: Not found</code></td>
-<td>Verify the <code>&lt;org&gt;/&lt;repo&gt;</code> path is correct and the token has <code>repo</code> and <code>admin:org_self_hosted_runner</code> scopes.</td>
+<td><code>FAIL</code> in <code>config.sh --check</code> output</td>
+<td>Read the check's log file in the runner's <code>_diag/</code> directory; verify the <code>--url</code> path and that the PAT has the <code>workflow</code> scope (classic) or workflows read/write (fine-grained).</td>
 </tr>
 <tr>
 <td><code>nc: connect to 192.168.1.45 port 22 (tcp) failed: Connection refused</code></td>
@@ -7678,7 +7689,7 @@ Firewall port reference for GitHub Actions with self-hosted runners. GitHub-host
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS — Integrations", "url": "https://chrisanastasiadis.com/cloud/aws/evs/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "EVS integration with on-premises infrastructure via HCX and Direct Connect, AWS native services (S3, Route 53, IAM), and cross-account VPC connectivity...", "dateModified": "2026-07-13", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS — Integrations", "url": "https://chrisanastasiadis.com/cloud/aws/evs/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "EVS integration with on-premises infrastructure via HCX and Direct Connect, AWS native services (S3, Route 53, IAM), and cross-account VPC connectivity...", "dateModified": "2026-11-29", "datePublished": "2026-06-07"}</script>
   
 
   
@@ -8741,7 +8741,7 @@
 <div class="kb-summary">
 EVS integration with on-premises infrastructure via HCX and Direct Connect, AWS native services (S3, Route 53, IAM), and cross-account VPC connectivity via Transit Gateway.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 <p><img alt="Amazon EVS — Integrations" src="../../../../../assets/cloud-aws-evs-architecture-integrations.svg" /></p>
 <p><img alt="Amazon EVS — Integrations diagram: ONPREM, TGW, EVSVPC, SPOKEVPC, R53" src="kroki-generated-f96c9d76-4739-326e-b769-2a6ac7343eae.svg" /></p>
@@ -8806,7 +8806,7 @@ EVS integration with on-premises infrastructure via HCX and Direct Connect, AWS 
 <h3 id="migration-workflow">Migration Workflow<a class="headerlink" href="#migration-workflow" title="Permanent link">&para;</a></h3>
 <p>The complete HCX migration workflow follows these phases:</p>
 <ol>
-<li><strong>Pre-checks</strong>: verify HCX Manager version compatibility, confirm Direct Connect or VPN connectivity, validate firewall rules (port 443 and 8301 between sites)</li>
+<li><strong>Pre-checks</strong>: verify HCX Manager version compatibility, confirm Direct Connect/VPN (via transit gateway) or HCX public-internet connectivity, validate firewall rules (port 443 and 8301 between sites)</li>
 <li><strong>Compute profile</strong>: define which vCenter clusters, datastores, and networks are eligible for migration on both the source and EVS side</li>
 <li><strong>Service Mesh deployment</strong>: HCX deploys IX, WAN Optimizer, and NE appliances; verify all pairs show green status in HCX Manager</li>
 <li><strong>Network Extension (NE)</strong>: stretch the on-premises segment to EVS so migrated VMs retain their IP addresses; the L2 extension bridges the segment over the HCX IX tunnel</li>
@@ -8816,7 +8816,7 @@ EVS integration with on-premises infrastructure via HCX and Direct Connect, AWS 
 <p><strong>Bulk migration vs RAV</strong>: bulk migration copies data in the background using HCX's own replication engine, then performs a brief powered-off switchover. RAV uses vSphere Replication for the copy phase and vMotion for the final switchover — RAV achieves near-zero downtime even for large VMs, but requires HCX Enterprise.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>HCX components:
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  HCX Manager (on-premises): deployed as OVA on on-prem vCenter; manages HCX service mesh
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  HCX Cloud (EVS side):      auto-deployed by EVS; mirrors on-prem HCX Manager
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  HCX Cloud (EVS side):      you install and activate it; EVS only creates the hcx VLAN subnet
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  Service Mesh:              Interconnect (IX) + WAN Opt + Network Extension (NE) appliances
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>Migration types:
@@ -8833,10 +8833,10 @@ EVS integration with on-premises infrastructure via HCX and Direct Connect, AWS 
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># Check: HCX Manager → Interconnect → Service Mesh → Status = Green</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># HCX vMotion requires port 443 and 8301 open between on-prem and EVS HCX Cloud</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Direct Connect private VIF or VPN must have these ports allowed</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># The DX (via transit gateway) or VPN path and the hcx VLAN network ACL must allow these ports</span>
 </code></pre></div>
 <h2 id="direct-connect">Direct Connect<a class="headerlink" href="#direct-connect" title="Permanent link">&para;</a></h2>
-<p>Direct Connect provides the private, dedicated network path between on-premises and EVS. It is required for HCX vMotion (live migration) in production environments.</p>
+<p>Direct Connect provides the private, dedicated network path between on-premises and EVS. EVS requires it to terminate on a transit gateway (Direct Connect gateway → TGW); a private VIF to the EVS VPC is not supported (<a href="https://docs.aws.amazon.com/evs/latest/userguide/plan-network-supported.html">Supported network configurations</a>). HCX can also run over the public internet (supported since 2025-09-18, <a href="https://docs.aws.amazon.com/evs/latest/userguide/doc-history.html">document history</a>).</p>
 <h3 id="connection-types-and-lag">Connection Types and LAG<a class="headerlink" href="#connection-types-and-lag" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -8868,20 +8868,20 @@ EVS integration with on-premises infrastructure via HCX and Direct Connect, AWS 
 <h3 id="bgp-route-advertisement-model">BGP Route Advertisement Model<a class="headerlink" href="#bgp-route-advertisement-model" title="Permanent link">&para;</a></h3>
 <p>Direct Connect uses BGP to exchange routes between on-premises and AWS:</p>
 <ul>
-<li><strong>AWS advertises to on-premises</strong>: the VPC CIDR ranges (management /20, VTEP /20, vMotion /20, vSAN /20) and, if using Transit Gateway, any other VPC CIDRs attached to TGW</li>
+<li><strong>AWS advertises to on-premises</strong>: the EVS VPC CIDR (which holds the service access subnet and the 10 VLAN subnets, each /28 to /24) through the transit gateway, plus any other VPC CIDRs attached to the TGW</li>
 <li><strong>On-premises advertises to AWS</strong>: your on-premises subnet prefixes; EVS needs to route return traffic to on-premises VMs during HCX migrations and to reach on-premises services (DNS, AD)</li>
-<li><strong>EVS T0 advertises workload CIDRs</strong>: the T0 BGP peer announces NSX-T workload segment prefixes into the VPC, which then propagates to Direct Connect if TGW route propagation is enabled</li>
+<li><strong>EVS T0 advertises workload CIDRs</strong>: the T0 announces NSX-T workload segment prefixes over BGP to Amazon VPC Route Server, which programs the VPC route tables. The transit gateway does <strong>not</strong> learn NSX routes from Route Server: add static routes for the NSX overlay networks to the TGW route tables (<a href="https://docs.aws.amazon.com/evs/latest/userguide/plan-network-supported.html">Supported network configurations</a>)</li>
 </ul>
 <p>Avoid advertising overly broad prefixes from on-premises (e.g., a default route) unless you want to route all EVS internet traffic through your on-premises edge.</p>
 <h3 id="vpn-failover">VPN Failover<a class="headerlink" href="#vpn-failover" title="Permanent link">&para;</a></h3>
-<p>Configure a Site-to-Site VPN as a backup to Direct Connect. When Direct Connect goes down, BGP sessions fail and AWS automatically routes traffic over the VPN. The VPN provides lower throughput (up to 1.25 Gbps per tunnel) but ensures management connectivity is maintained during a Direct Connect outage.</p>
+<p>Configure a Site-to-Site VPN, attached to the transit gateway (a VPN that terminates directly in the EVS VPC is not supported), as a backup to Direct Connect. When Direct Connect goes down, BGP sessions fail and AWS automatically routes traffic over the VPN. The VPN provides lower throughput (up to 1.25 Gbps per tunnel) but ensures management connectivity is maintained during a Direct Connect outage.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Connection types:
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  Dedicated: 1G or 10G physical port; request via AWS console; ~15-45 day lead time
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  Hosted:    Sub-1G via AWS partner; faster provisioning; shared infrastructure
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>VIF types for EVS:
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  Private VIF: access VPC resources (management subnet, EVS hosts); required for HCX
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>  Transit VIF: attach to Transit Gateway; recommended for multi-VPC or hybrid architectures
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  Private VIF to the EVS VPC: NOT supported by EVS
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>  Transit VIF: DX gateway -&gt; Transit Gateway (required path)
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>BGP peering:
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>  AWS side: ASN 64512 (default) or custom
@@ -8897,7 +8897,7 @@ EVS integration with on-premises infrastructure via HCX and Direct Connect, AWS 
 <li>Select Attachment Type: VPC</li>
 <li>Select the EVS VPC and the subnets to route through TGW (typically the management and workload subnets)</li>
 <li>After attachment is created, update the EVS VPC route table: add a route for each spoke VPC CIDR pointing to the TGW attachment</li>
-<li>On the TGW route table, enable route propagation from the EVS VPC attachment so spoke VPCs learn the EVS CIDR automatically</li>
+<li>On the TGW route table, enable route propagation from the EVS VPC attachment so spoke VPCs learn the EVS VPC CIDR, and add static routes for the NSX overlay (workload) networks pointing to the EVS VPC attachment — the TGW does not learn NSX routes from VPC Route Server</li>
 </ol>
 <h3 id="tgw-route-table-design-for-hub-and-spoke">TGW Route Table Design for Hub-and-Spoke<a class="headerlink" href="#tgw-route-table-design-for-hub-and-spoke" title="Permanent link">&para;</a></h3>
 <p>The standard pattern uses two TGW route tables:</p>
@@ -8925,83 +8925,46 @@ EVS integration with on-premises infrastructure via HCX and Direct Connect, AWS 
 <a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>  Spoke VPCs → TGW attachments
 <a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>  TGW route table: propagate EVS CIDR, on-prem CIDR, spoke VPC CIDRs
 <a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>Note: EVS T0 router advertises workload VM prefixes via BGP to VPC ENI.
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>The VPC route table entry for those prefixes points to the T0 uplink ENI.
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>TGW then propagates those routes to connected spoke VPCs.
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>Note: EVS T0 advertises workload VM prefixes via BGP to VPC Route Server,
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>which programs the VPC route tables. The TGW does not learn them:
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>add static TGW routes for the NSX overlay networks.
 </code></pre></div>
 <h2 id="monitoring-integration">Monitoring Integration<a class="headerlink" href="#monitoring-integration" title="Permanent link">&para;</a></h2>
 <p>EVS integrates with AWS monitoring services to provide visibility into host health, API activity, and service events.</p>
 <h3 id="cloudwatch-metrics">CloudWatch Metrics<a class="headerlink" href="#cloudwatch-metrics" title="Permanent link">&para;</a></h3>
-<p>EVS publishes host metrics to the <code>AWS/EVS</code> CloudWatch namespace. Key metrics:</p>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th>Dimension</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>HostCount</td>
-<td>ClusterId</td>
-<td>Number of hosts in the cluster in CREATED state</td>
-</tr>
-<tr>
-<td>HostStatus</td>
-<td>ClusterId, HostId</td>
-<td>Per-host health status (0 = unhealthy, 1 = healthy)</td>
-</tr>
-</tbody>
-</table>
-<p>Use CloudWatch dashboards to track cluster host count over time and alert on unexpected drops. A CloudWatch Alarm on <code>HostStatus</code> with threshold <code>&lt; 1</code> on any host triggers an alert when a host enters an unhealthy state.</p>
+<p>Amazon EVS does not publish a host-health metric namespace. Monitor the EC2 instances that run your hosts with the EC2 status-check metrics (<code>AWS/EC2</code>, <code>StatusCheckFailed</code>), and monitor VCF components with VCF tools (VCF Operations, vCenter, SDDC Manager). CloudWatch also collects AWS usage metrics for the EVS quotas (environments and hosts). See <a href="https://docs.aws.amazon.com/evs/latest/userguide/monitor-observability.html">Monitor hosts and VCF</a>.</p>
 <h3 id="cloudtrail">CloudTrail<a class="headerlink" href="#cloudtrail" title="Permanent link">&para;</a></h3>
-<p>All EVS API calls are recorded in CloudTrail under the <code>evs:*</code> event source. This covers:</p>
+<p>EVS API calls are recorded in CloudTrail with the event source <code>evs.amazonaws.com</code> (<a href="https://docs.aws.amazon.com/evs/latest/userguide/logging-using-cloudtrail.html">Log API calls with CloudTrail</a>). This covers:</p>
 <ul>
-<li><code>evs:CreateEnvironment</code> — cluster creation events</li>
-<li><code>evs:DeleteEnvironment</code> — cluster deletion</li>
-<li><code>evs:CreateVmwareVcenterIp</code> — VCF management IP allocation</li>
+<li><code>CreateEnvironment</code> — environment creation events</li>
+<li><code>DeleteEnvironment</code> — environment deletion</li>
+<li><code>CreateEnvironmentHost</code> / <code>DeleteEnvironmentHost</code> — host add and removal</li>
 <li><code>evs:ListEnvironments</code>, <code>evs:GetEnvironment</code> — read-only operations (logged but typically filtered from alerts)</li>
 </ul>
 <p>Configure a CloudTrail trail to deliver EVS events to an S3 bucket for long-term audit retention. Use CloudWatch Logs Insights to query for destructive operations (<code>evs:Delete*</code>) and alert via SNS.</p>
 <h3 id="aws-health">AWS Health<a class="headerlink" href="#aws-health" title="Permanent link">&para;</a></h3>
 <p>The AWS Health Dashboard publishes service health events for EVS, including:</p>
 <ul>
-<li>Scheduled maintenance for the underlying bare-metal infrastructure</li>
-<li>Host hardware failures requiring AWS replacement</li>
-<li>Regional service degradation events</li>
+<li>EC2 scheduled maintenance and retirement events for the instances that run your hosts (you replace the host before the event)</li>
+<li>Impaired environment health (for example an unreachable required connector)</li>
+<li>vSAN capacity warnings when a cluster reaches 70% utilization</li>
 </ul>
-<p>Configure AWS Health event notifications via EventBridge: create a rule matching <code>source: aws.health</code> and <code>detail.service: EVS</code>, then route alerts to SNS or a ticketing system.</p>
+<p>Configure AWS Health event notifications via EventBridge: host events are EC2 events, so create a rule matching <code>source: aws.health</code> and <code>detail.service: EC2</code>, then route alerts to SNS or a ticketing system; match the instance ID to <code>ec2InstanceId</code> from <code>aws evs list-environment-hosts</code> (<a href="https://docs.aws.amazon.com/evs/latest/userguide/monitor-notifications.html">Get notified about host events</a>).</p>
 <h3 id="cloudwatch-alarms">CloudWatch Alarms<a class="headerlink" href="#cloudwatch-alarms" title="Permanent link">&para;</a></h3>
-<p>Recommended alarms for EVS clusters:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Alarm: any host in unhealthy state</span>
+<p>Recommended alarm for each EVS host: an EC2 status-check alarm on the host's instance (<code>ec2InstanceId</code> from <code>aws evs list-environment-hosts</code>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Alarm: EC2 status check failed on an EVS host instance</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>aws<span class="w"> </span>cloudwatch<span class="w"> </span>put-metric-alarm<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--alarm-name<span class="w"> </span>evs-host-unhealthy<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--namespace<span class="w"> </span>AWS/EVS<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--metric-name<span class="w"> </span>HostStatus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>--dimensions<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>ClusterId,Value<span class="o">=</span>evs-cluster-id<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--alarm-name<span class="w"> </span>evs-host-esx01-statuscheck<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--namespace<span class="w"> </span>AWS/EC2<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--metric-name<span class="w"> </span>StatusCheckFailed<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>--dimensions<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>InstanceId,Value<span class="o">=</span>i-0123456789abcdef0<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span>--period<span class="w"> </span><span class="m">300</span><span class="w"> </span>--evaluation-periods<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span>--threshold<span class="w"> </span><span class="m">1</span><span class="w"> </span>--comparison-operator<span class="w"> </span>LessThanThreshold<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span>--statistic<span class="w"> </span>Minimum<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span>--threshold<span class="w"> </span><span class="m">1</span><span class="w"> </span>--comparison-operator<span class="w"> </span>GreaterThanOrEqualToThreshold<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span>--statistic<span class="w"> </span>Maximum<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span>--alarm-actions<span class="w"> </span>arn:aws:sns:us-east-1:123456789012:evs-alerts
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># Alarm: host count drops below expected minimum</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>aws<span class="w"> </span>cloudwatch<span class="w"> </span>put-metric-alarm<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">  </span>--alarm-name<span class="w"> </span>evs-host-count-low<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">  </span>--namespace<span class="w"> </span>AWS/EVS<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">  </span>--metric-name<span class="w"> </span>HostCount<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="w">  </span>--dimensions<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>ClusterId,Value<span class="o">=</span>evs-cluster-id<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="w">  </span>--period<span class="w"> </span><span class="m">300</span><span class="w"> </span>--evaluation-periods<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="w">  </span>--threshold<span class="w"> </span><span class="m">3</span><span class="w"> </span>--comparison-operator<span class="w"> </span>LessThanThreshold<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="w">  </span>--statistic<span class="w"> </span>Minimum<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="w">  </span>--alarm-actions<span class="w"> </span>arn:aws:sns:us-east-1:123456789012:evs-alerts
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>{
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    "AlarmArn": "arn:aws:cloudwatch:us-east-1:123456789012:alarm:evs-host-unhealthy"
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>}
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>{
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    "AlarmArn": "arn:aws:cloudwatch:us-east-1:123456789012:alarm:evs-host-count-low"
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>}
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>(no output — put-metric-alarm returns no output on success;
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a> see https://docs.aws.amazon.com/cli/latest/reference/cloudwatch/put-metric-alarm.html)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9014,10 +8977,6 @@ EVS integration with on-premises infrastructure via HCX and Direct Connect, AWS 
 </thead>
 <tbody>
 <tr>
-<td><code>An error occurred (InvalidParameterValue) when calling the PutMetricAlarm operation: Invalid namespace: AWS/EVS</code></td>
-<td>Use a custom namespace like <code>EVS/Cluster</code> or verify the metric namespace exists in your CloudWatch metrics.</td>
-</tr>
-<tr>
 <td><code>An error occurred (ValidationError) when calling the PutMetricAlarm operation: 1 validation error detected: Value at 'alarmActions' failed to satisfy constraint: Member must satisfy regular expression pattern: arn:aws[a-z\-]*:[a-z0-9\-]+:.*</code></td>
 <td>Verify the SNS topic ARN is correctly formatted and the topic exists in the specified region.</td>
 </tr>
@@ -9026,79 +8985,32 @@ EVS integration with on-premises infrastructure via HCX and Direct Connect, AWS 
 </div>
 <h2 id="aws-native-service-integration">AWS Native Service Integration<a class="headerlink" href="#aws-native-service-integration" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># S3 — object storage for backups and cold data</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># Access from EVS VMs: via VPC Endpoint (Gateway) or NAT Gateway</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Recommended: S3 Gateway VPC Endpoint (no cost, stays in VPC)</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># EVS does not support a gateway VPC endpoint for S3; use an interface</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># endpoint (AWS PrivateLink) or the NAT gateway</span>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-vpc-endpoint<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span>--vpc-id<span class="w"> </span>vpc-evs-xxx<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span>--service-name<span class="w"> </span>com.amazonaws.us-east-1.s3<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span>--route-table-ids<span class="w"> </span>rtb-evs-workload
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># Route 53 — DNS for VCF components</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Create private hosted zone for vcf.internal</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1"># Associate with EVS VPC</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>aws<span class="w"> </span>route53<span class="w"> </span>create-hosted-zone<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="w">  </span>--name<span class="w"> </span>vcf.internal<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="w">  </span>--vpc<span class="w"> </span><span class="nv">VPCRegion</span><span class="o">=</span>us-east-1,VPCId<span class="o">=</span>vpc-evs-xxx<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="w">  </span>--caller-reference<span class="w"> </span><span class="k">$(</span>date<span class="w"> </span>+%s<span class="k">)</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="c1"># IAM — EVS service role</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="c1"># EVS creates an IAM service-linked role: AWSServiceRoleForAmazonEVS</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="c1"># Do not delete this role — EVS uses it for host lifecycle management</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="c1"># CloudWatch — EVS publishes host metrics (CPU, memory, disk) to CloudWatch</span>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="c1"># Namespace: AWS/EVS</span>
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a><span class="c1"># Useful metric: HostCount, HostStatus</span>
-<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a>aws<span class="w"> </span>cloudwatch<span class="w"> </span>get-metric-statistics<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a><span class="w">  </span>--namespace<span class="w"> </span>AWS/EVS<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a><span class="w">  </span>--metric-name<span class="w"> </span>HostStatus<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-27" name="__codelineno-6-27" href="#__codelineno-6-27"></a><span class="w">  </span>--dimensions<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>ClusterId,Value<span class="o">=</span>evs-cluster-id<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-28" name="__codelineno-6-28" href="#__codelineno-6-28"></a><span class="w">  </span>--period<span class="w"> </span><span class="m">300</span><span class="w"> </span>--statistics<span class="w"> </span>Average<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-29" name="__codelineno-6-29" href="#__codelineno-6-29"></a><span class="w">  </span>--start-time<span class="w"> </span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>-v-1H<span class="w"> </span>+%Y-%m-%dT%H:%M:%SZ<span class="k">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-30" name="__codelineno-6-30" href="#__codelineno-6-30"></a><span class="w">  </span>--end-time<span class="w"> </span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>+%Y-%m-%dT%H:%M:%SZ<span class="k">)</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span>--vpc-endpoint-type<span class="w"> </span>Interface<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span>--service-name<span class="w"> </span>com.amazonaws.us-east-1.s3<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">  </span>--subnet-ids<span class="w"> </span>subnet-evs-xxx<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">  </span>--security-group-ids<span class="w"> </span>sg-evs-xxx
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1"># Route 53 — DNS for VCF components</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># Create private hosted zone for vcf.internal</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># Associate with EVS VPC</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>aws<span class="w"> </span>route53<span class="w"> </span>create-hosted-zone<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="w">  </span>--name<span class="w"> </span>vcf.internal<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="w">  </span>--vpc<span class="w"> </span><span class="nv">VPCRegion</span><span class="o">=</span>us-east-1,VPCId<span class="o">=</span>vpc-evs-xxx<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="w">  </span>--caller-reference<span class="w"> </span><span class="k">$(</span>date<span class="w"> </span>+%s<span class="k">)</span>
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="c1"># IAM — EVS service role</span>
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="c1"># EVS creates an IAM service-linked role: AWSServiceRoleForAmazonEVS</span>
+<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="c1"># Do not delete this role — EVS uses it for host lifecycle management</span>
+<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>
+<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a><span class="c1"># CloudWatch — EVS has no host-metric namespace; use AWS/EC2 status-check</span>
+<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a><span class="c1"># metrics for host instances (see Monitoring Integration above)</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>{
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>    "VpcEndpoint": {
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>        "VpcEndpointId": "vpce-0a1b2c3d4e5f6g7h8",
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>        "VpcId": "vpc-evs-xxx",
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>        "ServiceName": "com.amazonaws.us-east-1.s3",
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>        "State": "available",
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>        "RouteTableIds": [
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>            "rtb-evs-workload"
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>        ],
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>        "CreationTimestamp": "2024-01-15T14:32:18.000Z"
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>    }
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>}
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>{
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>    "HostedZone": {
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>        "Id": "/hostedzone/Z0A1B2C3D4E5F6",
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>        "Name": "vcf.internal.",
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>        "CallerReference": "1705334538",
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>        "Config": {
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>            "PrivateZone": true
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>        },
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>        "ResourceRecordSetCount": 2
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>    },
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>    "ChangeInfo": {
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>        "Id": "/change/C2ABCD1234EF5",
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>        "Status": "PENDING",
-<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>        "SubmittedAt": "2024-01-15T14:32:40.000Z"
-<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>    }
-<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>}
-<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a>{
-<a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a>    "Datapoints": [
-<a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a>        {
-<a id="__codelineno-7-32" name="__codelineno-7-32" href="#__codelineno-7-32"></a>            "Timestamp": "2024-01-15T14:00:00Z",
-<a id="__codelineno-7-33" name="__codelineno-7-33" href="#__codelineno-7-33"></a>            "Average": 1.0,
-<a id="__codelineno-7-34" name="__codelineno-7-34" href="#__codelineno-7-34"></a>            "Unit": "Count"
-<a id="__codelineno-7-35" name="__codelineno-7-35" href="#__codelineno-7-35"></a>        },
-<a id="__codelineno-7-36" name="__codelineno-7-36" href="#__codelineno-7-36"></a>        {
-<a id="__codelineno-7-37" name="__codelineno-7-37" href="#__codelineno-7-37"></a>            "Timestamp": "2024-01-15T14:05:00Z",
-<a id="__codelineno-7-38" name="__codelineno-7-38" href="#__codelineno-7-38"></a>            "Average": 1.0,
-<a id="__codelineno-7-39" name="__codelineno-7-39" href="#__codelineno-7-39"></a>            "Unit": "Count"
-<a id="__codelineno-7-40" name="__codelineno-7-40" href="#__codelineno-7-40"></a>        }
-<a id="__codelineno-7-41" name="__codelineno-7-41" href="#__codelineno-7-41"></a>    ],
-<a id="__codelineno-7-42" name="__codelineno-7-42" href="#__codelineno-7-42"></a>    "Label": "HostStatus"
-<a id="__codelineno-7-43" name="__codelineno-7-43" href="#__codelineno-7-43"></a>}
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies; see https://docs.aws.amazon.com/cli/latest/reference/ec2/create-vpc-endpoint.html
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>and https://docs.aws.amazon.com/cli/latest/reference/route53/create-hosted-zone.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9117,10 +9029,6 @@ EVS integration with on-premises infrastructure via HCX and Direct Connect, AWS 
 <tr>
 <td><code>An error occurred (InvalidInput) when calling the CreateHostedZone operation: Invalid VPC association</code></td>
 <td>Ensure the VPC ID exists in the specified region and the VPC has DNS support enabled.</td>
-</tr>
-<tr>
-<td><code>An error occurred (InvalidParameterValue) when calling the GetMetricStatistics operation: The parameter StartTime must be before EndTime</code></td>
-<td>Verify the system clock is correct and that the <code>-v-1H</code> date offset syntax is supported on your OS (use <code>date -u -d '1 hour ago'</code> on Linux instead).</td>
 </tr>
 </tbody>
 </table>
@@ -9152,7 +9060,7 @@ EVS integration with on-premises infrastructure via HCX and Direct Connect, AWS 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

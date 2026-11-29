@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Learning Path", "url": "https://chrisanastasiadis.com/automation/terraform/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for HashiCorp Terraform. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Learning Path", "url": "https://chrisanastasiadis.com/automation/terraform/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for HashiCorp Terraform. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-11-29", "datePublished": "2026-06-13"}</script>
   
 
   
@@ -7121,7 +7121,7 @@
 <div class="kb-summary">
 Recommended reading order for HashiCorp Terraform. Follow these stages in order to build a complete mental model before working with it in production.
 
-*Applies to: Terraform 1.x*
+*Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
 </div>
 
 <p><img alt="Terraform — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-3070ed01-b8fb-39d5-add4-fc104417d747.svg" />
@@ -7138,15 +7138,15 @@ Recommended reading order for HashiCorp Terraform. Follow these stages in order 
 <p><strong>Read in this order</strong>:</p>
 <ul>
 <li><a href="../architecture/how-it-works/">How It Works</a> — providers, resources, data sources, the state file lifecycle (refresh → plan → apply), and the resource dependency graph that determines operation order</li>
-<li><a href="../architecture/design-standards/">Design Standards</a> — module structure and calling conventions, workspace conventions, remote state backends (S3+DynamoDB, Terraform Cloud, AzureRM), and variable/output patterns</li>
-<li><a href="../architecture/integrations/">Integrations</a> — Terraform Cloud/Enterprise as a remote execution backend, VCS-driven run triggers, and Sentinel policy-as-code enforcement on every plan</li>
+<li><a href="../architecture/design-standards/">Design Standards</a> — module structure and calling conventions, workspace conventions, remote state backends (S3, HCP Terraform, AzureRM), and variable/output patterns</li>
+<li><a href="../architecture/integrations/">Integrations</a> — HCP Terraform / Terraform Enterprise as a remote execution backend, VCS-driven run triggers, and Sentinel policy-as-code enforcement on every plan</li>
 </ul>
 <p><strong>Key concepts before moving on</strong>:</p>
 <ul>
 <li>The state file is Terraform's source of truth — if it diverges from reality, <code>plan</code> will try to converge, potentially destroying resources</li>
 <li><code>terraform plan</code> never changes infrastructure; <code>terraform apply</code> does — always review the plan output before confirming</li>
 <li>Modules are reusable units of configuration; root modules call child modules and pass inputs via variables</li>
-<li>State locking (DynamoDB for S3 backend) prevents concurrent <code>apply</code> operations from corrupting the state file</li>
+<li>State locking (S3 lock file via <code>use_lockfile</code>; DynamoDB locking is deprecated) prevents concurrent <code>apply</code> operations from corrupting the state file</li>
 </ul>
 <p><strong>Why first</strong>: Terraform's state model is the source of truth for everything it manages. Understanding it before writing code prevents drift, accidental destroys, and state corruption that is difficult to recover from.</p>
 <hr />
@@ -7168,11 +7168,11 @@ Recommended reading order for HashiCorp Terraform. Follow these stages in order 
 <p><strong>Goal</strong>: Run Terraform plans and applies safely, detect configuration drift, and manage the state file without corruption.</p>
 <p><strong>Read in this order</strong>:</p>
 <ul>
-<li><a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift; <code>terraform plan</code> for drift detection, workspace state consistency checks, backend connectivity verification, and Terraform Cloud workspace run history</li>
-<li><a href="../operations/cli-reference/">CLI Reference</a> — <code>init</code>, <code>plan</code>, <code>apply</code>, <code>destroy</code>, <code>state list</code>, <code>state show</code>, <code>state mv</code>, <code>state rm</code>, <code>import</code>, <code>output</code>, <code>workspace</code>, and <code>taint</code> command patterns</li>
+<li><a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift; <code>terraform plan</code> for drift detection, workspace state consistency checks, backend connectivity verification, and HCP Terraform workspace run history</li>
+<li><a href="../operations/cli-reference/">CLI Reference</a> — <code>init</code>, <code>plan</code>, <code>apply</code>, <code>destroy</code>, <code>state list</code>, <code>state show</code>, <code>state mv</code>, <code>state rm</code>, <code>import</code>, <code>output</code>, and <code>workspace</code> command patterns (<code>taint</code> is deprecated in favour of <code>terraform apply -replace=ADDRESS</code>)</li>
 <li><a href="../operations/procedures/">Procedures</a> — importing existing resources with <code>terraform import</code>, removing orphaned state entries with <code>state rm</code>, targeted applies with <code>-target</code>, and module refactoring without destroying resources</li>
-<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — S3 versioning for state file backup, Terraform Cloud state history, manual state file backup before risky operations, and state recovery from S3 versions</li>
-<li><a href="../operations/scripts/">Scripts</a> — plan/apply pipeline wrapper scripts, drift detection scheduled jobs, cost estimation via Infracost integration, and workspace listing/reporting automation</li>
+<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — S3 versioning for state file backup, HCP Terraform state history, manual state file backup before risky operations, and state recovery from S3 versions</li>
+<li><a href="../operations/scripts/">Scripts</a> — a Windows plan/apply batch wrapper and a PowerShell state-audit script</li>
 </ul>
 <p><strong>Daily rhythm</strong>: Check workspace run history → <code>terraform plan</code> for drift → review any pending applies → verify state backend health.</p>
 <hr />
@@ -7180,9 +7180,9 @@ Recommended reading order for HashiCorp Terraform. Follow these stages in order 
 <p><strong>Goal</strong>: Protect sensitive state data, enforce code review for all infrastructure changes, and prevent unauthorised applies.</p>
 <p><strong>Read</strong>:</p>
 <ul>
-<li><a href="../security/access-control/">Access Control</a> — Terraform Cloud team permissions (read/plan/apply), remote state access policies (S3 bucket policy), variable set scoping to specific workspaces</li>
+<li><a href="../security/access-control/">Access Control</a> — HCP Terraform team permissions (read/plan/apply), remote state access policies (S3 bucket policy), variable set scoping to specific workspaces</li>
 <li><a href="../security/authentication/">Authentication</a> — provider credential injection via environment variables, OIDC for GitHub Actions and GitLab CI runners (no long-lived keys), and HashiCorp Vault dynamic credentials for AWS/Azure</li>
-<li><a href="../security/encryption/">Encryption</a> — state file encryption at rest in S3 (SSE-KMS) or Terraform Cloud (AES-256), sensitive variable masking in Terraform Cloud, and <code>sensitive = true</code> on outputs that contain secrets</li>
+<li><a href="../security/encryption/">Encryption</a> — state file encryption at rest in S3 (SSE-KMS) or HCP Terraform, sensitive variable masking in HCP Terraform, and <code>sensitive = true</code> on outputs that contain secrets</li>
 <li><a href="../security/hardening/">Hardening</a> — Sentinel policies for mandatory tagging and resource type allowlisting, <code>required_providers</code> version constraints to prevent supply chain surprises, and <code>prevent_destroy</code> lifecycle guards on critical resources</li>
 </ul>
 <hr />
@@ -7224,7 +7224,7 @@ Recommended reading order for HashiCorp Terraform. Follow these stages in order 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

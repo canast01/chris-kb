@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/backup/products/veeam/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-07-02", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/backup/products/veeam/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-29", "datePublished": "2026-06-04"}</script>
   
 
   
@@ -7402,17 +7402,17 @@ onboarding, proxy and repository configuration, and first-job validation.</p>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
 <h3 id="hardware-and-os">Hardware and OS<a class="headerlink" href="#hardware-and-os" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Windows Server 2019 or 2022 (Standard or Datacenter), 64-bit</li>
-<li>Minimum 4 vCPU, 8 GB RAM for the VBR server; 16 GB+ recommended for production</li>
-<li>100 GB free disk for VBR installation and temporary files</li>
-<li>Separate volume recommended for the backup catalog (default: <code>C:\VBRCatalog</code>)</li>
+<li>v13 ships as the Linux-based Veeam Software Appliance (ISO/OVA) or as a Windows installer</li>
+<li>Windows-based backup server: 64-bit Windows Server 2016, 2019, 2022 or 2025</li>
+<li>Minimum 8 cores (vCPUs) and 16 GB RAM plus 500 MB RAM per concurrent job (both appliance and Windows)</li>
+<li>Windows disk space: 5 GB for the product, 10 GB per 100 VMs for the guest file system catalog, at least 100 GB recommended for the Instant VM Recovery cache, at least 10 GB for logs</li>
+<li>Source: <a href="https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements_backup_server.html">https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements_backup_server.html</a></li>
 </ul>
 <h3 id="sql-server">SQL Server<a class="headerlink" href="#sql-server" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Veeam bundles Microsoft SQL Server 2019 Express (10 GB DB limit)</li>
-<li>For production, use an existing SQL Server 2016 or later instance</li>
-<li>Create a dedicated database (<code>VeeamBackup</code>) or let the installer create it</li>
-<li>VBR service account needs <code>db_owner</code> on the VeeamBackup database</li>
+<li>v13 setup includes PostgreSQL 17 (the installer can create a new instance with a <code>VeeamBackup</code> database); PostgreSQL 14.x/15.x are also supported</li>
+<li>Microsoft SQL Server 2016–2025 (existing instance only) is supported for Windows-based backup servers; Express editions are size-limited (50 GB for SQL Server 2025 Express, 10 GB for earlier Express versions)</li>
+<li>Case-sensitive SQL collations are not supported</li>
 </ul>
 <h3 id="network-ports">Network Ports<a class="headerlink" href="#network-ports" title="Permanent link">&para;</a></h3>
 <table>
@@ -7425,19 +7425,14 @@ onboarding, proxy and repository configuration, and first-job validation.</p>
 </thead>
 <tbody>
 <tr>
-<td>9392</td>
+<td>443</td>
 <td>TCP</td>
-<td>VBR console to VBR server (default management)</td>
+<td>v13: console, Web UI and REST API to the backup server (v12: 9392 + 9420 console, 9419 REST)</td>
 </tr>
 <tr>
-<td>9401</td>
+<td>6162, 2500–3300</td>
 <td>TCP</td>
-<td>REST API (Veeam Backup Enterprise Manager / REST clients)</td>
-</tr>
-<tr>
-<td>2500–3300</td>
-<td>TCP</td>
-<td>Data mover ports between proxy, repository, and VBR server</td>
+<td>Veeam Data Mover between proxy, repository, and backup server (2500–3300 is failover)</td>
 </tr>
 <tr>
 <td>443</td>
@@ -7447,52 +7442,41 @@ onboarding, proxy and repository configuration, and first-job validation.</p>
 <tr>
 <td>902</td>
 <td>TCP</td>
-<td>ESXi host management (NBD transport)</td>
+<td>ESXi host data transfer</td>
 </tr>
 <tr>
 <td>6160</td>
 <td>TCP</td>
-<td>Veeam Installer Service on managed Windows servers</td>
-</tr>
-<tr>
-<td>6162</td>
-<td>TCP</td>
-<td>Veeam Data Mover on Linux servers</td>
+<td>Veeam Installer Service on managed Windows and Linux servers</td>
 </tr>
 </tbody>
 </table>
+<p>See <a href="../architecture/ports/">Veeam — Ports</a> for the full list.</p>
 <h3 id="domain-and-service-accounts">Domain and Service Accounts<a class="headerlink" href="#domain-and-service-accounts" title="Permanent link">&para;</a></h3>
 <ul>
 <li>VBR server must be domain-joined (or workgroup with consistent local accounts)</li>
-<li>Create a dedicated service account (e.g. <code>SVC-Veeam</code>) with:</li>
-<li>Local Administrator on the VBR server</li>
-<li>Local Administrator on all proxy and repository servers</li>
-<li>Read-only or backup-operator role on vCenter (or higher if using guest interaction)</li>
+<li>The Veeam Backup Service runs as LOCAL SYSTEM by default; if you use a custom account, it needs the permissions in Veeam's "Permissions for Veeam Backup &amp; Replication Services" topic</li>
+<li>Use a dedicated vCenter account that holds the vSphere privileges required by Veeam (see the Veeam permissions reference for your version) — a read-only role is not sufficient for backup</li>
 <li>DNS resolution for all target hosts must be forward and reverse resolvable</li>
 </ul>
 <hr />
 <h2 id="install-veeam-backup-replication-server">Install Veeam Backup &amp; Replication Server<a class="headerlink" href="#install-veeam-backup-replication-server" title="Permanent link">&para;</a></h2>
 <h3 id="step-1-obtain-the-iso">Step 1 — Obtain the ISO<a class="headerlink" href="#step-1-obtain-the-iso" title="Permanent link">&para;</a></h3>
 <ol>
-<li>Download <code>VeeamBackup_12.x.iso</code> from the Veeam customer portal or
-   the free trial page at <code>veeam.com/downloads</code>.</li>
+<li>Download the latest Veeam Backup &amp; Replication installation image from the
+   Download Veeam Products page (my.veeam.com or <code>veeam.com/downloads</code>).</li>
 <li>Mount the ISO on the Windows Server target (double-click or use
    <code>Mount-DiskImage</code> in PowerShell).</li>
 </ol>
 <h3 id="step-2-launch-the-installer">Step 2 — Launch the Installer<a class="headerlink" href="#step-2-launch-the-installer" title="Permanent link">&para;</a></h3>
 <ol>
-<li>Open the mounted ISO root and run <code>Setup.exe</code>.</li>
-<li>The Veeam Backup &amp; Replication setup hub opens.</li>
-<li>Click <strong>Install</strong> under <em>Veeam Backup &amp; Replication</em>.</li>
+<li>Autorun opens a splash screen; if Autorun is disabled, run <code>Setup.exe</code> from the image.</li>
+<li>In the splash screen, click <strong>Install</strong>.</li>
 </ol>
 <h3 id="step-3-select-components">Step 3 — Select Components<a class="headerlink" href="#step-3-select-components" title="Permanent link">&para;</a></h3>
-<p>On the component selection screen, choose:</p>
-<ul>
-<li><strong>Veeam Backup &amp; Replication</strong> (required)</li>
-<li><strong>Veeam Backup Catalog</strong> (required; powers instant file-level search)</li>
-<li><strong>Veeam Backup &amp; Replication Console</strong> (install on VBR server; also installable remotely)</li>
-<li><strong>Veeam REST API</strong> (required for automation and Enterprise Manager integration)</li>
-</ul>
+<p>At the <strong>Select Veeam Backup &amp; Replication Component</strong> step, select
+<strong>Install Veeam Backup &amp; Replication</strong>
+(<a href="https://helpcenter.veeam.com/docs/vbr/userguide/install_vbr_select_component.html">https://helpcenter.veeam.com/docs/vbr/userguide/install_vbr_select_component.html</a>).</p>
 <h3 id="step-4-license">Step 4 — License<a class="headerlink" href="#step-4-license" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Enter your license file (<code>.lic</code>) or select <em>Free</em> for the Community Edition.</li>
@@ -7501,14 +7485,15 @@ onboarding, proxy and repository configuration, and first-job validation.</p>
 </ul>
 <h3 id="step-5-sql-configuration">Step 5 — SQL Configuration<a class="headerlink" href="#step-5-sql-configuration" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Select an existing SQL instance or accept the bundled SQL Express.</li>
-<li>For an existing instance: enter <code>SERVER\INSTANCE</code> and credentials.</li>
-<li>The installer creates the <code>VeeamBackup</code> database automatically.</li>
+<li>Choose the database engine: <strong>PostgreSQL</strong> (install a new instance or use an existing one, <code>HOSTNAME:PORT</code>) or <strong>Microsoft SQL Server</strong> (existing instance only, <code>HOSTNAME\INSTANCE</code>).</li>
+<li>Select Windows or native database authentication.</li>
+<li>A new PostgreSQL instance is created with a database named <code>VeeamBackup</code>
+  (<a href="https://helpcenter.veeam.com/docs/vbr/userguide/install_vbr_sql.html">https://helpcenter.veeam.com/docs/vbr/userguide/install_vbr_sql.html</a>).</li>
 </ul>
 <h3 id="step-6-service-account">Step 6 — Service Account<a class="headerlink" href="#step-6-service-account" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Enter the VBR service account (<code>DOMAIN\SVC-Veeam</code>) and password.</li>
-<li>The installer grants the account required local privileges automatically.</li>
+<li>The Veeam Backup Service runs as <strong>LOCAL SYSTEM</strong> by default (recommended), or as a custom <code>DOMAIN\USERNAME</code> account; gMSA is not supported
+  (<a href="https://helpcenter.veeam.com/docs/vbr/userguide/install_vbr_account.html">https://helpcenter.veeam.com/docs/vbr/userguide/install_vbr_account.html</a>).</li>
 </ul>
 <h3 id="step-7-complete-installation">Step 7 — Complete Installation<a class="headerlink" href="#step-7-complete-installation" title="Permanent link">&para;</a></h3>
 <ul>
@@ -7527,8 +7512,8 @@ onboarding, proxy and repository configuration, and first-job validation.</p>
 <ol>
 <li>Click <strong>Add Server</strong> → <strong>VMware vSphere</strong> → <strong>vCenter Server</strong>.</li>
 <li>Enter the vCenter FQDN or IP address.</li>
-<li>Enter credentials (a dedicated read/backup-operator account is sufficient for
-   inventory; use admin rights if enabling guest interaction features).</li>
+<li>Enter credentials for the dedicated vCenter account that holds the privileges
+   Veeam requires for backup and restore.</li>
 <li>Click <strong>Next</strong> → accept the certificate fingerprint.</li>
 </ol>
 <h3 id="step-3-scan-inventory">Step 3 — Scan Inventory<a class="headerlink" href="#step-3-scan-inventory" title="Permanent link">&para;</a></h3>
@@ -7577,7 +7562,7 @@ onboarding, proxy and repository configuration, and first-job validation.</p>
 </table>
 <ul>
 <li>Choose the appropriate mode or set to <strong>Automatic</strong> to let VBR decide.</li>
-<li>Set the <strong>Maximum concurrent tasks</strong> (typically 2–4 per proxy core).</li>
+<li>Set <strong>Max concurrent tasks</strong> — the recommended value is calculated automatically; Veeam's example is up to 8 tasks for a 4-core CPU and 16 for an 8-core CPU (one task per VM disk).</li>
 </ul>
 <h3 id="step-3-linux-proxy-optional">Step 3 — Linux Proxy (Optional)<a class="headerlink" href="#step-3-linux-proxy-optional" title="Permanent link">&para;</a></h3>
 <p>For Linux-based proxies (higher throughput, lower cost):</p>
@@ -7699,9 +7684,10 @@ onboarding, proxy and repository configuration, and first-job validation.</p>
 </ol>
 <h3 id="step-3-repository-health-check">Step 3 — Repository Health Check<a class="headerlink" href="#step-3-repository-health-check" title="Permanent link">&para;</a></h3>
 <ul>
-<li>In VBR Console, right-click the repository → <strong>Check</strong> → confirm no corrupted
-  restore points.</li>
-<li>Verify free space is above 20% (below 10% triggers job failures).</li>
+<li>In the backup job settings, <strong>Storage → Advanced → Maintenance</strong>, enable the periodic
+  health check for the latest restore point
+  (<a href="https://helpcenter.veeam.com/docs/vbr/userguide/backup_job_advanced_maintenance_vm.html">https://helpcenter.veeam.com/docs/vbr/userguide/backup_job_advanced_maintenance_vm.html</a>).</li>
+<li>Verify repository free space against your capacity threshold (for example, above 20%).</li>
 </ul>
 <h3 id="step-4-confirm-notifications">Step 4 — Confirm Notifications<a class="headerlink" href="#step-4-confirm-notifications" title="Permanent link">&para;</a></h3>
 <ul>
@@ -7754,7 +7740,7 @@ onboarding, proxy and repository configuration, and first-job validation.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 2, 2026 01:09:10 UTC"><span class="timeago" datetime="2026-07-02T01:09:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 2, 2026 01:09:10 UTC">2026-07-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

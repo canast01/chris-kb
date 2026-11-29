@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS — Deploy", "url": "https://chrisanastasiadis.com/cloud/aws/evs/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS console or CLI, initial VCF configuration, HCX deployment, network extension...", "dateModified": "2026-11-23", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon EVS — Deploy", "url": "https://chrisanastasiadis.com/cloud/aws/evs/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS console or CLI, initial VCF configuration, HCX deployment, network extension...", "dateModified": "2026-11-29", "datePublished": "2026-06-07"}</script>
   
 
   
@@ -8346,7 +8346,7 @@
 <div class="kb-summary">
 EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS console or CLI, initial VCF configuration, HCX deployment, network extension, and post-deploy validation checklist.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 
 <p><img alt="Amazon EVS — Deploy diagram: Plan, Prerequisites, Create EVS Cluster (AWS CLI), VCF Initial Configuration, HCX Deployment (On-Premises Side)" src="kroki-generated-f720eb56-b524-39a8-8c91-297daf41e81c.svg" /></p>
@@ -8361,29 +8361,14 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 <p><img alt="Amazon EVS — Deploy — Diagram" src="../../../../assets/cloud-aws-evs-deploy-diagram.svg" /></p>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
 <h3 id="aws-account-prerequisites">AWS Account Prerequisites<a class="headerlink" href="#aws-account-prerequisites" title="Permanent link">&para;</a></h3>
-<p>Before submitting a cluster creation request, verify that your account has sufficient capacity for <code>i4i.metal</code> instances. The default quota is 0 in most regions. Request the quota increase early — AWS typically takes 1-3 business days to approve i4i.metal increases.</p>
+<p>Before submitting an environment creation request, check two quotas (<a href="https://docs.aws.amazon.com/evs/latest/userguide/service-quotas-evs.html">Service quotas for Amazon EVS</a>): the EVS <strong>Host count per EVS environment</strong> quota (default 5, adjustable) and the EC2 <strong>Running On-Demand Standard instances</strong> quota, which is measured in vCPUs — each i4i.metal host uses 128 vCPUs, so four hosts need 512 vCPUs. Request increases early.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>service-quotas<span class="w"> </span>request-service-quota-increase<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--service-code<span class="w"> </span>ec2<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--quota-code<span class="w"> </span>L-34B43A08<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--desired-value<span class="w"> </span><span class="m">6</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--quota-code<span class="w"> </span>L-1216C47A<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--desired-value<span class="w"> </span><span class="m">512</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--region<span class="w"> </span>us-east-1
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>{
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    "RequestedQuota": {
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>        "Id": "sq-req-0a7f8c2e9b1d4f6a",
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>        "ServiceCode": "ec2",
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>        "ServiceName": "Amazon Elastic Compute Cloud",
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>        "QuotaCode": "L-34B43A08",
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>        "QuotaName": "Running On-Demand Standard instances",
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>        "DesiredValue": 6.0,
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        "Status": "PENDING",
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>        "CreatedDate": 1704067200.0,
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>        "LastUpdatedDate": 1704067200.0,
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>        "Requester": "arn:aws:iam::123456789012:user/admin-user",
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>        "QuotaArn": "arn:aws:service-quotas:us-east-1:123456789012:ec2/L-34B43A08",
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>        "GlobalQuota": false
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    }
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>}
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies; see https://docs.aws.amazon.com/cli/latest/reference/service-quotas/request-service-quota-increase.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8400,7 +8385,7 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 <td>Add the <code>servicequotas:RequestServiceQuotaIncrease</code> IAM permission to the user or role.</td>
 </tr>
 <tr>
-<td><code>An error occurred (InvalidParameterException) when calling the RequestServiceQuotaIncrease operation: Invalid quota code: L-34B43A08</code></td>
+<td><code>An error occurred (InvalidParameterException) when calling the RequestServiceQuotaIncrease operation: Invalid quota code: L-1216C47A</code></td>
 <td>Verify the quota code is correct by running <code>aws service-quotas list-service-quotas --service-code ec2 --region us-east-1</code>.</td>
 </tr>
 <tr>
@@ -8439,7 +8424,7 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 </table>
 </div>
 <h3 id="networking-prerequisites">Networking Prerequisites<a class="headerlink" href="#networking-prerequisites" title="Permanent link">&para;</a></h3>
-<p>The VPC must have DNS resolution and DNS hostnames enabled. EVS relies on AWS-provided DNS for internal service discovery during bootstrapping.</p>
+<p>The VPC must be IPv4, /22 or larger, in one Availability Zone, and have DNS resolution and DNS hostnames enabled. Its DHCP option set must provide a domain name, two reachable DNS servers that hold the A/PTR records for every host and VCF appliance, and NTP (<a href="https://docs.aws.amazon.com/evs/latest/userguide/network-dhcp-dns-ntp.html">Configure DNS and NTP</a>). EVS creates the 10 VLAN subnets itself; you create the service access subnet. EVS also requires a NAT gateway for outbound internet access and a transit gateway for on-premises connectivity (<a href="https://docs.aws.amazon.com/evs/latest/userguide/plan-network-supported.html">Supported network configurations</a>).</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Create VPC with DNS enabled</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-vpc<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--cidr-block<span class="w"> </span><span class="m">10</span>.0.0.0/16<span class="w"> </span><span class="se">\</span>
@@ -8448,155 +8433,41 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>aws<span class="w"> </span>ec2<span class="w"> </span>modify-vpc-attribute<span class="w"> </span>--vpc-id<span class="w"> </span>vpc-xxx<span class="w"> </span>--enable-dns-support
 <a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>aws<span class="w"> </span>ec2<span class="w"> </span>modify-vpc-attribute<span class="w"> </span>--vpc-id<span class="w"> </span>vpc-xxx<span class="w"> </span>--enable-dns-hostnames
 <a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Set DHCP options to point to your DNS server (required for VCF name resolution)</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Set DHCP options: two DNS servers that hold your VCF records, domain, NTP</span>
 <a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-dhcp-options<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span>--dhcp-configurations<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">    </span><span class="s2">"Key=domain-name-servers,Values=[10.0.0.2,169.254.169.253]"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">    </span><span class="s2">"Key=domain-name,Values=[vcf.internal]"</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>aws<span class="w"> </span>ec2<span class="w"> </span>associate-dhcp-options<span class="w"> </span>--dhcp-options-id<span class="w"> </span>dopt-xxx<span class="w"> </span>--vpc-id<span class="w"> </span>vpc-xxx
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="c1"># Create required subnets</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-subnet<span class="w"> </span>--vpc-id<span class="w"> </span>vpc-xxx<span class="w"> </span>--cidr-block<span class="w"> </span><span class="m">10</span>.0.0.0/20<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="w">  </span>--availability-zone<span class="w"> </span>us-east-1a<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="w">  </span>--tag-specifications<span class="w"> </span><span class="s1">'ResourceType=subnet,Tags=[{Key=Name,Value=evs-management}]'</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-subnet<span class="w"> </span>--vpc-id<span class="w"> </span>vpc-xxx<span class="w"> </span>--cidr-block<span class="w"> </span><span class="m">10</span>.0.16.0/20<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="w">  </span>--availability-zone<span class="w"> </span>us-east-1a<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="w">  </span>--tag-specifications<span class="w"> </span><span class="s1">'ResourceType=subnet,Tags=[{Key=Name,Value=evs-vtep}]'</span>
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="c1"># Internet gateway — required for initial ESXi host provisioning even if you use Direct Connect</span>
-<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-internet-gateway<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="w">  </span>--tag-specifications<span class="w"> </span><span class="s1">'ResourceType=internet-gateway,Tags=[{Key=Name,Value=evs-igw}]'</span>
-<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a>aws<span class="w"> </span>ec2<span class="w"> </span>attach-internet-gateway<span class="w"> </span>--internet-gateway-id<span class="w"> </span>igw-xxx<span class="w"> </span>--vpc-id<span class="w"> </span>vpc-xxx
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">    </span><span class="s2">"Key=domain-name-servers,Values=10.0.0.53,10.0.1.53"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">    </span><span class="s2">"Key=domain-name,Values=vcf.internal"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">    </span><span class="s2">"Key=ntp-servers,Values=169.254.169.123"</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>aws<span class="w"> </span>ec2<span class="w"> </span>associate-dhcp-options<span class="w"> </span>--dhcp-options-id<span class="w"> </span>dopt-xxx<span class="w"> </span>--vpc-id<span class="w"> </span>vpc-xxx
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="c1"># Create the service access subnet (EVS creates the VLAN subnets itself)</span>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-subnet<span class="w"> </span>--vpc-id<span class="w"> </span>vpc-xxx<span class="w"> </span>--cidr-block<span class="w"> </span><span class="m">10</span>.0.0.0/24<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="w">  </span>--availability-zone<span class="w"> </span>us-east-1a<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="w">  </span>--tag-specifications<span class="w"> </span><span class="s1">'ResourceType=subnet,Tags=[{Key=Name,Value=evs-service-access}]'</span>
+<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>
+<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="c1"># Internet gateway + NAT gateway — EVS requires a NAT gateway for outbound internet</span>
+<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-internet-gateway<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="w">  </span>--tag-specifications<span class="w"> </span><span class="s1">'ResourceType=internet-gateway,Tags=[{Key=Name,Value=evs-igw}]'</span>
+<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>aws<span class="w"> </span>ec2<span class="w"> </span>attach-internet-gateway<span class="w"> </span>--internet-gateway-id<span class="w"> </span>igw-xxx<span class="w"> </span>--vpc-id<span class="w"> </span>vpc-xxx
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>{
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    "Vpc": {
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>        "VpcId": "vpc-0a7f3c2e1b9d4f6a8",
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>        "CidrBlock": "10.0.0.0/16",
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>        "State": "available",
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>        "IsDefault": false,
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>        "Tags": [
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>            {
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>                "Key": "Name",
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>                "Value": "evs-vpc"
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>            }
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>        ]
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>    }
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>}
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>(no output — command completes silently)
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>(no output — command completes silently)
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>{
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>    "DhcpOptions": {
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>        "DhcpOptionsId": "dopt-0c5a8e2f1b3d7a9c4",
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>        "DhcpConfigurations": [
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>            {
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>                "Key": "domain-name-servers",
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>                "Values": [
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>                    {
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>                        "Value": "10.0.0.2"
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>                    },
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>                    {
-<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a>                        "Value": "169.254.169.253"
-<a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a>                    }
-<a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a>                ]
-<a id="__codelineno-5-31" name="__codelineno-5-31" href="#__codelineno-5-31"></a>            },
-<a id="__codelineno-5-32" name="__codelineno-5-32" href="#__codelineno-5-32"></a>            {
-<a id="__codelineno-5-33" name="__codelineno-5-33" href="#__codelineno-5-33"></a>                "Key": "domain-name",
-<a id="__codelineno-5-34" name="__codelineno-5-34" href="#__codelineno-5-34"></a>                "Values": [
-<a id="__codelineno-5-35" name="__codelineno-5-35" href="#__codelineno-5-35"></a>                    {
-<a id="__codelineno-5-36" name="__codelineno-5-36" href="#__codelineno-5-36"></a>                        "Value": "vcf.internal"
-<a id="__codelineno-5-37" name="__codelineno-5-37" href="#__codelineno-5-37"></a>                    }
-<a id="__codelineno-5-38" name="__codelineno-5-38" href="#__codelineno-5-38"></a>                ]
-<a id="__codelineno-5-39" name="__codelineno-5-39" href="#__codelineno-5-39"></a>            }
-<a id="__codelineno-5-40" name="__codelineno-5-40" href="#__codelineno-5-40"></a>        ]
-<a id="__codelineno-5-41" name="__codelineno-5-41" href="#__codelineno-5-41"></a>    }
-<a id="__codelineno-5-42" name="__codelineno-5-42" href="#__codelineno-5-42"></a>}
-<a id="__codelineno-5-43" name="__codelineno-5-43" href="#__codelineno-5-43"></a>{
-<a id="__codelineno-5-44" name="__codelineno-5-44" href="#__codelineno-5-44"></a>    "AssociationId": "dopt-assoc-0f2e8b1a3c5d7g9h2"
-<a id="__codelineno-5-45" name="__codelineno-5-45" href="#__codelineno-5-45"></a>}
-<a id="__codelineno-5-46" name="__codelineno-5-46" href="#__codelineno-5-46"></a>{
-<a id="__codelineno-5-47" name="__codelineno-5-47" href="#__codelineno-5-47"></a>    "Subnet": {
-<a id="__codelineno-5-48" name="__codelineno-5-48" href="#__codelineno-5-48"></a>        "SubnetId": "subnet-0e4b2c1f8a3d5g7h9",
-<a id="__codelineno-5-49" name="__codelineno-5-49" href="#__codelineno-5-49"></a>        "VpcId": "vpc-0a7f3c2e1b9d4f6a8",
-<a id="__codelineno-5-50" name="__codelineno-5-50" href="#__codelineno-5-50"></a>        "CidrBlock": "10.0.0.0/20",
-<a id="__codelineno-5-51" name="__codelineno-5-51" href="#__codelineno-5-51"></a>        "AvailabilityZone": "us-east-1a",
-<a id="__codelineno-5-52" name="__codelineno-5-52" href="#__codelineno-5-52"></a>        "State": "available",
-<a id="__codelineno-5-53" name="__codelineno-5-53" href="#__codelineno-5-53"></a>        "Tags": [
-<a id="__codelineno-5-54" name="__codelineno-5-54" href="#__codelineno-5-54"></a>            {
-<a id="__codelineno-5-55" name="__codelineno-5-55" href="#__codelineno-5-55"></a>                "Key": "Name",
-<a id="__codelineno-5-56" name="__codelineno-5-56" href="#__codelineno-5-56"></a>                "Value": "evs-management"
-<a id="__codelineno-5-57" name="__codelineno-5-57" href="#__codelineno-5-57"></a>            }
-<a id="__codelineno-5-58" name="__codelineno-5-58" href="#__codelineno-5-58"></a>        ]
-<a id="__codelineno-5-59" name="__codelineno-5-59" href="#__codelineno-5-59"></a>    }
-<a id="__codelineno-5-60" name="__codelineno-5-60" href="#__codelineno-5-60"></a>}
-<a id="__codelineno-5-61" name="__codelineno-5-61" href="#__codelineno-5-61"></a>{
-<a id="__codelineno-5-62" name="__codelineno-5-62" href="#__codelineno-5-62"></a>    "Subnet": {
-<a id="__codelineno-5-63" name="__codelineno-5-63" href="#__codelineno-5-63"></a>        "SubnetId": "subnet-0f5c3d2g9b4e6h8i1",
-<a id="__codelineno-5-64" name="__codelineno-5-64" href="#__codelineno-5-64"></a>        "VpcId": "vpc-0a7f3c2e1b9d4f6a8",
-<a id="__codelineno-5-65" name="__codelineno-5-65" href="#__codelineno-5-65"></a>        "CidrBlock": "10.0.16.0/20",
-<a id="__codelineno-5-66" name="__codelineno-5-66" href="#__codelineno-5-66"></a>        "AvailabilityZone": "us-east-1a",
-<a id="__codelineno-5-67" name="__codelineno-5-67" href="#__codelineno-5-67"></a>        "State": "available",
-<a id="__codelineno-5-68" name="__codelineno-5-68" href="#__codelineno-5-68"></a>        "Tags": [
-<a id="__codelineno-5-69" name="__codelineno-5-69" href="#__codelineno-5-69"></a>            {
-<a id="__codelineno-5-70" name="__codelineno-5-70" href="#__codelineno-5-70"></a>                "Key": "Name",
-<a id="__codelineno-5-71" name="__codelineno-5-71" href="#__codelineno-5-71"></a>                "Value": "evs-vtep"
-<a id="__codelineno-5-72" name="__codelineno-5-72" href="#__codelineno-5-72"></a>            }
-<a id="__codelineno-5-73" name="__codelineno-5-73" href="#__codelineno-5-73"></a>        ]
-<a id="__codelineno-5-74" name="__codelineno-5-74" href="#__codelineno-5-74"></a>    }
-<a id="__codelineno-5-75" name="__codelineno-5-75" href="#__codelineno-5-75"></a>}
-<a id="__codelineno-5-76" name="__codelineno-5-76" href="#__codelineno-5-76"></a>{
-<a id="__codelineno-5-77" name="__codelineno-5-77" href="#__codelineno-5-77"></a>    "InternetGateway": {
-<a id="__codelineno-5-78" name="__codelineno-5-78" href="#__codelineno-5-78"></a>        "InternetGatewayId": "igw-0d6e4f3a2b1c8h5i7",
-<a id="__codelineno-5-79" name="__codelineno-5-79" href="#__codelineno-5-79"></a>        "Attachments": [],
-<a id="__codelineno-5-80" name="__codelineno-5-80" href="#__codelineno-5-80"></a>        "Tags": [
-<a id="__codelineno-5-81" name="__codelineno-5-81" href="#__codelineno-5-81"></a>            {
-<a id="__codelineno-5-82" name="__codelineno-5-82" href="#__codelineno-5-82"></a>                "Key": "Name",
-<a id="__codelineno-5-83" name="__codelineno-5-83" href="#__codelineno-5-83"></a>                "Value": "evs-igw"
-<a id="__codelineno-5-84" name="__codelineno-5-84" href="#__codelineno-5-84"></a>            }
-<a id="__codelineno-5-85" name="__codelineno-5-85" href="#__codelineno-5-85"></a>        ]
-<a id="__codelineno-5-86" name="__codelineno-5-86" href="#__codelineno-5-86"></a>    }
-<a id="__codelineno-5-87" name="__codelineno-5-87" href="#__codelineno-5-87"></a>}
-<a id="__codelineno-5-88" name="__codelineno-5-88" href="#__codelineno-5-88"></a>(no output — command completes silently)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies; see https://docs.aws.amazon.com/cli/latest/reference/ec2/create-dhcp-options.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
 <p>**`An error occurred (InvalidVpcID.NotFound) when calling the ModifyVpcAttribute operation: The vpc ID 'vpc-xxx' does</p>
 </div>
 <h3 id="direct-connect-prerequisites">Direct Connect Prerequisites<a class="headerlink" href="#direct-connect-prerequisites" title="Permanent link">&para;</a></h3>
-<p>HCX requires low-latency connectivity between on-premises and EVS. Create a private VIF and attach it to your Virtual Gateway or Transit Gateway before starting HCX deployment. Test connectivity from on-premises to the EVS management subnet before proceeding.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Verify private VIF is in available state</span>
+<p>HCX requires low-latency connectivity between on-premises and EVS. EVS requires a transit gateway for on-premises connectivity: use a transit VIF to a Direct Connect gateway associated with the transit gateway (a private VIF or VGW on the EVS VPC is not supported), and add static TGW routes for the NSX overlay networks. Test connectivity from on-premises to the EVS management subnet before proceeding.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Verify the transit VIF is in available state</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>aws<span class="w"> </span>directconnect<span class="w"> </span>describe-virtual-interfaces<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'virtualInterfaces[?virtualInterfaceType==`private`].[virtualInterfaceId,virtualInterfaceState]'</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'virtualInterfaces[?virtualInterfaceType==`transit`].[virtualInterfaceId,virtualInterfaceState]'</span>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Confirm route is advertised to the EVS management subnet from your VGW</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Confirm the VPC route tables route on-premises prefixes to the transit gateway</span>
 <a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>aws<span class="w"> </span>ec2<span class="w"> </span>describe-route-tables<span class="w"> </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>vpc-id,Values<span class="o">=</span>vpc-xxx<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'RouteTables[].Routes[?GatewayId!=null]'</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'RouteTables[].Routes[?TransitGatewayId!=null]'</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>[
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>    [
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>        "vif-0a7c2e9f1b4d6e2a",
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>        "available"
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    ],
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    [
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>        "vif-1b8d3f0a2c5e7f3b",
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>        "available"
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    ]
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>]
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>[
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>    {
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>        "DestinationCidrBlock": "10.0.0.0/16",
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>        "GatewayId": "vgw-0c9e1a2b3d4f5e6a",
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>        "State": "active",
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>        "Origin": "CreateRouteTable"
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>    },
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>    {
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>        "DestinationCidrBlock": "192.168.0.0/16",
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>        "GatewayId": "vgw-0c9e1a2b3d4f5e6a",
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>        "State": "active",
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>        "Origin": "CreateVpnConnection"
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>    }
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>]
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies; see https://docs.aws.amazon.com/cli/latest/reference/directconnect/describe-virtual-interfaces.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8637,24 +8508,15 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 <a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="w">  </span><span class="p">]</span>
 <a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="p">}</span>
 </code></pre></div>
-<p>Create the EVS service-linked role manually if it does not already exist in the account:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>aws<span class="w"> </span>iam<span class="w"> </span>create-service-linked-role<span class="w"> </span>--aws-service-name<span class="w"> </span>elasticvmwareservice.amazonaws.com
+<p>Amazon EVS creates its service-linked role <code>AWSServiceRoleForAmazonEVS</code> (trusted service <code>evs.amazonaws.com</code>) automatically when you create an environment (<a href="https://docs.aws.amazon.com/evs/latest/userguide/using-service-linked-roles.html">Service-linked roles</a>). Create it manually only if you deleted it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>aws<span class="w"> </span>iam<span class="w"> </span>create-service-linked-role<span class="w"> </span>--aws-service-name<span class="w"> </span>evs.amazonaws.com
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># Verify it was created</span>
 <a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>aws<span class="w"> </span>iam<span class="w"> </span>get-role<span class="w"> </span>--role-name<span class="w"> </span>AWSServiceRoleForAmazonEVS<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'Role.Arn'</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>{
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>    "Role": {
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>        "Path": "/aws-service-role/",
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>        "RoleName": "AWSServiceRoleForAmazonEVS",
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>        "RoleId": "AIDACKCEVSROLE12345678",
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>        "Arn": "arn:aws:iam::123456789012:role/aws-service-role/elasticvmwareservice.amazonaws.com/AWSServiceRoleForAmazonEVS",
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>        "CreateDate": "2024-01-15T14:32:18+00:00",
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>        "AssumeRolePolicyDocument": "%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22Service%22%3A%22elasticvmwareservice.amazonaws.com%22%7D%2C%22Action%22%3A%22sts%3AAssumeRole%22%7D%5D%7D"
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>    }
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>}
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>"arn:aws:iam::123456789012:role/aws-service-role/elasticvmwareservice.amazonaws.com/AWSServiceRoleForAmazonEVS"
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/using-service-linked-roles.html
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>(get-role --query 'Role.Arn' prints the ARN of AWSServiceRoleForAmazonEVS)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8677,13 +8539,13 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 </tbody>
 </table>
 </div>
-<p>Security groups for EVS require specific ports. Create the management SG before cluster creation:</p>
+<p>The <code>--service-access-security-groups</code> option of <code>create-environment</code> takes a security group for the EVS control plane; it should allow DNS (TCP/UDP) to your DNS servers and HTTPS/SSH to the host management and management VM VLAN subnets. Security groups don't apply to the VLAN-subnet ENIs — use network ACLs for those (<a href="https://docs.aws.amazon.com/evs/latest/userguide/evs-env-nacl-cong.html">Create a network ACL</a>). Example security group:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-security-group<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span>--group-name<span class="w"> </span>evs-management-sg<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">  </span>--description<span class="w"> </span><span class="s2">"EVS Management Security Group"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">  </span>--vpc-id<span class="w"> </span>vpc-xxx
 <a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="c1"># Add minimum required ingress rules</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="c1"># Example ingress rules (adjust to the EVS User Guide requirements)</span>
 <a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="nv">SGID</span><span class="o">=</span><span class="k">$(</span>aws<span class="w"> </span>ec2<span class="w"> </span>describe-security-groups<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="w">  </span>--filters<span class="w"> </span><span class="nv">Name</span><span class="o">=</span>group-name,Values<span class="o">=</span>evs-management-sg<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'SecurityGroups[0].GroupId'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span>
@@ -8770,7 +8632,7 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 </tbody>
 </table>
 </div>
-<p>Create the SSH key pair for ESXi DCUI access:</p>
+<p>Create the SSH key pair for host SSH access (DCUI access on EVS is only through the EC2 serial console):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>aws<span class="w"> </span>ec2<span class="w"> </span>create-key-pair<span class="w"> </span>--key-name<span class="w"> </span>evs-cluster-key<span class="w"> </span>--output<span class="w"> </span>text<span class="w"> </span>&gt;<span class="w"> </span>evs-cluster-key.pem
 <a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>chmod<span class="w"> </span><span class="m">400</span><span class="w"> </span>evs-cluster-key.pem
 </code></pre></div>
@@ -8799,75 +8661,28 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 </table>
 </div>
 <h2 id="create-evs-cluster-aws-cli">Create EVS Cluster (AWS CLI)<a class="headerlink" href="#create-evs-cluster-aws-cli" title="Permanent link">&para;</a></h2>
-<p>Submit the cluster with all required parameters. The <code>connectivityInfo</code> block references the VPC created in the previous step. The <code>initialVlanSubnetTags</code> tells EVS which existing subnets to use for management and VTEP traffic.</p>
+<p>Submit the environment with all required parameters (EVS-deployed mode, VCF 5.2.x). <code>--initial-vlans</code> gives the CIDR blocks of the 10 VLAN subnets that EVS creates; <code>--connectivity-info</code> takes the two VPC Route Server peer IDs; <code>--hosts</code> must list the four hosts EVS requires. The full vendor sample is in <a href="https://docs.aws.amazon.com/evs/latest/userguide/getting-started-create-env.html">Create an environment</a>. For VCF 9.x use <code>--vcf-version SELF_DEPLOYED</code> and add hosts afterwards.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>aws<span class="w"> </span>evs<span class="w"> </span>create-environment<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="w">  </span>--environment-name<span class="w"> </span>prod-evs-cluster-01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="w">  </span>--vcf-version<span class="w"> </span>VCF-5.1<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="w">  </span>--connectivity-info<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="s1">    "vpcId": "vpc-xxx",</span>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="s1">    "privateRouteServerPeerings": [</span>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="s1">      {</span>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="s1">        "routeServerId": "rs-xxx"</span>
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a><span class="s1">      }</span>
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="s1">    ]</span>
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="s1">  }'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a><span class="w">  </span>--initial-vlan-subnet-tags<span class="w"> </span><span class="s1">'[</span>
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a><span class="s1">    {</span>
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a><span class="s1">      "key": "Name",</span>
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a><span class="s1">      "value": "evs-management"</span>
-<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a><span class="s1">    },</span>
-<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a><span class="s1">    {</span>
-<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a><span class="s1">      "key": "Name",</span>
-<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a><span class="s1">      "value": "evs-vtep"</span>
-<a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a><span class="s1">    }</span>
-<a id="__codelineno-15-21" name="__codelineno-15-21" href="#__codelineno-15-21"></a><span class="s1">  ]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-22" name="__codelineno-15-22" href="#__codelineno-15-22"></a><span class="w">  </span>--hosts<span class="w"> </span><span class="s1">'[</span>
-<a id="__codelineno-15-23" name="__codelineno-15-23" href="#__codelineno-15-23"></a><span class="s1">    {"instanceType": "i4i.metal", "keyName": "evs-cluster-key"},</span>
-<a id="__codelineno-15-24" name="__codelineno-15-24" href="#__codelineno-15-24"></a><span class="s1">    {"instanceType": "i4i.metal", "keyName": "evs-cluster-key"},</span>
-<a id="__codelineno-15-25" name="__codelineno-15-25" href="#__codelineno-15-25"></a><span class="s1">    {"instanceType": "i4i.metal", "keyName": "evs-cluster-key"}</span>
-<a id="__codelineno-15-26" name="__codelineno-15-26" href="#__codelineno-15-26"></a><span class="s1">  ]'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-27" name="__codelineno-15-27" href="#__codelineno-15-27"></a><span class="w">  </span>--tags<span class="w"> </span><span class="s1">'Environment=prod,Cluster=evs-01'</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="w">  </span>--vpc-id<span class="w"> </span>vpc-xxx<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="w">  </span>--service-access-subnet-id<span class="w"> </span>subnet-xxx<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="w">  </span>--vcf-version<span class="w"> </span>VCF-5.2.2<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="w">  </span>--terms-accepted<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="w">  </span>--license-info<span class="w"> </span><span class="nv">solutionKey</span><span class="o">=</span>&lt;vcf-solution-key&gt;,vsanKey<span class="o">=</span>&lt;vsan-key&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="w">  </span>--initial-vlans<span class="w"> </span>file://initial-vlans.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a><span class="w">  </span>--hosts<span class="w"> </span><span class="s1">'[</span>
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="s1">    {"hostName": "esx01", "instanceType": "i4i.metal", "keyName": "evs-cluster-key"},</span>
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="s1">    {"hostName": "esx02", "instanceType": "i4i.metal", "keyName": "evs-cluster-key"},</span>
+<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a><span class="s1">    {"hostName": "esx03", "instanceType": "i4i.metal", "keyName": "evs-cluster-key"},</span>
+<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a><span class="s1">    {"hostName": "esx04", "instanceType": "i4i.metal", "keyName": "evs-cluster-key"}</span>
+<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a><span class="s1">  ]'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a><span class="w">  </span>--connectivity-info<span class="w"> </span><span class="nv">privateRouteServerPeerings</span><span class="o">=</span>rsp-xxx,rsp-yyy<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a><span class="w">  </span>--vcf-hostnames<span class="w"> </span>file://vcf-hostnames.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a><span class="w">  </span>--site-id<span class="w"> </span>&lt;broadcom-site-id&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a><span class="w">  </span>--tags<span class="w"> </span><span class="nv">Environment</span><span class="o">=</span>prod,Cluster<span class="o">=</span>evs-01
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>{
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>    "environmentId": "env-0a7f2c9e1b4d5k3m",
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>    "environmentName": "prod-evs-cluster-01",
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>    "vcfVersion": "VCF-5.1",
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>    "status": "CREATE_IN_PROGRESS",
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>    "creationTime": "2024-01-15T14:32:47.123Z",
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>    "connectivity": {
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>        "vpcId": "vpc-0f8a2c9e1b4d5k3m",
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>        "privateRouteServerPeerings": [
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>            {
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>                "routeServerId": "rs-0a7f2c9e1b4d5k3m",
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>                "status": "PEERING_IN_PROGRESS"
-<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a>            }
-<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a>        ]
-<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a>    },
-<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a>    "hosts": [
-<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a>        {
-<a id="__codelineno-16-18" name="__codelineno-16-18" href="#__codelineno-16-18"></a>            "hostId": "host-001",
-<a id="__codelineno-16-19" name="__codelineno-16-19" href="#__codelineno-16-19"></a>            "instanceType": "i4i.metal",
-<a id="__codelineno-16-20" name="__codelineno-16-20" href="#__codelineno-16-20"></a>            "instanceId": "i-0a7f2c9e1b4d5k3m",
-<a id="__codelineno-16-21" name="__codelineno-16-21" href="#__codelineno-16-21"></a>            "status": "PROVISIONING"
-<a id="__codelineno-16-22" name="__codelineno-16-22" href="#__codelineno-16-22"></a>        },
-<a id="__codelineno-16-23" name="__codelineno-16-23" href="#__codelineno-16-23"></a>        {
-<a id="__codelineno-16-24" name="__codelineno-16-24" href="#__codelineno-16-24"></a>            "hostId": "host-002",
-<a id="__codelineno-16-25" name="__codelineno-16-25" href="#__codelineno-16-25"></a>            "instanceType": "i4i.metal",
-<a id="__codelineno-16-26" name="__codelineno-16-26" href="#__codelineno-16-26"></a>            "instanceId": "i-0b8g3d0f2c5e6l4n",
-<a id="__codelineno-16-27" name="__codelineno-16-27" href="#__codelineno-16-27"></a>            "status": "PROVISIONING"
-<a id="__codelineno-16-28" name="__codelineno-16-28" href="#__codelineno-16-28"></a>        },
-<a id="__codelineno-16-29" name="__codelineno-16-29" href="#__codelineno-16-29"></a>        {
-<a id="__codelineno-16-30" name="__codelineno-16-30" href="#__codelineno-16-30"></a>            "hostId": "host-003",
-<a id="__codelineno-16-31" name="__codelineno-16-31" href="#__codelineno-16-31"></a>            "instanceType": "i4i.metal",
-<a id="__codelineno-16-32" name="__codelineno-16-32" href="#__codelineno-16-32"></a>            "instanceId": "i-0c9h4e1g3d6f7m5o",
-<a id="__codelineno-16-33" name="__codelineno-16-33" href="#__codelineno-16-33"></a>            "status": "PROVISIONING"
-<a id="__codelineno-16-34" name="__codelineno-16-34" href="#__codelineno-16-34"></a>        }
-<a id="__codelineno-16-35" name="__codelineno-16-35" href="#__codelineno-16-35"></a>    ],
-<a id="__codelineno-16-36" name="__codelineno-16-36" href="#__codelineno-16-36"></a>    "tags": {
-<a id="__codelineno-16-37" name="__codelineno-16-37" href="#__codelineno-16-37"></a>        "Environment": "prod",
-<a id="__codelineno-16-38" name="__codelineno-16-38" href="#__codelineno-16-38"></a>        "Cluster": "evs-01"
-<a id="__codelineno-16-39" name="__codelineno-16-39" href="#__codelineno-16-39"></a>    }
-<a id="__codelineno-16-40" name="__codelineno-16-40" href="#__codelineno-16-40"></a>}
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/getting-started-create-env.html
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>(the response is an "environment" object with "environmentState": "CREATING")
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8880,36 +8695,34 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 </thead>
 <tbody>
 <tr>
-<td><code>An error occurred (InvalidParameterValue) when calling the CreateEnvironment operation: VPC vpc-xxx does not exist or is not accessible</code></td>
+<td><code>ValidationException</code> from CreateEnvironment (VPC)</td>
 <td>Replace <code>vpc-xxx</code> with a valid VPC ID from your AWS account using <code>aws ec2 describe-vpcs</code>.</td>
 </tr>
 <tr>
-<td><code>An error occurred (InvalidParameterValue) when calling the CreateEnvironment operation: Route server rs-xxx not found in VPC</code></td>
-<td>Verify the route server ID exists in the specified VPC and is in an AVAILABLE state using <code>aws ec2 describe-route-servers</code>.</td>
+<td><code>ValidationException</code> from CreateEnvironment (route server peers)</td>
+<td>Verify the two route server peer IDs exist in the VPC using <code>aws ec2 describe-route-server-peers</code>.</td>
 </tr>
 <tr>
-<td><code>An error occurred (InvalidParameterValue) when calling the CreateEnvironment operation: Key pair evs-cluster-key does not exist</code></td>
+<td><code>ValidationException</code> from CreateEnvironment (key pair)</td>
 <td>Create the EC2 key pair first using <code>aws ec2 create-key-pair --key-name evs-cluster-key</code> or use an existing key name.</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>Capture the environment ID from the response, then poll until the state reaches <code>CREATED</code>. The transition from <code>CREATING</code> to <code>CREATED</code> normally takes 90-120 minutes.</p>
+<p>Capture the environment ID from the response, then poll until <code>environmentState</code> reaches <code>CREATED</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="nv">ENV_ID</span><span class="o">=</span><span class="k">$(</span>aws<span class="w"> </span>evs<span class="w"> </span>list-environments<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environments[?name==`prod-evs-cluster-01`].environmentId'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environmentSummaries[?environmentName==`prod-evs-cluster-01`].environmentId'</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="w">  </span>--output<span class="w"> </span>text<span class="k">)</span>
 <a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>
 <a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="k">until</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>aws<span class="w"> </span>evs<span class="w"> </span>get-environment<span class="w"> </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environment.state'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"CREATED"</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environment.environmentState'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"CREATED"</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
 <a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>date<span class="k">)</span><span class="s2">: still creating..."</span>
 <a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="w">  </span>sleep<span class="w"> </span><span class="m">120</span>
 <a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="k">done</span>
 <a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Cluster CREATED"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>2024-01-15T09:42:33Z: still creating...
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>2024-01-15T10:44:33Z: still creating...
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>2024-01-15T11:46:33Z: still creating...
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>Cluster CREATED
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/verify-env-creation.html
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>(the loop prints "still creating..." until environmentState is CREATED)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8922,8 +8735,8 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 </thead>
 <tbody>
 <tr>
-<td><code>An error occurred (ResourceNotFoundException) when calling the GetEnvironment operation: Environment prod-evs-cluster-01 not found</code></td>
-<td>Verify the environment name matches exactly in your AWS account and region with <code>aws evs list-environments</code>.</td>
+<td><code>ValidationException</code> from GetEnvironment (empty <code>$ENV_ID</code>)</td>
+<td>Verify the environment name in the <code>--query</code> filter matches exactly with <code>aws evs list-environments</code>.</td>
 </tr>
 <tr>
 <td><code>Unable to locate credentials</code></td>
@@ -8935,20 +8748,11 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 <p>Verify all hosts reached the <code>CREATED</code> state before proceeding:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>aws<span class="w"> </span>evs<span class="w"> </span>list-environment-hosts<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="w">  </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environmentHosts[].{HostId:hostId,State:state,InstanceType:instanceType}'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environmentHosts[].{HostName:hostName,State:hostState,InstanceType:instanceType}'</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="w">  </span>--output<span class="w"> </span>table
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>-------------------------------------------------------------------------------------------------
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>|                                    EnvironmentHosts                                          |
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>+--------------------------------+------------------+--------------------+
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>| HostId                         | State            | InstanceType       |
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>+--------------------------------+------------------+--------------------+
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>| host-0a7f3c2e9b1d4k5m         | RUNNING          | t3.xlarge          |
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>| host-1b8g4d3f0c2e5l6n         | RUNNING          | t3.xlarge          |
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>| host-2c9h5e4g1d3f6m7o         | STOPPED          | t3.large           |
-<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>| host-3d0i6f5h2e4g7n8p         | RUNNING          | t3.2xlarge         |
-<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a>| host-4e1j7g6i3f5h8o9q         | PENDING          | t3.xlarge          |
-<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a>+--------------------------------+------------------+--------------------
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>Output varies; see https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>(four hosts, hostState CREATED, instanceType i4i.metal)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8961,23 +8765,24 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 </thead>
 <tbody>
 <tr>
-<td><code>An error occurred (InvalidParameterException) when calling the ListEnvironmentHosts operation: Invalid environment ID format</code></td>
+<td><code>ValidationException</code> from ListEnvironmentHosts</td>
 <td>Verify that <code>$ENV_ID</code> is set correctly with <code>echo $ENV_ID</code> and matches the expected environment identifier format.</td>
 </tr>
 <tr>
-<td><code>An error occurred (AccessDeniedException) when calling the ListEnvironmentHosts operation: User is not authorized to perform: evs:ListEnvironmentHosts</code></td>
+<td><code>AccessDeniedException</code> from ListEnvironmentHosts</td>
 <td>Add the <code>evs:ListEnvironmentHosts</code> permission to your IAM user or role's policy.</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>Retrieve the SDDC Manager URL from the environment details:</p>
+<p>Retrieve the SDDC Manager hostname from the environment details (there is no URL field; EVS returns the DNS hostnames you supplied):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>aws<span class="w"> </span>evs<span class="w"> </span>get-environment<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="w">  </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environment.sddcManagerUrl'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environment.vcfHostnames.sddcManager'</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="w">  </span>--output<span class="w"> </span>text
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>https://sddc-mgr-prod-01.us-west-2.vmware.cloud/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>Output varies; see https://docs.aws.amazon.com/cli/latest/reference/evs/get-environment.html
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>(prints the SDDC Manager hostname you supplied in --vcf-hostnames)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8990,11 +8795,11 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 </thead>
 <tbody>
 <tr>
-<td><code>An error occurred (InvalidParameterException) when calling the GetEnvironment operation: Invalid environment ID format</code></td>
-<td>Verify the <code>$ENV_ID</code> variable is set correctly with <code>echo $ENV_ID</code> and matches the expected UUID format.</td>
+<td><code>ValidationException</code> from GetEnvironment</td>
+<td>Verify the <code>$ENV_ID</code> variable is set correctly with <code>echo $ENV_ID</code> and matches the format <code>env-</code> plus 10 alphanumeric characters.</td>
 </tr>
 <tr>
-<td><code>An error occurred (AccessDeniedException) when calling the GetEnvironment operation: User is not authorized to perform: evs:GetEnvironment</code></td>
+<td><code>AccessDeniedException</code> from GetEnvironment</td>
 <td>Ensure your AWS IAM user/role has the <code>evs:GetEnvironment</code> permission attached in the IAM policy.</td>
 </tr>
 <tr>
@@ -9006,27 +8811,15 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 </div>
 <h2 id="vcf-initial-configuration">VCF Initial Configuration<a class="headerlink" href="#vcf-initial-configuration" title="Permanent link">&para;</a></h2>
 <h3 id="retrieve-credentials">Retrieve Credentials<a class="headerlink" href="#retrieve-credentials" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>aws<span class="w"> </span>secretsmanager<span class="w"> </span>get-secret-value<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="w">  </span>--secret-id<span class="w"> </span>/evs/prod-evs-cluster-01/sddc-manager-credentials<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="w">  </span>--query<span class="w"> </span>SecretString<span class="w"> </span>--output<span class="w"> </span>text<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>.
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>aws<span class="w"> </span>secretsmanager<span class="w"> </span>get-secret-value<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a><span class="w">  </span>--secret-id<span class="w"> </span>/evs/prod-evs-cluster-01/vcenter-credentials<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a><span class="w">  </span>--query<span class="w"> </span>SecretString<span class="w"> </span>--output<span class="w"> </span>text<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>.
+<p>EVS stores the VCF credentials as Secrets Manager secrets in your account; EVS does not document fixed secret names, so list the ARNs from the environment and read each one (<a href="https://docs.aws.amazon.com/evs/latest/userguide/access-vcf.html">Retrieve VCF credentials</a>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>aws<span class="w"> </span>evs<span class="w"> </span>get-environment<span class="w"> </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environment.credentials[].secretArn'</span><span class="w"> </span>--output<span class="w"> </span>text
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>aws<span class="w"> </span>secretsmanager<span class="w"> </span>get-secret-value<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a><span class="w">  </span>--secret-id<span class="w"> </span>&lt;secret-arn&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a><span class="w">  </span>--query<span class="w"> </span>SecretString<span class="w"> </span>--output<span class="w"> </span>text
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>{
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>  "username": "sddc-admin@vsphere.local",
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>  "password": "Kx9$mP2@vL4#nQ8!rT5",
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>  "hostname": "sddc-manager.prod-evs-cluster-01.internal",
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>  "port": 443
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>}
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a>{
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>  "username": "administrator@vsphere.local",
-<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>  "password": "Bw7&amp;dF3$jH6!kL9@pM2",
-<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a>  "hostname": "vcenter.prod-evs-cluster-01.internal",
-<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>  "port": 443,
-<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a>  "sso_domain": "vsphere.local"
-<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a>}
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/access-vcf.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9058,26 +8851,14 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 <h3 id="configure-ntp-servers">Configure NTP Servers<a class="headerlink" href="#configure-ntp-servers" title="Permanent link">&para;</a></h3>
 <p>NTP configuration is critical. Skewed time breaks SSO token validation and certificate issuance across all VCF components. Configure NTP in SDDC Manager before making any other changes.</p>
 <p>SDDC Manager UI path: Administration → Network Settings → NTP Configuration → Add NTP Server</p>
-<p>Use at minimum two NTP sources. Prefer AWS Time Sync Service (<code>169.254.169.123</code>) as the primary source for EVS environments.</p>
+<p>EVS hosts use the link-local Amazon Time Sync Service address <code>169.254.169.123</code> as their NTP source (<a href="https://docs.aws.amazon.com/evs/latest/userguide/network-dhcp-dns-ntp.html">Configure DNS and NTP</a>).</p>
 <p>Verify all hosts are synchronized after applying:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="k">for</span><span class="w"> </span>HOST<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>aws<span class="w"> </span>evs<span class="w"> </span>list-environment-hosts<span class="w"> </span><span class="se">\</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>aws<span class="w"> </span>evs<span class="w"> </span>list-environment-hosts<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="w">  </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environmentHosts[].hostId'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Host: </span><span class="nv">$HOST</span><span class="s2">"</span>
-<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a><span class="w">  </span>aws<span class="w"> </span>evs<span class="w"> </span>get-environment-host<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a><span class="w">    </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a><span class="w">    </span>--host-id<span class="w"> </span><span class="nv">$HOST</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a><span class="w">    </span>--query<span class="w"> </span><span class="s1">'environmentHost.ipAddress'</span><span class="w"> </span>--output<span class="w"> </span>text
-<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a><span class="k">done</span>
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environmentHosts[].[hostName,ipAddress]'</span><span class="w"> </span>--output<span class="w"> </span>text
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>Host: host-0a1b2c3d4e5f6g7h
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>10.42.128.15
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>Host: host-1f2e3d4c5b6a7g8h
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a>10.42.128.22
-<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>Host: host-2g3h4i5j6k7l8m9n
-<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>10.42.128.31
-<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a>Host: host-3h4i5j6k7l8m9n0o
-<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>10.42.128.44
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>Output varies; see https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>(one line per host: hostName and ipAddress)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9090,7 +8871,7 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 </thead>
 <tbody>
 <tr>
-<td><code>An error occurred (InvalidParameterException) when calling the ListEnvironmentHosts operation: Invalid environment ID</code></td>
+<td><code>ValidationException</code> from ListEnvironmentHosts</td>
 <td>Verify that <code>$ENV_ID</code> is set correctly with <code>echo $ENV_ID</code> and matches an existing environment in your AWS account.</td>
 </tr>
 <tr>
@@ -9098,8 +8879,8 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 <td>Configure AWS credentials using <code>aws configure</code> or ensure <code>AWS_ACCESS_KEY_ID</code> and <code>AWS_SECRET_ACCESS_KEY</code> environment variables are exported.</td>
 </tr>
 <tr>
-<td><code>An error occurred (AccessDeniedException) when calling the ListEnvironmentHosts operation</code></td>
-<td>Add <code>evs:ListEnvironmentHosts</code> and <code>evs:GetEnvironmentHost</code> permissions to your IAM user or role policy.</td>
+<td><code>AccessDeniedException</code> from ListEnvironmentHosts</td>
+<td>Add the <code>evs:ListEnvironmentHosts</code> permission to your IAM user or role policy.</td>
 </tr>
 </tbody>
 </table>
@@ -9241,19 +9022,20 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 <li>Apply to: all vSAN datastores in the cluster</li>
 </ul>
 <h2 id="hcx-deployment-on-premises-side">HCX Deployment (On-Premises Side)<a class="headerlink" href="#hcx-deployment-on-premises-side" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="c1"># 1. Download HCX OVA from EVS console → HCX tab</span>
-<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a><span class="c1"># 2. Deploy HCX Manager OVA on on-premises vCenter</span>
-<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a><span class="c1">#    - Assign management IP, DNS, NTP</span>
-<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a><span class="c1">#    - Activate with HCX license key from EVS console</span>
-<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a>
-<a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a><span class="c1"># 3. Pair on-prem HCX Manager with EVS HCX Cloud</span>
-<a id="__codelineno-32-7" name="__codelineno-32-7" href="#__codelineno-32-7"></a><span class="c1">#    - HCX Manager UI → Site Pairing → Add Site</span>
-<a id="__codelineno-32-8" name="__codelineno-32-8" href="#__codelineno-32-8"></a><span class="c1">#    - URL: https://&lt;evs-hcx-cloud-ip&gt;</span>
-<a id="__codelineno-32-9" name="__codelineno-32-9" href="#__codelineno-32-9"></a><span class="c1">#    - Credentials from EVS Secrets Manager</span>
-<a id="__codelineno-32-10" name="__codelineno-32-10" href="#__codelineno-32-10"></a>
-<a id="__codelineno-32-11" name="__codelineno-32-11" href="#__codelineno-32-11"></a><span class="c1"># 4. Create Service Mesh (compute profile + service mesh)</span>
-<a id="__codelineno-32-12" name="__codelineno-32-12" href="#__codelineno-32-12"></a><span class="c1">#    - Compute profile: select on-prem hosts and datastores</span>
-<a id="__codelineno-32-13" name="__codelineno-32-13" href="#__codelineno-32-13"></a><span class="c1">#    - Service mesh: pair with EVS site → deploys IX, WAN opt, NE appliances</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="c1"># 1. Install and activate HCX Cloud Manager in the EVS environment yourself</span>
+<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a><span class="c1">#    (EVS only creates the hcx VLAN subnet; see the EVS HCX pages)</span>
+<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a><span class="c1"># 2. Deploy HCX Manager OVA on on-premises vCenter</span>
+<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a><span class="c1">#    - Assign management IP, DNS, NTP</span>
+<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a><span class="c1">#    - Activate with your HCX license (from Broadcom)</span>
+<a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a>
+<a id="__codelineno-32-7" name="__codelineno-32-7" href="#__codelineno-32-7"></a><span class="c1"># 3. Pair on-prem HCX Manager with EVS HCX Cloud</span>
+<a id="__codelineno-32-8" name="__codelineno-32-8" href="#__codelineno-32-8"></a><span class="c1">#    - HCX Manager UI → Site Pairing → Add Site</span>
+<a id="__codelineno-32-9" name="__codelineno-32-9" href="#__codelineno-32-9"></a><span class="c1">#    - URL: https://&lt;evs-hcx-cloud-ip&gt;</span>
+<a id="__codelineno-32-10" name="__codelineno-32-10" href="#__codelineno-32-10"></a><span class="c1">#    - Credentials for the EVS-side vCenter (from Secrets Manager)</span>
+<a id="__codelineno-32-11" name="__codelineno-32-11" href="#__codelineno-32-11"></a>
+<a id="__codelineno-32-12" name="__codelineno-32-12" href="#__codelineno-32-12"></a><span class="c1"># 4. Create Service Mesh (compute profile + service mesh)</span>
+<a id="__codelineno-32-13" name="__codelineno-32-13" href="#__codelineno-32-13"></a><span class="c1">#    - Compute profile: select on-prem hosts and datastores</span>
+<a id="__codelineno-32-14" name="__codelineno-32-14" href="#__codelineno-32-14"></a><span class="c1">#    - Service mesh: pair with EVS site → deploys IX, WAN opt, NE appliances</span>
 </code></pre></div>
 <h2 id="network-extension-setup">Network Extension Setup<a class="headerlink" href="#network-extension-setup" title="Permanent link">&para;</a></h2>
 <p>Create a Network Extension before migrating any VMs that cannot be re-IPed. NE stretches a Layer 2 segment between on-premises and EVS so that VMs retain their original IP addresses after migration. The NE appliance is deployed as part of the HCX Service Mesh.</p>
@@ -9318,10 +9100,11 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 <h3 id="check-1-evs-environment-state">Check 1: EVS Environment State<a class="headerlink" href="#check-1-evs-environment-state" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>aws<span class="w"> </span>evs<span class="w"> </span>get-environment<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a><span class="w">  </span>--environment-id<span class="w"> </span><span class="nv">$ENV_ID</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environment.state'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'environment.environmentState'</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a><span class="w">  </span>--output<span class="w"> </span>text
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>RUNNING
+<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/verify-env-creation.html
+<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>(expected value: CREATED)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9334,11 +9117,11 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 </thead>
 <tbody>
 <tr>
-<td><code>An error occurred (InvalidParameterException) when calling the GetEnvironment operation: Invalid environment ID format</code></td>
+<td><code>ValidationException</code> from GetEnvironment</td>
 <td>Ensure <code>$ENV_ID</code> is set to a valid environment identifier (e.g., <code>aws evs list-environments</code> to find valid IDs).</td>
 </tr>
 <tr>
-<td><code>An error occurred (ResourceNotFoundException) when calling the GetEnvironment operation: Environment not found</code></td>
+<td><code>ResourceNotFoundException</code> from GetEnvironment</td>
 <td>Verify the environment exists in the current AWS region and account; check with <code>aws evs list-environments --region &lt;region&gt;</code>.</td>
 </tr>
 </tbody>
@@ -9433,14 +9216,12 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 <h3 id="check-6-hcx-service-mesh-status">Check 6: HCX Service Mesh Status<a class="headerlink" href="#check-6-hcx-service-mesh-status" title="Permanent link">&para;</a></h3>
 <p>HCX Manager → Interconnect → Service Mesh. All appliances (IX, WAN Opt, NE) must show <code>Green</code> under the Status column. A yellow or red status requires checking the HCX system events log.</p>
 <h3 id="check-7-secrets-rotation-verification">Check 7: Secrets Rotation Verification<a class="headerlink" href="#check-7-secrets-rotation-verification" title="Permanent link">&para;</a></h3>
-<p>Verify that SDDC Manager can rotate VCF component passwords. This confirms Secrets Manager integration is functioning and that SDDC Manager has the credentials it needs to manage all components.</p>
-<p>SDDC Manager UI path: Security → Password Management → Rotate</p>
-<p>Select one non-critical component (for example, an NSX Manager local account) and run a test rotation. Confirm the new credential is reflected in AWS Secrets Manager after the rotation completes:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a>aws<span class="w"> </span>secretsmanager<span class="w"> </span>get-secret-value<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-41-2" name="__codelineno-41-2" href="#__codelineno-41-2"></a><span class="w">  </span>--secret-id<span class="w"> </span>/evs/prod-evs-cluster-01/sddc-manager-credentials<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-41-3" name="__codelineno-41-3" href="#__codelineno-41-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'SecretString'</span><span class="w"> </span>--output<span class="w"> </span>text<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>.lastRotated
+<p>Amazon EVS doesn't provide managed rotation of the Secrets Manager secrets it creates; you own their lifecycle (<a href="https://docs.aws.amazon.com/evs/latest/userguide/evs-env-secret-rotation.html">Manage secrets</a>). If you rotate a VCF password in SDDC Manager (Security → Password Management), update the matching Secrets Manager secret yourself, then confirm the secret's last-changed date:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a>aws<span class="w"> </span>secretsmanager<span class="w"> </span>describe-secret<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-41-2" name="__codelineno-41-2" href="#__codelineno-41-2"></a><span class="w">  </span>--secret-id<span class="w"> </span>&lt;secret-arn&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-41-3" name="__codelineno-41-3" href="#__codelineno-41-3"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'LastChangedDate'</span><span class="w"> </span>--output<span class="w"> </span>text
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a>"2024-01-15T09:47:32Z"
+<div class="highlight"><pre><span></span><code><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a>Output varies; see https://docs.aws.amazon.com/cli/latest/reference/secretsmanager/describe-secret.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9453,12 +9234,8 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
 </thead>
 <tbody>
 <tr>
-<td><code>An error occurred (ResourceNotFoundException) when calling the GetSecretValue operation: Secrets Manager can't find the specified secret.</code></td>
-<td>Verify the secret name matches exactly and exists in the current AWS region with <code>aws secretsmanager list-secrets</code>.</td>
-</tr>
-<tr>
-<td><code>jq: parse error: Invalid JSON text at line 1</code></td>
-<td>The secret value is not valid JSON; remove the <code>| jq .lastRotated</code> pipe and inspect the raw output with <code>--query 'SecretString' --output text</code> alone.</td>
+<td><code>An error occurred (ResourceNotFoundException) when calling the DescribeSecret operation: Secrets Manager can't find the specified secret.</code></td>
+<td>List the secret ARNs with <code>aws evs get-environment --environment-id $ENV_ID --query 'environment.credentials[].secretArn'</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -9556,7 +9333,7 @@ EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS conso
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 23, 2026 11:06:56 UTC"><span class="timeago" datetime="2026-11-23T11:06:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 23, 2026 11:06:56 UTC">2026-11-23</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     

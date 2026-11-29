@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Elastic VMware Service (EVS) — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/cloud/aws/evs/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about AWS Elastic VMware Service (EVS) operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations...", "dateModified": "2026-11-22", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AWS Elastic VMware Service (EVS) — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/cloud/aws/evs/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about AWS Elastic VMware Service (EVS) operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations...", "dateModified": "2026-11-29", "datePublished": "2026-06-21"}</script>
   
 
   
@@ -8662,36 +8662,36 @@
 
 
 <h1 id="aws-elastic-vmware-service-evs-frequently-asked-questions">AWS Elastic VMware Service (EVS) — Frequently Asked Questions<a class="headerlink" href="#aws-elastic-vmware-service-evs-frequently-asked-questions" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: AWS Elastic VMware Service</em></p>
+<p><em>Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)</em></p>
 <div class="kb-summary">
 Common questions about AWS Elastic VMware Service (EVS) operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
 <p><img alt="AWS Elastic VMware Service (EVS) — Frequently Asked Questions" src="../../../../../assets/cloud-aws-evs-operations-faq.svg" /></p>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">&para;</a></h2>
 <p><strong>Q: How do I check which vSphere version is running on my EVS cluster?</strong>
-A: In the AWS Console, navigate to EVS → Clusters → select the cluster → Details tab. The vSphere and ESXi versions are shown. You can also run <code>vim-cmd hostsvc/hostsummary</code> from an ESXi SSH session.</p>
+A: Check the host and cluster versions in the vSphere Client, or run <code>vim-cmd hostsvc/hostsummary</code> from an ESXi SSH session. <code>aws evs get-environment --environment-id &lt;id&gt; --query environment.vcfVersion</code> shows the VCF version the environment was created with (<code>VCF-5.2.1</code>, <code>VCF-5.2.2</code> or <code>SELF_DEPLOYED</code> for VCF 9.x).</p>
 <p><strong>Q: How do I check the current AWS Elastic VMware Service (EVS) version?</strong>
-A: <code>vim-cmd hostsvc/hostsummary | grep version</code></p>
+A: EVS itself has no version number; it is versioned by the VCF release it runs. Use <code>aws evs get-environment --environment-id &lt;id&gt; --query environment.vcfVersion</code>, and <code>aws evs get-versions</code> to list the VCF and ESX versions available in a Region (<a href="https://docs.aws.amazon.com/evs/latest/userguide/versions-provided.html">Supported VCF versions</a>). For the ESX build on a host: <code>vim-cmd hostsvc/hostsummary | grep version</code>.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <p><strong>Q: What is the default SDDC networking model for EVS and when should it change?</strong>
 A: EVS uses VMware NSX for overlay networking. The default uses GENEVE encapsulation (requires MTU 1600+). Change the uplink profile MTU if your physical network cannot support jumbo frames.</p>
 <p><strong>Q: How do I enable stretched clusters across two AWS Availability Zones in EVS?</strong>
-A: EVS stretched clusters are available in supported regions. Configure a witness host in a third AZ via the AWS Console. Stretched cluster requires Enterprise Plus licensing and NSX Advanced Edge.</p>
+A: You can't. An Amazon EVS environment runs in one Availability Zone, and all of its subnets, hosts and external storage must be in that zone (<a href="https://docs.aws.amazon.com/evs/latest/userguide/plan-resilience.html">Plan for resilience and recovery</a>). For AZ-level protection, run a second environment in another AZ or Region and replicate with a DR tool.</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
 <p><strong>Q: How do I upgrade the vSphere components in EVS without downtime?</strong>
-A: AWS manages the underlying hardware. vSphere lifecycle upgrades follow the standard VMware vLCM process via the embedded vCenter. Use Maintenance Mode per host; migrate VMs before patching.</p>
+A: AWS manages the underlying EC2 bare-metal hardware and firmware; you patch and upgrade the VCF software. vSphere lifecycle upgrades follow the standard VMware vLCM process via the embedded vCenter; include the Amazon EVS custom add-on from the EVS add-on depot in the cluster image (<a href="https://docs.aws.amazon.com/evs/latest/userguide/evs-lifecycle-mgmt.html">Update and upgrade</a>). Use Maintenance Mode per host; migrate VMs before patching.</p>
 <p><strong>Q: What is the correct procedure to add a new host to an EVS cluster?</strong>
-A: In the AWS Console, go to EVS → Clusters → Add Hosts. Select the instance type and count. AWS provisions the hardware and joins it to the cluster. The host appears in vCenter within 30 minutes.</p>
+A: For VCF 5.2.x: create DNS A and PTR records for the host, then in the Amazon EVS console open Environments → your environment → Hosts tab → Create host (or run <code>aws evs create-environment-host</code>), one host at a time. EVS creates the host; you then commission it and add it to the cluster in SDDC Manager (<a href="https://docs.aws.amazon.com/evs/latest/userguide/evs-env-create-host.html">Add a host (VCF 5.x)</a>). For VCF 9.x, see <a href="https://docs.aws.amazon.com/evs/latest/userguide/host-add.html">Add a host (VCF 9.x)</a>.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <p><strong>Q: vCenter shows 'Host not responding' for an EVS host. What does it mean?</strong>
-A: Check the host health in the AWS Console. EVS hosts may be temporarily unreachable during AWS infrastructure maintenance. If persistent, use the AWS Console to reboot the host from the EC2 host management page.</p>
+A: Check the host's EC2 status checks and AWS Health events; EVS hosts may be unreachable during AWS scheduled maintenance. If it persists, reach the host's DCUI through the EC2 serial console (the only local-console method EVS supports). Don't use the EC2 console to stop, start or terminate an EVS host — on hosts with local storage this loses the vSAN data; replace a failed host through EVS instead (<a href="https://docs.aws.amazon.com/evs/latest/userguide/troubleshoot-hosts.html">Troubleshoot hosts</a>).</p>
 <p><strong>Q: VM performance degraded in EVS — where do I start?</strong>
-A: Check vCenter performance charts for CPU ready, memory balloon, and storage latency. Review NSX flow logs for network saturation. Check EBS volume performance for the vSAN datastore if applicable.</p>
+A: Check vCenter performance charts for CPU ready, memory balloon, and storage latency. Review NSX flow logs for network saturation. vSAN on EVS uses the hosts' local NVMe instance store (not EBS); on diskless r7i hosts check the external datastore (for example FSx for NetApp ONTAP) performance.</p>
 <h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
 <p><strong>Q: How often should I back up EVS vCenter configuration?</strong>
 A: Enable file-based backup in VCSA (Administration → Backup) on a daily schedule. EVS vCenter is a standard VCSA — the same backup procedures apply. Store backups in an S3 bucket.</p>
 <p><strong>Q: Can I restore a single VM from an EVS backup without restoring the entire vCenter?</strong>
-A: Yes — restore via your backup solution (Veeam, AWS Backup for VMware). vCenter itself can be restored from VCSA file-based backup independently of VM workloads.</p>
+A: Yes — restore via your backup solution (for example Veeam; check that the product supports your VCF version — <a href="https://docs.aws.amazon.com/evs/latest/userguide/plan-resilience.html">Plan backup</a>). vCenter itself can be restored from VCSA file-based backup independently of VM workloads.</p>
 <h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../">AWS Elastic VMware Service (EVS) Operations</a></li>
@@ -8719,7 +8719,7 @@ A: Yes — restore via your backup solution (Veeam, AWS Backup for VMware). vCen
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 22, 2026 18:38:48 UTC"><span class="timeago" datetime="2026-11-22T18:38:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 22, 2026 18:38:48 UTC">2026-11-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
   </span>
 
     
