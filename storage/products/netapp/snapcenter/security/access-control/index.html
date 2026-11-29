@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SnapCenter access control: RBAC role assignment for App Backup Admin and Backup Viewer, Get-SmRole, resource group ownership scoping, and audit trail...">
+        <meta name="description" content="How to manage SnapCenter roles, ONTAP permissions and audit logs.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapCenter — Access Control", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapcenter/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SnapCenter access control: RBAC role assignment for App Backup Admin and Backup Viewer, Get-SmRole, resource group ownership scoping, and audit trail...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapCenter — Access Control", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapcenter/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to manage SnapCenter roles, ONTAP permissions and audit logs.", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SnapCenter — Access Control - Chris KB" />
-<meta property="og:description" content="SnapCenter access control: RBAC role assignment for App Backup Admin and Backup Viewer, Get-SmRole, resource group ownership scoping, and audit trail..." />
+<meta property="og:description" content="How to manage SnapCenter roles, ONTAP permissions and audit logs." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapcenter/security/access-control.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/snapcenter/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SnapCenter — Access Control - Chris KB" />
-<meta property="twitter:description" content="SnapCenter access control: RBAC role assignment for App Backup Admin and Backup Viewer, Get-SmRole, resource group ownership scoping, and audit trail..." />
+<meta property="twitter:description" content="How to manage SnapCenter roles, ONTAP permissions and audit logs." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapcenter/security/access-control.png" />
 </head>
   
@@ -2538,41 +2538,13 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="RBAC">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#built-in-roles" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Built-in Roles
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#custom-roles" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Custom Roles
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
-  <a href="#ontap-service-account-security" class="md-nav__link">
+  <a href="#ontap-permissions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ONTAP Service Account Security
+        ONTAP permissions
       
     </span>
   </a>
@@ -8398,114 +8370,49 @@
 
 <h1 id="snapcenter-access-control">SnapCenter — Access Control<a class="headerlink" href="#snapcenter-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SnapCenter access control: RBAC role assignment for App Backup Admin and Backup Viewer, `Get-SmRole`, resource group ownership scoping, and audit trail review.
+How to manage SnapCenter roles, ONTAP permissions and audit logs.
 
-*Applies to: SnapCenter 5.x*
+*Applies to: NetApp SnapCenter 6.2*
 </div>
 <p><img alt="SnapCenter — Access Control" src="../../../../../../assets/storage-netapp-snapcenter-security-access-control.svg" /></p>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Version:</strong> check NetApp's docs for your SnapCenter version and plug-in. Some commands
+  and menus may differ</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Changes:</strong> get approval, and make sure you have a tested backup</li>
+<li><strong>Testing:</strong> these steps follow NetApp's docs, but <strong>weren't run on a real server</strong></li>
 </ul>
 <hr />
 <h2 id="rbac">RBAC<a class="headerlink" href="#rbac" title="Permanent link">&para;</a></h2>
-<p>SnapCenter implements role-based access control at the application level, layered on top of ONTAP-level permissions.</p>
-<h3 id="built-in-roles">Built-in Roles<a class="headerlink" href="#built-in-roles" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Role</th>
-<th>Access Level</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>SnapCenter Admin</td>
-<td>Full access — all operations, settings, user management</td>
-</tr>
-<tr>
-<td>Infrastructure Admin</td>
-<td>Storage connections, hosts, plugins — no backup/restore operations</td>
-</tr>
-<tr>
-<td>Application Backup and Clone Admin</td>
-<td>Create/modify policies, resource groups, run backups, clones, restores</td>
-</tr>
-<tr>
-<td>Backup and Clone Viewer</td>
-<td>Read-only view of jobs, backups, resource groups — no modifications</td>
-</tr>
-</tbody>
-</table>
-<h3 id="custom-roles">Custom Roles<a class="headerlink" href="#custom-roles" title="Permanent link">&para;</a></h3>
-<p>Create custom roles to delegate specific operations to application teams:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Create a custom role</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Add-SmRole</span> <span class="n">-RoleName</span> <span class="s2">"Oracle-Restore-Only"</span> <span class="n">-Description</span> <span class="s2">"Oracle DBA can restore and clone only"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Add permissions to the role</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Set-SmRole</span> <span class="n">-RoleName</span> <span class="s2">"Oracle-Restore-Only"</span> <span class="n">-AllowedOperations</span> <span class="s2">"RestoreFromBackup"</span><span class="p">,</span><span class="s2">"Clone"</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># Assign an AD user to the role</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">Add-SmUser</span> <span class="n">-UserName</span> <span class="s2">"domain\ora-dba01"</span> <span class="n">-RoleName</span> <span class="s2">"Oracle-Restore-Only"</span>
-</code></pre></div>
-<p>Assign RBAC at the resource or resource-group level — a user can be granted access to specific resource groups without seeing all resources in SnapCenter.</p>
-<h2 id="ontap-service-account-security">ONTAP Service Account Security<a class="headerlink" href="#ontap-service-account-security" title="Permanent link">&para;</a></h2>
-<p>SnapCenter connects to ONTAP using credentials stored in the SnapCenter Credential Store. Best practices:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># On ONTAP — create a dedicated SnapCenter service account with minimum permissions</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>sc-backup-role<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"DEFAULT"</span><span class="w"> </span>-access<span class="w"> </span>none<span class="w"> </span>-vserver<span class="w"> </span>&lt;admin-svm&gt;
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>sc-backup-role<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"volume"</span><span class="w"> </span>-access<span class="w"> </span>all<span class="w"> </span>-vserver<span class="w"> </span>&lt;admin-svm&gt;
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>sc-backup-role<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"snapshot"</span><span class="w"> </span>-access<span class="w"> </span>all<span class="w"> </span>-vserver<span class="w"> </span>&lt;admin-svm&gt;
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>sc-backup-role<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"snapmirror"</span><span class="w"> </span>-access<span class="w"> </span>all<span class="w"> </span>-vserver<span class="w"> </span>&lt;admin-svm&gt;
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>security<span class="w"> </span>login<span class="w"> </span>role<span class="w"> </span>create<span class="w"> </span>-role<span class="w"> </span>sc-backup-role<span class="w"> </span>-cmddirname<span class="w"> </span><span class="s2">"lun"</span><span class="w"> </span>-access<span class="w"> </span>all<span class="w"> </span>-vserver<span class="w"> </span>&lt;admin-svm&gt;
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Create the service account</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>security<span class="w"> </span>login<span class="w"> </span>create<span class="w"> </span>-username<span class="w"> </span>svc-snapcenter<span class="w"> </span>-application<span class="w"> </span>ontapi<span class="w"> </span>-authmethod<span class="w"> </span>password<span class="w"> </span>-role<span class="w"> </span>sc-backup-role<span class="w"> </span>-vserver<span class="w"> </span>&lt;admin-svm&gt;
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>security<span class="w"> </span>login<span class="w"> </span>create<span class="w"> </span>-username<span class="w"> </span>svc-snapcenter<span class="w"> </span>-application<span class="w"> </span>http<span class="w"> </span>-authmethod<span class="w"> </span>password<span class="w"> </span>-role<span class="w"> </span>sc-backup-role<span class="w"> </span>-vserver<span class="w"> </span>&lt;admin-svm&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Role "sc-backup-role" created successfully.
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Role "sc-backup-role" created successfully.
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Role "sc-backup-role" created successfully.
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>Role "sc-backup-role" created successfully.
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>Role "sc-backup-role" created successfully.
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>User "svc-snapcenter" created successfully.
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>User "svc-snapcenter" created successfully.
-</code></pre></div>
+<p>NetApp lists four built-in roles: <strong>SnapCenter Admin</strong>, <strong>App Backup and Clone Admin</strong>,
+<strong>Backup and Clone Viewer</strong> and <strong>Infrastructure Admin</strong>. Check what each role can do in
+your version. Give groups access to only the hosts, resource groups and storage they need.</p>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: Role "sc-backup-role" already exists</code></td>
-<td>Delete the existing role with <code>security login role delete -role sc-backup-role -vserver &lt;admin-svm&gt;</code> before recreating it.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: User "svc-snapcenter" already exists</code></td>
-<td>Use <code>security login modify</code> instead of <code>create</code>, or delete the user first with <code>security login delete -username svc-snapcenter -vserver &lt;admin-svm&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: Invalid vserver name "&lt;admin-svm&gt;"</code></td>
-<td>Replace <code>&lt;admin-svm&gt;</code> with the actual admin SVM name (typically the cluster name or use <code>-vserver *</code> for cluster scope).</td>
-</tr>
-</tbody>
-</table>
+<p class="admonition-title">Don't rely on our old restore-only role</p>
+<p>NetApp says a custom role must include <strong>all SnapCenterAdmin permissions</strong>, or it
+won't be able to do everything. This means a custom role may have far more access
+than you expect. Ask NetApp before you use one to limit access.</p>
 </div>
-<h2 id="audit-logging">Audit Logging<a class="headerlink" href="#audit-logging" title="Permanent link">&para;</a></h2>
+<p><code>Add-SmRole</code> isn't in NetApp's command reference. Source:
+<a href="https://docs.netapp.com/us-en/snapcenter/get-started/rbac-snapcenter.html">roles and users</a></p>
+<h2 id="ontap-permissions">ONTAP permissions<a class="headerlink" href="#ontap-permissions" title="Permanent link">&para;</a></h2>
+<p>Don't use the old role: it gave full access to whole groups of commands, and <strong>may not
+include everything SnapCenter needs</strong>. Use NetApp's full list for your setup:</p>
 <ul>
-<li>All SnapCenter user operations (login, job trigger, policy change, restore, clone) are written to the audit log</li>
-<li>Access audit log: Settings → Settings → Audit Logs in the GUI, or query via REST API</li>
-<li>Export audit logs to a SIEM: configure syslog forwarding from the Windows Server (use Windows Event Forwarding or a Splunk/Elastic agent on the SnapCenter Server)</li>
-<li>Audit log tampering protection: SnapCenter 6.1+ signs audit log entries with a hash chain for integrity verification</li>
+<li><a href="https://docs.netapp.com/us-en/snapcenter/install/task_create_an_ontap_cluster_role_with_minimum_privileges.html">Cluster role</a></li>
+<li><a href="https://docs.netapp.com/us-en/snapcenter/install/create-svm-roles-minimum-privileges.html">SVM role</a>, if you don't want to use <code>vsadmin</code></li>
 </ul>
+<p>Check the list for your version. <strong>Don't delete an existing role or user to fix a name
+conflict</strong>, because backups may depend on it. Test backups and restores before you switch
+accounts.</p>
+<h2 id="audit-logging">Audit Logging<a class="headerlink" href="#audit-logging" title="Permanent link">&para;</a></h2>
+<p>Audit logs use signed records to help detect changes. Go to <strong>Settings &gt; Global Settings &gt;
+Audit log Settings</strong> to schedule checks and send logs to <strong>syslog</strong>. If you use UDP, some
+connection errors won't be reported. Use <code>Get-SmAuditSettings</code> to see the settings, and
+<code>Start-SmAuditIntegrityCheck</code> to start a check. <code>Get-SmAuditLog</code> isn't in NetApp's command
+reference.</p>
+<p>Source: <a href="https://docs.netapp.com/us-en/snapcenter/install/task_configure_audit_log_settings.html">audit log settings</a></p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8535,7 +8442,7 @@ SnapCenter access control: RBAC role assignment for App Backup Admin and Backup 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 20:09:34 UTC"><span class="timeago" datetime="2026-11-29T20:09:34+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 20:09:34 UTC">2026-11-29</span>
   </span>
 
     

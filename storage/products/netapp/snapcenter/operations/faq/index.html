@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common questions about NetApp SnapCenter operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.">
+        <meta name="description" content="Answers to common questions about SnapCenter versions, backups, restores and upgrades.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp SnapCenter — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapcenter/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about NetApp SnapCenter operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-22", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp SnapCenter — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapcenter/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Answers to common questions about SnapCenter versions, backups, restores and upgrades.", "dateModified": "2026-11-29", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetApp SnapCenter — Frequently Asked Questions - Chris KB" />
-<meta property="og:description" content="Common questions about NetApp SnapCenter operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="og:description" content="Answers to common questions about SnapCenter versions, backups, restores and upgrades." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapcenter/operations/faq.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/snapcenter/operations/faq/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetApp SnapCenter — Frequently Asked Questions - Chris KB" />
-<meta property="twitter:description" content="Common questions about NetApp SnapCenter operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="twitter:description" content="Answers to common questions about SnapCenter versions, backups, restores and upgrades." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapcenter/operations/faq.png" />
 </head>
   
@@ -8499,36 +8499,41 @@
 
 
 <h1 id="netapp-snapcenter-frequently-asked-questions">NetApp SnapCenter — Frequently Asked Questions<a class="headerlink" href="#netapp-snapcenter-frequently-asked-questions" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: NetApp ONTAP 9.x</em></p>
 <div class="kb-summary">
-Common questions about NetApp SnapCenter operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Answers to common questions about SnapCenter versions, backups, restores and upgrades.
+
+*Applies to: NetApp SnapCenter 6.2*
 </div>
 <p><img alt="NetApp SnapCenter — Frequently Asked Questions" src="../../../../../../assets/storage-netapp-snapcenter-operations-faq.svg" /></p>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What SnapCenter version is recommended?</strong>
-A: SnapCenter 6.0.x is the current recommendation. Check via SnapCenter UI → Settings → Software. Keep SnapCenter within 1 major version of your ONTAP version for full compatibility.</p>
-<p><strong>Q: How do I check the current NetApp SnapCenter version?</strong>
-A: <code>SnapCenter UI → Settings → Software → Version</code></p>
+<p><strong>Q: Which version should I use?</strong>
+A: NetApp recommends <strong>6.2.3</strong>. Don't go straight to it without checking <a href="https://docs.netapp.com/us-en/snapcenter/release-notes/upgrade-path.html">NetApp's upgrade table</a>.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What is the default retention policy and when should it change?</strong>
-A: Default is 3 snapshots (hourly). Increase for critical workloads: hourly × 24, daily × 7, weekly × 4 is a common production baseline. Define retention policies per resource group to match recovery objectives.</p>
-<p><strong>Q: How do I enable SnapCenter application-consistent backups for SQL Server?</strong>
-A: Install the SnapCenter Plug-in for Microsoft SQL Server on the SQL hosts. In SnapCenter, add the SQL host under Hosts → Add. Create a resource group selecting the SQL databases. Enable VSS quiescing for application consistency.</p>
+<p><strong>Q: How long should I keep backups?</strong>
+A: Use your recovery and legal requirements, and check primary and secondary copies
+separately. Don't rely on a default setting.</p>
+<p><strong>Q: Does the SQL Server plug-in use VSS?</strong>
+A: No. It uses Microsoft's VDI framework, and needs <strong>sysadmin</strong> rights in SQL Server.</p>
+<p><strong>Q: Is there a limit on how many scheduled jobs can run at once?</strong>
+A: Not by default. Since 6.0.1, you can set <code>JobConcurrencyThreshold</code>. If you do, some
+backups may start late. See <a href="https://docs.netapp.com/us-en/snapcenter/admin/concept_monitor_jobs_schedules_events_and_logs.html">NetApp's monitoring guide</a>.</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I upgrade SnapCenter without disrupting scheduled backups?</strong>
-A: SnapCenter upgrades require a brief maintenance window (UI unavailable during upgrade). Scheduled jobs that trigger during upgrade will fail and retry. Upgrade the SnapCenter server first, then push plug-in updates to hosts.</p>
-<p><strong>Q: What is the correct procedure to add a new host to SnapCenter?</strong>
-A: SnapCenter UI → Hosts → Add Host. Provide the hostname, OS type, and credentials. SnapCenter installs the appropriate plug-in automatically. Verify the host appears with a green status before creating resource groups.</p>
+<p><strong>Q: Will missed backups run again after an upgrade?</strong>
+A: Don't count on it. Agree on the gap in backups first, then run and check new backups.</p>
+<p><strong>Q: How do I add a host?</strong>
+A: Use the <a href="../procedures/#add-a-host-and-install-plugin">host steps</a>.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Q: SnapCenter job fails with 'Snapshot operation not allowed while volume move is in progress'. What does it mean?</strong>
-A: ONTAP is moving the volume to another aggregate. SnapCenter snapshot operations are blocked during volume move. Wait for the move to complete (<code>volume move show</code>) then retry the backup job.</p>
-<p><strong>Q: SnapCenter backup jobs are slow — where do I start?</strong>
-A: Check ONTAP aggregate performance during backup windows. Review concurrent job count — reduce parallelism if ONTAP is saturated. For SQL, check VSS quiesce time. Enable SnapCenter logging for detailed timing analysis.</p>
+<p><strong>Q: Should I restart services to clear a stuck job?</strong>
+A: Not just for that. A restart could interrupt other jobs. Since 6.0.1, a scheduled task
+cleans up jobs stuck for <strong>more than 72 hours</strong>.</p>
 <h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How often should I back up SnapCenter configuration?</strong>
-A: Weekly via SnapCenter → Settings → Settings → Backup SnapCenter Server. Includes all policies, resource groups, and credentials. Store off-server. Test restore annually.</p>
-<p><strong>Q: Can I restore a single file from a SnapCenter backup?</strong>
-A: Yes — SnapCenter supports file-level restore for Windows (via SnapCenter Plug-in for Windows), Oracle, and SQL. For VMware VMs, use SnapCenter Plug-in for VMware → File Restore → browse the mounted backup.</p>
+<p><strong>Q: How do I back up SnapCenter itself?</strong>
+A: Use the <a href="../backup-restore/#protect-the-snapcenter-repository">repository steps</a>. Don't
+copy live database files.</p>
+<p><strong>Q: Can I restore just one file?</strong>
+A: With the Windows file system plug-in, clone the backup and copy the file from the clone.
+A restore would <strong>overwrite the whole original location</strong>. Other plug-ins work differently.</p>
+<hr />
 <h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../">NetApp SnapCenter Operations</a></li>
@@ -8556,7 +8561,7 @@ A: Yes — SnapCenter supports file-level restore for Windows (via SnapCenter Pl
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 22, 2026 18:38:48 UTC"><span class="timeago" datetime="2026-11-22T18:38:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 22, 2026 18:38:48 UTC">2026-11-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 20:09:34 UTC"><span class="timeago" datetime="2026-11-29T20:09:34+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 20:09:34 UTC">2026-11-29</span>
   </span>
 
     

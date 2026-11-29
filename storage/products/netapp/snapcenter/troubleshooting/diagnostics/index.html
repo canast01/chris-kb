@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SnapCenter diagnostic commands: query failed jobs with Get-SmJob, inspect job detail with Get-SmJobSummaryReport, check host plugin status, verify ONTAP...">
+        <meta name="description" content="How to collect SnapCenter job, host and log details without changing anything.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapCenter — Diagnostics", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapcenter/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SnapCenter diagnostic commands: query failed jobs with Get-SmJob, inspect job detail with Get-SmJobSummaryReport, check host plugin status, verify ONTAP...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapCenter — Diagnostics", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapcenter/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to collect SnapCenter job, host and log details without changing anything.", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SnapCenter — Diagnostics - Chris KB" />
-<meta property="og:description" content="SnapCenter diagnostic commands: query failed jobs with Get-SmJob, inspect job detail with Get-SmJobSummaryReport, check host plugin status, verify ONTAP..." />
+<meta property="og:description" content="How to collect SnapCenter job, host and log details without changing anything." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapcenter/troubleshooting/diagnostics.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/snapcenter/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SnapCenter — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="SnapCenter diagnostic commands: query failed jobs with Get-SmJob, inspect job detail with Get-SmJobSummaryReport, check host plugin status, verify ONTAP..." />
+<meta property="twitter:description" content="How to collect SnapCenter job, host and log details without changing anything." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapcenter/troubleshooting/diagnostics.png" />
 </head>
   
@@ -2626,10 +2626,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-1-check-failed-jobs" class="md-nav__link">
+  <a href="#step-1-check-jobs-and-hosts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 1 — Check failed jobs
+        Step 1 — Check jobs and hosts
       
     </span>
   </a>
@@ -2637,10 +2637,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-2-check-resource-groups-and-hosts" class="md-nav__link">
+  <a href="#step-2-save-the-logs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 2 — Check resource groups and hosts
+        Step 2 — Save the logs
       
     </span>
   </a>
@@ -2648,10 +2648,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-3-check-ontap-storage-connections" class="md-nav__link">
+  <a href="#step-3-check-the-network" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 3 — Check ONTAP storage connections
+        Step 3 — Check the network
       
     </span>
   </a>
@@ -2659,54 +2659,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-4-check-plug-in-service-on-the-host" class="md-nav__link">
+  <a href="#step-4-check-storage" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 4 — Check plug-in service on the host
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-5-inspect-component-logs-on-the-snapcenter-server" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 5 — Inspect component logs on the SnapCenter server
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-6-generate-support-bundle-for-netapp-sr" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 6 — Generate support bundle for NetApp SR
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#log-locations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Log locations
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        See also
+        Step 4 — Check storage
       
     </span>
   </a>
@@ -2718,6 +2674,17 @@
     <span class="md-ellipsis">
       
         Verify resolution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -8425,256 +8392,65 @@
 
 <h1 id="snapcenter-diagnostics">SnapCenter — Diagnostics<a class="headerlink" href="#snapcenter-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SnapCenter diagnostic commands: query failed jobs with Get-SmJob, inspect job detail with Get-SmJobSummaryReport, check host plugin status, verify ONTAP storage connections, inspect component log files, and generate the support bundle for NetApp cases.
+How to collect SnapCenter job, host and log details without changing anything.
 
-*Applies to: NetApp SnapCenter 5.x*
+*Applies to: NetApp SnapCenter 6.2*
 </div>
 <p><img alt="SnapCenter — Diagnostics" src="../../../../../../assets/storage-netapp-snapcenter-troubleshooting-diagnostics.svg" /></p>
-<p><img alt="SnapCenter — Diagnostics diagram: Get-SmJob Where Status = Failed Read ErrorMessage column, Get-SmHost - check PlugInStatus Connect to host on port 8145" src="kroki-generated-145b5a30-12da-36b0-8857-ae45d08156c7.svg" /></p>
-<p><img alt="SnapCenter — Diagnostics diagram: Step 1 — Check failed jobs, Step 2 — Check resource groups and hosts, Step 3 — Check ONTAP storage connections" src="kroki-generated-ae57e715-bbc3-378f-8fb6-31832867fa3c.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> SnapCenter admin role (SnapCenterAdmin); Windows admin on the SnapCenter server; ONTAP cluster admin credentials</li>
-<li><strong>Gather first:</strong> the failed job ID (from the SnapCenter Jobs view), the error message text, the resource group and policy involved, and whether the issue is new or recurring</li>
-<li><strong>Scope:</strong> confirm whether the failure affects one resource, one host, one ONTAP cluster, or all backups</li>
-<li><strong>Plugin dependency:</strong> most backup failures originate on the plug-in host — always check the plug-in service status and logs on the affected host</li>
+<li><strong>Version:</strong> check NetApp's docs for your SnapCenter version and plug-in. Some commands
+  and menus may differ</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Changes:</strong> get approval, and make sure you have a tested backup</li>
+<li><strong>Testing:</strong> these steps follow NetApp's docs, but <strong>weren't run on a real server</strong></li>
 </ul>
+<p>These steps collect information without fixing anything. <strong>Don't restart services, delete
+jobs or remove hosts</strong> until you've saved the details.</p>
 <hr />
-<h2 id="step-1-check-failed-jobs">Step 1 — Check failed jobs<a class="headerlink" href="#step-1-check-failed-jobs" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Connect to SnapCenter (run on the SnapCenter server or from a host with the module)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Open-SmConnection</span> <span class="n">-SMSbaseurl</span> <span class="n">https</span><span class="p">://&lt;</span><span class="n">snapcenter-server</span><span class="p">&gt;:</span><span class="n">8146</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># List all failed jobs (last 24 hours)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-SmJob</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Status</span> <span class="o">-eq</span> <span class="s2">"Failed"</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="n">StartDateTime</span> <span class="o">-gt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddHours</span><span class="p">(-</span><span class="n">24</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  <span class="nb">Select-Object</span> <span class="n">JobId</span><span class="p">,</span> <span class="n">JobType</span><span class="p">,</span> <span class="n">ResourceGroupName</span><span class="p">,</span> <span class="n">StartDateTime</span><span class="p">,</span> <span class="n">ErrorMessage</span> <span class="p">|</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>  <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c"># List all jobs regardless of status (for history review)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nb">Get-SmJob</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">JobId</span><span class="p">,</span> <span class="n">Status</span><span class="p">,</span> <span class="n">JobType</span><span class="p">,</span> <span class="n">ResourceGroupName</span><span class="p">,</span> <span class="n">StartDateTime</span><span class="p">,</span> <span class="n">EndDateTime</span> <span class="p">|</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>  <span class="nb">Sort-Object</span> <span class="n">StartDateTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">20</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c"># Get the full job step trace for a specific failed job</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="nb">Get-SmJobSummaryReport</span> <span class="n">-JobId</span> <span class="p">&lt;</span><span class="n">job-id</span><span class="p">&gt;</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c"># Output: each step in the backup workflow with status, start/end time, and error details</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c"># Focus on the first step that shows "Failed" — all subsequent steps also fail after the first failure</span>
+<h2 id="step-1-check-jobs-and-hosts">Step 1 — Check jobs and hosts<a class="headerlink" href="#step-1-check-jobs-and-hosts" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Enter your sign-in details when asked. Don't type a password in the command.</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Open-SmConnection</span> <span class="n">-SMSbaseUrl</span> <span class="n">https</span><span class="p">://</span><span class="n">snapcenter</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="p">:</span><span class="n">8146</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c"># Use the date of the problem, in the SnapCenter Server's time zone</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">Get-SmJobSummaryReport</span> <span class="n">-Date</span> <span class="s2">"11/28/2026"</span> <span class="p">|</span> <span class="nb">Format-List</span> <span class="n">SmJobId</span><span class="p">,</span> <span class="n">JobName</span><span class="p">,</span> <span class="n">JobType</span><span class="p">,</span> <span class="n">Status</span><span class="p">,</span> <span class="n">JobError</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-SmHost</span> <span class="n">-IncludePluginInfo</span> <span class="nv">$true</span>
 </code></pre></div>
+<p>If nothing is listed, that doesn't prove that everything is healthy. Check the date, and
+whether your account can see every job.</p>
+<h2 id="step-2-save-the-logs">Step 2 — Save the logs<a class="headerlink" href="#step-2-save-the-logs" title="Permanent link">&para;</a></h2>
+<p>Use a new, private folder. Logs can contain host names and other private details:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-SmLogs</span> <span class="n">-JobId</span> <span class="p">&lt;</span><span class="n">job-id</span><span class="p">&gt;</span> <span class="n">-Path</span> <span class="n">C</span><span class="p">:\</span><span class="n">PrivateLogs</span><span class="p">\</span><span class="n">job</span><span class="p">.</span><span class="n">zip</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-SmLogs</span> <span class="n">-ServerLogs</span> <span class="n">-Path</span> <span class="n">C</span><span class="p">:\</span><span class="n">PrivateLogs</span><span class="p">\</span><span class="n">server</span><span class="p">.</span><span class="n">zip</span>
+</code></pre></div>
+<p>You can also open <strong>Monitor &gt; Jobs</strong>, select the job, and choose <strong>Download logs</strong>. Get the
+logs this way, because folders can be different in each version and installation.</p>
+<h2 id="step-3-check-the-network">Step 3 — Check the network<a class="headerlink" href="#step-3-check-the-network" title="Permanent link">&para;</a></h2>
+<p>Use the <a href="../../architecture/ports/">ports page</a>. Run this on the <strong>SnapCenter Server</strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">plug-in-host</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">8145</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">ontap-management-address</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">443</span>
+</code></pre></div>
+<p>On a <strong>Windows plug-in host</strong>, check the connection back to the server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">snapcenter-server</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">8146</span>
+</code></pre></div>
+<p>These are the default ports, so use your own if you changed them. An open port doesn't prove
+that sign-in or certificates work. <strong>Keep certificate checks on.</strong></p>
+<h2 id="step-4-check-storage">Step 4 — Check storage<a class="headerlink" href="#step-4-check-storage" title="Permanent link">&para;</a></h2>
+<p>For copies on secondary storage, use the
+<a href="../../../snapmirror/operations/health-checks/">SnapMirror checks</a> on the destination
+cluster. If you changed a storage password, update it in <strong>Storage Systems</strong> too.</p>
+<p>Sources: <a href="https://docs.netapp.com/us-en/snapcenter-cmdlets/Get-SmLogs.html"><code>Get-SmLogs</code></a>, <a href="https://docs.netapp.com/us-en/snapcenter/admin/concept_monitor_jobs_schedules_events_and_logs.html">NetApp's monitoring guide</a> and <a href="https://docs.netapp.com/us-en/snapcenter/install/requirements-to-install-snapcenter-server.html">NetApp's requirements</a></p>
 <hr />
-<h2 id="step-2-check-resource-groups-and-hosts">Step 2 — Check resource groups and hosts<a class="headerlink" href="#step-2-check-resource-groups-and-hosts" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># List all resource groups and their current protection status</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-SmResourceGroup</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">ResourceGroupName</span><span class="p">,</span> <span class="n">Status</span><span class="p">,</span> <span class="n">LastRunTime</span><span class="p">,</span> <span class="n">NextRunTime</span> <span class="p">|</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  <span class="nb">Sort-Object</span> <span class="n">Status</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c"># Check all registered plug-in hosts and their status</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nb">Get-SmHost</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">HostName</span><span class="p">,</span> <span class="n">HostType</span><span class="p">,</span> <span class="n">PlugInStatus</span><span class="p">,</span> <span class="n">HostStatus</span> <span class="p">|</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">PlugInStatus</span> <span class="o">-ne</span> <span class="s2">"Installed"</span> <span class="o">-or</span> <span class="nv">$_</span><span class="p">.</span><span class="n">HostStatus</span> <span class="o">-ne</span> <span class="s2">"Reachable"</span> <span class="p">}</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c"># Problem: PlugInStatus = "Degraded" or "Not Installed"; HostStatus = "Unreachable"</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c"># List all backups for a specific resource</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="nb">Get-SmBackup</span> <span class="n">-ResourceName</span> <span class="p">&lt;</span><span class="n">resource-name</span><span class="p">&gt;</span> <span class="p">|</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  <span class="nb">Select-Object</span> <span class="n">BackupName</span><span class="p">,</span> <span class="n">BackupTime</span><span class="p">,</span> <span class="n">BackupType</span><span class="p">,</span> <span class="n">Status</span> <span class="p">|</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>  <span class="nb">Sort-Object</span> <span class="n">BackupTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">10</span>
-</code></pre></div>
-<hr />
-<h2 id="step-3-check-ontap-storage-connections">Step 3 — Check ONTAP storage connections<a class="headerlink" href="#step-3-check-ontap-storage-connections" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># List all registered ONTAP storage connections</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-SmStorageConnection</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">StorageName</span><span class="p">,</span> <span class="n">Protocol</span><span class="p">,</span> <span class="n">ClusterVersion</span><span class="p">,</span> <span class="n">Status</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Test TCP connectivity to each ONTAP cluster management IP</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Get-SmStorageConnection</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  <span class="nv">$result</span> <span class="p">=</span> <span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="nv">$_</span><span class="p">.</span><span class="n">StorageName</span> <span class="n">-Port</span> <span class="n">443</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>  <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">StorageName</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">StorageName</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">Port443</span>     <span class="p">=</span> <span class="nv">$result</span><span class="p">.</span><span class="n">TcpTestSucceeded</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>  <span class="p">}</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="p">}</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c"># Expected: TcpTestSucceeded: True for all clusters</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c"># Verify ONTAP credentials are valid (try directly via REST)</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="nv">$creds</span> <span class="p">=</span> <span class="nb">Get-Credential</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="nb">Invoke-RestMethod</span> <span class="n">-Uri</span> <span class="s2">"https://&lt;ontap-cluster&gt;/api/cluster"</span> <span class="p">`</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>  <span class="n">-Authentication</span> <span class="n">Basic</span> <span class="n">-Credential</span> <span class="nv">$creds</span> <span class="n">-SkipCertificateCheck</span>
-</code></pre></div>
-<hr />
-<h2 id="step-4-check-plug-in-service-on-the-host">Step 4 — Check plug-in service on the host<a class="headerlink" href="#step-4-check-plug-in-service-on-the-host" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># On a Windows plug-in host</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-Service</span> <span class="n">SnapCenter</span><span class="p">*</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Status</span><span class="p">,</span> <span class="n">StartType</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c"># Expected: all SnapCenter services Running</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c"># Start a stopped plug-in service</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nb">Start-Service</span> <span class="s1">'SnapCenter Plug-in for Windows'</span> <span class="n">2</span><span class="p">&gt;/</span><span class="n">dev</span><span class="p">/</span><span class="n">null</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nb">Start-Service</span> <span class="s1">'SnapCenter SMCore Service'</span> <span class="n">2</span><span class="p">&gt;/</span><span class="n">dev</span><span class="p">/</span><span class="n">null</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c"># Check Windows Event Log for plug-in errors</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="nb">Get-EventLog</span> <span class="n">-LogName</span> <span class="n">Application</span> <span class="n">-Source</span> <span class="s2">"SnapCenter*"</span> <span class="n">-Newest</span> <span class="n">50</span> <span class="p">|</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>  <span class="nb">Format-Table</span> <span class="n">TimeGenerated</span><span class="p">,</span> <span class="n">EntryType</span><span class="p">,</span> <span class="n">Message</span> <span class="n">-Wrap</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># On a Linux plug-in host</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>spl
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Expected: active (running)</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Start if stopped</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>systemctl<span class="w"> </span>start<span class="w"> </span>spl
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>systemctl<span class="w"> </span>status<span class="w"> </span>spl
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Check Linux plug-in log</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>tail<span class="w"> </span>-100<span class="w"> </span>/var/opt/snapcenter/spl/logs/spl.log
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|exception\|fail"</span><span class="w"> </span>/var/opt/snapcenter/spl/logs/spl.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># Test connectivity back to SnapCenter server (plug-in needs to reach server on 8146)</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>curl<span class="w"> </span>-sk<span class="w"> </span>https://&lt;snapcenter-server&gt;:8146/api/3.0/version
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>● spl.service - SnapCenter Plug-in for Linux
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>     Loaded: loaded (/etc/systemd/system/spl.service; enabled; vendor preset: disabled)
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>     Active: active (running) since Thu 2024-01-18 14:32:15 UTC; 2 days ago
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>   Main PID: 4521 (java)
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>      Tasks: 45 (limit: 4915)
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>     Memory: 512.3M
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>     CGroup: /system.slice/spl.service
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>             └─4521 /usr/lib/jvm/java-11-openjdk-11.0.21.0.9-1.el7_9.x86_64/bin/java -Xmx1024m...
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>2024-01-18 14:32:18 spl-host01 spl[4521]: INFO: SnapCenter Plug-in for Linux v5.0.1 started successfully
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>2024-01-18 14:32:45 spl-host01 spl[4521]: INFO: Registered with SnapCenter server 192.168.1.50:8146
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>2024-01-18 15:47:22 spl-host01 spl[4521]: INFO: Backup job SCH_DB_PROD_001 completed successfully
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>2024-01-18 16:15:33 spl-host01 spl[4521]: WARN: Heartbeat response delayed by 2.3 seconds
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>2024-01-18 14:32:18 spl-host01 spl[4521]: ERROR: Failed to load custom plugin module: oracle_custom_v2.jar
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>2024-01-18 15:22:10 spl-host01 spl[4521]: EXCEPTION: java.net.SocketTimeoutException: Connection timeout to 192.168.1.50:8146
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>2024-01-18 16:01:45 spl-host01 spl[4521]: FAIL: Certificate validation failed for peer host snapcenter.example.com
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>{
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>  "version": "5.0.1",
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>  "build": "20240115.001",
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>  "api_version": "3.0",
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>  "status": "operational"
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add <code>-k</code> flag to skip certificate verification or import the SnapCenter server's CA certificate into the plug-in host's trust store.</td>
-</tr>
-<tr>
-<td><code>curl: (7) Failed to connect to &lt;snapcenter-server&gt;:8146: Connection refused</code></td>
-<td>Verify the SnapCenter server is running (<code>systemctl status snapcenter</code> on the server) and that port 8146 is not blocked by firewall rules between the plug-in host and server.</td>
-</tr>
-<tr>
-<td><code>ERROR: Failed to load custom plugin module</code></td>
-<td>Check that custom plugin JAR files exist in <code>/opt/snapcenter/spl/plugins/custom/</code> and have correct permissions (644), then restart SPL with <code>systemctl restart spl</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="step-5-inspect-component-logs-on-the-snapcenter-server">Step 5 — Inspect component logs on the SnapCenter server<a class="headerlink" href="#step-5-inspect-component-logs-on-the-snapcenter-server" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># SnapCenter log directory base</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nv">$logBase</span> <span class="p">=</span> <span class="s2">"C:\Program Files\NetApp\SnapCenter"</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c"># SMCore log — primary job engine log (most useful for backup/restore failures)</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nb">Get-ChildItem</span> <span class="s2">"$logBase\SMCore\log\"</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">LastWriteTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">3</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="nb">Get-Content</span> <span class="s2">"$logBase\SMCore\log\SMCore.log"</span> <span class="n">-Tail</span> <span class="n">200</span> <span class="p">|</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>  <span class="nb">Select-String</span> <span class="n">-Pattern</span> <span class="s2">"Error|Exception|Failed|Warning"</span> <span class="o">-CaseSensitive</span><span class="p">:</span><span class="nv">$false</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c"># SnapCenter Web App log — UI and API errors</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="nb">Get-Content</span> <span class="s2">"$logBase\SnapCenter Web App\log\SnapCenter_Web_App.log"</span> <span class="n">-Tail</span> <span class="n">100</span> <span class="p">|</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>  <span class="nb">Select-String</span> <span class="n">-Pattern</span> <span class="s2">"Error|Exception"</span> <span class="o">-CaseSensitive</span><span class="p">:</span><span class="nv">$false</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c"># Scheduler log — shows why a scheduled job did not start</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="nb">Get-Content</span> <span class="s2">"$logBase\SnapCenter Scheduler\log\SnapCenterScheduler.log"</span> <span class="n">-Tail</span> <span class="n">100</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="c"># MySQL repository log — database errors</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="nb">Get-Content</span> <span class="s2">"C:\Program Files\NetApp\SnapCenter\MySQL Data\mysql-error.log"</span> <span class="n">-Tail</span> <span class="n">50</span>
-</code></pre></div>
-<hr />
-<h2 id="step-6-generate-support-bundle-for-netapp-sr">Step 6 — Generate support bundle for NetApp SR<a class="headerlink" href="#step-6-generate-support-bundle-for-netapp-sr" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c"># Generate a complete support bundle (all logs + configuration + DB state)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c"># Via PowerShell (recommended for scripted collection):</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nb">Get-SmSupportBundle</span> <span class="n">-Path</span> <span class="n">C</span><span class="p">:\</span><span class="n">Temp</span><span class="p">\</span><span class="n">snapcenter-support</span><span class="p">-$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="n">yyyyMMdd-HHmm</span><span class="p">)</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c"># Via GUI:</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="c"># SnapCenter → Help (? icon) → Support → Generate Support Bundle</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c"># Wait for completion (5–15 minutes) → Download the .zip</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c"># Include in the NetApp SR:</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c"># - Support bundle .zip</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="c"># - SnapCenter version: Help → About</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="c"># - Failed job ID and error message</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="c"># - Whether the issue started after a version upgrade, ONTAP update, or config change</span>
-</code></pre></div>
-<hr />
-<h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Path</th>
-<th>What to look for</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>SMCore (job engine)</td>
-<td><code>C:\Program Files\NetApp\SnapCenter\SMCore\log\SMCore.log</code></td>
-<td>Backup/restore step failures, ONTAP errors</td>
-</tr>
-<tr>
-<td>Web App</td>
-<td><code>C:\Program Files\NetApp\SnapCenter\SnapCenter Web App\log\</code></td>
-<td>UI errors, API failures</td>
-</tr>
-<tr>
-<td>Scheduler</td>
-<td><code>C:\Program Files\NetApp\SnapCenter\SnapCenter Scheduler\log\</code></td>
-<td>Missed schedules, schedule engine errors</td>
-</tr>
-<tr>
-<td>Windows plug-in</td>
-<td><code>C:\Program Files\NetApp\SnapCenter\Snapcenter Plug-in Creator\log\</code></td>
-<td>App quiesce errors (SQL, Exchange)</td>
-</tr>
-<tr>
-<td>Linux plug-in (spl)</td>
-<td><code>/var/opt/snapcenter/spl/logs/spl.log</code></td>
-<td>Linux host plug-in errors</td>
-</tr>
-<tr>
-<td>VMware plug-in</td>
-<td><code>/var/log/netapp/snapcenter/</code> (inside the OVA)</td>
-<td>VM backup and VMDK failures</td>
-</tr>
-<tr>
-<td>MySQL repository</td>
-<td><code>C:\Program Files\NetApp\SnapCenter\MySQL Data\mysql-error.log</code></td>
-<td>Database errors</td>
-</tr>
-<tr>
-<td>IIS (web server)</td>
-<td><code>C:\inetpub\logs\LogFiles\</code></td>
-<td>HTTP errors, certificate issues</td>
-</tr>
-</tbody>
-</table>
+<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A scheduled backup has succeeded, as well as one you started by hand</li>
+<li>You've checked the latest backup for each affected resource</li>
+</ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../common-issues/">SnapCenter — Common Issues</a></li>
 <li><a href="../escalation/">SnapCenter — Escalation</a></li>
 <li><a href="../../operations/health-checks/">SnapCenter — Health Checks</a></li>
-</ul>
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li><code>Get-SmJob | Where-Object { $_.Status -eq "Failed" }</code> shows no new failures after the fix</li>
-<li><code>Get-SmHost</code> shows <code>PlugInStatus = Installed</code> and <code>HostStatus = Reachable</code> for all affected hosts</li>
-<li>Trigger a manual backup via SnapCenter UI for the affected resource group — confirm it completes with <code>Status = Completed</code></li>
-<li>Verify the snapshot exists on ONTAP: <code>snap list -vserver &lt;svm&gt; -volume &lt;vol&gt;</code> shows the new snapshot</li>
 </ul>
 
 
@@ -8698,7 +8474,7 @@ SnapCenter diagnostic commands: query failed jobs with Get-SmJob, inspect job de
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 20:09:34 UTC"><span class="timeago" datetime="2026-11-29T20:09:34+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 20:09:34 UTC">2026-11-29</span>
   </span>
 
     

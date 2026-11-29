@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How It Works reference covering Overview, Topology, HA Options, Components, Connectivity and 2 more sections.">
+        <meta name="description" content="How SnapCenter Server, plug-ins, its repository and ONTAP work together.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapCenter — How It Works", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapcenter/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How It Works reference covering Overview, Topology, HA Options, Components, Connectivity and 2 more sections.", "dateModified": "2026-07-13", "datePublished": "2026-05-12"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapCenter — How It Works", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapcenter/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How SnapCenter Server, plug-ins, its repository and ONTAP work together.", "dateModified": "2026-11-29", "datePublished": "2026-05-12"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SnapCenter — How It Works - Chris KB" />
-<meta property="og:description" content="How It Works reference covering Overview, Topology, HA Options, Components, Connectivity and 2 more sections." />
+<meta property="og:description" content="How SnapCenter Server, plug-ins, its repository and ONTAP work together." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapcenter/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/snapcenter/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SnapCenter — How It Works - Chris KB" />
-<meta property="twitter:description" content="How It Works reference covering Overview, Topology, HA Options, Components, Connectivity and 2 more sections." />
+<meta property="twitter:description" content="How SnapCenter Server, plug-ins, its repository and ONTAP work together." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapcenter/architecture/how-it-works.png" />
 </head>
   
@@ -2294,28 +2294,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#topology" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Topology
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#ha-options" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        HA Options
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#components" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2327,10 +2305,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#connectivity" class="md-nav__link">
+  <a href="#connections" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Connectivity
+        Connections
       
     </span>
   </a>
@@ -2338,10 +2316,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#sizing-guidelines" class="md-nav__link">
+  <a href="#high-availability-ha" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sizing Guidelines
+        High availability (HA)
       
     </span>
   </a>
@@ -2349,10 +2327,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#plugins" class="md-nav__link">
+  <a href="#server-size" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Plugins
+        Server size
       
     </span>
   </a>
@@ -8403,186 +8381,69 @@
 
 <h1 id="snapcenter-how-it-works">SnapCenter — How It Works<a class="headerlink" href="#snapcenter-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-How It Works reference covering Overview, Topology, HA Options, Components, Connectivity and 2 more sections.
+How SnapCenter Server, plug-ins, its repository and ONTAP work together.
 
-*Applies to: SnapCenter 5.x*
+*Applies to: NetApp SnapCenter 6.2*
 </div>
 <p><img alt="SnapCenter — How It Works" src="../../../../../../assets/storage-netapp-snapcenter-architecture-how-it-works.svg" /></p>
-<p><img alt="SnapCenter — How It Works diagram: Admin, SnapCenter Server (Windows), SnapCenter Plugin (host agent), Application (SQL / Oracle / SAP), ONTAP (Snapshot engine)" src="kroki-generated-85515a39-48cb-379d-b9f2-05873ed477d5.svg" /></p>
+<p><img alt="SnapCenter — How It Works diagram: A schedule starts the backup, The server contacts the plug-in, The plug-in prepares the application" src="kroki-generated-5b7e4364-ede0-312d-b32c-995e140848f8.svg" /></p>
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>SnapCenter is a Windows-based centralized data protection platform that orchestrates application-consistent ONTAP snapshots across a fleet of hosts and applications. It communicates with ONTAP storage systems via the ONTAP REST API or ZAPI, with application hosts via the SnapCenter Agent (TCP 8145), and exposes a web GUI on port 8146 and a REST API for automation. The architecture separates the control plane (SnapCenter Server), the data plane (ONTAP snapshots), and the agent layer (plugins on protected hosts).</p>
-<h2 id="topology">Topology<a class="headerlink" href="#topology" title="Permanent link">&para;</a></h2>
-<p><img alt="Topology diagram: SnapCenter Server (Windows / Linux VM), Plug-in for SQL Server, Plug-in for Oracle, Plug-in for VMware" src="kroki-generated-98f6954a-1de1-3898-9c80-b6bb9dd5a128.svg" /></p>
-<h2 id="ha-options">HA Options<a class="headerlink" href="#ha-options" title="Permanent link">&para;</a></h2>
-<p>SnapCenter Server is not natively HA. Recommended approaches:</p>
-<ul>
-<li><strong>Windows Server Failover Cluster (WSFC)</strong> — host the SnapCenter application on a WSFC for automatic failover</li>
-<li><strong>VM-based resilience</strong> — run SnapCenter as a VM protected by VMware HA; RTO is VM restart time (~5 minutes)</li>
-<li><strong>MySQL HA</strong> — run the repository on a highly available MySQL cluster to prevent data loss</li>
-<li><strong>SnapCenter Server backup</strong> — use the built-in backup feature to snapshot the repository and application config daily; store on secondary ONTAP</li>
-</ul>
+<p>SnapCenter Server manages backups, restores and clones. Plug-ins work with each application,
+and ONTAP stores the snapshots. How a plug-in prepares an application depends on the plug-in
+and policy. Some policies also copy snapshots to secondary storage.</p>
 <h2 id="components">Components<a class="headerlink" href="#components" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Component</th>
-<th>Description</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>SnapCenter Server</td>
-<td>Windows Server hosting the web application, scheduler, and REST API; accessible at <code>https://&lt;server&gt;:8146</code></td>
+<td>Runs on <strong>Windows or Linux</strong>. Manages jobs, policies and access</td>
 </tr>
 <tr>
-<td>Repository Database</td>
-<td>MySQL database storing all job history, policies, resource groups, and RBAC configuration</td>
+<td>MySQL repository</td>
+<td>Stores SnapCenter's jobs, policies and settings. <a href="../../operations/backup-restore/#protect-the-snapcenter-repository">Back it up</a></td>
 </tr>
 <tr>
-<td>SnapCenter Agent</td>
-<td>Lightweight Windows or Linux service (port 8145) on each protected host; runs pre/post quiesce scripts</td>
+<td>Plug-ins</td>
+<td>Work with each application. The SQL Server plug-in uses <strong>VDI, not VSS</strong></td>
 </tr>
 <tr>
-<td>Plug-in for Windows</td>
-<td>VSS-based backup for SQL Server, Exchange, and Windows filesystems</td>
+<td>ONTAP</td>
+<td>Creates and stores the snapshots</td>
 </tr>
 <tr>
-<td>Plug-in for UNIX</td>
-<td>Agent extension for Linux/AIX; supports Oracle, SAP HANA, and UNIX filesystems</td>
-</tr>
-<tr>
-<td>Plug-in for VMware vSphere</td>
-<td>Separate OVA appliance registered with vCenter; VM-level and datastore-level backup without in-guest agents</td>
-</tr>
-<tr>
-<td>ONTAP Storage Systems</td>
-<td>Registered as storage connections; SnapCenter manages snapshots, SnapMirror updates, and SnapVault transfers via ONTAP APIs</td>
-</tr>
-<tr>
-<td>SMTP / Email Relay</td>
-<td>Optional; SnapCenter sends job notifications via SMTP</td>
+<td>VMware plug-in</td>
+<td>Has its own installation, upgrade and API guides</td>
 </tr>
 </tbody>
 </table>
-<h2 id="connectivity">Connectivity<a class="headerlink" href="#connectivity" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Connection</th>
-<th>Protocol / Port</th>
-<th>Direction</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Admin browser to SnapCenter GUI</td>
-<td>HTTPS/8146</td>
-<td>Client → Server</td>
-</tr>
-<tr>
-<td>SnapCenter Server to ONTAP</td>
-<td>HTTPS/443 (REST) or ZAPI</td>
-<td>Server → ONTAP cluster-mgmt LIF</td>
-</tr>
-<tr>
-<td>SnapCenter Server to Agent</td>
-<td>TCP/8145</td>
-<td>Server → Host agent</td>
-</tr>
-<tr>
-<td>SnapCenter Agent to Server</td>
-<td>TCP/8145</td>
-<td>Host → Server (callback)</td>
-</tr>
-<tr>
-<td>SnapCenter to MySQL repository</td>
-<td>TCP/3306</td>
-<td>Local (or network if remote DB)</td>
-</tr>
-<tr>
-<td>SnapCenter to SMTP relay</td>
-<td>TCP/25 or 587</td>
-<td>Server → Mail relay</td>
-</tr>
-<tr>
-<td>Plug-in for VMware to vCenter</td>
-<td>HTTPS/443</td>
-<td>Plugin OVA → vCenter</td>
-</tr>
-</tbody>
-</table>
-<h2 id="sizing-guidelines">Sizing Guidelines<a class="headerlink" href="#sizing-guidelines" title="Permanent link">&para;</a></h2>
+<h2 id="connections">Connections<a class="headerlink" href="#connections" title="Permanent link">&para;</a></h2>
+<p>See <a href="../ports/">Ports</a>. SnapCenter can use different ONTAP APIs depending on the storage
+system and version. <strong>Don't assume that 6.x always uses REST</strong>, and check with NetApp before
+you turn off an API.</p>
+<h2 id="high-availability-ha">High availability (HA)<a class="headerlink" href="#high-availability-ha" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>SnapCenter Server</strong>: Minimum 4 vCPU / 8 GB RAM for up to 50 hosts; scale to 8 vCPU / 16 GB for 50–200 hosts; dedicated Windows Server 2019 or 2022</li>
-<li><strong>Repository database</strong>: Allow ~500 MB per 1,000 backup jobs retained; 20 GB minimum partition</li>
-<li><strong>Concurrent jobs</strong>: Default maximum is 5; increase to 10–20 in global settings for large environments</li>
-<li><strong>Plugin hosts per server</strong>: Supports up to ~300–400 active hosts; beyond that, evaluate a secondary SnapCenter instance</li>
+<li><strong>F5 or Network Load Balancing (NLB):</strong> F5 supports two servers in the same location. One
+  is active, and the other is on standby. NLB and MySQL HA also support only two servers.</li>
+<li><strong>In the cloud:</strong> NetApp lists AWS and Azure load balancers.</li>
+<li><strong>Decide before you install:</strong> you can't switch a standalone server to NLB later, or a
+  standalone MySQL setup to MySQL HA.</li>
+<li><strong>During a failover:</strong> running jobs might fail, and you may have to sign in again. If the
+  two MySQL copies don't match, failover isn't automatic. <strong>Forcing it could lose data</strong>, so
+  ask NetApp first.</li>
 </ul>
-<h2 id="plugins">Plugins<a class="headerlink" href="#plugins" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Plugin</th>
-<th>Use Case</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Plug-in for Windows</td>
-<td>Windows filesystems, SQL Server</td>
-</tr>
-<tr>
-<td>Plug-in for SQL Server</td>
-<td>SQL Server databases (VSS-based)</td>
-</tr>
-<tr>
-<td>Plug-in for Oracle</td>
-<td>Oracle DB on Linux/Windows</td>
-</tr>
-<tr>
-<td>Plug-in for SAP HANA</td>
-<td>SAP HANA databases</td>
-</tr>
-<tr>
-<td>Plug-in for VMware vSphere</td>
-<td>VMware VMs and datastores</td>
-</tr>
-<tr>
-<td>Plug-in for UNIX</td>
-<td>Linux filesystems</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Windows — restart plugin service</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Restart-Service<span class="w"> </span>-Name<span class="w"> </span><span class="s2">"SnapCenter Plug-in for Windows"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Linux — restart plugin service</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>/opt/NetApp/snapcenter/scc/bin/scc<span class="w"> </span>restart
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>(no output — command completes silently)
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Service 'SnapCenter Plug-in for Windows' cannot be found on the computer.</code></td>
-<td>Verify the exact service name with <code>Get-Service | grep SnapCenter</code> and use the correct display name.</td>
-</tr>
-<tr>
-<td><code>/opt/NetApp/snapcenter/scc/bin/scc: No such file or directory</code></td>
-<td>Confirm SnapCenter plugin is installed at <code>/opt/NetApp/snapcenter/</code> and check the correct binary path with <code>find /opt/NetApp -name scc -type f</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Guides: <a href="https://docs.netapp.com/us-en/snapcenter/install/concept_configure_snapcenter_servers_for_high_availabiity_using_f5.html">F5 and NLB</a>
+and <a href="https://docs.netapp.com/us-en/snapcenter/install/concept_high_availability_for_snapcenter_mysql_repository.html">MySQL HA</a>.
+High availability doesn't replace repository backups or a tested recovery plan.</p>
+<h2 id="server-size">Server size<a class="headerlink" href="#server-size" title="Permanent link">&para;</a></h2>
+<p>For the SnapCenter Server, NetApp lists a <strong>minimum of 4 CPU cores and 8 GB of RAM</strong> on
+Windows or Linux. These are minimums, not a size for a busy system. The old limits on hosts
+and jobs were removed because they couldn't be verified. See <a href="https://docs.netapp.com/us-en/snapcenter/install/requirements-to-install-snapcenter-server.html">NetApp's requirements</a> for disk space.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8612,7 +8473,7 @@ How It Works reference covering Overview, Topology, HA Options, Components, Conn
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 20:09:34 UTC"><span class="timeago" datetime="2026-11-29T20:09:34+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 20:09:34 UTC">2026-11-29</span>
   </span>
 
     

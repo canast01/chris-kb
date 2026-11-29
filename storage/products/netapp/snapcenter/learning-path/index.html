@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp SnapCenter — Learning Path", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapcenter/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for NetApp SnapCenter. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp SnapCenter — Learning Path", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapcenter/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for NetApp SnapCenter. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-11-29", "datePublished": "2026-06-13"}</script>
   
 
   
@@ -8106,7 +8106,7 @@
     
     <a href="../deploy/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Index</span>
+      <span class="kb-topnav__title">SnapCenter — Initial Deployment</span>
     </a>
     
 
@@ -8153,7 +8153,7 @@
 <div class="kb-summary">
 Recommended reading order for NetApp SnapCenter. Follow these stages in order to build a complete mental model before working with it in production.
 
-*Applies to: SnapCenter 5.x*
+*Applies to: NetApp SnapCenter 6.2*
 </div>
 
 <p><img alt="NetApp SnapCenter — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-3070ed01-b8fb-39d5-add4-fc104417d747.svg" /></p>
@@ -8161,9 +8161,9 @@ Recommended reading order for NetApp SnapCenter. Follow these stages in order to
 <p><strong>Goal</strong>: Understand the SnapCenter plugin model, resource group structure, and how application-consistent snapshots are coordinated across storage and compute.</p>
 <p><strong>Read in this order</strong>:</p>
 <ul>
-<li><a href="../architecture/how-it-works/">How It Works</a> — SnapCenter Server, plug-in hosts, application quiesce/snapshot/unquiesce sequence; plugins for Oracle, SQL Server, VMware (SCV), and SAP HANA</li>
-<li><a href="../architecture/design-standards/">Design Standards</a> — Resource group design, policy naming conventions, retention hierarchy (snapshot, SnapVault, SnapMirror), RBAC role mapping to teams</li>
-<li><a href="../architecture/integrations/">Integrations</a> — ONTAP credential management, vCenter SCV plugin registration, Active Directory RBAC, SMTP alert integration</li>
+<li><a href="../architecture/how-it-works/">How It Works</a> — SnapCenter Server, plug-in hosts, application quiesce/snapshot/unquiesce sequence; its repository, high availability and server size</li>
+<li><a href="../architecture/design-standards/">Design Standards</a> — naming examples, design checks and a setup checklist</li>
+<li><a href="../architecture/integrations/">Integrations</a> — ONTAP, VMware, SQL Server, Oracle and the REST API</li>
 </ul>
 <p><strong>Why first</strong>: SnapCenter's value is application consistency through plugins — understanding the quiesce sequence and resource group model before deployment prevents backup data integrity gaps.</p>
 <hr />
@@ -8171,40 +8171,40 @@ Recommended reading order for NetApp SnapCenter. Follow these stages in order to
 <p><strong>Goal</strong>: Install SnapCenter Server, register ONTAP storage systems, deploy plugins to application hosts, and validate connectivity.</p>
 <p><strong>Read</strong>:</p>
 <ul>
-<li><a href="../deploy/">Deploy</a> — SnapCenter Server installation, storage system registration, plug-in deployment to Windows/Linux hosts, license activation</li>
-<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — SnapCenter Server upgrade sequence, plugin version matrix, rolling plugin upgrades without backup window loss</li>
+<li><a href="../deploy/">Deploy</a> — requirements, storage, plug-ins, and your first backup and restore</li>
+<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — supported upgrade paths, preparation and checks</li>
 </ul>
 <hr />
 <h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
 <p><strong>Goal</strong>: Manage policies, resource groups, ad-hoc backups, cloning workflows, and scheduled job monitoring.</p>
 <p><strong>Read in this order</strong>:</p>
 <ul>
-<li><a href="../operations/health-checks/">Health Checks</a> — Run the routine first on every shift; verify all resource group jobs succeeded, check repository database health, review failed job logs</li>
-<li><a href="../operations/cli-reference/">CLI Reference</a> — SnapCenter PowerShell cmdlets and REST API: <code>Add-SmBackup</code>, <code>Get-SmJob</code>, <code>Invoke-SmBackup</code>, <code>Remove-SmBackup</code>, clone and restore cmdlets</li>
-<li><a href="../operations/procedures/">Procedures</a> — Clone a database for dev/test (Oracle thin clone, SQL clone), mount a snapshot for file recovery, restore a full resource group backup</li>
-<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — Application-consistent restore, single-file restore from cloned volume, SnapVault restore for long-retention recovery</li>
-<li><a href="../operations/scripts/">Scripts</a> — Job status reporting, automated clone refresh for dev pipelines, capacity consumption reports per resource group</li>
+<li><a href="../operations/health-checks/">Health Checks</a> — Run the routine first on every shift; check jobs, hosts, backups, secondary copies and repository backups</li>
+<li><a href="../operations/cli-reference/">CLI Reference</a> — PowerShell commands, their risks, and the REST API</li>
+<li><a href="../operations/procedures/">Procedures</a> — changes, hosts, backups, clones and deleting backups</li>
+<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — SQL Server, Oracle and Windows restores, and repository backups</li>
+<li><a href="../operations/scripts/">Scripts</a> — a read-only check for failed, unfinished and missing jobs</li>
 </ul>
 <hr />
 <h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
 <p><strong>Goal</strong>: Enforce RBAC so teams only manage their own resource groups, and harden SnapCenter access.</p>
 <p><strong>Read</strong>:</p>
 <ul>
-<li><a href="../security/access-control/">Access Control</a> — Predefined roles (App Backup and Clone Admin, Backup and Clone Viewer), custom role creation, resource group scoping per user</li>
-<li><a href="../security/authentication/">Authentication</a> — Active Directory integration, MFA for SnapCenter web UI, service account credential management for plugin hosts</li>
-<li><a href="../security/encryption/">Encryption</a> — Encryption of SnapCenter repository database, secure credential storage, SnapMirror/SnapVault encryption for replicated backups</li>
-<li><a href="../security/hardening/">Hardening</a> — HTTPS-only access, certificate replacement for the web server, restrict SnapCenter Server network exposure, audit log retention</li>
+<li><a href="../security/access-control/">Access Control</a> — built-in roles, custom role limits, ONTAP permissions and audit logs</li>
+<li><a href="../security/authentication/">Authentication</a> — users, MFA and how to get back in, and stored credentials</li>
+<li><a href="../security/encryption/">Encryption</a> — certificates, repository protection and backup encryption</li>
+<li><a href="../security/hardening/">Hardening</a> — access, network, log and recovery checks</li>
 </ul>
 <hr />
 <h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
 <p><strong>Goal</strong>: Diagnose failed backup jobs, plugin connectivity issues, and restore failures.</p>
 <p><strong>Read</strong>:</p>
 <ul>
-<li><a href="../troubleshooting/common-issues/">Common Issues</a> — Quiesce timeout causing backup failure, plugin host disconnected, clone operation stuck, SnapVault restore failing due to policy mismatch</li>
-<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — SnapCenter job logs (GUI and <code>%ProgramData%\NetApp\SnapCenter\SMCore\SMCoreServiceHost.log</code>), ONTAP EMS for snapshot failures, plugin debug logging</li>
-<li><a href="../troubleshooting/escalation/">Escalation</a> — NetApp support case with SnapCenter support bundle, AutoSupport from ONTAP, plugin host diagnostic logs</li>
+<li><a href="../troubleshooting/common-issues/">Common Issues</a> — safe checks for hosts, backups, restores and stuck jobs</li>
+<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — job, host, log and network checks</li>
+<li><a href="../troubleshooting/escalation/">Escalation</a> — what to collect for NetApp, and what to avoid</li>
 </ul>
-<p><strong>Why last</strong>: Backup failures almost always trace back to application quiesce issues or network/credential problems established during deployment — context built in earlier stages.</p>
+<p><strong>Why last</strong>: It helps to know how jobs, plug-ins and storage work together before you look for the cause of a problem.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8232,7 +8232,7 @@ Recommended reading order for NetApp SnapCenter. Follow these stages in order to
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 20:09:34 UTC"><span class="timeago" datetime="2026-11-29T20:09:34+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 20:09:34 UTC">2026-11-29</span>
   </span>
 
     
@@ -8269,7 +8269,7 @@ Recommended reading order for NetApp SnapCenter. Follow these stages in order to
     
     <a href="../deploy/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Index</span>
+      <span class="kb-topnav__title">SnapCenter — Initial Deployment</span>
     </a>
     
 
@@ -8289,7 +8289,7 @@ Recommended reading order for NetApp SnapCenter. Follow these stages in order to
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../deploy/" class="kb-mobile-nav__btn" title="Previous: Index">
+    <a href="../deploy/" class="kb-mobile-nav__btn" title="Previous: SnapCenter — Initial Deployment">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8327,7 +8327,7 @@ Recommended reading order for NetApp SnapCenter. Follow these stages in order to
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../deploy/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Index">
+          <a href="../deploy/" class="md-footer__link md-footer__link--prev" aria-label="Previous: SnapCenter — Initial Deployment">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8337,7 +8337,7 @@ Recommended reading order for NetApp SnapCenter. Follow these stages in order to
                 Previous
               </span>
               <div class="md-ellipsis">
-                Index
+                SnapCenter — Initial Deployment
               </div>
             </div>
           </a>

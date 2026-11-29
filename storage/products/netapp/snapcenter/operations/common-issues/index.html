@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SnapCenter known issues: backup job timeout on large databases, plugin service failures, VSS quiesce errors, clone mount failures, and repository sync...">
+        <meta name="description" content="How to check common SnapCenter problems without losing data.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapCenter — Known Issues", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapcenter/operations/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SnapCenter known issues: backup job timeout on large databases, plugin service failures, VSS quiesce errors, clone mount failures, and repository sync...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapCenter — Known Issues", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapcenter/operations/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to check common SnapCenter problems without losing data.", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SnapCenter — Known Issues - Chris KB" />
-<meta property="og:description" content="SnapCenter known issues: backup job timeout on large databases, plugin service failures, VSS quiesce errors, clone mount failures, and repository sync..." />
+<meta property="og:description" content="How to check common SnapCenter problems without losing data." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapcenter/operations/common-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/snapcenter/operations/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SnapCenter — Known Issues - Chris KB" />
-<meta property="twitter:description" content="SnapCenter known issues: backup job timeout on large databases, plugin service failures, VSS quiesce errors, clone mount failures, and repository sync..." />
+<meta property="twitter:description" content="How to check common SnapCenter problems without losing data." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapcenter/operations/common-issues.png" />
 </head>
   
@@ -2533,17 +2533,6 @@
     <span class="md-ellipsis">
       
         Common Issues Reference
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#verify" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify
       
     </span>
   </a>
@@ -8482,119 +8471,78 @@
 
 <h1 id="snapcenter-known-issues">SnapCenter — Known Issues<a class="headerlink" href="#snapcenter-known-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SnapCenter known issues: backup job timeout on large databases, plugin service failures, VSS quiesce errors, clone mount failures, and repository sync issues.
+How to check common SnapCenter problems without losing data.
 
-*Applies to: SnapCenter 5.x*
+*Applies to: NetApp SnapCenter 6.2*
 </div>
 <p><img alt="SnapCenter — Known Issues" src="../../../../../../assets/storage-netapp-snapcenter-operations-common-issues.svg" /></p>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> safe to run during business hours unless a step is marked ⚠ (causes interruption)</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Version:</strong> check NetApp's docs for your SnapCenter version and plug-in. Some commands
+  and menus may differ</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Changes:</strong> get approval, and make sure you have a tested backup</li>
+<li><strong>Testing:</strong> these steps follow NetApp's docs, but <strong>weren't run on a real server</strong></li>
 </ul>
 <hr />
 <h2 id="incident-triage">Incident Triage<a class="headerlink" href="#incident-triage" title="Permanent link">&para;</a></h2>
-<ul>
-<li>[ ] Navigate to SnapCenter GUI → Monitor → Jobs — identify the failing job and review the error message in the job detail</li>
-<li>[ ] Check the application plugin on the target host: in Settings → Hosts, select the host and click Refresh to test connectivity</li>
-<li>[ ] If plugin unreachable: log onto the target host and verify the SnapCenter agent service is running (Windows: <code>SnapCenter Plug-in for Windows</code>; Linux: check <code>snapcenter_linux_host_plugin</code> process)</li>
-<li>[ ] Check ONTAP snapshot space on the source volume: <code>snapshot show -vserver &lt;svm&gt; -volume &lt;vol&gt;</code> — ensure the volume has space for new snapshots</li>
-<li>[ ] If a SnapVault update is failing: check the secondary relationship from the destination cluster: <code>snapmirror show -destination-path &lt;svm:vol&gt;</code> — look for <code>broken-off</code> or <code>lag-time</code> issues</li>
-<li>[ ] Review the SnapCenter log files on the server for detailed stack traces: <code>C:\Program Files\NetApp\SnapCenter\SMCore\logs\</code></li>
-<li>[ ] If a restore or clone is failing: check igroup membership and LUN mapping on ONTAP — ensure the target igroup matches the host's WWN/IQN</li>
-</ul>
-<table>
-<thead>
-<tr>
-<th>Question</th>
-<th>Answer</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Which resource group and job failed?</td>
-<td></td>
-</tr>
-<tr>
-<td>What is the error message in the job detail?</td>
-<td></td>
-</tr>
-<tr>
-<td>Is the plugin host reachable from SnapCenter?</td>
-<td></td>
-</tr>
-<tr>
-<td>Is the ONTAP source volume out of snapshot space?</td>
-<td></td>
-</tr>
-<tr>
-<td>Is the secondary SnapVault relationship healthy?</td>
-<td></td>
-</tr>
-</tbody>
-</table>
+<p>Save the job details <strong>before</strong> you change or restart anything. If a restore is running,
+tell its application owner.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Enter your sign-in details when asked. Don't type a password in the command.</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Open-SmConnection</span> <span class="n">-SMSbaseUrl</span> <span class="n">https</span><span class="p">://</span><span class="n">snapcenter</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="p">:</span><span class="n">8146</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c"># Use the date of the problem, in the SnapCenter Server's time zone</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">Get-SmJobSummaryReport</span> <span class="n">-Date</span> <span class="s2">"11/28/2026"</span> <span class="p">|</span> <span class="nb">Format-List</span> <span class="n">SmJobId</span><span class="p">,</span> <span class="n">JobName</span><span class="p">,</span> <span class="n">JobType</span><span class="p">,</span> <span class="n">Status</span><span class="p">,</span> <span class="n">JobError</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-SmHost</span> <span class="n">-IncludePluginInfo</span> <span class="nv">$true</span>
+</code></pre></div>
 <h2 id="common-issues-reference">Common Issues Reference<a class="headerlink" href="#common-issues-reference" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Symptom</th>
-<th>Likely Cause</th>
-<th>Action</th>
+<th>Check first</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Plugin not connecting to host</td>
-<td>SnapCenter Agent service stopped or firewall blocking TCP 8145</td>
-<td>Settings → Hosts → Refresh host; check agent service: <code>Get-Service SnapCenter*</code> (Windows) or <code>systemctl status spl</code> (Linux); verify firewall rules</td>
+<td>A host isn't available</td>
+<td>DNS, plug-in status, 8145 from the server to the host, and 8146 from the host to the server</td>
+<td>Fix the cause. Don't remove the host to clear an error</td>
 </tr>
 <tr>
-<td>Backup job failing with quiesce error</td>
-<td>Application not responding to pre-backup script; VSS writer error (SQL/Exchange)</td>
-<td>Check application logs on the host; test script manually; on Windows, check VSS writer state: <code>vssadmin list writers</code></td>
+<td>A backup failed</td>
+<td>Job details, application logs, plug-in rights and free space</td>
+<td>Fix the cause, then run and check a new backup</td>
 </tr>
 <tr>
-<td>Clone operation failing with space error</td>
-<td>Insufficient free space on destination aggregate; FlexClone license not present</td>
-<td>Check aggregate capacity on ONTAP: <code>storage aggregate show</code>; verify FlexClone license: <code>system license show</code></td>
+<td>A copy on secondary storage failed</td>
+<td>The <a href="../../../snapmirror/operations/health-checks/">SnapMirror checks</a> on the destination cluster</td>
+<td><strong>Don't resync or initialize it just to clear the error.</strong> Keep the snapshots and ask NetApp</td>
 </tr>
 <tr>
-<td>SnapVault update failing — source snapshot missing</td>
-<td>Source snapshot deleted before XDP transfer completed; retention policy mismatch</td>
-<td>On destination cluster: <code>snapmirror show -destination-path</code>; run <code>snapmirror resync</code> or re-initialize the XDP relationship</td>
+<td>A restore can't map a LUN</td>
+<td>Which hosts and applications are using the LUN now</td>
+<td><strong>Don't unmount or remap it if it might be in use.</strong> Stop and ask the application owner and NetApp</td>
 </tr>
 <tr>
-<td>Restore job failing with LUN mapping error</td>
-<td>LUN already mapped to another host; igroup mismatch during restore</td>
-<td>Check igroup membership: <code>lun mapping show</code> on ONTAP; unmount LUN on conflicting host; remap to correct igroup</td>
+<td>SQL Server won't restore</td>
+<td>Users, SQL Server Agent jobs, recovery path and transaction logs</td>
+<td>Follow the <a href="../backup-restore/#sql-server-database-restore">SQL Server steps</a>. Don't change the database to <code>RESTORING</code> just to clear an error</td>
 </tr>
 <tr>
-<td>Resource group stuck in running state</td>
-<td>Agent crash or hung pre/post script on target host</td>
-<td>Kill job from Jobs → Monitor → Cancel; restart SnapCenter agent on host (<code>Restart-Service SnapCenter*</code> or <code>systemctl restart spl</code>); investigate script exit codes</td>
+<td>A job looks stuck</td>
+<td>Whether its details change, and whether other jobs are running</td>
+<td>Don't restart services just for this. Save the logs and ask NetApp. Since 6.0.1, jobs stuck for more than 72 hours are cleaned up on a schedule</td>
 </tr>
 <tr>
-<td>SnapCenter Server unavailable (GUI 503 error)</td>
-<td>IIS app pool crashed; SnapCenter web service stopped</td>
-<td>On server: <code>iisreset</code>; check Windows services: <code>SnapCenter_WebApp</code>, <code>SchedulerSvc</code>; review IIS error logs</td>
-</tr>
-<tr>
-<td>Backup succeeds but no snapshot visible on ONTAP</td>
-<td>ONTAP storage connection uses wrong SVM credentials; snapshot naming mismatch</td>
-<td>Re-verify ONTAP credentials in Settings → Storage Systems; check <code>snapshot show -volume &lt;vol&gt;</code> on ONTAP directly</td>
+<td>The web page isn't available</td>
+<td>Server health, free space and recent changes</td>
+<td>Save the logs <strong>before</strong> restarting anything. Plan any restart, because jobs may be running</td>
 </tr>
 </tbody>
 </table>
+<p>Source: <a href="https://docs.netapp.com/us-en/snapcenter/admin/concept_monitor_jobs_schedules_events_and_logs.html">NetApp's monitoring guide</a></p>
 <hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
-</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../backup-restore/">SnapCenter — Backup &amp; Restore</a></li>
@@ -8628,7 +8576,7 @@ SnapCenter known issues: backup job timeout on large databases, plugin service f
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 20:09:34 UTC"><span class="timeago" datetime="2026-11-29T20:09:34+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 20:09:34 UTC">2026-11-29</span>
   </span>
 
     

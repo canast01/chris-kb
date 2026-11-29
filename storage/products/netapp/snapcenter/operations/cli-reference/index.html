@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SnapCenter CLI reference: Open-SmConnection, Add-SmResources, New-SmBackup, Get-SmBackupReport, Restore-SmBackup, and Get-SmJob cmdlets.">
+        <meta name="description" content="Common SnapCenter PowerShell commands, the risks of each one, and where to find the REST API.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapCenter — CLI Reference", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapcenter/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SnapCenter CLI reference: Open-SmConnection, Add-SmResources, New-SmBackup, Get-SmBackupReport, Restore-SmBackup, and Get-SmJob cmdlets.", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapCenter — CLI Reference", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapcenter/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common SnapCenter PowerShell commands, the risks of each one, and where to find the REST API.", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SnapCenter — CLI Reference - Chris KB" />
-<meta property="og:description" content="SnapCenter CLI reference: Open-SmConnection, Add-SmResources, New-SmBackup, Get-SmBackupReport, Restore-SmBackup, and Get-SmJob cmdlets." />
+<meta property="og:description" content="Common SnapCenter PowerShell commands, the risks of each one, and where to find the REST API." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapcenter/operations/cli-reference.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/snapcenter/operations/cli-reference/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SnapCenter — CLI Reference - Chris KB" />
-<meta property="twitter:description" content="SnapCenter CLI reference: Open-SmConnection, Add-SmResources, New-SmBackup, Get-SmBackupReport, Restore-SmBackup, and Get-SmJob cmdlets." />
+<meta property="twitter:description" content="Common SnapCenter PowerShell commands, the risks of each one, and where to find the REST API." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapcenter/operations/cli-reference.png" />
 </head>
   
@@ -2502,54 +2502,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#connect" class="md-nav__link">
+  <a href="#read-only-examples" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Connect
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#backup-operations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Backup Operations
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#restore-operations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Restore Operations
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#clone-operations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Clone Operations
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#job-monitoring" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Job Monitoring
+        Read-only examples
       
     </span>
   </a>
@@ -2562,52 +2518,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#rest-api-curl" class="md-nav__link">
+  <a href="#rest-api" class="md-nav__link">
     <span class="md-ellipsis">
       
-        REST API (curl)
+        REST API
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="REST API (curl)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#authenticate" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Authenticate
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#jobs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Jobs
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#backups-via-api" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Backups via API
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -8582,306 +8499,90 @@
 
 <h1 id="snapcenter-cli-reference">SnapCenter — CLI Reference<a class="headerlink" href="#snapcenter-cli-reference" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SnapCenter CLI reference: `Open-SmConnection`, `Add-SmResources`, `New-SmBackup`, `Get-SmBackupReport`, `Restore-SmBackup`, and `Get-SmJob` cmdlets.
+Common SnapCenter PowerShell commands, the risks of each one, and where to find the REST API.
 
-*Applies to: SnapCenter 5.x*
+*Applies to: NetApp SnapCenter 6.2*
 </div>
 <p><img alt="SnapCenter — CLI Reference" src="../../../../../../assets/storage-netapp-snapcenter-operations-cli-reference.svg" /></p>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> safe to run during business hours unless a step is marked ⚠ (causes interruption)</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Version:</strong> check NetApp's docs for your SnapCenter version and plug-in. Some commands
+  and menus may differ</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Changes:</strong> get approval, and make sure you have a tested backup</li>
+<li><strong>Testing:</strong> these steps follow NetApp's docs, but <strong>weren't run on a real server</strong></li>
 </ul>
 <hr />
 <h2 id="powershell-module">PowerShell Module<a class="headerlink" href="#powershell-module" title="Permanent link">&para;</a></h2>
-<p>SnapCenter ships a PowerShell module (<code>SnapCenter</code>) installed automatically with the server. Load it in any PS session or use the SnapCenter shell shortcut.</p>
+<p>Check each command in NetApp's reference, or with <code>Get-Help</code>, before you use it. Having the
+same name as a Microsoft command doesn't mean it works with SnapCenter.</p>
 <table>
 <thead>
 <tr>
-<th>Cmdlet</th>
-<th>Purpose</th>
+<th>Command</th>
+<th>Use</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Open-SmConnection</code></td>
-<td>Authenticate to the SnapCenter server</td>
+<td><a href="https://docs.netapp.com/us-en/snapcenter-cmdlets/Open-SmConnection.html"><code>Open-SmConnection</code></a></td>
+<td>Sign in. The session lasts 24 hours. Close the window when you finish</td>
 </tr>
 <tr>
-<td><code>Close-SmConnection</code></td>
-<td>Close the session</td>
+<td><a href="https://docs.netapp.com/us-en/snapcenter-cmdlets/Get-SmJobSummaryReport.html"><code>Get-SmJobSummaryReport</code></a></td>
+<td>Show one day's jobs, in the server's time zone</td>
 </tr>
 <tr>
-<td><code>Get-SmBackup</code></td>
-<td>List backups</td>
+<td><a href="https://docs.netapp.com/us-en/snapcenter-cmdlets/Get-SmBackupReport.html"><code>Get-SmBackupReport</code></a></td>
+<td>Show backup jobs between two times</td>
 </tr>
 <tr>
-<td><code>Start-SmBackup</code></td>
-<td>Trigger a backup</td>
+<td><a href="https://docs.netapp.com/us-en/snapcenter-cmdlets/Get-SmBackup.html"><code>Get-SmBackup</code></a></td>
+<td>List backups. Use <code>-Secondary</code> to show only secondary copies</td>
 </tr>
 <tr>
-<td><code>Remove-SmBackup</code></td>
-<td>Delete a backup</td>
+<td><a href="https://docs.netapp.com/us-en/snapcenter-cmdlets/Get-SmHost.html"><code>Get-SmHost</code></a></td>
+<td>Show host and plug-in details</td>
 </tr>
 <tr>
-<td><code>Get-SmJobSummaryReport</code></td>
-<td>Summarise job history</td>
+<td><a href="https://docs.netapp.com/us-en/snapcenter-cmdlets/Get-SmLogs.html"><code>Get-SmLogs</code></a></td>
+<td>Save logs to a ZIP file</td>
 </tr>
 <tr>
-<td><code>Get-SmPolicy</code></td>
-<td>List protection policies</td>
+<td><a href="https://docs.netapp.com/us-en/snapcenter-cmdlets/Protect-SmRepository.html"><code>Protect-SmRepository</code></a></td>
+<td>Set up repository backups</td>
 </tr>
 <tr>
-<td><code>Get-SmClone</code></td>
-<td>List clones</td>
+<td><a href="https://docs.netapp.com/us-en/snapcenter-cmdlets/New-SmServerBackup.html"><code>New-SmServerBackup</code></a></td>
+<td>Start a backup of the server</td>
 </tr>
 <tr>
-<td><code>Remove-SmClone</code></td>
-<td>Delete a clone</td>
+<td><a href="https://docs.netapp.com/us-en/snapcenter-cmdlets/Remove-SmBackup.html"><code>Remove-SmBackup</code></a></td>
+<td><strong>Delete backups.</strong> See the <a href="../procedures/#delete-a-backup">checks</a> first</td>
 </tr>
 </tbody>
 </table>
-<h3 id="connect">Connect<a class="headerlink" href="#connect" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Interactive login (prompts for credentials)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Open-SmConnection</span> <span class="n">-SMSbaseUrl</span> <span class="n">https</span><span class="p">://</span><span class="n">snapcenter</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># With stored credential object</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nv">$cred</span> <span class="p">=</span> <span class="nb">Get-Credential</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">Open-SmConnection</span> <span class="n">-SMSbaseUrl</span> <span class="n">https</span><span class="p">://</span><span class="n">snapcenter</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Credential</span> <span class="nv">$cred</span>
+<h3 id="read-only-examples">Read-only examples<a class="headerlink" href="#read-only-examples" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Enter your sign-in details when asked. Don't type a password in the command.</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Open-SmConnection</span> <span class="n">-SMSbaseUrl</span> <span class="n">https</span><span class="p">://</span><span class="n">snapcenter</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="p">:</span><span class="n">8146</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Get-SmJobSummaryReport</span> <span class="n">-Date</span> <span class="s2">"11/28/2026"</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">Get-SmBackupReport</span> <span class="n">-FromDateTime</span> <span class="s2">"11/28/2026 12:00 AM"</span> <span class="n">-ToDateTime</span> <span class="s2">"11/29/2026 12:00 AM"</span> <span class="n">-Status</span> <span class="n">failed</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-SmHost</span> <span class="n">-IncludePluginInfo</span> <span class="nv">$true</span>
 </code></pre></div>
-<h3 id="backup-operations">Backup Operations<a class="headerlink" href="#backup-operations" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># List all backups for a resource</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-SmBackup</span> <span class="n">-BackupName</span> <span class="s2">"*"</span> <span class="n">-PluginCode</span> <span class="n">SCW</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># List backups for a specific SQL resource</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Get-SmBackup</span> <span class="n">-PluginCode</span> <span class="n">SCSQL</span> <span class="n">-BackupType</span> <span class="s2">"DataBackup"</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">BackupName</span><span class="p">,</span> <span class="n">BackupTime</span><span class="p">,</span> <span class="n">BackupStatus</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># Trigger an on-demand backup</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">Start-SmBackup</span> <span class="n">-PolicyName</span> <span class="s2">"DailyFullBackup"</span> <span class="n">-Resource</span> <span class="p">@{</span><span class="s2">"Host"</span><span class="p">=</span><span class="s2">"sqlhost01"</span><span class="p">;</span><span class="s2">"Type"</span><span class="p">=</span><span class="s2">"Database"</span><span class="p">;</span><span class="s2">"Names"</span><span class="p">=</span><span class="s2">"AdventureWorks"</span><span class="p">}</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c"># Remove a specific backup by name</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="nb">Remove-SmBackup</span> <span class="n">-BackupName</span> <span class="s2">"AdventureWorks_backup_2024-11-20_01-00-00"</span> <span class="n">-Force</span>
-</code></pre></div>
-<h3 id="restore-operations">Restore Operations<a class="headerlink" href="#restore-operations" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Restore SQL database from backup</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Restore-SmBackup</span> <span class="n">-BackupName</span> <span class="s2">"AdventureWorks_backup_2024-11-20_01-00-00"</span> <span class="p">`</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  <span class="n">-Resource</span> <span class="p">@{</span><span class="s2">"Host"</span><span class="p">=</span><span class="s2">"sqlhost01"</span><span class="p">;</span><span class="s2">"Type"</span><span class="p">=</span><span class="s2">"Database"</span><span class="p">;</span><span class="s2">"Names"</span><span class="p">=</span><span class="s2">"AdventureWorks"</span><span class="p">}</span> <span class="p">`</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  <span class="n">-RestoreLastBackup</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c"># Point-in-time restore (SQL)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">Restore-SmBackup</span> <span class="n">-BackupName</span> <span class="s2">"AdventureWorks_backup_2024-11-20_01-00-00"</span> <span class="p">`</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>  <span class="n">-RestoreToTime</span> <span class="s2">"2024-11-20 03:45:00"</span> <span class="n">-LogBackups</span>
-</code></pre></div>
-<h3 id="clone-operations">Clone Operations<a class="headerlink" href="#clone-operations" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># List all clones</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-SmClone</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">CloneName</span><span class="p">,</span> <span class="n">SourceBackupName</span><span class="p">,</span> <span class="n">CloneStatus</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c"># Create a clone from backup</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">New-SmClone</span> <span class="n">-BackupName</span> <span class="s2">"AdventureWorks_backup_2024-11-20_01-00-00"</span> <span class="p">`</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  <span class="n">-CloneToInstance</span> <span class="s2">"sqlhost02\MSSQLSERVER"</span> <span class="n">-CloneName</span> <span class="s2">"AdventureWorks_clone"</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c"># Delete a clone</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nb">Remove-SmClone</span> <span class="n">-CloneName</span> <span class="s2">"AdventureWorks_clone"</span> <span class="n">-Force</span>
-</code></pre></div>
-<h3 id="job-monitoring">Job Monitoring<a class="headerlink" href="#job-monitoring" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Get summary of recent jobs (last 24 h)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-SmJobSummaryReport</span> <span class="n">-JobType</span> <span class="n">Backup</span> <span class="n">-StartTime</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddHours</span><span class="p">(-</span><span class="n">24</span><span class="p">)</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c"># Watch a running job</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nv">$job</span> <span class="p">=</span> <span class="nb">Start-SmBackup</span> <span class="n">-PolicyName</span> <span class="s2">"DailyFullBackup"</span> <span class="n">-Resource</span> <span class="p">@{</span><span class="s2">"Host"</span><span class="p">=</span><span class="s2">"sqlhost01"</span><span class="p">;</span><span class="s2">"Type"</span><span class="p">=</span><span class="s2">"Database"</span><span class="p">;</span><span class="s2">"Names"</span><span class="p">=</span><span class="s2">"AdventureWorks"</span><span class="p">}</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="k">do</span> <span class="p">{</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="nv">$status</span> <span class="p">=</span> <span class="nb">Get-SmJob</span> <span class="n">-JobId</span> <span class="nv">$job</span><span class="p">.</span><span class="n">JobId</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="nb">Write-Host</span> <span class="s2">"</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="o">-f</span> <span class="n">HH</span><span class="p">:</span><span class="n">mm</span><span class="p">:</span><span class="n">ss</span><span class="p">)</span><span class="s2">  Status: </span><span class="p">$(</span><span class="nv">$status</span><span class="p">.</span><span class="n">Status</span><span class="p">)</span><span class="s2">  Progress: </span><span class="p">$(</span><span class="nv">$status</span><span class="p">.</span><span class="n">PercentComplete</span><span class="p">)</span><span class="s2">%"</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="nb">Start-Sleep</span> <span class="n">10</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="p">}</span> <span class="k">while</span> <span class="p">(</span><span class="nv">$status</span><span class="p">.</span><span class="n">Status</span> <span class="n">-in</span> <span class="p">@(</span><span class="s2">"Running"</span><span class="p">,</span><span class="s2">"Queued"</span><span class="p">))</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="nb">Write-Host</span> <span class="s2">"Job finished: </span><span class="p">$(</span><span class="nv">$status</span><span class="p">.</span><span class="n">Status</span><span class="p">)</span><span class="s2">"</span>
-</code></pre></div>
+<p>For restores and clones, use your plug-in's guide and the <a href="../backup-restore/">restore steps</a>.
+Don't reuse the old examples, because their options didn't match NetApp's reference.</p>
 <hr />
-<h2 id="rest-api-curl">REST API (curl)<a class="headerlink" href="#rest-api-curl" title="Permanent link">&para;</a></h2>
-<p>Base URL: <code>https://&lt;snapcenter-host&gt;/api/4.9</code>
-All requests require the <code>token</code> header obtained from the login call.</p>
-<h3 id="authenticate">Authenticate<a class="headerlink" href="#authenticate" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Login — returns a token</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>https://snapcenter.example.com/api/4.9/auth/login<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"UserOperationContext":{"User":{"Name":"admin","Passphrase":"password","Rolename":"SnapCenterAdmin"}}}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Extract token (jq)</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-sk<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>https://snapcenter.example.com/api/4.9/auth/login<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"UserOperationContext":{"User":{"Name":"admin","Passphrase":"password","Rolename":"SnapCenterAdmin"}}}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.Token'</span><span class="k">)</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>{
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>  "Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImlhdCI6MTcwOTMxNjU0MiwiZXhwIjoxNzA5MzIwMTQyfQ.kX9mZ2pQrL5vN8wJqK3hY7bX4cD6eF9gH2jM1nO5sT",
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>  "UserOperationContext": {
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    "User": {
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>      "Name": "admin",
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>      "Rolename": "SnapCenterAdmin"
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>    }
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>  },
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>  "ServerVersion": "4.9.0.24680",
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>  "Timestamp": "2024-03-01T14:42:22.156Z"
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add <code>-k</code> flag to curl command to skip SSL verification (already present in example; if error persists, verify snapcenter.example.com hostname matches certificate CN).</td>
-</tr>
-<tr>
-<td><code>jq: parse error: Cannot index string with string "Token"</code></td>
-<td>Ensure the login request succeeds and returns valid JSON; check credentials and SnapCenter API endpoint availability with <code>curl -sk https://snapcenter.example.com/api/4.9/auth/login -X OPTIONS</code>.</td>
-</tr>
-<tr>
-<td><code>command not found: jq</code></td>
-<td>Install jq with <code>apt-get install jq</code> (Ubuntu/Debian) or <code>yum install jq</code> (RHEL/CentOS), or use <code>python3 -m json.tool</code> to parse JSON instead.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="jobs">Jobs<a class="headerlink" href="#jobs" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># List all jobs</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://snapcenter.example.com/api/4.9/jobs"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"token: </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.List[] | {JobId, JobType, Status, StartTime}'</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Get a specific job</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://snapcenter.example.com/api/4.9/jobs/12345"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"token: </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>.
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>{
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>  "JobId": 12345,
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>  "JobType": "Backup",
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>  "Status": "Completed",
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>  "StartTime": "2024-01-15T08:30:22Z"
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>}
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>{
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>  "JobId": 12346,
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>  "JobType": "Restore",
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>  "Status": "Running",
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>  "StartTime": "2024-01-15T09:15:45Z"
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>}
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>{
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>  "JobId": 12344,
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>  "JobType": "Verification",
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>  "Status": "Failed",
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>  "StartTime": "2024-01-15T07:45:10Z"
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>}
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>{
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>  "JobId": 12345,
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>  "JobType": "Backup",
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a>  "Status": "Completed",
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>  "StartTime": "2024-01-15T08:30:22Z",
-<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a>  "EndTime": "2024-01-15T08:45:33Z",
-<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a>  "Duration": "PT15M11S",
-<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a>  "ResourceName": "prod-db-01",
-<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a>  "PluginType": "SQL",
-<a id="__codelineno-8-28" name="__codelineno-8-28" href="#__codelineno-8-28"></a>  "ErrorMessage": null
-<a id="__codelineno-8-29" name="__codelineno-8-29" href="#__codelineno-8-29"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add <code>-k</code> flag to curl command to skip SSL verification, or import the SnapCenter certificate into your CA bundle.</td>
-</tr>
-<tr>
-<td><code>{"error":"Invalid or expired token"}</code></td>
-<td>Regenerate the authentication token using SnapCenter's token API and ensure <code>$TOKEN</code> variable is properly exported before running the command.</td>
-</tr>
-<tr>
-<td><code>jq: parse error: Invalid JSON</code></td>
-<td>Verify the API endpoint is accessible and responding with valid JSON; check SnapCenter service status with <code>systemctl status snapcenter</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="backups-via-api">Backups via API<a class="headerlink" href="#backups-via-api" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># List backups for a resource</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://snapcenter.example.com/api/4.9/backups?ResourceName=AdventureWorks"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"token: </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.Backups[] | {BackupName, BackupTime, BackupStatus}'</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># Trigger on-demand backup</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://snapcenter.example.com/api/4.9/backups"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"token: </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="s1">    "jobType": "Backup",</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="s1">    "pluginCode": "SCSQL",</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="s1">    "resourceName": "AdventureWorks",</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="s1">    "policyName": "DailyFullBackup"</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="s1">  }'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'{JobId: .JobId}'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>{
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>  "BackupName": "AdventureWorks_20240115_093045",
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>  "BackupTime": "2024-01-15T09:30:45Z",
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>  "BackupStatus": "Completed"
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>}
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>{
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>  "BackupName": "AdventureWorks_20240114_093022",
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>  "BackupTime": "2024-01-14T09:30:22Z",
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>  "BackupStatus": "Completed"
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>}
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>{
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>  "BackupName": "AdventureWorks_20240113_093015",
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>  "BackupTime": "2024-01-13T09:30:15Z",
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>  "BackupStatus": "Completed"
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>}
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>{
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>  "JobId": "job-8472-5c3e-11ef-a4b2-0050569b8d4c"
-<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add <code>-k</code> flag (already present) or import the SnapCenter CA certificate into your system trust store.</td>
-</tr>
-<tr>
-<td><code>jq: error (at &lt;stdin&gt;:1): Cannot index null with string "Backups"</code></td>
-<td>Verify the <code>$TOKEN</code> variable is set correctly with <code>echo $TOKEN</code> and that the SnapCenter API is responding with valid JSON.</td>
-</tr>
-<tr>
-<td><code>{"error":"Invalid resource name","statusCode":400}</code></td>
-<td>Confirm the resource name "AdventureWorks" exists in SnapCenter by listing available resources with <code>curl -sk -X GET "https://snapcenter.example.com/api/4.9/resources" -H "token: $TOKEN"</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<h2 id="rest-api">REST API<a class="headerlink" href="#rest-api" title="Permanent link">&para;</a></h2>
+<p>Open your server's own API page at <code>https://&lt;server&gt;:8146/swagger/</code>. Use the paths shown
+there, because they can change between versions. NetApp lists support for the SQL Server,
+SAP HANA and Oracle plug-ins. The VMware plug-in has a separate API.</p>
+<p>Keep certificate checks on. Load passwords and tokens from your vault, and don't type them
+in commands or save them in logs. Source:
+<a href="https://docs.netapp.com/us-en/snapcenter/sc-automation/overview_rest_apis.html">REST API overview</a></p>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>Check the result in <strong>Monitor &gt; Jobs</strong>. Starting a job doesn't mean that it succeeded</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -8912,7 +8613,7 @@ All requests require the <code>token</code> header obtained from the login call.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 20:09:34 UTC"><span class="timeago" datetime="2026-11-29T20:09:34+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 20:09:34 UTC">2026-11-29</span>
   </span>
 
     

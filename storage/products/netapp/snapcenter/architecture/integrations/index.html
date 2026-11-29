@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SnapCenter integrations: vSphere plugin for VM-consistent snapshots, ONTAP SnapMirror chain for DR copies, SnapVault for long-term retention, and Active...">
+        <meta name="description" content="What to check when you connect SnapCenter to ONTAP, applications and other tools.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapCenter — Integrations", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapcenter/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SnapCenter integrations: vSphere plugin for VM-consistent snapshots, ONTAP SnapMirror chain for DR copies, SnapVault for long-term retention, and Active...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapCenter — Integrations", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapcenter/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What to check when you connect SnapCenter to ONTAP, applications and other tools.", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SnapCenter — Integrations - Chris KB" />
-<meta property="og:description" content="SnapCenter integrations: vSphere plugin for VM-consistent snapshots, ONTAP SnapMirror chain for DR copies, SnapVault for long-term retention, and Active..." />
+<meta property="og:description" content="What to check when you connect SnapCenter to ONTAP, applications and other tools." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapcenter/architecture/integrations.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/snapcenter/architecture/integrations/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SnapCenter — Integrations - Chris KB" />
-<meta property="twitter:description" content="SnapCenter integrations: vSphere plugin for VM-consistent snapshots, ONTAP SnapMirror chain for DR copies, SnapVault for long-term retention, and Active..." />
+<meta property="twitter:description" content="What to check when you connect SnapCenter to ONTAP, applications and other tools." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapcenter/architecture/integrations.png" />
 </head>
   
@@ -2322,10 +2322,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vcenter-vmware-integration" class="md-nav__link">
+  <a href="#vmware" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vCenter / VMware Integration
+        VMware
       
     </span>
   </a>
@@ -2333,10 +2333,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#active-directory-rbac" class="md-nav__link">
+  <a href="#sql-server" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Active Directory / RBAC
+        SQL Server
       
     </span>
   </a>
@@ -2344,10 +2344,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#email-notifications" class="md-nav__link">
+  <a href="#oracle" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Email Notifications
+        Oracle
       
     </span>
   </a>
@@ -2355,32 +2355,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#rest-api" class="md-nav__link">
+  <a href="#sign-in-alerts-and-apis" class="md-nav__link">
     <span class="md-ellipsis">
       
-        REST API
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#oracle-plugin-integration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Oracle Plugin Integration
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#sql-server-plugin-integration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SQL Server Plugin Integration
+        Sign-in, alerts and APIs
       
     </span>
   </a>
@@ -8403,136 +8381,37 @@
 
 <h1 id="snapcenter-integrations">SnapCenter — Integrations<a class="headerlink" href="#snapcenter-integrations" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SnapCenter integrations: vSphere plugin for VM-consistent snapshots, ONTAP SnapMirror chain for DR copies, SnapVault for long-term retention, and Active IQ integration.
+What to check when you connect SnapCenter to ONTAP, applications and other tools.
 
-*Applies to: SnapCenter 5.x*
+*Applies to: NetApp SnapCenter 6.2*
 </div>
 <p><img alt="SnapCenter — Integrations" src="../../../../../../assets/storage-netapp-snapcenter-architecture-integrations.svg" /></p>
-<hr />
 <h2 id="ontap-storage-systems">ONTAP Storage Systems<a class="headerlink" href="#ontap-storage-systems" title="Permanent link">&para;</a></h2>
-<p>Register ONTAP clusters in SnapCenter under Settings → Storage Systems. SnapCenter communicates with ONTAP via REST API (SnapCenter 6.x) or ZAPI (SnapCenter 5.x and earlier).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Add ONTAP storage system via PowerShell</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Add-SmStorageConnection</span> <span class="n">-StorageName</span> <span class="p">&lt;</span><span class="n">cluster-mgmt-fqdn</span><span class="p">&gt;</span> <span class="n">-Protocol</span> <span class="n">HTTPS</span> <span class="n">-Port</span> <span class="n">443</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span>
-</code></pre></div>
+<p>Add connections for <strong>both the source and destination</strong> if you copy snapshots to secondary
+storage. Each storage system needs a unique name. Wait until no plug-ins are being installed
+before you add one. Follow <a href="https://docs.netapp.com/us-en/snapcenter/install/task_add_storage_systems.html">NetApp's steps</a>,
+and use the <a href="../../security/access-control/#ontap-permissions">ONTAP permissions</a> for your setup.</p>
+<p>SnapCenter can use different ONTAP APIs depending on the storage system and version, so
+check with NetApp before you turn one off.</p>
+<h2 id="vmware">VMware<a class="headerlink" href="#vmware" title="Permanent link">&para;</a></h2>
+<p>The VMware plug-in has its own installation, upgrade, backup and API guides. Check which
+SnapCenter, vCenter and ONTAP versions work together. Don't use the main server's upgrade
+steps for it.</p>
+<h2 id="sql-server">SQL Server<a class="headerlink" href="#sql-server" title="Permanent link">&para;</a></h2>
+<p>The plug-in uses <strong>VDI</strong> and needs <strong>sysadmin</strong> rights. After you restore an Availability
+Group database, you may need to add it back to the group. See
+<a href="https://docs.netapp.com/us-en/snapcenter/protect-scsql/reference_restore_sql_server_resources.html">NetApp's restore overview</a>.</p>
+<h2 id="oracle">Oracle<a class="headerlink" href="#oracle" title="Permanent link">&para;</a></h2>
+<p>Check that you have the archive logs you need. SnapCenter <strong>doesn't restore the SPFILE or
+password file</strong>, so back them up separately. See the
+<a href="../../operations/backup-restore/#oracle-database-restore">Oracle restore notes</a>.</p>
+<h2 id="sign-in-alerts-and-apis">Sign-in, alerts and APIs<a class="headerlink" href="#sign-in-alerts-and-apis" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Use a dedicated ONTAP service account with <code>vsadmin</code> role or a custom role scoped to the SVMs SnapCenter manages</li>
-<li>Register the cluster-management LIF, not individual node management LIFs</li>
-<li>SnapCenter automatically discovers SVMs, volumes, and LUNs on the registered cluster</li>
+<li><strong>Sign-in:</strong> see <a href="../../security/authentication/">Authentication</a>.</li>
+<li><strong>Alerts:</strong> test that they reach someone, and include missing and unknown jobs.</li>
+<li><strong>REST API:</strong> use the paths on your own server's Swagger page. See the
+  <a href="../../operations/cli-reference/#rest-api">REST API notes</a>.</li>
 </ul>
-<h2 id="vcenter-vmware-integration">vCenter / VMware Integration<a class="headerlink" href="#vcenter-vmware-integration" title="Permanent link">&para;</a></h2>
-<p>The <strong>SnapCenter Plug-in for VMware vSphere</strong> is deployed as a separate OVA and registered with vCenter:</p>
-<ol>
-<li>Deploy the OVA from <a href="https://mysupport.netapp.com">mysupport.netapp.com</a> into vCenter</li>
-<li>After deployment, access the plugin UI at <code>https://&lt;plugin-vm-ip&gt;:8144</code></li>
-<li>Register the plugin with vCenter: Settings → vCenter registration → enter vCenter credentials</li>
-<li>Add ONTAP storage systems to the plugin (separate from the SnapCenter Server connections)</li>
-<li>The plugin appears as "NetApp SnapCenter" in the vCenter HTML5 client under Plugins</li>
-</ol>
-<p>Use cases: VM-consistent snapshot backup, datastore backup, individual VMDK restore, and guest file restore without in-guest agents.</p>
-<h2 id="active-directory-rbac">Active Directory / RBAC<a class="headerlink" href="#active-directory-rbac" title="Permanent link">&para;</a></h2>
-<p>SnapCenter supports AD authentication for user accounts and group-based RBAC:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Add an AD user to SnapCenter with a specific role</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Add-SmUser</span> <span class="n">-UserName</span> <span class="n">domain</span><span class="p">\</span><span class="n">username</span> <span class="n">-RoleName</span> <span class="s2">"Application Backup and Clone Admin"</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Add an AD group</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Add-SmUser</span> <span class="n">-UserName</span> <span class="s2">"domain\SnapCenter-Admins"</span> <span class="n">-RoleName</span> <span class="s2">"SnapCenter Admin"</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># List all SnapCenter users and roles</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">Get-SmUser</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">UserName</span><span class="p">,</span> <span class="n">RoleName</span>
-</code></pre></div>
-<h2 id="email-notifications">Email Notifications<a class="headerlink" href="#email-notifications" title="Permanent link">&para;</a></h2>
-<p>Configure SMTP in SnapCenter Settings → Global Settings → Email Notification:</p>
-<ul>
-<li>SMTP server, port (25 or 587 with TLS), sender address, and recipient lists</li>
-<li>Per-resource-group notification can override global settings: resource group → Edit → Notification tab</li>
-<li>Alert on: Never / On Error / On Error or Warning / Always — recommend "On Error or Warning" for production resource groups</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Configure global email notification</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Set-SmEmailNotification</span> <span class="n">-SmtpServer</span> <span class="n">mail</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">domain</span><span class="p">.</span><span class="n">com</span> <span class="n">-From</span> <span class="n">snapcenter</span><span class="nv">@corp</span><span class="p">.</span><span class="n">domain</span><span class="p">.</span><span class="n">com</span> <span class="n">-To</span> <span class="n">storage-team</span><span class="nv">@corp</span><span class="p">.</span><span class="n">domain</span><span class="p">.</span><span class="n">com</span> <span class="n">-NotifyWhen</span> <span class="n">OnFailure</span>
-</code></pre></div>
-<h2 id="rest-api">REST API<a class="headerlink" href="#rest-api" title="Permanent link">&para;</a></h2>
-<p>SnapCenter exposes a full REST API for automation. The Swagger UI is at:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>https://&lt;snapcenter-server&gt;:8146/swagger/
-</code></pre></div>
-<p>Authenticate with a token:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Get an auth token</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://&lt;snapcenter-server&gt;:8146/api/3.0/auth/login"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"UserOperationContext":{"User":{"Name":"admin","Passphrase":"&lt;password&gt;","Rolename":"SnapCenter Admin"}}}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># List all resource groups (use token from above response)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://&lt;snapcenter-server&gt;:8146/api/3.0/resourcegroups"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"token: &lt;auth-token&gt;"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-</code></pre></div></p>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>{
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  "Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImlhdCI6MTcwMjQwMTIzNCwiZXhwIjoxNzAyNDA0ODM0fQ.kX9mZ2pL5nQ8vR3wT6yJ2aB4cD7eF9gH1iK3lM5nO7p",
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  "UserName": "admin",
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  "Rolename": "SnapCenter Admin"
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>}
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>{
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>  "ResourceGroups": [
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    {
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>      "Id": "rg-001",
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>      "Name": "prod-db-backup",
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>      "Description": "Production database daily backups",
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>      "HostNames": ["db-server-01.corp.local", "db-server-02.corp.local"],
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>      "ResourceType": "SQL Server Database"
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>    },
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>    {
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>      "Id": "rg-002",
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>      "Name": "vmware-vms",
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>      "Description": "VMware virtual machines",
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>      "HostNames": ["esx-host-03.corp.local"],
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>      "ResourceType": "VMware"
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>    },
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>    {
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>      "Id": "rg-003",
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>      "Name": "oracle-prod",
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>      "Description": "Oracle production databases",
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>      "HostNames": ["oracle-db-01.corp.local"],
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>      "ResourceType": "Oracle Database"
-<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a>    }
-<a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a>  ],
-<a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a>  "TotalResourceGroups": 3
-<a id="__codelineno-5-31" name="__codelineno-5-31" href="#__codelineno-5-31"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add the <code>-k</code> flag to skip SSL verification (already present in the example, but ensure it's included if removed).</td>
-</tr>
-<tr>
-<td><code>{"Error":"Invalid token or token expired"}</code></td>
-<td>Regenerate the auth token by re-running the login command and ensure the token value is copied exactly without extra whitespace.</td>
-</tr>
-<tr>
-<td><code>{"Error":"User 'admin' does not have permission to access resourcegroups"}</code></td>
-<td>Verify the user account has the SnapCenter Admin role assigned in the SnapCenter UI under Settings &gt; Users.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="oracle-plugin-integration">Oracle Plugin Integration<a class="headerlink" href="#oracle-plugin-integration" title="Permanent link">&para;</a></h2>
-<p>The SnapCenter Plug-in for Oracle communicates with the Oracle database via OS authentication (SYSDBA) to quiesce the database before snapshot. Requirements:
-- Oracle user running the database must be discoverable by the plugin
-- <code>oracle</code> OS user must have read access to <code>/etc/oratab</code>
-- Plugin runs as root (Linux) to access Oracle processes and RMAN for granular restore
-- RMAN catalog integration optional but recommended for tablespace and datafile-level recovery</p>
-<h2 id="sql-server-plugin-integration">SQL Server Plugin Integration<a class="headerlink" href="#sql-server-plugin-integration" title="Permanent link">&para;</a></h2>
-<p>The SnapCenter Plug-in for SQL Server uses VSS to quiesce SQL Server databases before snapshot:
-- Supports SQL Server Availability Groups (AG) — SnapCenter discovers AG replicas and can back up from a preferred replica
-- For AG, register all SQL nodes in the resource and configure preferred backup replica in the resource settings
-- Post-backup log truncation controlled by policy setting (Full/Log backup chaining for point-in-time recovery)</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8561,7 +8440,7 @@ SnapCenter integrations: vSphere plugin for VM-consistent snapshots, ONTAP SnapM
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 20:09:34 UTC"><span class="timeago" datetime="2026-11-29T20:09:34+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 20:09:34 UTC">2026-11-29</span>
   </span>
 
     

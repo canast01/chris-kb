@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SnapCenter install and upgrade: Windows Server prerequisites, plug-in deployment to hosts, server version upgrade, and post-upgrade plugin re-validation.">
+        <meta name="description" content="How to choose a supported SnapCenter upgrade path and prepare for the upgrade.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapCenter — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapcenter/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SnapCenter install and upgrade: Windows Server prerequisites, plug-in deployment to hosts, server version upgrade, and post-upgrade plugin re-validation.", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapCenter — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapcenter/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to choose a supported SnapCenter upgrade path and prepare for the upgrade.", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SnapCenter — Install &amp; Upgrade - Chris KB" />
-<meta property="og:description" content="SnapCenter install and upgrade: Windows Server prerequisites, plug-in deployment to hosts, server version upgrade, and post-upgrade plugin re-validation." />
+<meta property="og:description" content="How to choose a supported SnapCenter upgrade path and prepare for the upgrade." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapcenter/operations/install-upgrade.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/snapcenter/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SnapCenter — Install &amp; Upgrade - Chris KB" />
-<meta property="twitter:description" content="SnapCenter install and upgrade: Windows Server prerequisites, plug-in deployment to hosts, server version upgrade, and post-upgrade plugin re-validation." />
+<meta property="twitter:description" content="How to choose a supported SnapCenter upgrade path and prepare for the upgrade." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapcenter/operations/install-upgrade.png" />
 </head>
   
@@ -2602,10 +2602,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#snapcenter-version-matrix" class="md-nav__link">
+  <a href="#supported-upgrade-paths" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SnapCenter Version Matrix
+        Supported upgrade paths
       
     </span>
   </a>
@@ -2613,10 +2613,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ontap-compatibility" class="md-nav__link">
+  <a href="#before-you-upgrade" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ONTAP Compatibility
+        Before you upgrade
       
     </span>
   </a>
@@ -2624,32 +2624,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#upgrade-paths" class="md-nav__link">
+  <a href="#after-the-upgrade" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Upgrade Paths
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#eol-tracking" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        EOL Tracking
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#refresh-planning" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Refresh Planning
+        After the upgrade
       
     </span>
   </a>
@@ -8515,133 +8493,73 @@
 
 <h1 id="snapcenter-install-upgrade">SnapCenter — Install &amp; Upgrade<a class="headerlink" href="#snapcenter-install-upgrade" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SnapCenter install and upgrade: Windows Server prerequisites, plug-in deployment to hosts, server version upgrade, and post-upgrade plugin re-validation.
+How to choose a supported SnapCenter upgrade path and prepare for the upgrade.
 
-*Applies to: SnapCenter 5.x*
+*Applies to: NetApp SnapCenter 6.2*
 </div>
 <p><img alt="SnapCenter — Install &amp; Upgrade" src="../../../../../../assets/storage-netapp-snapcenter-operations-install-upgrade.svg" /></p>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> safe to run during business hours unless a step is marked ⚠ (causes interruption)</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Version:</strong> check NetApp's docs for your SnapCenter version and plug-in. Some commands
+  and menus may differ</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Changes:</strong> get approval, and make sure you have a tested backup</li>
+<li><strong>Testing:</strong> these steps follow NetApp's docs, but <strong>weren't run on a real server</strong></li>
 </ul>
 <hr />
-<h2 id="snapcenter-version-matrix">SnapCenter Version Matrix<a class="headerlink" href="#snapcenter-version-matrix" title="Permanent link">&para;</a></h2>
+<h2 id="supported-upgrade-paths">Supported upgrade paths<a class="headerlink" href="#supported-upgrade-paths" title="Permanent link">&para;</a></h2>
+<p>Check your <strong>exact version</strong> in <a href="https://docs.netapp.com/us-en/snapcenter/release-notes/upgrade-path.html">NetApp's upgrade table</a>. These were the paths on 29 November 2026:</p>
 <table>
 <thead>
 <tr>
-<th>SnapCenter Version</th>
-<th>Release Date</th>
-<th>Supported ONTAP Versions</th>
-<th>End of Support</th>
+<th>Current version</th>
+<th>Upgrade path</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>SnapCenter 4.7</td>
-<td>Oct 2021</td>
-<td>ONTAP 9.7–9.10</td>
-<td>Oct 2023</td>
+<td>Earlier than 6.0, or 6.0</td>
+<td><strong>6.1P3</strong>, then <strong>6.2.3</strong></td>
 </tr>
 <tr>
-<td>SnapCenter 4.8</td>
-<td>Apr 2022</td>
-<td>ONTAP 9.7–9.11</td>
-<td>Apr 2024</td>
+<td>6.0.1</td>
+<td>Directly to 6.1, 6.2, 6.2.1 or 6.2.2, but <strong>not</strong> 6.2.3. Check the table before you plan a second upgrade</td>
 </tr>
 <tr>
-<td>SnapCenter 4.9</td>
-<td>Sep 2022</td>
-<td>ONTAP 9.7–9.12</td>
-<td>Sep 2024</td>
-</tr>
-<tr>
-<td>SnapCenter 5.0</td>
-<td>Mar 2023</td>
-<td>ONTAP 9.8–9.13</td>
-<td>Mar 2025</td>
-</tr>
-<tr>
-<td>SnapCenter 6.0</td>
-<td>Oct 2023</td>
-<td>ONTAP 9.10–9.14</td>
-<td>Oct 2025</td>
-</tr>
-<tr>
-<td>SnapCenter 6.1</td>
-<td>Jun 2024</td>
-<td>ONTAP 9.11–9.15</td>
-<td>Jun 2026</td>
+<td>6.1 or 6.2</td>
+<td>Directly to 6.2.3</td>
 </tr>
 </tbody>
 </table>
-<p>Always verify the exact compatibility matrix in the <a href="https://mysupport.netapp.com/matrix">NetApp Interoperability Matrix Tool (IMT)</a> before upgrading. SnapCenter also has separate compatibility tables for each application plugin (Oracle, SQL Server, Exchange, SAP HANA, VMware).</p>
-<h2 id="ontap-compatibility">ONTAP Compatibility<a class="headerlink" href="#ontap-compatibility" title="Permanent link">&para;</a></h2>
-<ul>
-<li>SnapCenter requires ONTAP 9.x; exact minimum version depends on features used (SnapMirror Business Continuity, vVols, etc.)</li>
-<li>SnapCenter 6.x requires ONTAP 9.10.1 or later for all features; some features (SnapMirror active sync, REST-only operations) require 9.12+</li>
-<li>The SnapCenter Plug-in for VMware vSphere follows its own version matrix and must be compatible with both the SnapCenter Server version and the vSphere version</li>
-</ul>
-<h2 id="upgrade-paths">Upgrade Paths<a class="headerlink" href="#upgrade-paths" title="Permanent link">&para;</a></h2>
-<p>SnapCenter supports in-place upgrades. Upgrade path:</p>
+<p>For the first path, NetApp says not to use 6.2.2 or any other version in between, unless
+you're already using it. If you're on another version, or your table is different, ask NetApp.
+<strong>If you upgrade the server to 6.2, upgrade its plug-ins to 6.2 too.</strong> The VMware plug-in
+has its own upgrade steps.</p>
+<h2 id="before-you-upgrade">Before you upgrade<a class="headerlink" href="#before-you-upgrade" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Back up the MySQL repository: <code>C:\Program Files\NetApp\SnapCenter\MySQL Data\</code></li>
-<li>Record all resource groups, policies, schedules, and RBAC configurations (export from GUI or API)</li>
-<li>Download the new SnapCenter Server installer from <a href="https://mysupport.netapp.com">mysupport.netapp.com</a></li>
-<li>Run the installer on the SnapCenter Server — it performs an in-place upgrade</li>
-<li>After server upgrade, update all plugin packages via Settings → Hosts → select all → Update Plug-in</li>
-<li>Update SnapCenter Plug-in for VMware OVA if deployed (download new OVA, deploy, deregister old OVA, register new OVA with vCenter)</li>
-<li>Verify all resource groups, schedules, and job history are intact</li>
-<li>Run a manual backup job on a representative resource group to confirm end-to-end functionality</li>
+<li>Check the release notes, and that your ONTAP, operating system, application and plug-in
+   versions all work together.</li>
+<li>Check that the server has the .NET and PowerShell versions NetApp requires for <strong>each
+   version</strong> in your upgrade path.</li>
+<li>Install Windows updates, restart if needed, and make sure no jobs are running.</li>
+<li><a href="../backup-restore/#protect-the-snapcenter-repository">Back up the repository</a> and any
+   configuration files you've changed. Check the backups, and agree on a recovery plan.</li>
+<li>If you used several versions of a custom plug-in in 5.0, follow NetApp's cleanup steps
+   before you upgrade to 6.0 or later. <strong>They remove old plug-in versions</strong>, so check each
+   name and version first.</li>
+<li>Follow NetApp's <a href="https://docs.netapp.com/us-en/snapcenter/upgrade/upgrade_workflow.html">upgrade workflow</a> and
+   <a href="https://docs.netapp.com/us-en/snapcenter/upgrade/task_upgrade_snapcenter.html">Windows server steps</a>. Linux servers use
+   different steps, so don't use the Windows ones.</li>
 </ol>
-<p><strong>Never skip minor versions</strong> — upgrade from 5.0 → 6.0 → 6.1, not 5.0 → 6.1 directly, unless the upgrade guide explicitly supports it.</p>
-<h2 id="eol-tracking">EOL Tracking<a class="headerlink" href="#eol-tracking" title="Permanent link">&para;</a></h2>
-<ul>
-<li>SnapCenter follows roughly a 6-month release cadence</li>
-<li>End-of-support typically 2 years from release date</li>
-<li>Plan upgrades before end-of-support to ensure access to bug fixes and security patches</li>
-<li>Application plugin EOL is tied to the SnapCenter Server version — upgrading the server implicitly requires plugin upgrades</li>
-</ul>
-<h2 id="refresh-planning">Refresh Planning<a class="headerlink" href="#refresh-planning" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Trigger</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>SnapCenter version approaching end-of-support</td>
-<td>Plan upgrade within 3 months of EOL date</td>
-</tr>
-<tr>
-<td>ONTAP upgraded beyond SnapCenter supported range</td>
-<td>Upgrade SnapCenter before or concurrently with ONTAP upgrade</td>
-</tr>
-<tr>
-<td>Windows Server OS reaching EOL</td>
-<td>Migrate SnapCenter Server to new Windows Server VM</td>
-</tr>
-<tr>
-<td>vSphere version upgrade</td>
-<td>Verify SnapCenter Plug-in for VMware compatibility; upgrade OVA if needed</td>
-</tr>
-<tr>
-<td>Application plugin (Oracle/SQL) version change</td>
-<td>Verify IMT for plugin-to-SnapCenter-Server compatibility</td>
-</tr>
-</tbody>
-</table>
+<h2 id="after-the-upgrade">After the upgrade<a class="headerlink" href="#after-the-upgrade" title="Permanent link">&para;</a></h2>
+<p>Turn the schedules back on if they were paused. If you put the server host in maintenance
+mode yourself, select <strong>Hosts &gt; Activate Schedule</strong>. Check the plug-in versions and scripts,
+then test a backup and a safe restore for each type of application.</p>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>Every server and plug-in version is supported</li>
+<li>Scheduled backups have succeeded, not only ones you started by hand</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -8672,7 +8590,7 @@ SnapCenter install and upgrade: Windows Server prerequisites, plug-in deployment
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 20:09:34 UTC"><span class="timeago" datetime="2026-11-29T20:09:34+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 20:09:34 UTC">2026-11-29</span>
   </span>
 
     

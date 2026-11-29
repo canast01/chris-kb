@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="How to plan a SnapCenter installation and check your first backup and restore.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Index - Chris KB</title>
+        <title>SnapCenter — Initial Deployment - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapcenter/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-07-13", "datePublished": "2026-06-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapCenter — Initial Deployment", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapcenter/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to plan a SnapCenter installation and check your first backup and restore.", "dateModified": "2026-11-29", "datePublished": "2026-06-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Index - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="SnapCenter — Initial Deployment - Chris KB" />
+<meta property="og:description" content="How to plan a SnapCenter installation and check your first backup and restore." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapcenter/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/snapcenter/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Index - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="SnapCenter — Initial Deployment - Chris KB" />
+<meta property="twitter:description" content="How to plan a SnapCenter installation and check your first backup and restore." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapcenter/deploy/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#before-you-begin" class="md-skip">
+        <a href="#snapcenter-initial-deployment" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Index
+              SnapCenter — Initial Deployment
             
           </span>
         </div>
@@ -8149,197 +8149,62 @@
   
 
 
-<p><img alt="Index diagram: Plan, Prerequisites, Install SnapCenter Server, Add ONTAP Storage System, Install Plugin on First Host, Create Backup Policy, Run First Backup" src="kroki-generated-3d39d908-ad33-3de4-8471-b7961df694f7.svg" /></p>
+<h1 id="snapcenter-initial-deployment">SnapCenter — Initial Deployment<a class="headerlink" href="#snapcenter-initial-deployment" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+How to plan a SnapCenter installation and check your first backup and restore.
+
+*Applies to: NetApp SnapCenter 6.2*
+</div>
+
+<p><img alt="SnapCenter — Initial Deployment diagram: Choose standalone or HA, Check versions, size and ports, Install SnapCenter Server, Add source and secondary storage" src="kroki-generated-0cfd350d-d1c8-31fe-9694-d244d85d2e28.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
+<li><strong>Version:</strong> check NetApp's docs for your SnapCenter version and plug-in. Some commands
+  and menus may differ</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Changes:</strong> get approval, and make sure you have a tested backup</li>
+<li><strong>Testing:</strong> these steps follow NetApp's docs, but <strong>weren't run on a real server</strong></li>
 </ul>
-<hr />
-<h1 id="snapcenter-initial-deployment">SnapCenter — Initial Deployment<a class="headerlink" href="#snapcenter-initial-deployment" title="Permanent link">&para;</a></h1>
-<p>This guide covers deploying NetApp SnapCenter Server from prerequisites through running and validating a first backup. SnapCenter centralizes application-consistent backup and restore for SQL Server, Oracle, SAP HANA, VMware VMs, and file systems backed by ONTAP.</p>
-<hr />
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<p><strong>Windows Server requirements:</strong></p>
 <ul>
-<li>Windows Server 2019 or 2022 (Desktop Experience — not Server Core)</li>
-<li>Minimum 4 vCPU, 16 GB RAM, 150 GB disk for the SnapCenter Server VM</li>
-<li>Static IP address and FQDN resolvable from all hosts to be protected</li>
-<li>Domain-joined (required for Kerberos-based Windows host plugin communication)</li>
-<li>.NET Framework 4.8 or later installed</li>
+<li><strong>High availability:</strong> decide <strong>before</strong> you install, because you can't switch a
+  standalone server to NLB later. See <a href="../architecture/how-it-works/">How It Works</a>.</li>
+<li><strong>Server:</strong> use a supported Windows or Linux version. NetApp lists at least <strong>4 CPU cores
+  and 8 GB of RAM</strong>. Busy systems may need more.</li>
+<li><strong>Windows sign-in:</strong> the server can be in a domain or a workgroup, but the account needs
+  local administrator rights. <strong>Don't change its domain</strong> after you install SnapCenter.</li>
+<li><strong>Software:</strong> install the .NET and PowerShell versions your SnapCenter version needs.
+  SnapCenter stores its data in <strong>MySQL</strong>. NetApp's server requirements don't include SQL Server.</li>
+<li><strong>Network:</strong> use the <a href="../architecture/ports/">ports page</a>. Don't open 9090 for SnapCenter.</li>
 </ul>
-<p><strong>SQL Server requirements:</strong></p>
-<ul>
-<li>SQL Server 2016, 2019, or 2022 (Express is sufficient for SnapCenter's internal repository — do not use a shared production instance)</li>
-<li>SQL Server installed locally on the SnapCenter Server before SnapCenter installation</li>
-<li>Named instance or default instance — record the instance name for the installer</li>
-</ul>
-<p><strong>Network:</strong></p>
-<ul>
-<li>TCP 8146: HTTPS access from browsers and SnapCenter hosts to SnapCenter Server</li>
-<li>TCP 8043: SnapCenter agent communication</li>
-<li>TCP 9090: SnapCenter SMCore service</li>
-<li>ONTAP SVM management ports (443) reachable from SnapCenter Server</li>
-<li>All protected hosts reachable from SnapCenter Server (FQDN resolution required)</li>
-</ul>
-<p><strong>ONTAP:</strong></p>
-<ul>
-<li>An ONTAP SVM management LIF IP and credentials (at minimum <code>vsadmin</code> role)</li>
-<li>Snapshots and SnapMirror licenses active on the ONTAP cluster</li>
-</ul>
-<hr />
+<p>Check the latest details in <a href="https://docs.netapp.com/us-en/snapcenter/install/requirements-to-install-snapcenter-server.html">NetApp's requirements</a>.</p>
 <h2 id="install-snapcenter-server">Install SnapCenter Server<a class="headerlink" href="#install-snapcenter-server" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Download the SnapCenter Server installer (<code>.exe</code>) from the NetApp Support site. Match the version to your ONTAP version using the NetApp Interoperability Matrix Tool (IMT).</li>
-<li>Copy the installer to the Windows Server VM and run it as a local Administrator.</li>
-<li>The installer wizard starts. Accept the license agreement.</li>
-<li><strong>Installation directory:</strong> Keep the default (<code>C:\Program Files\NetApp\SnapCenter\</code>) unless a non-OS disk is preferred for performance.</li>
-<li><strong>SQL Server instance:</strong> Select the local SQL instance that will host the SnapCenter repository database.</li>
-<li><strong>Web site port:</strong> Default is 8146. Change only if a conflict exists.</li>
-<li><strong>Service account:</strong> Create a dedicated domain service account (e.g., <code>CORP\svc_snapcenter</code>) with local administrator rights on the SnapCenter Server. Enter its credentials in the installer.</li>
-<li>Click <strong>Install</strong>. The installer deploys the SnapCenter Server, SMCore, MySQL, and the web server. This takes 10–15 minutes.</li>
-<li>Once complete, open the SnapCenter UI at <code>https://&lt;snapcenter_fqdn&gt;:8146</code> in a browser.</li>
-<li>Log in with the domain account used during installation.</li>
-</ol>
-<hr />
+<p>Follow NetApp's guide for your version and operating system. Don't use the Windows steps on
+Linux. Before you give people access, set up a trusted
+<a href="../security/encryption/">certificate</a> and roles. If you plan to use MFA, agree on and test
+a <a href="../security/authentication/#multi-factor-authentication-mfa">recovery plan</a> first.</p>
 <h2 id="add-ontap-storage-system">Add ONTAP Storage System<a class="headerlink" href="#add-ontap-storage-system" title="Permanent link">&para;</a></h2>
-<p>SnapCenter must know about the ONTAP SVM (or cluster) to create snapshots and manage SnapMirror.</p>
+<p>Use <a href="../security/access-control/#ontap-permissions">NetApp's permission list</a>. Add the
+source and, if you use one, the destination. See
+<a href="https://docs.netapp.com/us-en/snapcenter/install/task_add_storage_systems.html">NetApp's steps</a>.</p>
+<h2 id="add-a-host-and-its-plug-in">Add a host and its plug-in<a class="headerlink" href="#add-a-host-and-its-plug-in" title="Permanent link">&para;</a></h2>
+<p>Check the requirements for your plug-in. For SQL Server, use the
+<a href="../operations/procedures/#add-a-host-and-install-plugin">host steps</a>.</p>
+<h2 id="run-and-check-a-backup">Run and check a backup<a class="headerlink" href="#run-and-check-a-backup" title="Permanent link">&para;</a></h2>
 <ol>
-<li>In SnapCenter, navigate to <strong>Storage Systems</strong> in the left pane.</li>
-<li>Click <strong>New</strong> (the + icon).</li>
-<li>Fill in:</li>
-<li><strong>Type:</strong> ONTAP SVM (recommended; add at SVM level for least-privilege)</li>
-<li><strong>Storage system name / IP:</strong> Enter the SVM management LIF IP or FQDN</li>
-<li><strong>Username / Password:</strong> Enter the <code>vsadmin</code> credentials (or a custom ONTAP role with snapshot and SnapMirror privileges)</li>
-<li><strong>Port:</strong> 443 (default ONTAP management HTTPS)</li>
-<li>Click <strong>More Options</strong> and set:</li>
-<li><strong>Event Management System (EMS):</strong> Enable if you want ONTAP EMS events forwarded to SnapCenter</li>
-<li><strong>Preferred IP:</strong> Set the IP SnapCenter uses to communicate with this SVM</li>
-<li>Click <strong>Submit</strong>. SnapCenter tests connectivity and adds the SVM. A green checkmark confirms success.</li>
-</ol>
-<p>Repeat for each SVM or cluster to be managed.</p>
-<hr />
-<h2 id="install-plugin-on-first-host">Install Plugin on First Host<a class="headerlink" href="#install-plugin-on-first-host" title="Permanent link">&para;</a></h2>
-<p>SnapCenter uses lightweight plugins installed on protected hosts for application-consistent backups. The most common is the SnapCenter Plug-in for Microsoft SQL Server.</p>
-<p><strong>For SQL Server:</strong></p>
-<ol>
-<li>In SnapCenter, navigate to <strong>Hosts &gt; Managed Hosts &gt; Add</strong>.</li>
-<li>Fill in:</li>
-<li><strong>Host type:</strong> Windows</li>
-<li><strong>Host name:</strong> FQDN of the SQL Server host</li>
-<li><strong>Credentials:</strong> Domain admin account with local administrator rights on the SQL host</li>
-<li>Select plugins to install:</li>
-<li>Check <strong>SnapCenter Plug-in for Microsoft SQL Server</strong></li>
-<li>Check <strong>SnapCenter Plug-in for Windows</strong> (required as a base plugin)</li>
-<li>Click <strong>Submit</strong>. SnapCenter pushes the SMCore agent and SQL plugin to the target host over WinRM or SMB.</li>
-<li>Monitor the installation log. Green status confirms success.</li>
-</ol>
-<p><strong>Verify plugin communication:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># On the SQL host — confirm SMCore service is running</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-Service</span> <span class="n">-Name</span> <span class="n">SMCore</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c"># Status should be Running</span>
-</code></pre></div>
-<ol>
-<li>Back in SnapCenter, navigate to <strong>Hosts &gt; Managed Hosts</strong> and confirm the SQL host shows <strong>Running</strong> status.</li>
-</ol>
-<hr />
-<h2 id="create-backup-policy">Create Backup Policy<a class="headerlink" href="#create-backup-policy" title="Permanent link">&para;</a></h2>
-<p>A backup policy defines the snapshot schedule, retention, and optional SnapMirror/SnapVault replication.</p>
-<ol>
-<li>Navigate to <strong>Settings &gt; Policies &gt; New</strong>.</li>
-<li>Name the policy (e.g., <code>sql_daily_7day</code>).</li>
-<li>Select <strong>SQL Server</strong> as the policy type.</li>
-<li>Configure:</li>
-<li><strong>Backup type:</strong> Full backup (includes log backup for point-in-time recovery)</li>
-<li><strong>Schedule type:</strong> Daily</li>
-<li><strong>Retention:</strong> Keep 7 snapshots</li>
-<li><strong>Replicate snapshot after backup:</strong> Enable if SnapMirror replication is configured on the SVM</li>
-<li><strong>Log backup frequency:</strong> Every 15 minutes (for low RPO SQL workloads)</li>
-<li><strong>Log backup retention:</strong> 24 hours</li>
-<li>Click <strong>Finish</strong>. The policy is created and ready to attach to a resource group.</li>
-</ol>
-<hr />
-<h2 id="run-first-backup">Run First Backup<a class="headerlink" href="#run-first-backup" title="Permanent link">&para;</a></h2>
-<p><strong>Create a resource group and attach the policy:</strong></p>
-<ol>
-<li>Navigate to <strong>Resources &gt; Resource Groups &gt; New</strong>.</li>
-<li>Name the resource group (e.g., <code>RG_SQL_Prod</code>).</li>
-<li>Add resources: select the SQL Server instance and the databases to protect.</li>
-<li>On the Policies page, attach the policy created above.</li>
-<li>Set the schedule (e.g., daily at 02:00).</li>
-<li>Click <strong>Finish</strong>.</li>
-</ol>
-<p><strong>Run an on-demand backup immediately:</strong></p>
-<ol>
-<li>Select the resource group <code>RG_SQL_Prod</code>.</li>
-<li>Click <strong>Back up now</strong>.</li>
-<li>Confirm the backup type (Full) and click <strong>Backup</strong>.</li>
-<li>Monitor the backup job under <strong>Monitor &gt; Jobs</strong>.</li>
-</ol>
-<p>The job log shows:
-- Quiescing SQL databases
-- Creating ONTAP snapshot
-- (If configured) Initiating SnapMirror update
-- Completing and reporting success</p>
-<hr />
-<h2 id="validate">Validate<a class="headerlink" href="#validate" title="Permanent link">&para;</a></h2>
-<ol>
-<li>In SnapCenter, navigate to <strong>Monitor &gt; Jobs</strong>. The backup job should show <strong>Completed</strong> (green).</li>
-<li>Verify the snapshot was created on the ONTAP SVM:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># On the ONTAP cluster CLI</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_sql01<span class="w"> </span>-volume<span class="w"> </span>vol_sql01_data
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># A snapshot named with the SnapCenter job ID should appear</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Vserver     Volume            Snapshot                                  Size  State
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>----------- ----------------- ----------------------------------------- ------ --------
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>svm_sql01   vol_sql01_data    hourly.2024-01-15_0800                   2.1GB valid
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>svm_sql01   vol_sql01_data    daily.2024-01-14_2300                    4.3GB valid
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>svm_sql01   vol_sql01_data    SnapCenter_sql01-backup_01_20240115_0815 856MB valid
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>svm_sql01   vol_sql01_data    weekly.2024-01-08_1900                   7.2GB valid
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>svm_sql01   vol_sql01_data    monthly.2023-12-31_0000                  12.5GB valid
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command not found: snapshot</code></td>
-<td>Ensure you are connected to the ONTAP cluster CLI (via SSH or console), not the SnapCenter host.</td>
-</tr>
-<tr>
-<td><code>Vserver "svm_sql01" does not exist</code></td>
-<td>Verify the SVM name matches your environment; use <code>vserver show</code> to list available SVMs.</td>
-</tr>
-<tr>
-<td><code>Volume "vol_sql01_data" does not exist</code></td>
-<td>Confirm the volume name is correct and exists on the specified SVM using <code>volume show -vserver svm_sql01</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<ol>
-<li>Test a restore to confirm the backup is usable:</li>
-<li>In SnapCenter, select the database, click <strong>Restore</strong>.</li>
-<li>Choose the latest snapshot as the restore point.</li>
-<li>Use <strong>Alternate location</strong> (restore to a different database name) for a non-destructive validation test.</li>
-<li>Confirm the restored database is accessible in SQL Server Management Studio.</li>
-<li>Verify no errors appear in SnapCenter under <strong>Monitor &gt; Alerts</strong>.</li>
+<li>Create a policy with retention approved by the application owner.</li>
+<li>Attach it to a resource group and set a schedule.</li>
+<li>Run a backup and check its details in <strong>Monitor &gt; Jobs</strong>. Check the secondary copy too.</li>
+<li>Test a restore <strong>without replacing production</strong>. SQL Server can restore to another
+   location. Windows file systems can't, so clone the backup instead.</li>
+<li><a href="../operations/backup-restore/#protect-the-snapcenter-repository">Back up the repository</a>.</li>
 </ol>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Cluster health:</strong> all nodes show online in the management UI</li>
-<li><strong>Volume access:</strong> mount a test LUN/NFS export from a host and confirm read/write</li>
-<li><strong>Replication:</strong> confirm replication partner shows last-sync within RPO window</li>
+<li>A <strong>scheduled</strong> backup has succeeded, not only one you started by hand</li>
+<li>The application owner has checked the test restore or clone</li>
+<li>The <a href="../operations/scripts/">daily job check</a> uses the right number for <code>-MinBackupJobs</code></li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -8370,7 +8235,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 20:09:34 UTC"><span class="timeago" datetime="2026-11-29T20:09:34+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 20:09:34 UTC">2026-11-29</span>
   </span>
 
     

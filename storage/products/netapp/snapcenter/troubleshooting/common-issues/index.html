@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SnapCenter troubleshooting: Invoke-SmDiagnostics, plugin connectivity failures, repository corruption, backup job timeout analysis, and NetApp support...">
+        <meta name="description" content="Common SnapCenter problems, what to check, and how to avoid losing data.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapCenter — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapcenter/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SnapCenter troubleshooting: Invoke-SmDiagnostics, plugin connectivity failures, repository corruption, backup job timeout analysis, and NetApp support...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapCenter — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapcenter/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common SnapCenter problems, what to check, and how to avoid losing data.", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SnapCenter — Common Issues - Chris KB" />
-<meta property="og:description" content="SnapCenter troubleshooting: Invoke-SmDiagnostics, plugin connectivity failures, repository corruption, backup job timeout analysis, and NetApp support..." />
+<meta property="og:description" content="Common SnapCenter problems, what to check, and how to avoid losing data." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapcenter/troubleshooting/common-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/snapcenter/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SnapCenter — Common Issues - Chris KB" />
-<meta property="twitter:description" content="SnapCenter troubleshooting: Invoke-SmDiagnostics, plugin connectivity failures, repository corruption, backup job timeout analysis, and NetApp support..." />
+<meta property="twitter:description" content="Common SnapCenter problems, what to check, and how to avoid losing data." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapcenter/troubleshooting/common-issues.png" />
 </head>
   
@@ -2587,10 +2587,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#diagnostic-flow" class="md-nav__link">
+  <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Diagnostic Flow
+        Before you begin
       
     </span>
   </a>
@@ -2598,10 +2598,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#before-you-begin" class="md-nav__link">
+  <a href="#diagnostic-flow" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Before you begin
+        Diagnostic Flow
       
     </span>
   </a>
@@ -8370,83 +8370,81 @@
 
 <h1 id="snapcenter-common-issues">SnapCenter — Common Issues<a class="headerlink" href="#snapcenter-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SnapCenter troubleshooting: `Invoke-SmDiagnostics`, plugin connectivity failures, repository corruption, backup job timeout analysis, and NetApp support escalation.
+Common SnapCenter problems, what to check, and how to avoid losing data.
 
-*Applies to: SnapCenter 5.x*
+*Applies to: NetApp SnapCenter 6.2*
 </div>
 <p><img alt="SnapCenter — Common Issues" src="../../../../../../assets/storage-netapp-snapcenter-troubleshooting-common-issues.svg" /></p>
-<hr />
-<p><img alt="SnapCenter — Common Issues diagram: Diagnostic Flow, Common Issues Reference, Verify resolution" src="kroki-generated-373678b8-702c-38c8-be9f-2fcdabe48598.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Diagnostic Flow diagram: What is the symptom?, Backup job failed, Plugin host not reachable, Restore operation failed, Schedule not triggering" src="kroki-generated-a028d261-d080-31fd-9106-4e2bde29410a.svg" /></p>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Version:</strong> check NetApp's docs for your SnapCenter version and plug-in. Some commands
+  and menus may differ</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Changes:</strong> get approval, and make sure you have a tested backup</li>
+<li><strong>Testing:</strong> these steps follow NetApp's docs, but <strong>weren't run on a real server</strong></li>
 </ul>
 <hr />
+<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
+<p>Save the job details first. Then use the table to check the cause before you change anything.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Enter your sign-in details when asked. Don't type a password in the command.</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Open-SmConnection</span> <span class="n">-SMSbaseUrl</span> <span class="n">https</span><span class="p">://</span><span class="n">snapcenter</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="p">:</span><span class="n">8146</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c"># Use the date of the problem, in the SnapCenter Server's time zone</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">Get-SmJobSummaryReport</span> <span class="n">-Date</span> <span class="s2">"11/28/2026"</span> <span class="p">|</span> <span class="nb">Format-List</span> <span class="n">SmJobId</span><span class="p">,</span> <span class="n">JobName</span><span class="p">,</span> <span class="n">JobType</span><span class="p">,</span> <span class="n">Status</span><span class="p">,</span> <span class="n">JobError</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-SmHost</span> <span class="n">-IncludePluginInfo</span> <span class="nv">$true</span>
+</code></pre></div>
 <h2 id="common-issues-reference">Common Issues Reference<a class="headerlink" href="#common-issues-reference" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Symptom</th>
-<th>Likely Cause</th>
-<th>Action</th>
+<th>Check first</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Plugin not connecting to host</td>
-<td>SnapCenter Agent service stopped or firewall blocking TCP 8145</td>
-<td>Settings → Hosts → Refresh host; check agent service: <code>Get-Service SnapCenter*</code> (Windows) or <code>systemctl status spl</code> (Linux); verify firewall rules</td>
+<td>A host isn't available</td>
+<td>DNS, plug-in status, 8145 from the server to the host, and 8146 from the host to the server</td>
+<td>Fix the cause. Don't remove the host to clear an error</td>
 </tr>
 <tr>
-<td>Backup job failing with quiesce error</td>
-<td>Application not responding to pre-backup script; VSS writer error (SQL/Exchange)</td>
-<td>Check application logs on the host; test script manually; on Windows, check VSS writer state: <code>vssadmin list writers</code></td>
+<td>A backup failed</td>
+<td>Job details, application logs, plug-in rights and free space</td>
+<td>Fix the cause, then run and check a new backup</td>
 </tr>
 <tr>
-<td>Clone operation failing with space error</td>
-<td>Insufficient free space on destination aggregate; FlexClone license not present</td>
-<td>Check aggregate capacity on ONTAP: <code>storage aggregate show</code>; verify FlexClone license: <code>system license show</code></td>
+<td>A copy on secondary storage failed</td>
+<td>The <a href="../../../snapmirror/operations/health-checks/">SnapMirror checks</a> on the destination cluster</td>
+<td><strong>Don't resync or initialize it just to clear the error.</strong> Keep the snapshots and ask NetApp</td>
 </tr>
 <tr>
-<td>SnapVault update failing — source snapshot missing</td>
-<td>Source snapshot deleted before XDP transfer completed; retention policy mismatch</td>
-<td>On destination cluster: <code>snapmirror show -destination-path</code>; run <code>snapmirror resync</code> or re-initialize the XDP relationship</td>
+<td>A restore can't map a LUN</td>
+<td>Which hosts and applications are using the LUN now</td>
+<td><strong>Don't unmount or remap it if it might be in use.</strong> Stop and ask the application owner and NetApp</td>
 </tr>
 <tr>
-<td>Restore job failing with LUN mapping error</td>
-<td>LUN already mapped to another host; igroup mismatch during restore</td>
-<td>Check igroup membership: <code>lun mapping show</code> on ONTAP; unmount LUN on conflicting host; remap to correct igroup</td>
+<td>SQL Server won't restore</td>
+<td>Users, SQL Server Agent jobs, recovery path and transaction logs</td>
+<td>Follow the <a href="../../operations/backup-restore/#sql-server-database-restore">SQL Server steps</a>. Don't change the database to <code>RESTORING</code> just to clear an error</td>
 </tr>
 <tr>
-<td>Resource group stuck in running state</td>
-<td>Agent crash or hung pre/post script on target host</td>
-<td>Kill job from Jobs → Monitor → Cancel; restart SnapCenter agent on host (<code>Restart-Service SnapCenter*</code> or <code>systemctl restart spl</code>); investigate script exit codes</td>
+<td>A job looks stuck</td>
+<td>Whether its details change, and whether other jobs are running</td>
+<td>Don't restart services just for this. Save the logs and ask NetApp. Since 6.0.1, jobs stuck for more than 72 hours are cleaned up on a schedule</td>
 </tr>
 <tr>
-<td>SnapCenter Server unavailable (GUI 503 error)</td>
-<td>IIS app pool crashed; SnapCenter web service stopped</td>
-<td>On server: <code>iisreset</code>; check Windows services: <code>SnapCenter_WebApp</code>, <code>SchedulerSvc</code>; review IIS error logs</td>
-</tr>
-<tr>
-<td>Backup succeeds but no snapshot visible on ONTAP</td>
-<td>ONTAP storage connection uses wrong SVM credentials; snapshot naming mismatch</td>
-<td>Re-verify ONTAP credentials in Settings → Storage Systems; check <code>snapshot show -volume &lt;vol&gt;</code> on ONTAP directly</td>
+<td>The web page isn't available</td>
+<td>Server health, free space and recent changes</td>
+<td>Save the logs <strong>before</strong> restarting anything. Plan any restart, because jobs may be running</td>
 </tr>
 </tbody>
 </table>
+<p>Source: <a href="https://docs.netapp.com/us-en/snapcenter/admin/concept_monitor_jobs_schedules_events_and_logs.html">NetApp's monitoring guide</a></p>
 <hr />
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>A new backup has succeeded, and its details show no unexplained problems</li>
+<li>The application and secondary copies are healthy</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -8477,7 +8475,7 @@ SnapCenter troubleshooting: `Invoke-SmDiagnostics`, plugin connectivity failures
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 20:09:34 UTC"><span class="timeago" datetime="2026-11-29T20:09:34+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 20:09:34 UTC">2026-11-29</span>
   </span>
 
     

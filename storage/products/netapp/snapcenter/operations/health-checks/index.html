@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SnapCenter health checks: Get-SmJob -State Failed, plugin service status, repository database connectivity, SnapMirror lag, and storage capacity via...">
+        <meta name="description" content="How to check SnapCenter jobs, hosts, backups, secondary copies and repository backups.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapCenter — Health Checks", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapcenter/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SnapCenter health checks: Get-SmJob -State Failed, plugin service status, repository database connectivity, SnapMirror lag, and storage capacity via...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapCenter — Health Checks", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapcenter/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to check SnapCenter jobs, hosts, backups, secondary copies and repository backups.", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SnapCenter — Health Checks - Chris KB" />
-<meta property="og:description" content="SnapCenter health checks: Get-SmJob -State Failed, plugin service status, repository database connectivity, SnapMirror lag, and storage capacity via..." />
+<meta property="og:description" content="How to check SnapCenter jobs, hosts, backups, secondary copies and repository backups." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapcenter/operations/health-checks.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/snapcenter/operations/health-checks/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SnapCenter — Health Checks - Chris KB" />
-<meta property="twitter:description" content="SnapCenter health checks: Get-SmJob -State Failed, plugin service status, repository database connectivity, SnapMirror lag, and storage capacity via..." />
+<meta property="twitter:description" content="How to check SnapCenter jobs, hosts, backups, secondary copies and repository backups." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/snapcenter/operations/health-checks.png" />
 </head>
   
@@ -2578,17 +2578,6 @@
     <span class="md-ellipsis">
       
         Run This Routine
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#daily-checks" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Daily Checks
       
     </span>
   </a>
@@ -8493,184 +8482,66 @@
 
 <h1 id="snapcenter-health-checks">SnapCenter — Health Checks<a class="headerlink" href="#snapcenter-health-checks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SnapCenter health checks: `Get-SmJob -State Failed`, plugin service status, repository database connectivity, SnapMirror lag, and storage capacity via `Get-SmStorageResources`.
+How to check SnapCenter jobs, hosts, backups, secondary copies and repository backups.
 
-*Applies to: SnapCenter 5.x*
+*Applies to: NetApp SnapCenter 6.2*
 </div>
-
+<p><img alt="Daily Checks" src="../../../../../../assets/storage-netapp-snapcenter-hc-daily-checks.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> safe to run during business hours unless a step is marked ⚠ (causes interruption)</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Version:</strong> check NetApp's docs for your SnapCenter version and plug-in. Some commands
+  and menus may differ</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Changes:</strong> get approval, and make sure you have a tested backup</li>
+<li><strong>Testing:</strong> these steps follow NetApp's docs, but <strong>weren't run on a real server</strong></li>
 </ul>
 <hr />
 <h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>SnapCenter service</strong> — On SnapCenter server run <code>Get-Service SnapCenter* | Select Name,Status</code> — all services should be Running</li>
-<li><strong>Plugin connectivity</strong> — SnapCenter UI → Hosts — all plugins should show Connected/Running</li>
-<li><strong>Recent job failures</strong> — SnapCenter → Monitor → Jobs → filter Last 24h + Failed — investigate any failures</li>
-<li><strong>Storage system connectivity</strong> — SnapCenter → Storage Systems — all systems should show Connected</li>
-<li><strong>Policy compliance</strong> — SnapCenter → Resources — verify backups completed per scheduled policy</li>
-<li><strong>Catalog integrity</strong> — SnapCenter → Settings → Jobs → check for any Catalog errors</li>
-<li><strong>License status</strong> — SnapCenter → Settings → Licenses — check for upcoming expiry</li>
-<li><strong>Disk space on SnapCenter server</strong> — <code>Get-PSDrive C | Select @{n='FreeGB';e={[math]::Round($_.Free/1GB,1)}}</code> — verify adequate free space</li>
+<li>Run the <a href="../scripts/">daily job check</a> for yesterday.</li>
+<li>Compare each important resource's latest backup with its recovery goal. <strong>A job count
+   alone doesn't show that every resource was backed up.</strong></li>
+<li>Check the hosts and the day's backups with the PowerShell commands below. Look into any
+   host that isn't available.</li>
+<li>If you use copies on secondary storage, run the ONTAP commands below. Compare the full
+   list with your records, and follow the
+   <a href="../../../snapmirror/operations/health-checks/">SnapMirror checks</a>.</li>
+<li>Check that <code>Get-SmRepositoryBackups</code> lists a recent repository backup.</li>
+<li>Check free disk space, certificates and alerts. NetApp says job logs are kept until you
+   remove them, so watch how much space they use.</li>
 </ol>
-<hr />
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
-<p><img alt="Daily Checks" src="../../../../../../assets/storage-netapp-snapcenter-hc-daily-checks.svg" /></p>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>[ ] Review backup jobs from the last 24 hours</td>
-<td><code>Get-SmJob -StartTime (Get-Date).AddHours(-24) \| Select JobId,JobType,Status,StartDateTime,EndDateTime</code></td>
-<td></td>
-</tr>
-<tr>
-<td>[ ] Flag any failed or stuck jobs (Status = <code>Failed</code> or <code>Running</code> for &gt; expected duration)</td>
-<td><code>Failed</code></td>
-<td></td>
-</tr>
-<tr>
-<td>[ ] Check plugin host connectivity</td>
-<td><code>Get-SmHost \| Select HostName,HostType,PlugInStatus</code></td>
-<td>all hosts should show <code>Running</code></td>
-</tr>
-<tr>
-<td>[ ] Verify secondary (SnapVault/SnapMirror) copies exist for critical resources</td>
-<td><code>Get-SmBackup -ResourceName &lt;resource&gt;</code></td>
-<td></td>
-</tr>
-<tr>
-<td>[ ] Check SnapCenter Server disk usage</td>
-<td></td>
-<td>review log partition growth (default logs under <code>C:\Program Files\NetApp\SnapCenter\SMCore\logs\</code>)</td>
-</tr>
-<tr>
-<td>[ ] Confirm all resources are within their backup SLA window</td>
-<td></td>
-<td>no resource should be missing a backup beyond the defined retention interval</td>
-</tr>
-<tr>
-<td>[ ] Check certificate expiry on the SnapCenter Server</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
+<p><strong>SnapCenter (PowerShell):</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Enter your sign-in details when asked. Don't type a password in the command.</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Open-SmConnection</span> <span class="n">-SMSbaseUrl</span> <span class="n">https</span><span class="p">://</span><span class="n">snapcenter</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="p">:</span><span class="n">8146</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">Get-SmHost</span> <span class="n">-IncludePluginInfo</span> <span class="nv">$true</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-SmRepositoryBackups</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># The backups from one finished day, including each job's status</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">Get-SmBackupReport</span> <span class="n">-FromDateTime</span> <span class="s2">"11/28/2026 12:00 AM"</span> <span class="n">-ToDateTime</span> <span class="s2">"11/29/2026 12:00 AM"</span>
+</code></pre></div>
+<p><strong>Destination ONTAP cluster</strong> (not PowerShell). These commands are read-only:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>state,status,healthy,unhealthy-reason,lag-time
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-healthy<span class="w"> </span><span class="nb">false</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html
+</code></pre></div>
+<p><code>Get-SmJob</code> isn't in NetApp's command reference. If a check used it, that check <strong>hasn't
+shown</strong> that your backups are OK. An empty result doesn't mean everything is healthy.</p>
 <h2 id="health-check">Health Check<a class="headerlink" href="#health-check" title="Permanent link">&para;</a></h2>
 <p><img alt="Health Check" src="../../../../../../assets/storage-netapp-snapcenter-hc-health-check.svg" /></p>
 <ul>
-<li>[ ] All backup jobs in the last 24 hours completed with <code>Completed</code> status</li>
-<li>[ ] No jobs are currently stuck in <code>Running</code> or <code>Queued</code> state</li>
-<li>[ ] All plugin hosts show <code>PlugInStatus: Running</code></li>
-<li>[ ] SnapVault/SnapMirror relationships on secondary storage are healthy (verify from ONTAP: <code>snapmirror show -fields healthy</code>)</li>
-<li>[ ] SnapCenter Server has sufficient disk space on the log and repository partitions</li>
-<li>[ ] No unprotected resources flagged in the SnapCenter Dashboard</li>
-<li>[ ] Server TLS certificate is valid and not expiring within 30 days</li>
+<li>[ ] Every important resource has a backup that's recent enough</li>
+<li>[ ] You've looked into every failed, unfinished or unknown job</li>
+<li>[ ] Secondary copies are recent, and their relationships are healthy</li>
+<li>[ ] You've tested restores for each important application</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Connect to SnapCenter (run from a host with SnapCenter PowerShell toolkit installed)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Open-SmConnection<span class="w"> </span>-SMSbaseurl<span class="w"> </span>https://&lt;snapcenter-server&gt;:8146
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># List all backup jobs from the last 24 hours with status</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>Get-SmJob<span class="w"> </span>-StartTime<span class="w"> </span><span class="o">(</span>Get-Date<span class="o">)</span>.AddHours<span class="o">(</span>-24<span class="o">)</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>JobId,<span class="w"> </span>JobType,<span class="w"> </span>Status,<span class="w"> </span>StartDateTime,<span class="w"> </span>EndDateTime
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># List all jobs currently in Running or Queued state</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>Get-SmJob<span class="w"> </span><span class="p">|</span><span class="w"> </span>Where-Object<span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nv">$_</span>.Status<span class="w"> </span>-in<span class="w"> </span>@<span class="o">(</span><span class="s2">"Running"</span>,<span class="s2">"Queued"</span><span class="o">)</span><span class="w"> </span><span class="o">}</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>JobId,<span class="w"> </span>JobType,<span class="w"> </span>Status,<span class="w"> </span>StartDateTime
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Check plugin host connectivity and status</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>Get-SmHost<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>HostName,<span class="w"> </span>HostType,<span class="w"> </span>PlugInStatus,<span class="w"> </span>OverallStatus
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># List all resource groups and their protection status</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>Get-SmResourceGroup<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>ResourceGroupName,<span class="w"> </span>PluginCode,<span class="w"> </span>Status
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># List available backups for a specific resource</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>Get-SmBackup<span class="w"> </span>-ResourceName<span class="w"> </span>&lt;resource_name&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>BackupName,<span class="w"> </span>BackupTime,<span class="w"> </span>Status
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Check all policies</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>Get-SmPolicy<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>PolicyName,<span class="w"> </span>PluginType,<span class="w"> </span>BackupType
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Name                             Value
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>----                             -----
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>SmSbaseUrl                       https://snapcenter-server.corp.local:8146
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>IsConnected                      True
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>UserName                         CORP\snapadmin
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>JobId JobType                Status       StartDateTime           EndDateTime
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>----- -------                ------       -------------           -----------
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>1247  BackupResources        Completed    11/14/2024 02:15:33 AM  11/14/2024 02:47:22 AM
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>1246  BackupResources        Completed    11/13/2024 14:30:15 PM  11/13/2024 15:02:44 PM
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>1245  VerifyBackup           Completed    11/13/2024 08:22:10 AM  11/13/2024 08:35:18 AM
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>1244  BackupResources        Failed       11/12/2024 22:15:00 PM  11/12/2024 22:18:33 PM
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>1243  RestoreResources       Completed    11/12/2024 16:45:22 PM  11/12/2024 17:12:55 PM
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>JobId JobType                Status       StartDateTime
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>----- -------                ------       -------------
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>1251  BackupResources        Running      11/14/2024 08:30:22 AM
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>1250  VerifyBackup           Queued       11/14/2024 08:15:10 AM
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>HostName                    HostType      PlugInStatus  OverallStatus
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>--------                    --------      ------------  --------------
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>db-prod-01.corp.local       Windows       Available     Normal
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>db-prod-02.corp.local       Linux         Available     Normal
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>nas-01.corp.local           Storage       Available     Normal
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>app-server-03.corp.local    Windows       Unavailable   Warning
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>ResourceGroupName             PluginCode  Status
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>-----------------             ----------  ------
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>MSSQL_Daily_Backup            MSSQL       Protected
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>Oracle_Hourly_RG              Oracle      Protected
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>MySQL_Weekly_Backup           MySQL       Unprotected
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>VMware_VMs_RG                 VMware      Protected
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>BackupName                                    BackupTime              Status
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>----------                                    ----------              ------
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>MSSQL_DB_20241114_023000                      11/14/2024 02:30:00 AM  Completed
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>MSSQL_DB_20241113_143000                      11/13/2024 14:30:00 PM  Completed
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>MSSQL_DB_20241112_223000                      11/12/2024 22:30:00 PM  Completed
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>
-<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>PolicyName                    PluginType  BackupType
-<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>----------                    ----------  ----------
-<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>Daily_Full_Backup             MSSQL       Full
-<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>Hourly_Log_Backup             MSSQL       Log
-<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>Weekly_Full_Backup            Oracle      Full
-<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>Monthly_Archive               MySQL       Full
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Open-SmConnection : Cannot find a promo provider 'SnapCenter' for PowerShell version 5.1</code></td>
-<td>Install the SnapCenter PowerShell toolkit matching your PowerShell version, or run the script from a SnapCenter server with the toolkit pre-installed.</td>
-</tr>
-<tr>
-<td>**`Get-SmJob : The term 'Get-</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Sources: <a href="https://docs.netapp.com/us-en/snapcenter-cmdlets/Get-SmHost.html"><code>Get-SmHost</code></a>, <a href="https://docs.netapp.com/us-en/snapcenter-cmdlets/Get-SmBackupReport.html"><code>Get-SmBackupReport</code></a> and <a href="https://docs.netapp.com/us-en/snapcenter/admin/concept_monitor_jobs_schedules_events_and_logs.html">NetApp's monitoring guide</a></p>
 <hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>You've looked into every problem and unknown result</li>
+<li>The people who need the alerts receive them</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -8701,7 +8572,7 @@ SnapCenter health checks: `Get-SmJob -State Failed`, plugin service status, repo
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 20:09:34 UTC"><span class="timeago" datetime="2026-11-29T20:09:34+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 20:09:34 UTC">2026-11-29</span>
   </span>
 
     
