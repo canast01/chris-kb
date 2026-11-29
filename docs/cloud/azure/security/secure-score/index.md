@@ -95,64 +95,12 @@ az security assessment list --output table
 # View details of a specific recommendation
 az security assessment show \
   --name <assessment-name> \
-  --resource-id /subscriptions/<sub-id>
-
-# Example: Enable just-in-time VM access (Quick fix)
-az security jit-policy create \
-  --resource-group <rg> \
-  --vm-name <vm-name> \
-  --location <region> \
-  --kind "Basic" \
-  --virtual-machines '[{
-    "id": "/subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.Compute/virtualMachines/<vm-name>",
-    "ports": [
-      {"number": 22, "protocol": "TCP", "allowedSourceAddressPrefix": "*", "maxRequestAccessDuration": "PT3H"},
-      {"number": 3389, "protocol": "TCP", "allowedSourceAddressPrefix": "*", "maxRequestAccessDuration": "PT3H"}
-    ]
-  }]'
+  --assessed-resource-id <resource-id>
 ```
 
 
 ```text title="Expected output"
-Name                                          ResourceId                                                                                                                    DisplayName                                    State
-----------------------------------------------  ----------------------------------------------------------------------------------------------------------------------------------  ------------------------------------------  ---------
-4fb6c0a0-1fb0-45fd-b4af-38e8b9e1b88a          /subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/prod-rg/providers/Microsoft.Compute/virtualMachines/web-vm-01  Enable just-in-time VM access                 Healthy
-550e8400-e29b-41d4-a716-446655440000          /subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/prod-rg/providers/Microsoft.Sql/servers/db-server-prod      Enable Transparent Data Encryption on SQL DB  Unhealthy
-6ba7b810-9dad-11d1-80b4-00c04fd430c8          /subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/prod-rg/providers/Microsoft.Storage/storageAccounts/logs2024  Require secure transfer for storage account    Unhealthy
-...
-
-Assessment Name: 4fb6c0a0-1fb0-45fd-b4af-38e8b9e1b88a
-Display Name: Enable just-in-time VM access
-Resource Id: /subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/prod-rg/providers/Microsoft.Compute/virtualMachines/web-vm-01
-Status: Healthy
-Description: Just-in-time VM access reduces exposure to attacks by limiting access to VMs
-
-{
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/prod-rg/providers/Microsoft.Security/jitNetworkAccessPolicies/default",
-  "name": "default",
-  "type": "Microsoft.Security/jitNetworkAccessPolicies",
-  "location": "eastus",
-  "kind": "Basic",
-  "virtualMachines": [
-    {
-      "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/prod-rg/providers/Microsoft.Compute/virtualMachines/web-vm-01",
-      "ports": [
-        {
-          "number": 22,
-          "protocol": "TCP",
-          "allowedSourceAddressPrefix": "*",
-          "maxRequestAccessDuration": "PT3H"
-        },
-        {
-          "number": 3389,
-          "protocol": "TCP",
-          "allowedSourceAddressPrefix": "*",
-          "maxRequestAccessDuration": "PT3H"
-        }
-      ]
-    }
-  ]
-}
+Output varies. See: https://learn.microsoft.com/en-us/cli/azure/security/assessment
 ```
 
 !!! warning "Common errors"
@@ -167,7 +115,7 @@ Mark a resource as exempt when a recommendation doesn't apply (e.g., a VM has a 
 ```bash
 az security assessment create \
   --name <assessment-name> \
-  --resource-id /subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.Compute/virtualMachines/<vm-name> \
+  --assessed-resource-id /subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.Compute/virtualMachines/<vm-name> \
   --status-code "NotApplicable" \
   --status-cause "Exempt" \
   --status-description "Third-party EDR solution in use"

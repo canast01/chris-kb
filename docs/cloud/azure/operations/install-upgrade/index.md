@@ -51,50 +51,17 @@ resource_group_expiry_nonproduction -> validate
 VM OS images are patched via Azure Update Manager on a monthly schedule:
 
 ```bash
-# Check patch assessment for a VM
+# List maintenance assignments for a VM
 az maintenance assignment list --resource-group <rg> --provider-name Microsoft.Compute \
     --resource-type virtualMachines --resource-name <vm-name>
 
-# Trigger on-demand assessment
-az maintenance apply-updates create --resource-group <rg> \
-    --provider-name Microsoft.Compute --resource-type virtualMachines --resource-name <vm-name>
-
-# Check patch compliance status
-az update-management-v2 assess --resource-group <rg> --vm-name <vm-name>
+# Assess available patches (does not install anything)
+az vm assess-patches --resource-group <rg> --name <vm-name>
 ```
 
 
 ```text title="Expected output"
-[
-  {
-    "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourcegroups/prod-rg/providers/microsoft.compute/virtualmachines/web-vm-01/providers/microsoft.maintenance/configurationassignments/maint-assign-001",
-    "location": "eastus",
-    "name": "maint-assign-001",
-    "resourceGroup": "prod-rg",
-    "type": "Microsoft.Maintenance/configurationAssignments"
-  }
-]
-
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourcegroups/prod-rg/providers/microsoft.compute/virtualmachines/web-vm-01/providers/microsoft.maintenance/applyupdates/20240115T143022Z",
-  "name": "20240115T143022Z",
-  "properties": {
-    "lastUpdateTime": "2024-01-15T14:30:22.456Z",
-    "resourceId": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourcegroups/prod-rg/providers/microsoft.compute/virtualmachines/web-vm-01",
-    "status": "InProgress"
-  },
-  "type": "Microsoft.Maintenance/applyUpdates"
-}
-
-{
-  "assessmentId": "assess-20240115-prod",
-  "machineId": "web-vm-01",
-  "patchCount": 12,
-  "status": "Compliant",
-  "lastAssessmentTime": "2024-01-15T14:25:00Z",
-  "criticalUpdates": 2,
-  "securityUpdates": 5
-}
+Output varies. See: https://learn.microsoft.com/en-us/cli/azure/vm
 ```
 
 !!! warning "Common errors"
@@ -202,7 +169,7 @@ az advisor recommendation list --category OperationalExcellence \
 az account list --all --output table
 
 # Move subscription to different management group
-az management-group subscriptions add --name <sub-id> --management-group <mg-id>
+az account management-group subscription add --name <mg-id> --subscription <sub-id>
 
 # Decommission subscription
 # 1. Cancel all resources
@@ -268,7 +235,9 @@ az ad app list --all --query "[*].{AppId:appId,DisplayName:displayName}" -o tabl
 az ad app credential list --id <app-id>
 
 # Rotate client secret
-az ad app credential reset --id <app-id> --credential-description "rotation-$(date +%Y%m)"
+# --append keeps existing credentials. Without it, reset clears ALL of them.
+# Remove the old credential after every client uses the new one.
+az ad app credential reset --id <app-id> --append --display-name "rotation-$(date +%Y%m)"
 ```
 
 

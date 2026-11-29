@@ -7088,7 +7088,15 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
   - B1 (2026-11-28): accuracy fixes applied; agents checked against vendor docs, coordinator re-checked a sample of rules per section on vendor pages; rules in scripts/known_invalid_commands.py. Follow-up: items listed as unverified in the change report, and sample output under already-valid commands.
 - [x] cloud/aws/evs
   - B1 (2026-11-28): accuracy fixes applied; agents checked against vendor docs, coordinator re-checked a sample of rules per section on vendor pages; rules in scripts/known_invalid_commands.py. Follow-up: items listed as unverified in the change report, and sample output under already-valid commands.
-- [ ] cloud/azure
+- [x] cloud/azure
+  - B1 (2026-11-28): every `az` command and option checked against Microsoft's CLI reference
+    (names, options, required options); health scripts no longer report success when Azure
+    queries fail; retired services updated (Update Management, MMA, ID Protection risk
+    policies, NSG flow logs, Basic SKUs, ADE, State Configuration). Rules in
+    scripts/known_invalid_commands.py. Not run against a live Azure subscription. Follow-up:
+    release-notes.md table still unverified; sample output under already-valid commands,
+    PowerShell/KQL blocks, "Azure AD" naming, SVG text, and whether `security assessment
+    create` really exempts built-in recommendations.
 - [ ] compute/linux
 - [ ] compute/linux/mysql
 - [ ] compute/linux/postgresql

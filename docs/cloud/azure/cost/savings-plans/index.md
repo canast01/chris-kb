@@ -42,62 +42,29 @@ The commitment is expressed as a consistent hourly spend in USD. Azure applies t
 
 ```bash
 # List existing savings plan orders
-az billing savings-plan-order list \
-  --output table
+az billing-benefits savings-plan-order list
 
 # Show a specific savings plan order
-az billing savings-plan-order show \
+az billing-benefits savings-plan-order show \
   --savings-plan-order-id <order-id>
 
-# List savings plans within an order
-az billing savings-plan-order savings-plan list \
-  --savings-plan-order-id <order-id> \
-  --output table
+# List savings plans (all orders you can access)
+az billing-benefits savings-plan list
 
 # Show a specific savings plan
-az billing savings-plan-order savings-plan show \
-  --savings-plan-order-id <order-id> \
-  --savings-plan-id <savings-plan-id>
+az rest --method get \
+  --url "https://management.azure.com/providers/Microsoft.BillingBenefits/savingsPlanOrders/<order-id>/savingsPlans/<savings-plan-id>?api-version=2026-06-01"
 ```
 
 
 ```text title="Expected output"
-Name                             OrderId                              Status    ExpiryDate          BillingPlan
--------------------------------  ------------------------------------  --------  -------------------  -----------
-sp-order-prod-2024              /subscriptions/12a4b5c6-d7e8-9f0a-1b2c-3d4e5f6g7h8i/providers/Microsoft.BillingBenefits/savingsPlanOrders/sp-order-prod-2024  Active    2027-03-15           Monthly
-sp-order-dev-2024               /subscriptions/87f6e5d4-c3b2-a1f0-9e8d-7c6b5a4f3e2d/providers/Microsoft.BillingBenefits/savingsPlanOrders/sp-order-dev-2024    Active    2026-11-20           Upfront
-
-{
-  "id": "/subscriptions/12a4b5c6-d7e8-9f0a-1b2c-3d4e5f6g7h8i/providers/Microsoft.BillingBenefits/savingsPlanOrders/sp-order-prod-2024",
-  "name": "sp-order-prod-2024",
-  "status": "Active",
-  "expiryDate": "2027-03-15",
-  "billingPlan": "Monthly",
-  "term": "P3Y"
-}
-
-SavingsPlanId                    DisplayName              Status    Term    AppliedScopeType
----------------------------------  -----------------------  --------  ------  ------------------
-sp-vm-prod-001                   Production VM Savings    Active    P3Y     Single
-sp-sql-prod-002                  SQL Database Savings     Active    P3Y     Shared
-
-{
-  "id": "/subscriptions/12a4b5c6-d7e8-9f0a-1b2c-3d4e5f6g7h8i/providers/Microsoft.BillingBenefits/savingsPlanOrders/sp-order-prod-2024/savingsPlans/sp-vm-prod-001",
-  "displayName": "Production VM Savings",
-  "status": "Active",
-  "term": "P3Y",
-  "appliedScopeType": "Single",
-  "commitment": {
-    "currencyCode": "USD",
-    "amount": 15000.00
-  }
-}
+Output varies. See: https://learn.microsoft.com/en-us/cli/azure/billing-benefits
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `(ResourceNotFound) The resource 'Microsoft.BillingBenefits/savingsPlanOrders/<order-id>' does not exist.` | Verify the savings plan order ID is correct and exists in your subscription using `az billing savings-plan-order list`. |
+    | `(ResourceNotFound) The resource 'Microsoft.BillingBenefits/savingsPlanOrders/<order-id>' does not exist.` | Verify the savings plan order ID is correct and exists in your subscription using `az billing-benefits savings-plan-order list`. |
     | `(AuthorizationFailed) The client '<user-id>' with object id '<object-id>' does not have authorization to perform action 'Microsoft.BillingBenefits/savingsPlanOrders/read'.` | Ensure your Azure account has Billing Reader or Owner role assigned at the subscription or billing account scope. |
 ### Choosing the Right Hourly Commitment
 
@@ -108,29 +75,23 @@ az advisor recommendation list \
   --query "[?contains(shortDescription.solution, 'savings plan')]" \
   --output table
 
-# Query current compute spend to estimate commitment baseline
-az costmanagement query \
-  --scope "/subscriptions/<subscription-id>" \
-  --type Usage \
-  --timeframe MonthToDate \
-  --dataset-aggregation '{"totalCost":{"name":"Cost","function":"Sum"}}' \
-  --dataset-grouping '[{"type":"Dimension","name":"MeterCategory"}]' \
-  --query "properties.rows[?@[1]=='Virtual Machines']"
+# Query current spend by meter category to estimate the commitment baseline
+az rest --method post \
+  --url "https://management.azure.com/subscriptions/<subscription-id>/providers/Microsoft.CostManagement/query?api-version=2026-06-01" \
+  --body '{
+    "type": "Usage",
+    "timeframe": "MonthToDate",
+    "dataset": {
+      "granularity": "None",
+      "aggregation": {"totalCost": {"name": "PreTaxCost", "function": "Sum"}},
+      "grouping": [{"type": "Dimension", "name": "MeterCategory"}]
+    }
+  }'
 ```
 
 
 ```text title="Expected output"
-RecommendationId                          Category    Impact    ShortDescription
-────────────────────────────────────────  ──────────  ────────  ──────────────────────────────────────────────────────────
-d4f8c2a1-9e3b-4d7f-b1c6-2a5e8f3d9c1b     Cost        High      Consider purchasing a compute savings plan to reduce costs
-a7b2e9f1-3c5d-4a8b-9e2f-1d6c7a4b5e8f     Cost        Medium    Savings plan recommendation for your VM workloads
-
-MeterCategory              TotalCost
-─────────────────────────  ──────────
-Virtual Machines           $4,287.32
-Storage                    $892.15
-Bandwidth                  $156.48
-SQL Database               $423.67
+Output varies. See: https://learn.microsoft.com/en-us/rest/api/cost-management/query/usage
 ```
 
 !!! warning "Common errors"
@@ -151,71 +112,41 @@ Savings plans apply across the breadth of Azure compute. The scope determines wh
 
 ```bash
 # Update the scope of an existing savings plan
-az billing savings-plan-order savings-plan update \
-  --savings-plan-order-id <order-id> \
-  --savings-plan-id <savings-plan-id> \
-  --applied-scope-type Shared
+az rest --method patch \
+  --url "https://management.azure.com/providers/Microsoft.BillingBenefits/savingsPlanOrders/<order-id>/savingsPlans/<savings-plan-id>?api-version=2026-06-01" \
+  --body '{"properties": {"appliedScopeType": "Shared"}}'
 ```
 
 
 ```text title="Expected output"
-{
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/providers/Microsoft.BillingBenefits/savingsPlanOrders/sporder-20240115-abc123/savingsPlans/sp-789def456",
-  "name": "sp-789def456",
-  "type": "Microsoft.BillingBenefits/savingsPlans",
-  "properties": {
-    "displayName": "Compute Savings Plan",
-    "provisioningState": "Succeeded",
-    "appliedScopeType": "Shared",
-    "appliedScopeProperties": null,
-    "commitment": {
-      "grain": "Hourly",
-      "currencyCode": "USD",
-      "amount": 3650.0
-    },
-    "userFriendlyAppliedScopeType": "Shared",
-    "effectiveDateTime": "2024-01-15T00:00:00Z",
-    "expiryDateTime": "2025-01-15T00:00:00Z",
-    "purchaseDateTime": "2024-01-15T12:30:45Z",
-    "status": "Active"
-  }
-}
+Output varies. See: https://learn.microsoft.com/en-us/rest/api/billingbenefits/savings-plan/update
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `The savings plan order ID '<order-id>' does not exist or you do not have access to it.` | Verify the order ID is correct and you have appropriate permissions on the subscription using `az billing savings-plan-order list`. |
+    | `The savings plan order ID '<order-id>' does not exist or you do not have access to it.` | Verify the order ID is correct and you have appropriate permissions on the subscription using `az billing-benefits savings-plan-order list`. |
     | `Invalid appliedScopeType 'Shared'. Valid values are: 'Single', 'Shared', 'ManagementGroup'.` | Ensure the `--applied-scope-type` parameter uses one of the three valid scope types. |
-    | `The savings plan cannot be updated because it is in 'Expired' status.` | Only active or pending savings plans can be updated; check the plan status with `az billing savings-plan-order savings-plan show`. |
+    | `The savings plan cannot be updated because it is in 'Expired' status.` | Only active or pending savings plans can be updated; check the plan status with `az billing-benefits savings-plan list`. |
 ## Utilisation Monitoring
 
 Monitor savings plan utilisation to ensure the committed hourly spend is being consumed.
 
 ```bash
-# Get utilisation summary for a savings plan
-az consumption savings-plan-utilization-summary list \
-  --savings-plan-order-id <order-id> \
-  --grain daily \
-  --output table
+# Get utilisation summary for a savings plan order
+az rest --method get \
+  --url "https://management.azure.com/providers/Microsoft.BillingBenefits/savingsPlanOrders/<order-id>/providers/Microsoft.CostManagement/benefitUtilizationSummaries?api-version=2026-06-01"
 ```
 
 
 ```text title="Expected output"
-Grain    UsageDate            UtilizationPercentage    TotalHours    UsedHours
--------  -------------------  ----------------------  -----------  -----------
-Daily    2024-01-15T00:00:00Z  87.5                    24           21
-Daily    2024-01-16T00:00:00Z  92.3                    24           22.15
-Daily    2024-01-17T00:00:00Z  78.9                    24           18.94
-Daily    2024-01-18T00:00:00Z  100.0                   24           24
-Daily    2024-01-19T00:00:00Z  65.4                    24           15.7
-Daily    2024-01-20T00:00:00Z  81.2                    24           19.49
+Output varies. See: https://learn.microsoft.com/en-us/rest/api/cost-management/benefit-utilization-summaries/list-by-savings-plan-order
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `The provided savings plan order ID is invalid or does not exist.` | Verify the order ID format and confirm it exists in your subscription using `az consumption savings-plan-order list`. |
+    | `The provided savings plan order ID is invalid or does not exist.` | Verify the order ID format and confirm it exists in your subscription using `az billing-benefits savings-plan-order list`. |
     | `AuthorizationFailed: The client 'user@example.com' with object id 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' does not have authorization to perform action 'Microsoft.Consumption/savingsPlanOrders/read'.` | Ensure your Azure account has the Reader or Contributor role assigned on the subscription or savings plan resource. |
     | `--savings-plan-order-id: expected one argument` | Replace `<order-id>` with an actual savings plan order ID value (e.g., `spplan-12345678-1234-1234-1234-123456789012`). |
 ### Utilisation Benchmarks

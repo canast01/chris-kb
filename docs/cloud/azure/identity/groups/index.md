@@ -73,30 +73,23 @@ Dynamic groups evaluate rules against user attributes and update membership auto
     | `Property 'jobTitle' is not a valid user property` | Verify the attribute name exists in your Azure AD schema; use `user.jobTitle` (camelCase) rather than `user.job_title` or other variations. |
     | `The rule contains an unsupported operator or property` | Confirm you are using supported operators (`-eq`, `-ne`, `-contains`, `-notContains`, `-startsWith`, `-notStartsWith`) and valid user object properties documented in Azure AD. |
 ```bash
-# Create dynamic group
-az ad group create \
-  --display-name "dynamic-engineers" \
-  --mail-nickname "dynamic-engineers" \
-  --group-types "DynamicMembership" \
-  --membership-rule '(user.department -eq "Engineering")' \
-  --membership-rule-processing-state "On"
+# Create a dynamic security group (Microsoft Graph; needs Entra ID P1 licenses)
+az rest --method post \
+  --url "https://graph.microsoft.com/v1.0/groups" \
+  --body '{
+    "displayName": "dynamic-engineers",
+    "mailNickname": "dynamic-engineers",
+    "mailEnabled": false,
+    "securityEnabled": true,
+    "groupTypes": ["DynamicMembership"],
+    "membershipRule": "(user.department -eq \"Engineering\")",
+    "membershipRuleProcessingState": "On"
+  }'
 ```
 
 
 ```text title="Expected output"
-{
-  "displayName": "dynamic-engineers",
-  "id": "a7c2f891-4e3a-4b9c-8d1f-2e5a9c3b7f4a",
-  "mailNickname": "dynamic-engineers",
-  "mailEnabled": false,
-  "securityEnabled": true,
-  "groupTypes": [
-    "DynamicMembership"
-  ],
-  "membershipRule": "(user.department -eq \"Engineering\")",
-  "membershipRuleProcessingState": "On",
-  "createdDateTime": "2024-01-15T10:32:47.123Z"
-}
+Output varies. See: https://learn.microsoft.com/en-us/graph/api/group-post-groups
 ```
 
 !!! warning "Common errors"

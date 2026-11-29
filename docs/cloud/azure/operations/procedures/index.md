@@ -408,9 +408,8 @@ Azure Automation — runbook automation, update management, configuration manage
 | Capability | Description |
 |---|---|
 | Runbooks | PowerShell, Python, or Graphical workflows |
-| Update Management | Automated OS patching across Azure and on-premises VMs |
 | Change Tracking | Track software, file, registry, and service changes |
-| DSC (State Config) | Desired State Configuration for VM compliance |
+| DSC (State Config) | Desired State Configuration for VM compliance (retires September 30, 2027; move to Azure Machine Configuration) |
 | Shared resources | Credentials, variables, schedules, connections, modules |
 
 ### Common Azure CLI Commands
@@ -425,17 +424,16 @@ az automation runbook list -g <rg> --automation-account-name <aa-name> \
   --query '[*].{Name:name,Type:runbookType,State:state,Modified:lastModifiedTime}' -o table
 
 # Start a runbook job
-az automation job create -g <rg> --automation-account-name <aa-name> \
-  --runbook-name <runbook-name> \
-  --parameters '{"param1":"value1"}'
+az automation runbook start -g <rg> --automation-account-name <aa-name> \
+  --name <runbook-name>
 
 # List recent jobs for a runbook
 az automation job list -g <rg> --automation-account-name <aa-name> \
   --query '[?runbook.name==`<runbook-name>`].{ID:jobId,Status:status,Start:startTime,End:endTime}' -o table
 
 # Get job output
-az automation job get-output -g <rg> --automation-account-name <aa-name> \
-  --id <job-id>
+az rest --method get \
+  --url "https://management.azure.com/subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.Automation/automationAccounts/<aa-name>/jobs/<job-name>/output?api-version=2024-10-23"
 
 # List schedules
 az automation schedule list -g <rg> --automation-account-name <aa-name> \
@@ -444,38 +442,7 @@ az automation schedule list -g <rg> --automation-account-name <aa-name> \
 
 
 ```text title="Expected output"
-Name                          RG                Location    State
-------------------------------  ----------------  ----------  -------
-prod-automation-01            prod-infra         eastus      Enabled
-dev-automation-account        dev-infra          westus2     Enabled
-staging-auto-acct             staging-rg         eastus2     Enabled
-
-Name                          Type              State    Modified
-------------------------------  ----------------  -------  --------------------------
-Patch-VMs-Weekly              PowerShell        Published  2024-01-15T09:23:45.123456Z
-Backup-Storage-Daily          PowerShell        Published  2024-01-10T14:12:30.654321Z
-Health-Check-Script           Python3           Published  2024-01-08T11:05:12.987654Z
-
-{
-  "jobId": "a7f2c9e1-4b6d-47e8-9f3a-2d8c5e1b4a9f",
-  "runbookName": "Patch-VMs-Weekly",
-  "creationTime": "2024-01-16T10:45:22.456789Z",
-  "status": "New"
-}
-
-ID                                    Status      Start                          End
-------------------------------------  ----------  ---------------------------  ---------------------------
-a7f2c9e1-4b6d-47e8-9f3a-2d8c5e1b4a9f  Completed   2024-01-16T08:00:00.000000Z   2024-01-16T08:12:45.123456Z
-b8e3d0f2-5c7e-48f9-0g4b-3e9d6f2c5b0g  Completed   2024-01-15T08:00:00.000000Z   2024-01-15T08:11:22.654321Z
-c9f4e1g3-6d8f-49g0-1h5c-4f0e7g3d6c1h  Failed      2024-01-14T08:00:00.000000Z   2024-01-14T08:03:15.987654Z
-
-Patch-VMs-Weekly output: Successfully patched 12 VMs in prod-infra resource group. 3 VMs required restart.
-
-Name                          Enabled    Frequency      NextRun
-------------------------------  ---------  --------  --------------------------
-Weekly-Patch-Schedule         True       Week      2024-01-22T08:00:00.000000Z
-Daily-Backup-Schedule         True       Day       2024-01-17T02:00:00.000000Z
-Monthly-Health-Check          False      Month     2024-02-01T10:00:00.000000Z
+Output varies. See: https://learn.microsoft.com/en-us/cli/azure/automation
 ```
 
 !!! warning "Common errors"
@@ -484,39 +451,10 @@ Monthly-Health-Check          False      Month     2024-02-01T10:00:00.000000Z
     | `ResourceNotFound: The resource 'Microsoft.Automation/automationAccounts/<aa-name>' was not found.` | Verify the automation account name and resource group name are correct and exist in your subscription. |
     | `BadRequest: Invalid runbook name '<runbook-name>'. The runbook does not exist.` | Confirm the runbook name matches exactly (case-sensitive) and is published in the automation account. |
     **`AuthorizationFailed: The client '<user-id>' with object id '<object-id>' does not have authorization to perform
-### Update Management
+### Update Management (retired)
 
-```bash
-# List VMs onboarded to Update Management
-az automation software-update-configuration list -g <rg> --automation-account-name <aa-name> \
-  --query '[*].{Name:name,Schedule:scheduleInfo.frequency,Included:updateConfiguration.azureVirtualMachines}' -o table
+Automation Update Management retired on August 31, 2024. Use Azure Update Manager. See the [migration overview](https://learn.microsoft.com/en-us/azure/update-manager/migration-overview).
 
-# View update assessment results
-az automation software-update-configuration machine-run list \
-  -g <rg> --automation-account-name <aa-name> \
-  --filter "status eq 'Failed'" \
-  --query '[*].{VM:targetComputerId,Status:status,Failed:softwareUpdateConfigurationName}' -o table
-```
-
-
-```text title="Expected output"
-Name                          Schedule    Included
-------------------------------  ----------  -----------------------------------------------
-Patch-Tuesday-Weekly          Week        ['/subscriptions/12a34b56-78cd-90ef-1234-567890abcdef/resourceGroups/prod-rg/providers/Microsoft.Compute/virtualMachines/web-vm-01', '/subscriptions/12a34b56-78cd-90ef-1234-567890abcdef/resourceGroups/prod-rg/providers/Microsoft.Compute/virtualMachines/web-vm-02']
-Critical-Hotfix-Monthly       Month       ['/subscriptions/12a34b56-78cd-90ef-1234-567890abcdef/resourceGroups/prod-rg/providers/Microsoft.Compute/virtualMachines/db-vm-01']
-Linux-Security-Biweekly      OneTime     ['/subscriptions/12a34b56-78cd-90ef-1234-567890abcdef/resourceGroups/prod-rg/providers/Microsoft.Compute/virtualMachines/app-vm-03']
-
-VM                                                                                                                                Status    Failed
---------------------------------------------------------------------------------------------------  ------  -----
-/subscriptions/12a34b56-78cd-90ef-1234-567890abcdef/resourceGroups/prod-rg/providers/Microsoft.Compute/virtualMachines/web-vm-04  Failed    Patch-Tuesday-Weekly
-/subscriptions/12a34b56-78cd-90ef-1234-567890abcdef/resourceGroups/prod-rg/providers/Microsoft.Compute/virtualMachines/db-vm-02   Failed    Critical-Hotfix-Monthly
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ResourceGroupNotFound` | Verify the resource group name with `az group list` and ensure it exists in the correct subscription. |
-    | `AutomationAccountNotFound` | Confirm the automation account name is correct and exists in the specified resource group using `az automation account list -g <rg>`. |
 ### Runbook Example — Restart Azure VM
 
 ```powershell
@@ -542,7 +480,7 @@ if ($vm.PowerState -eq "VM running") {
 For running runbooks against on-premises systems:
 ```bash
 # List hybrid worker groups
-az automation hybrid-runbook-worker-group list -g <rg> --automation-account-name <aa-name> \
+az automation hrwg list -g <rg> --automation-account-name <aa-name> \
   --query '[*].{Name:name,Type:groupType}' -o table
 ```
 
@@ -568,10 +506,10 @@ dev-test-workers              User
 
 | Symptom | Check | Action |
 |---|---|---|
-| Runbook job failing | Job output / exception | `az automation job get-output` — check error details |
+| Runbook job failing | Job output / exception | Get the job output (see the command above) and check error details |
 | Authentication failure in runbook | Managed identity assigned? | Assign automation account managed identity a role on the target resource |
 | Scheduled job not running | Schedule enabled? | Verify schedule `isEnabled=true`; check next run time |
-| Update Management not scanning VM | Log Analytics agent | Verify MMA/AMA agent is healthy and workspace matches automation account |
+| VM updates not assessed | Automation Update Management (retired) | Move the VM to Azure Update Manager |
 | Hybrid Runbook Worker offline | Worker process | Restart `HybridRunbookWorkerService` on the on-premises host |
 
 ---
@@ -620,7 +558,6 @@ az vm show -g $RG -n $VM \
   },
   "tags": null
 }
-It is recommended to use '--public-ip-sku Standard' or '--public-ip-sku Basic' to specify the sku of the public ip. Defaulting to 'Standard' sku.
 {
   "fqdns": "",
   "id": "/subscriptions/12a34b56-78cd-90ef-1234-567890abcdef/resourceGroups/my-resource-group/providers/Microsoft.Compute/virtualMachines/my-vm-01",

@@ -161,7 +161,7 @@ az network vnet subnet create --resource-group <rg> --vnet-name <vnet> \
 az network nsg list --resource-group <rg> --output table
 az network nsg create --resource-group <rg> --name <nsg>
 az network nsg rule create --resource-group <rg> --nsg-name <nsg> --name Allow-SSH \
-  --priority 100 --protocol Tcp --destination-port-range 22 --access Allow
+  --priority 100 --protocol Tcp --destination-port-ranges 22 --access Allow
 
 # Public IPs
 az network public-ip list --output table
@@ -298,7 +298,7 @@ az monitor metrics list --resource <resource_id> --metric "Percentage CPU"
 az monitor metrics list-definitions --resource <resource_id>
 
 # Alerts
-az monitor alert list --resource-group <rg>
+az monitor metrics alert list --resource-group <rg>
 az monitor action-group list
 
 # Diagnostic settings (route logs and metrics to Log Analytics, storage, or Event Hub)

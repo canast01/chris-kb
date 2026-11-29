@@ -91,7 +91,7 @@ az account management-group create \
 # Move a management group under a new parent
 az account management-group update \
   --name mg-new-workloads \
-  --parent-id mg-platform
+  --parent mg-platform
 
 # Delete an empty management group
 az account management-group delete \

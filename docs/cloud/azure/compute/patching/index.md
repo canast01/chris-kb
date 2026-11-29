@@ -57,11 +57,9 @@ az maintenance update list \
   --output table
 
 # Trigger an on-demand patch assessment
-az maintenance assess \
+az vm assess-patches \
   --resource-group <rg> \
-  --resource-name <vm-name> \
-  --resource-type virtualMachines \
-  --provider-name Microsoft.Compute
+  --name <vm-name>
 
 # List all VMs and their patch assessment status
 az vm list \
@@ -260,9 +258,12 @@ az maintenance assignment create \
   --configuration-assignment-name <assignment-name> \
   --maintenance-configuration-id <config-resource-id>
 
-# List all maintenance assignments for a resource group
+# List maintenance assignments for a VM
 az maintenance assignment list \
   --resource-group <rg> \
+  --resource-name <vm-name> \
+  --resource-type virtualMachines \
+  --provider-name Microsoft.Compute \
   --output table
 
 # Remove a maintenance assignment
@@ -323,7 +324,7 @@ az vm install-patches \
   --name <win-vm-name> \
   --maximum-duration PT1H \
   --reboot-setting IfRequired \
-  --classifications-to-include-windows Critical Security UpdateRollup
+  --classifications-to-include-win Critical Security UpdateRollUp
 ```
 
 

@@ -105,8 +105,8 @@ dnsCheck -> resolved
 
 ```bash
 # 1. Check effective NSG rules on the NIC
-az network nic show-effective-nsg --name <nic-name> -g <rg> | \
-    jq '.effectiveNetworkSecurityGroups[].effectiveSecurityRules[] | select(.access=="Deny")'
+az network nic list-effective-nsg --name <nic-name> -g <rg> | \
+    jq '.value[].effectiveSecurityRules[] | select(.access=="Deny")'
 
 # 2. Check effective routes on the NIC
 az network nic show-effective-route-table --name <nic-name> -g <rg>
@@ -181,10 +181,10 @@ Common causes:
 
 ```bash
 # Check if traffic is allowed by NSG
-az network watcher check-nsg-flow --direction Inbound \
-    --protocol TCP --local 10.0.0.4 --local-port 443 \
-    --remote 10.1.0.10 --remote-port 52000 \
-    --nsg <nsg-id>
+az network watcher test-ip-flow --direction Inbound \
+    --protocol TCP --local 10.0.0.4:443 \
+    --remote 10.1.0.10:52000 \
+    --vm <vm-name> --resource-group <rg>
 # Output: access = Allow or Deny, with matching rule name
 
 # View NSG flow logs (query Log Analytics)

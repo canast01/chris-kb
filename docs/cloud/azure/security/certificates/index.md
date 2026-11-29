@@ -372,10 +372,9 @@ az monitor log-analytics query \
   --output table
 
 # Set up email contact for expiry alerts
-az keyvault certificate set-attributes \
+az keyvault certificate contact add \
   --vault-name myKeyVault \
-  --name myCert \
-  --email-addresses ops@example.com
+  --email ops@example.com
 ```
 
 
@@ -384,8 +383,6 @@ TimeGenerated                    RequestUri_s                                   
 2024-01-15T09:23:47.123456Z      https://myvault.vault.azure.net/certificates/web-cert  Certificate expires in 28 days
 2024-01-15T10:45:12.654321Z      https://myvault.vault.azure.net/certificates/api-cert  Certificate expires in 12 days
 2024-01-15T14:18:33.987654Z      https://myvault.vault.azure.net/certificates/db-cert   Certificate expires in 5 days
-
-Certificate attributes updated successfully.
 ```
 
 !!! warning "Common errors"

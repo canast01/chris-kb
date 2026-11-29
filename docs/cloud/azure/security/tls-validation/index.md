@@ -79,7 +79,7 @@ az network application-gateway ssl-policy set \
   --resource-group <rg> \
   --gateway-name <agw-name> \
   --policy-type Predefined \
-  --policy-name AppGwSslPolicy20220101
+  --name AppGwSslPolicy20220101
 ```
 
 

@@ -180,7 +180,7 @@ prod-web-vm-05                Normal    312      primaryLocation
     | Error | Fix |
     |---|---|
     | `The subscription '<sub-id>' could not be found.` | Replace `<sub-id>` with your actual subscription ID from `az account show --query id`. |
-    | `ResourceNotFound: The Resource 'Microsoft.RecoveryServices/vaults/<vault-name>' under resource group '<dr-rg>' was not found.` | Verify the vault name and resource group exist in the correct subscription using `az recovery-services vault list -g <dr-rg>`. |
+    | `ResourceNotFound: The Resource 'Microsoft.RecoveryServices/vaults/<vault-name>' under resource group '<dr-rg>' was not found.` | Verify the vault name and resource group exist in the correct subscription using `az backup vault list -g <dr-rg>`. |
     | `Authorization failed for request. Caller is not authorized to perform action 'Microsoft.RecoveryServices/vaults/replicationProtectedItems/read' on resource.` | Ensure your account has Reader or Site Recovery Operator role on the Recovery Services vault using `az role assignment list --scope /subscriptions/<sub-id>/resourceGroups/<dr-rg>`. |
 ---
 
@@ -266,7 +266,7 @@ b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e  Succeeded     Resync completed
     |---|---|
     | `The URI is invalid.` | Replace all placeholder values (`<sub-id>`, `<dr-rg>`, `<vault-name>`, `<fabric>`, `<container>`, `<item-name>`) with actual resource names from your Azure environment. |
     | `AuthorizationFailed: The client 'user@example.com' with object id 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' does not have authorization to perform action 'Microsoft.RecoveryServices/vaults/replicationJobs/read' over scope...` | Ensure your Azure account has the "Site Recovery Contributor" or "Backup Operator" role assigned on the Recovery Services vault. |
-    | `ResourceNotFound: The Resource 'Microsoft.RecoveryServices/vaults/<vault-name>/replicationProtectedItems/<item-name>' under resource group '<dr-rg>' was not found.` | Verify the protected item name and container name are correct by running `az recovery-services-backup item list --vault-name <vault-name> --resource-group <dr-rg>`. |
+    | `ResourceNotFound: The Resource 'Microsoft.RecoveryServices/vaults/<vault-name>/replicationProtectedItems/<item-name>' under resource group '<dr-rg>' was not found.` | Verify the protected item name and container name are correct by running the vault's **Replicated items** page in the portal. |
 ---
 
 ## Monitoring via Azure Monitor Alerts
@@ -314,7 +314,7 @@ vault-backup-failure-alert               prod-rg          True       3
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `ResourceNotFound: The resource '/subscriptions/.../providers/Microsoft.RecoveryServices/vaults/<vault-resource-id>' could not be found.` | Verify the vault resource ID is correct and exists in the specified resource group using `az recovery-services vault list --resource-group <rg>`. |
+    | `ResourceNotFound: The resource '/subscriptions/.../providers/Microsoft.RecoveryServices/vaults/<vault-resource-id>' could not be found.` | Verify the vault resource ID is correct and exists in the specified resource group using `az backup vault list --resource-group <rg>`. |
     | `InvalidMetricName: The metric 'ReplicationHealthErrors' is not valid for this resource type.` | Replace with the correct metric name `ReplicationHealthStatus` or `ReplicationLatency` by checking available metrics with `az monitor metrics list-definitions --resource <vault-resource-id>`. |
 ---
 

@@ -219,7 +219,7 @@ az network list-usages \
   --location uksouth \
   --output table
 
-az compute list-usage \
+az vm list-usage \
   --location uksouth \
   --output table
 ```

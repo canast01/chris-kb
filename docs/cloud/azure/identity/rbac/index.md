@@ -198,7 +198,7 @@ A user with Storage Account Contributor cannot read blob data without an explici
 | Symptom | Cause | Resolution |
 |---|---|---|
 | `AuthorizationFailed` despite role assignment | Assignment propagation delay (up to 10 min) | Wait; verify with `az role assignment list --assignee` |
-| Resource inaccessible despite subscription-level role | Resource has deny assignment from Blueprint or policy | Check: `az role assignment list --include-deny-assignments --all` |
+| Resource inaccessible despite subscription-level role | Resource has deny assignment (for example, from a deployment stack) | Check: the resource's **Access control (IAM) → Deny assignments** tab in the portal |
 | Data access denied despite control-plane role | Control and data planes are separate | Assign the matching data-plane role |
 | Custom role not visible in portal | Assignable scopes doesn't include target subscription | Update `AssignableScopes` in the role definition |
 | Service principal lacks access after role assignment | Assignment targets wrong object ID (use SP object ID, not app ID) | Verify: `az ad sp show --id <app-id> --query id` |

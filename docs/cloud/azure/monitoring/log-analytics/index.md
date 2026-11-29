@@ -231,11 +231,10 @@ az monitor scheduled-query create \
   --name "failed-login-alert" \
   --resource-group myRG \
   --scopes /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.OperationalInsights/workspaces/myWorkspace \
-  --condition-query "SecurityEvent | where EventID == 4625 | summarize count() by bin(TimeGenerated, 5m)" \
-  --condition-threshold 10 \
-  --condition-operator GreaterThan \
+  --condition "count 'FailedLogins' > 10" \
+  --condition-query FailedLogins="SecurityEvent | where EventID == 4625" \
   --evaluation-frequency 5m \
-  --window-duration 15m \
+  --window-size 15m \
   --severity 2 \
   --action-groups /subscriptions/<sub-id>/resourceGroups/myRG/providers/microsoft.insights/actionGroups/ops-ag \
   --description "More than 10 failed logins in 5 minutes"

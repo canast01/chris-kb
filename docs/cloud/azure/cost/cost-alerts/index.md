@@ -30,51 +30,28 @@ Anomaly detection uses machine learning to identify spend spikes that deviate fr
 
 ```bash
 # List existing cost alerts on a scope
-az costmanagement alert list \
-  --scope "/subscriptions/<subscription-id>" \
-  --output table
+az rest --method get \
+  --url "https://management.azure.com/subscriptions/<subscription-id>/providers/Microsoft.CostManagement/alerts?api-version=2026-06-01"
 
 # Show a specific alert
-az costmanagement alert show \
-  --alert-id <alert-id> \
-  --scope "/subscriptions/<subscription-id>"
+az rest --method get \
+  --url "https://management.azure.com/subscriptions/<subscription-id>/providers/Microsoft.CostManagement/alerts/<alert-id>?api-version=2026-06-01"
 
-# Dismiss an anomaly alert
-az costmanagement alert dismiss \
-  --alert-id <alert-id> \
-  --scope "/subscriptions/<subscription-id>"
+# Dismiss an alert
+az rest --method patch \
+  --url "https://management.azure.com/subscriptions/<subscription-id>/providers/Microsoft.CostManagement/alerts/<alert-id>?api-version=2026-06-01" \
+  --body '{"properties": {"status": "Dismissed"}}'
 ```
 
 
 ```text title="Expected output"
-AlertId                              AlertType    Status      CreationTime         CloseTime
-------------------------------------  -----------  ----------  -------------------  -------------------
-alert-001-anomaly-2024               Anomaly      Active      2024-01-15T09:32:00Z
-alert-002-budget-threshold           BudgetAlert  Dismissed   2024-01-10T14:22:00Z  2024-01-12T11:05:00Z
-alert-003-anomaly-2024               Anomaly      Active      2024-01-18T16:45:00Z
-
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/providers/Microsoft.CostManagement/alerts/alert-001-anomaly-2024",
-  "name": "alert-001-anomaly-2024",
-  "type": "Microsoft.CostManagement/alerts",
-  "properties": {
-    "alertType": "Anomaly",
-    "status": "Active",
-    "creationTime": "2024-01-15T09:32:00Z",
-    "closeTime": null,
-    "modificationTime": "2024-01-15T09:32:00Z",
-    "statusModificationTime": "2024-01-15T09:32:00Z",
-    "description": "Anomalous spending detected"
-  }
-}
-
-(no output — command completes silently)
+Output varies. See: https://learn.microsoft.com/en-us/rest/api/cost-management/alerts
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `ResourceNotFound: The resource 'alert-id' does not exist` | Verify the alert ID is correct by running `az costmanagement alert list` and copy the exact AlertId value. |
+    | `ResourceNotFound: The resource 'alert-id' does not exist` | Verify the alert ID is correct with the list command above and copy the exact alert `name` value. |
     | `AuthorizationFailed: The client 'user@example.com' with object id 'xxxx' does not have authorization to perform action 'Microsoft.CostManagement/alerts/read'` | Ensure your user account has the Cost Management Reader or Owner role assigned on the subscription scope. |
 ### Anomaly Alert Properties
 
@@ -92,58 +69,25 @@ Budget alerts are the most commonly used cost alert type. They fire based on per
 
 ```bash
 # List all budget-linked alerts on a subscription
-az costmanagement alert list \
-  --scope "/subscriptions/<subscription-id>" \
-  --query "[?properties.definition.type=='Budget']" \
-  --output table
+az rest --method get \
+  --url "https://management.azure.com/subscriptions/<subscription-id>/providers/Microsoft.CostManagement/alerts?api-version=2026-06-01" \
+  --query "value[?properties.definition.type=='Budget']"
 
 # View notification config on a budget
-az costmanagement budget show \
+az consumption budget show \
   --budget-name "monthly-sub-budget" \
-  --scope "/subscriptions/<subscription-id>" \
-  --query "properties.notifications"
+  --query "notifications"
 ```
 
 
 ```text title="Expected output"
-Name                          Type      Status    CreationTime              CloseTime
-────────────────────────────  ────────  ────────  ────────────────────────  ────────────────────────
-monthly-sub-budget-alert-80   Budget    Active    2024-01-15T09:32:14Z
-quarterly-spend-threshold     Budget    Active    2024-01-10T14:22:05Z
-dev-env-overspend-warning     Budget    Resolved  2023-12-28T16:45:33Z      2024-01-12T08:19:22Z
-prod-cost-limit-alert         Budget    Active    2024-01-18T11:08:47Z
-
-{
-  "exceededNotification": {
-    "enabled": true,
-    "operator": "GreaterThan",
-    "threshold": 100,
-    "thresholdType": "Forecasted",
-    "contactEmails": [
-      "ops-team@contoso.com",
-      "finance@contoso.com"
-    ],
-    "contactRoles": [
-      "Owner",
-      "Contributor"
-    ],
-    "contactGroups": [
-      "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/alerts-rg/providers/microsoft.insights/actionGroups/cost-alerts-ag"
-    ]
-  },
-  "forecastExceededNotification": {
-    "enabled": true,
-    "operator": "GreaterThan",
-    "threshold": 80,
-    "thresholdType": "Forecasted"
-  }
-}
+Output varies. See: https://learn.microsoft.com/en-us/rest/api/cost-management/alerts
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `ERROR: (ResourceNotFound) The resource 'subscriptions/<subscription-id>/providers/microsoft.costmanagement/budgets/monthly-sub-budget' could not be found.` | Verify the budget name and subscription ID are correct using `az costmanagement budget list --scope "/subscriptions/<subscription-id>"`. |
+    | `ERROR: (ResourceNotFound) The resource 'subscriptions/<subscription-id>/providers/Microsoft.Consumption/budgets/monthly-sub-budget' could not be found.` | Verify the budget name and subscription ID are correct using `az consumption budget list`. |
     | `ERROR: The following arguments are required: --scope` | Ensure the `--scope` parameter is provided with a valid subscription path like `/subscriptions/12345678-1234-1234-1234-123456789012`. |
 ## Alert Channels
 
@@ -211,20 +155,14 @@ Alerts have a state of `Active`, `Overridden`, `Resolved`, or `Dismissed`. Dismi
 
 ```bash
 # List active alerts only
-az costmanagement alert list \
-  --scope "/subscriptions/<subscription-id>" \
-  --query "[?properties.status=='Active']" \
-  --output table
+az rest --method get \
+  --url "https://management.azure.com/subscriptions/<subscription-id>/providers/Microsoft.CostManagement/alerts?api-version=2026-06-01" \
+  --query "value[?properties.status=='Active']"
 ```
 
 
 ```text title="Expected output"
-Name                                    Type                  Status    CreationTime
---------------------------------------  --------------------  --------  --------------------------
-alert-cpu-overspend-prod                BudgetThresholdAlert  Active    2024-01-15T09:23:45Z
-alert-storage-anomaly-dev               AnomalyAlert          Active    2024-01-14T14:12:30Z
-alert-forecast-exceed-q1                ForecastAlert         Active    2024-01-10T11:05:18Z
-alert-spending-trend-warning            TrendAlert            Active    2024-01-12T16:47:22Z
+Output varies. See: https://learn.microsoft.com/en-us/rest/api/cost-management/alerts
 ```
 
 !!! warning "Common errors"

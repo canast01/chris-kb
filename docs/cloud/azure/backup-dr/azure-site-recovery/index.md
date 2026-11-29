@@ -331,7 +331,7 @@ az rest --method POST \
     |---|---|
     | `The provided URI is invalid or the resource does not exist.` | Verify the subscription ID, resource group name, vault name, fabric name, container name, and protected item name are correct and exist in your subscription. |
     | `Invalid recovery point ID specified in the request body.` | Ensure the recovery point ID matches an actual recovery point for the protected item by listing available recovery points with `az rest --method GET --uri "...replicationProtectedItems/<item-name>/recoveryPoints?api-version=2022-10-01"`. |
-    | `The operation cannot be performed because the protected item is not in a valid state for failover.` | Check that replication is healthy and the item is not already in a failover state using `az recovery-services-backup protection check-vm`. |
+    | `The operation cannot be performed because the protected item is not in a valid state for failover.` | Check that replication is healthy and the item is not already in a failover state on the vault's **Replicated items** page in the portal. |
 ---
 
 ## Failback Workflow Summary

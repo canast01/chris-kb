@@ -1,12 +1,12 @@
 ---
 tags:
   - azure
-description: "Azure Monitor CLI: az monitor metrics list, az monitor alert create, az monitor log-analytics query, az monitor diagnostic-settings create, and workspace..."
+description: "Azure Monitor CLI: az monitor metrics list, az monitor metrics alert create, az monitor log-analytics query, az monitor diagnostic-settings create, and workspace..."
 ---
 # Monitor & Alerts
 
 <div class="kb-summary">
-Azure Monitor CLI: `az monitor metrics list`, `az monitor alert create`, `az monitor log-analytics query`, `az monitor diagnostic-settings create`, and workspace management.
+Azure Monitor CLI: `az monitor metrics list`, `az monitor metrics alert create`, `az monitor log-analytics query`, `az monitor diagnostic-settings create`, and workspace management.
 
 *Applies to: Azure*
 </div>
@@ -25,7 +25,7 @@ az monitor metrics list --resource <resource_id> --metric "Percentage CPU"
 az monitor metrics list-definitions --resource <resource_id>
 
 # Alerts
-az monitor alert list --resource-group <rg>
+az monitor metrics alert list --resource-group <rg>
 az monitor action-group list
 
 # Diagnostic settings

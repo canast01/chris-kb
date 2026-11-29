@@ -339,12 +339,12 @@ az storage account list \
   -o table
 
 # Managed disks in an error or unattached state
-az disk list \
+az disk list --resource-group <rg> \
   --query '[?diskState==`Unattached` || diskState==`Reserved`].{Name:name,RG:resourceGroup,SizeGB:diskSizeGb,State:diskState,SKU:sku.name}' \
   -o table
 
 # Disks approaching size limits (> 80% of allocated size is a warning)
-az disk list \
+az disk list --resource-group <rg> \
   --query '[].{Name:name,SizeGB:diskSizeGb,State:diskState,SKU:sku.name}' \
   -o table
 
@@ -520,7 +520,7 @@ az vm list -d \
   -o table
 
 # Unattached managed disks (orphaned, accruing cost)
-az disk list \
+az disk list --resource-group <rg> \
   --query '[?diskState==`Unattached`].{Name:name,RG:resourceGroup,SizeGB:diskSizeGb,SKU:sku.name,Created:timeCreated}' \
   -o table
 

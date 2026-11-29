@@ -60,11 +60,10 @@ az monitor scheduled-query create \
   --name "missing-heartbeat" \
   --resource-group myRG \
   --scopes /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.OperationalInsights/workspaces/myWorkspace \
-  --condition-query "Heartbeat | summarize LastHeartbeat=max(TimeGenerated) by Computer | where LastHeartbeat < ago(10m)" \
-  --condition-threshold 0 \
-  --condition-operator GreaterThan \
+  --condition "count 'NoHeartbeat' > 0" \
+  --condition-query NoHeartbeat="Heartbeat | summarize LastHeartbeat=max(TimeGenerated) by Computer | where LastHeartbeat < ago(10m)" \
   --evaluation-frequency 5m \
-  --window-duration 10m \
+  --window-size 10m \
   --severity 1 \
   --action-groups /subscriptions/<sub-id>/resourceGroups/myRG/providers/microsoft.insights/actionGroups/ops-ag
 ```
@@ -260,48 +259,8 @@ critical-alert-filter         myRG             Suppression   True
 
 ## Viewing and Managing Fired Alerts
 
-```bash
-# List currently fired alerts
-az monitor alerts-management list \
-  --resource-group myRG \
-  --output table
+In the portal, go to **Monitor → Alerts** and open an alert. Use **User response** to set it to New, Acknowledged or Closed. See [Manage alert instances](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-manage-alert-instances).
 
-# Get details on a specific alert
-az monitor alerts-management show \
-  --id /subscriptions/<sub-id>/providers/Microsoft.AlertsManagement/alerts/<alert-id>
-
-# Change alert state to Acknowledged
-az monitor alerts-management update \
-  --id /subscriptions/<sub-id>/providers/Microsoft.AlertsManagement/alerts/<alert-id> \
-  --status Acknowledged
-```
-
-
-```text title="Expected output"
-ResourceGroup    Name                          State        Severity    MonitorService
----------------  ----------------------------  -----------  ----------  ----------------
-myRG             High CPU on vm-prod-01        Fired        High        Platform
-myRG             Low Disk Space - sql-db-02    Fired        Medium      Application Insights
-myRG             Memory Alert - app-server-03  Fired        Critical    VM Insights
-myRG             Network Latency Spike         Fired        Low         Application Insights
-
-Id: /subscriptions/a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d/providers/Microsoft.AlertsManagement/alerts/alert-12345678-90ab-cdef-1234-567890abcdef
-Name: High CPU on vm-prod-01
-State: Fired
-Severity: High
-MonitorService: Platform
-Description: CPU utilization exceeded 90% threshold for 5 minutes
-LastModifiedDateTime: 2024-01-15T14:32:18.5432109Z
-LastModifiedBy: System
-
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The resource with id '/subscriptions/<sub-id>/providers/Microsoft.AlertsManagement/alerts/<alert-id>' does not exist.` | Replace `<sub-id>` and `<alert-id>` with actual values from the `az monitor alerts-management list` output. |
-    | `AuthorizationFailed: The client '<client-id>' with object id '<object-id>' does not have authorization to perform action 'microsoft.alertsManagement/alerts/read' over scope '/subscriptions/<sub-id>/resourceGroups/myRG'.` | Ensure your Azure account has the "Monitoring Contributor" or "Alert Management Operator" role assigned to the resource group or subscription. |
 ## Alert Rule Maintenance
 
 ```bash

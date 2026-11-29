@@ -65,7 +65,6 @@ az keyvault create \
   --resource-group <rg-name> \
   --location <region> \
   --sku standard \
-  --enable-soft-delete true \
   --enable-purge-protection true \
   --retention-days 90
 
@@ -198,9 +197,9 @@ Key rotated successfully. New version: a7f2c9e1b4d6f8h2j5k3l9m1n4o7p2q6
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `The user, group or application 'appid=<id>;oid=<oid>' does not have secrets get permission on key vault '<kv-name>'.` | Add the required permissions using `az keyvault set-policy --vault-name <kv-name> --object-id <oid> --secret-permissions get list`. |
+    | `The user, group or application 'appid=<id>;oid=<oid>' does not have secrets get permission on key vault '<kv-name>'.` | Add the required permissions using `az keyvault set-policy --name <kv-name> --object-id <oid> --secret-permissions get list`. |
     | `Vault '<kv-name>' not found.` | Verify the vault name is correct and exists in your subscription with `az keyvault list --output table`. |
-    | `The operation 'wrapKey' is not allowed by the key policy.` | Update the key operations when creating it or use `az keyvault key update` to add the missing operations to the key's policy. |
+    | `The operation 'wrapKey' is not allowed by the key policy.` | Update the key operations when creating it or use `az keyvault key set-attributes --ops` to add the missing operations to the key's policy. |
 ---
 
 ## Customer-Managed Keys for Storage
@@ -298,10 +297,12 @@ az disk create \
   --size-gb 128 \
   --disk-encryption-set <des-resource-id>
 
-# Apply DES to an existing VM's OS disk
-az vm update \
-  --name <vm-name> \
+# Apply DES to an existing disk
+# The disk must not be attached to a running VM: deallocate the VM first (causes downtime)
+az disk update \
+  --name <disk-name> \
   --resource-group <rg-name> \
+  --encryption-type EncryptionAtRestWithCustomerKey \
   --disk-encryption-set <des-resource-id>
 ```
 
@@ -346,6 +347,11 @@ f7e8d9c0-b1a2-3c4d-5e6f-7a8b9c0d1e2f
 ---
 
 ## Azure Disk Encryption (ADE)
+
+!!! danger "ADE retires on September 15, 2028"
+    After that date, disks encrypted with ADE fail to unlock when the VM reboots. Use
+    encryption at host for new VMs, and migrate existing ADE VMs (including backups)
+    before then. See the [disk encryption overview](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview).
 
 ADE encrypts VM disks at the OS level using BitLocker (Windows) or DM-Crypt (Linux). Keys are stored in Key Vault.
 

@@ -41,51 +41,22 @@ actionGroup -> opsTeam
 ## Querying Service Health Events
 
 ```bash
-# List all active service health events for a subscription
-az monitor activity-log list \
-  --start-time $(date -u -v-7d +%Y-%m-%dT%H:%MZ) \
-  --filters "category eq 'ServiceHealth'" \
-  --output table
+# List service health events for a subscription
+az rest --method get \
+  --url "https://management.azure.com/subscriptions/<sub-id>/providers/Microsoft.ResourceHealth/events?api-version=2026-07-01"
 
 # Get resource health for a specific VM
-az resource health show \
-  --resource-type Microsoft.Compute/virtualMachines \
-  --resource-group myRG \
-  --resource-name myVM \
-  --output json
+az rest --method get \
+  --url "https://management.azure.com/subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM/providers/Microsoft.ResourceHealth/availabilityStatuses/current?api-version=2026-07-01"
 
-# List resource health events for a resource
-az resource health event list \
-  --resource-type Microsoft.Compute/virtualMachines \
-  --resource-group myRG \
-  --resource-name myVM \
-  --output table
+# List resource health history for a VM
+az rest --method get \
+  --url "https://management.azure.com/subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM/providers/Microsoft.ResourceHealth/availabilityStatuses?api-version=2026-07-01"
 ```
 
 
 ```text title="Expected output"
-Time                             OperationName                ResourceGroup    Status
----------------------------------  ---------------------------  ---------------  --------
-2024-01-15T14:32:00.000000+00:00  ServiceHealthEvent           myRG             Succeeded
-2024-01-14T09:18:00.000000+00:00  PlatformMaintenance          myRG             Succeeded
-2024-01-12T22:45:00.000000+00:00  ServiceHealthEvent           eastus           Succeeded
-
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM",
-  "name": "myVM",
-  "type": "Microsoft.Compute/virtualMachines",
-  "location": "eastus",
-  "properties": {
-    "availabilityState": "Available",
-    "healthStatus": "Healthy",
-    "reasonType": "NotApplicable"
-  }
-}
-
-EventTime                        HealthStatus    Summary
----------------------------------  ---------------  -----------------------------------------------
-2024-01-10T16:22:00.000000+00:00  Healthy        VM is running normally
-2024-01-08T11:05:00.000000+00:00  Degraded       Intermittent network connectivity detected
+Output varies. See: https://learn.microsoft.com/en-us/rest/api/resourcehealth
 ```
 
 !!! warning "Common errors"
@@ -175,10 +146,9 @@ az monitor activity-log alert create \
 | Unknown      | Resource health state has not been received for > 10 minutes    |
 
 ```bash
-# List all resources in a resource group with non-Available health
-az resource health list \
-  --resource-group myRG \
-  --output table
+# List availability status for resources in a resource group
+az rest --method get \
+  --url "https://management.azure.com/subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.ResourceHealth/availabilityStatuses?api-version=2026-07-01"
 
 # Get availability status for all VMs in subscription
 az graph query -q "
@@ -215,53 +185,14 @@ keyvault-east                      securityRG       Unknown
 
 ```bash
 # Query activity log for upcoming maintenance events
-az monitor activity-log list \
-  --start-time $(date -u -v-30d +%Y-%m-%dT%H:%MZ) \
-  --filters "category eq 'ServiceHealth' and properties.incidentType eq 'Maintenance'" \
-  --output json | jq '.[] | {time: .eventTimestamp, title: .properties.title, services: .properties.impactedServices}'
+az rest --method get \
+  --url "https://management.azure.com/subscriptions/<sub-id>/providers/Microsoft.ResourceHealth/events?api-version=2026-07-01" \
+  --query "value[?properties.eventType=='PlannedMaintenance']"
 ```
 
 
 ```text title="Expected output"
-{
-  "time": "2024-12-15T09:30:00Z",
-  "title": "Planned Maintenance: Azure Virtual Machines in East US",
-  "services": [
-    {
-      "serviceName": "Virtual Machines",
-      "regions": [
-        "East US",
-        "East US 2"
-      ]
-    }
-  ]
-}
-{
-  "time": "2024-12-18T14:22:00Z",
-  "title": "Planned Maintenance: Azure SQL Database - West Europe",
-  "services": [
-    {
-      "serviceName": "SQL Database",
-      "regions": [
-        "West Europe"
-      ]
-    }
-  ]
-}
-{
-  "time": "2024-12-20T06:15:00Z",
-  "title": "Planned Maintenance: Azure App Service Infrastructure Update",
-  "services": [
-    {
-      "serviceName": "App Service",
-      "regions": [
-        "Central US",
-        "North Europe",
-        "Southeast Asia"
-      ]
-    }
-  ]
-}
+Output varies. See: https://learn.microsoft.com/en-us/rest/api/resourcehealth/events/list-by-subscription-id
 ```
 
 !!! warning "Common errors"
@@ -276,29 +207,14 @@ After a service incident is resolved, Microsoft publishes a Post-Incident Review
 
 ```bash
 # Get incident details from activity log
-az monitor activity-log list \
-  --start-time 2026-05-01T00:00:00Z \
-  --filters "category eq 'ServiceHealth'" \
-  --output json | jq '.[] | select(.properties.incidentType == "Incident") | {title: .properties.title, summary: .properties.communication, stage: .properties.stage}'
+az rest --method get \
+  --url "https://management.azure.com/subscriptions/<sub-id>/providers/Microsoft.ResourceHealth/events?api-version=2026-07-01" \
+  --query "value[?properties.eventType=='ServiceIssue']"
 ```
 
 
 ```text title="Expected output"
-{
-  "title": "Azure App Service - Intermittent Connection Timeouts",
-  "summary": "We are investigating reports of intermittent connection timeouts affecting Azure App Service instances in East US 2 region. Estimated time to resolution: 45 minutes.",
-  "stage": "Active"
-}
-{
-  "title": "Azure SQL Database - Planned Maintenance",
-  "summary": "Scheduled maintenance window for Azure SQL Database in West Europe. Expected duration: 2 hours. No data loss expected.",
-  "stage": "Resolved"
-}
-{
-  "title": "Azure Storage - Authentication Service Degradation",
-  "summary": "Partial service degradation affecting blob storage authentication in Southeast Asia. Our team is actively working on mitigation.",
-  "stage": "Active"
-}
+Output varies. See: https://learn.microsoft.com/en-us/rest/api/resourcehealth/events/list-by-subscription-id
 ```
 
 !!! warning "Common errors"

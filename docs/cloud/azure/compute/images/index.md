@@ -329,35 +329,12 @@ az vm create \
   --admin-username azureuser \
   --generate-ssh-keys
 
-# Deprecate an old image version
-az sig image-version update \
-  --resource-group <rg> \
-  --gallery-name <gallery-name> \
-  --gallery-image-definition <image-def-name> \
-  --gallery-image-version 1.0.0 \
-  --end-of-life-date 2026-12-31
+# End-of-life dates: see https://learn.microsoft.com/en-us/cli/azure/sig/image-version
 ```
 
 
 ```text title="Expected output"
-Name    Publishing State    Replicated Region Count
-------  ------------------  -----------------------
-1.0.0   Succeeded           3
-1.1.0   Succeeded           2
-1.2.0   Succeeded           1
-2.0.0   InProgress          0
-
-VM creation in progress... (Elapsed Time: 45s)
-{
-  "fqdns": "vm-prod-01.eastus.cloudapp.azure.com",
-  "id": "/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/resourceGroups/prod-rg/providers/Microsoft.Compute/virtualMachines/vm-prod-01",
-  "location": "eastus",
-  "powerState": "VM running",
-  "publicIpAddress": "40.71.82.145",
-  "resourceGroup": "prod-rg"
-}
-
-(no output — command completes silently)
+Output varies. See: https://learn.microsoft.com/en-us/cli/azure/sig/image-version
 ```
 
 !!! warning "Common errors"

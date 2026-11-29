@@ -434,7 +434,7 @@ Found 12 matches for "backup vault"
 
 az backup vault create
   Create a new backup vault.
-  az backup vault create --resource-group MyResourceGroup --vault-name MyVault
+  az backup vault create --resource-group MyResourceGroup --name MyVault --location eastus
 
 az backup vault list
   List all backup vaults in a resource group.
@@ -442,11 +442,11 @@ az backup vault list
 
 az backup vault show
   Show details of a backup vault.
-  az backup vault show --resource-group MyResourceGroup --vault-name MyVault
+  az backup vault show --resource-group MyResourceGroup --name MyVault
 
 az backup vault delete
   Delete a backup vault.
-  az backup vault delete --resource-group MyResourceGroup --vault-name MyVault
+  az backup vault delete --resource-group MyResourceGroup --name MyVault
 
 # Find examples for a specific command
 Found 8 matches for "az vm create"
@@ -466,9 +466,9 @@ az keyvault secret set
   Set a secret in a key vault.
   az keyvault secret set --vault-name MyKeyVault --name MySecret --value MySecretValue
 
-az keyvault secret get
+az keyvault secret show
   Get a secret from a key vault.
-  az keyvault secret get --vault-name MyKeyVault --name MySecret
+  az keyvault secret show --vault-name MyKeyVault --name MySecret
 
 az keyvault secret list
   List all secrets in a key vault.

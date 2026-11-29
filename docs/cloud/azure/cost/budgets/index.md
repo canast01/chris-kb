@@ -32,108 +32,62 @@ alert100 -> actionGroup
 
 ## Creating a Budget
 
-Budgets are created with the `az costmanagement budget create` command. You define the amount, time grain, start/end dates, and notification rules in one call.
+`az consumption budget create` (preview) makes a subscription or resource group budget, but has no notification option. To set alert rules in the same call, use the [Budgets REST API](https://learn.microsoft.com/en-us/rest/api/consumption/budgets/create-or-update) through `az rest`. The start date must be the first of a month.
 
 ```bash
 # Create a monthly subscription-level budget with email alert at 80% and 100%
-az costmanagement budget create \
-  --budget-name "monthly-sub-budget" \
-  --scope "/subscriptions/<subscription-id>" \
-  --amount 5000 \
-  --time-grain Monthly \
-  --start-date 2026-05-01 \
-  --end-date 2027-05-01 \
-  --notifications '[
-    {
-      "enabled": true,
-      "operator": "GreaterThan",
-      "threshold": 80,
-      "contactEmails": ["finops@example.com"],
-      "thresholdType": "Actual"
-    },
-    {
-      "enabled": true,
-      "operator": "GreaterThan",
-      "threshold": 100,
-      "contactEmails": ["finops@example.com", "eng-leads@example.com"],
-      "thresholdType": "Actual"
+az rest --method put \
+  --url "https://management.azure.com/subscriptions/<subscription-id>/providers/Microsoft.Consumption/budgets/monthly-sub-budget?api-version=2026-06-01" \
+  --body '{
+    "properties": {
+      "category": "Cost",
+      "amount": 5000,
+      "timeGrain": "Monthly",
+      "timePeriod": {
+        "startDate": "2026-12-01T00:00:00Z",
+        "endDate": "2027-12-01T00:00:00Z"
+      },
+      "notifications": {
+        "Actual_GreaterThan_80_Percent": {
+          "enabled": true,
+          "operator": "GreaterThan",
+          "threshold": 80,
+          "thresholdType": "Actual",
+          "contactEmails": ["finops@example.com"]
+        },
+        "Actual_GreaterThan_100_Percent": {
+          "enabled": true,
+          "operator": "GreaterThan",
+          "threshold": 100,
+          "thresholdType": "Actual",
+          "contactEmails": ["finops@example.com", "eng-leads@example.com"]
+        }
+      }
     }
-  ]'
+  }'
 
-# List budgets on a subscription
-az costmanagement budget list \
-  --scope "/subscriptions/<subscription-id>" \
-  --output table
+# List budgets on the current subscription
+az consumption budget list
 
 # Show a specific budget
-az costmanagement budget show \
-  --budget-name "monthly-sub-budget" \
-  --scope "/subscriptions/<subscription-id>"
+az consumption budget show \
+  --budget-name "monthly-sub-budget"
 
 # Delete a budget
-az costmanagement budget delete \
-  --budget-name "monthly-sub-budget" \
-  --scope "/subscriptions/<subscription-id>"
+az consumption budget delete \
+  --budget-name "monthly-sub-budget"
 ```
 
 
 ```text title="Expected output"
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/providers/Microsoft.CostManagement/budgets/monthly-sub-budget",
-  "name": "monthly-sub-budget",
-  "type": "Microsoft.CostManagement/budgets",
-  "properties": {
-    "displayName": "monthly-sub-budget",
-    "category": "Cost",
-    "amount": 5000.0,
-    "timeGrain": "Monthly",
-    "timePeriod": {
-      "startDate": "2026-05-01T00:00:00Z",
-      "endDate": "2027-05-01T00:00:00Z"
-    },
-    "notifications": {
-      "Notification1": {
-        "enabled": true,
-        "operator": "GreaterThan",
-        "threshold": 80,
-        "thresholdType": "Actual",
-        "contactEmails": ["finops@example.com"]
-      },
-      "Notification2": {
-        "enabled": true,
-        "operator": "GreaterThan",
-        "threshold": 100,
-        "thresholdType": "Actual",
-        "contactEmails": ["finops@example.com", "eng-leads@example.com"]
-      }
-    }
-  }
-}
-
-BudgetName          Category    Amount    TimeGrain    StartDate      EndDate
--------------------  ----------  --------  -----------  ---------------  ---------------
-monthly-sub-budget   Cost        5000.0    Monthly      2026-05-01       2027-05-01
-q3-resource-budget   Cost        8500.0    Monthly      2026-07-01       2026-09-30
-annual-cap-budget    Cost        50000.0   Annually     2026-01-01       2026-12-31
-
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/providers/Microsoft.CostManagement/budgets/monthly-sub-budget",
-  "name": "monthly-sub-budget",
-  "properties": {
-    "displayName": "monthly-sub-budget",
-    "amount": 5000.0,
-    "timeGrain": "Monthly"
-  }
-}
-
-(no output — command completes silently)
+Output varies. See: https://learn.microsoft.com/en-us/cli/azure/consumption/budget
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `ERROR: (InvalidRequest) Invalid scope format. Scope must be a valid resource ID.` | Replace `<subscription-id>` with your actual subscription ID (e.g., `a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d`). |
-    | `ERROR: (AuthorizationFailed) The client 'user@example.com' with object id 'xxx' does not have authorization to perform action 'Microsoft.CostManagement/budgets/write' over scope '/subscriptions/xxx'.` | Ensure your user account has the Cost Management Contributor role assigned on the subscription. |
+    | `ERROR: (AuthorizationFailed) The client 'user@example.com' with object id 'xxx' does not have authorization to perform action 'Microsoft.Consumption/budgets/write' over scope '/subscriptions/xxx'.` | Ensure your user account has the Cost Management Contributor role assigned on the subscription. |
     **`ERROR: (BadRequest) Invalid JSON in notifications parameter: Unexpected character in JSON at position 45.
 ## Scope Options
 
@@ -148,40 +102,20 @@ Budgets can target different scopes. Use the narrowest scope that makes sense fo
 | Invoice Section | `/providers/Microsoft.Billing/billingAccounts/<id>/invoiceSections/<id>` | Department-level |
 
 ```bash
-# Create a resource-group-scoped budget
-az costmanagement budget create \
+# Create a resource-group-scoped budget (no notifications)
+az consumption budget create \
   --budget-name "team-alpha-monthly" \
-  --scope "/subscriptions/<sub-id>/resourceGroups/rg-team-alpha" \
+  --resource-group rg-team-alpha \
+  --category cost \
   --amount 1000 \
-  --time-grain Monthly \
-  --start-date 2026-05-01 \
-  --end-date 2027-05-01
+  --time-grain monthly \
+  --start-date 2026-12-01 \
+  --end-date 2027-12-01
 ```
 
 
 ```text title="Expected output"
-{
-  "eTag": "\"1d00c8e0-0000-0100-0000-67a4f2c10000\"",
-  "id": "/subscriptions/a1b2c3d4-e5f6-4789-0abc-def123456789/resourceGroups/rg-team-alpha/providers/Microsoft.CostManagement/budgets/team-alpha-monthly",
-  "name": "team-alpha-monthly",
-  "properties": {
-    "amount": 1000.0,
-    "category": "Cost",
-    "currentSpend": {
-      "amount": 247.53,
-      "unit": "USD"
-    },
-    "endDate": "2027-05-01T00:00:00Z",
-    "notifications": {},
-    "startDate": "2026-05-01T00:00:00Z",
-    "timeGrain": "Monthly",
-    "timePeriod": {
-      "endDate": "2027-05-01T00:00:00Z",
-      "startDate": "2026-05-01T00:00:00Z"
-    }
-  },
-  "type": "Microsoft.CostManagement/budgets"
-}
+Output varies. See: https://learn.microsoft.com/en-us/cli/azure/consumption/budget
 ```
 
 !!! warning "Common errors"
@@ -189,7 +123,7 @@ az costmanagement budget create \
     |---|---|
     | `ResourceGroupNotFound: The resource group 'rg-team-alpha' could not be found.` | Verify the resource group name exists in the subscription using `az group list --query "[].name"`. |
     | `InvalidParameter: The value of parameter 'scope' is invalid.` | Ensure the subscription ID is correct and the scope format is exactly `/subscriptions/<sub-id>/resourceGroups/<rg-name>` with no trailing slashes. |
-    | `AuthorizationFailed: The client does not have authorization to perform action 'Microsoft.CostManagement/budgets/write'.` | Assign the user or service principal the "Cost Management Contributor" role on the resource group or subscription. |
+    | `AuthorizationFailed: The client does not have authorization to perform action 'Microsoft.Consumption/budgets/write'.` | Assign the user or service principal the "Cost Management Contributor" role on the resource group or subscription. |
 ## Alert Thresholds
 
 Each budget supports up to five notification rules. Notifications fire when actual or forecasted spend crosses a percentage of the budget amount.

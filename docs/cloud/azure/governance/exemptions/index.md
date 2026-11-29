@@ -182,7 +182,7 @@ Exemption creation, updates, and deletions are recorded in the Azure Activity Lo
 # Query Activity Log for exemption operations
 az monitor activity-log list \
   --subscription <subscription-id> \
-  --resource-provider "Microsoft.Authorization" \
+  --namespace "Microsoft.Authorization" \
   --query "[?contains(operationName.value, 'policyExemptions')].{Time:eventTimestamp, Operation:operationName.value, Caller:caller, Status:status.value}" \
   --output table \
   --start-time 2026-05-01T00:00:00Z

@@ -378,25 +378,14 @@ Configure security contacts:
 ```bash
 az security contact create \
     --name default \
-    --email security@corp.com \
+    --emails security@corp.com \
     --phone "+1-555-000-0000" \
-    --alert-notifications On \
-    --alerts-to-admins On
+    --notifications-by-role '{"state":"On","roles":["Owner"]}'
 ```
 
 
 ```text title="Expected output"
-{
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/providers/Microsoft.Security/securityContacts/default",
-  "name": "default",
-  "type": "Microsoft.Security/securityContacts",
-  "properties": {
-    "email": "security@corp.com",
-    "phone": "+1-555-000-0000",
-    "alertNotifications": "On",
-    "alertsToAdmins": "On"
-  }
-}
+Output varies. See: https://learn.microsoft.com/en-us/cli/azure/security/contact
 ```
 
 !!! warning "Common errors"
@@ -456,33 +445,19 @@ az monitor log-analytics workspace create \
     | Error | Fix |
     |---|---|
     | `ResourceGroupNotFound: Resource group 'rg-platform-monitoring' could not be found.` | Create the resource group first using `az group create --name rg-platform-monitoring --location eastus`. |
-    | `InvalidSkuName: The provided SKU 'PerGB2018' is not valid for this subscription.` | Verify available SKUs with `az monitor log-analytics workspace list-skus` or use a valid SKU like `PerGB2018` or `CapacityReservation`. |
+    | `InvalidSkuName: The provided SKU 'PerGB2018' is not valid for this subscription.` | Verify available SKUs with `az monitor log-analytics workspace list-available-service-tier` or use a valid SKU like `PerGB2018` or `CapacityReservation`. |
 **Enable Microsoft Sentinel on the workspace:**
 
 ```bash
-az sentinel workspace create \
+az sentinel onboarding-state create \
     --resource-group rg-platform-monitoring \
-    --workspace-name law-platform-prod
+    --workspace-name law-platform-prod \
+    --name default
 ```
 
 
 ```text title="Expected output"
-{
-  "etag": "W/\"1a2b3c4d-5e6f-7g8h-9i0j-1k2l3m4n5o6p\"",
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-platform-monitoring/providers/Microsoft.OperationalInsights/workspaces/law-platform-prod",
-  "location": "eastus",
-  "name": "law-platform-prod",
-  "provisioningState": "Succeeded",
-  "publicNetworkAccessForIngestion": "Enabled",
-  "publicNetworkAccessForQuery": "Enabled",
-  "resourceGroup": "rg-platform-monitoring",
-  "retentionInDays": 30,
-  "sku": {
-    "name": "PerGB2018"
-  },
-  "tags": {},
-  "type": "Microsoft.OperationalInsights/workspaces"
-}
+Output varies. See: https://learn.microsoft.com/en-us/cli/azure/sentinel/onboarding-state
 ```
 
 !!! warning "Common errors"
@@ -518,25 +493,10 @@ Access Controls → Grant: Require multi-factor authentication
 Enable policy: Report-only first, then On
 ```
 
-**Enable Identity Protection:**
+**Configure risk-based access:**
 
-```bash
-az ad identity-protection user-risk-policy update \
-    --operator "greaterThan" \
-    --risk-level "medium" \
-    --mfa-required true
-```
+Use Conditional Access policies for sign-in and user risk. Microsoft set October 1, 2026 as the retirement date for the legacy ID Protection risk policies. See [Configure risk policies](https://learn.microsoft.com/en-us/entra/id-protection/howto-identity-protection-configure-risk-policies).
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR: unrecognized arguments: --operator` | Use `--risk-level` and `--mfa-required` only; `--operator` is not a valid parameter for this command. |
-    | `ERROR: argument --risk-level: invalid choice: 'medium' (choose from 'low', 'medium', 'high')` | Ensure the risk level value matches one of the accepted enum values exactly. |
 **Configure PIM for privileged roles:**
 
 1. Portal → Entra ID → Privileged Identity Management → Azure AD Roles.
@@ -572,13 +532,13 @@ az network vnet subnet create \
     --resource-group rg-platform-network \
     --vnet-name vnet-hub-prod \
     --name AzureFirewallSubnet \
-    --address-prefix 10.0.1.0/26
+    --address-prefixes 10.0.1.0/26
 
 az network vnet subnet create \
     --resource-group rg-platform-network \
     --vnet-name vnet-hub-prod \
     --name AzureBastionSubnet \
-    --address-prefix 10.0.2.0/27
+    --address-prefixes 10.0.2.0/26
 
 # Create a Spoke VNet
 az network vnet create \
@@ -705,7 +665,7 @@ az network bastion create \
     | Error | Fix |
     |---|---|
     | `(ResourceNotFound) Resource 'Microsoft.Network/virtualNetworks/vnet-hub-prod' under resource group 'rg-platform-network' was not found.` | Verify the virtual network name and resource group exist using `az network vnet list --resource-group rg-platform-network`. |
-    | `(InvalidResourceReference) The subnet 'AzureBastionSubnet' does not exist in virtual network 'vnet-hub-prod'.` | Create the required AzureBastionSubnet with address prefix /26 or larger using `az network vnet subnet create --resource-group rg-platform-network --vnet-name vnet-hub-prod --name AzureBastionSubnet --address-prefix 10.0.1.0/26`. |
+    | `(InvalidResourceReference) The subnet 'AzureBastionSubnet' does not exist in virtual network 'vnet-hub-prod'.` | Create the required AzureBastionSubnet with address prefix /26 or larger using `az network vnet subnet create --resource-group rg-platform-network --vnet-name vnet-hub-prod --name AzureBastionSubnet --address-prefixes 10.0.1.0/26`. |
     **`(AuthorizationFailed) The client 'user@contoso.com' with object id 'a1b2c3d4-e5f6-4g7h-8i9j-0k1l2m3n4o5p' does not have permission to perform action 'Microsoft.Network/bastionHosts/write' over scope '/subscriptions/12345678-1234-1234-1234-123456789
 ---
 
@@ -724,6 +684,7 @@ az backup policy create \
     --resource-group rg-platform-backup \
     --vault-name rsv-platform-prod \
     --name DailyVMPolicy \
+    --backup-management-type AzureIaasVM \
     --policy '{
       "schedulePolicy": {"schedulePolicyType": "SimpleSchedulePolicy", "scheduleRunFrequency": "Daily", "scheduleRunTimes": ["2023-01-01T02:00:00Z"]},
       "retentionPolicy": {"retentionPolicyType": "LongTermRetentionPolicy", "dailySchedule": {"retentionTimes": ["2023-01-01T02:00:00Z"], "retentionDuration": {"count": 30, "durationType": "Days"}}}
@@ -822,21 +783,12 @@ Request sent to enable backup protection for VM 'vm-web-prod-01'.
 **Defender for Cloud Secure Score:**
 
 ```bash
-az security secure-score show --name ascScore
+az security secure-scores show --name ascScore
 ```
 
 
 ```text title="Expected output"
-{
-  "displayName": "Secure Score",
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/providers/Microsoft.Security/secureScores/ascScore",
-  "name": "ascScore",
-  "percentage": 42.5,
-  "resourceGroup": null,
-  "subscriptionId": "12345678-1234-1234-1234-123456789012",
-  "type": "Microsoft.Security/secureScores",
-  "weight": 0
-}
+Output varies. See: https://learn.microsoft.com/en-us/cli/azure/security/secure-scores
 ```
 
 !!! warning "Common errors"

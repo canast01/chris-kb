@@ -21,101 +21,36 @@ The cost analysis blade provides interactive spend breakdowns. Use the CLI to pu
 
 ```bash
 # Query cost for the current month by service name (subscription scope)
-az costmanagement query \
-  --scope "/subscriptions/<subscription-id>" \
-  --type Usage \
-  --timeframe MonthToDate \
-  --dataset-granularity Daily \
-  --dataset-aggregation '{"totalCost":{"name":"Cost","function":"Sum"}}' \
-  --dataset-grouping '[{"type":"Dimension","name":"ServiceName"}]'
+az rest --method post \
+  --url "https://management.azure.com/subscriptions/<subscription-id>/providers/Microsoft.CostManagement/query?api-version=2026-06-01" \
+  --body '{
+    "type": "Usage",
+    "timeframe": "MonthToDate",
+    "dataset": {
+      "granularity": "Daily",
+      "aggregation": {"totalCost": {"name": "PreTaxCost", "function": "Sum"}},
+      "grouping": [{"type": "Dimension", "name": "ServiceName"}]
+    }
+  }'
 
 # Query cost grouped by resource group for a custom date range
-az costmanagement query \
-  --scope "/subscriptions/<subscription-id>" \
-  --type Usage \
-  --timeframe Custom \
-  --time-period-from 2026-04-01 \
-  --time-period-to 2026-04-30 \
-  --dataset-aggregation '{"totalCost":{"name":"Cost","function":"Sum"}}' \
-  --dataset-grouping '[{"type":"Dimension","name":"ResourceGroupName"}]'
+az rest --method post \
+  --url "https://management.azure.com/subscriptions/<subscription-id>/providers/Microsoft.CostManagement/query?api-version=2026-06-01" \
+  --body '{
+    "type": "Usage",
+    "timeframe": "Custom",
+    "timePeriod": {"from": "2026-04-01T00:00:00Z", "to": "2026-04-30T23:59:59Z"},
+    "dataset": {
+      "granularity": "None",
+      "aggregation": {"totalCost": {"name": "PreTaxCost", "function": "Sum"}},
+      "grouping": [{"type": "Dimension", "name": "ResourceGroup"}]
+    }
+  }'
 ```
 
 
 ```text title="Expected output"
-{
-  "properties": {
-    "nextLink": null,
-    "rows": [
-      [
-        "Virtual Machines",
-        "2026-04-15",
-        1247.89
-      ],
-      [
-        "Storage",
-        "2026-04-15",
-        342.56
-      ],
-      [
-        "SQL Database",
-        "2026-04-15",
-        189.23
-      ],
-      [
-        "App Service",
-        "2026-04-15",
-        67.45
-      ]
-    ],
-    "columns": [
-      {
-        "name": "ServiceName",
-        "type": "Dimension"
-      },
-      {
-        "name": "UsageDate",
-        "type": "Dimension"
-      },
-      {
-        "name": "Cost",
-        "type": "Measure"
-      }
-    ]
-  }
-}
-{
-  "properties": {
-    "nextLink": null,
-    "rows": [
-      [
-        "prod-rg-eastus",
-        1523.67
-      ],
-      [
-        "dev-rg-westus",
-        456.89
-      ],
-      [
-        "staging-rg-centralus",
-        234.12
-      ],
-      [
-        "legacy-rg-northeurope",
-        89.34
-      ]
-    ],
-    "columns": [
-      {
-        "name": "ResourceGroupName",
-        "type": "Dimension"
-      },
-      {
-        "name": "Cost",
-        "type": "Measure"
-      }
-    ]
-  }
-}
+Output varies. See: https://learn.microsoft.com/en-us/rest/api/cost-management/query/usage
 ```
 
 !!! warning "Common errors"
@@ -144,49 +79,28 @@ Invoice sections (MCA) or departments (EA) allow cost to be split within a billi
 az billing account list \
   --output table
 
-# List invoice sections for a billing account
-az billing invoice-section list \
-  --billing-account-name <billing-account-id> \
-  --billing-profile-name <billing-profile-id> \
-  --output table
+# List invoice sections (Microsoft Customer Agreement accounts only)
+az billing invoice section list \
+  --account-name <billing-account-name> \
+  --profile-name <billing-profile-name>
 
 # Show details of an invoice section
-az billing invoice-section show \
-  --billing-account-name <billing-account-id> \
-  --billing-profile-name <billing-profile-id> \
-  --invoice-section-name <invoice-section-id>
+az billing invoice section show \
+  --account-name <billing-account-name> \
+  --profile-name <billing-profile-name> \
+  --name <invoice-section-name>
 ```
 
 
 ```text title="Expected output"
-Name                                 DisplayName              Properties
------------------------------------  -----------------------  -----------------------------------------------
-00000000-0000-0000-0000-000000000000  Contoso Billing Account  {"agreementType": "MicrosoftCustomerAgreement"}
-11111111-1111-1111-1111-111111111111  Fabrikam Operations      {"agreementType": "EnterpriseAgreement"}
-
-InvoiceSectionName    DisplayName           Status
---------------------  ---------------------  --------
-INV-PROD-001          Production Services   Active
-INV-PROD-002          Development Services  Active
-INV-STAGING-001       Staging Environment   Active
-
-{
-  "id": "/providers/Microsoft.Billing/billingAccounts/00000000-0000-0000-0000-000000000000/billingProfiles/bp-prod-001/invoiceSections/INV-PROD-001",
-  "name": "INV-PROD-001",
-  "displayName": "Production Services",
-  "status": "Active",
-  "properties": {
-    "displayName": "Production Services",
-    "status": "Active"
-  }
-}
+Output varies. See: https://learn.microsoft.com/en-us/cli/azure/billing/invoice/section
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `The billing account '<billing-account-id>' does not exist or you do not have access to it.` | Verify the billing account ID with `az billing account list` and ensure your account has the required Billing Reader role. |
-    | `The specified billing profile '<billing-profile-id>' was not found.` | Confirm the billing profile ID exists under the specified billing account using `az billing profile list --billing-account-name <billing-account-id>`. |
+    | `The specified billing profile '<billing-profile-id>' was not found.` | Confirm the billing profile ID exists under the specified billing account using `az billing profile list --account-name <billing-account-name>`. |
     | `Authorization failed: User does not have permission to perform action 'Microsoft.Billing/billingAccounts/read'.` | Request Billing Reader or higher role assignment from your Azure subscription administrator. |
 ## Billing Exports
 
@@ -198,7 +112,7 @@ az costmanagement export create \
   --name "daily-actual-export" \
   --scope "/subscriptions/<subscription-id>" \
   --type ActualCost \
-  --dataset-granularity Daily \
+  --timeframe MonthToDate \
   --recurrence Daily \
   --recurrence-period from="2026-05-01T00:00:00Z" to="2027-05-01T00:00:00Z" \
   --storage-container "cost-exports" \
@@ -211,9 +125,8 @@ az costmanagement export list \
   --output table
 
 # Trigger an export run on demand
-az costmanagement export run \
-  --name "daily-actual-export" \
-  --scope "/subscriptions/<subscription-id>"
+az rest --method post \
+  --url "https://management.azure.com/subscriptions/<subscription-id>/providers/Microsoft.CostManagement/exports/daily-actual-export/run?api-version=2026-06-01"
 
 # Delete an export
 az costmanagement export delete \
@@ -223,57 +136,7 @@ az costmanagement export delete \
 
 
 ```text title="Expected output"
-{
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/providers/Microsoft.CostManagement/exports/daily-actual-export",
-  "name": "daily-actual-export",
-  "type": "Microsoft.CostManagement/exports",
-  "properties": {
-    "definition": {
-      "type": "ActualCost",
-      "timeframe": "Custom",
-      "timePeriod": {
-        "from": "2026-05-01T00:00:00Z",
-        "to": "2027-05-01T00:00:00Z"
-      },
-      "dataset": {
-        "granularity": "Daily",
-        "aggregationTimePeriod": "Daily"
-      }
-    },
-    "deliveryInfo": {
-      "destination": {
-        "resourceId": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/rg-finops/providers/Microsoft.Storage/storageAccounts/safinops01",
-        "container": "cost-exports",
-        "rootFolderPath": "azure/subscriptions/12345678-1234-1234-1234-123456789012"
-      }
-    },
-    "schedule": {
-      "status": "Active",
-      "recurrence": "Daily",
-      "recurrencePeriod": {
-        "from": "2026-05-01T00:00:00Z",
-        "to": "2027-05-01T00:00:00Z"
-      }
-    }
-  }
-}
-
-Name                    Type                              Scope
-----------------------  --------------------------------  -----------------------------------------------
-daily-actual-export     Microsoft.CostManagement/exports  /subscriptions/12345678-1234-1234-1234-123456789012
-weekly-budget-export    Microsoft.CostManagement/exports  /subscriptions/12345678-1234-1234-1234-123456789012
-
-{
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/providers/Microsoft.CostManagement/exports/daily-actual-export/run/20260501T000000Z",
-  "name": "20260501T000000Z",
-  "type": "Microsoft.CostManagement/exports/run",
-  "properties": {
-    "executionType": "OnDemand",
-    "status": "Completed",
-    "submittedTime": "2026-05-01T14:32:15.123Z",
-    "processingEndTime": "2026-05-01T14:35:42.456Z"
-  }
-}
+Output varies. See: https://learn.microsoft.com/en-us/cli/azure/costmanagement/export
 ```
 
 !!! warning "Common errors"

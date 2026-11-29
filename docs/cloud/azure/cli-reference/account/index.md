@@ -1,12 +1,12 @@
 ---
 tags:
   - azure
-description: "Azure account CLI: az account set, az group create/list/delete, az subscription list, az policy assignment create, and resource lock management."
+description: "Azure account CLI: az account set, az group create/list/delete, az account list, az policy assignment create, and resource lock management."
 ---
 # Account, Subscriptions & Resource Groups
 
 <div class="kb-summary">
-Azure account CLI: `az account set`, `az group create/list/delete`, `az subscription list`, `az policy assignment create`, and resource lock management.
+Azure account CLI: `az account set`, `az group create/list/delete`, `az account list`, `az policy assignment create`, and resource lock management.
 
 *Applies to: Azure*
 </div>

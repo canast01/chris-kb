@@ -153,7 +153,7 @@ az network express-route peering show \
     | Error | Fix |
     |---|---|
     | `InvalidArgumentsUsage: unrecognized arguments: --advertised-public-prefixes` | Use `--advertised-public-prefixes 203.0.113.0/24` only with MicrosoftPeering; remove it from AzurePrivatePeering commands. |
-    | `ResourceNotFound: The Resource 'Microsoft.Network/expressRouteCircuits/myERCircuit' under resource group 'myRG' was not found.` | Verify the circuit name and resource group exist by running `az network express-route circuit list --resource-group myRG`. |
+    | `ResourceNotFound: The Resource 'Microsoft.Network/expressRouteCircuits/myERCircuit' under resource group 'myRG' was not found.` | Verify the circuit name and resource group exist by running `az network express-route list --resource-group myRG`. |
     | `BadRequest: Peering AzurePrivatePeering already exists on circuit myERCircuit.` | Delete the existing peering with `az network express-route peering delete --circuit-name myERCircuit --resource-group myRG --name AzurePrivatePeering` before recreating it. |
 ## Connecting to a Virtual Network Gateway
 

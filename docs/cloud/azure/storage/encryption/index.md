@@ -103,7 +103,6 @@ az keyvault create \
   --resource-group rg-storage-prod \
   --name kv-storage-prod \
   --location eastus \
-  --enable-soft-delete true \
   --enable-purge-protection true
 
 # Step 2: Create an RSA key in Key Vault

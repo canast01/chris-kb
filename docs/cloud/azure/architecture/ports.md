@@ -76,7 +76,7 @@ Firewall and NSG port reference for Microsoft Azure infrastructure. Covers manag
 
 | Port | Protocol | Source | Destination | Purpose |
 |---|---|---|---|---|
-| 443 | TCP | Azure VMs | ods.opinsights.azure.com | Log Analytics workspace — MMA/AMA agent |
+| 443 | TCP | Azure VMs | ods.opinsights.azure.com | Log Analytics workspace — Azure Monitor Agent (AMA) |
 | 443 | TCP | Azure VMs | oms.opinsights.azure.com | Operations Management Suite agent |
 
 ## ExpressRoute / VPN Gateway
@@ -118,7 +118,7 @@ curl -sk -o /dev/null -w "%{http_code}" https://ods.opinsights.azure.com/
 az network nsg list --resource-group <rg-name> --output table
 
 # Show effective NSG rules on a VM NIC
-az network nic show-effective-nsg --name <nic-name> --resource-group <rg-name>
+az network nic list-effective-nsg --name <nic-name> --resource-group <rg-name>
 ```
 
 
@@ -145,12 +145,7 @@ nsg-prod-eastus-01      prod-rg             eastus
 nsg-prod-eastus-02      prod-rg             eastus
 nsg-dmz-eastus          prod-rg             eastus
 
-NetworkSecurityGroupName: nsg-prod-eastus-01
-Name                     Protocol    Direction    Priority    SourceAddress    DestinationPort
------------------------  ----------  -----------  ----------  ---------------  -----------------
-AllowHTTPS               Tcp         Inbound      100         10.0.0.0/8       443
-AllowSSH                 Tcp         Inbound      110         203.0.113.0/24   22
-DenyAllInbound           *           Inbound      65500       *                *
+(list-effective-nsg returns JSON: value[].effectiveSecurityRules[])
 ```
 
 !!! warning "Common errors"

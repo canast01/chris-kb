@@ -243,10 +243,11 @@ az network asg create \
   --resource-group myRG \
   --name web-servers-asg
 
-# Associate a NIC with an ASG
-az network nic update \
+# Associate a NIC IP configuration with an ASG
+az network nic ip-config update \
   --resource-group myRG \
-  --name myVM-nic \
+  --nic-name myVM-nic \
+  --name ipconfig1 \
   --application-security-groups web-servers-asg
 
 # Allow HTTPS inbound to the ASG
@@ -311,16 +312,18 @@ az network nsg rule create \
     | `(ResourceNotFound) The Resource 'Microsoft.Network/networkSecurityGroups/myNSG' under resource group 'myRG' was not found.` | Verify the NSG name matches an existing NSG in the resource group using `az network nsg list --resource-group myRG`. |
     | `(InvalidResourceReference) The referenced application security group '/subscriptions/.../web-servers-asg' does not exist.` | Ensure the ASG was created successfully in the same resource group before creating the NSG rule. |
     | `(BadRequest) The NIC 'myVM-nic' does not exist in resource group 'myRG'.` | Confirm the NIC name is correct by listing NICs with `az network nic list --resource-group myRG`. |
-## NSG Flow Logs
+## Virtual Network Flow Logs
 
-NSG Flow Logs record accepted and denied traffic for compliance analysis and troubleshooting.
+NSG flow logs retire on September 30, 2027, and new ones can no longer be created. Use virtual network flow logs. See the [NSG flow logs overview](https://learn.microsoft.com/en-us/azure/network-watcher/nsg-flow-logs-overview).
+
+Flow logs record accepted and denied traffic for compliance analysis and troubleshooting.
 
 ```bash
-# Enable NSG flow logs (v2 with traffic analytics)
+# Enable virtual network flow logs with traffic analytics
 az network watcher flow-log create \
   --location eastus \
   --name myFlowLog \
-  --nsg myNSG \
+  --vnet myVNet \
   --storage-account /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Storage/storageAccounts/myStorageAccount \
   --workspace /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.OperationalInsights/workspaces/myWorkspace \
   --interval 10 \
@@ -330,30 +333,7 @@ az network watcher flow-log create \
 
 
 ```text title="Expected output"
-{
-  "etag": "W/\"a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6\"",
-  "flowAnalyticsConfiguration": {
-    "networkWatcherFlowAnalyticsConfiguration": {
-      "enabled": true,
-      "trafficAnalyticsInterval": 10,
-      "workspaceResourceId": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myRG/providers/Microsoft.OperationalInsights/workspaces/myWorkspace",
-      "workspaceRegion": "eastus",
-      "workspaceId": "a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6"
-    }
-  },
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myRG/providers/Microsoft.Network/networkWatchers/NetworkWatcher_eastus/flowLogs/myFlowLog",
-  "location": "eastus",
-  "name": "myFlowLog",
-  "provisioningState": "Succeeded",
-  "resourceGroup": "myRG",
-  "retentionPolicy": {
-    "days": 0,
-    "enabled": false
-  },
-  "storageId": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myRG/providers/Microsoft.Storage/storageAccounts/myStorageAccount",
-  "targetResourceId": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myRG/providers/Microsoft.Network/networkSecurityGroups/myNSG",
-  "type": "Microsoft.Network/networkWatchers/flowLogs"
-}
+Output varies. See: https://learn.microsoft.com/en-us/cli/azure/network/watcher/flow-log
 ```
 
 !!! warning "Common errors"

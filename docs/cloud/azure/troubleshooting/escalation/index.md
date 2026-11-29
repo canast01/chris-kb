@@ -63,7 +63,7 @@ Azure Support plans range from Developer (business-hours email, general guidance
 - Azure Portal Support: `portal.azure.com` → Help + Support → Create a support request
 - Azure Service Health: `portal.azure.com/#blade/Microsoft_Azure_Health` — service issues, planned maintenance, health advisories
 - Microsoft FastTrack for Azure: deployment guidance for eligible workloads (>= $5k/month spend)
-- Support API: `az support tickets create` (requires appropriate support plan)
+- Support API: `az support in-subscription tickets create` (requires appropriate support plan)
 
 ---
 
@@ -90,7 +90,7 @@ az monitor activity-log list \
   --output json > activity-log-export.json
 
 # Create support ticket via CLI (requires active support plan)
-az support tickets create \
+az support in-subscription tickets create \
   --ticket-name "incident-$(date +%Y%m%d)" \
   --title "Description of issue" \
   --description "Detailed description" \
@@ -99,7 +99,11 @@ az support tickets create \
   --contact-first-name "<name>" \
   --contact-last-name "<name>" \
   --contact-method "email" \
-  --contact-email "<email>"
+  --contact-email "<email>" \
+  --contact-country "<country-code>" \
+  --contact-language "<language>" \
+  --contact-timezone "<timezone>" \
+  --advanced-diagnostic-consent "<Yes|No>"
 ```
 
 

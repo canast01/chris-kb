@@ -34,7 +34,7 @@ az network vnet create \
   --name myVNet \
   --address-prefix 10.0.0.0/16 \
   --subnet-name default \
-  --subnet-prefix 10.0.0.0/24 \
+  --subnet-prefixes 10.0.0.0/24 \
   --location eastus
 
 # Create a VNet with custom DNS servers
@@ -43,7 +43,7 @@ az network vnet create \
   --name myVNet \
   --address-prefix 10.0.0.0/16 \
   --subnet-name default \
-  --subnet-prefix 10.0.0.0/24 \
+  --subnet-prefixes 10.0.0.0/24 \
   --dns-servers 10.0.0.4 10.0.0.5
 
 # List VNets in a subscription

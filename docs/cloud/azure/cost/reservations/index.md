@@ -40,20 +40,20 @@ Reservations are purchased at the billing account or subscription level. The res
 
 ```bash
 # List available reservation orders
-az reservation reservation-order list \
+az reservations reservation-order list \
   --output table
 
 # Show details of a specific reservation order
-az reservation reservation-order show \
+az reservations reservation-order show \
   --reservation-order-id <order-id>
 
 # List reservations within an order
-az reservation reservation list \
+az reservations reservation list \
   --reservation-order-id <order-id> \
   --output table
 
 # Show a specific reservation
-az reservation reservation show \
+az reservations reservation show \
   --reservation-order-id <order-id> \
   --reservation-id <reservation-id>
 ```
@@ -89,7 +89,7 @@ ReservationId                            DisplayName                    State   
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `The provided reservation order ID '<order-id>' does not exist.` | Replace `<order-id>` with a valid reservation order ID from the `az reservation reservation-order list` output. |
+    | `The provided reservation order ID '<order-id>' does not exist.` | Replace `<order-id>` with a valid reservation order ID from the `az reservations reservation-order list` output. |
     | `Authorization failed for template deployment. The client '<client-id>' with object id '<object-id>' does not have permission to perform action 'Microsoft.Capacity/reservationOrders/read' over scope '/subscriptions/<subscription-id>'.` | Ensure your Azure account has the Reader role or higher on the subscription containing the reservations. |
 ### Purchase Workflow
 
@@ -117,7 +117,7 @@ Scope determines which Azure usage the reservation discount is applied to.
 
 ```bash
 # Update the scope of an existing reservation
-az reservation reservation update \
+az reservations reservation update \
   --reservation-order-id <order-id> \
   --reservation-id <reservation-id> \
   --applied-scope-type Shared
@@ -137,7 +137,7 @@ az reservation reservation update \
     "appliedScopes": [],
     "quantity": 1,
     "provisioningState": "Succeeded",
-    "displayName": "Compute_SavingsPlan",
+    "displayName": "Compute_Reservation",
     "effectiveDateTime": "2024-01-15T00:00:00Z",
     "lastUpdatedDateTime": "2024-01-20T14:32:18.5432109Z",
     "expiryDate": "2025-01-15"
@@ -148,22 +148,22 @@ az reservation reservation update \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `InvalidParameterValue: The provided reservation order ID is invalid or not found.` | Verify the reservation order ID exists in your subscription using `az reservation reservation-order list`. |
+    | `InvalidParameterValue: The provided reservation order ID is invalid or not found.` | Verify the reservation order ID exists in your subscription using `az reservations reservation-order list`. |
     | `AuthorizationFailed: The client does not have permission to perform action 'Microsoft.Capacity/reservationOrders/reservations/write' on scope.` | Ensure your Azure account has Owner or Contributor role on the subscription containing the reservation. |
-    | `BadRequest: Cannot change scope type from Single to Shared when reservation has applied scopes defined.` | Remove existing applied scopes first using `az reservation reservation update --applied-scopes ""` before changing scope type. |
+    | `BadRequest: Cannot change scope type from Single to Shared when reservation has applied scopes defined.` | Remove existing applied scopes first using `az reservations reservation update --applied-scopes ""` before changing scope type. |
 ## Exchange and Refund
 
-Reservations can be exchanged for a different SKU or region, or refunded (subject to a 12% early termination fee and $50,000/year refund cap).
+Reservations can be exchanged for a different SKU or region, or refunded (Microsoft does not currently charge an early termination fee, but may charge 12% in future; the total canceled commitment cannot exceed USD 50,000 in a rolling 12-month window per billing profile or enrollment; see the [exchange and refund policy](https://learn.microsoft.com/en-us/azure/cost-management-billing/reservations/exchange-and-refund-azure-reservations)).
 
 ```bash
 # Get the reservation details needed before an exchange
-az reservation reservation show \
+az reservations reservation show \
   --reservation-order-id <order-id> \
   --reservation-id <reservation-id> \
   --query "{SKU:sku.name, Scope:properties.appliedScopeType, Quantity:properties.quantity, ExpiryDate:properties.expiryDate}"
 
 # Exchanges and refunds are processed via the portal or REST API
-# REST endpoint: POST /providers/Microsoft.Capacity/reservationOrders/{orderId}/exchange
+# REST endpoint: POST /providers/Microsoft.Capacity/exchange?api-version=2022-11-01
 ```
 
 
@@ -179,7 +179,7 @@ az reservation reservation show \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `The provided reservation order ID '<order-id>' is invalid or does not exist.` | Verify the reservation order ID by running `az reservation reservation-order list` and copy the exact ID from the output. |
+    | `The provided reservation order ID '<order-id>' is invalid or does not exist.` | Verify the reservation order ID by running `az reservations reservation-order list` and copy the exact ID from the output. |
     | `No subscriptions found in your account. Please call 'az account set' to select a subscription.` | Set your active subscription with `az account set --subscription <subscription-id>` before running the command. |
 ## Utilisation Monitoring
 

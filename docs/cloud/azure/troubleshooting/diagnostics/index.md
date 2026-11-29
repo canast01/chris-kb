@@ -19,7 +19,7 @@ direction: right
 
 B: "B" {shape: rectangle}
 C: "az vm get-instance-view\nCheck power state and agent health" {shape: rectangle}
-D: "az network nic show-effective-nsg\nFind deny rule" {shape: rectangle}
+D: "az network nic list-effective-nsg\nFind deny rule" {shape: rectangle}
 E: "az monitor activity-log list\nFind the change event" {shape: rectangle}
 F: "az vm boot-diagnostics get-boot-log\nRead serial console output" {shape: rectangle}
 G: "Log Analytics KQL\nHeartbeat or custom table" {shape: rectangle}
@@ -253,8 +253,8 @@ az vm boot-diagnostics get-boot-log --name <vm-name> -g <rg>
 az vm boot-diagnostics enable --name <vm-name> -g <rg> \
   --storage "https://<sa-name>.blob.core.windows.net"
 
-# Get boot diagnostics screenshot (PNG of the VM console)
-az vm boot-diagnostics get-boot-log-uri --name <vm-name> -g <rg>
+# Get SAS URIs for the boot diagnostic logs
+az vm boot-diagnostics get-boot-log-uris --name <vm-name> -g <rg>
 ```
 
 
@@ -282,8 +282,8 @@ Boot diagnostics enabled on VM 'myvm' in resource group 'prod-rg'.
 
 ```bash
 # Show effective NSG rules applied to a VM's NIC
-az network nic show-effective-nsg --name <nic-name> -g <rg>
-# Columns: name, protocol, sourcePort, destinationPort, access (Allow/Deny), priority
+az network nic list-effective-nsg --name <nic-name> -g <rg>
+# JSON fields: name, protocol, sourcePortRange, destinationPortRange, access (Allow/Deny), priority
 # Look for: a Deny rule that matches the traffic you expect to be allowed
 
 # Get the NIC name if unknown
@@ -310,12 +310,8 @@ az network watcher packet-capture create \
 
 
 ```text title="Expected output"
-$ az network nic show-effective-nsg --name nic-prod-vm01 -g rg-network
-Name                            Protocol    SourcePort    DestinationPort    Access    Priority
-──────────────────────────────  ──────────  ────────────  ─────────────────  ────────  ──────────
-AllowHTTPS                      Tcp         *             443                Allow     100
-DenyAllInbound                  *           *             *                  Deny      65000
-AllowSSH                        Tcp         *             22                 Allow     110
+$ az network nic list-effective-nsg --name nic-prod-vm01 -g rg-network
+(returns JSON: value[].effectiveSecurityRules[])
 
 $ az network nic list --query "[?virtualMachine.id contains 'prod-vm01'].{name: name, rg: resourceGroup}" -o table
 Name              Rg
@@ -527,7 +523,7 @@ RoleAssignmentId                                                          RoleDe
 | VM guest OS | `az vm run-command invoke` or SSH | Application errors, OS-level issues |
 | Log Analytics | KQL via portal or `az monitor log-analytics query` | Heartbeat, security events, performance |
 | NSG flow logs | `AzureNetworkAnalytics_CL` in Log Analytics | Denied flows, source/destination |
-| Azure Service Health | `az monitor service-health alert list` | Platform-level incidents |
+| Azure Service Health | Portal: **Service Health** | Platform-level incidents |
 
 ---
 

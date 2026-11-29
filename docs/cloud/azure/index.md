@@ -21,7 +21,7 @@ Microsoft Azure knowledge base covering compute, storage, networking, identity, 
 <a class="kb-card" href="storage/"><strong>Storage</strong><span>Blob, Managed Disks, Azure Files, ADLS Gen2 — lifecycle, tiers, and access control.</span></a>
 <a class="kb-card" href="security/"><strong>Security</strong><span>Defender for Cloud, Sentinel, Key Vault, Policy, and compliance scanning.</span></a>
 <a class="kb-card" href="monitoring/"><strong>Monitoring</strong><span>Azure Monitor, Log Analytics, Application Insights, and alert rules.</span></a>
-<a class="kb-card" href="governance/"><strong>Governance</strong><span>Management Groups, Azure Policy, Blueprints, and compliance frameworks.</span></a>
+<a class="kb-card" href="governance/"><strong>Governance</strong><span>Management Groups, Azure Policy, and compliance frameworks.</span></a>
 <a class="kb-card" href="cost/"><strong>Cost</strong><span>Cost Management, budgets, reserved instances, savings plans, and rightsizing.</span></a>
 <a class="kb-card" href="backup-dr/"><strong>Backup & DR</strong><span>Azure Backup, Site Recovery, cross-region replication, and restore procedures.</span></a>
 <a class="kb-card" href="operations/"><strong>Operations</strong><span>Health checks, procedures, lifecycle, and operational runbooks.</span></a>

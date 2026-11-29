@@ -30,14 +30,9 @@ Microsoft Defender for Cloud (formerly Security Center / Azure Defender) is a cl
 ## Security Posture Overview
 
 ```bash
-# Get current Defender for Cloud settings for a subscription
-az security auto-provisioning-setting list \
+# List Defender plans for a subscription
+az security pricing list \
   --output table
-
-# Enable auto-provisioning of the monitoring agent
-az security auto-provisioning-setting update \
-  --name mma \
-  --auto-provision On
 
 # List all security assessments (recommendations) for a subscription
 az security assessment list \
@@ -51,28 +46,7 @@ az security assessment list \
 
 
 ```text title="Expected output"
-Name                                    AutoProvision
---------------------------------------  ----------------
-mma                                     Off
-wdatp                                   Off
-mdfc_sql                                Off
-vuln_assessment                         Off
-
-AutoProvisioningSetting 'mma' updated successfully.
-
-Id                                      Name                          Status
---------------------------------------  ---------------------------  ----------
-/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/providers/Microsoft.Security/assessments/e1e5add6-7ce4-4cbf-ba16-beb282e92b67  Disk encryption should be enabled on VMs  Healthy
-/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/providers/Microsoft.Security/assessments/f47e8060-e5f6-4a1b-8c9d-2e3f4a5b6c7d  MFA should be enabled on accounts with owner permissions  Unhealthy
-/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/providers/Microsoft.Security/assessments/a1b2c3d4-e5f6-7890-abcd-ef1234567890  Adaptive application controls should be enabled  Unhealthy
-/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/providers/Microsoft.Security/assessments/9c8d7e6f-5a4b-3c2d-1e0f-abcdef123456  SQL servers should have vulnerability assessments enabled  Unhealthy
-...
-
-Id                                      Name                          Status
---------------------------------------  ---------------------------  ----------
-/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/providers/Microsoft.Security/assessments/f47e8060-e5f6-4a1b-8c9d-2e3f4a5b6c7d  MFA should be enabled on accounts with owner permissions  Unhealthy
-/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/providers/Microsoft.Security/assessments/a1b2c3d4-e5f6-7890-abcd-ef1234567890  Adaptive application controls should be enabled  Unhealthy
-/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/providers/Microsoft.Security/assessments/9c8d7e6f-5a4b-3c2d-1e0f-abcdef123456  SQL servers should have vulnerability assessments enabled  Unhealthy
+Output varies. See: https://learn.microsoft.com/en-us/cli/azure/security
 ```
 
 !!! warning "Common errors"
@@ -137,7 +111,7 @@ AppServices          Free           0
     | Error | Fix |
     |---|---|
     | `Operation failed with status: 'Forbidden'. Details: AuthorizationFailed` | Ensure your Azure account has Owner or Security Admin role on the subscription. |
-    | `The pricing resource 'VirtualMachines' already exists` | The plan is already enabled; use `az security pricing update` instead to change tiers. |
+    | `The pricing resource 'VirtualMachines' already exists` | The plan is already enabled; use `az security pricing create` instead to change tiers. |
 ## Defender Plans by Resource Type
 
 | Plan Name               | Protects                                      |
@@ -168,37 +142,14 @@ az security contact list \
 # Set a security contact email
 az security contact create \
   --name default \
-  --email security@example.com \
+  --emails security@example.com \
   --phone "+1-555-0100" \
-  --alert-notifications On \
-  --alerts-to-admins On
+  --notifications-by-role '{"state":"On","roles":["Owner"]}'
 ```
 
 
 ```text title="Expected output"
-{
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM/providers/Microsoft.Security/assessments/8e3af657-a8ff-443c-a75c-2fe8c4bcb635",
-  "name": "8e3af657-a8ff-443c-a75c-2fe8c4bcb635",
-  "type": "Microsoft.Security/assessments",
-  "properties": {
-    "displayName": "Ensure that 'Automatic provisioning of monitoring agent' is 'On'",
-    "status": {
-      "code": "Unhealthy",
-      "cause": "OffByPolicy",
-      "firstEvaluationDate": "2024-01-15T09:22:14.000000+00:00",
-      "statusChangeDate": "2024-02-10T14:33:45.000000+00:00"
-    },
-    "resourceDetails": {
-      "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM"
-    }
-  }
-}
-
-Name       Email                  Phone           AlertNotifications  AlertsToAdmins
----------  ---------------------  --------------  ------------------  ---------------
-default    security@example.com   +1-555-0100     On                  On
-
-(no output — command completes silently)
+Output varies. See: https://learn.microsoft.com/en-us/cli/azure/security
 ```
 
 !!! warning "Common errors"
@@ -206,7 +157,7 @@ default    security@example.com   +1-555-0100     On                  On
     |---|---|
     | `The resource 'Microsoft.Security/securityContacts/default' does not exist.` | Ensure the subscription has at least one security contact already created before updating; use `az security contact list` to verify. |
     | `Invalid email address format: 'security@example.com'.` | Provide a valid email address matching standard format (e.g., user@domain.com). |
-    | `The provided subscription does not have an active Microsoft Defender for Cloud plan.` | Enable Defender for Cloud on the subscription via the Azure Portal or `az security auto-provisioning-setting update` before managing security contacts. |
+    | `The provided subscription does not have an active Microsoft Defender for Cloud plan.` | Enable Defender for Cloud on the subscription via the Azure Portal or `az security pricing create` before managing security contacts. |
 ## Regulatory Compliance
 
 Defender for Cloud maps recommendations to compliance frameworks (e.g., ISO 27001, PCI DSS, NIST SP 800-53, CIS Azure Benchmark).
@@ -315,63 +266,36 @@ Suspicious_Network_Connection_056       myRG             eastus      Active     
 
 JIT access reduces exposure by opening RDP/SSH ports only when requested, for a defined duration, to specific source IPs.
 
-```bash
-# Enable JIT on a VM
-az security jit-policy create \
-  --resource-group myRG \
-  --location eastus \
-  --name default \
-  --virtual-machines '[{"id":"/subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM","ports":[{"number":22,"protocol":"TCP","allowedSourceAddressPrefix":"*","maxRequestAccessDuration":"PT3H"}]}]'
+```powershell
+# Enable JIT on a VM (Az.Security PowerShell module)
+# "*" here lets the requester choose the source IP; a port opens only after a request
+$JitPolicy = (@{
+    id="/subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.Compute/virtualMachines/<vm-name>";
+    ports=(@{
+        number=22;
+        protocol="*";
+        allowedSourceAddressPrefix=@("*");
+        maxRequestAccessDuration="PT3H"},
+        @{
+        number=3389;
+        protocol="*";
+        allowedSourceAddressPrefix=@("*");
+        maxRequestAccessDuration="PT3H"})})
+Set-AzJitNetworkAccessPolicy -Kind "Basic" -Location "<region>" -Name "default" -ResourceGroupName "<rg>" -VirtualMachine @($JitPolicy)
 
-# Initiate a JIT access request
-az security jit-policy initiate \
-  --resource-group myRG \
-  --location eastus \
-  --name default \
-  --virtual-machines '[{"id":"/subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM","ports":[{"number":22,"endTimeUtc":"2026-05-07T14:00:00Z","allowedSourceAddressPrefix":"203.0.113.10"}]}]'
+# Request JIT access to port 22 from one IP address
+$JitRequest = (@{
+    id="/subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.Compute/virtualMachines/<vm-name>";
+    ports=(@{
+        number=22;
+        endTimeUtc="<end-time-utc>";
+        allowedSourceAddressPrefix=@("<your-ip>")})})
+Start-AzJitNetworkAccessPolicy -ResourceId "/subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.Security/locations/<region>/jitNetworkAccessPolicies/default" -VirtualMachine @($JitRequest)
 ```
 
 
 ```text title="Expected output"
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d/resourceGroups/myRG/providers/Microsoft.Security/locations/eastus/jitNetworkAccessPolicies/default",
-  "name": "default",
-  "type": "Microsoft.Security/locations/jitNetworkAccessPolicies",
-  "properties": {
-    "virtualMachines": [
-      {
-        "id": "/subscriptions/a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM",
-        "ports": [
-          {
-            "number": 22,
-            "protocol": "TCP",
-            "allowedSourceAddressPrefix": "*",
-            "maxRequestAccessDuration": "PT3H"
-          }
-        ]
-      }
-    ],
-    "requests": []
-  }
-}
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d/resourceGroups/myRG/providers/Microsoft.Security/locations/eastus/jitNetworkAccessPolicies/default/initiate",
-  "properties": {
-    "virtualMachines": [
-      {
-        "id": "/subscriptions/a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM",
-        "ports": [
-          {
-            "number": 22,
-            "endTimeUtc": "2026-05-07T14:00:00Z",
-            "allowedSourceAddressPrefix": "203.0.113.10",
-            "status": "Initiated"
-          }
-        ]
-      }
-    ]
-  }
-}
+Output varies. See: https://learn.microsoft.com/en-us/azure/defender-for-cloud/enable-just-in-time-access
 ```
 
 !!! warning "Common errors"

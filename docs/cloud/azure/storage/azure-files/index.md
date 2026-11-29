@@ -145,31 +145,22 @@ if ($connectTestResult.TcpTestSucceeded) {
 Azure File Sync caches Azure Files share content on Windows Server, reducing WAN traffic:
 
 ```bash
-# Register a Windows Server with File Sync
-az storagesync server register \
+# First install the agent on the Windows Server and register the server there.
+# Then create a server endpoint in an existing sync group.
+az storagesync sync-group server-endpoint create \
   --resource-group $RG \
   --storage-sync-service "sss-prod" \
-  --server-endpoint-name "server01-endpoint" \
-  --server-local-path "D:\SyncedData" \
-  --cloud-tiering Enabled \
+  --sync-group-name <sync-group> \
+  --name "server01-endpoint" \
+  --server-id <registered-server-id> \
+  --server-local-path "D:\\SyncedData" \
+  --cloud-tiering on \
   --volume-free-space-percent 20
 ```
 
 
 ```text title="Expected output"
-Registering server with Azure File Sync...
-Server registration initiated for: server01-endpoint
-Resource Group: prod-rg
-Storage Sync Service: sss-prod
-Local Path: D:\SyncedData
-Cloud Tiering: Enabled
-Volume Free Space Percent: 20
-Registration ID: 550e8400-e29b-41d4-a716-446655440000
-Status: Pending
-Agent Version: 12.4.0.0
-Server Name: server01
-Timestamp: 2024-01-15T14:32:18Z
-Registration completed successfully.
+Output varies. See: https://learn.microsoft.com/en-us/azure/storage/file-sync/file-sync-deployment-guide
 ```
 
 !!! warning "Common errors"

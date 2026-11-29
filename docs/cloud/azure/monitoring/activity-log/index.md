@@ -35,7 +35,7 @@ az monitor activity-log list \
 
 # Events for a specific resource
 az monitor activity-log list \
-  --resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM \
+  --resource-id /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM \
   --start-time 2026-05-01T00:00:00Z \
   --output table
 ```

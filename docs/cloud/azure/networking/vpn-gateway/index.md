@@ -43,8 +43,7 @@ az network vpn-connection create \
   --name s2s-connection \
   --vnet-gateway1 myVpnGateway \
   --local-gateway2 onprem-lgw \
-  --shared-key "Sup3rSecr3tKey!" \
-  --connection-type IPsec
+  --shared-key "Sup3rSecr3tKey!"
 
 # Check connection status
 az network vpn-connection show \
@@ -226,12 +225,11 @@ az network public-ip create \
   --sku Standard \
   --allocation-method Static
 
-# Enable active-active mode
+# Enable active-active mode (two public IPs = active-active)
 az network vnet-gateway update \
   --resource-group myRG \
   --name myVpnGateway \
-  --public-ip-addresses vpn-gw-pip vpn-gw-pip2 \
-  --enable-active-active true
+  --public-ip-addresses vpn-gw-pip vpn-gw-pip2
 ```
 
 

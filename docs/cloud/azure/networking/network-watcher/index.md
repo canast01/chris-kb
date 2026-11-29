@@ -57,16 +57,14 @@ az network watcher test-connectivity \
   --source-resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM \
   --dest-address 8.8.8.8 \
   --dest-port 443 \
-  --resource-group NetworkWatcherRG \
-  --watcher-name myNetworkWatcher
+  --resource-group myRG
 
 # Test VM-to-VM connectivity
 az network watcher test-connectivity \
   --source-resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/vm1 \
   --dest-resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/vm2 \
   --dest-port 22 \
-  --resource-group NetworkWatcherRG \
-  --watcher-name myNetworkWatcher
+  --resource-group myRG
 ```
 
 
@@ -224,58 +222,28 @@ az network watcher packet-capture create \
   --name myCapture \
   --storage-account /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Storage/storageAccounts/myStorageAccount \
   --time-limit 600 \
-  --total-bytes-per-session 104857600
+  --capture-limit 104857600
 
 # Check capture status
 az network watcher packet-capture show-status \
-  --resource-group NetworkWatcherRG \
-  --watcher-name myNetworkWatcher \
-  --packet-capture-name myCapture
+  --location eastus \
+  --name myCapture
 
 # Stop a capture
 az network watcher packet-capture stop \
-  --resource-group NetworkWatcherRG \
-  --watcher-name myNetworkWatcher \
-  --packet-capture-name myCapture
+  --location eastus \
+  --name myCapture
 ```
 
 
 ```text title="Expected output"
-{
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myRG/providers/Microsoft.Network/networkWatchers/NetworkWatcher_eastus/packetCaptures/myCapture",
-  "name": "myCapture",
-  "etag": "W/\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\"",
-  "provisioningState": "Succeeded",
-  "targetResourceId": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM",
-  "storageLocation": {
-    "storageId": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myRG/providers/Microsoft.Storage/storageAccounts/myStorageAccount",
-    "storagePath": "https://mystorageaccount.blob.core.windows.net/network-watcher-logs/myCapture.cap"
-  },
-  "bytesReceivedPerSession": 104857600,
-  "timeLimitInSeconds": 600
-}
-{
-  "name": "myCapture",
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/NetworkWatcherRG/providers/Microsoft.Network/networkWatchers/myNetworkWatcher/packetCaptures/myCapture",
-  "captureStartTime": "2024-01-15T14:32:18.456Z",
-  "packetCaptureStatus": "Running",
-  "stopReason": null,
-  "packetCaptureError": []
-}
-{
-  "name": "myCapture",
-  "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/NetworkWatcherRG/providers/Microsoft.Network/networkWatchers/myNetworkWatcher/packetCaptures/myCapture",
-  "captureStartTime": "2024-01-15T14:32:18.456Z",
-  "packetCaptureStatus": "Stopped",
-  "stopReason": "StoppedByUser",
-  "packetCaptureError": []
-}
+Output varies. See the Azure CLI reference: https://learn.microsoft.com/en-us/cli/azure/network/watcher/packet-capture
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `The resource with id /subscriptions/.../packetCaptures/myCapture could not be found.` | Verify the packet capture name, watcher name, and resource group match the created capture exactly. |
+    | `The resource with id /subscriptions/.../packetCaptures/myCapture could not be found.` | Verify the packet capture name and the region passed to `--location`. |
     | `The provided storage account does not have permission to write network watcher logs.` | Ensure the storage account has a Blob Storage container named "network-watcher-logs" and the Network Watcher managed identity has Storage Blob Data Contributor role on the storage account. |
     | `The virtual machine 'myVM' is not in a running state.` | Start the target VM before initiating packet capture, as the VM must be running for the Network Watcher agent to function. |
 ## Network Watcher Capabilities
@@ -286,7 +254,7 @@ az network watcher packet-capture stop \
 | Connection Troubleshoot| End-to-end connectivity test with hop detail             |
 | Next Hop              | Effective routing decision for a destination IP           |
 | Packet Capture        | On-demand packet capture to storage or VM disk            |
-| NSG Flow Logs         | Traffic analytics on NSG accept/deny decisions            |
+| VNet Flow Logs        | Traffic analytics on accepted and denied flows            |
 | VPN Diagnostics       | VPN gateway and connection health checks                  |
 | Topology              | Visual map of VNet resources and relationships            |
 
@@ -294,7 +262,7 @@ az network watcher packet-capture stop \
 
 ```bash
 # Show effective NSG rules on a VM NIC
-az network nic show-effective-nsg \
+az network nic list-effective-nsg \
   --resource-group myRG \
   --name myVM-nic \
   --output json
@@ -308,37 +276,7 @@ az network nic show-effective-route-table \
 
 
 ```text title="Expected output"
-{
-  "networkInterfaces": [
-    {
-      "id": "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/myRG/providers/Microsoft.Network/networkInterfaces/myVM-nic",
-      "effectiveSecurityRules": [
-        {
-          "name": "AllowVnetInBound",
-          "protocol": "*",
-          "sourcePortRange": "*",
-          "destinationPortRange": "*",
-          "sourceAddressPrefix": "VirtualNetwork",
-          "destinationAddressPrefix": "VirtualNetwork",
-          "access": "Allow",
-          "priority": 65000,
-          "direction": "Inbound"
-        },
-        {
-          "name": "DenyAllInBound",
-          "protocol": "*",
-          "sourcePortRange": "*",
-          "destinationPortRange": "*",
-          "sourceAddressPrefix": "*",
-          "destinationAddressPrefix": "*",
-          "access": "Deny",
-          "priority": 65500,
-          "direction": "Inbound"
-        }
-      ]
-    }
-  ]
-}
+(list-effective-nsg returns JSON: value[].effectiveSecurityRules[])
 
 Source    State    NextHopType      NextHopIpAddress    AddressPrefix
 --------  -------  ---------------  ------------------  ---------------

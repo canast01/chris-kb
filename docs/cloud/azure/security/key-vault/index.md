@@ -81,7 +81,7 @@ az keyvault create \
   --resource-group <rg> \
   --location <region> \
   --enable-rbac-authorization true \
-  --soft-delete-retention-days 90 \
+  --retention-days 90 \
   --enable-purge-protection true
 
 # Grant yourself Secrets Officer

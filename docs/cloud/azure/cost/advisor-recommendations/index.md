@@ -31,8 +31,8 @@ az advisor recommendation list \
   --output table
 
 # Show details of a specific recommendation
-az advisor recommendation show \
-  --ids /subscriptions/<sub-id>/providers/Microsoft.Advisor/recommendations/<rec-id>
+az rest --method get \
+  --url "https://management.azure.com/<resource-id>/providers/Microsoft.Advisor/recommendations/<rec-id>?api-version=2026-10-01"
 ```
 
 
@@ -126,9 +126,9 @@ az advisor recommendation list \
   --output table
 
 # View extended properties for a recommendation (includes target SKU)
-az advisor recommendation show \
-  --ids <recommendation-resource-id> \
-  --query "extendedProperties"
+az rest --method get \
+  --url "https://management.azure.com/<resource-id>/providers/Microsoft.Advisor/recommendations/<rec-id>?api-version=2026-10-01" \
+  --query "properties.extendedProperties"
 ```
 
 
@@ -174,33 +174,24 @@ az advisor recommendation disable \
   --days 90
 
 # List suppressed (dismissed) recommendations
-az advisor suppression list \
-  --output table
+az rest --method get \
+  --url "https://management.azure.com/subscriptions/<sub-id>/providers/Microsoft.Advisor/suppressions?api-version=2026-10-01"
 
 # Delete a suppression to re-enable a recommendation
-az advisor suppression delete \
-  --ids <suppression-resource-id>
+az rest --method delete \
+  --url "https://management.azure.com/<resource-id>/providers/Microsoft.Advisor/recommendations/<rec-id>/suppressions/<suppression-name>?api-version=2026-10-01"
 ```
 
 
 ```text title="Expected output"
-(no output — command completes silently)
-
-Name                                          Type                                    ResourceGroup
-────────────────────────────────────────────  ──────────────────────────────────────  ─────────────
-high-availability-suppression-001             Microsoft.Advisor/suppressions          prod-rg
-cost-optimization-vm-resize-suppression       Microsoft.Advisor/suppressions          prod-rg
-security-nsg-rules-suppression-2024           Microsoft.Advisor/suppressions          dev-rg
-unused-storage-account-suppression            Microsoft.Advisor/suppressions          staging-rg
-
-(no output — command completes silently)
+Output varies. See: https://learn.microsoft.com/en-us/rest/api/advisor/suppressions
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `The provided resource ID is invalid or does not exist.` | Verify the recommendation ID format matches `/subscriptions/{subscriptionId}/providers/Microsoft.Advisor/recommendations/{recommendationId}` and the subscription is correct. |
-    | `The suppression resource was not found.` | Confirm the suppression resource ID exists by running `az advisor suppression list` and copy the exact Name value from the output. |
+    | `The suppression resource was not found.` | Confirm the suppression resource ID exists by running the list command above and copy the exact Name value from the output. |
 > **Note:** Dismissals should be documented. Add a comment in the ticket or tag the resource with a justification before dismissing.
 
 ## Automation and Reporting
@@ -258,20 +249,14 @@ az advisor recommendation list \
 Advisor calculates an overall Advisor Score (0–100) per category. Track score improvements as a KPI.
 
 ```bash
-# Get Advisor score per category
-az advisor score show \
-  --output table
+# Get Advisor scores
+az rest --method get \
+  --url "https://management.azure.com/subscriptions/<sub-id>/providers/Microsoft.Advisor/advisorScore?api-version=2026-10-01"
 ```
 
 
 ```text title="Expected output"
-Category                 Percentage    ImpactedResourceCount
------------------------  -----------  ----------------------
-Cost                     87            12
-Reliability              92            3
-Security                 78            8
-Operational Excellence   85            5
-Performance Efficiency   81            6
+Output varies. See: https://learn.microsoft.com/en-us/rest/api/advisor/advisor-scores/list
 ```
 
 !!! warning "Common errors"

@@ -96,7 +96,7 @@ az network application-gateway create \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `The subnet 'appgw-subnet' does not exist in virtual network 'myVNet'.` | Create the subnet first using `az network vnet subnet create --resource-group myRG --vnet-name myVNet --name appgw-subnet --address-prefix 10.0.1.0/24` before creating the gateway. |
+    | `The subnet 'appgw-subnet' does not exist in virtual network 'myVNet'.` | Create the subnet first using `az network vnet subnet create --resource-group myRG --vnet-name myVNet --name appgw-subnet --address-prefixes 10.0.1.0/24` before creating the gateway. |
     | `The public IP address 'appgw-pip' does not exist in resource group 'myRG'.` | Ensure the public IP creation command completes successfully and the resource group name matches exactly in both commands. |
     | `Deployment failed with code: InvalidResourceReference. Message: The referenced resource '/subscriptions/.../publicIPAddresses/appgw-pip' could not be found.` | Wait 10–15 seconds after public IP creation before creating the Application Gateway to allow replication across Azure regions. |
 ## WAF Mode Configuration
@@ -140,7 +140,7 @@ az network application-gateway waf-config show \
     | Error | Fix |
     |---|---|
     | `The resource 'Microsoft.Network/applicationGateways/myAppGW' under resource group 'myRG' was not found.` | Verify the application gateway name and resource group exist using `az network application-gateway list --resource-group myRG`. |
-    | `The WAF policy version '3.2' is not supported for rule set type 'OWASP'.` | Check available versions with `az network application-gateway waf-config list-available-rule-sets` and use a supported version like 3.1 or 3.0. |
+    | `The WAF policy version '3.2' is not supported for rule set type 'OWASP'.` | Check available versions with `az network application-gateway waf-config list-rule-sets` and use a supported version like 3.1 or 3.0. |
 ## Listener Configuration
 
 Listeners define the frontend IP, port, and protocol. Multi-site listeners use host headers to route to different backends.
@@ -302,7 +302,7 @@ az network application-gateway ssl-policy set \
   --gateway-name myAppGW \
   --resource-group myRG \
   --policy-type Predefined \
-  --policy-name AppGwSslPolicy20220101
+  --name AppGwSslPolicy20220101
 
 # List available SSL policies
 az network application-gateway ssl-policy list-options \

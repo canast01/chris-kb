@@ -134,7 +134,7 @@ Storage Blob Data Reader       /subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c
 az role assignment create \
   --role "Contributor" \
   --assignee <user-upn-or-object-id> \
-  --resource-group <rg-name>
+  --scope "/subscriptions/<sub-id>/resourceGroups/<rg-name>"
 
 # Assign a built-in role at subscription scope
 az role assignment create \
@@ -374,8 +374,10 @@ az ad sp create-for-rbac \
 # List service principals
 az ad sp list --display-name "sp-pipeline" --output table
 
-# Reset credentials for a service principal
-az ad sp credential reset --name <sp-app-id>
+# Add a new credential for a service principal
+# --append keeps existing credentials. Without it, reset clears ALL of them.
+# Remove the old credential after every client uses the new one.
+az ad sp credential reset --id <sp-app-id> --append
 
 # Delete a service principal
 az ad sp delete --id <sp-app-id>

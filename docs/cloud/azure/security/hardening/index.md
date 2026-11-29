@@ -45,11 +45,6 @@ resource_locks -> defender_for_servers_hardening: hardens
 Defender for Cloud is the primary security posture dashboard. It aggregates recommendations, assigns a Secure Score, and provides threat detection.
 
 ```bash
-# Enable Defender for Cloud on a subscription (free tier — CSPM only)
-az security auto-provisioning-setting update \
-  --name mma \
-  --auto-provision On
-
 # Enable Defender plans (paid) for specific resource types
 az security pricing create --name VirtualMachines --tier Standard
 az security pricing create --name StorageAccounts --tier Standard
@@ -61,17 +56,11 @@ az security pricing create --name Containers --tier Standard
 az security pricing list --output table
 
 # Get current Secure Score
-az security secure-score list --output table
+az security secure-scores list --output table
 ```
 
 
 ```text title="Expected output"
-{
-  "id": "/subscriptions/12a34b5c-6789-0def-1234-567890abcdef/providers/Microsoft.Security/autoProvisioningSettings/mma",
-  "name": "mma",
-  "autoProvision": "On",
-  "type": "Microsoft.Security/autoProvisioningSettings"
-}
 {
   "id": "/subscriptions/12a34b5c-6789-0def-1234-567890abcdef/providers/Microsoft.Security/pricings/VirtualMachines",
   "name": "VirtualMachines",
@@ -277,22 +266,25 @@ az network nic list-effective-nsg \
     "priority": 100,
     "protocol": "Tcp",
 ```
-### NSG Flow Logs
+### Virtual Network Flow Logs
 
-Enable flow logs for all production NSGs. Required for security investigations and network anomaly detection.
+NSG flow logs retire on September 30, 2027, and new ones can no longer be created. Use virtual network flow logs. See the [NSG flow logs overview](https://learn.microsoft.com/en-us/azure/network-watcher/nsg-flow-logs-overview).
+
+Enable flow logs for all production virtual networks. Required for security investigations and network anomaly detection.
 
 ```bash
-# Create a storage account for NSG flow logs
+# Create a storage account for flow logs
 az storage account create \
   --name <sa-nsgflowlogs> \
   --resource-group <rg-name> \
   --sku Standard_LRS
 
-# Enable NSG flow logs (version 2 includes traffic analytics)
+# Enable virtual network flow logs with traffic analytics
 az network watcher flow-log create \
-  --name flowlog-nsg-appsubnet \
+  --location <region> \
+  --name flowlog-vnet-app \
   --resource-group <rg-name> \
-  --nsg <nsg-resource-id> \
+  --vnet <vnet-resource-id> \
   --storage-account <sa-resource-id> \
   --enabled true \
   --format JSON \
@@ -304,55 +296,7 @@ az network watcher flow-log create \
 
 
 ```text title="Expected output"
-{
-  "accessTier": "Hot",
-  "creationTime": "2024-01-15T09:42:33.847391+00:00",
-  "customDomain": null,
-  "enableHttpsTrafficOnly": true,
-  "encryption": {
-    "keySource": "Microsoft.Storage",
-    "services": {
-      "blob": {
-        "enabled": true,
-        "lastEnabledTime": "2024-01-15T09:42:33.847391+00:00"
-      },
-      "file": {
-        "enabled": true,
-        "lastEnabledTime": "2024-01-15T09:42:33.847391+00:00"
-      }
-    }
-  },
-  "id": "/subscriptions/a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6/resourceGroups/rg-prod-eastus/providers/Microsoft.Storage/storageAccounts/sansgflowlogs2024",
-  "kind": "StorageV2",
-  "location": "eastus",
-  "name": "sansgflowlogs2024",
-  "primaryEndpoints": {
-    "blob": "https://sansgflowlogs2024.blob.core.windows.net/",
-    "file": "https://sansgflowlogs2024.file.core.windows.net/",
-    "queue": "https://sansgflowlogs2024.queue.core.windows.net/",
-    "table": "https://sansgflowlogs2024.table.core.windows.net/"
-  },
-  "resourceGroup": "rg-prod-eastus",
-  "sku": {
-    "name": "Standard_LRS",
-    "tier": "Standard"
-  },
-  "statusOfPrimary": "available"
-}
-{
-  "enabled": true,
-  "etag": "W/\"2024-01-15T10:18:22.5634521Z\"",
-  "format": "JSON",
-  "id": "/subscriptions/a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6/resourceGroups/rg-prod-eastus/providers/Microsoft.Network/networkWatchers/NetworkWatcher_eastus/flowLogs/flowlog-nsg-appsubnet",
-  "location": "eastus",
-  "name": "flowlog-nsg-appsubnet",
-  "provisioningState": "Succeeded",
-  "retentionPolicy": {
-    "days": 90,
-    "enabled": true
-  },
-  "storageId": "/subscriptions/a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6/resourceGroups/rg-prod-eastus/providers/Microsoft.Storage/storageAccounts/sansgflowlogs2024",
-  "targetResourceId": "/subscriptions/a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6/resourceGroups/rg-
+Output varies. See: https://learn.microsoft.com/en-us/cli/azure/network/watcher/flow-log
 ```
 ---
 
@@ -360,93 +304,36 @@ az network watcher flow-log create \
 
 JIT VM access blocks management ports (RDP/SSH) by default and opens them only for approved requests with time limits.
 
-```bash
-# Enable JIT on a VM
-az security jit-policy create \
-  --resource-group <rg-name> \
-  --location <region> \
-  --vm-name <vm-name> \
-  --ports '[
-    {
-      "number": 22,
-      "protocol": "TCP",
-      "allowedSourceAddressPrefix": "*",
-      "maxRequestAccessDuration": "PT3H"
-    },
-    {
-      "number": 3389,
-      "protocol": "TCP",
-      "allowedSourceAddressPrefix": "*",
-      "maxRequestAccessDuration": "PT3H"
-    }
-  ]'
+```powershell
+# Enable JIT on a VM (Az.Security PowerShell module)
+# "*" here lets the requester choose the source IP; a port opens only after a request
+$JitPolicy = (@{
+    id="/subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.Compute/virtualMachines/<vm-name>";
+    ports=(@{
+        number=22;
+        protocol="*";
+        allowedSourceAddressPrefix=@("*");
+        maxRequestAccessDuration="PT3H"},
+        @{
+        number=3389;
+        protocol="*";
+        allowedSourceAddressPrefix=@("*");
+        maxRequestAccessDuration="PT3H"})})
+Set-AzJitNetworkAccessPolicy -Kind "Basic" -Location "<region>" -Name "default" -ResourceGroupName "<rg>" -VirtualMachine @($JitPolicy)
 
-# Request JIT access (opens port for 2 hours from your IP)
-az security jit-policy initiate \
-  --resource-group <rg-name> \
-  --vm-name <vm-name> \
-  --vm-requests '[
-    {
-      "virtualMachineResourceId": "<vm-resource-id>",
-      "ports": [
-        {
-          "number": 22,
-          "allowedSourceAddressPrefix": "<your-ip>/32",
-          "endTimeUtc": "2024-01-01T12:00:00.0000000Z",
-          "duration": "PT2H"
-        }
-      ]
-    }
-  ]'
+# Request JIT access to port 22 from one IP address
+$JitRequest = (@{
+    id="/subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.Compute/virtualMachines/<vm-name>";
+    ports=(@{
+        number=22;
+        endTimeUtc="<end-time-utc>";
+        allowedSourceAddressPrefix=@("<your-ip>")})})
+Start-AzJitNetworkAccessPolicy -ResourceId "/subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.Security/locations/<region>/jitNetworkAccessPolicies/default" -VirtualMachine @($JitRequest)
 ```
 
 
 ```text title="Expected output"
-{
-  "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/prod-rg/providers/Microsoft.Security/locations/eastus/jitNetworkAccessPolicies/default",
-  "name": "default",
-  "properties": {
-    "virtualMachines": [
-      {
-        "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/prod-rg/providers/Microsoft.Compute/virtualMachines/web-vm-01",
-        "ports": [
-          {
-            "number": 22,
-            "protocol": "TCP",
-            "allowedSourceAddressPrefix": "*",
-            "maxRequestAccessDuration": "PT3H"
-          },
-          {
-            "number": 3389,
-            "protocol": "TCP",
-            "allowedSourceAddressPrefix": "*",
-            "maxRequestAccessDuration": "PT3H"
-          }
-        ]
-      }
-    ],
-    "requests": []
-  },
-  "type": "Microsoft.Security/locations/jitNetworkAccessPolicies"
-}
-{
-  "properties": {
-    "virtualMachines": [
-      {
-        "id": "/subscriptions/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/resourceGroups/prod-rg/providers/Microsoft.Compute/virtualMachines/web-vm-01",
-        "ports": [
-          {
-            "number": 22,
-            "allowedSourceAddressPrefix": "203.0.113.45/32",
-            "endTimeUtc": "2024-01-01T14:00:00.0000000Z",
-            "duration": "PT2H",
-            "status": "Initiated"
-          }
-        ]
-      }
-    ]
-  }
-}
+Output varies. See: https://learn.microsoft.com/en-us/azure/defender-for-cloud/enable-just-in-time-access
 ```
 
 !!! warning "Common errors"
@@ -601,15 +488,12 @@ Apply `CanNotDelete` locks to all production resource groups, key vaults, virtua
 When Defender for Servers (Plan 2) is enabled, it provides:
 - Microsoft Defender Vulnerability Management (MDVM) for OS and application CVE scanning
 - File Integrity Monitoring (FIM) — alerts on changes to critical system files
-- Adaptive Application Controls — allowlist for running processes
 - OS security baseline assessment (CIS benchmarks)
 
 ```bash
-# Check vulnerability assessment findings for a VM
+# List SQL vulnerability assessment scans for an Azure SQL database
 az security va sql scans list \
-  --server-name <server> \
-  --database-name <db> \
-  --resource-group <rg-name>
+  --resource-id /subscriptions/<sub-id>/resourceGroups/<rg-name>/providers/Microsoft.Sql/servers/<server>/databases/<db>
 
 # Get endpoint protection status on VMs
 az security assessment list \
@@ -619,24 +503,14 @@ az security assessment list \
 
 
 ```text title="Expected output"
-Id                                          DisplayName                                      State
---------------------------------------------  -----------------------------------------------  ---------
-/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/resourceGroups/prod-rg/providers/Microsoft.Security/assessments/endpoint-protection-001  Endpoint Protection should be installed on your machines  Healthy
-/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/resourceGroups/prod-rg/providers/Microsoft.Security/assessments/endpoint-protection-002  Endpoint Protection health issues should be resolved  Unhealthy
-/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/resourceGroups/prod-rg/providers/Microsoft.Security/assessments/endpoint-protection-003  Missing endpoint protection  Unhealthy
-
-ScanId                 Database      Server           Status      StartTime
----------------------  -----------  ---------------  ----------  -------------------------
-scan-20240115-001      paymentdb    sql-prod-01      Completed   2024-01-15T09:30:22Z
-scan-20240115-002      inventorydb  sql-prod-01      Completed   2024-01-15T10:15:45Z
-scan-20240115-003      analyticsdb  sql-prod-02      In Progress 2024-01-15T11:00:10Z
+Output varies. See: https://learn.microsoft.com/en-us/cli/azure/security/va/sql/scans
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `The provided resource group <rg-name> does not exist.` | Verify the resource group name with `az group list` and ensure it matches your subscription. |
-    | `No assessments found matching the query.` | Check that Defender for Cloud is enabled on your subscription with `az security auto-provisioning-setting list`. |
+    | `No assessments found matching the query.` | Check that Defender for Cloud is enabled on your subscription with `az security pricing list`. |
     | `Server '<server>' not found in resource group '<rg-name>'.` | Confirm the SQL server name exists in the specified resource group using `az sql server list --resource-group <rg-name>`. |
 ---
 
@@ -648,11 +522,11 @@ scan-20240115-003      analyticsdb  sql-prod-02      In Progress 2024-01-15T11:0
 | Legacy auth blocked | Conditional Access → block legacy clients | Same as above |
 | No standing Owner assignments | PIM eligible assignments only | `az role assignment list --all --query "[?roleDefinitionName=='Owner']"` |
 | JIT VM access | Defender for Cloud → JIT | `az security jit-policy list` |
-| NSG flow logs | All production NSGs | `az network watcher flow-log list` |
+| Virtual network flow logs | All production VNets | `az network watcher flow-log list --location <region>` |
 | Key Vault purge protection | Enabled on all vaults | `az keyvault list --query "[?properties.enablePurgeProtection!=true]"` |
 | Storage HTTPS only | All storage accounts | `az storage account list --query "[?enableHttpsTrafficOnly!=true]"` |
 | Storage TLS 1.2+ | All storage accounts | `az storage account list --query "[?minimumTlsVersion!='TLS1_2']"` |
-| Defender for Cloud enabled | All subscriptions | `az security auto-provisioning-setting list` |
+| Defender for Cloud enabled | All subscriptions | `az security pricing list` |
 | Diagnostic settings | All critical resources | `az monitor diagnostic-settings list` |
 | No public storage blobs | All storage accounts | `az storage account list --query "[?allowBlobPublicAccess==true]"` |
 

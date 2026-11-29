@@ -174,9 +174,9 @@ The filesystem on /dev/sda1 is now 524288 (4k) blocks long.
 
 ```bash
 # List available disk SKUs for a region and zone
-az disk list-skus \
+az vm list-skus \
   --location eastus \
-  --query "[?diskSku!=null].{name:name, tier:tier, maxSizeGB:capabilities[?name=='MaxSizeGiB'].value|[0]}" \
+  --resource-type disks \
   --output table
 
 # Show current disk configuration

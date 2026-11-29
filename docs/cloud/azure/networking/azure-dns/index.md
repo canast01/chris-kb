@@ -195,7 +195,7 @@ Alias records are Azure-native and allow a DNS record to point to an Azure resou
 az network dns record-set a create \
   --resource-group myRG \
   --zone-name example.com \
-  --record-set-name "@" \
+  --name "@" \
   --ttl 300 \
   --target-resource /subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Network/publicIPAddresses/myPIP
 ```

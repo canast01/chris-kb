@@ -304,7 +304,7 @@ az network lb inbound-nat-rule create \
     | `(InvalidResourceReference) The resource '/subscriptions/.../frontendIPConfigurations/myFrontendIP' does not exist.` | Confirm the frontend IP configuration name matches exactly with `az network lb frontend-ip list --resource-group myRG --lb-name myLB`. |
 ## SKU Comparison
 
-| Feature                 | Basic SKU    | Standard SKU         |
+| Feature                 | Basic SKU (retired) | Standard SKU         |
 |-------------------------|--------------|----------------------|
 | Availability zones      | No           | Yes (zone-redundant) |
 | SLA                     | None         | 99.99%               |

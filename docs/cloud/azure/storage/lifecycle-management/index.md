@@ -252,7 +252,7 @@ az storage account management-policy create \
 # Check storage account activity logs for lifecycle policy runs
 az monitor activity-log list \
   --resource-group rg-storage-prod \
-  --resource-type "Microsoft.Storage/storageAccounts" \
+  --namespace "Microsoft.Storage" \
   --query "[?operationName.value=='Microsoft.Storage/storageAccounts/managementPolicies/write']" \
   --output table
 

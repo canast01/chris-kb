@@ -90,16 +90,17 @@ az sql server list \
 echo
 
 # --- Critical Activity Log ---
-echo -e "${BOLD}--- Recent Critical Activity Log Events (last 20) ---${RESET}"
+# --max-events applies before --query, so keep it well above the expected event count
+echo -e "${BOLD}--- Critical Activity Log Events (last 24 hours) ---${RESET}"
 CRITICAL_EVENTS=$(az monitor activity-log list \
   --subscription "${SUBSCRIPTION_ID}" \
-  --max-events 20 \
-  --filter "level eq 'Critical'" \
-  --query '[*].[eventTimestamp,operationName.localizedValue,resourceGroup,status.localizedValue,caller]' \
-  -o table)
+  --offset 24h \
+  --max-events 5000 \
+  --query "[?level=='Critical'].[eventTimestamp,operationName.localizedValue,resourceGroupName,status.localizedValue,caller]" \
+  -o tsv)
 
 echo "${CRITICAL_EVENTS}"
-CRITICAL_COUNT=$(echo "${CRITICAL_EVENTS}" | grep -c -v "^-\|^Event\|^$" || true)
+CRITICAL_COUNT=$(printf '%s' "${CRITICAL_EVENTS}" | grep -c . || true)
 
 echo
 if [[ "${CRITICAL_COUNT}" -gt 0 ]]; then
@@ -2030,8 +2031,8 @@ fi
 
 # No active Resource Health incidents (proxy: no recent critical activity log events)
 CRITICAL=$(az monitor activity-log list --resource-group "$RESOURCE_GROUP" \
-  --max-events 20 --filter "level eq 'Critical'" \
-  --query 'length([*])' -o tsv 2>/dev/null || echo 0)
+  --offset 24h --max-events 5000 \
+  --query "length([?level=='Critical'])" -o tsv) || { echo "[UNKNOWN] Azure query failed - check az login and permissions" >&2; exit 3; }
 if [ "${CRITICAL:-0}" -gt 0 ]; then
   echo "[FAIL] $CRITICAL critical event(s) in activity log"; FAIL=$((FAIL+1))
 else
@@ -2109,8 +2110,8 @@ fi
 # No new Activity Log errors
 START=$(date -u -v-30M +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -d '30 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
 ERRORS=$(az monitor activity-log list --resource-group "$RESOURCE_GROUP" \
-  --start-time "$START" --filter "level eq 'Error'" \
-  --query 'length([*])' -o tsv 2>/dev/null || echo 0)
+  --start-time "$START" --max-events 5000 \
+  --query "length([?level=='Error'])" -o tsv) || { echo "[UNKNOWN] Azure query failed - check az login and permissions" >&2; exit 3; }
 if [ "${ERRORS:-0}" -gt 0 ]; then
   echo "[WARN] $ERRORS error event(s) in activity log since change — review"
 else
@@ -2153,19 +2154,19 @@ SUBSCRIPTION_ID="${SUBSCRIPTION_ID:?SUBSCRIPTION_ID is required}"
 RESOURCE_GROUP="${RESOURCE_GROUP:?RESOURCE_GROUP is required}"
 
 RUNNING=$(az vm list --resource-group "$RESOURCE_GROUP" --show-details \
-  --query "length([?powerState=='VM running'])" -o tsv 2>/dev/null || echo 0)
+  --query "length([?powerState=='VM running'])" -o tsv) || { echo "[UNKNOWN] Azure query failed - check az login and permissions" >&2; exit 3; }
 STOPPED=$(az vm list --resource-group "$RESOURCE_GROUP" --show-details \
-  --query "length([?powerState!='VM running'])" -o tsv 2>/dev/null || echo 0)
+  --query "length([?powerState!='VM running'])" -o tsv) || { echo "[UNKNOWN] Azure query failed - check az login and permissions" >&2; exit 3; }
 STORAGE=$(az storage account list --resource-group "$RESOURCE_GROUP" \
-  --query "length([*])" -o tsv 2>/dev/null || echo 0)
+  --query "length([*])" -o tsv) || { echo "[UNKNOWN] Azure query failed - check az login and permissions" >&2; exit 3; }
 HIGH_ADV=$(az advisor recommendation list --category HighAvailability \
-  --query "length([?impact=='High'])" -o tsv 2>/dev/null || echo 0)
+  --query "length([?impact=='High'])" -o tsv) || { echo "[UNKNOWN] Azure query failed - check az login and permissions" >&2; exit 3; }
 MED_ADV=$(az advisor recommendation list --category HighAvailability \
-  --query "length([?impact=='Medium'])" -o tsv 2>/dev/null || echo 0)
+  --query "length([?impact=='Medium'])" -o tsv) || { echo "[UNKNOWN] Azure query failed - check az login and permissions" >&2; exit 3; }
 START=$(date -u -v-24H +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)
 ACT_ERRORS=$(az monitor activity-log list --resource-group "$RESOURCE_GROUP" \
-  --start-time "$START" --filter "level eq 'Error'" \
-  --query 'length([*])' -o tsv 2>/dev/null || echo 0)
+  --start-time "$START" --max-events 5000 \
+  --query "length([?level=='Error'])" -o tsv) || { echo "[UNKNOWN] Azure query failed - check az login and permissions" >&2; exit 3; }
 
 echo "rg=$RESOURCE_GROUP vms_running=$RUNNING vms_stopped=$STOPPED storage_accounts=$STORAGE advisor_high=$HIGH_ADV advisor_medium=$MED_ADV activity_errors_24h=$ACT_ERRORS"
 

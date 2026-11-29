@@ -37,7 +37,7 @@ az monitor data-collection rule create \
   --location eastus \
   --data-flows '[{"streams":["Microsoft-Perf"],"destinations":["myWorkspace"]}]' \
   --destinations '{"logAnalytics":[{"workspaceResourceId":"/subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.OperationalInsights/workspaces/myWorkspace","name":"myWorkspace"}]}' \
-  --performance-counters '[{"streams":["Microsoft-Perf"],"samplingFrequencyInSeconds":60,"counterSpecifiers":["\\Processor(_Total)\\% Processor Time","\\Memory\\Available MBytes"],"name":"perfCounters"}]'
+  --data-sources '{"performanceCounters":[{"streams":["Microsoft-Perf"],"samplingFrequencyInSeconds":60,"counterSpecifiers":["\\Processor(_Total)\\% Processor Time","\\Memory\\Available MBytes"],"name":"perfCounters"}]}'
 
 # Associate a DCR with a VM
 az monitor data-collection rule association create \
@@ -122,8 +122,7 @@ az vm extension set \
   --vm-name myVM \
   --name AzureMonitorLinuxAgent \
   --publisher Microsoft.Azure.Monitor \
-  --version 1.0 \
-  --auto-upgrade-minor-version true
+  --enable-auto-upgrade true
 
 # Install AMA on a Windows VM
 az vm extension set \
@@ -131,8 +130,7 @@ az vm extension set \
   --vm-name myWinVM \
   --name AzureMonitorWindowsAgent \
   --publisher Microsoft.Azure.Monitor \
-  --version 1.0 \
-  --auto-upgrade-minor-version true
+  --enable-auto-upgrade true
 
 # Check extension status
 az vm extension show \

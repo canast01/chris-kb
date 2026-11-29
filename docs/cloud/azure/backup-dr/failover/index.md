@@ -244,7 +244,7 @@ az rest --method POST \
     | Error | Fix |
     |---|---|
     | `AuthorizationFailed : The client '<client-id>' with object id '<object-id>' does not have authorization to perform action 'Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems/unplannedFailover/action' over scope '/subscriptions/<sub-id>/resourceGroups/<dr-rg>'` | Assign the user or service principal the "Site Recovery Operator" or "Contributor" role on the Recovery Services vault. |
-    | `ResourceNotFound : The Resource 'Microsoft.RecoveryServices/vaults/<vault-name>/replicationFabrics/<source-fabric>/replicationProtectionContainers/<source-container>/replicationProtectedItems/<item-name>' under resource group '<dr-rg>' was not found.` | Verify the subscription ID, resource group, vault name, fabric name, container name, and protected item name are correct using `az recovery-services-backup container list`. |
+    | `ResourceNotFound : The Resource 'Microsoft.RecoveryServices/vaults/<vault-name>/replicationFabrics/<source-fabric>/replicationProtectionContainers/<source-container>/replicationProtectedItems/<item-name>' under resource group '<dr-rg>' was not found.` | Verify the subscription ID, resource group, vault name, fabric name, container name, and protected item name are correct using the vault's **Replicated items** page in the portal. |
     | `BadRequest : Failover cannot be triggered because the replication health is 'Critical' or the item is in 'NotStarted' state.` | Check replication status with `az rest --method GET --uri "https://management.azure.com/subscriptions/<sub-id>/resourceGroups/<dr-rg>/providers/Microsoft.RecoveryServices/vaults/<vault-name>/replicationFabrics/<source-fabric>/replicationProtectionContainers/<source-container>/replicationProtectedItems/<item-name>?api-version=2022-10-01"` and ensure replication is healthy before retrying. |
 ---
 
@@ -293,7 +293,7 @@ web-tier-recovery-plan        4
     | Error | Fix |
     |---|---|
     | `AuthorizationFailed : The client '<client-id>' with object id '<object-id>' does not have authorization to perform action 'Microsoft.RecoveryServices/vaults/replicationRecoveryPlans/plannedFailover/action' over scope '/subscriptions/<sub-id>/resourceGroups/<dr-rg>/providers/Microsoft.RecoveryServices/vaults/<vault-name>'` | Assign the Site Recovery Contributor role to your user or service principal on the Recovery Services vault. |
-    | `ResourceNotFound : The Resource 'Microsoft.RecoveryServices/vaults/<vault-name>/replicationRecoveryPlans/<plan-name>' under resource group '<dr-rg>' was not found.` | Verify the vault name, resource group, and recovery plan name are correct using `az recovery-services vault list` and `az site-recovery recovery-plan list`. |
+    | `ResourceNotFound : The Resource 'Microsoft.RecoveryServices/vaults/<vault-name>/replicationRecoveryPlans/<plan-name>' under resource group '<dr-rg>' was not found.` | Verify the vault name, resource group, and recovery plan name are correct using `az backup vault list` and `az site-recovery recovery-plan list`. |
     | `BadRequest : Invalid failover direction. Allowed values are 'PrimaryToRecovery' or 'RecoveryToPrimary'.` | Ensure the failoverDirection property matches the current replication state and use the correct direction for your scenario. |
 ---
 
@@ -329,7 +329,7 @@ az rest --method POST \
     | Error | Fix |
     |---|---|
     | `ERROR: (AuthorizationFailed) The client '<client-id>' with object id '<object-id>' does not have authorization to perform action 'Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems/failoverCommit/action' over scope '/subscriptions/<sub-id>/resourceGroups/<dr-rg>/providers/Microsoft.RecoveryServices/vaults/<vault-name>'` | Assign the user or service principal the "Site Recovery Operator" or "Contributor" role on the Recovery Services vault. |
-    | `ERROR: (ResourceNotFound) The Resource 'Microsoft.RecoveryServices/vaults/<vault-name>/replicationFabrics/<source-fabric>/replicationProtectionContainers/<source-container>/replicationProtectedItems/<item-name>' under resource group '<dr-rg>' was not found.` | Verify the vault name, fabric name, container name, and protected item name are correct using `az recovery-services-backup item list`. |
+    | `ERROR: (ResourceNotFound) The Resource 'Microsoft.RecoveryServices/vaults/<vault-name>/replicationFabrics/<source-fabric>/replicationProtectionContainers/<source-container>/replicationProtectedItems/<item-name>' under resource group '<dr-rg>' was not found.` | Verify the vault name, fabric name, container name, and protected item name are correct using the vault's **Replicated items** page in the portal. |
     | `ERROR: (InvalidRequestContent) The request content was invalid and could not be deserialized: 'Missing required property: api-version in query parameters.'` | Ensure the `api-version=2022-10-01` parameter is included in the URI query string without modification. |
 ---
 

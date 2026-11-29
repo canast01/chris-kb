@@ -191,7 +191,7 @@ az identity federated-credential create \
   --resource-group <rg> \
   --issuer "$OIDC_ISSUER" \
   --subject "system:serviceaccount:<namespace>:<service-account-name>" \
-  --audience "api://AzureADTokenExchange"
+  --audiences "api://AzureADTokenExchange"
 ```
 
 
