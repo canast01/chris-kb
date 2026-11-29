@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for NetApp Keystone (Storage as a Service). Keystone deploys NetApp hardware on-premises managed by NetApp. The Keystone Collector...">
+        <meta name="description" content="Firewall ports for Keystone Collector, based on NetApp guides.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp Keystone — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/netapp/keystone/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for NetApp Keystone (Storage as a Service). Keystone deploys NetApp hardware on-premises managed by NetApp. The Keystone Collector...", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp Keystone — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/netapp/keystone/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall ports for Keystone Collector, based on NetApp guides.", "dateModified": "2026-11-29", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetApp Keystone — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for NetApp Keystone (Storage as a Service). Keystone deploys NetApp hardware on-premises managed by NetApp. The Keystone Collector..." />
+<meta property="og:description" content="Firewall ports for Keystone Collector, based on NetApp guides." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/keystone/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/keystone/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetApp Keystone — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for NetApp Keystone (Storage as a Service). Keystone deploys NetApp hardware on-premises managed by NetApp. The Keystone Collector..." />
+<meta property="twitter:description" content="Firewall ports for Keystone Collector, based on NetApp guides." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/keystone/architecture/ports.png" />
 </head>
   
@@ -2123,10 +2123,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#how-it-works" class="md-nav__link">
+  <a href="#before-you-change-a-rule" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How It Works
+        Before you change a rule
       
     </span>
   </a>
@@ -2134,21 +2134,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#keystone-collector-outbound-required" class="md-nav__link">
+  <a href="#keystone-collector" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Keystone Collector (Outbound — Required)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#admin-access-keystone-portal-saas" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Admin Access (Keystone Portal — SaaS)
+        Keystone Collector
       
     </span>
   </a>
@@ -2160,17 +2149,6 @@
     <span class="md-ellipsis">
       
         Data Access Protocols (Same as Underlying Storage)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
       
     </span>
   </a>
@@ -8826,165 +8804,159 @@
 
 <h1 id="netapp-keystone-ports-and-network-requirements">NetApp Keystone — Ports and Network Requirements<a class="headerlink" href="#netapp-keystone-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Firewall port reference for NetApp Keystone (Storage as a Service). Keystone deploys NetApp hardware on-premises managed by NetApp. The Keystone Collector appliance handles metering and telemetry upload. Data access protocols are the same as the underlying ONTAP or StorageGRID system.
+Firewall ports for Keystone Collector, based on NetApp guides.
 
 *Applies to: NetApp Keystone STaaS*
 </div>
-<p><img alt="NetApp Keystone — Ports and Network Requirements" src="../../../../../../assets/storage-netapp-keystone-architecture-ports.svg" /></p>
-<h2 id="how-it-works">How It Works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
-<p>Keystone is a NetApp-managed STaaS offering using the same ONTAP / StorageGRID hardware as standard NetApp deployments. On-premises components include a <strong>Keystone Collector</strong> VM that measures consumed capacity and uploads usage data to NetApp.</p>
-<h2 id="keystone-collector-outbound-required">Keystone Collector (Outbound — Required)<a class="headerlink" href="#keystone-collector-outbound-required" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Keystone Collector appliance</td>
-<td>keystone.netapp.com, aiqum.netapp.com</td>
-<td>Capacity metering, usage reporting, and entitlement validation</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Keystone Collector appliance</td>
-<td>ONTAP cluster management LIF</td>
-<td>Collector → ONTAP API (capacity collection via AIQUM / Active IQ Unified Manager)</td>
-</tr>
-</tbody>
-</table>
-<h2 id="admin-access-keystone-portal-saas">Admin Access (Keystone Portal — SaaS)<a class="headerlink" href="#admin-access-keystone-portal-saas" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>keystone.netapp.com</td>
-<td>Admin browser — Keystone service dashboard, capacity reports, SLA tracking</td>
-</tr>
-</tbody>
-</table>
-<h2 id="data-access-protocols-same-as-underlying-storage">Data Access Protocols (Same as Underlying Storage)<a class="headerlink" href="#data-access-protocols-same-as-underlying-storage" title="Permanent link">&para;</a></h2>
-<p>Keystone uses ONTAP or StorageGRID hardware with identical data protocols:</p>
-<table>
-<thead>
-<tr>
-<th>Underlying System</th>
-<th>Relevant Ports Page</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>ONTAP (NAS/SAN/NVMe)</td>
-<td><a href="../../../ontap/architecture/ports/">NetApp ONTAP — Ports</a></td>
-</tr>
-<tr>
-<td>StorageGRID (Object)</td>
-<td>S3 443 / 9000 inbound from clients</td>
-</tr>
-</tbody>
-</table>
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
+
+<p><img alt="NetApp Keystone — Ports and Network Requirements diagram: Admin computers, Keystone Collector, Firewall or proxy, NetApp services" src="kroki-generated-d8ac0295-a9f3-3cd9-b2ef-8a8d19d62af3.svg" /></p>
+<h2 id="before-you-change-a-rule">Before you change a rule<a class="headerlink" href="#before-you-change-a-rule" title="Permanent link">&para;</a></h2>
+<p>The Collector can get ONTAP usage
+<a href="../how-it-works/#how-usage-is-collected">directly or through Unified Manager</a>. Check which
+one your site uses, and <strong>ask NetApp before you remove a rule</strong>. Some connections <strong>to</strong> the Collector are
+needed, such as SSH from admin computers.</p>
+<h2 id="keystone-collector">Keystone Collector<a class="headerlink" href="#keystone-collector" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>From</th>
 <th>To</th>
-<th>Ports</th>
-<th>Notes</th>
+<th>Port</th>
+<th>When it's needed</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Keystone Collector</td>
-<td>keystone.netapp.com</td>
-<td>443</td>
-<td>Metering upload — required for STaaS billing</td>
+<td>Collector</td>
+<td>Unified Manager</td>
+<td>TCP 443</td>
+<td>Collecting ONTAP usage through Unified Manager</td>
 </tr>
 <tr>
-<td>Keystone Collector</td>
-<td>ONTAP mgmt LIF</td>
-<td>443</td>
-<td>Capacity data collection</td>
+<td>Collector</td>
+<td>ONTAP management address</td>
+<td>Not in NetApp's port list. <strong>Ask NetApp</strong></td>
+<td>Collecting usage directly from ONTAP</td>
 </tr>
 <tr>
-<td>Admin browsers</td>
-<td>keystone.netapp.com</td>
-<td>443</td>
-<td>SaaS portal</td>
+<td>Collector</td>
+<td>StorageGRID admin nodes</td>
+<td>TCP 443</td>
+<td>Required for StorageGRID</td>
 </tr>
 <tr>
-<td>Client hosts</td>
-<td>ONTAP data LIFs</td>
-<td>Per protocol</td>
-<td>Same as ONTAP standard ports</td>
+<td>Collector</td>
+<td>Internet addresses below</td>
+<td>TCP 443</td>
+<td>Direct internet access</td>
+</tr>
+<tr>
+<td>Collector</td>
+<td>Your HTTP proxy</td>
+<td>Your proxy port</td>
+<td>Internet access through a proxy</td>
+</tr>
+<tr>
+<td>Collector</td>
+<td>DNS servers</td>
+<td>TCP and UDP 53</td>
+<td>Always</td>
+</tr>
+<tr>
+<td>Collector</td>
+<td>NTP servers</td>
+<td>UDP 123</td>
+<td>Always</td>
+</tr>
+<tr>
+<td>Collector</td>
+<td>Unified Manager</td>
+<td>TCP 3306</td>
+<td>Optional: performance data</td>
+</tr>
+<tr>
+<td>Admin computers</td>
+<td>Collector</td>
+<td>TCP 22</td>
+<td>Managing the Collector</td>
+</tr>
+<tr>
+<td>ONTAP cluster and node management addresses</td>
+<td>Collector</td>
+<td>TCP 8000 and ICMP</td>
+<td>Optional: ONTAP firmware updates</td>
 </tr>
 </tbody>
 </table>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From Keystone Collector VM — test NetApp portal connectivity</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://keystone.netapp.com/
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># From Keystone Collector — test ONTAP management API</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://&lt;ontap-mgmt-lif&gt;/api/cluster
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Check Keystone Collector service status</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>systemctl<span class="w"> </span>status<span class="w"> </span>keystone-collector
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>200
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>200
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>● keystone-collector.service - NetApp Keystone Collector
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>     Loaded: loaded (/etc/systemd/system/keystone-collector.service; enabled; vendor preset: disabled)
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>     Active: active (running) since Wed 2024-01-17 14:32:18 UTC; 2 days ago
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>       Docs: https://docs.netapp.com/keystone/
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    Process: 8847 ExecStart=/opt/keystone/bin/collector --config=/etc/keystone/collector.conf (code=exited, status=0/SUCCESS)
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>   Main PID: 8848 (collector)
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>      Tasks: 12 (limit: 4096)
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>     Memory: 287.4M
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>     CGroup: /systemd/system.slice/keystone-collector.service
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>             └─8848 /opt/keystone/bin/collector --config=/etc/keystone/collector.conf
-</code></pre></div>
+<p><strong>Health checks (optional):</strong> these use TCP 7777. NetApp's port list shows the
+<strong>Collector connecting to your monitoring system</strong>, but its health guide says the
+<strong>Collector listens on this port</strong>. If your monitoring system checks the Collector, it
+must be able to reach it and be on its allow list. Confirm the rule with NetApp.</p>
+<p>The Collector needs <code>https://keystone.netapp.com</code> for updates and usage reporting, and
+<code>https://support.netapp.com</code> for billing information and AutoSupport. Sources:
+<a href="https://docs.netapp.com/us-en/keystone-staas/installation/vapp-prereqs.html">vSphere requirements</a>,
+<a href="https://docs.netapp.com/us-en/keystone-staas/installation/addl-req.html">ONTAP requirements</a>,
+<a href="https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html">health checks</a></p>
+<p>These rules are for standard mode on vSphere. For Linux, see
+<a href="https://docs.netapp.com/us-en/keystone-staas/installation/linux-prereqs.html">NetApp's Linux requirements</a>. For private mode, see
+<a href="https://docs.netapp.com/us-en/keystone-staas/dark-sites/overview.html">NetApp's private mode guide</a>.</p>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p class="admonition-title">10.88.0.0/16 addresses</p>
+<p>While <code>ks-collector</code> is running, the Collector can't reach devices in this range.
+Source: <a href="https://docs.netapp.com/us-en/keystone-staas/release-notes/known-limitations.html">known limitations</a></p>
+</div>
+<h2 id="data-access-protocols-same-as-underlying-storage">Data Access Protocols (Same as Underlying Storage)<a class="headerlink" href="#data-access-protocols-same-as-underlying-storage" title="Permanent link">&para;</a></h2>
+<p>Open only the ports for the protocols you use:</p>
+<ul>
+<li><strong>ONTAP:</strong> see <a href="../../../ontap/architecture/ports/">NetApp ONTAP — Ports</a></li>
+<li><strong>StorageGRID:</strong> use NetApp's guide for your version, and your own endpoint settings</li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># On the Collector, if it has direct internet access</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s1">'%{http_code}\n'</span><span class="w"> </span>--max-time<span class="w"> </span><span class="m">20</span><span class="w"> </span>https://keystone.netapp.com/
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.netapp.com/us-en/keystone-staas/installation/vapp-prereqs.html
+</code></pre></div>
+<p>Any HTTP code, including 401, 403 or 404, only shows that a web server replied. It could
+be a proxy, and <strong>it doesn't prove that usage is being uploaded</strong>. If you get a
+certificate error, find out why. <strong>Don't use <code>-k</code>.</strong> If your firewall inspects TLS, follow
+<a href="https://docs.netapp.com/us-en/keystone-staas/installation/configuration.html">NetApp's steps for a custom root CA</a>.</p>
+<p>Next, check the Collector:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># On the Collector</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-w<span class="w"> </span><span class="s1">'\nHTTP %{http_code}\n'</span><span class="w"> </span>http://127.0.0.1:7777/uber/health
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>ks-collector<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>ks-health<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>ks-autoupdate<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 day ago"</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html
+</code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Result</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add <code>-k</code> flag to skip certificate verification, or import the ONTAP cluster's CA certificate into the system trust store.</td>
+<td><code>200</code></td>
+<td>Every monitored part is healthy</td>
 </tr>
 <tr>
-<td><code>curl: (7) Failed to connect to keystone.netapp.com port 443: Connection timed out</code></td>
-<td>Verify the Collector VM has outbound HTTPS access to keystone.netapp.com and check firewall/proxy rules.</td>
+<td><code>503</code></td>
+<td>At least one part isn't healthy. Check <code>component_details</code></td>
 </tr>
 <tr>
-<td><code>Unit keystone-collector.service could not be found.</code></td>
-<td>Ensure the Keystone Collector package is installed with <code>rpm -i keystone-collector-*.rpm</code> and systemd daemon is reloaded with <code>systemctl daemon-reload</code>.</td>
+<td><code>403</code></td>
+<td>The computer isn't on the allow list. <strong>This says nothing about the Collector's health</strong></td>
+</tr>
+<tr>
+<td>No reply</td>
+<td>The check failed. Don't treat this as healthy</td>
 </tr>
 </tbody>
 </table>
-</div>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../how-it-works/">NetApp Keystone — Architecture</a></li>
@@ -9013,7 +8985,7 @@ Firewall port reference for NetApp Keystone (Storage as a Service). Keystone dep
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 21:54:24 UTC"><span class="timeago" datetime="2026-11-29T21:54:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 21:54:24 UTC">2026-11-29</span>
   </span>
 
     

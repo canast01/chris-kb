@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="NetApp Keystone health checks: subscription capacity consumption review via Keystone portal, latency SLA compliance, and Active IQ Unified Manager alerts.">
+        <meta name="description" content="Read-only checks for the Keystone Collector, usage, burst and alerts.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Keystone — Health Checks", "url": "https://chrisanastasiadis.com/storage/products/netapp/keystone/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NetApp Keystone health checks: subscription capacity consumption review via Keystone portal, latency SLA compliance, and Active IQ Unified Manager alerts.", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Keystone — Health Checks", "url": "https://chrisanastasiadis.com/storage/products/netapp/keystone/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Read-only checks for the Keystone Collector, usage, burst and alerts.", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Keystone — Health Checks - Chris KB" />
-<meta property="og:description" content="NetApp Keystone health checks: subscription capacity consumption review via Keystone portal, latency SLA compliance, and Active IQ Unified Manager alerts." />
+<meta property="og:description" content="Read-only checks for the Keystone Collector, usage, burst and alerts." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/keystone/operations/health-checks.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/keystone/operations/health-checks/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Keystone — Health Checks - Chris KB" />
-<meta property="twitter:description" content="NetApp Keystone health checks: subscription capacity consumption review via Keystone portal, latency SLA compliance, and Active IQ Unified Manager alerts." />
+<meta property="twitter:description" content="Read-only checks for the Keystone Collector, usage, burst and alerts." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/keystone/operations/health-checks.png" />
 </head>
   
@@ -2549,10 +2549,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#daily-checks" class="md-nav__link">
+  <a href="#collector-health-commands" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Daily Checks
+        Collector Health Commands
       
     </span>
   </a>
@@ -2571,10 +2571,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#collector-health-commands" class="md-nav__link">
+  <a href="#ontap-capacity" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Collector Health Commands
+        ONTAP capacity
       
     </span>
   </a>
@@ -2582,54 +2582,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ontap-health-commands" class="md-nav__link">
+  <a href="#weekly-review" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ONTAP Health Commands
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#capacity-and-burst-health" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Capacity and Burst Health
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#burst-threshold-escalation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Burst Threshold Escalation
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#weekly-health-review" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Weekly Health Review
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#health-check-output-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Health Check Output Reference
+        Weekly review
       
     </span>
   </a>
@@ -8965,493 +8921,122 @@
 
 <h1 id="keystone-health-checks">Keystone — Health Checks<a class="headerlink" href="#keystone-health-checks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-NetApp Keystone health checks: subscription capacity consumption review via Keystone portal, latency SLA compliance, and Active IQ Unified Manager alerts.
+Read-only checks for the Keystone Collector, usage, burst and alerts.
 
 *Applies to: Keystone STaaS*
 </div>
 
+<p><img alt="Keystone — Health Checks diagram: Collector health, Upload logs, Dashboard usage, Alerts and cases" src="kroki-generated-a18713e8-4dd6-36ed-a621-863ba71f6970.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> safe to run during business hours unless a step is marked ⚠ (causes interruption)</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Agreement:</strong> your Keystone agreement and who runs the service decide what applies to you</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Changes:</strong> get approval, and check with your KSM (Keystone Success Manager) or partner</li>
+<li><strong>Testing:</strong> these steps follow NetApp's docs, but <strong>weren't run on a real Keystone system</strong></li>
 </ul>
 <hr />
 <h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Service health</strong> — Keystone customer portal → Dashboard — check overall service status</li>
-<li><strong>Consumed capacity</strong> — verify consumed capacity vs committed capacity per service tier</li>
-<li><strong>Burst usage</strong> — check if burst capacity is being consumed — flag if sustained above committed</li>
-<li><strong>SLA compliance</strong> — verify performance metrics (IOPS, latency) meet contracted SLA</li>
-<li><strong>Open support cases</strong> — review any open cases affecting Keystone service delivery</li>
-<li><strong>Billing alerts</strong> — check for any threshold alerts from the Keystone portal</li>
+<li>Check the Collector's health and logs using the commands below.</li>
+<li>Look for a recent upload that returned <code>201 Created</code>.</li>
+<li>In NetApp Console, check that usage is up to date for <strong>every subscription you expect</strong>.</li>
+<li>Compare usage with your committed capacity and burst limit.</li>
+<li>Review alerts, performance and open cases.</li>
 </ol>
-<hr />
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
-<p><img alt="Daily Checks" src="../../../../../../assets/storage-netapp-keystone-hc-daily-checks.svg" /></p>
+<p>A missing subscription, missing usage or a failed check is <strong>UNKNOWN, not healthy</strong>. Use
+your own limits for how old usage can be. NetApp's guides used here don't give one.</p>
+<h2 id="collector-health-commands">Collector Health Commands<a class="headerlink" href="#collector-health-commands" title="Permanent link">&para;</a></h2>
+<p>Run these on the Collector:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># On the Collector</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-w<span class="w"> </span><span class="s1">'\nHTTP %{http_code}\n'</span><span class="w"> </span>http://127.0.0.1:7777/uber/health
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>ks-collector<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>ks-health<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>ks-autoupdate<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 day ago"</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>200</code></td>
+<td>Every monitored part is healthy</td>
+</tr>
+<tr>
+<td><code>503</code></td>
+<td>At least one part isn't healthy. Check <code>component_details</code></td>
+</tr>
+<tr>
+<td><code>403</code></td>
+<td>The computer isn't on the allow list. <strong>This says nothing about the Collector's health</strong></td>
+</tr>
+<tr>
+<td>No reply</td>
+<td>The check failed. Don't treat this as healthy</td>
+</tr>
+</tbody>
+</table>
+<p>The old <code>keystone-collector</code> service name isn't in NetApp's list of log services. Source:
+<a href="https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html">health and logs</a></p>
+<h2 id="health-check-criteria">Health Check Criteria<a class="headerlink" href="#health-check-criteria" title="Permanent link">&para;</a></h2>
+<ul>
+<li>[ ] The Collector returns <code>200</code>, and recent uploads returned <code>201 Created</code></li>
+<li>[ ] Every expected subscription and service level is listed with up-to-date usage</li>
+<li>[ ] Usage above committed capacity is expected, and <strong>nothing is above the burst limit</strong></li>
+<li>[ ] Alert monitors cover every subscription and notify the right people</li>
+<li>[ ] Performance is checked against <a href="../../service-levels/">NetApp's rules</a></li>
+<li>[ ] Open cases and <a href="https://docs.netapp.com/us-en/keystone-staas/release-notes/known-issues.html">known issues</a> have been reviewed</li>
+</ul>
+<p>A missing QoS policy <strong>doesn't prove that a volume is billed incorrectly</strong>. Don't change
+QoS policies because of the old checks.</p>
+<h2 id="ontap-capacity">ONTAP capacity<a class="headerlink" href="#ontap-capacity" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># On the ONTAP cluster</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>volume<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>size,used,percent-used,size-used-by-snapshots
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/volume-show.html
+</code></pre></div>
+<p>Use these to find large volumes and low free space. <strong>They don't calculate your bill.</strong></p>
+<h2 id="weekly-review">Weekly review<a class="headerlink" href="#weekly-review" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Check</th>
-<th>Command</th>
-<th>Notes</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Verify Keystone Collector service is running</td>
-<td><code>systemctl status keystone-collector</code></td>
-<td>Service must show <code>active (running)</code></td>
+<td>Usage is growing</td>
+<td>Check <strong>Consumption trend</strong>. The forecast may show a <strong>false drop</strong>, so don't rely on it alone</td>
 </tr>
 <tr>
-<td>Check last successful telemetry timestamp</td>
-<td><code>journalctl -u keystone-collector -n 50 \| grep -i "collection\|reported\|error"</code></td>
-<td>Timestamp should be within the last hour</td>
+<td>Burst is increasing</td>
+<td>Find the cause, then ask your KSM about your options</td>
 </tr>
 <tr>
-<td>Review BlueXP Keystone dashboard</td>
-<td>Navigate to BlueXP → Digital Wallet → Keystone Subscriptions</td>
-<td>Check consumed vs. committed per tier</td>
+<td>The invoice looks wrong</td>
+<td>Save the report for the same dates, then contact your KSM</td>
 </tr>
 <tr>
-<td>Check burst usage</td>
-<td>Review BlueXP dashboard burst panel</td>
-<td>Flag if burst &gt; 10% above committed on any tier</td>
-</tr>
-<tr>
-<td>Verify AQoS policy assignments</td>
-<td><code>volume show -fields qos-policy-group</code> on ONTAP cluster</td>
-<td>No blank QoS policy groups on Keystone volumes</td>
-</tr>
-<tr>
-<td>Confirm API endpoint reachability from Collector</td>
-<td><code>curl -sk https://keystone.netapp.com</code> from Collector VM</td>
-<td>Must receive HTTP 200 or 401 (reachable)</td>
-</tr>
-<tr>
-<td>Review Collector error log</td>
-<td><code>sudo tail -50 /var/log/keystone-collector/keystone-collector.log</code></td>
-<td>Look for <code>ERROR</code> or <code>WARN</code> entries</td>
+<td>The subscription ends soon</td>
+<td>Check the end date and auto-renewal status</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="health-check-criteria">Health Check Criteria<a class="headerlink" href="#health-check-criteria" title="Permanent link">&para;</a></h2>
-<p><img alt="Health Check Criteria" src="../../../../../../assets/storage-netapp-keystone-hc-health-check-criteria.svg" /></p>
-<p>A healthy Keystone environment meets all of the following:</p>
-<ul>
-<li>[ ] Keystone Collector service is <code>active (running)</code> — not failed, activating, or stopped</li>
-<li>[ ] Last successful telemetry collection is within the past 1 hour (or within the expected polling interval for your configuration)</li>
-<li>[ ] No <code>ERROR</code>-level entries in the Collector log in the last 24 hours</li>
-<li>[ ] BlueXP Keystone dashboard data is current — not stale from a previous day</li>
-<li>[ ] No service-level SLA breach notifications active (availability, latency, IOPS/TB)</li>
-<li>[ ] All Keystone-managed volumes have an AQoS adaptive policy-group assigned — no unclassified volumes</li>
-<li>[ ] Burst usage across all tiers is within acceptable range — not approaching the burst limit defined in the subscription</li>
-<li>[ ] No open Keystone support incidents with P1 or P2 severity</li>
-</ul>
-<hr />
-<h2 id="collector-health-commands">Collector Health Commands<a class="headerlink" href="#collector-health-commands" title="Permanent link">&para;</a></h2>
-<p><img alt="Collector Health Commands" src="../../../../../../assets/storage-netapp-keystone-hc-collector-health-commands.svg" /></p>
-<p>Run these commands on the Keystone Collector VM (SSH access required):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check Keystone Collector service status (systemd)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>status<span class="w"> </span>keystone-collector
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Expected: Active: active (running) since &lt;timestamp&gt;</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Uptime should reflect continuous operation without recent restarts</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># View recent Collector logs — look for successful collection timestamps</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>keystone-collector<span class="w"> </span>-n<span class="w"> </span><span class="m">100</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Look for lines containing: "collection complete", "data reported", "telemetry sent"</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Tail the Collector log file directly</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>sudo<span class="w"> </span>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/keystone-collector/keystone-collector.log
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Check for ERROR or WARN entries in the last 24 hours</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>keystone-collector<span class="w"> </span>--since<span class="w"> </span><span class="s2">"24 hours ago"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"ERROR|WARN|FAIL|exception"</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Test Collector connectivity to NetApp Keystone endpoint</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"HTTP %{http_code}\n"</span><span class="w"> </span>https://keystone.netapp.com
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># Expected: HTTP 200 or HTTP 401 (reachable; 401 is auth-required, which confirms network path is open)</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1"># Check if a proxy is configured for the Collector (if your environment requires one)</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>sudo<span class="w"> </span>cat<span class="w"> </span>/etc/keystone-collector/config.conf<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>proxy
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>● keystone-collector.service - NetApp Keystone Collector
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>     Loaded: loaded (/etc/systemd/system/keystone-collector.service; enabled; vendor preset: enabled)
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>     Active: active (running) since Thu 2024-01-18 14:32:15 UTC; 45 days 3h ago
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>       Docs: https://docs.netapp.com/keystone
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>     Process: 8742 ExecStart=/usr/local/bin/keystone-collector (code=exited, status=0/SUCCESS)
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    Main PID: 8743 (keystone-collec)
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>       Tasks: 12 (limit: 4915)
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>      Memory: 287.4M
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>      CGroup: /system.slice/keystone-collector.service
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>              └─8743 /usr/local/bin/keystone-collector --config /etc/keystone-collector/config.conf
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>Jan 18 16:45:22 ks-collector-01 keystone-collector[8743]: [INFO] collection complete for cluster prod-cluster-01 (uuid: a7f3c2e1-9b4d-4f2a-8c6e-1d5b9a2f4e7c)
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>Jan 18 16:45:23 ks-collector-01 keystone-collector[8743]: [INFO] data reported successfully to keystone.netapp.com
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>Jan 18 16:46:01 ks-collector-01 keystone-collector[8743]: [INFO] telemetry sent: 2847 metrics, 156 KB payload
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>Jan 18 17:15:44 ks-collector-01 keystone-collector[8743]: [INFO] next collection scheduled in 30 minutes
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>Jan 18 17:45:22 ks-collector-01 keystone-collector[8743]: [INFO] collection complete for cluster prod-cluster-02 (uuid: b2e8d4f9-c1a3-4e5b-9d7f-2a6c8b3e1f9a)
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>2024-01-18T17:45:23.456Z [INFO] Keystone Collector v4.2.1 operational
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>2024-01-18T17:45:24.123Z [INFO] Connected to NetApp Keystone API endpoint
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>2024-01-18T17:45:25.789Z [INFO] Cluster inventory: 2 clusters, 47 nodes, 312 volumes
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>2024-01-18T17:45:26.234Z [INFO] Last successful collection: 2024-01-18 17:45:22 UTC
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>HTTP 200
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>proxy_host=proxy.corp.local
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>proxy_port=8080
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>proxy_username=keystone_svc
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (7) Failed to connect to keystone.netapp.com port 443: Connection timed out</code></td>
-<td>Verify network connectivity and firewall rules allow outbound HTTPS to keystone.netapp.com, or confirm proxy settings in config.conf if required.</td>
-</tr>
-<tr>
-<td><code>[ERROR] Failed to authenticate: Invalid API key or certificate expired</code></td>
-<td>Regenerate or renew the Keystone API credentials in /etc/keystone-collector/config.conf and restart the service with <code>sudo systemctl restart keystone-collector</code>.</td>
-</tr>
-<tr>
-<td>**`[WARN] Collection failed</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="ontap-health-commands">ONTAP Health Commands<a class="headerlink" href="#ontap-health-commands" title="Permanent link">&para;</a></h2>
-<p><img alt="ONTAP Health Commands" src="../../../../../../assets/storage-netapp-keystone-hc-ontap-health-commands.svg" /></p>
-<p>Run these commands on the ONTAP cluster backing the Keystone subscription:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Verify AQoS adaptive policy-groups exist for all Keystone service levels</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>qos<span class="w"> </span>adaptive-policy-group<span class="w"> </span>show
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Check all volumes and their QoS policy-group assignments</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>volume<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>vserver,volume,qos-policy-group
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Identify volumes with no QoS policy-group (unclassified — billing risk)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>volume<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>vserver,volume,qos-policy-group<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">" - "</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Any volume showing "-" in the qos-policy-group column is unclassified</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Confirm ONTAP cluster is reachable from the Collector VM</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># (run from the Collector VM)</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>curl<span class="w"> </span>-sk<span class="w"> </span>https://&lt;cluster-mgmt-lif&gt;/api/cluster<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># Verify cluster name and ONTAP version in the response</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># Review logical used capacity per volume (what Keystone measures for billing)</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>volume<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>size,used,logical-used,percent-used
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="c1"># Check aggregate-level free space (must remain adequate for Keystone provisioning)</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>size,used,available,percent-used
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="c1"># View QoS workload statistics for Keystone service level tiers</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>qos<span class="w"> </span>statistics<span class="w"> </span>performance<span class="w"> </span>show
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Vserver         Policy Group Name
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>--------------- --------------------------------------------------
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>cluster1        aqos_premium
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>cluster1        aqos_standard
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>cluster1        aqos_bronze
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Vserver         Volume                 QoS Policy Group
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>--------------- ---------------------- --------------------------------------------------
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>svm_prod        vol_db_01              aqos_premium
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>svm_prod        vol_app_02             aqos_standard
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>svm_prod        vol_archive_03         aqos_bronze
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>svm_dev         vol_test_04            -
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>svm_dev         vol_scratch_05         -
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>svm_prod        vol_db_01              aqos_premium
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>svm_prod        vol_app_02             aqos_standard
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>svm_prod        vol_archive_03         aqos_bronze
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>svm_dev         vol_test_04            -
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>svm_dev         vol_scratch_05         -
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>{
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>  "records": [
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>    {
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>      "name": "cluster1-prod",
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>      "version": {
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>        "full": "9.13.1",
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>        "generation": 9,
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>        "major": 13,
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>        "minor": 1
-<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>      },
-<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>      "uuid": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
-<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>    }
-<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>  ],
-<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>  "num_records": 1
-<a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a>}
-<a id="__codelineno-3-36" name="__codelineno-3-36" href="#__codelineno-3-36"></a>
-<a id="__codelineno-3-37" name="__codelineno-3-37" href="#__codelineno-3-37"></a>Vserver         Volume                 Size       Used       Logical Used  Percent Used
-<a id="__codelineno-3-38" name="__codelineno-3-38" href="#__codelineno-3-38"></a>--------------- ---------------------- ---------- ---------- ------------- -----------
-<a id="__codelineno-3-39" name="__codelineno-3-39" href="#__codelineno-3-39"></a>svm_prod        vol_db_01              500GB      425GB      398GB         85%
-<a id="__codelineno-3-40" name="__codelineno-3-40" href="#__codelineno-3-40"></a>svm_prod        vol_app_02             1TB        680GB      612GB         68%
-<a id="__codelineno-3-41" name="__codelineno-3-41" href="#__codelineno-3-41"></a>svm_prod        vol_archive_03         2TB        1.2TB      1.1TB         60%
-<a id="__codelineno-3-42" name="__codelineno-3-42" href="#__codelineno-3-42"></a>svm_dev         vol_test_04            250GB      180GB      165GB         72%
-<a id="__codelineno-3-43" name="__codelineno-3-43" href="#__codelineno-3-43"></a>svm_dev         vol_scratch_05         100GB      45GB       38GB          45%
-<a id="__codelineno-3-44" name="__codelineno-3-44" href="#__codelineno-3-44"></a>
-<a id="__codelineno-3-45" name="__codelineno-3-45" href="#__codelineno-3-45"></a>Aggregate       Size       Used       Available  Percent Used
-<a id="__codelineno-3-46" name="__codelineno-3-46" href="#__codelineno-3-46"></a>--------------- ---------- ---------- ---------- -----------
-<a id="__codelineno-3-47" name="__codelineno-3-47" href="#__codelineno-3-47"></a>aggr_ssd_01     10TB       7.2TB      2.8TB      72%
-<a id="__codelineno-3-48" name="__codelineno-3-48" href="#__codelineno-3-48"></a>aggr_ssd_02     10TB       6.5TB      3.5TB      65%
-<a id="__codelineno-3-49" name="__codelineno-3-49" href="#__codelineno-3-49"></a>aggr_sas_01     20TB       14.3TB     5.7TB      71%
-<a id="__codelineno-3-50" name="__codelineno-3-50" href="#__codelineno-3-50"></a>
-<a id="__codelineno-3-51" name="__codelineno-3-51" href="#__codelineno-3-51"></a>Node            Workload               Ops/sec    Latency(ms)  Throughput(MB/s)
-<a id="__codelineno-3-52" name="__codelineno-3-52" href="#__codelineno-3-52"></a>--------------- ---------------------- ---------- ------------ ----------------
-<a id="__codelineno-3-53" name="__codelineno-3-53" href="#__codelineno-3-53"></a>cluster1-01     aqos_premium           8542       2.1          425
-<a id="__codelineno-3-54" name="__codelineno-3-54" href="#__codelineno-3-54"></a>cluster1-01     aqos_standard          12156      4.3          680
-<a id="__codelineno-3-55" name="__codelineno-3-55" href="#__codelineno-3-55"></a>cluster1-01     aqos_bronze            3421       8.7          185
-<a id="__codelineno-3-56" name="__codelineno-3-56" href="#__codelineno-3-56"></a>cluster1-02     aqos_premium           7834       2.3          398
-<a id="__codelineno-3-57" name="__codelineno-3-57" href="#__codelineno-3-57"></a>cluster1-02     aqos_standard          11203      4.5          612
-<a id="__codelineno-3-58" name="__codelineno-3-58" href="#__codelineno-3-58"></a>cluster1-02     aqos_bronze            2987       9.1          168
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command not found: qos</code></td>
-<td>Ensure you are connected to the ONTAP cluster management LIF via SSH or the ONTAP CLI, not a local shell.</td>
-</tr>
-<tr>
-<td>**`curl: (60) SSL certificate problem: self signed certificate</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="capacity-and-burst-health">Capacity and Burst Health<a class="headerlink" href="#capacity-and-burst-health" title="Permanent link">&para;</a></h2>
-<p><img alt="Capacity and Burst Health" src="../../../../../../assets/storage-netapp-keystone-hc-capacity-and-burst-health.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check current consumed vs. committed via the Keystone REST API</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># (replace with your actual subscription ID and token)</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nv">SUBSCRIPTION_ID</span><span class="o">=</span><span class="s2">"KS-XXXXX"</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nv">TOKEN</span><span class="o">=</span><span class="s2">"&lt;your-api-token&gt;"</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"https://api.activeiq.netapp.com/v1/keystone/subscriptions/</span><span class="si">${</span><span class="nv">SUBSCRIPTION_ID</span><span class="si">}</span><span class="s2">/usage"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">    </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="s2">import sys, json</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="s2">data = json.load(sys.stdin)</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="s2">for tier in data.get('service_levels', data.get('tiers', [])):</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="s2">    name      = tier.get('name', 'unknown')</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="s2">    committed = float(tier.get('committed_tib', tier.get('committed', 0)))</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="s2">    consumed  = float(tier.get('consumed_tib',  tier.get('consumed',  0)))</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="s2">    burst     = float(tier.get('burst_tib',     tier.get('burst',     0)))</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="s2">    pct       = (consumed / committed * 100) if committed &gt; 0 else 0</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="s2">    status    = 'BURST' if consumed &gt; committed else ('WARN' if pct &gt;= 90 else 'OK')</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="s2">    print(f'{status:6s}  {name:20s}  {consumed:8.2f} / {committed:8.2f} TiB  ({pct:.1f}%  burst={burst:.2f} TiB)')</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="s2">"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>OK        Standard                   1245.50 /    2000.00 TiB  (62.3%  burst=0.00 TiB)
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>WARN      Premium                    1890.75 /    2000.00 TiB  (94.5%  burst=125.30 TiB)
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>BURST     Extreme                    2150.25 /    2000.00 TiB  (107.5%  burst=150.25 TiB)
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>OK        Archive                     450.10 /    1000.00 TiB  (45.0%  burst=0.00 TiB)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (6) Could not resolve host: api.activeiq.netapp.com</code></td>
-<td>Verify network connectivity and DNS resolution; check if your firewall allows HTTPS outbound to NetApp's ActiveIQ API endpoint.</td>
-</tr>
-<tr>
-<td><code>{"error": "Unauthorized", "code": 401}</code></td>
-<td>Confirm your API token is valid and not expired; regenerate a new token from your NetApp ActiveIQ account settings.</td>
-</tr>
-<tr>
-<td><code>KeyError: 'service_levels'</code></td>
-<td>Adjust the JSON parsing logic to match your API response structure; verify the correct field names by running <code>curl ... | python3 -m json.tool</code> to inspect the actual response.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="burst-threshold-escalation">Burst Threshold Escalation<a class="headerlink" href="#burst-threshold-escalation" title="Permanent link">&para;</a></h2>
-<p><img alt="Burst Threshold Escalation" src="../../../../../../assets/storage-netapp-keystone-hc-burst-threshold-escalation.svg" /></p>
-<table>
-<thead>
-<tr>
-<th>Consumed vs. Committed</th>
-<th>Status</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>&lt; 80% of committed</td>
-<td>Normal</td>
-<td>No action</td>
-</tr>
-<tr>
-<td>80–89% of committed</td>
-<td>Warning</td>
-<td>Review growth trend; consider capacity amendment request</td>
-</tr>
-<tr>
-<td>90–99% of committed</td>
-<td>Near-burst</td>
-<td>Initiate capacity amendment process; notify KSM</td>
-</tr>
-<tr>
-<td>&gt; 100% of committed (burst active)</td>
-<td>Burst billing active</td>
-<td>Identify source of overconsumption; decommission unused volumes; expedite amendment</td>
-</tr>
-<tr>
-<td>Approaching burst limit</td>
-<td>Critical</td>
-<td>Emergency amendment required; contact KSM immediately</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="weekly-health-review">Weekly Health Review<a class="headerlink" href="#weekly-health-review" title="Permanent link">&para;</a></h2>
-<p><img alt="Weekly Health Review" src="../../../../../../assets/storage-netapp-keystone-hc-weekly-health-review.svg" /></p>
-<p>Beyond the daily checks, perform these weekly:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Compare ONTAP volume logical usage vs. Keystone billing report</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># to identify any discrepancy between what ONTAP reports and what is billed</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>*<span class="w"> </span>-fields<span class="w"> </span>vserver,volume,logical-used<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-k3<span class="w"> </span>-rn<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Check snapshot usage on Keystone volumes — excessive snapshots consume committed capacity</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>*<span class="w"> </span>-volume<span class="w"> </span>*<span class="w"> </span>-fields<span class="w"> </span>vserver,volume,size<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-k4<span class="w"> </span>-rn<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Review QoS throttling events — volumes being throttled may indicate workloads</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># exceeding their service level IOPS ceiling</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>qos<span class="w"> </span>statistics<span class="w"> </span>performance<span class="w"> </span>show<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"0 IOPS"</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># Verify no new volumes were created without a QoS policy-group</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>volume<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>vserver,volume,qos-policy-group<span class="w"> </span>-state<span class="w"> </span>online<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">" - "</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Vserver          Volume                  Logical-Used
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>===============  ======================  ============
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>prod-svm         data_prod_01            2.14TB
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>prod-svm         archive_vol_02          1.87TB
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>prod-svm         logs_analytics_03       1.56TB
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>dev-svm          test_workload_04        892GB
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>prod-svm         backup_staging_05       756GB
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>prod-svm         metrics_db_06           634GB
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>dev-svm          dev_scratch_07          521GB
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>...
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>Vserver          Volume                  Size
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>===============  ======================  ============
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>prod-svm         data_prod_01            287.3GB
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>prod-svm         archive_vol_02          156.8GB
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>prod-svm         logs_analytics_03       98.4GB
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>dev-svm          test_workload_04        67.2GB
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>prod-svm         backup_staging_05       54.1GB
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>...
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>Workload          Node              Throughput  IOPS      Latency
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>===============   ===============   ==========  ========  =======
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>sql_prod_lun      node-01           412MB/s     8847      2.1ms
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>nfs_analytics     node-02           287MB/s     6234      3.4ms
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>iscsi_backup      node-01           156MB/s     3421      5.7ms
-<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>
-<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>prod-svm         data_prod_01       -
-<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>prod-svm         archive_vol_02     -
-<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a>dev-svm          test_workload_04   -
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command not found: volume</code></td>
-<td>Ensure you are connected to the ONTAP cluster via SSH or the ONTAP CLI, not a Linux shell.</td>
-</tr>
-<tr>
-<td><code>Error: No matching volumes found</code></td>
-<td>Verify that volumes exist on the cluster and that the vserver name is correct using <code>vserver show</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="health-check-output-reference">Health Check Output Reference<a class="headerlink" href="#health-check-output-reference" title="Permanent link">&para;</a></h2>
-<p><img alt="Health Check Output Reference" src="../../../../../../assets/storage-netapp-keystone-hc-health-check-output-reference.svg" /></p>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Healthy Value</th>
-<th>Investigate If</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Collector systemd status</td>
-<td><code>active (running)</code></td>
-<td><code>failed</code>, <code>inactive</code>, or recent restarts</td>
-</tr>
-<tr>
-<td>Last collection timestamp</td>
-<td>&lt; 1 hour ago</td>
-<td>&gt; 2 hours without a successful collection</td>
-</tr>
-<tr>
-<td>Collector log ERROR entries</td>
-<td>0 in last 24h</td>
-<td>Any ERROR in last 24h</td>
-</tr>
-<tr>
-<td>BlueXP data freshness</td>
-<td>Current day</td>
-<td>Shows yesterday's data or older</td>
-</tr>
-<tr>
-<td>Volumes with no QoS policy</td>
-<td>0</td>
-<td>Any online Keystone volume without a policy</td>
-</tr>
-<tr>
-<td>Burst status</td>
-<td>0% on all tiers</td>
-<td>Any tier &gt; 90% consumed</td>
-</tr>
-<tr>
-<td>ONTAP cluster reachable from Collector</td>
-<td>HTTP 200/401</td>
-<td>HTTP 000 (connection failure) or HTTP 500</td>
-</tr>
-</tbody>
-</table>
-<hr />
+<p>For automated checks, see <a href="../../scripts/">Scripts</a>. Sources:
+<a href="https://docs.netapp.com/us-en/keystone-staas/integrations/consumption-tab.html">usage trends</a>,
+<a href="https://docs.netapp.com/us-en/keystone-staas/release-notes/known-issues.html">known issues</a></p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>The Collector returns <code>200</code>, and its log shows successful uploads</li>
+<li>The dashboard shows usage dated after the change</li>
+<li>Subscriptions, service levels and committed capacity match your agreement</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9481,7 +9066,7 @@ NetApp Keystone health checks: subscription capacity consumption review via Keys
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 21:54:24 UTC"><span class="timeago" datetime="2026-11-29T21:54:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 21:54:24 UTC">2026-11-29</span>
   </span>
 
     

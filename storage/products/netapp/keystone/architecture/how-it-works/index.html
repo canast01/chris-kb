@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How It Works reference covering Overview, STaaS Consumption Model, Capacity Management Thresholds.">
+        <meta name="description" content="How Keystone is run, how usage is collected and how billing works.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Keystone — How It Works", "url": "https://chrisanastasiadis.com/storage/products/netapp/keystone/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How It Works reference covering Overview, STaaS Consumption Model, Capacity Management Thresholds.", "dateModified": "2026-07-13", "datePublished": "2026-05-12"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Keystone — How It Works", "url": "https://chrisanastasiadis.com/storage/products/netapp/keystone/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Keystone is run, how usage is collected and how billing works.", "dateModified": "2026-11-29", "datePublished": "2026-05-12"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Keystone — How It Works - Chris KB" />
-<meta property="og:description" content="How It Works reference covering Overview, STaaS Consumption Model, Capacity Management Thresholds." />
+<meta property="og:description" content="How Keystone is run, how usage is collected and how billing works." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/keystone/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/keystone/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Keystone — How It Works - Chris KB" />
-<meta property="twitter:description" content="How It Works reference covering Overview, STaaS Consumption Model, Capacity Management Thresholds." />
+<meta property="twitter:description" content="How Keystone is run, how usage is collected and how billing works." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/keystone/architecture/how-it-works.png" />
 </head>
   
@@ -2078,10 +2078,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#staas-consumption-model" class="md-nav__link">
+  <a href="#who-runs-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        STaaS Consumption Model
+        Who runs it
       
     </span>
   </a>
@@ -2089,10 +2089,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#service-tiers-and-performance-slas" class="md-nav__link">
+  <a href="#service-levels" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Service Tiers and Performance SLAs
+        Service levels
       
     </span>
   </a>
@@ -2100,10 +2100,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#consumption-and-billing-model" class="md-nav__link">
+  <a href="#billing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Consumption and Billing Model
+        Billing
       
     </span>
   </a>
@@ -2111,10 +2111,38 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#keystone-collector-and-telemetry" class="md-nav__link">
+  <a href="#how-usage-is-collected" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Keystone Collector and Telemetry
+        How usage is collected
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="How usage is collected">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#private-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Private mode
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dashboards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dashboards
       
     </span>
   </a>
@@ -2122,21 +2150,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#data-management-with-bluexp" class="md-nav__link">
+  <a href="#hardware-changes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Data Management with BlueXP
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#evergreen-storage-hardware-refresh" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Evergreen Storage (Hardware Refresh)
+        Hardware changes
       
     </span>
   </a>
@@ -8809,100 +8826,130 @@
 
 <h1 id="keystone-how-it-works">Keystone — How It Works<a class="headerlink" href="#keystone-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-How It Works reference covering Overview, STaaS Consumption Model, Capacity Management Thresholds.
+How Keystone is run, how usage is collected and how billing works.
 
 *Applies to: Keystone STaaS*
 </div>
 <p><img alt="Keystone — How It Works" src="../../../../../../assets/storage-netapp-keystone-architecture-how-it-works.svg" /></p>
-<p><img alt="Keystone — How It Works diagram: Customer, Keystone Portal (NetApp cloud), OpsRamp (monitoring agent), ONTAP / StorageGRID (on-prem hardware), NetApp SRE Team" src="kroki-generated-d6507c0e-543b-3be1-a68a-c09e5e320112.svg" /></p>
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>NetApp Keystone is a Storage as a Service (STaaS) subscription that delivers on-premises NetApp hardware — AFF/FAS for block and file, StorageGRID for object — on an OpEx consumption model. NetApp installs, owns, and manages the hardware at the customer's data center or colocation facility. The customer commits to a minimum capacity per service tier and pays for committed capacity plus burst usage above the commitment. A Keystone Collector agent reports consumption telemetry to NetApp for billing.</p>
-<h2 id="staas-consumption-model">STaaS Consumption Model<a class="headerlink" href="#staas-consumption-model" title="Permanent link">&para;</a></h2>
-<p><img alt="STaaS Consumption Model diagram: NetApp ONTAP (on-premises / colocation), NetApp Keystone (STaaS portal), Committed Capacity Tier, Burst Capacity (on-demand)" src="kroki-generated-1ebe07ff-3ba2-302c-9d8c-d3b8b87d03b1.svg" /></p>
-<h2 id="service-tiers-and-performance-slas">Service Tiers and Performance SLAs<a class="headerlink" href="#service-tiers-and-performance-slas" title="Permanent link">&para;</a></h2>
-<p>Keystone offers four named service tiers, each with a committed latency SLA and a minimum IOPS/TB guarantee. The tier is selected per volume at provisioning time.</p>
+<p>NetApp Keystone STaaS is a storage subscription. You choose the type of storage and its
+<strong>performance service levels</strong> (PSLs), then pay for the capacity you commit to and any
+extra usage, called <strong>burst</strong>. It's available for:</p>
+<ul>
+<li><strong>Your site:</strong> unified, block-optimized, AFX and object storage</li>
+<li><strong>The cloud:</strong> Cloud Volumes ONTAP. You buy its compute, storage and network services
+  from your cloud provider</li>
+</ul>
+<p><img alt="Overview diagram: Storage systems, Usage collection, NetApp billing, Dashboard and invoices" src="kroki-generated-274160c0-9397-3011-ab0f-0452302aefe4.svg" /></p>
+<h2 id="who-runs-it">Who runs it<a class="headerlink" href="#who-runs-it" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Tier</th>
-<th>Media</th>
-<th>Latency SLA</th>
-<th>Committed IOPS/TB</th>
-<th>Burst Allowance</th>
+<th>Model</th>
+<th>Who to ask</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Extreme</td>
-<td>NVMe (all-flash AFF A-series / C-series)</td>
-<td>&lt;1 ms average</td>
-<td>12,288</td>
-<td>Up to 2× committed</td>
+<td><strong>Customer-operated</strong></td>
+<td>Your own teams run the storage. Your contract says which requests go to NetApp</td>
 </tr>
 <tr>
-<td>Premium</td>
-<td>SSD (AFF A-series)</td>
-<td>&lt;2 ms average</td>
-<td>4,096</td>
-<td>Up to 2× committed</td>
+<td><strong>Partner-operated</strong></td>
+<td>A service provider or reseller is involved. Ask them which tasks they handle</td>
 </tr>
 <tr>
-<td>Performance</td>
-<td>SSD (AFF C-series / FAS hybrid)</td>
-<td>&lt;4 ms average</td>
-<td>2,048</td>
-<td>Up to 2× committed</td>
-</tr>
-<tr>
-<td>Standard</td>
-<td>HDD / hybrid (FAS)</td>
-<td>No strict latency SLA</td>
-<td>512</td>
-<td>Up to 2× committed</td>
+<td><strong>Keystone XaaS</strong></td>
+<td>A separate offering from NetApp partners. Ask your partner</td>
 </tr>
 </tbody>
 </table>
-<p>SLA metrics are monitored continuously by the Keystone Collector. If a committed SLA is breached for a sustained period, NetApp issues a service credit under the subscription agreement. Burst IOPS above the committed level are subject to availability and are not under SLA.</p>
-<h2 id="consumption-and-billing-model">Consumption and Billing Model<a class="headerlink" href="#consumption-and-billing-model" title="Permanent link">&para;</a></h2>
-<p>Keystone billing is capacity-based, not IOPS-based. The customer commits to a minimum capacity (TiB) per tier for the subscription term.</p>
+<p>Don't assume who patches, upgrades or monitors a system. Check your agreement. Source:
+<a href="https://docs.netapp.com/us-en/keystone-staas/concepts/operational-models.html">operational models</a></p>
+<h2 id="service-levels">Service levels<a class="headerlink" href="#service-levels" title="Permanent link">&para;</a></h2>
+<p>NetApp sets targets for each <strong>performance service level instance</strong> (PSLI). For unified
+and block-optimized storage, that's one HA pair. For AFX, it's one controller. These are
+targets, not guarantees. See <a href="../../service-levels/">Service Levels</a>.</p>
+<h2 id="billing">Billing<a class="headerlink" href="#billing" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Committed capacity</strong> — the contracted baseline. Billed at a flat monthly rate per TiB regardless of actual usage. If usage falls below committed, the committed charge still applies.</li>
-<li><strong>Burst capacity</strong> — usage above the committed threshold within any calendar month. Billed at a higher per-TiB rate, calculated from the high-water mark of burst consumption recorded during the month.</li>
-<li><strong>No upfront CapEx</strong> — NetApp owns the hardware. The customer pays a predictable monthly subscription fee, converting storage from a capital expenditure to an operating expenditure.</li>
-<li><strong>Flex scaling</strong> — committed capacity can be adjusted (usually up) at a subscription renewal or via a contract amendment; scale-down is subject to contract terms.</li>
+<li><strong>Committed capacity</strong> is billed in full, even if you use less</li>
+<li><strong>Burst</strong> depends on <strong>how much</strong> you go over and <strong>for how long</strong>, not your highest
+  usage that month. NetApp records usage at least every five minutes</li>
+<li><strong>The burst limit</strong> is 20% above your committed capacity by default. Unified and
+  block-optimized storage have 40% and 60% options</li>
 </ul>
-<h2 id="keystone-collector-and-telemetry">Keystone Collector and Telemetry<a class="headerlink" href="#keystone-collector-and-telemetry" title="Permanent link">&para;</a></h2>
-<p>The <strong>Keystone Collector</strong> is a lightweight Linux VM deployed in the customer's environment (typically on an existing VMware cluster). It has no direct control over ONTAP configuration — it is read-only for billing purposes.</p>
-<p><strong>Sizing:</strong> 2 vCPU, 8 GB RAM, 200 GB disk. Requires outbound TCP 443 to ONTAP management LIFs and to the NetApp cloud endpoint.</p>
-<p><strong>Telemetry collection cycle:</strong></p>
-<ol>
-<li>Collector queries the ONTAP REST API every 5 minutes per SVM — volume capacity, efficiency savings, and performance counters.</li>
-<li>Raw metrics are aggregated into a compressed JSON bundle.</li>
-<li>The bundle is uploaded via HTTPS/TLS 1.2+ to the Active IQ cloud endpoint.</li>
-<li>Active IQ processes the bundle, updates usage dashboards, and feeds the billing engine.</li>
-<li>At month-end, the billing engine calculates committed + burst; an invoice PDF is generated.</li>
-</ol>
-<p>The Collector queues failed uploads and retries for up to 24 hours, ensuring no billing data is lost during transient network outages.</p>
-<h2 id="data-management-with-bluexp">Data Management with BlueXP<a class="headerlink" href="#data-management-with-bluexp" title="Permanent link">&para;</a></h2>
-<p><strong>NetApp BlueXP</strong> (formerly Cloud Manager) is NetApp's unified control plane that spans on-premises and cloud storage. Within a Keystone deployment, BlueXP provides:</p>
-<ul>
-<li><strong>Single management interface</strong> — view Keystone on-prem hardware alongside Cloud Volumes ONTAP (AWS, Azure, GCP) and FSx for ONTAP in one dashboard.</li>
-<li><strong>Data tiering</strong> — configure FabricPool to tier cold data from Keystone on-prem volumes to object storage (StorageGRID or public cloud) automatically.</li>
-<li><strong>SnapMirror orchestration</strong> — replicate data between Keystone on-prem and cloud-based ONTAP instances for hybrid DR or cloud bursting.</li>
-<li><strong>Capacity visibility</strong> — BlueXP shows committed vs consumed across all Keystone SVMs and correlates with cloud usage for unified chargeback reporting.</li>
-</ul>
-<p>BlueXP requires a Connector (VM) deployed in the environment and connectivity to the ONTAP cluster management interface.</p>
-<h2 id="evergreen-storage-hardware-refresh">Evergreen Storage (Hardware Refresh)<a class="headerlink" href="#evergreen-storage-hardware-refresh" title="Permanent link">&para;</a></h2>
-<p>Keystone includes <strong>Evergreen Storage</strong>, NetApp's proactive hardware refresh programme bundled into the subscription. The principle is that the customer never operates on unsupported or end-of-support hardware during the subscription term.</p>
-<p><strong>Refresh cadence:</strong> NetApp refreshes controllers every 3–5 years (driven by NetApp's platform lifecycle, not the customer's request). The process:</p>
-<ol>
-<li>NetApp engineers plan and schedule the controller replacement during an agreed maintenance window.</li>
-<li>Data is non-disruptively migrated to the new controllers using ONTAP's native volume move or aggregate relocation.</li>
-<li>Old controllers are removed and returned to NetApp. The customer retains no hardware asset.</li>
-<li>Disk shelves and drives may be reused or replaced depending on capacity and media type requirements.</li>
-</ol>
-<p>The customer's subscription price may be adjusted at the time of refresh if the new hardware tier results in a different cost basis, but the service continues uninterrupted.</p>
-<p><img alt="Evergreen Storage (Hardware Refresh)" src="../../../../../../assets/storage-netapp-keystone-architecture-how-it-works-mermaid-svg.svg" /></p>
+<p>See <a href="../../usage-reporting/">Usage Reporting</a> for rates and invoices, and
+<a href="../../lifecycle/">Lifecycle</a> for capacity changes.</p>
+<h2 id="how-usage-is-collected">How usage is collected<a class="headerlink" href="#how-usage-is-collected" title="Permanent link">&para;</a></h2>
+<p><strong>Keystone Collector</strong> is the standard way to collect usage. For ONTAP, there are three
+options:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://docs.netapp.com/us-en/keystone-staas/installation/addl-req.html">Directly from ONTAP</a></td>
+<td>ONTAP 9.8 or later, and an account with the <code>readonly</code> role and <code>http</code> access</td>
+</tr>
+<tr>
+<td><a href="https://docs.netapp.com/us-en/keystone-staas/installation/addl-req.html">Through Unified Manager</a></td>
+<td>Unified Manager <strong>later than 9.10 and earlier than 9.16P2</strong>, an Operator account and API Gateway turned on</td>
+</tr>
+<tr>
+<td><a href="https://docs.netapp.com/us-en/keystone-staas/installation/asup-config.html">AutoSupport</a></td>
+<td>Approval from Keystone support. The Collector isn't used</td>
+</tr>
+</tbody>
+</table>
+<p>NetApp's <a href="https://docs.netapp.com/us-en/keystone-staas/installation/vapp-prereqs.html">port list</a> only covers Unified Manager and
+says it's required for ONTAP, so <strong>it doesn't include the direct connection</strong>. Find out
+which option your site uses. <strong>Don't remove a firewall rule until NetApp confirms
+it isn't needed.</strong> For StorageGRID, the Collector connects to the admin nodes on TCP 443.
+See <a href="../ports/">Ports</a> and <a href="../../operations/install-upgrade/">Install &amp; Upgrade</a>.</p>
+<h3 id="private-mode">Private mode<a class="headerlink" href="#private-mode" title="Permanent link">&para;</a></h3>
+<p>Sites with limited or no internet access can use <strong>private mode</strong>. The Collector saves
+usage files locally, and you check them and send them to NetApp. Some files are <strong>plain
+text</strong>, so limit who can open them. Source:
+<a href="https://docs.netapp.com/us-en/keystone-staas/dark-sites/overview.html">Keystone in private mode</a></p>
+<h2 id="dashboards">Dashboards<a class="headerlink" href="#dashboards" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>NetApp Console</th>
+<th>Digital Advisor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>View subscriptions and usage</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>View the timeline, alerts and alert monitors</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>View performance</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>NetApp Console replaces the old BlueXP steps on these pages. Source:
+<a href="https://docs.netapp.com/us-en/keystone-staas/integrations/dashboard-overview.html">dashboard overview</a></p>
+<h2 id="hardware-changes">Hardware changes<a class="headerlink" href="#hardware-changes" title="Permanent link">&para;</a></h2>
+<p>NetApp chooses the hardware, and can replace or refresh it when it decides that's
+appropriate. The guides used here <strong>don't give a schedule</strong>, and don't promise that
+there'll be no downtime or price change. Check your agreement, then agree on the
+maintenance window, data protection and rollback plan. Source:
+<a href="https://docs.netapp.com/us-en/keystone-staas/concepts/infra.html">Keystone infrastructure</a></p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8931,7 +8978,7 @@ How It Works reference covering Overview, STaaS Consumption Model, Capacity Mana
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:32:09 UTC"><span class="timeago" datetime="2026-07-13T07:32:09+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:32:09 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 21:54:24 UTC"><span class="timeago" datetime="2026-11-29T21:54:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 21:54:24 UTC">2026-11-29</span>
   </span>
 
     

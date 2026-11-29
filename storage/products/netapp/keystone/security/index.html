@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="NetApp Keystone Security reference covering Shared Responsibility, Keystone Collector Security, Storage Security, Access Control, Compliance.">
+        <meta name="description" content="How to secure Keystone Collector, limit the data it sends and control access.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp Keystone Security", "url": "https://chrisanastasiadis.com/storage/products/netapp/keystone/security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NetApp Keystone Security reference covering Shared Responsibility, Keystone Collector Security, Storage Security, Access Control, Compliance.", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp Keystone Security", "url": "https://chrisanastasiadis.com/storage/products/netapp/keystone/security/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to secure Keystone Collector, limit the data it sends and control access.", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetApp Keystone Security - Chris KB" />
-<meta property="og:description" content="NetApp Keystone Security reference covering Shared Responsibility, Keystone Collector Security, Storage Security, Access Control, Compliance." />
+<meta property="og:description" content="How to secure Keystone Collector, limit the data it sends and control access." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/keystone/security/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/keystone/security/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetApp Keystone Security - Chris KB" />
-<meta property="twitter:description" content="NetApp Keystone Security reference covering Shared Responsibility, Keystone Collector Security, Storage Security, Access Control, Compliance." />
+<meta property="twitter:description" content="How to secure Keystone Collector, limit the data it sends and control access." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/keystone/security/index.png" />
 </head>
   
@@ -8557,111 +8557,71 @@
 
 <h1 id="netapp-keystone-security">NetApp Keystone Security<a class="headerlink" href="#netapp-keystone-security" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-NetApp Keystone Security reference covering Shared Responsibility, Keystone Collector Security, Storage Security, Access Control, Compliance.
+How to secure Keystone Collector, limit the data it sends and control access.
 
 *Applies to: Keystone STaaS*
 </div>
 
-<p><img alt="NetApp Keystone Security diagram: Shared Responsibility, Keystone Collector Security, Storage Security, Access Control, Compliance, Keystone STaaS Core" src="kroki-generated-808edc13-a1f7-381f-a0b0-cb5875fbc9a2.svg" /></p>
+<p><img alt="NetApp Keystone Security diagram: Limited access, Secure Collector, Private data removed, Encrypted upload" src="kroki-generated-8d05dd8a-d24f-3aa1-a9fe-1a9800e534e3.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Agreement:</strong> your Keystone agreement and who runs the service decide what applies to you</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Changes:</strong> get approval, and check with your KSM (Keystone Success Manager) or partner</li>
+<li><strong>Testing:</strong> these steps follow NetApp's docs, but <strong>weren't run on a real Keystone system</strong></li>
 </ul>
 <hr />
-<h2 id="shared-responsibility">Shared Responsibility<a class="headerlink" href="#shared-responsibility" title="Permanent link">&para;</a></h2>
-<p>Keystone operates on a shared responsibility model between NetApp and the customer.</p>
-<table>
-<thead>
-<tr>
-<th>Responsibility</th>
-<th>NetApp</th>
-<th>Customer</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Hardware physical security</td>
-<td>Manages</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Firmware and OS patching</td>
-<td>Manages</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Storage controller hardening</td>
-<td>Manages</td>
-<td>—</td>
-</tr>
-<tr>
-<td>RBAC on the data layer</td>
-<td>—</td>
-<td>Configures</td>
-</tr>
-<tr>
-<td>Volume and share permissions</td>
-<td>—</td>
-<td>Configures</td>
-</tr>
-<tr>
-<td>Encryption of customer data</td>
-<td>—</td>
-<td>Configures (NVE/NAE)</td>
-</tr>
-<tr>
-<td>Network access to storage</td>
-<td>—</td>
-<td>Configures</td>
-</tr>
-<tr>
-<td>Application security</td>
-<td>—</td>
-<td>Manages</td>
-</tr>
-<tr>
-<td>Keystone Collector VM security</td>
-<td>—</td>
-<td>Manages (OS patching, access)</td>
-</tr>
-</tbody>
-</table>
+<h2 id="who-is-responsible">Who is responsible<a class="headerlink" href="#who-is-responsible" title="Permanent link">&para;</a></h2>
+<p>This depends on your offering, who runs it and your contract, so there's no
+responsibilities table here. Get these in writing:</p>
+<ul>
+<li>Who patches and upgrades each part, including the Collector</li>
+<li>Who can sign in, how access is approved and where it's logged</li>
+<li>How NetApp or your partner tells you about planned and emergency work</li>
+</ul>
+<p>Source: <a href="https://docs.netapp.com/us-en/keystone-staas/concepts/operational-models.html">operational models</a></p>
 <h2 id="keystone-collector-security">Keystone Collector Security<a class="headerlink" href="#keystone-collector-security" title="Permanent link">&para;</a></h2>
-<p>The Keystone Collector VM collects consumption telemetry only — no customer data is transmitted to NetApp. The Collector sends capacity metrics (volume sizes, used capacity, service level assignments) over TLS-encrypted HTTPS.</p>
 <ul>
-<li>Collector is outbound only; no inbound ports are required or opened</li>
-<li>TLS encryption for all data transmission to NetApp endpoints</li>
-<li>Collector VM is customer-managed; apply OS security patches and access controls per your standard server hardening baseline</li>
-<li>Restrict SSH access to the Collector VM to authorized infrastructure administrators</li>
+<li>[ ] <strong>Remove Private Data</strong> is on. This doesn't affect billing</li>
+<li>[ ] Certificate checks, automatic updates and package checks are on</li>
+<li>[ ] The first admin password was changed. vCenter stores the one entered during setup
+      <strong>in a form that can be recovered</strong></li>
+<li>[ ] Only approved admin computers can connect with SSH</li>
+<li>[ ] Only approved monitoring systems are on the health check allow list</li>
+<li>[ ] Service accounts have only the access they need, and passwords are kept in a vault</li>
+<li>[ ] Only the <a href="../architecture/ports/">required ports</a> are open. The Collector <strong>does</strong>
+      need some incoming connections, such as SSH</li>
 </ul>
+<p>On the vSphere Collector, use its own tools to change the operating system. Other changes
+may make it less secure. Sources: <a href="https://docs.netapp.com/us-en/keystone-staas/installation/security.html">Collector security</a>,
+<a href="https://docs.netapp.com/us-en/keystone-staas/installation/vapp-installation.html">vSphere setup</a></p>
+<h3 id="what-the-collector-sends">What the Collector sends<a class="headerlink" href="#what-the-collector-sends" title="Permanent link">&para;</a></h3>
+<p>The old claim that it sends only capacity data was wrong. It also sends storage system
+details and information about <strong>its own server</strong>, including its hostname, IP address,
+installed packages and Keystone service logs. Performance data is optional. <strong>Remove
+Private Data</strong> removes storage details such as cluster, SVM, volume, LUN and bucket names.
+Don't assume it removes the Collector's own details. See
+<a href="https://docs.netapp.com/us-en/keystone-staas/installation/data-collection.html">everything NetApp lists</a>.</p>
 <h2 id="storage-security">Storage Security<a class="headerlink" href="#storage-security" title="Permanent link">&para;</a></h2>
-<p>The underlying storage is standard ONTAP or StorageGRID — all ONTAP security controls apply regardless of whether the hardware is Keystone-owned or customer-owned. The customer configures:</p>
-<ul>
-<li>NetApp Volume Encryption (NVE) or NetApp Aggregate Encryption (NAE) for data at rest</li>
-<li>RBAC via ONTAP roles for storage administration access</li>
-<li>NFS/CIFS export policies and share permissions</li>
-<li>iSCSI/FC initiator group (igroup) access controls for SAN LUNs</li>
-<li>Audit logging for file and volume access (FPolicy for NFS/CIFS, ONTAP audit framework)</li>
-</ul>
+<p>ONTAP and StorageGRID security still matter. Agree on who manages encryption and keys,
+admin roles, export and share access, SAN access and audit logs. See
+<a href="../../ontap/security/">ONTAP Security</a>.</p>
 <h2 id="access-control">Access Control<a class="headerlink" href="#access-control" title="Permanent link">&para;</a></h2>
-<ul>
-<li>NetApp SRE has access to the storage management plane only (ONTAP System Manager, cluster admin CLI); NetApp SRE does not have access to customer data volumes</li>
-<li>An access log of NetApp SRE activity is available on request via the support portal</li>
-<li>Customers are notified before any scheduled maintenance access by NetApp; emergency access for P1 incidents is performed with notification at time of access</li>
-<li>Request a formal access log audit via the Keystone Success Manager if required for compliance purposes</li>
-</ul>
+<p>NetApp uses its <strong>ITOM monitoring</strong> service to monitor systems and connect for
+troubleshooting. You choose whether to turn on <strong>remote sessions</strong>. Ask NetApp or your
+partner what they can access, how you'll be told and how to get access logs. The old page
+made promises about these that the guides used here don't support. Source:
+<a href="https://docs.netapp.com/us-en/keystone-staas/concepts/data-flow.html">data flow</a></p>
 <h2 id="compliance">Compliance<a class="headerlink" href="#compliance" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Keystone service is ISO 27001 certified at the service delivery level</li>
-<li>SOC 2 Type II attestation available — request the report via the Keystone Success Manager or NetApp trust portal</li>
-<li>Data residency is guaranteed on-premises (or at the agreed colocation facility); customer data does not leave the contracted location</li>
-</ul>
+<p>Ask NetApp for <strong>current reports that cover your service</strong>. This page used to list
+certifications and promise where data would stay, without a source. NetApp says its ITOM
+monitoring service complies with GDPR and CCPA, but <strong>that doesn't cover your whole
+Keystone service</strong>. Remember to include usage data sent to NetApp in your review.</p>
 <hr />
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>For regulated workloads, confirm compliance scope with NetApp legal and the KSM — Keystone's compliance certifications cover the infrastructure service, not the customer's data processing activities</li>
+<li><a href="../architecture/ports/">Keystone — Ports</a></li>
+<li><a href="../vendor-support/">Keystone — Vendor Support</a></li>
 </ul>
 
 
@@ -8685,7 +8645,7 @@ NetApp Keystone Security reference covering Shared Responsibility, Keystone Coll
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 21:54:24 UTC"><span class="timeago" datetime="2026-11-29T21:54:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 21:54:24 UTC">2026-11-29</span>
   </span>
 
     

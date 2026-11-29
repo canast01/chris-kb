@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Read-only Keystone API, Collector and ONTAP commands.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp Keystone — CLI Reference", "url": "https://chrisanastasiadis.com/storage/products/netapp/keystone/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp Keystone — CLI Reference", "url": "https://chrisanastasiadis.com/storage/products/netapp/keystone/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Read-only Keystone API, Collector and ONTAP commands.", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetApp Keystone — CLI Reference - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Read-only Keystone API, Collector and ONTAP commands." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/keystone/cli-reference/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/keystone/cli-reference/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetApp Keystone — CLI Reference - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Read-only Keystone API, Collector and ONTAP commands." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/keystone/cli-reference/index.png" />
 </head>
   
@@ -8549,289 +8549,91 @@
 
 
 <h1 id="netapp-keystone-cli-reference">NetApp Keystone — CLI Reference<a class="headerlink" href="#netapp-keystone-cli-reference" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Exchange client credentials for a bearer token</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://netapp-cloud-account.auth0.com/oauth/token"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="s1">    "grant_type": "client_credentials",</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="s1">    "client_id": "&lt;YOUR_CLIENT_ID&gt;",</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="s1">    "client_secret": "&lt;YOUR_CLIENT_SECRET&gt;",</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="s1">    "audience": "https://api.activeiq.netapp.com"</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="s1">  }'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; print(json.load(sys.stdin)['access_token'])"</span><span class="k">)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Token acquired"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Token acquired
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (6) Could not resolve host: netapp-cloud-account.auth0.com</code></td>
-<td>Verify network connectivity and DNS resolution; check if your firewall allows outbound HTTPS to auth0.com.</td>
-</tr>
-<tr>
-<td><code>json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</code></td>
-<td>Verify your client_id and client_secret are correct; check the curl response by removing the python3 pipe temporarily to see the actual error message from Auth0.</td>
-</tr>
-<tr>
-<td><code>curl: (60) SSL certificate problem: unable to get local issuer certificate</code></td>
-<td>Update your CA certificate bundle or add <code>-k</code> flag to curl (not recommended for production); ensure your system's certificate store is current.</td>
-</tr>
-</tbody>
-</table>
+<div class="kb-summary">
+Read-only Keystone API, Collector and ONTAP commands.
+
+*Applies to: Keystone STaaS*
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List service levels (tiers) available under a subscription</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"https://api.activeiq.netapp.com/v1/keystone/subscriptions/</span><span class="si">${</span><span class="nv">SUBSCRIPTION_ID</span><span class="si">}</span><span class="s2">/service-levels"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
+
+<p><img alt="NetApp Keystone — CLI Reference diagram: Access token, Customer ID, Subscriptions, Current usage" src="kroki-generated-009a01c9-99ed-3778-a2d3-a56257066ed8.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Agreement:</strong> your Keystone agreement and who runs the service decide what applies to you</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Changes:</strong> get approval, and check with your KSM (Keystone Success Manager) or partner</li>
+<li><strong>Testing:</strong> these steps follow NetApp's docs, but <strong>weren't run on a real Keystone system</strong></li>
+</ul>
+<hr />
+<h2 id="keystone-api">Keystone API<a class="headerlink" href="#keystone-api" title="Permanent link">&para;</a></h2>
+<p>Create tokens in <strong>Digital Advisor</strong>. A refresh token works <strong>only once</strong>, and expires
+after a week if it isn't used. Access tokens last one hour. Save each new refresh token in
+your password vault. Source: <a href="https://docs.netapp.com/us-en/keystone-staas/rest-api/generate-tokens.html">create tokens</a></p>
+<p>Save this as <code>keystone_read.sh</code>. <strong>Don't paste it straight into a terminal</strong>, because the
+token prompt would read the next line as your token:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="ch">#!/usr/bin/env bash</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Read-only Keystone API requests. Don't run this with "bash -x".</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">set</span><span class="w"> </span>-u
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nv">API</span><span class="o">=</span>https://api.activeiq.netapp.com/v1/keystone
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'Access token: '</span><span class="w"> </span>TOKEN<span class="p">;</span><span class="w"> </span><span class="nb">echo</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="o">[</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"No access token was entered"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">read</span><span class="w"> </span>-rp<span class="w"> </span><span class="s1">'Customer ID, or press Enter to list them: '</span><span class="w"> </span>CUSTOMER
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># The token comes from a file descriptor, so it isn't on the command line.</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># This doesn't follow redirects.</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>ks_get<span class="o">()</span><span class="w"> </span><span class="o">{</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">    </span><span class="nb">local</span><span class="w"> </span><span class="nv">path</span><span class="o">=</span><span class="nv">$1</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">    </span><span class="nb">shift</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">    </span>curl<span class="w"> </span>-q<span class="w"> </span>-sS<span class="w"> </span>--fail<span class="w"> </span>--max-time<span class="w"> </span><span class="m">60</span><span class="w"> </span>--get<span class="w"> </span><span class="s2">"</span><span class="nv">$API</span><span class="s2">/</span><span class="nv">$path</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">        </span>-H<span class="w"> </span><span class="s1">'accept: application/json'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">        </span>-H<span class="w"> </span>@&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'authorizationToken: %s\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="o">)</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">        </span>-w<span class="w"> </span><span class="s1">'\nHTTP %{http_code}\n'</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="o">}</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>-z<span class="w"> </span><span class="s2">"</span><span class="nv">$CUSTOMER</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">    </span>ks_get<span class="w"> </span>customers<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="k">else</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">    </span><span class="k">for</span><span class="w"> </span>path<span class="w"> </span><span class="k">in</span><span class="w"> </span>customer/subscriptions-info<span class="w"> </span>customer/consumption-details<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">        </span>ks_get<span class="w"> </span><span class="s2">"</span><span class="nv">$path</span><span class="s2">"</span><span class="w"> </span>-d<span class="w"> </span><span class="nv">type</span><span class="o">=</span>customer<span class="w"> </span>--data-urlencode<span class="w"> </span><span class="s2">"id=</span><span class="nv">$CUSTOMER</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">3</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">    </span><span class="k">done</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="k">fi</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>{
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  "service_levels": [
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    {
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>      "id": "sl-premium-001",
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>      "name": "Premium",
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>      "description": "High-performance tier with guaranteed IOPS",
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>      "storage_type": "SSD",
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>      "committed_capacity_gb": 10240,
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>      "burst_capacity_gb": 2048
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    },
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    {
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>      "id": "sl-standard-001",
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>      "name": "Standard",
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>      "description": "General-purpose tier with balanced performance",
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>      "storage_type": "SAS",
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>      "committed_capacity_gb": 51200,
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>      "burst_capacity_gb": 10240
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>    },
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>    {
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>      "id": "sl-economy-001",
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>      "name": "Economy",
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>      "description": "Cost-optimized tier for archival workloads",
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>      "storage_type": "SATA",
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>      "committed_capacity_gb": 102400,
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>      "burst_capacity_gb": 20480
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>    }
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>  ],
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>  "subscription_id": "sub-a7f2c9e1-4b6d-11ed-bdc3-0242ac120002",
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>  "total_count": 3
-<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>}
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.netapp.com/us-en/keystone-staas/rest-api/get-customer-consumption.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (6) Could not resolve host: api.activeiq.netapp.com</code></td>
-<td>Verify network connectivity and DNS resolution; check if your firewall allows HTTPS outbound traffic to the ActiveIQ API endpoint.</td>
-</tr>
-<tr>
-<td><code>{"error": "Unauthorized", "message": "Invalid or expired token"}</code></td>
-<td>Regenerate your Bearer token using the ActiveIQ authentication endpoint and ensure <code>$TOKEN</code> is set correctly.</td>
-</tr>
-<tr>
-<td><code>curl: (7) Failed to connect to api.activeiq.netapp.com port 443: Connection refused</code></td>
-<td>Confirm the API endpoint URL is correct and that ActiveIQ services are operational; check your organization's proxy settings if applicable.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check if any tier is in burst (consumed &gt; committed)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"https://api.activeiq.netapp.com/v1/keystone/subscriptions/</span><span class="si">${</span><span class="nv">SUBSCRIPTION_ID</span><span class="si">}</span><span class="s2">/usage"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="s2">import sys, json</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="s2">data = json.load(sys.stdin)</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="s2">alert = False</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="s2">for tier in data.get('usageDetails', []):</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="s2">    committed = float(tier.get('committedCapacity', 0))</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="s2">    consumed  = float(tier.get('consumedCapacity',  0))</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="s2">    pct = (consumed / committed * 100) if committed &gt; 0 else 0</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="s2">    status = 'BURST' if consumed &gt; committed else ('WARN' if pct &gt;= 90 else 'OK')</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="s2">    print(f\"{status}  {tier['serviceLevel']:20s}  {pct:5.1f}%  ({consumed:.1f} / {committed:.1f} TiB)\")</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="s2">    if status != 'OK':</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="s2">        alert = True</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="s2">sys.exit(1 if alert else 0)</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="s2">"</span>
+<p>Run it with <code>bash keystone_read.sh</code>, and enter an <strong>access token</strong> when asked. It isn't
+shown or saved in your command history. If you don't know your customer ID, press Enter to
+list them, then run the script again with the right ID. It passed tests with a local test
+server, but <strong>wasn't tested with NetApp's API</strong>. <code>HTTP 200</code> only shows that the request
+worked, so <strong>check the data too</strong>. Any other code means it failed, even without an error
+message.</p>
+<ul>
+<li><strong>Header:</strong> use <code>authorizationToken</code>, <strong>not</strong> <code>Authorization: Bearer</code></li>
+<li><strong>Redirects:</strong> don't add <code>-L</code>, because it could send your token to another server</li>
+<li><strong>Missing data:</strong> an error, an empty list or missing usage <strong>doesn't mean zero usage</strong></li>
+<li><strong>Format:</strong> in NetApp's examples, current usage is under <code>result</code> and its numbers are
+  text. Other replies use <code>results</code></li>
+<li><strong>History:</strong> NetApp's example for past usage uses a <strong>staging</strong> address. Don't send your
+  token there. Use the address in the <strong>EndPoint</strong> row</li>
+</ul>
+<p>Sources: <a href="https://docs.netapp.com/us-en/keystone-staas/rest-api/get-customer-list.html">customers</a>,
+<a href="https://docs.netapp.com/us-en/keystone-staas/rest-api/get-customer-subscriptions.html">subscriptions</a>,
+<a href="https://docs.netapp.com/us-en/keystone-staas/rest-api/get-customer-consumption.html">usage</a></p>
+<p>The old <code>auth0</code> sign-in, BlueXP API calls and <code>/subscriptions/...</code> addresses aren't in the
+NetApp guides used here, so they were removed. To check usage automatically, use
+<a href="../scripts/"><code>keystone_usage.py</code></a>.</p>
+<h2 id="keystone-collector">Keystone Collector<a class="headerlink" href="#keystone-collector" title="Permanent link">&para;</a></h2>
+<p>See the <a href="../operations/cli-reference/">Collector commands</a>.</p>
+<h2 id="ontap-capacity">ONTAP capacity<a class="headerlink" href="#ontap-capacity" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># On the ONTAP cluster</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>volume<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>size,used,available,percent-used,size-used-by-snapshots
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>OK       Standard                 45.2%  (22.6 / 50.0 TiB)
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>OK       Premium                  78.5%  (157.0 / 200.0 TiB)
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>WARN     Premium-Plus             91.3%  (219.1 / 240.0 TiB)
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>BURST    Extreme                  105.7%  (127.0 / 120.0 TiB)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/volume-show.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (6) Could not resolve host: api.activeiq.netapp.com</code></td>
-<td>Verify network connectivity and DNS resolution; check if a proxy or firewall is blocking access to the ActiveIQ API endpoint.</td>
-</tr>
-<tr>
-<td><code>json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</code></td>
-<td>Confirm that <code>$TOKEN</code> is valid and not expired by regenerating it in the ActiveIQ portal, then retry the request.</td>
-</tr>
-<tr>
-<td><code>KeyError: 'usageDetails'</code></td>
-<td>Verify that <code>$SUBSCRIPTION_ID</code> is correct and that the subscription has active usage data; check subscription status in ActiveIQ console.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># All volumes: size, used, available</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>volume<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>size,used,available,percent-used
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Sort by percent-used (highest first)</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>volume<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>size,used,percent-used<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-k4<span class="w"> </span>-rn
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Aggregate-level capacity</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>size,used,available,percent-used
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># SVM-level logical space view</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>vserver<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>name<span class="w"> </span>-type<span class="w"> </span>data
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-fields<span class="w"> </span>size,used,logical-used,available
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="c1"># QoS workload to correlate per-volume performance with Keystone tier</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>qos<span class="w"> </span>workload<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>workload-name,volume,policy-group
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="c1"># Check volume space guarantee (impacts Keystone committed capacity)</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>volume<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>space-guarantee,size,used
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Vserver   Volume       Size       Used       Available  Percent-Used
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>--------- ------------ ---------- ---------- ---------- ------------
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>svm-prod  vol_data_01  500GB      385GB      115GB      77%
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>svm-prod  vol_data_02  1TB        650GB      350GB      65%
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>svm-prod  vol_logs     200GB      180GB      20GB       90%
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>svm-dev   vol_test_01  250GB      45GB       205GB      18%
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>svm-dev   vol_backup   2TB        1.2TB      800GB      60%
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>Vserver   Volume       Size       Percent-Used
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>--------- ------------ ---------- -----------
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>svm-prod  vol_logs     200GB      90%
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>svm-prod  vol_data_01  500GB      77%
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>svm-prod  vol_data_02  1TB        65%
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>svm-dev   vol_backup   2TB        60%
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>svm-dev   vol_test_01  250GB      18%
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>Aggregate         Size       Used       Available  Percent-Used
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>----------------- ---------- ---------- ---------- -----------
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>aggr_ssd_01       10TB       7.8TB      2.2TB      78%
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>aggr_ssd_02       8TB        5.2TB      2.8TB      65%
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>aggr_sas_01       20TB       14.5TB     5.5TB      72%
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>Vserver Name
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>------------ 
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>svm-prod
-<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>svm-dev
-<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>svm-keystone
-<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>
-<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a>Vserver   Volume       Size       Used       Logical-Used Available
-<a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a>--------- ------------ ---------- ---------- ------------ ----------
-<a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a>svm-prod  vol_data_01  500GB      385GB      392GB        115GB
-<a id="__codelineno-7-32" name="__codelineno-7-32" href="#__codelineno-7-32"></a>svm-prod  vol_data_02  1TB        650GB      668GB        350GB
-<a id="__codelineno-7-33" name="__codelineno-7-33" href="#__codelineno-7-33"></a>
-<a id="__codelineno-7-34" name="__codelineno-7-34" href="#__codelineno-7-34"></a>Workload-Name              Volume       Policy-Group
-<a id="__codelineno-7-35" name="__codelineno-7-35" href="#__codelineno-7-35"></a>-------------------------- ------------ ----------------
-<a id="__codelineno-7-36" name="__codelineno-7-36" href="#__codelineno-7-36"></a>prod_oltp_tier1            vol_data_01  gold-tier
-<a id="__codelineno-7-37" name="__codelineno-7-37" href="#__codelineno-7-37"></a>prod_analytics_tier2       vol_data_02  silver-tier
-<a id="__codelineno-7-38" name="__codelineno-7-38" href="#__codelineno-7-38"></a>dev_batch_tier3            vol_test_01  bronze-tier
-<a id="__codelineno-7-39" name="__codelineno-7-39" href="#__codelineno-7-39"></a>
-<a id="__codelineno-7-40" name="__codelineno-7-40" href="#__codelineno-7-40"></a>Volume       Space-Guarantee  Size       Used
-<a id="__codelineno-7-41" name="__codelineno-7-41" href="#__codelineno-7-41"></a>------------ ---------------- ---------- ----------
-<a id="__codelineno-7-42" name="__codelineno-7-42" href="#__codelineno-7-42"></a>vol_data_01  volume           500GB      385GB
-<a id="__codelineno-7-43" name="__codelineno-7-43" href="#__codelineno-7-43"></a>vol_data_02  none             1TB        650GB
-<a id="__codelineno-7-44" name="__codelineno-7-44" href="#__codelineno-7-44"></a>vol_logs     file             200GB      180GB
-<a id="__codelineno-7-45" name="__codelineno-7-45" href="#__codelineno-7-45"></a>vol_backup   volume           2TB        1.2TB
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command not found: volume show</code></td>
-<td>Ensure you are logged into the NetApp cluster management interface (SSH to cluster IP) and not a local shell.</td>
-</tr>
-<tr>
-<td><code>Error: access denied for command "volume show"</code></td>
-<td>Verify your RBAC role includes the "volume" command capability; contact your cluster administrator to grant necessary permissions.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Volumes with thick guarantee (count against committed immediately)</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>volume<span class="w"> </span>show<span class="w"> </span>-space-guarantee<span class="w"> </span>volume<span class="w"> </span>-fields<span class="w"> </span>size,used,space-guarantee
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Volumes with thin/none guarantee (count against committed as written)</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>volume<span class="w"> </span>show<span class="w"> </span>-space-guarantee<span class="w"> </span>none<span class="w"> </span>-fields<span class="w"> </span>size,used,space-guarantee
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Vserver   Volume       Size       Used       Space Guarantee
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>--------- ------------ ---------- ---------- -----------------
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>svm-prod  vol_data_01  1.0TB      487.2GB    volume
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>svm-prod  vol_data_02  2.0TB      1.2TB      volume
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>svm-prod  vol_backup   500GB      125.3GB    volume
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>svm-dev   vol_test_01  250GB      89.5GB     volume
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>Vserver   Volume       Size       Used       Space Guarantee
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>--------- ------------ ---------- ---------- -----------------
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>svm-prod  vol_thin_01  5.0TB      2.1TB      none
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>svm-prod  vol_thin_02  3.0TB      1.8TB      none
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>svm-dev   vol_thin_03  1.5TB      340GB      none
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command not found: volume</code></td>
-<td>Ensure you are connected to the NetApp cluster via SSH or the ONTAP CLI, not a standard Linux shell.</td>
-</tr>
-<tr>
-<td><code>Error: invalid field name "space-guarantee"</code></td>
-<td>Verify your ONTAP version supports the space-guarantee field; use <code>volume show -fields ?</code> to list available fields.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nv">BLUEXP_TOKEN</span><span class="o">=</span><span class="s2">"&lt;bluexp_bearer_token&gt;"</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># List Digital Wallet assets</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"https://api.bluexp.netapp.com/marketplace/api/v1/subscriptions"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$BLUEXP_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># Check capacity pool status</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"https://api.bluexp.netapp.com/marketplace/api/v1/capacity-pools"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$BLUEXP_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-</code></pre></div>
-<p><img alt="NetApp Keystone — CLI Reference diagram: Component A, Component B, Component C" src="kroki-generated-7c3d3c22-3fbf-3d83-9263-85adc0371f1a.svg" /></p>
+<p><strong>These results aren't your bill.</strong> A volume's space guarantee alone doesn't tell you how
+it's billed. Check <strong>Usage type</strong> in NetApp Console, and don't change a volume to try to
+lower the bill.</p>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../">NetApp Keystone — Overview</a></li>
@@ -8858,7 +8660,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 21:54:24 UTC"><span class="timeago" datetime="2026-11-29T21:54:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 21:54:24 UTC">2026-11-29</span>
   </span>
 
     

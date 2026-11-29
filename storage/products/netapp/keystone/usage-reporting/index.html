@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Keystone Usage Reporting reference covering BlueXP Digital Wallet, Keystone Collector, Monthly Consumption Reports, Identifying High-Consuming Volumes...">
+        <meta name="description" content="How to check Keystone usage, burst charges, invoices and Collector health.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Keystone Usage Reporting", "url": "https://chrisanastasiadis.com/storage/products/netapp/keystone/usage-reporting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Keystone Usage Reporting reference covering BlueXP Digital Wallet, Keystone Collector, Monthly Consumption Reports, Identifying High-Consuming Volumes...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Keystone Usage Reporting", "url": "https://chrisanastasiadis.com/storage/products/netapp/keystone/usage-reporting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to check Keystone usage, burst charges, invoices and Collector health.", "dateModified": "2026-11-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Keystone Usage Reporting - Chris KB" />
-<meta property="og:description" content="Keystone Usage Reporting reference covering BlueXP Digital Wallet, Keystone Collector, Monthly Consumption Reports, Identifying High-Consuming Volumes..." />
+<meta property="og:description" content="How to check Keystone usage, burst charges, invoices and Collector health." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/keystone/usage-reporting/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/keystone/usage-reporting/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Keystone Usage Reporting - Chris KB" />
-<meta property="twitter:description" content="Keystone Usage Reporting reference covering BlueXP Digital Wallet, Keystone Collector, Monthly Consumption Reports, Identifying High-Consuming Volumes..." />
+<meta property="twitter:description" content="How to check Keystone usage, burst charges, invoices and Collector health." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/keystone/usage-reporting/index.png" />
 </head>
   
@@ -8550,170 +8550,186 @@
 
 <h1 id="keystone-usage-reporting">Keystone Usage Reporting<a class="headerlink" href="#keystone-usage-reporting" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Keystone Usage Reporting reference covering BlueXP Digital Wallet, Keystone Collector, Monthly Consumption Reports, Identifying High-Consuming Volumes (ONTAP CLI), Reporting Discrepancies and 1 more sections.
+How to check Keystone usage, burst charges, invoices and Collector health.
 
 *Applies to: Keystone STaaS*
 </div>
 
-<p><img alt="Keystone Usage Reporting diagram: BlueXP Digital Wallet, Keystone Collector, Monthly Consumption Reports, Identifying High-Consuming Volumes (ONTAP CLI)" src="kroki-generated-733a996f-9ff8-390a-ab63-7647179aee37.svg" /></p>
-<h2 id="bluexp-digital-wallet">BlueXP Digital Wallet<a class="headerlink" href="#bluexp-digital-wallet" title="Permanent link">&para;</a></h2>
-<p>Primary source for Keystone consumption reporting:</p>
+<p><img alt="Keystone Usage Reporting diagram: Check the Collector, Review usage, Compare the invoice, Ask your KSM" src="kroki-generated-ff39e251-aa6a-3480-8eda-17783e49cf1a.svg" /></p>
+<h2 id="check-usage">Check usage<a class="headerlink" href="#check-usage" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Log in to <strong>BlueXP</strong> (console.bluexp.netapp.com)</li>
-<li>Navigate to <strong>Digital Wallet → Keystone Subscriptions</strong></li>
-<li>Select your subscription to view:</li>
-<li>Committed capacity per service level</li>
-<li>Consumed (logical) capacity per service level</li>
-<li>Burst usage and burst limits</li>
-<li>Month-to-date consumption trend</li>
+<li>In NetApp Console, go to <strong>Storage &gt; Keystone &gt; Subscriptions</strong>.</li>
+<li>Select a subscription number to open <strong>Current consumption</strong>.</li>
+<li>Open <strong>Consumption trend</strong>, then choose <strong>Historical consumption</strong> for usage or
+   <strong>Accrued burst</strong> for burst charges.</li>
 </ol>
+<p>In Digital Advisor, go to <strong>General &gt; Keystone Subscriptions</strong>. These steps replace the
+old BlueXP Digital Wallet steps. Sources:
+<a href="https://docs.netapp.com/us-en/keystone-staas/integrations/current-usage-tab.html">current usage</a>,
+<a href="https://docs.netapp.com/us-en/keystone-staas/integrations/consumption-tab.html">usage trends</a></p>
 <h2 id="keystone-collector">Keystone Collector<a class="headerlink" href="#keystone-collector" title="Permanent link">&para;</a></h2>
-<p>The Keystone Collector is a virtual appliance deployed on-premises that collects and transmits consumption telemetry to NetApp:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># SSH to the Keystone Collector appliance</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ssh<span class="w"> </span>admin@&lt;collector_ip&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Check collector service status</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>systemctl<span class="w"> </span>status<span class="w"> </span>keystone-collector
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># View last collection run</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>keystone-collector<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
+<p>Run these <strong>on the Collector</strong>. They don't change anything:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># On the Collector</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-w<span class="w"> </span><span class="s1">'\nHTTP %{http_code}\n'</span><span class="w"> </span>http://127.0.0.1:7777/uber/health
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>ks-collector<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>ks-health<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>ks-autoupdate<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 day ago"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>admin@collector-01.example.com's password: 
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>● keystone-collector.service - NetApp Keystone Collector
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>     Loaded: loaded (/etc/systemd/system/keystone-collector.service; enabled; vendor preset: enabled)
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>     Active: active (running) since Wed 2024-01-17 14:32:18 UTC; 2h 45min ago
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>       Docs: https://docs.netapp.com/keystone/
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    Process: 8421 ExecStart=/opt/keystone/bin/collector --config /etc/keystone/collector.conf (code=exited, status=0/SUCCESS)
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>   Main PID: 8422 (collector)
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>      Tasks: 12 (limit: 4096)
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>     Memory: 287.3M
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>        CPU: 2min 34.891s
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>     CGroup: /system.slice/keystone-collector.service
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>             └─8422 /opt/keystone/bin/collector --config /etc/keystone/collector.conf
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>Jan 17 14:32:18 collector-01 systemd[1]: Started NetApp Keystone Collector.
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>Jan 17 14:35:42 collector-01 keystone-collector[8422]: INFO: Collection cycle started for cluster ks-cluster-prod-01
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>Jan 17 14:36:15 collector-01 keystone-collector[8422]: INFO: Successfully collected metrics from 12 nodes
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>Jan 17 14:36:47 collector-01 keystone-collector[8422]: INFO: Usage data transmitted to Keystone portal (request_id: a7f2c9e1-4b8d-11ee-9c2a-0242ac120002)
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>Jan 17 14:37:22 collector-01 keystone-collector[8422]: INFO: Collection cycle completed successfully
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Result</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>ssh: Could not resolve hostname &lt;collector_ip&gt;: Name or service not known</code></td>
-<td>Replace <code>&lt;collector_ip&gt;</code> with the actual IP address or FQDN of your Keystone Collector appliance.</td>
+<td><code>200</code></td>
+<td>Every monitored part is healthy</td>
 </tr>
 <tr>
-<td><code>Unit keystone-collector.service could not be found.</code></td>
-<td>Verify the collector service is installed by running <code>dpkg -l | grep keystone</code> or <code>rpm -qa | grep keystone</code> and reinstall if necessary.</td>
+<td><code>503</code></td>
+<td>At least one part isn't healthy. Check <code>component_details</code></td>
 </tr>
 <tr>
-<td><code>Failed to get unit file state for keystone-collector.service: Connection refused</code></td>
-<td>Ensure systemd is running and you have sudo/root privileges; try <code>sudo systemctl status keystone-collector</code> instead.</td>
+<td><code>403</code></td>
+<td>The computer isn't on the allow list. <strong>This says nothing about the Collector's health</strong></td>
+</tr>
+<tr>
+<td>No reply</td>
+<td>The check failed. Don't treat this as healthy</td>
 </tr>
 </tbody>
 </table>
-</div>
-<p>If the collector is offline, NetApp cannot generate accurate invoices — restore connectivity promptly.</p>
-<h2 id="monthly-consumption-reports">Monthly Consumption Reports<a class="headerlink" href="#monthly-consumption-reports" title="Permanent link">&para;</a></h2>
+<p>Even <code>200</code> doesn't prove that the latest usage was uploaded. Check the <code>ks-collector</code> log
+for an upload that returned <code>201 Created</code>, and check the dates on the dashboard. If
+uploads have stopped, tell NetApp. Don't assume missing usage is zero, or that old data
+will be sent later. If your site uses AutoSupport or private mode, follow NetApp's steps
+for that instead.</p>
+<h2 id="how-burst-is-billed">How burst is billed<a class="headerlink" href="#how-burst-is-billed" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Reports are generated monthly by NetApp</li>
-<li>Available in BlueXP Keystone dashboard before invoice generation</li>
-<li>Review consumption report against committed capacity before month-end</li>
-<li>If burst consumption is unexpected, identify the source before the invoice is finalized</li>
+<li><strong>How it's measured:</strong> burst depends on how much you go over your committed capacity
+  <strong>and for how long</strong>. It isn't based on your highest usage that month</li>
+<li><strong>Limit:</strong> it's 20% above committed capacity by default. Unified and block-optimized
+  storage have 40% and 60% options. NetApp flags usage above the limit, but the guides
+  used here <strong>don't say it's blocked</strong></li>
+<li><strong>First 60 days:</strong> NetApp doesn't charge for burst for 60 days from the start date</li>
+<li><strong>Rate:</strong> NetApp says burst costs the <strong>same</strong> as committed capacity for that storage
+  type and service level. Its formula also lists a separate burst rate. <strong>Check your
+  agreement and get your rate in writing</strong></li>
 </ul>
-<h2 id="identifying-high-consuming-volumes-ontap-cli">Identifying High-Consuming Volumes (ONTAP CLI)<a class="headerlink" href="#identifying-high-consuming-volumes-ontap-cli" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List volumes sorted by used capacity</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>*<span class="w"> </span>-fields<span class="w"> </span>size,used,percent-used<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-k4<span class="w"> </span>-nr
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Identify volumes in burst service levels</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>qos<span class="w"> </span>statistics<span class="w"> </span>volume<span class="w"> </span>show
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Vserver         Volume          Size       Used       Percent-Used
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>-------         ------          ----       ---        ------------
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>svm-prod-01     vol_data_tier1  10.0TB     8.7TB      87%
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>svm-prod-01     vol_logs        5.0TB      4.2TB      84%
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>svm-prod-02     vol_backup      20.0TB     15.3TB     76%
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>svm-dev-01      vol_test        2.0TB      1.1TB      55%
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>svm-prod-01     vol_archive     50.0TB     22.5TB     45%
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>...
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>Policy Group                Volume          Throughput(MB/s)  Latency(ms)
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>------------                ------          ----------------  -----------
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>qos_burst_premium            vol_data_tier1  450.2             2.1
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>qos_standard                 vol_logs        120.5             5.3
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>qos_burst_premium            vol_backup      380.1             3.7
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>qos_standard                 vol_test        45.3              8.9
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Billing</th>
+<th>When you're invoiced</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: command not found: volume show</code></td>
-<td>Ensure you are connected to the NetApp cluster via SSH or the ONTAP CLI, not a local shell.</td>
+<td>Monthly</td>
+<td>The following month, including any burst</td>
 </tr>
 <tr>
-<td><code>Error: No matching volumes found</code></td>
-<td>Verify the vserver exists and contains volumes by running <code>vserver show</code> first.</td>
+<td>Quarterly, every six months or yearly</td>
+<td>Committed capacity at the start of the period, and burst at the end of each quarter</td>
 </tr>
 </tbody>
 </table>
-</div>
+<p>Sources: <a href="https://docs.netapp.com/us-en/keystone-staas/concepts/pricing.html">pricing</a>,
+<a href="https://docs.netapp.com/us-en/keystone-staas/concepts/burst-capacity.html">burst</a></p>
+<h3 id="what-counts-as-usage">What counts as usage<a class="headerlink" href="#what-counts-as-usage" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>How it's billed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clones</td>
+<td>Like normal volumes</td>
+</tr>
+<tr>
+<td>SnapMirror destinations</td>
+<td>At the destination's service level</td>
+</tr>
+<tr>
+<td>LUNs</td>
+<td>At the service level of the volume they're in</td>
+</tr>
+<tr>
+<td>Temporary volumes, and system or SVM root volumes</td>
+<td>Not billed</td>
+</tr>
+</tbody>
+</table>
+<p>Used capacity includes snapshots. Don't delete clones, replicas or snapshots just to cut
+costs. Find out who needs them first. Sources:
+<a href="https://docs.netapp.com/us-en/keystone-staas/concepts/misc-volume-billing.html">volume billing</a>,
+<a href="https://docs.netapp.com/us-en/keystone-staas/integrations/consumption-tab.html">usage trends</a></p>
+<h2 id="find-large-volumes">Find large volumes<a class="headerlink" href="#find-large-volumes" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># On the ONTAP cluster</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>volume<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>size,used,percent-used,size-used-by-snapshots
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/volume-show.html
+</code></pre></div>
+<p>ONTAP's command line doesn't have Linux tools such as <code>sort</code> and <code>grep</code>. Copy the output
+to another tool to sort it. <strong>This output isn't your Keystone bill</strong>: subscriptions can be
+billed on logical, physical or provisioned capacity. Check <strong>Usage type</strong> in NetApp
+Console.</p>
 <h2 id="reporting-discrepancies">Reporting Discrepancies<a class="headerlink" href="#reporting-discrepancies" title="Permanent link">&para;</a></h2>
-<p>If the consumption report shows unexpected usage:</p>
 <ol>
-<li>Compare ONTAP volume usage with Keystone report</li>
-<li>Check for any large snapshots or recently provisioned volumes</li>
-<li>Engage the Keystone Success Manager via the BlueXP support portal</li>
-<li>Discrepancies must be raised before the invoice is finalized</li>
+<li>Save the invoice and a usage report for the <strong>same subscription and dates</strong>.</li>
+<li>Check your billing period, usage type, committed capacity and burst rate.</li>
+<li>Check for gaps in the usage data, and for new volumes, clones or replicas.</li>
+<li>Contact your KSM or open a case as soon as possible. Check your agreement for the
+   deadline to dispute an invoice.</li>
 </ol>
+<p>NetApp's <a href="https://docs.netapp.com/us-en/keystone-staas/release-notes/known-issues.html">known issues</a> include <strong>incorrect invoices
+for AutoSupport subscriptions</strong>. They also include wrong expiry dates for expired
+subscriptions and a false drop in usage forecasts. No workarounds are listed.</p>
 <h2 id="key-metrics">Key Metrics<a class="headerlink" href="#key-metrics" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Metric</th>
-<th>Where to Find</th>
-<th>Normal</th>
+<th>Where to check</th>
+<th>What to look for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Committed capacity</td>
-<td>BlueXP Digital Wallet</td>
-<td>Contractual baseline</td>
+<td>Current consumption</td>
+<td>It matches your agreement</td>
 </tr>
 <tr>
-<td>Burst usage</td>
-<td>BlueXP Digital Wallet</td>
-<td>0 (or expected seasonal)</td>
+<td>Accrued burst</td>
+<td>Consumption trend</td>
+<td>It matches your invoice</td>
+</tr>
+<tr>
+<td>Usage above the burst limit</td>
+<td>Historical consumption</td>
+<td>Any use. Tell your KSM</td>
 </tr>
 <tr>
 <td>Collector health</td>
-<td>Collector appliance status</td>
-<td>Running, no errors</td>
-</tr>
-<tr>
-<td>Telemetry latency</td>
-<td>Last collection timestamp</td>
-<td>Within last 24 hours</td>
+<td>On the Collector</td>
+<td><code>200</code> and recent successful uploads</td>
 </tr>
 </tbody>
 </table>
+<hr />
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../service-levels/">Keystone — Service Levels</a></li>
+<li><a href="../operations/health-checks/">Keystone — Health Checks</a></li>
+</ul>
 
 
 
@@ -8736,7 +8752,7 @@ Keystone Usage Reporting reference covering BlueXP Digital Wallet, Keystone Coll
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 21:54:24 UTC"><span class="timeago" datetime="2026-11-29T21:54:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 21:54:24 UTC">2026-11-29</span>
   </span>
 
     

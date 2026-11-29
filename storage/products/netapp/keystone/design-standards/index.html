@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="How to choose Keystone service levels, name volumes, plan capacity and retire volumes safely.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp Keystone — Design Standards", "url": "https://chrisanastasiadis.com/storage/products/netapp/keystone/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp Keystone — Design Standards", "url": "https://chrisanastasiadis.com/storage/products/netapp/keystone/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to choose Keystone service levels, name volumes, plan capacity and retire volumes safely.", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetApp Keystone — Design Standards - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="How to choose Keystone service levels, name volumes, plan capacity and retire volumes safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/keystone/design-standards/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/keystone/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetApp Keystone — Design Standards - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="How to choose Keystone service levels, name volumes, plan capacity and retire volumes safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/keystone/design-standards/index.png" />
 </head>
   
@@ -8549,125 +8549,95 @@
 
 
 <h1 id="netapp-keystone-design-standards">NetApp Keystone — Design Standards<a class="headerlink" href="#netapp-keystone-design-standards" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Set a volume comment to identify application owner and Keystone tier</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>volume<span class="w"> </span>modify<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span>-vserver<span class="w"> </span>svm_prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span>-volume<span class="w"> </span>vol_oradb01_data<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span>-comment<span class="w"> </span><span class="s2">"app=oradb01 owner=finance tier=extreme keystone=true"</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># List volumes with their comments to verify tagging</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>volume<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>vserver,volume,comment<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>keystone
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>vserver     volume              comment
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>-------     ------              -------
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>svm_prod    vol_oradb01_data    app=oradb01 owner=finance tier=extreme keystone=true
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>svm_prod    vol_oradb02_data    app=oradb02 owner=finance tier=premium keystone=true
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>svm_prod    vol_mysqldb_logs    app=mysqldb owner=ops tier=standard keystone=true
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: cannot modify volume vol_oradb01_data: volume is offline</code></td>
-<td>Bring the volume online with <code>volume online -vserver svm_prod -volume vol_oradb01_data</code> before modifying it.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: cannot modify volume vol_oradb01_data: insufficient privileges for user "admin"</code></td>
-<td>Ensure your user role has "volume_modify" capability or use an account with cluster admin privileges.</td>
-</tr>
-</tbody>
-</table>
+<div class="kb-summary">
+How to choose Keystone service levels, name volumes, plan capacity and retire volumes safely.
+
+*Applies to: Keystone STaaS*
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Set a volume-level space threshold alert at 80% utilisation</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># (Keystone billing is based on logical used, but physical capacity matters for planning)</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>event<span class="w"> </span>config<span class="w"> </span>modify<span class="w"> </span>-threshold-alerts-enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Configure a volume nearly-full threshold event for Keystone volumes</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># ONTAP generates wafl.vol.full.threshold events when volumes reach configured thresholds</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">set</span><span class="w"> </span>advanced
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>volume<span class="w"> </span>modify<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span>-vserver<span class="w"> </span>svm_prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span>-volume<span class="w"> </span>vol_oradb01_data<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">    </span>-space-nearly-full-threshold-percent<span class="w"> </span><span class="m">80</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">    </span>-space-full-threshold-percent<span class="w"> </span><span class="m">95</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="nb">set</span><span class="w"> </span>admin
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c1"># Verify threshold settings</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_prod<span class="w"> </span>-volume<span class="w"> </span>vol_oradb01_data<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">    </span>-fields<span class="w"> </span>space-nearly-full-threshold-percent,space-full-threshold-percent
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>event config modify -threshold-alerts-enabled true
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>(no output — command completes silently)
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>set advanced
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>(no output — command completes silently)
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>volume modify -vserver svm_prod -volume vol_oradb01_data -space-nearly-full-threshold-percent 80 -space-full-threshold-percent 95
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>(no output — command completes silently)
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>set admin
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>(no output — command completes silently)
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>Vserver         Volume                Space Nearly Full   Space Full
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>                                      Threshold Percent   Threshold Percent
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>--------------- --------------------- ------------------- -------------------
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>svm_prod        vol_oradb01_data      80                  95
-</code></pre></div>
+
+<p><img alt="NetApp Keystone — Design Standards diagram: Choose a service level, Record the owner, Set usage alerts, Review each invoice" src="kroki-generated-17d970bd-aaaf-3986-b1df-9d3edd36e0e2.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Agreement:</strong> your Keystone agreement and who runs the service decide what applies to you</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Changes:</strong> get approval, and check with your KSM (Keystone Success Manager) or partner</li>
+<li><strong>Testing:</strong> these steps follow NetApp's docs, but <strong>weren't run on a real Keystone system</strong></li>
+</ul>
+<hr />
+<h2 id="service-level-selection">Service Level Selection<a class="headerlink" href="#service-level-selection" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Compare your latency, throughput, IOPS and protocol needs with the
+  <a href="../service-levels/">current targets</a>. IOPS and throughput are separate targets, so don't plan to reach
+  both at once</li>
+<li>Record the subscription, PSL and committed capacity for each application</li>
+<li>Plan carefully. You can move to a <strong>higher</strong> PSL during the term, but <strong>not a lower one</strong></li>
+</ul>
+<h2 id="naming-conventions">Naming Conventions<a class="headerlink" href="#naming-conventions" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Follow your company's naming standard</li>
+<li>Record each volume's owner, application and PSL, so you know who uses the capacity</li>
+<li>Don't change QoS policies just to match an old Keystone naming example. Ask your KSM
+  which policies your subscription needs</li>
+</ul>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: There is no entry in the event config table.</code></td>
-<td>Run <code>event config create -threshold-alerts-enabled true</code> instead of modify if the event config does not yet exist.</td>
-</tr>
-<tr>
-<td><code>Error: volume modify: invalid field "space-nearly-full-threshold-percent"</code></td>
-<td>Verify the exact field name with <code>volume modify -help</code> as the parameter name may differ by ONTAP version (e.g., use <code>nearly-full-threshold-percent</code> without "space-" prefix).</td>
-</tr>
-<tr>
-<td><code>Error: This command can only be run in the advanced privilege level.</code></td>
-<td>Ensure you have executed <code>set advanced</code> before running the volume modify command, or use the full path <code>set -privilege advanced</code>.</td>
-</tr>
-</tbody>
-</table>
+<p class="admonition-title">Keep private details out of names and comments</p>
+<p><strong>Remove Private Data</strong> is on by default and removes names such as volume names from
+the Collector's usage data. Keep it on. Don't put passwords or personal details in
+names or comments. Source: <a href="https://docs.netapp.com/us-en/keystone-staas/installation/data-collection.html">data collection</a></p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Step 1: Confirm the volume is no longer in use (no active client mounts)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>nfs<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_prod<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>vol_oldapp
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Verify no NFS exports; check CIFS share list</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>share<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_prod<span class="w"> </span>-volume<span class="w"> </span>vol_oldapp
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Step 2: Delete all snapshots to release capacity immediately</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>snapshot<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>svm_prod<span class="w"> </span>-volume<span class="w"> </span>vol_oldapp<span class="w"> </span>-snapshot<span class="w"> </span>*<span class="w"> </span>-force
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Step 3: Unmount and offline the volume</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>volume<span class="w"> </span>unmount<span class="w"> </span>-vserver<span class="w"> </span>svm_prod<span class="w"> </span>-volume<span class="w"> </span>vol_oldapp
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>volume<span class="w"> </span>offline<span class="w"> </span>-vserver<span class="w"> </span>svm_prod<span class="w"> </span>-volume<span class="w"> </span>vol_oldapp
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># Step 4: Delete the volume</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>volume<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>svm_prod<span class="w"> </span>-volume<span class="w"> </span>vol_oldapp<span class="w"> </span>-force
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="c1"># Step 5: Verify the volume no longer appears</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_prod<span class="w"> </span>-volume<span class="w"> </span>vol_oldapp
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="c1"># Expected: no matching volumes</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="c1"># Step 6: Confirm the capacity is reflected in the next BlueXP reporting cycle</span>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="c1"># (capacity reduction visible in BlueXP within the next Collector collection interval)</span>
+<h2 id="capacity-management">Capacity Management<a class="headerlink" href="#capacity-management" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Alerts:</strong> NetApp Console bases its automatic burst alert on your burst limit. With a
+  40% limit, the critical alert starts at 140% of committed capacity. Add earlier alerts
+  if you need them</li>
+<li><strong>Above the limit:</strong> NetApp flags this usage. The guides used here <strong>don't say it's
+  blocked</strong>, so don't rely on that to control costs</li>
+<li><strong>Increases:</strong> these aren't allowed in the last 90 days unless you're renewing. Ask your
+  KSM how long an order will take</li>
+<li><strong>Snapshots:</strong> used capacity includes them, but <strong>don't delete snapshots just to cut
+  costs</strong>. You may need them for recovery or replication</li>
+<li><strong>Reports:</strong> compare your usage reports with each invoice</li>
+</ul>
+<p>Sources: <a href="https://docs.netapp.com/us-en/keystone-staas/concepts/capacity-requirements.html">capacity rules</a>,
+<a href="https://docs.netapp.com/us-en/keystone-staas/integrations/monitoring-alert-monitors.html">alert monitors</a>,
+<a href="https://docs.netapp.com/us-en/keystone-staas/integrations/consumption-tab.html">usage trends</a></p>
+<h2 id="record-a-volumes-owner">Record a volume's owner<a class="headerlink" href="#record-a-volumes-owner" title="Permanent link">&para;</a></h2>
+<p>This <strong>replaces</strong> the volume's current comment, so save that first:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Save the current comment</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;volume&gt;<span class="w"> </span>-fields<span class="w"> </span>comment
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Replace it, then check the result</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>volume<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;volume&gt;<span class="w"> </span>-comment<span class="w"> </span><span class="s2">"app=&lt;app&gt; owner=&lt;team&gt;"</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;volume&gt;<span class="w"> </span>-fields<span class="w"> </span>comment
 </code></pre></div>
-<p><img alt="NetApp Keystone — Design Standards diagram: Network Controls, OS Hardening, Application Security, Audit &amp; Monitoring" src="kroki-generated-14a651cf-9b4d-397d-9a49-e457600058e6.svg" /></p>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/volume-modify.html
+</code></pre></div>
+<h2 id="retire-a-volume">Retire a volume<a class="headerlink" href="#retire-a-volume" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Don't use the old cleanup steps</p>
+<p>They used <code>-force</code> to delete <strong>every snapshot and then the volume</strong>. Their only check
+was whether clients were using it. There are no delete commands here, because the
+right steps depend on how the volume is used and protected.</p>
+</div>
+<p>Before anyone deletes a volume, confirm all of these:</p>
+<ul>
+<li>[ ] The data owner has approved it <strong>in writing</strong>, using the cluster, SVM and volume names</li>
+<li>[ ] There are no legal holds, retention rules or SnapLock settings that prevent it</li>
+<li>[ ] No clients, LUNs, namespaces, shares, exports or applications use it</li>
+<li>[ ] No FlexClone volumes depend on it</li>
+<li>[ ] SnapMirror, SVM disaster recovery and backup tools no longer need it or its snapshots</li>
+<li>[ ] A separate copy has been <strong>restored and checked</strong>, or the owner has confirmed in
+      writing that the data isn't needed</li>
+<li>[ ] Another administrator has checked the volume name and the deletion steps</li>
+</ul>
+<p>Use NetApp's steps for your ONTAP version. If any check is unclear, <strong>stop and ask</strong>.
+Deleting a volume may lower your usage, but <strong>it doesn't lower your committed capacity</strong>.</p>
+<hr />
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../service-levels/">Keystone — Service Levels</a></li>
+<li><a href="../lifecycle/">Keystone — Lifecycle</a></li>
+</ul>
 
 
 
@@ -8690,7 +8660,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 21:54:24 UTC"><span class="timeago" datetime="2026-11-29T21:54:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 21:54:24 UTC">2026-11-29</span>
   </span>
 
     

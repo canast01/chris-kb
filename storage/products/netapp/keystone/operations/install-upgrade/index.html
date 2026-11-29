@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Install & Upgrade reference covering Keystone Collector Deployment, Upgrade Keystone Collector, Add a New ONTAP Array to Keystone, Remove an Array from...">
+        <meta name="description" content="How to install, set up and update Keystone Collector.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp Keystone — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/storage/products/netapp/keystone/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Install & Upgrade reference covering Keystone Collector Deployment, Upgrade Keystone Collector, Add a New ONTAP Array to Keystone, Remove an Array from...", "dateModified": "2026-07-13", "datePublished": "2026-05-17"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp Keystone — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/storage/products/netapp/keystone/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to install, set up and update Keystone Collector.", "dateModified": "2026-11-29", "datePublished": "2026-05-17"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetApp Keystone — Install &amp; Upgrade - Chris KB" />
-<meta property="og:description" content="Install & Upgrade reference covering Keystone Collector Deployment, Upgrade Keystone Collector, Add a New ONTAP Array to Keystone, Remove an Array from..." />
+<meta property="og:description" content="How to install, set up and update Keystone Collector." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/keystone/operations/install-upgrade.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/keystone/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetApp Keystone — Install &amp; Upgrade - Chris KB" />
-<meta property="twitter:description" content="Install & Upgrade reference covering Keystone Collector Deployment, Upgrade Keystone Collector, Add a New ONTAP Array to Keystone, Remove an Array from..." />
+<meta property="twitter:description" content="How to install, set up and update Keystone Collector." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/keystone/operations/install-upgrade.png" />
 </head>
   
@@ -2578,10 +2578,21 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#prerequisites" class="md-nav__link">
+  <a href="#requirements" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Prerequisites
+        Requirements
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#service-accounts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Service accounts
       
     </span>
   </a>
@@ -2599,8 +2610,30 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#linux-installation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Linux installation
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#set-up-usage-collection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Set up usage collection
+      
+    </span>
+  </a>
   
 </li>
       
@@ -2616,10 +2649,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#add-a-new-ontap-array-to-keystone" class="md-nav__link">
+  <a href="#add-or-remove-a-storage-system" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Add a New ONTAP Array to Keystone
+        Add or remove a storage system
       
     </span>
   </a>
@@ -2627,21 +2660,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#remove-an-array-from-keystone" class="md-nav__link">
+  <a href="#check-the-installation-or-update" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Remove an Array from Keystone
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#post-upgrade-validation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Post-Upgrade Validation
+        Check the installation or update
       
     </span>
   </a>
@@ -8949,355 +8971,187 @@
 
 <h1 id="netapp-keystone-install-upgrade">NetApp Keystone — Install &amp; Upgrade<a class="headerlink" href="#netapp-keystone-install-upgrade" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Install & Upgrade reference covering Keystone Collector Deployment, Upgrade Keystone Collector, Add a New ONTAP Array to Keystone, Remove an Array from Keystone, Post-Upgrade Validation.
+How to install, set up and update Keystone Collector.
 
 *Applies to: Keystone STaaS*
 </div>
-<p><img alt="NetApp Keystone — Install &amp; Upgrade" src="../../../../../../assets/storage-netapp-keystone-operations-install-upgrade.svg" /></p>
+
+<p><img alt="NetApp Keystone — Install &amp; Upgrade diagram: Check the requirements, Verify the download, Install and configure, Check the first upload" src="kroki-generated-1a2fbb73-0cd6-3512-a9cf-6aa614421e70.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> safe to run during business hours unless a step is marked ⚠ (causes interruption)</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Agreement:</strong> your Keystone agreement and who runs the service decide what applies to you</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Changes:</strong> get approval, and check with your KSM (Keystone Success Manager) or partner</li>
+<li><strong>Testing:</strong> these steps follow NetApp's docs, but <strong>weren't run on a real Keystone system</strong></li>
 </ul>
 <hr />
 <h2 id="keystone-collector-deployment">Keystone Collector Deployment<a class="headerlink" href="#keystone-collector-deployment" title="Permanent link">&para;</a></h2>
-<p>The Keystone Collector is deployed as an OVA on vSphere. It collects usage data from ONTAP arrays and reports to the Keystone portal.</p>
-<h3 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h3>
+<p>These steps are for <strong>standard mode</strong>. For sites with limited or no internet access, use
+<a href="https://docs.netapp.com/us-en/keystone-staas/dark-sites/configure-collector.html">NetApp's private mode setup</a>.</p>
+<h3 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
-<th>Requirement</th>
-<th>Specification</th>
+<th></th>
+<th>vSphere</th>
+<th>Linux</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>vSphere version</td>
-<td>6.7 U3+ or 7.x</td>
+<td>Platform</td>
+<td>vCenter and ESXi <strong>8.0 or later</strong></td>
+<td>Debian 12, RHEL 8.6 or a later 8.x version, or RHEL 9.0 or later. CentOS 7 is for existing setups only</td>
 </tr>
 <tr>
-<td>vCPU</td>
-<td>4</td>
+<td>CPU</td>
+<td>1</td>
+<td>2</td>
 </tr>
 <tr>
 <td>Memory</td>
-<td>12 GB</td>
+<td>2 GB</td>
+<td>4 GB</td>
 </tr>
 <tr>
 <td>Disk</td>
-<td>200 GB</td>
-</tr>
-<tr>
-<td>Network</td>
-<td>HTTPS (443) outbound to NetApp cloud endpoints</td>
-</tr>
-<tr>
-<td>ONTAP version</td>
-<td>9.8+ recommended</td>
+<td>20 GB</td>
+<td>50 GB</td>
 </tr>
 </tbody>
 </table>
+<ul>
+<li><strong>ONTAP:</strong> 9.8 or later</li>
+<li><strong>Unified Manager, if you use it:</strong> later than 9.10 and <strong>earlier than 9.16P2</strong></li>
+<li><strong>StorageGRID, if you use it:</strong> 11.6.0 or later. The Collector can't measure usage if
+  <strong>single sign-on (SSO)</strong> is turned on</li>
+<li><strong>vSphere 8.0 Update 1:</strong> the Collector VM may not start. Read NetApp's
+  <a href="https://docs.netapp.com/us-en/keystone-staas/release-notes/known-limitations.html">known limitations</a> first</li>
+<li><strong>Network:</strong> check the <a href="../../architecture/ports/">ports</a></li>
+</ul>
+<p>Linux has more package and Python requirements. Sources:
+<a href="https://docs.netapp.com/us-en/keystone-staas/installation/vapp-prereqs.html">vSphere</a>,
+<a href="https://docs.netapp.com/us-en/keystone-staas/installation/linux-prereqs.html">Linux</a>,
+<a href="https://docs.netapp.com/us-en/keystone-staas/installation/addl-req.html">ONTAP and StorageGRID</a></p>
+<h3 id="service-accounts">Service accounts<a class="headerlink" href="#service-accounts" title="Permanent link">&para;</a></h3>
+<p>Use a separate account with only the access it needs:</p>
+<table>
+<thead>
+<tr>
+<th>Usage collected from</th>
+<th>Account</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ONTAP directly</td>
+<td>The <code>readonly</code> role and <code>http</code> access, with password sign-in</td>
+</tr>
+<tr>
+<td>Unified Manager</td>
+<td>The <strong>Operator</strong> role. API Gateway must also be turned on</td>
+</tr>
+<tr>
+<td>Unified Manager performance data (optional)</td>
+<td>A database user with the <strong>Report Schema</strong> role</td>
+</tr>
+<tr>
+<td>StorageGRID</td>
+<td>A local user in a <strong>read-only</strong> admin group with the Tenant Accounts, Maintenance and Metrics Query permissions</td>
+</tr>
+</tbody>
+</table>
+<p>Turning on API Gateway includes <strong>restarting Unified Manager</strong>, so plan for that. Source:
+<a href="https://docs.netapp.com/us-en/keystone-staas/installation/addl-req.html">ONTAP and StorageGRID requirements</a></p>
 <h3 id="ova-deployment-steps">OVA Deployment Steps<a class="headerlink" href="#ova-deployment-steps" title="Permanent link">&para;</a></h3>
 <ol>
-<li>Download the Keystone Collector OVA from the NetApp Support portal</li>
-<li>Deploy OVA via vSphere Client → <strong>File → Deploy OVF Template</strong></li>
-<li>Assign a static IP on the management network</li>
-<li>Power on and accept EULA at first boot</li>
-<li>Run initial setup wizard:</li>
+<li>Download the OVA using the link in
+   <a href="https://docs.netapp.com/us-en/keystone-staas/installation/vapp-installation.html">NetApp's vSphere guide</a>.</li>
+<li>In vSphere, choose <strong>Deploy OVF Template</strong> and select the OVA.</li>
+<li>On <strong>Review details</strong>, check the OVA is genuine and shows <strong>(Trusted certificate)</strong>. If
+   not, follow NetApp's certificate steps. <strong>Don't ignore the warning.</strong></li>
+<li>Choose the storage and network, then enter the network settings and a temporary admin
+   password. vCenter stores this password in a form that <strong>can be recovered</strong>.</li>
+<li>Turn on the VM, connect with SSH and <strong>change the password</strong> when asked.</li>
+<li>In the Collector menu, set the proxy if you need one, then the host name, location and
+   NTP server.</li>
+<li>Go to <strong>Maintenance &gt; Update Collectors</strong>, then restart the menu.</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># SSH into Collector VM (default credentials in deployment guide)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ssh<span class="w"> </span>admin@&lt;collector-ip&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Run initial setup</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>keystone-config<span class="w"> </span>setup
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Follow prompts:</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># - Enter Keystone portal credentials</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># - Add ONTAP array IPs and credentials</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># - Configure proxy if required</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># - Run validation</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>keystone-config<span class="w"> </span>validate
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>admin@collector-ip's password: 
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Welcome to Keystone Configuration Tool v4.2.1
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>================================================================
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Keystone Configuration Setup
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>================================================================
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Enter Keystone portal username: admin@company.com
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Enter Keystone portal password: 
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Keystone credentials validated successfully.
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>Add ONTAP Array Configuration
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>================================================================
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>Enter ONTAP cluster IP [1.1.1.1]: 192.168.1.50
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>Enter ONTAP admin username: clusteradmin
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>Enter ONTAP admin password: 
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>ONTAP cluster 'prod-cluster-01' discovered successfully.
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>Add another ONTAP cluster? (y/n): n
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>Proxy Configuration
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>================================================================
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>Configure HTTP proxy? (y/n): n
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>Configuration saved to /etc/keystone/config.yaml
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>Running validation...
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>Validation Results
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>================================================================
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>✓ Keystone portal connectivity: PASSED
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>✓ ONTAP cluster connectivity: PASSED (prod-cluster-01)
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>✓ Network latency: PASSED (avg 12ms)
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>✓ DNS resolution: PASSED
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>✓ NTP synchronization: PASSED
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>Setup completed successfully. Collector ID: KS-COLL-7f4a9c2e
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ssh: Could not resolve hostname &lt;collector-ip&gt;: Name or service not known</code></td>
-<td>Replace <code>&lt;collector-ip&gt;</code> with the actual collector VM IP address from your deployment documentation.</td>
-</tr>
-<tr>
-<td><code>Authentication failed, permission denied (publickey,password).</code></td>
-<td>Verify the default credentials match your deployment guide and that the admin user exists on the collector VM.</td>
-</tr>
-<tr>
-<td><code>Error: Failed to connect to ONTAP cluster at 192.168.1.50: Connection timed out</code></td>
-<td>Confirm the ONTAP cluster IP is correct, reachable from the collector VM, and that firewall rules allow port 443 traffic.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<h3 id="linux-installation">Linux installation<a class="headerlink" href="#linux-installation" title="Permanent link">&para;</a></h3>
+<p>Follow <a href="https://docs.netapp.com/us-en/keystone-staas/installation/linux-installation.html">NetApp's Linux guide</a>. For RPM systems,
+check the signing key's fingerprint <strong>on that page</strong>, and check the repository package's
+signature before you install it. <strong>Stop if either one doesn't match.</strong> RHEL 9 uses a
+different package name from other RPM systems.</p>
+<h2 id="set-up-usage-collection">Set up usage collection<a class="headerlink" href="#set-up-usage-collection" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Run <code>keystone-collector-tui</code>, then go to <strong>Configure &gt; KS-Collector</strong>.</li>
+<li>Turn on usage collection for your storage, and enter its details and the service
+   account.</li>
+<li>Keep <strong>Remove Private Data</strong> on. This doesn't affect billing.</li>
+<li>Turn on <strong>Start KS-Collector with System</strong>, then save.</li>
+<li>On the main screen, check that the status is <strong>Overall: Healthy</strong>.</li>
+<li>Run the checks below, and confirm the first upload with NetApp.</li>
+</ol>
+<p>Never put passwords in commands. Source:
+<a href="https://docs.netapp.com/us-en/keystone-staas/installation/configuration.html">Collector setup</a></p>
 <h2 id="upgrade-keystone-collector">Upgrade Keystone Collector<a class="headerlink" href="#upgrade-keystone-collector" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check current version</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>keystone-collector<span class="w"> </span>version
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Check for available update</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>keystone-collector<span class="w"> </span>upgrade<span class="w"> </span>--check
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Apply upgrade (downloads and installs new version)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>keystone-collector<span class="w"> </span>upgrade<span class="w"> </span>--apply
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Verify after upgrade</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>keystone-collector<span class="w"> </span>version
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>keystone-collector<span class="w"> </span>status
+<p><strong>Automatic updates are on by default.</strong> Keep them on unless NetApp and your company agree
+on another way to install updates. To update by hand, get approval, then choose <strong>Update
+collectors now</strong> on the menu's maintenance screen. Restart the menu to see the new
+version. Source: <a href="https://docs.netapp.com/us-en/keystone-staas/installation/upgrade.html">update guide</a></p>
+<p>NetApp also lists <code>yum</code> and <code>apt-get</code> commands. The <code>yum</code> example is for CentOS. <strong>Don't
+use that package name on RHEL 9 without checking the Linux guide.</strong></p>
+<h2 id="add-or-remove-a-storage-system">Add or remove a storage system<a class="headerlink" href="#add-or-remove-a-storage-system" title="Permanent link">&para;</a></h2>
+<p>Talk to NetApp first, because this <strong>can change your bill</strong>. The old <code>add-array</code> command
+put a password in the command, and neither it nor <code>remove-array</code> is in the NetApp guides
+used here.</p>
+<ul>
+<li><strong>Add:</strong> check its version, account, network and subscription. If you use Unified
+  Manager, add the cluster there too</li>
+<li><strong>Remove:</strong> finish the <a href="../../lifecycle/">exit checks</a> first. Get NetApp's approval and
+  confirm it has the final usage data</li>
+</ul>
+<h2 id="check-the-installation-or-update">Check the installation or update<a class="headerlink" href="#check-the-installation-or-update" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># On the Collector</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-w<span class="w"> </span><span class="s1">'\nHTTP %{http_code}\n'</span><span class="w"> </span>http://127.0.0.1:7777/uber/health
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>ks-collector<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>ks-health<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>ks-autoupdate<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 day ago"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Keystone Collector Version 24.2.1 (Build 8847)
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Release Date: 2024-01-15
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Available upgrade: 24.3.0 (Build 8921)
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Current version: 24.2.1
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Upgrade size: 287 MB
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Estimated time: 3-5 minutes
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>Downloading upgrade package... [████████████████████] 100%
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>Verifying package integrity... OK
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>Installing upgrade... [████████████████████] 100%
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>Upgrade completed successfully
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>Service restarted: keystone-collector
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>Keystone Collector Version 24.3.0 (Build 8921)
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>Release Date: 2024-02-10
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>Status: Running
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>Uptime: 2 minutes 14 seconds
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>Last collection: 2024-02-15 14:32:18 UTC
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>Collection interval: 1 hour
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>License status: Valid (expires 2025-06-30)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Result</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: Unable to connect to update server (Connection timeout)</code></td>
-<td>Verify network connectivity and firewall rules allow outbound HTTPS to the Keystone update repository.</td>
+<td><code>200</code></td>
+<td>Every monitored part is healthy</td>
 </tr>
 <tr>
-<td><code>Error: Insufficient disk space. Required: 500 MB, Available: 120 MB</code></td>
-<td>Free up disk space on the collector host before attempting the upgrade.</td>
+<td><code>503</code></td>
+<td>At least one part isn't healthy. Check <code>component_details</code></td>
 </tr>
 <tr>
-<td><code>Error: Service restart failed. Manual restart required</code></td>
-<td>Run <code>systemctl restart keystone-collector</code> to manually restart the service after upgrade completion.</td>
+<td><code>403</code></td>
+<td>The computer isn't on the allow list. <strong>This says nothing about the Collector's health</strong></td>
+</tr>
+<tr>
+<td>No reply</td>
+<td>The check failed. Don't treat this as healthy</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="add-a-new-ontap-array-to-keystone">Add a New ONTAP Array to Keystone<a class="headerlink" href="#add-a-new-ontap-array-to-keystone" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># On Collector VM</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>keystone-config<span class="w"> </span>add-array<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span>--host<span class="w"> </span>&lt;ontap-mgmt-ip&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span>--username<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span>--password<span class="w"> </span>&lt;pass&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span>--type<span class="w"> </span>ontap
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Validate the new array is reachable</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>keystone-config<span class="w"> </span>validate
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Force immediate collection to confirm data flows</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>keystone-collector<span class="w"> </span>collect<span class="w"> </span>--force
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1"># Verify in portal — array should appear within 15 minutes</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Adding ONTAP array configuration...
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Array added successfully: ontap-cluster-01 (192.168.1.50)
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Configuration saved to /etc/keystone/arrays.conf
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>Validating array connectivity...
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>✓ ontap-cluster-01: Connection successful (ONTAP 9.12.1)
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>✓ API credentials verified
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>✓ Capacity data accessible
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>Validation complete: 1/1 arrays reachable
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>Starting forced collection cycle...
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>[2024-01-15 14:32:18] Connecting to ontap-cluster-01 (192.168.1.50)
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>[2024-01-15 14:32:22] Retrieving capacity metrics
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>[2024-01-15 14:32:25] Retrieving performance data
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>[2024-01-15 14:32:31] Uploading to Keystone portal (uuid: a7f2c9e1-4b8d-11ee-9c2a-0242ac120002)
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>Collection cycle completed successfully
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>Data transmitted: 2.3 MB | Next scheduled collection: 2024-01-15 15:32:18
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Connection refused to 192.168.1.50:443</code></td>
-<td>Verify the ONTAP management IP is correct and the cluster API is accessible from the Collector VM (check firewall rules and network connectivity).</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed for user 'admin'</code></td>
-<td>Confirm the password is correct and the admin user has API access permissions enabled on the ONTAP cluster.</td>
-</tr>
-<tr>
-<td><code>Error: Failed to upload metrics — HTTP 401 Unauthorized</code></td>
-<td>Verify the Collector VM's Keystone registration credentials are valid by running <code>keystone-config show-registration</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="remove-an-array-from-keystone">Remove an Array from Keystone<a class="headerlink" href="#remove-an-array-from-keystone" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>keystone-config<span class="w"> </span>remove-array<span class="w"> </span>--host<span class="w"> </span>&lt;ontap-mgmt-ip&gt;
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>keystone-config<span class="w"> </span>validate
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Removing array configuration for host 192.168.1.42...
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Array 'netapp-prod-01' successfully removed from Keystone configuration.
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>Disconnecting management session...
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>Validating Keystone configuration...
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>Configuration validation: PASSED
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>  - Management connectivity: OK
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>  - License status: Active
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>  - Subscription ID: KS-2024-789456
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>  - Next renewal: 2025-03-15
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>All checks completed successfully.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unable to connect to host 192.168.1.42 on port 443</code></td>
-<td>Verify the ONTAP management IP is reachable and the Keystone service is running with <code>ping &lt;ontap-mgmt-ip&gt;</code> and <code>ssh admin@&lt;ontap-mgmt-ip&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Array 'netapp-prod-01' is still in use by active subscriptions</code></td>
-<td>Remove or migrate all active subscriptions associated with the array before removing it using <code>keystone-config list-subscriptions --array netapp-prod-01</code>.</td>
-</tr>
-<tr>
-<td><code>Validation failed: Missing required license file</code></td>
-<td>Reinstall the Keystone license bundle on the ONTAP cluster using <code>keystone-config install-license --host &lt;ontap-mgmt-ip&gt; --license-file &lt;path&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="post-upgrade-validation">Post-Upgrade Validation<a class="headerlink" href="#post-upgrade-validation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Confirm status is healthy</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>keystone-collector<span class="w"> </span>status
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Confirm last collection succeeded</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>keystone-collector<span class="w"> </span>show-last-collection
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Check logs for errors</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>keystone-collector<span class="w"> </span>--since<span class="w"> </span><span class="s2">"30 min ago"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>error
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>keystone-collector status
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>Status: HEALTHY
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>Version: 24.1.2
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>Last heartbeat: 2024-01-15T14:32:18Z
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>Collection interval: 1h
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>API connectivity: OK
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>keystone-collector show-last-collection
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>Collection ID: ks-coll-20240115-143200-a7f2e9c1
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>Timestamp: 2024-01-15T14:32:00Z
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>Duration: 45s
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>Records collected: 2847
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>Status: SUCCESS
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>Next collection: 2024-01-15T15:32:00Z
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>journalctl -u keystone-collector --since "30 min ago" | grep -i error
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>(no output — no errors in logs)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Unit keystone-collector.service not found.</code></td>
-<td>Verify the keystone-collector service is installed and enabled with <code>systemctl list-unit-files | grep keystone</code>.</td>
-</tr>
-<tr>
-<td><code>Failed to connect to Keystone API: Connection refused</code></td>
-<td>Check that the Keystone API endpoint is reachable and the collector configuration has the correct hostname/IP with <code>cat /etc/keystone-collector/config.yaml</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
+<p>Source: <a href="https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html">health and logs</a></p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>The Collector returns <code>200</code>, and its log shows successful uploads</li>
+<li>The dashboard shows usage dated after the change</li>
+<li>Subscriptions, service levels and committed capacity match your agreement</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9327,7 +9181,7 @@ Install & Upgrade reference covering Keystone Collector Deployment, Upgrade Keys
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 21:54:24 UTC"><span class="timeago" datetime="2026-11-29T21:54:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 21:54:24 UTC">2026-11-29</span>
   </span>
 
     

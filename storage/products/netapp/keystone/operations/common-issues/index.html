@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common Issues reference covering Keystone Collector Not Reporting, Subscription Consumption Shows Unexpected Spike, SnapMirror Lag Alert, Collector VM...">
+        <meta name="description" content="Safe first checks for Collector, usage, replication and billing problems.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp Keystone — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/netapp/keystone/operations/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common Issues reference covering Keystone Collector Not Reporting, Subscription Consumption Shows Unexpected Spike, SnapMirror Lag Alert, Collector VM...", "dateModified": "2026-07-13", "datePublished": "2026-05-17"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp Keystone — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/netapp/keystone/operations/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Safe first checks for Collector, usage, replication and billing problems.", "dateModified": "2026-11-29", "datePublished": "2026-05-17"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetApp Keystone — Common Issues - Chris KB" />
-<meta property="og:description" content="Common Issues reference covering Keystone Collector Not Reporting, Subscription Consumption Shows Unexpected Spike, SnapMirror Lag Alert, Collector VM..." />
+<meta property="og:description" content="Safe first checks for Collector, usage, replication and billing problems." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/keystone/operations/common-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/keystone/operations/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetApp Keystone — Common Issues - Chris KB" />
-<meta property="twitter:description" content="Common Issues reference covering Keystone Collector Not Reporting, Subscription Consumption Shows Unexpected Spike, SnapMirror Lag Alert, Collector VM..." />
+<meta property="twitter:description" content="Safe first checks for Collector, usage, replication and billing problems." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/keystone/operations/common-issues.png" />
 </head>
   
@@ -2515,10 +2515,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#collector-vm-cannot-reach-ontap-array" class="md-nav__link">
+  <a href="#the-collector-cant-reach-ontap-or-unified-manager" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Collector VM Cannot Reach ONTAP Array
+        The Collector can't reach ONTAP or Unified Manager
       
     </span>
   </a>
@@ -2526,10 +2526,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#keystone-portal-shows-wrong-committed-capacity" class="md-nav__link">
+  <a href="#committed-capacity-is-wrong" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Keystone Portal Shows Wrong Committed Capacity
+        Committed capacity is wrong
       
     </span>
   </a>
@@ -2537,10 +2537,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#quick-reference-error-patterns" class="md-nav__link">
+  <a href="#quick-reference" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Quick Reference — Error Patterns
+        Quick reference
       
     </span>
   </a>
@@ -8932,299 +8932,134 @@
 
 <h1 id="netapp-keystone-common-issues">NetApp Keystone — Common Issues<a class="headerlink" href="#netapp-keystone-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Common Issues reference covering Keystone Collector Not Reporting, Subscription Consumption Shows Unexpected Spike, SnapMirror Lag Alert, Collector VM Cannot Reach ONTAP Array, Keystone Portal Shows Wrong Committed Capacity and 1 more sections.
+Safe first checks for Collector, usage, replication and billing problems.
 
 *Applies to: Keystone STaaS*
 </div>
 <p><img alt="NetApp Keystone — Common Issues" src="../../../../../../assets/storage-netapp-keystone-operations-common-issues.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> safe to run during business hours unless a step is marked ⚠ (causes interruption)</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Agreement:</strong> your Keystone agreement and who runs the service decide what applies to you</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Changes:</strong> get approval, and check with your KSM (Keystone Success Manager) or partner</li>
+<li><strong>Testing:</strong> these steps follow NetApp's docs, but <strong>weren't run on a real Keystone system</strong></li>
 </ul>
 <hr />
 <h2 id="keystone-collector-not-reporting">Keystone Collector Not Reporting<a class="headerlink" href="#keystone-collector-not-reporting" title="Permanent link">&para;</a></h2>
-<p><strong>Symptom:</strong> Keystone portal shows arrays as "not reporting" or last collection timestamp is stale.</p>
-<p><strong>Checks:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># On Collector VM</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>keystone-collector<span class="w"> </span>status
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>keystone-collector<span class="w"> </span>show-last-collection
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Check network connectivity to Keystone cloud endpoints</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>curl<span class="w"> </span>-I<span class="w"> </span>https://keystone.netapp.com
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>curl<span class="w"> </span>-I<span class="w"> </span>https://api.keystone.netapp.com
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Check Collector logs</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>keystone-collector<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
+<p>Run these checks before you restart or change anything:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># On the Collector</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-w<span class="w"> </span><span class="s1">'\nHTTP %{http_code}\n'</span><span class="w"> </span>http://127.0.0.1:7777/uber/health
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>ks-collector<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>ks-health<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>ks-autoupdate<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 day ago"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Collector Status: RUNNING
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Last Collection: 2024-01-15 14:32:18 UTC (successful)
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Collection Duration: 2m 34s
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Data Points Collected: 1,247
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Next Collection: 2024-01-15 15:32:18 UTC
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>HTTP/1.1 200 OK
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Server: nginx
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Content-Type: application/json
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Connection: keep-alive
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>HTTP/1.1 200 OK
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>Server: nginx
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>Content-Type: application/json
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>Connection: keep-alive
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>Jan 15 14:32:45 collector-vm keystone-collector[2847]: Collection cycle started
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>Jan 15 14:33:12 collector-vm keystone-collector[2847]: Connected to ONTAP cluster: prod-cluster-01
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>Jan 15 14:34:18 collector-vm keystone-collector[2847]: Data transmission to api.keystone.netapp.com completed
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>Jan 15 14:34:19 collector-vm keystone-collector[2847]: Collection cycle completed successfully
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Result</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (7) Failed to connect to keystone.netapp.com port 443: Connection timed out</code></td>
-<td>Verify network connectivity and firewall rules allow outbound HTTPS to NetApp Keystone endpoints.</td>
+<td><code>200</code></td>
+<td>Every monitored part is healthy</td>
 </tr>
 <tr>
-<td><code>Collector Status: STOPPED</code></td>
-<td>Restart the collector service with <code>systemctl restart keystone-collector</code> and check for configuration errors in <code>/etc/keystone-collector/config.yaml</code>.</td>
+<td><code>503</code></td>
+<td>At least one part isn't healthy. Check <code>component_details</code></td>
 </tr>
 <tr>
-<td><code>Collection cycle failed: Authentication error - Invalid API credentials</code></td>
-<td>Verify the Keystone API credentials are correctly configured in the collector's authentication file and have not expired.</td>
+<td><code>403</code></td>
+<td>The computer isn't on the allow list. <strong>This says nothing about the Collector's health</strong></td>
+</tr>
+<tr>
+<td>No reply</td>
+<td>The check failed. Don't treat this as healthy</td>
 </tr>
 </tbody>
 </table>
-</div>
-<p><strong>Resolution:</strong></p>
 <ol>
-<li>Confirm outbound HTTPS (443) is allowed from Collector VM to NetApp cloud endpoints</li>
-<li>Re-validate configuration: <code>keystone-config validate</code></li>
-<li>Force a collection: <code>keystone-collector collect --force</code></li>
-<li>If still failing, restart the service: <code>systemctl restart keystone-collector</code></li>
+<li>Look for errors, or for uploads without <code>201 Created</code>, in the <code>ks-collector</code> log.</li>
+<li>Check DNS, time, the proxy, certificates and the <a href="../../architecture/ports/">required ports</a>.</li>
+<li>Check whether any of NetApp's <a href="https://docs.netapp.com/us-en/keystone-staas/release-notes/known-limitations.html">known limitations</a>
+   apply, such as StorageGRID SSO, the 10.88.0.0/16 range or TLS inspection.</li>
+<li>Check whether the service account's password has expired or changed.</li>
+<li>If you can't find the cause, create a support bundle and open a case. Tell NetApp
+   <strong>when uploads stopped</strong>, so they can check for missing usage.</li>
 </ol>
-<hr />
+<p><strong>Don't turn off certificate checks.</strong> Source: <a href="https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html">health and logs</a></p>
 <h2 id="subscription-consumption-shows-unexpected-spike">Subscription Consumption Shows Unexpected Spike<a class="headerlink" href="#subscription-consumption-shows-unexpected-spike" title="Permanent link">&para;</a></h2>
-<p><strong>Symptom:</strong> Keystone portal reports a sudden jump in consumed TiB not explained by provisioning.</p>
-<p><strong>Checks:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># On ONTAP — check which volumes grew</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;keystone-svm&gt;<span class="w"> </span>-fields<span class="w"> </span>size,used,percent-used<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-k3<span class="w"> </span>-r
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Check for large snapshot accumulation</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;keystone-svm&gt;<span class="w"> </span>-fields<span class="w"> </span>size
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Check for new qtrees or volumes provisioned without Keystone awareness</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;keystone-svm&gt;
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>qtree<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;keystone-svm&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># On the ONTAP cluster</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>volume<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>size,used,percent-used,size-used-by-snapshots
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Vserver                 Volume       Size       Used       Percent-Used
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>-------                 ------       ----       ---        ----
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>keystone-svm            vol_prod_01  2.5TB      2.1TB      84%
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>keystone-svm            vol_prod_02  1.8TB      1.4TB      78%
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>keystone-svm            vol_data_03  900GB      650GB      72%
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>keystone-svm            vol_archive  500GB      485GB      97%
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>keystone-svm            vol_temp     300GB      45GB       15%
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>Vserver                 Volume       Snapshot Name        Size
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>-------                 ------       ---------------      ----
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>keystone-svm            vol_prod_01  hourly.2024-01-15   180GB
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>keystone-svm            vol_prod_01  hourly.2024-01-14   175GB
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>keystone-svm            vol_prod_02  daily.2024-01-10    220GB
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>keystone-svm            vol_data_03  weekly.2024-01-08   95GB
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>...
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>Vserver     Volume              Aggregate  State  Type  Size
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>-------     ------              ---------  -----  ----  ----
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>keystone-svm vol_prod_01        aggr_01    online RW    2.5TB
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>keystone-svm vol_prod_02        aggr_01    online RW    1.8TB
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>keystone-svm vol_data_03        aggr_02    online RW    900GB
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>keystone-svm vol_archive        aggr_02    online RW    500GB
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>keystone-svm vol_temp           aggr_01    online RW    300GB
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>Vserver     Volume  Qtree        Style
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>-------     ------  -----        -----
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>keystone-svm vol_prod_01 qtree_finance unix
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>keystone-svm vol_prod_01 qtree_hr     unix
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>keystone-svm vol_prod_02 qtree_ops    mixed
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/volume-show.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: permission denied for "volume show"</code></td>
-<td>Verify the ONTAP user account has cluster-admin or appropriate SVM-admin role assigned.</td>
-</tr>
-<tr>
-<td><code>Error: Vserver "&lt;keystone-svm&gt;" does not exist</code></td>
-<td>Confirm the SVM name is correct and exists on the cluster using <code>vserver show</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Common causes:</strong> Snapshot accumulation from a missed cleanup job; a bulk data ingest; a new volume provisioned directly on the SVM outside of Keystone portal workflow.</p>
-<hr />
+<p>Check for new volumes, clones, replicas, large data loads or extra snapshots. Find the
+owner, and <strong>don't delete anything just to reduce the bill</strong>. See
+<a href="../../usage-reporting/">Usage Reporting</a>.</p>
 <h2 id="snapmirror-lag-alert">SnapMirror Lag Alert<a class="headerlink" href="#snapmirror-lag-alert" title="Permanent link">&para;</a></h2>
-<p><strong>Symptom:</strong> Keystone portal or ONTAP reports replication lag on a Keystone-backed SnapMirror relationship.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check SnapMirror relationship status</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-fields<span class="w"> </span>state,lag-time,health
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Re-sync if relationship is broken</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>snapmirror<span class="w"> </span>resync<span class="w"> </span>-source-path<span class="w"> </span>&lt;src&gt;<span class="w"> </span>-destination-path<span class="w"> </span>&lt;dst&gt;
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Update immediately</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>snapmirror<span class="w"> </span>update<span class="w"> </span>-destination-path<span class="w"> </span>&lt;dst&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Vserver: svm-prod-01
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>                                            Source Path: cluster1://vol_source
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>                                       Destination Path: cluster2://vol_dest
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>                                              Relation Type: XDP
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>                                          Lag Time: 00:00:15
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>                                          Mirror State: Snapmirrored
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>                                          Relationship Status: Idle
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>                                          Health Status: Healthy
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>Transfer in progress: false
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>Last Transfer Size: 2.1GB
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>Last Transfer Duration: 00:03:42
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>Network Compression Ratio: 1.2:1
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>(no output — command completes silently)
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>Transfer started on Mon Nov 20 14:32:18 UTC
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>Transfer in progress: true
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>Last Transfer Size: 856MB
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>Last Transfer Duration: 00:01:29
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: No SnapMirror relationship found for destination path "cluster2://vol_dest"</code></td>
-<td>Verify the destination path is correct and the relationship exists with <code>snapmirror show</code>.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: Snapmirror relationship is in "broken-off" state and cannot be resynced</code></td>
-<td>Release the broken relationship on the destination with <code>snapmirror release -relationship-info-only</code> before attempting resync.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Don't run a resync to fix lag</p>
+<p>The old steps used <code>snapmirror resync</code>, which <strong>can delete newer data on the
+destination</strong>. Lag alone doesn't mean you need a resync.</p>
 </div>
-<hr />
-<h2 id="collector-vm-cannot-reach-ontap-array">Collector VM Cannot Reach ONTAP Array<a class="headerlink" href="#collector-vm-cannot-reach-ontap-array" title="Permanent link">&para;</a></h2>
-<p><strong>Symptom:</strong> <code>keystone-collector list-arrays</code> shows an array as unreachable.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Test from Collector VM</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ping<span class="w"> </span>&lt;ontap-mgmt-ip&gt;
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span>admin:&lt;pass&gt;<span class="w"> </span>https://&lt;ontap-mgmt-ip&gt;/api/cluster<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>.name
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Check ONTAP management LIF status</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-role<span class="w"> </span>cluster-mgmt
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>PING 192.168.1.50 (192.168.1.50) 56(84) bytes of data.
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>64 bytes from 192.168.1.50: icmp_seq=1 ttl=64 time=2.34 ms
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>64 bytes from 192.168.1.50: icmp_seq=2 ttl=64 time=1.89 ms
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>64 bytes from 192.168.1.50: icmp_seq=3 ttl=64 time=2.12 ms
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>--- 192.168.1.50 statistics ---
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>3 packets transmitted, 3 received, 0% packet loss, time 2003ms
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>rtt min/avg/max/stddev = 1.89/2.11/2.34/0.19 ms
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>"cluster-01"
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>Vserver     Interface       Address         Status
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>----------- --------------- --------------- ----------
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>cluster-01  cluster-mgmt    192.168.1.50    up
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>Follow the read-only checks in
+<a href="../../../snapmirror/troubleshooting/diagnostics/">SnapMirror — Diagnostics</a>.</p>
+<h2 id="the-collector-cant-reach-ontap-or-unified-manager">The Collector can't reach ONTAP or Unified Manager<a class="headerlink" href="#the-collector-cant-reach-ontap-or-unified-manager" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Find out <a href="../../architecture/how-it-works/#how-usage-is-collected">how your site collects usage</a>.</li>
+<li>Check DNS, the firewall, certificates and the service account from the Collector.</li>
+<li>If you use Unified Manager, check its version and API Gateway, and that it can reach
+   the cluster.</li>
+<li>In ONTAP, ask an administrator to check the management network.</li>
+</ol>
+<p>Don't put passwords in commands or use <code>-k</code>. Source:
+<a href="https://docs.netapp.com/us-en/keystone-staas/installation/addl-req.html">ONTAP requirements</a></p>
+<h2 id="committed-capacity-is-wrong">Committed capacity is wrong<a class="headerlink" href="#committed-capacity-is-wrong" title="Permanent link">&para;</a></h2>
+<p>Compare the dashboard with your signed order and recent changes. If they don't match, send
+both to your KSM or open a case. NetApp says changing committed capacity in NetApp Console
+is currently unavailable. Source: <a href="https://docs.netapp.com/us-en/keystone-staas/release-notes/known-issues.html">known issues</a></p>
+<h2 id="quick-reference">Quick reference<a class="headerlink" href="#quick-reference" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Problem</th>
+<th>First check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (7) Failed to connect to 192.168.1.50 port 443: Connection refused</code></td>
-<td>Verify the ONTAP management IP is correct and the HTTPS service is running on the cluster with <code>system services web show</code>.</td>
+<td>Old or missing usage</td>
+<td>Collector health and upload logs</td>
 </tr>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add the <code>-k</code> flag to curl to skip SSL verification, or import the ONTAP cluster certificate into your Collector VM's certificate store.</td>
-</tr>
-<tr>
-<td><code>Error: command not found</code></td>
-<td>Run the network interface command directly on the ONTAP cluster via SSH, not from the Collector VM; use <code>ssh admin@&lt;ontap-mgmt-ip&gt; "network interface show -role cluster-mgmt"</code> instead.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Resolution:</strong> Confirm ONTAP management LIF is up, firewall rules allow 443 from Collector VM, and credentials stored in Collector config are current.</p>
-<hr />
-<h2 id="keystone-portal-shows-wrong-committed-capacity">Keystone Portal Shows Wrong Committed Capacity<a class="headerlink" href="#keystone-portal-shows-wrong-committed-capacity" title="Permanent link">&para;</a></h2>
-<p><strong>Symptom:</strong> Portal committed TiB doesn't match the signed order.</p>
-<p><strong>Action:</strong> Open a support case with NetApp referencing subscription number. The committed values are provisioned by NetApp — they cannot be self-corrected.</p>
-<hr />
-<h2 id="quick-reference-error-patterns">Quick Reference — Error Patterns<a class="headerlink" href="#quick-reference-error-patterns" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Symptom</th>
-<th>First Check</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Stale last-collection timestamp</td>
-<td><code>keystone-collector status</code> + outbound 443</td>
-</tr>
-<tr>
-<td>Consumption spike</td>
-<td>Snapshot accumulation on SVM</td>
+<td>Unexpected increase</td>
+<td>New volumes, clones, replicas and snapshots</td>
 </tr>
 <tr>
 <td>SnapMirror lag</td>
-<td><code>snapmirror show -fields lag-time,health</code></td>
+<td>SnapMirror diagnostics. <strong>Don't run a resync</strong></td>
 </tr>
 <tr>
-<td>Array unreachable</td>
-<td>ONTAP mgmt LIF + firewall</td>
+<td>A storage system can't be reached</td>
+<td>How usage is collected, then the network and account</td>
 </tr>
 <tr>
 <td>Wrong committed capacity</td>
-<td>NetApp support ticket</td>
+<td>Your signed order, then your KSM</td>
 </tr>
 </tbody>
 </table>
-<hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>The Collector returns <code>200</code>, and its log shows successful uploads</li>
+<li>The dashboard shows usage dated after the change</li>
+<li>Subscriptions, service levels and committed capacity match your agreement</li>
 </ul>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../backup-restore/">NetApp Keystone — Operations: Backup &amp; Restore</a></li>
@@ -9257,7 +9092,7 @@ Common Issues reference covering Keystone Collector Not Reporting, Subscription 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 21:54:24 UTC"><span class="timeago" datetime="2026-11-29T21:54:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 21:54:24 UTC">2026-11-29</span>
   </span>
 
     
