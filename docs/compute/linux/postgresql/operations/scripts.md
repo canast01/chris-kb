@@ -54,17 +54,36 @@ Base backup complete: /backup/postgresql/2024-01-15
 
 ```bash
 #!/bin/bash
-LAG=$(psql -U monitor -Atc \
-  "SELECT EXTRACT(EPOCH FROM (now() - pg_last_xact_replay_timestamp()))::int;" 2>/dev/null)
-if [ -n "$LAG" ] && [ "$LAG" -gt 30 ]; then
-  echo "WARN: PG replica lag ${LAG}s on $(hostname)" | \
-    mail -s "PostgreSQL Replication Alert" dba@example.com
-fi
+# Run on a streaming replica (not one that only restores archived WAL).
+# The monitor role needs pg_monitor to see replication status: GRANT pg_monitor TO monitor;
+MAX_LAG=30
+
+alert() {
+  echo "CRITICAL: $1 on $(hostname)"
+  echo "CRITICAL: $1 on $(hostname)" | mail -s "PostgreSQL Replication Alert" dba@example.com
+  exit 2
+}
+
+# Lag counts only when received WAL is still waiting to be replayed,
+# so an idle primary does not cause a false alarm.
+STATUS=$(psql -X -w -U monitor -d postgres -At -F '|' -c "
+  SELECT pg_is_in_recovery(),
+         (SELECT count(*) FROM pg_stat_wal_receiver WHERE status = 'streaming'),
+         CASE WHEN pg_last_wal_receive_lsn() = pg_last_wal_replay_lsn() THEN 0
+              ELSE EXTRACT(EPOCH FROM now() - pg_last_xact_replay_timestamp())::int
+         END;") || alert "Cannot read replication status"
+
+IFS='|' read -r RECOVERY STREAMING LAG <<< "$STATUS"
+[ "$RECOVERY" = "t" ] || alert "Server is not a replica"
+[ "$STREAMING" = "1" ] || alert "Replica is not streaming, or the monitor role lacks pg_monitor"
+[[ "$LAG" =~ ^[0-9]+$ ]] || alert "Replication lag is unknown"
+[ "$LAG" -le "$MAX_LAG" ] || alert "Replication lag is ${LAG}s"
+echo "OK: replication running"
 ```
 
 
 ```text title="Expected output"
-(no output — command completes silently)
+OK: replication running
 ```
 
 !!! warning "Common errors"
@@ -102,11 +121,14 @@ ORDER BY duration DESC;
 ## Index Usage Report
 
 ```sql
-SELECT schemaname, tablename, indexname, idx_scan
-FROM pg_stat_user_indexes
-WHERE idx_scan = 0
-  AND indexname NOT LIKE '%_pkey'
-ORDER BY schemaname, tablename;
+-- Check usage on every replica, and how long statistics have been collected,
+-- before dropping an index. Unique and primary key indexes are excluded.
+SELECT s.schemaname, s.relname, s.indexrelname, s.idx_scan
+FROM pg_stat_user_indexes s
+JOIN pg_index i ON i.indexrelid = s.indexrelid
+WHERE s.idx_scan = 0
+  AND NOT i.indisunique
+ORDER BY s.schemaname, s.relname;
 ```
 
 ## Connection Count Trend

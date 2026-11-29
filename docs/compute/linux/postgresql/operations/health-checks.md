@@ -39,11 +39,13 @@ psql -U postgres -c "SELECT count(*) AS active, (SELECT setting::int FROM pg_set
 psql -U postgres -c "SELECT pid, usename, state, wait_event_type, wait_event, now() - pg_stat_activity.query_start AS duration, query FROM pg_stat_activity WHERE state != 'idle' AND (now() - pg_stat_activity.query_start) > interval '5 minutes';"
 
 # 5. Replication lag (replica only)
-psql -U postgres -c "SELECT now() - pg_last_xact_replay_timestamp() AS replay_lag;" 2>/dev/null
+# replay_lag also grows while the primary is idle. Zero rows here means it is not streaming.
+psql -U postgres -c "SELECT now() - pg_last_xact_replay_timestamp() AS replay_lag;"
+psql -U postgres -c "SELECT status FROM pg_stat_wal_receiver;"
 
-# 6. WAL / disk space
+# 6. WAL / disk space (the slot query runs on the primary only)
 df -h /var/lib/postgresql
-psql -U postgres -c "SELECT slot_name, active, pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn) AS lag_bytes FROM pg_replication_slots;" 2>/dev/null
+psql -U postgres -c "SELECT slot_name, active, pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn) AS lag_bytes FROM pg_replication_slots;"
 ```
 
 
@@ -93,7 +95,7 @@ Filesystem     Size  Used Avail Use% Mounted on
     | Error | Fix |
     |---|---|
     | `psql: error: connection to server at "localhost" (127.0.0.1), port 5432 failed: FATAL: role "postgres" does not exist` | Create the postgres role with `sudo -u postgres createuser postgres` or verify the role exists with `psql -U postgres -l`. |
-    | `psql: error: FATAL: Ident authentication failed for user "postgres"` | Update `/etc/postgresql/15/main/pg_hba.conf` to allow local connections (change `ident` to `trust` or `md5` for the local line) and reload with `systemctl reload postgresql`. |
+    | `psql: error: FATAL: Ident authentication failed for user "postgres"` | Run the command as the `postgres` OS user: `sudo -u postgres psql`. Do not use `trust`: it lets local users connect as any database user, including superusers, without a password. |
     | `could not translate host name "localhost" to address: Name or service not known` | Ensure PostgreSQL is listening on localhost by checking `listen_addresses = 'localhost'` in `postgresql.conf` and restart with `systemctl restart postgresql`. |
 **Pass criteria:** service active, connectivity returns `1`, no sessions blocked >5 min, replication lag <30s, disk <80%, no inactive replication slots with large lag.
 
@@ -203,10 +205,10 @@ ORDER BY pg_total_relation_size(schemaname||'.'||tablename) DESC
 LIMIT 20;
 
 -- Index sizes
-SELECT indexname,
-       pg_size_pretty(pg_relation_size(indexname::regclass)) AS index_size
+SELECT indexrelname,
+       pg_size_pretty(pg_relation_size(indexrelid)) AS index_size
 FROM pg_indexes
-ORDER BY pg_relation_size(indexname::regclass) DESC LIMIT 20;
+ORDER BY pg_relation_size(indexrelid) DESC LIMIT 20;
 ```
 
 ```bash
@@ -274,14 +276,16 @@ awk 'NR>1{print ($1-prev)/1024/1024 " MB added since last check"; prev=$1} NR==1
 ```sql
 -- PostgreSQL: reclaim dead tuple space
 VACUUM ANALYZE <schema>.<table>;
--- Full reclaim (locks table briefly)
+-- Full reclaim: blocks all reads and writes until it finishes, and needs free space for a
+-- full copy of the table. Do not use it when the disk is nearly full.
 VACUUM FULL <schema>.<table>;
 
--- PostgreSQL: drop unused indexes
-SELECT indexname, idx_scan FROM pg_stat_user_indexes
-WHERE idx_scan = 0 ORDER BY pg_relation_size(indexname::regclass) DESC;
+-- PostgreSQL: find unused indexes (check every replica, and keep unique/primary key indexes)
+SELECT indexrelname, idx_scan FROM pg_stat_user_indexes
+WHERE idx_scan = 0 ORDER BY pg_relation_size(indexrelid) DESC;
 
 -- MySQL: purge old binary logs
+-- First confirm every replica (including stopped ones) and point-in-time recovery no longer need them
 PURGE BINARY LOGS BEFORE DATE_SUB(NOW(), INTERVAL 7 DAY);
 
 -- SQL Server: shrink log file (use sparingly — not routine maintenance)
@@ -312,8 +316,9 @@ FROM pg_replication_slots;
 ```
 
 ```bash
-# Quick one-liner — show lag and thread status
-mysql -u root -e "SHOW SLAVE STATUS\G" | grep -E "Slave_(IO|SQL)_Running|Seconds_Behind|Last_(IO|SQL)_Error"
+# Quick one-liner — show lag and thread status (MySQL)
+# MariaDB: run SHOW SLAVE STATUS and look for the Slave_* fields instead.
+mysql -u root -e "SHOW REPLICA STATUS\G" | grep -E "Replica_(IO|SQL)_Running:|Seconds_Behind|Last_(IO|SQL)_Error"
 ```
 ```sql
 -- Check GTID position on replica vs primary
@@ -355,18 +360,21 @@ pt-table-sync --sync-to-master h=<replica>,u=root,p=<pass> --print  # --execute 
 ```
 ```sql
 -- Check error
-SHOW SLAVE STATUS\G
--- If duplicate key / skip error (use with caution)
-STOP SLAVE;
-SET GLOBAL sql_slave_skip_counter = 1;
-START SLAVE;
-SHOW SLAVE STATUS\G
+SHOW REPLICA STATUS\G
+-- WARNING: skipping an event can leave the replica with different data.
+-- Find the cause first. Rebuild the replica if you are not sure.
+-- This method does not work with GTIDs on. See:
+-- https://dev.mysql.com/doc/refman/8.4/en/replication-administration-skip.html
+STOP REPLICA;
+SET GLOBAL sql_replica_skip_counter = 1;
+START REPLICA;
+SHOW REPLICA STATUS\G
 ```
 ```bash
 # If replay lag is huge and WAL is no longer available on primary,
 # rebuild the replica from a fresh base backup
 pg_basebackup -h <primary-host> -U replication -D /var/lib/postgresql/data-new -P -R
-# -R writes recovery.conf / standby.signal automatically
+# -R creates standby.signal and adds the connection settings (PostgreSQL 12+)
 ```
 
 

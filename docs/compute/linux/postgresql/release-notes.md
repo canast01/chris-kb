@@ -15,18 +15,16 @@ Version history and release notes for PostgreSQL.
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+Checked against postgresql.org on 2026-11-29. The latest minor release is in brackets. "Released" is the date of the major version.
 
 | Version | Released | Summary | Notes |
 |---------|----------|---------|-------|
-| 17 | 2024-Q4 | PostgreSQL 17 — incremental backup, MERGE improvements | Not yet verified |
-| 16 | 2023-Q4 | PostgreSQL 16 — logical replication from standby | Not yet verified |
-| 15 | 2022-Q4 | PostgreSQL 15 — MERGE command, improved sorting | Not yet verified |
-| 14 | 2021-Q4 | PostgreSQL 14 — pipeline mode, ranges multirange | Not yet verified |
-| 13 | 2020-Q4 | PostgreSQL 13 — partitioned table improvements | Not yet verified |
+| 19 (19.0) | 2026-11-19 | Supported until November 19, 2031 | [Versioning](https://www.postgresql.org/support/versioning/) |
+| 18 (18.7) | 2025-09-25 | Supported until November 14, 2030 | [Versioning](https://www.postgresql.org/support/versioning/) |
+| 17 (17.12) | 2024-09-26 | Supported until November 8, 2029 | [Versioning](https://www.postgresql.org/support/versioning/) |
+| 16 (16.16) | 2023-09-14 | Supported until November 9, 2028 | [Versioning](https://www.postgresql.org/support/versioning/) |
+| 15 (15.20) | 2022-10-13 | Supported until November 11, 2027 | [Versioning](https://www.postgresql.org/support/versioning/) |
+| 14 (14.25) | 2021-09-30 | **Unsupported** since November 12, 2026 | [Versioning](https://www.postgresql.org/support/versioning/) |
 
 ## Key Terminology
 

@@ -306,7 +306,7 @@ tmpfs           16G  8.2G  7.8G  51% /dev/shm
     |---|---|
     | `psql: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: No such file or directory` | Verify PostgreSQL is running with `systemctl status postgresql` and check PGHOST/PGPORT environment variables. |
     | `ERROR: permission denied for schema public` | Grant necessary privileges with `psql -U postgres -c "GRANT USAGE ON SCHEMA public TO postgres;"` or run the query as a superuser. |
-    | `Disk space on PGDATA is critically low (>95% used)` | Immediately run `VACUUM FULL;` on the largest tables or add storage; autovacuum may not keep pace with write-heavy workloads. |
+    | `Disk space on PGDATA is critically low (>95% used)` | Add storage and find what is using the space (WAL, replication slots, temporary files or logs). Do not run `VACUUM FULL`: it needs space for a full copy of each table and blocks access. Never delete WAL files by hand. |
 ### 6. Write the timeline
 
 ```text
@@ -374,9 +374,9 @@ In all cases, include in the description:
 | Do NOT do this | Why | What to do instead |
 |---|---|---|
 | Restart the postmaster when PANIC is in the log without DBA | PANIC indicates an unrecoverable state; a restart may overwrite shared memory state needed to diagnose the corruption | Preserve the current state; take a filesystem snapshot if possible; contact DBA before restart |
-| Delete WAL files manually | WAL files are the transaction journal; manual deletion causes data loss and leaves the cluster unrecoverable without a full restore from backup | If WAL is filling the disk due to a stuck replication slot, drop the unused slot instead: `SELECT pg_drop_replication_slot('<slot>');` |
+| Delete WAL files manually | WAL files are the transaction journal; manual deletion causes data loss and leaves the cluster unrecoverable without a full restore from backup | If WAL is filling the disk due to a stuck replication slot, confirm with the replica's owner that the slot is no longer needed, then drop it: `SELECT pg_drop_replication_slot('<slot>');` |
 | Cancel long-running transactions without DBA review | The blocking transaction may be managing a large batch operation; cancellation triggers a partial rollback that could take longer than the original transaction | Report the PID to DBA; wait for DBA direction before running `SELECT pg_cancel_backend(<pid>)` |
-| Run `VACUUM FULL` on large tables during a live incident | VACUUM FULL acquires an exclusive lock and rewrites the table; on large tables it can take hours and blocks all writes | For dead tuple cleanup, use regular `VACUUM ANALYZE` which is non-blocking; only use VACUUM FULL with DBA guidance |
+| Run `VACUUM FULL` on large tables during a live incident | VACUUM FULL acquires an exclusive lock and rewrites the table; on large tables it can take hours, needs space for a full copy and blocks all reads and writes | For dead tuple cleanup, use regular `VACUUM ANALYZE` which is non-blocking; only use VACUUM FULL with DBA guidance |
 | Manually modify files in PGDATA | PGDATA is a tightly controlled binary format; any file-level modification corrupts the cluster | All recovery operations must go through PostgreSQL tools (`pg_resetwal`, `pg_filedump`) with vendor guidance |
 | Set `maintenance_work_mem` very high for VACUUM FREEZE without DBA | Can cause OOM if multiple autovacuum workers are running simultaneously | Let autovacuum manage the freeze; only manually tune with DBA review of memory constraints |
 

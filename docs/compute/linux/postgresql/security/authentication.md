@@ -27,7 +27,7 @@ PostgreSQL authentication — pg_hba.conf methods (scram-sha-256, md5, peer, lda
 | Method | Notes |
 |---|---|
 | `scram-sha-256` | Modern standard; use this for all remote connections (PostgreSQL 10+) |
-| `md5` | Legacy; weaker; avoid on new deployments |
+| `md5` | Deprecated in PostgreSQL 18 and due to be removed; move to `scram-sha-256` |
 | `peer` | Unix socket only; authenticates by OS username; use for `postgres` superuser |
 | `ident` | Like peer but for TCP; requires ident server; rarely used |
 | `ldap` | Delegates to LDAP/AD; password checked against directory |

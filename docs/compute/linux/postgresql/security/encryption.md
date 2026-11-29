@@ -95,7 +95,7 @@ PostgreSQL does not have native WAL encryption. Options:
 
 ## Transparent Data Encryption
 
-Native TDE is available in PostgreSQL 17+ and commercial forks (Percona, EnterpriseDB). For PostgreSQL 16 and earlier:
+Community PostgreSQL does not include transparent data encryption (TDE), and neither does version 17. Some vendor distributions offer it. See [encryption options](https://www.postgresql.org/docs/current/encryption-options.html). With community PostgreSQL:
 - Use OS-level disk encryption (LUKS/BitLocker)
 - Store data on encrypted cloud volumes (AWS EBS, Azure Managed Disk)
 

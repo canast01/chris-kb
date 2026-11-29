@@ -7115,7 +7115,17 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     move the PostgreSQL and SQL Server content out of mysql/operations (health-checks,
     backup-restore); split out MariaDB; check every command on 8.4 and 9.7; sample output;
     XtraBackup versions; pt-table-sync safety; SVG text.
-- [ ] compute/linux/postgresql
+- [x] compute/linux/postgresql
+  - B1 (2026-11-29): targeted review against the PostgreSQL manual. Replaced the lag alert
+    (silent when the server was down, the replica was disconnected or it was no longer a
+    replica; false alarm when the primary was idle). Script logic tested with fakes; the SQL
+    has NOT been run on a real server. Fixed VACUUM FULL advice for full disks, the `trust`
+    login fix, the false PG 17 TDE claim, archive overwrites, backwards autovacuum advice,
+    forced Patroni failover, index queries, recovery.conf and release data. Also fixed
+    copies of shared advice in the MySQL and SQL Server pages. The backup script was fixed
+    in a03e206eb4. Follow-up: run the new SQL on PG 15-19; move or merge the copied
+    MySQL/PostgreSQL/SQL Server content; update installs to a newer major version (they
+    use 16, still supported); pg_upgrade steps, sample output, pt-table-sync, SVG text.
 - [ ] compute/windows-server
 - [ ] compute/windows-server/active-directory
 - [ ] compute/windows-server/sql-server

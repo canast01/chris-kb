@@ -36,7 +36,7 @@ A: Set `wal_level = logical` in `postgresql.conf` and restart. Create a publicat
 A: Use `pg_upgrade` for offline upgrade (fastest) or logical replication for near-zero downtime: set up a replica on the new version, replicate, then switch traffic. Test `pg_upgrade --check` first.
 
 **Q: What is the correct procedure to add a streaming replica?**
-A: Run `pg_basebackup -h primary -U replicator -D /data/pg16 -Fp -Xs -P`. Configure `recovery.conf` (PG12-) or `standby.signal` (PG12+). Add `primary_conninfo` in `postgresql.conf`. Verify with `pg_stat_replication`.
+A: Run `pg_basebackup -h primary -U replicator -D /data/pg16 -Fp -Xs -P`. Add `-R` to create `standby.signal` and set `primary_conninfo` (PostgreSQL 12+; `recovery.conf` is no longer used). Verify with `pg_stat_replication`.
 
 ## Troubleshooting
 

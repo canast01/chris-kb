@@ -58,20 +58,20 @@ patroni_ha -> resolution
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
 | Streaming replica lag growing | PostgreSQL 15/16 | WAN bandwidth or primary write rate too high | Increase `wal_keep_size`; consider `pg_logical` for more efficient replication | N/A |
-| `replication slot inactive` consuming WAL | PostgreSQL 15/16 | Replica connected to slot dropped; slot not cleaned up | Drop unused slot: `SELECT pg_drop_replication_slot('slot_name')` | N/A |
+| `replication slot inactive` consuming WAL | PostgreSQL 15/16 | Replica connected to slot dropped; slot not cleaned up | Confirm the replica is permanently gone (it may need rebuilding once the slot is dropped), then run `SELECT pg_drop_replication_slot('slot_name')` | N/A |
 
 ## Vacuum / Bloat
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| Table bloat growing rapidly | All | Autovacuum not keeping up with DELETE/UPDATE rate | Run manual `VACUUM ANALYZE <table>`; increase `autovacuum_vacuum_cost_delay` | N/A |
+| Table bloat growing rapidly | All | Autovacuum not keeping up with DELETE/UPDATE rate | Run manual `VACUUM ANALYZE <table>`; lower `autovacuum_vacuum_cost_delay` (raising it slows autovacuum down) | N/A |
 | `Transaction ID wraparound` warning | All | Autovacuum not processing table within 2B transactions | Run emergency `VACUUM FREEZE <table>` immediately | N/A |
 
 ## Patroni HA
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| Patroni cluster `No Leader` after split-brain | Patroni 3.x | etcd quorum lost; all nodes in follower state | Restore etcd quorum; or use `patronictl failover --force <cluster> <node>` | N/A |
+| Patroni cluster `No Leader` after split-brain | Patroni 3.x | etcd quorum lost; all nodes in follower state | Restore etcd quorum first. Do not force a failover until you have confirmed no other node is accepting writes: two primaries can cause data loss | N/A |
 | HAProxy not routing to primary | Patroni 3.x | HAProxy health check not detecting new primary after failover | Restart HAProxy; verify Patroni REST API (port 8008) responds with primary status | N/A |
 
 ## See also

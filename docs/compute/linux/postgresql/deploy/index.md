@@ -113,7 +113,7 @@ The following NEW packages will be installed:
 Setting up postgresql-common (15+248~deb12u1) ...
 Setting up postgresql-15 (15.6-1.pgdg120+1) ...
 Creating new PostgreSQL cluster 15/main ...
-  /usr/lib/postgresql/15/bin/initdb -D /var/lib/postgresql/15/main --auth-local peer --auth-host md5
+  /usr/lib/postgresql/15/bin/initdb -D /var/lib/postgresql/15/main --auth-local peer --auth-host scram-sha-256
   Initializing database ... ok
 Created symlink /etc/systemd/system/multi-user.target.wants/postgresql.service → /etc/systemd/system/postgresql.service.
 postgresql.service enabled and set to start at system boot.
@@ -136,7 +136,8 @@ maintenance_work_mem = 512MB
 work_mem = 16MB
 wal_level = replica
 archive_mode = on
-archive_command = 'cp %p /backup/wal/%f'
+# Example only: never overwrites an archived file. Use a tested tool such as pgBackRest in production.
+archive_command = 'test ! -f "/backup/wal/%f" && cp "%p" "/backup/wal/%f"'
 log_min_duration_statement = 1000
 ```
 

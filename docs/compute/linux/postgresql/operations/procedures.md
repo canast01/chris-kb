@@ -43,7 +43,7 @@ ANALYZE <schema>.<table>;
 VACUUM ANALYZE;
 VACUUM ANALYZE <schema>.<table>;
 
--- Full vacuum — reclaims disk space (acquires exclusive lock — use off-peak)
+-- Full vacuum — blocks all reads and writes, and needs free space for a full table copy
 VACUUM FULL <schema>.<table>;
 
 -- Check autovacuum status per table
@@ -53,13 +53,13 @@ ORDER BY n_dead_tup DESC;
 
 -- Rebuild bloated indexes
 REINDEX TABLE <schema>.<table>;
--- Online (PG12+, no locking)
+-- Allows reads and writes while it runs (PG12+); needs extra disk space
 REINDEX TABLE CONCURRENTLY <schema>.<table>;
 
 -- Check index bloat
-SELECT indexname, pg_size_pretty(pg_relation_size(indexname::regclass)) AS index_size,
+SELECT indexrelname, pg_size_pretty(pg_relation_size(indexrelid)) AS index_size,
        idx_scan AS scans
-FROM pg_stat_user_indexes ORDER BY pg_relation_size(indexname::regclass) DESC LIMIT 20;
+FROM pg_stat_user_indexes ORDER BY pg_relation_size(indexrelid) DESC LIMIT 20;
 ```
 
 ```text

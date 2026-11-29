@@ -193,10 +193,10 @@ ORDER BY pg_total_relation_size(schemaname||'.'||tablename) DESC
 LIMIT 20;
 
 -- Index sizes
-SELECT indexname,
-       pg_size_pretty(pg_relation_size(indexname::regclass)) AS index_size
+SELECT indexrelname,
+       pg_size_pretty(pg_relation_size(indexrelid)) AS index_size
 FROM pg_indexes
-ORDER BY pg_relation_size(indexname::regclass) DESC LIMIT 20;
+ORDER BY pg_relation_size(indexrelid) DESC LIMIT 20;
 ```
 
 ```bash
@@ -264,12 +264,13 @@ awk 'NR>1{print ($1-prev)/1024/1024 " MB added since last check"; prev=$1} NR==1
 ```sql
 -- PostgreSQL: reclaim dead tuple space
 VACUUM ANALYZE <schema>.<table>;
--- Full reclaim (locks table briefly)
+-- Full reclaim: blocks all reads and writes until it finishes, and needs free space for a
+-- full copy of the table. Do not use it when the disk is nearly full.
 VACUUM FULL <schema>.<table>;
 
--- PostgreSQL: drop unused indexes
-SELECT indexname, idx_scan FROM pg_stat_user_indexes
-WHERE idx_scan = 0 ORDER BY pg_relation_size(indexname::regclass) DESC;
+-- PostgreSQL: find unused indexes (check every replica, and keep unique/primary key indexes)
+SELECT indexrelname, idx_scan FROM pg_stat_user_indexes
+WHERE idx_scan = 0 ORDER BY pg_relation_size(indexrelid) DESC;
 
 -- MySQL: purge old binary logs
 -- First confirm every replica (including stopped ones) and point-in-time recovery no longer need them
@@ -360,7 +361,7 @@ SHOW REPLICA STATUS\G
 # If replay lag is huge and WAL is no longer available on primary,
 # rebuild the replica from a fresh base backup
 pg_basebackup -h <primary-host> -U replication -D /var/lib/postgresql/data-new -P -R
-# -R writes recovery.conf / standby.signal automatically
+# -R creates standby.signal and adds the connection settings (PostgreSQL 12+)
 ```
 
 
