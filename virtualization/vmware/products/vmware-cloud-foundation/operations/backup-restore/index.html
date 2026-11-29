@@ -9638,32 +9638,7 @@ VMware Cloud Foundation backup protects the management plane components: SDDC Ma
 <hr />
 <h2 id="restore-procedure">Restore Procedure<a class="headerlink" href="#restore-procedure" title="Permanent link">&para;</a></h2>
 <h3 id="restore-sequence">Restore Sequence<a class="headerlink" href="#restore-sequence" title="Permanent link">&para;</a></h3>
-<details open=""><summary>Request error [url:https://kroki.io/mermaid/svg]: </summary><p></p><pre><code linenums="1">sequenceDiagram
-    participant Ops as Operations
-    participant SDDC as SDDC Manager
-    participant NSX as NSX Manager
-    participant VCSA as vCenter Server
-
-    Note over Ops: Disaster recovery initiated
-
-    Ops->>SDDC: Deploy SDDC Manager OVA
-    SDDC-->>Ops: Appliance online
-    Ops->>SDDC: Initiate restore from backup
-    SDDC-->>Ops: SDDC Manager restored
-
-    Ops->>NSX: Deploy NSX Manager OVA(s)
-    NSX-->>Ops: Appliance(s) online
-    Ops->>NSX: Restore from backup\n(API /cluster/restore)
-    NSX-->>Ops: NSX Manager restored
-
-    Ops->>VCSA: Deploy VCSA OVA via\nvCenter Recovery wizard
-    VCSA-->>Ops: Appliance online
-    Ops->>VCSA: Stage 2: point to backup\nand restore
-    VCSA-->>Ops: vCenter restored
-
-    Ops->>Ops: Validate all components\nand workload connectivity
-</code></pre></details>
-
+<p><img alt="Restore Sequence diagram: API /cluster/restore" src="kroki-generated-70394bdc-ea93-3d7c-8325-f9de09d104c1.svg" /></p>
 <h3 id="step-1-restore-sddc-manager">Step 1 — Restore SDDC Manager<a class="headerlink" href="#step-1-restore-sddc-manager" title="Permanent link">&para;</a></h3>
 <ol>
 <li>Deploy a new SDDC Manager OVA with the same IP, FQDN, and sizing as the original.</li>
