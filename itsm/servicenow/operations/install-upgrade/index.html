@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/itsm/servicenow/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ServiceNow upgrade management: upgrade scheduling via Now Support, pre-upgrade instance clone and testing, plugin compatibility checks, and post-upgrade...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/itsm/servicenow/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ServiceNow upgrade management: upgrade scheduling via Now Support, pre-upgrade instance clone and testing, plugin compatibility checks, and post-upgrade...", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -8047,50 +8047,7 @@ ServiceNow upgrade management: upgrade scheduling via Now Support, pre-upgrade i
 <li>Upgrade in Dev first, validate, then promote to UAT and Production via the same change process</li>
 </ol>
 <h3 id="plugin-upgrade-via-cli">Plugin Upgrade via CLI<a class="headerlink" href="#plugin-upgrade-via-cli" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>snc<span class="w"> </span>plugin<span class="w"> </span>upgrade<span class="w"> </span>--id<span class="w"> </span>com.snc.itsm.workspace<span class="w"> </span>--profile<span class="w"> </span>dev
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>snc<span class="w"> </span>plugin<span class="w"> </span>upgrade<span class="w"> </span>--id<span class="w"> </span>com.snc.discovery<span class="w"> </span>--profile<span class="w"> </span>dev
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Upgrading plugin: com.snc.itsm.workspace
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  Fetching plugin metadata... [OK]
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  Validating dependencies... [OK]
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  Downloading plugin version 2.4.1... [OK]
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  Installing plugin... [OK]
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>  Plugin com.snc.itsm.workspace upgraded successfully to version 2.4.1
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Upgrading plugin: com.snc.discovery
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  Fetching plugin metadata... [OK]
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>  Validating dependencies... [OK]
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  Downloading plugin version 5.8.3... [OK]
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  Installing plugin... [OK]
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>  Plugin com.snc.discovery upgraded successfully to version 5.8.3
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>Upgrade completed: 2 plugins upgraded, 0 failed
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Profile 'dev' not found in configuration</code></td>
-<td>Verify the profile name exists in your snc config by running <code>snc profile list</code> and use the correct profile name.</td>
-</tr>
-<tr>
-<td><code>Error: Plugin com.snc.itsm.workspace has unmet dependency: com.snc.platform &gt;= 3.2.0</code></td>
-<td>Check your current platform version with <code>snc plugin list</code> and upgrade the platform dependency before retrying the plugin upgrade.</td>
-</tr>
-<tr>
-<td><code>Error: Connection timeout while downloading plugin from repository</code></td>
-<td>Verify network connectivity and that your ServiceNow instance URL in the dev profile is correct using <code>snc profile show dev</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>The ServiceNow CLI has no built-in command for this. Its <a href="https://www.servicenow.com/docs/r/application-development/servicenow-cli/sn-cli-commands.html">command reference</a> doesn't list <code>snc plugin</code>. Use the steps above, and test in Dev first.</p>
 <hr />
 <h2 id="post-upgrade-testing-checklist">Post-Upgrade Testing Checklist<a class="headerlink" href="#post-upgrade-testing-checklist" title="Permanent link">&para;</a></h2>
 <h3 id="automated">Automated<a class="headerlink" href="#automated" title="Permanent link">&para;</a></h3>
@@ -8191,7 +8148,7 @@ ServiceNow upgrade management: upgrade scheduling via Now Support, pre-upgrade i
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 08:21:15 UTC"><span class="timeago" datetime="2026-11-29T08:21:15+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 08:21:15 UTC">2026-11-29</span>
   </span>
 
     

@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — CLI Reference", "url": "https://chrisanastasiadis.com/itsm/servicenow/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-23", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ServiceNow — CLI Reference", "url": "https://chrisanastasiadis.com/itsm/servicenow/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -8408,133 +8408,44 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># macOS via Homebrew</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>brew<span class="w"> </span>install<span class="w"> </span>servicenow-cli
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="c1"># Or download from developer.servicenow.com/dev.do#!/downloads</span>
+<p>Request the CLI from the <a href="https://store.servicenow.com/">ServiceNow Store</a>, then follow the install steps for your operating system. See <a href="https://www.servicenow.com/docs/r/application-development/servicenow-cli/servicenow-cli.html">ServiceNow CLI</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Set up the default profile first, then a named one. Both ask for the details.</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="c1"># Don't put a password in the command: the CLI saves it in your computer's keychain.</span>
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>snc<span class="w"> </span>configure<span class="w"> </span>profile<span class="w"> </span><span class="nb">set</span>
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>snc<span class="w"> </span>configure<span class="w"> </span>profile<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--profile<span class="w"> </span>production
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>==&gt; Downloading https://github.com/ServiceNow/servicenow-cli/releases/download/v2.4.1/servicenow-cli-2.4.1.tar.gz
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>==&gt; Downloading from https://ghcr.io/v2/servicenow/servicenow-cli
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>######################################################################## 100.0%
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>==&gt; Installing servicenow-cli
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>==&gt; Pouring servicenow-cli--2.4.1.arm64_monterey.bottle.tar.gz
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>🍺  /usr/local/Cellar/servicenow-cli/2.4.1 is now installed
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>servicenow-cli 2.4.1 installed successfully
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>Run 'snow --version' to verify installation
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Output varies. See: https://www.servicenow.com/docs/r/application-development/servicenow-cli/create-named-profile.html
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: servicenow-cli: no bottle available for this macOS version</code></td>
-<td>Update Homebrew with <code>brew update</code> and try again, or install from developer.servicenow.com directly.</td>
-</tr>
-<tr>
-<td><code>Error: Permission denied @ rb_sysopen - /usr/local/Cellar/servicenow-cli</code></td>
-<td>Run the command with <code>sudo brew install servicenow-cli</code> or fix Homebrew permissions with <code>sudo chown -R $(whoami) /usr/local/Cellar</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>snc<span class="w"> </span>configure<span class="w"> </span>profile<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="w">  </span>--profile<span class="w"> </span>production<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="w">  </span>--url<span class="w"> </span>https://mycompany.service-now.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="w">  </span>--username<span class="w"> </span>api_user<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="w">  </span>--password<span class="w"> </span><span class="s2">"</span><span class="nv">$SN_PASS</span><span class="s2">"</span>
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>snc<span class="w"> </span>configure<span class="w"> </span>profile<span class="w"> </span>activate<span class="w"> </span>--profile<span class="w"> </span>production
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># See which commands your instance supports</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>snc<span class="w"> </span>--help
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="c1"># Read records</span>
+<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>snc<span class="w"> </span>record<span class="w"> </span>query<span class="w"> </span>--table<span class="w"> </span>incident<span class="w"> </span>--query<span class="w"> </span><span class="s1">'active=true'</span><span class="w"> </span>--limit<span class="w"> </span><span class="m">5</span><span class="w"> </span>--profile<span class="w"> </span>production
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Profile 'production' configured successfully
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>  URL: https://mycompany.service-now.com
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>  Username: api_user
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>  Instance: mycompany
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>Profile 'production' activated
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>Active profile: production
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Output varies. See: https://www.servicenow.com/docs/r/application-development/servicenow-cli/sn-cli-commands.html
 </code></pre></div>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Invalid URL format. Expected https://[instance].service-now.com</code></td>
-<td>Verify the URL matches the correct ServiceNow instance domain format without trailing slashes.</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed - Invalid credentials</code></td>
-<td>Confirm the API user account exists, is active, and the password stored in $SN_PASS is correct and not expired.</td>
-</tr>
-<tr>
-<td><code>Error: Profile 'production' not found</code></td>
-<td>Ensure the profile was successfully created in the first command before attempting to activate it; check with <code>snc configure profile list</code>.</td>
-</tr>
-</tbody>
-</table>
+<p class="admonition-title">Commands that aren't built in</p>
+<p>ServiceNow's <a href="https://www.servicenow.com/docs/r/application-development/servicenow-cli/sn-cli-commands.html">command reference</a> doesn't list <code>snc instance</code>, <code>plugin</code>,
+<code>update-set</code>, <code>script</code> or <code>atf</code>. An instance can add its own commands, so check <code>snc --help</code>.
+Otherwise, manage plugins, update sets and tests in ServiceNow itself. <strong>Preview update sets
+and fix any problems before you commit them.</strong> Don't skip the preview in a pipeline.</p>
 </div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Verify connectivity</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>snc<span class="w"> </span>instance<span class="w"> </span>info
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="c1"># List available plugin versions</span>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>snc<span class="w"> </span>plugin<span class="w"> </span>list<span class="w"> </span>--available
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="c1"># Install a plugin</span>
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>snc<span class="w"> </span>plugin<span class="w"> </span>install<span class="w"> </span>com.snc.change_management
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Obtain token</span>
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="w">  </span><span class="s2">"</span><span class="nv">$INSTANCE</span><span class="s2">/oauth_token.do"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s2">"grant_type=password"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="w">  </span>-d<span class="w"> </span><span class="s2">"client_id=</span><span class="nv">$SN_CLIENT_ID</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a><span class="w">  </span>-d<span class="w"> </span><span class="s2">"client_secret=</span><span class="nv">$SN_CLIENT_SECRET</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="w">  </span>-d<span class="w"> </span><span class="s2">"username=</span><span class="nv">$USER</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a><span class="w">  </span>-d<span class="w"> </span><span class="s2">"password=</span><span class="nv">$PASS</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.access_token'</span><span class="k">)</span>
 <a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>
-<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a><span class="c1"># Retrieve an Update Set</span>
-<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>snc<span class="w"> </span>update-set<span class="w"> </span>retrieve<span class="w"> </span>--name<span class="w"> </span><span class="s2">"Sprint-2026-Q2"</span>
-<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a>
-<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a><span class="c1"># Export Update Set to XML</span>
-<a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a>snc<span class="w"> </span>update-set<span class="w"> </span><span class="nb">export</span><span class="w"> </span>--name<span class="w"> </span><span class="s2">"Sprint-2026-Q2"</span><span class="w"> </span>--output<span class="w"> </span>./exports/
-<a id="__codelineno-24-15" name="__codelineno-24-15" href="#__codelineno-24-15"></a>
-<a id="__codelineno-24-16" name="__codelineno-24-16" href="#__codelineno-24-16"></a><span class="c1"># Import an Update Set XML to a target instance</span>
-<a id="__codelineno-24-17" name="__codelineno-24-17" href="#__codelineno-24-17"></a>snc<span class="w"> </span>update-set<span class="w"> </span>import<span class="w"> </span>--file<span class="w"> </span>./exports/sprint-2026-q2.xml<span class="w"> </span>--profile<span class="w"> </span>dev
-<a id="__codelineno-24-18" name="__codelineno-24-18" href="#__codelineno-24-18"></a>
-<a id="__codelineno-24-19" name="__codelineno-24-19" href="#__codelineno-24-19"></a><span class="c1"># Execute a background script</span>
-<a id="__codelineno-24-20" name="__codelineno-24-20" href="#__codelineno-24-20"></a>snc<span class="w"> </span>script<span class="w"> </span>run<span class="w"> </span>--file<span class="w"> </span>./scripts/bulk_close_incidents.js
-<a id="__codelineno-24-21" name="__codelineno-24-21" href="#__codelineno-24-21"></a>
-<a id="__codelineno-24-22" name="__codelineno-24-22" href="#__codelineno-24-22"></a><span class="c1"># ATF test suite execution</span>
-<a id="__codelineno-24-23" name="__codelineno-24-23" href="#__codelineno-24-23"></a>snc<span class="w"> </span>atf<span class="w"> </span>run<span class="w"> </span>--suite<span class="w"> </span><span class="s2">"ITSM Regression Suite"</span>
+<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a><span class="c1"># Use token</span>
+<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>curl<span class="w"> </span>-s<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Accept: application/json"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a><span class="w">  </span><span class="s2">"</span><span class="nv">$INSTANCE</span><span class="s2">/api/now/table/incident?sysparm_limit=5"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.result[].number'</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Deploy Update Set to UAT</span>
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="w">    </span><span class="no">snc configure profile set \</span>
-<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="w">      </span><span class="no">--profile uat \</span>
-<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a><span class="w">      </span><span class="no">--url ${{ secrets.SN_UAT_URL }} \</span>
-<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a><span class="w">      </span><span class="no">--username ${{ secrets.SN_USER }} \</span>
-<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a><span class="w">      </span><span class="no">--password ${{ secrets.SN_PASS }}</span>
-<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a><span class="w">    </span><span class="no">snc update-set import \</span>
-<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a><span class="w">      </span><span class="no">--file ./exports/latest.xml \</span>
-<a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a><span class="w">      </span><span class="no">--profile uat \</span>
-<a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a><span class="w">      </span><span class="no">--preview-only false</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># Obtain token</span>
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a><span class="w">  </span><span class="s2">"</span><span class="nv">$INSTANCE</span><span class="s2">/oauth_token.do"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s2">"grant_type=password"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a><span class="w">  </span>-d<span class="w"> </span><span class="s2">"client_id=</span><span class="nv">$SN_CLIENT_ID</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a><span class="w">  </span>-d<span class="w"> </span><span class="s2">"client_secret=</span><span class="nv">$SN_CLIENT_SECRET</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a><span class="w">  </span>-d<span class="w"> </span><span class="s2">"username=</span><span class="nv">$USER</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a><span class="w">  </span>-d<span class="w"> </span><span class="s2">"password=</span><span class="nv">$PASS</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.access_token'</span><span class="k">)</span>
-<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>
-<a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a><span class="c1"># Use token</span>
-<a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a>curl<span class="w"> </span>-s<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-12" name="__codelineno-26-12" href="#__codelineno-26-12"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-13" name="__codelineno-26-13" href="#__codelineno-26-13"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Accept: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-14" name="__codelineno-26-14" href="#__codelineno-26-14"></a><span class="w">  </span><span class="s2">"</span><span class="nv">$INSTANCE</span><span class="s2">/api/now/table/incident?sysparm_limit=5"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.result[].number'</span>
-</code></pre></div></p>
 <p><img alt="ServiceNow — CLI Reference diagram: Verify" src="kroki-generated-c21c8749-8fef-3aaa-ae0b-5778b3c42f15.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8580,7 +8491,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 23, 2026 10:48:15 UTC"><span class="timeago" datetime="2026-11-23T10:48:15+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 23, 2026 10:48:15 UTC">2026-11-23</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 08:21:15 UTC"><span class="timeago" datetime="2026-11-29T08:21:15+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 08:21:15 UTC">2026-11-29</span>
   </span>
 
     
