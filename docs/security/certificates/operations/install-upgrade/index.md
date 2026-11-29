@@ -133,9 +133,9 @@ certreq -accept "C:\Temp\issued.cer"
 
 ```bash
 # Verify certificate and key match before installation
-openssl x509 -noout -modulus -in server.crt | md5sum
-openssl rsa  -noout -modulus -in server.key | md5sum
-# Output must match
+A=$(openssl x509 -in server.crt -noout -pubkey) && B=$(openssl pkey -in server.key -pubout) \
+  && [ -n "$A" ] && [ "$A" = "$B" ] && echo "MATCH" \
+  || echo "NOT CONFIRMED: the key and certificate don't match, or a file can't be read" >&2
 
 # Combine into PEM bundle (cert + intermediates)
 cat server.crt intermediate-ca.crt > bundle.pem
@@ -146,8 +146,7 @@ openssl verify -CAfile root-ca.crt -untrusted intermediate-ca.crt server.crt
 
 
 ```text title="Expected output"
-d41d8cd98f00b204e9800998ecf8427e  -
-d41d8cd98f00b204e9800998ecf8427e  -
+MATCH
 server.crt: OK
 ```
 

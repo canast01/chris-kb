@@ -117,7 +117,7 @@ issuer=CN = Example Corp Intermediate CA, O = Example Corp, C = US
     | Error | Fix |
     |---|---|
     | `error: certificate file not found: /tmp/vra-prod-01.pem` | Verify the certificate file exists and the path is correct with `ls -la /tmp/vra-prod-01.pem`. |
-    | `error: certificate and key do not match` | Ensure the certificate and private key pair are from the same CSR by comparing their modulus with `openssl x509 -noout -modulus -in /tmp/vra-prod-01.pem | openssl md5` and `openssl rsa -noout -modulus -in /tmp/vra-prod-01.key | openssl md5`. |
+    | `error: certificate and key do not match` | Compare the public keys: `openssl x509 -in /tmp/vra-prod-01.pem -noout -pubkey` and `openssl pkey -in /tmp/vra-prod-01.key -pubout`. **Both must work**, and their output must match. |
     | `error: CA certificate chain is invalid or incomplete` | Verify the chain file contains all intermediate certificates in the correct order (leaf to root) and is in PEM format with `openssl crl2pkcs7 -nocrl -certfile /tmp/chain.pem | openssl pkcs7 -print_certs -text -noout`. |
 ### Certificate Requirements
 

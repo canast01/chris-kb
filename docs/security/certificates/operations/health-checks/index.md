@@ -76,7 +76,7 @@ Expired certificates cause immediate service outages. Monitoring expiry and aler
 
 ```bash
 # Check expiry date of a remote server cert
-echo | openssl s_client -connect example.com:443 2>/dev/null \
+echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null \
     | openssl x509 -noout -dates
 
 # Check expiry of a local cert file
@@ -118,41 +118,46 @@ notAfter=Jan 15 09:22:14 2025 GMT
 
 ```bash
 #!/bin/bash
-# Check expiry for a list of hosts
-HOSTS=("example.com:443" "api.example.com:443" "intranet.corp.example.com:8443")
-WARN_DAYS=30
+# cert-expiry-check.sh — check the certificate each server sends
+# Usage: ./cert-expiry-check.sh example.com:443 app.example.com:8443
+# Checks the expiry date and name, but not whether the chain is trusted.
+# Exit codes: 0 = OK, 2 = problem found, 3 = UNKNOWN (a server could not be checked)
+set -uo pipefail
+WARN_DAYS="${WARN_DAYS:-14}"   # EXAMPLE: allow time to fix a failed renewal
+[ $# -gt 0 ] || { echo "Usage: $0 host:port ..." >&2; exit 3; }
+[[ "$WARN_DAYS" =~ ^[1-9][0-9]{0,3}$ ]] || { echo "UNKNOWN: WARN_DAYS is not valid" >&2; exit 3; }
+PROBLEMS=0; UNKNOWN=0
 
-for HOST in "${HOSTS[@]}"; do
-    EXPIRY=$(echo | openssl s_client -connect "$HOST" 2>/dev/null \
-        | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
-    if [ -z "$EXPIRY" ]; then
-        echo "UNREACHABLE: $HOST"
-        continue
-    fi
-    EXPIRY_EPOCH=$(date -d "$EXPIRY" +%s 2>/dev/null || date -j -f "%b %d %T %Y %Z" "$EXPIRY" +%s)
-    NOW_EPOCH=$(date +%s)
-    DAYS_LEFT=$(( (EXPIRY_EPOCH - NOW_EPOCH) / 86400 ))
-    if [ "$DAYS_LEFT" -le "$WARN_DAYS" ]; then
-        echo "WARNING: $HOST expires in $DAYS_LEFT days ($EXPIRY)"
-    else
-        echo "OK: $HOST expires in $DAYS_LEFT days"
-    fi
+for TARGET in "$@"; do
+  NAME="${TARGET%:*}"
+  # -servername matters: without it, the server may send a different certificate
+  CERT=$(timeout 20 openssl s_client -connect "$TARGET" -servername "$NAME" < /dev/null 2> /dev/null \
+    | openssl x509 2> /dev/null)
+  if [ -z "$CERT" ] || ! END=$(openssl x509 -noout -enddate <<< "$CERT"); then
+    echo "UNKNOWN: $TARGET: could not read a certificate"; UNKNOWN=1; continue
+  fi
+  BAD=""
+  openssl x509 -noout -checkend $((WARN_DAYS * 86400)) <<< "$CERT" > /dev/null \
+    || BAD="expired, or expires within $WARN_DAYS days"
+  openssl x509 -noout -checkhost "$NAME" <<< "$CERT" | grep -q "does match certificate" \
+    || BAD="${BAD:+$BAD; }the certificate isn't for $NAME"
+  if [ -n "$BAD" ]; then
+    echo "PROBLEM: $TARGET: $BAD (${END#notAfter=})"; PROBLEMS=1
+  else
+    echo "OK: $TARGET (${END#notAfter=})"
+  fi
 done
+
+[ "$PROBLEMS" -eq 0 ] || exit 2
+[ "$UNKNOWN" -eq 0 ] || exit 3
 ```
 
-
-```text title="Expected output"
-OK: example.com:443 expires in 187 days (Dec 15 10:23:45 2025 GMT)
-OK: api.example.com:443 expires in 245 days (Feb 11 14:07:22 2026 GMT)
-WARNING: intranet.corp.example.com:8443 expires in 18 days (Jan  8 09:15:33 2025 GMT)
+```text title="Example output (test data)"
+OK: localhost:45551 (Jan 28 09:54:09 2027 GMT)
+PROBLEM: localhost:45554: expired, or expires within 14 days (Feb  1 00:00:00 2020 GMT)
+UNKNOWN: localhost:45999: could not read a certificate
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `UNREACHABLE: <host>` | Verify the host is reachable with `nc -zv <host> <port>` and that firewall rules allow outbound connections on the specified port. |
-    | `date: invalid date '<date_string>'` | The date format from the certificate doesn't match your system's locale; add `export LC_TIME=C` before the script or use `TZ=UTC` with the date command. |
-    | `command not found: openssl` | Install OpenSSL with `apt-get install openssl` (Debian/Ubuntu) or `brew install openssl` (macOS). |
 ### Windows Certificate Expiry Checks
 
 ```powershell
@@ -173,31 +178,8 @@ $ssl.Close(); $tcp.Close()
 
 ### Monitoring Integration
 
-```bash
-# Nagios/Icinga check_ssl_cert style check
-openssl s_client -connect example.com:443 </dev/null 2>/dev/null \
-    | openssl x509 -noout -checkend $((14 * 86400))
-echo "Exit: $?"
+Use `cert-expiry-check.sh` above, and alert on exit code 2 (problem) **and** 3 (UNKNOWN). With Prometheus, also alert when the check fails or its data is old. Otherwise, an old expiry date can keep looking healthy.
 
-# Export expiry dates for Prometheus node exporter (textfile collector)
-EXPIRY=$(echo | openssl s_client -connect example.com:443 2>/dev/null \
-    | openssl x509 -noout -enddate | cut -d= -f2)
-EPOCH=$(date -d "$EXPIRY" +%s)
-echo "ssl_cert_expiry_seconds{host=\"example.com\"} $EPOCH" \
-    > /var/lib/node_exporter/textfile_collector/ssl.prom
-```
-
-
-```text title="Expected output"
-Exit: 0
-ssl_cert_expiry_seconds{host="example.com"} 1745923200
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `unable to load certificate` | Verify the hostname and port are correct, and the server is responding to TLS connections on that port. |
-    | `Permission denied` | Ensure the user running the script has write access to `/var/lib/node_exporter/textfile_collector/` directory. |
 ---
 
 ## Verify

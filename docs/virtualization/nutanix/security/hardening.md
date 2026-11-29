@@ -208,7 +208,7 @@ Status: SUCCEEDED
     |---|---|
     | `Error: Invalid key-type value. Supported types: RSA_2048, RSA_4096` | Verify the key-type parameter matches one of the supported values exactly. |
     | `Error: Certificate chain validation failed: Intermediate certificate not in PEM format` | Ensure the intermediate certificate is PEM-encoded (-----BEGIN CERTIFICATE-----) and concatenated in the correct order (leaf → intermediate → root). |
-    | `Error: Private key does not match certificate: Key mismatch detected` | Confirm the private key file corresponds to the certificate being imported by comparing their modulus values. |
+    | `Error: Private key does not match certificate: Key mismatch detected` | Compare the public keys: `openssl x509 -in <cert> -noout -pubkey` and `openssl pkey -in <key> -pubout`. **Both must work**, and their output must match. |
 ---
 
 ## Port Exposure Lockdown

@@ -298,13 +298,14 @@ curl -k https://<hostname>/
 openssl x509 -in cert.pem -noout -text
 
 # Check private key matches certificate
-openssl x509 -modulus -noout -in cert.pem | md5sum
-openssl rsa  -modulus -noout -in key.pem  | md5sum
-# Both md5 values must match
+A=$(openssl x509 -in cert.pem -noout -pubkey) && B=$(openssl pkey -in key.pem -pubout) \
+  && [ -n "$A" ] && [ "$A" = "$B" ] && echo "MATCH" \
+  || echo "NOT CONFIRMED: the key and certificate don't match, or a file can't be read" >&2
 
 # Check CSR matches certificate
-openssl req  -modulus -noout -in request.csr | md5sum
-openssl x509 -modulus -noout -in cert.pem    | md5sum
+A=$(openssl req -in request.csr -noout -pubkey) && B=$(openssl x509 -in cert.pem -noout -pubkey) \
+  && [ -n "$A" ] && [ "$A" = "$B" ] && echo "MATCH" \
+  || echo "NOT CONFIRMED: the CSR and certificate don't match, or a file can't be read" >&2
 
 # Verify cert against CA
 openssl verify -CAfile ca.crt -untrusted intermediate.crt cert.pem
@@ -326,10 +327,8 @@ Certificate:
         X509v3 extensions:
             X509v3 Subject Alternative Name: 
                 DNS:api.example.com, DNS:*.example.com
-d41d8cd98f00b204e9800998ecf8427e  -
-d41d8cd98f00b204e9800998ecf8427e  -
-d41d8cd98f00b204e9800998ecf8427e  -
-d41d8cd98f00b204e9800998ecf8427e  -
+MATCH
+MATCH
 cert.pem: OK
 ```
 

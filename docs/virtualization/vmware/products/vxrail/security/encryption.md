@@ -218,7 +218,7 @@ New SSL certificate and key are now active.
     | Error | Fix |
     |---|---|
     | `RACADM0001: Certificate file not found or invalid path` | Verify the certificate file exists at `/tmp/idrac.crt` and is readable with `ls -la /tmp/idrac.crt`. |
-    | `RACADM0341: Certificate and key mismatch or key is invalid` | Ensure the private key in `/tmp/idrac.key` corresponds to the certificate in `/tmp/idrac.crt` by comparing their modulus with `openssl x509 -noout -modulus -in /tmp/idrac.crt` and `openssl rsa -noout -modulus -in /tmp/idrac.key`. |
+    | `RACADM0341: Certificate and key mismatch or key is invalid` | Compare the public keys: `openssl x509 -in /tmp/idrac.crt -noout -pubkey` and `openssl pkey -in /tmp/idrac.key -pubout`. **Both must work**, and their output must match. |
     | `Connection refused or timeout after racreset` | Wait the full 2 minutes for iDRAC to restart before attempting reconnection, then verify network connectivity with `ping <idrac-ip>`. |
 ---
 

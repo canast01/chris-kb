@@ -89,20 +89,20 @@ The OCSP responder URL is embedded in every issued certificate (AIA extension). 
 
 ```bash
 # Test OCSP responder for a certificate
-openssl s_client -connect <host>:443 </dev/null 2>/dev/null | openssl x509 -noout -ocsp_uri
+openssl s_client -connect <host>:443 -servername <host> </dev/null 2>/dev/null | openssl x509 -noout -ocsp_uri
 # Then test the OCSP URL:
 curl -s http://<ocsp-url>/ | head -c 20
 
 # Test CRL download
 # Get CRL URL from certificate:
-openssl s_client -connect <host>:443 </dev/null 2>/dev/null | openssl x509 -noout -text | grep -A2 "CRL Distribution"
-curl -sk http://<crl-url> -o /dev/null -w "%{http_code}"
+openssl s_client -connect <host>:443 -servername <host> </dev/null 2>/dev/null | openssl x509 -noout -text | grep -A2 "CRL Distribution"
+curl -sS http://<crl-url> -o /dev/null -w "%{http_code}"
 
 # Test ADCS web enrollment
-curl -sk -o /dev/null -w "%{http_code}" https://<adcs-host>/certsrv/
+curl -sS -o /dev/null -w "%{http_code}" https://<adcs-host>/certsrv/
 
 # Test ACME endpoint
-curl -sk -o /dev/null -w "%{http_code}" https://acme-v02.api.letsencrypt.org/directory
+curl -sS -o /dev/null -w "%{http_code}" https://acme-v02.api.letsencrypt.org/directory
 ```
 
 

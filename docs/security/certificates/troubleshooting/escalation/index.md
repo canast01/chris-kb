@@ -71,9 +71,9 @@ wevtutil epl System C:\Temp\System.evtx
 # 2. Test CA RPC connectivity
 certutil -ping
 
-# 3. Check CRL freshness
-certutil -getreg CA\CRLNextPublish
-certutil -CRL
+# 3. Check the CRL (these only read it). Don't use "certutil -CRL" here: it PUBLISHES new CRLs
+certutil -cainfo crlstate
+certutil -cainfo crlstatus
 
 # 4. Verify CA service health
 sc query certsvc

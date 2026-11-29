@@ -156,9 +156,9 @@ openssl verify -CAfile chain.pem leaf.pem
 # Expected: leaf.pem: OK
 
 # Check that the private key matches the certificate
-openssl x509 -noout -modulus -in leaf.pem | md5sum
-openssl rsa -noout -modulus -in private.key | md5sum
-# Both MD5 hashes must match
+A=$(openssl x509 -in leaf.pem -noout -pubkey) && B=$(openssl pkey -in private.key -pubout) \
+  && [ -n "$A" ] && [ "$A" = "$B" ] && echo "MATCH" \
+  || echo "NOT CONFIRMED: the key and certificate don't match, or a file can't be read" >&2
 
 # Verify SANs in the certificate
 openssl x509 -noout -text -in leaf.pem | grep -A5 "Subject Alternative Name"
@@ -171,8 +171,7 @@ openssl rsa -in private.key -check 2>&1 | head -1
 
 ```text title="Expected output"
 leaf.pem: OK
-8f7c2d9e1a4b5c6f3e2d1a9b8c7f6e5d  -
-8f7c2d9e1a4b5c6f3e2d1a9b8c7f6e5d  -
+MATCH
         X509v3 Subject Alternative Name: 
             DNS:aria-lcm.internal.corp, DNS:*.internal.corp, IP Address:10.42.18.55
 RSA key ok

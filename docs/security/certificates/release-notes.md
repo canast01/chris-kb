@@ -19,17 +19,13 @@ No special prerequisites — review the version table and cross-reference your d
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+Certificate management doesn't have its own versions, so the old list was removed. These limits apply to **publicly trusted** TLS certificates. Your internal CA sets its own.
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 2024-Q2 | 2024-Q2 | Certificates — ACME protocol rollout expansion | Not yet verified |
-| 2023-Q4 | 2023-Q4 | Certificates — CT log monitoring integration | Not yet verified |
-| 2023-Q2 | 2023-Q2 | Certificates — auto-renewal pipeline update | Not yet verified |
-| 2022-Q4 | 2022-Q4 | Certificates — SHA-1 deprecation enforcement | Not yet verified |
+| Version | Starts | Summary | Notes |
+|---------|--------|---------|-------|
+| 200 days | 2026-03-15 | Longest validity for new certificates | [Baseline Requirements](https://cabforum.org/working-groups/server/baseline-requirements/requirements/) |
+| 100 days | 2027-03-15 | Longest validity for new certificates | [Baseline Requirements](https://cabforum.org/working-groups/server/baseline-requirements/requirements/) |
+| 47 days | 2029-03-15 | Longest validity for new certificates | [Baseline Requirements](https://cabforum.org/working-groups/server/baseline-requirements/requirements/) |
 
 ## Key Terminology
 

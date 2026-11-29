@@ -238,7 +238,7 @@ Issuer               CN=Example Corp Root CA,O=Example Corp,C=US
     |---|---|
     | `Error: certificate file not found at /path/to/combined.pem` | Verify the file path is correct and the certificate file exists with `ls -la /path/to/combined.pem`. |
     | `Error: certificate validation failed - invalid PEM format` | Ensure the PEM file contains the certificate, intermediate chain, and private key in the correct order with proper BEGIN/END markers. |
-    | `Error: certificate update failed - key does not match certificate` | Confirm the private key in the PEM file corresponds to the certificate's public key using `openssl x509 -noout -modulus` and `openssl rsa -noout -modulus`. |
+    | `Error: certificate update failed - key does not match certificate` | Compare the public keys: `openssl x509 -in <cert> -noout -pubkey` and `openssl pkey -in <key> -pubout`. **Both must work**, and their output must match. |
 Requirements:
 - RSA 4096 or ECDSA P-256 key
 - SAN must include the array management IP and/or FQDN

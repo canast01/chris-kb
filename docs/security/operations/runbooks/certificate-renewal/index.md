@@ -245,7 +245,7 @@ systemctl reload nginx
 |---|---|---|
 | Certificate chain incomplete | Intermediate CA missing | Include full chain in cert file |
 | CN / SAN mismatch | `openssl x509 -noout -text` | Reissue with correct SANs |
-| Private key mismatch | `openssl x509 -noout -modulus` vs `openssl rsa -noout -modulus` | Regenerate CSR with original key or new key pair |
+| Private key mismatch | Compare the public keys: `openssl x509 -in <cert> -noout -pubkey` and `openssl pkey -in <key> -pubout`. **Both must work**, and their output must match. | Find the right key. If it's lost, create a new key and CSR, then get a new certificate |
 | Service still showing old cert | Service not reloaded | Reload / restart service; check if cert path is correct in config |
 | Browser shows warning after install | Intermediate CA not installed | Append CA chain to cert file |
 

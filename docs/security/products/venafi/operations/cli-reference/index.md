@@ -219,8 +219,9 @@ curl -X POST https://<tpp_fqdn>/vedsdk/certificates/request   -H "X-Venafi-Api-K
 openssl x509 -in cert.pem -noout -text | grep -E "Subject:|Issuer:|Not After"
 
 # Check certificate matches the private key
-openssl x509 -noout -modulus -in cert.pem | md5sum
-openssl rsa -noout -modulus -in key.pem | md5sum
+A=$(openssl x509 -in cert.pem -noout -pubkey) && B=$(openssl pkey -in key.pem -pubout) \
+  && [ -n "$A" ] && [ "$A" = "$B" ] && echo "MATCH" \
+  || echo "NOT CONFIRMED: the key and certificate don't match, or a file can't be read" >&2
 
 # Verify certificate chain
 openssl verify -CAfile chain.pem cert.pem
@@ -234,8 +235,7 @@ openssl s_client -connect <host>:443 -servername <host>
 Subject: CN = example.acme.com, O = ACME Corporation, C = US
 Issuer: CN = DigiCert Global CA G2, O = DigiCert Inc, C = US
 Not After : Dec 15 10:30:45 2025 GMT
-5d41402abc4b2a76b9719d911017c592
-5d41402abc4b2a76b9719d911017c592
+MATCH
 cert.pem: OK
 depth=0 self signed certificate
 verify return:1

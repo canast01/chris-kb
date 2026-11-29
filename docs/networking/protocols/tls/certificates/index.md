@@ -193,4 +193,4 @@ MAC verified OK
 | `Certificate not trusted` | Chain incomplete or unknown CA | Install intermediate CA; check bundle |
 | `Name mismatch` | Hostname not in SAN or CN | `openssl x509 -noout -ext subjectAltName` |
 | `Certificate expired` | Past `Not After` date | Replace certificate; set up expiry alerts |
-| `Wrong key for certificate` | Mismatched key and cert | `openssl x509 -modulus` and `openssl rsa -modulus` — must match |
+| `Wrong key for certificate` | Mismatched key and cert | Compare the public keys: `openssl x509 -in <cert> -noout -pubkey` and `openssl pkey -in <key> -pubout`. **Both must work**, and their output must match. |

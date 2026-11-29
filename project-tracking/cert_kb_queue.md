@@ -7272,7 +7272,21 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     the pages written for 3.x separate services (install, architecture, ports, app names,
     menu names); read the upgrade chapters (they need a browser), 3.x support dates and
     recommended release; "Applies to" labels (27 say MDS); sample output; SVG text.
-- [ ] security/certificates
+- [x] security/certificates
+  - B1 (2026-11-29): targeted review using OpenSSL, Microsoft, CA/Browser Forum and
+    Oracle docs. Fixed the key match check (two failures looked like a match, and the
+    sample output showed the MD5 of nothing as a success); a CA backup that hid failures;
+    a restore that unpacked straight into /; AD CS restore order, and a backup script that
+    ignored failed commands; certutil -CRL used as a check (it publishes); passwords in
+    commands. The same key check was replaced site-wide (13 pages, 10 of them outside
+    this section), as was a Linux backup example showing an empty file's hash. Also
+    fixed expiry checks with no SNI or exit code; OCSP -noverify; SMTP on 465.
+    Tested with real OpenSSL 3.6, real gpg (throwaway key) and local TLS servers; **the
+    Windows steps were not run, and nothing was run on a real CA**. Follow-up: keytool
+    steps (default cacerts password); the remaining PowerShell; CDP/AIA settings in
+    pki-deployment; OCSP is now optional for public CAs; sample output (including an R3
+    example); the FAQ template question; -pass pass: in other sections; made-up hashes
+    in the NetApp deploy, MDS TACACS and Git container examples; SVG text.
 - [ ] security/products/cyberark
 - [ ] security/products/venafi
 - [ ] storage/products/ceph

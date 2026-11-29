@@ -135,7 +135,7 @@ internal-ca, Jan 15, 2025, trustedCertEntry, Certificate fingerprint (SHA-256): 
     | Error | Fix |
     |---|---|
     | `keytool error: java.io.FileNotFoundException: /path/to/jdk/lib/security/cacerts (No such file or directory)` | Verify `$JAVA_HOME` is set correctly with `echo $JAVA_HOME` and points to a valid JDK installation. |
-    | `keytool error: java.lang.Exception: Certificate already exists with alias <internal-ca>` | Delete the existing certificate first using `keytool -delete -alias internal-ca -keystore $JAVA_HOME/lib/security/cacerts -storepass changeit`. |
+    | `keytool error: java.lang.Exception: Certificate already exists with alias <internal-ca>` | Compare both certificates' SHA-256 fingerprints first. If this is a new CA, import it under a **new** alias. Keep the old one until nothing uses it. |
     | `keytool error: java.lang.Exception: Invalid keystore format` | Ensure the cacerts file has not been corrupted; restore from backup or verify file permissions with `ls -l $JAVA_HOME/lib/security/cacerts`. |
 ---
 
@@ -188,7 +188,7 @@ Certificate chain
 openssl s_client -connect <host>:443 -showcerts </dev/null
 
 # Check what CA signed the certificate
-openssl s_client -connect <host>:443 </dev/null 2>/dev/null | openssl x509 -noout -issuer
+openssl s_client -connect <host>:443 -servername <host> </dev/null 2>/dev/null | openssl x509 -noout -issuer
 
 # curl verbose TLS debug
 curl -v --cacert /path/to/internal-ca.crt https://<host>/endpoint
@@ -246,7 +246,7 @@ issuer=C = US, O = Internal Intermediate CA, CN = Internal Intermediate CA
 openssl x509 -in server.crt -noout -enddate
 
 # Check expiry on a live endpoint
-echo | openssl s_client -connect <host>:443 2>/dev/null | openssl x509 -noout -enddate
+echo | openssl s_client -connect <host>:443 -servername <host> 2>/dev/null | openssl x509 -noout -enddate
 
 # Bulk check for certs expiring within 30 days
 for cert in /etc/ssl/certs/*.crt; do

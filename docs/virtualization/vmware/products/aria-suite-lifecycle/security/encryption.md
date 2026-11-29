@@ -102,10 +102,10 @@ Always validate the certificate chain and key pair match before importing into L
 openssl verify -CAfile chain.pem leaf.pem
 # Expected: leaf.pem: OK
 
-# Verify the private key matches the certificate (moduli must match)
-openssl x509 -noout -modulus -in leaf.pem | md5sum
-openssl rsa  -noout -modulus -in private.key | md5sum
-# Both hashes must be identical
+# Verify the private key matches the certificate (compares the public keys)
+A=$(openssl x509 -in leaf.pem -noout -pubkey) && B=$(openssl pkey -in private.key -pubout) \
+  && [ -n "$A" ] && [ "$A" = "$B" ] && echo "MATCH" \
+  || echo "NOT CONFIRMED: the key and certificate don't match, or a file can't be read" >&2
 
 # Confirm the private key has no passphrase
 openssl rsa -in private.key -check 2>&1 | head -1
@@ -125,8 +125,7 @@ openssl x509 -noout -text -in leaf.pem | grep "Public-Key"
 
 ```text title="Expected output"
 leaf.pem: OK
-5d41402abc4b2a76b9719d911017c592
-5d41402abc4b2a76b9719d911017c592
+MATCH
 RSA key ok
 Subject Alternative Name: 
     DNS:aria-lcm.corp.local, DNS:*.aria-lcm.corp.local, IP Address:10.42.8.15
@@ -139,7 +138,7 @@ notAfter=Jan 14 10:22:33 2026 GMT
     | Error | Fix |
     |---|---|
     | `leaf.pem: error 20 at 0 depth lookup: unable to get local issuer certificate` | Add the intermediate CA certificate to chain.pem between the leaf and root, or use `-partial_chain` if the chain is incomplete. |
-    | `5d41402abc4b2a76b9719d911017c592` (first hash) does not match second hash | Regenerate the private key or certificate so they correspond to the same key pair. |
+    | `NOT CONFIRMED` | The private key doesn't match the certificate, or a file can't be read. Check both paths. If the files are right, find the matching key, or create a new key and CSR and get a new certificate. |
     | `Enter pass phrase for private.key:` | Decrypt the private key with `openssl rsa -in private.key -out private-unencrypted.key` and use the unencrypted version for LCM. |
 ---
 

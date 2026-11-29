@@ -176,15 +176,15 @@ Nmap done at 2024-01-15 10:25:02 UTC; 1 IP address (1 host up) scanned in 1.34 s
 
 ```bash
 # Grab cert details from a live endpoint
-echo | openssl s_client -connect example.com:443 2>/dev/null \
+echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null \
     | openssl x509 -noout -subject -issuer -dates -fingerprint
 
 # Check SAN entries (Subject Alternative Names)
-echo | openssl s_client -connect example.com:443 2>/dev/null \
+echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null \
     | openssl x509 -noout -text | grep -A2 "Subject Alternative Name"
 
 # Extract cert to file for further analysis
-echo | openssl s_client -connect example.com:443 2>/dev/null \
+echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null \
     | openssl x509 > example-com.pem
 ```
 
@@ -302,7 +302,7 @@ openssl s_client -connect <host>:443 -tls1_2
 openssl s_client -connect <host>:443 -tls1_3
 
 # Show full certificate chain from a live endpoint
-openssl s_client -connect <host>:443 -showcerts </dev/null 2>/dev/null
+openssl s_client -connect <host>:443 -servername <host> -showcerts </dev/null 2>/dev/null
 
 # Verify certificate against a CA bundle
 openssl verify -CAfile ca-bundle.pem cert.pem

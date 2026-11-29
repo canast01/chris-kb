@@ -215,11 +215,11 @@ Certificate:
 
 ```bash
 # Show the full chain presented by a server
-openssl s_client -connect <host>:443 -showcerts </dev/null 2>/dev/null
+openssl s_client -connect <host>:443 -servername <host> -showcerts </dev/null 2>/dev/null
 # Count BEGIN CERTIFICATE blocks: 1 = only leaf (missing intermediate); 2+ = chain included
 
 # Save the chain to a file for offline analysis
-openssl s_client -connect <host>:443 -showcerts </dev/null 2>/dev/null \
+openssl s_client -connect <host>:443 -servername <host> -showcerts </dev/null 2>/dev/null \
   > /tmp/server-chain.pem
 
 # Verify cert against a CA bundle
@@ -296,7 +296,7 @@ openssl crl -in /tmp/issuing-ca.crl -inform DER -noout -text | grep "Next Update
 # Test OCSP manually
 OCSP_URL=$(openssl x509 -in cert.pem -noout -text | grep "OCSP" | awk '{print $NF}')
 openssl ocsp -issuer intermediate.pem -cert cert.pem \
-  -url "$OCSP_URL" -CAfile ca-bundle.pem -noverify -text 2>&1 | head -20
+  -url "$OCSP_URL" -CAfile ca-bundle.pem -text
 # Expected: Response verify OK; cert status: good
 ```
 

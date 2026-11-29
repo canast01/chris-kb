@@ -28,7 +28,7 @@ direction: right
 
 task: "task" {shape: rectangle}
 opensslText: "openssl x509 -in cert.pem -noout -text" {shape: rectangle}
-opensslModulus: "openssl x509 / rsa -noout -modulus\n+ md5sum comparison" {shape: rectangle}
+opensslModulus: "openssl x509 -pubkey / pkey -pubout\nCompare public keys" {shape: rectangle}
 opensslClient: "openssl s_client -connect host:443\n-servername host" {shape: rectangle}
 opensslVerify: "openssl verify -CAfile root.pem\n-untrusted intermediate.pem cert.pem" {shape: rectangle}
 certutil: "certutil -store My\ncertutil -verify cert.pem\ncertutil -addstore Root ca.crt" {shape: rectangle}
@@ -119,9 +119,10 @@ MIICljCCAX4CAQAwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBALRiMLAA...
 ## openssl — Verification
 
 ```bash
-# Verify certificate matches the private key (moduli must match)
-openssl x509 -noout -modulus -in cert.pem | md5sum
-openssl rsa  -noout -modulus -in key.pem  | md5sum
+# Verify certificate matches the private key (compares the public keys)
+A=$(openssl x509 -in cert.pem -noout -pubkey) && B=$(openssl pkey -in key.pem -pubout) \
+  && [ -n "$A" ] && [ "$A" = "$B" ] && echo "MATCH" \
+  || echo "NOT CONFIRMED: the key and certificate don't match, or a file can't be read" >&2
 
 # Verify certificate against a CA bundle
 openssl verify -CAfile ca-bundle.pem cert.pem
@@ -135,8 +136,7 @@ openssl x509 -enddate -noout -in cert.pem |   awk -F= '{print $2}' | xargs -I{} 
 
 
 ```text title="Expected output"
-d8e8fca2dc0f896fd7cb4cb0031ba249
-d8e8fca2dc0f896fd7cb4cb0031ba249
+MATCH
 cert.pem: OK
 cert.pem: OK
 47 days remaining
@@ -167,7 +167,9 @@ openssl s_client -connect <host>:443 -servername <host> 2>/dev/null |   openssl 
 openssl s_client -connect <ldap_host>:636
 
 # Test SMTPS
-openssl s_client -connect <smtp_host>:465 -starttls smtp
+openssl s_client -connect <smtp_host>:465 -servername <smtp_host>
+# Port 587 starts unencrypted, so it needs STARTTLS
+openssl s_client -connect <smtp_host>:587 -servername <smtp_host> -starttls smtp
 ```
 
 

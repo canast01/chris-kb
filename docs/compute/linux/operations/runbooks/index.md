@@ -166,8 +166,8 @@ Vacuumed journals from /var/log/journal/... to 2024-01-15 10:32:14 UTC, freed 2.
 ## Backup Validation
 
 ```bash
-# Test backup file integrity
-md5sum /backup/app-$(date +%F).tar.gz    # compare with stored hash
+# Check the file has data and matches the checksum saved when the backup was made
+[ -s /backup/app-$(date +%F).tar.gz ] && sha256sum -c /backup/app-$(date +%F).tar.gz.sha256
 
 # Test archive extraction to temp dir
 tar -tzf /backup/app-$(date +%F).tar.gz > /dev/null && echo "Archive OK"
@@ -178,7 +178,7 @@ mysql -u root -p test_restore < /backup/mysql-$(date +%F).sql
 
 
 ```text title="Expected output"
-d41d8cd98f00b204e9800998ecf8427e  /backup/app-2024-01-15.tar.gz
+/backup/app-2024-01-15.tar.gz: OK
 Archive OK
 mysql: [Warning] Using a password on the command line interface can be insecure.
 mysql: [Warning] Using a password on the command line interface can be insecure.

@@ -92,13 +92,7 @@ certutil -backupKey C:\CABackup\
 
 This creates a `.p12` file in the target directory. Protect it with a strong password when prompted.
 
-Alternatively, export non-interactively (for automation):
-
-```powershell
-# Export CA key using certutil with a password file
-$pwd = "VaultStoredPassphrase"
-certutil -p $pwd -backupKey C:\CABackup\
-```
+Let `certutil` ask for the password. Don't put it in a script or command, where other users or logs could show it. Keep the password in a vault: **you need it to restore the CA**. If the key is in an HSM, use the vendor's steps. See [certutil](https://learn.microsoft.com/windows-server/administration/windows-commands/certutil).
 
 ### Back Up the CA Database
 
@@ -107,7 +101,7 @@ REM Back up the CA database (issued certificates, pending requests, CRL)
 certutil -backupDB C:\CABackup\
 
 REM Incremental backup (since last full)
-certutil -backupDB C:\CABackup\ -incremental
+certutil -backupDB C:\CABackup\ Incremental
 ```
 
 The target directory will contain:
@@ -124,23 +118,30 @@ reg export "HKLM\SYSTEM\CurrentControlSet\Services\CertSvc" C:\CABackup\CertSvc.
 ### Full ADCS Backup Script
 
 ```powershell
-$BackupRoot = "\\backup-srv\CA-Backups\$(Get-Date -Format 'yyyy-MM-dd')"
-New-Item -ItemType Directory -Path $BackupRoot -Force
+# Run as administrator on the CA. certutil asks for a password for the key.
+$ErrorActionPreference = "Stop"
+$BackupRoot = "C:\CABackup\$(Get-Date -Format 'yyyyMMdd-HHmmss')"   # use a protected folder
+New-Item -ItemType Directory -Path $BackupRoot | Out-Null
 
-# Key backup
-certutil -backupKey "$BackupRoot\Key\"
+# certutil and reg are separate programs, so check each exit code
+function Assert-LastExit($Step) {
+    if ($LASTEXITCODE -ne 0) { throw "CA backup FAILED at: $Step (exit code $LASTEXITCODE)" }
+}
+certutil -backupKey $BackupRoot;  Assert-LastExit "key"
+certutil -backupDB $BackupRoot;   Assert-LastExit "database"
+reg export "HKLM\SYSTEM\CurrentControlSet\Services\CertSvc\Configuration" "$BackupRoot\Configuration.reg" /y
+Assert-LastExit "registry"
 
-# Database backup
-certutil -backupDB "$BackupRoot\DB\"
-
-# Registry backup
-reg export "HKLM\SYSTEM\CurrentControlSet\Services\CertSvc" "$BackupRoot\CertSvc.reg" /y
-
-# Copy CA certificate and CRL
-Copy-Item "C:\Windows\System32\CertSrv\CertEnroll\*" "$BackupRoot\CertEnroll\" -Recurse -Force
-
-Write-Host "CA backup completed to $BackupRoot"
+foreach ($Pattern in "*.p12", "Configuration.reg", "Database\*.edb", "Database\certbkxp.dat") {
+    $Files = @(Get-ChildItem -Path (Join-Path $BackupRoot $Pattern) -File -ErrorAction SilentlyContinue)
+    if ($Files.Count -eq 0 -or @($Files | Where-Object Length -eq 0).Count -gt 0) {
+        throw "CA backup FAILED: missing or empty file: $Pattern"
+    }
+}
+Write-Host "Backup files created in $BackupRoot"
 ```
+
+If the CA has a `CAPolicy.inf` file (`%windir%\CAPolicy.inf`), back that up too. Copy everything to a protected system and test a restore. See Microsoft's [backup steps](https://learn.microsoft.com/windows-server/identity/ad-cs/migrate-certification-authority#perform-backups).
 
 ---
 
@@ -164,7 +165,6 @@ openssl pkcs12 -export \
   -inkey server.key \
   -certfile ca-chain.pem \
   -out server.pfx \
-  -passout pass:StrongPassphrase \
   -name "server.corp.example.com"
 ```
 
@@ -178,18 +178,18 @@ openssl pkcs12 -export \
     |---|---|
     | `unable to load private key` | Verify the private key file path is correct and the file has read permissions (`chmod 600 server.key`). |
     | `Error outputting keys and certificates` | Ensure the certificate file (server.crt) and CA chain file (ca-chain.pem) are in PEM format and not corrupted; validate with `openssl x509 -in server.crt -text -noout`. |
-    | `MAC verification failure` | The PFX file was created but cannot be read back; regenerate the PFX with a simpler passphrase or use `-passin pass:` to match the original key encryption password if the key is encrypted. |
+    | `MAC verification failure` | Make the PFX again, and let `openssl` ask for the password. Keep a strong password. |
 ### OpenSSL — Import a PKCS#12 Bundle
 
 ```bash
 # Extract certificate from PFX
-openssl pkcs12 -in server.pfx -clcerts -nokeys -out server.crt -passin pass:StrongPassphrase
+openssl pkcs12 -in server.pfx -clcerts -nokeys -out server.crt
 
-# Extract private key from PFX (no encryption on output key — store securely)
-openssl pkcs12 -in server.pfx -nocerts -nodes -out server.key -passin pass:StrongPassphrase
+# Extract the private key. This file is NOT encrypted, so only you can read it (umask 077).
+( umask 077; openssl pkcs12 -in server.pfx -nocerts -noenc -out server.key )
 
 # Extract CA chain from PFX
-openssl pkcs12 -in server.pfx -cacerts -nokeys -out ca-chain.pem -passin pass:StrongPassphrase
+openssl pkcs12 -in server.pfx -cacerts -nokeys -out ca-chain.pem
 ```
 
 
@@ -203,7 +203,7 @@ openssl pkcs12 -in server.pfx -cacerts -nokeys -out ca-chain.pem -passin pass:St
     | Error | Fix |
     |---|---|
     | `Error opening input file server.pfx` | Verify the PFX file exists in the current directory with `ls -la server.pfx` and correct the path if needed. |
-    | `Mac verify failure` | Ensure the password is correct; if the PFX was created with a different passphrase, try `openssl pkcs12 -in server.pfx -passin pass:CorrectPassword` or use `-passin file:` to read from a file. |
+    | `Mac verify failure` | Check the password. Let `openssl` ask for it instead of putting it in the command. |
     | `unable to load private key` | If extracting the key fails silently, the PFX may be corrupted or the `-nodes` flag was omitted; re-export the PFX from the certificate authority or use `-nodes` to skip encryption on the output key. |
 ---
 
@@ -217,61 +217,61 @@ The OpenSSL CA directory structure must be backed up atomically (while no signin
 
 ### Backup Command
 
+Stop signing certificates while you make the backup. Encrypt it with a backup **public** key, so no password is typed in a command, where other users could see it. **Keep the private key on another system.** Without it, you can't restore the backup.
+
 ```bash
-# Encrypted tar archive of the entire CA directory
-tar czf - /etc/ssl/CA/ | \
-  openssl enc -aes-256-cbc -pbkdf2 -pass pass:VaultPassphrase \
-  -out /backup/ca-backup-$(date +%Y%m%d).tar.gz.enc
+( set -euo pipefail
+umask 077
+CA_DIR="/etc/ssl/CA"
+RECIPIENT="<backup-key-fingerprint>"
+OUT="/backup/ca-backup-$(date +%Y%m%d-%H%M%S).tar.gz.gpg"
+WORK=$(mktemp -d)               # holds an unencrypted copy for a moment, so use an encrypted disk
+trap 'rm -rf "$WORK"' EXIT
 
-# Verify the archive is readable
-openssl enc -d -aes-256-cbc -pbkdf2 -pass pass:VaultPassphrase \
-  -in /backup/ca-backup-$(date +%Y%m%d).tar.gz.enc | \
-  tar tzvf -
+[ -s "$CA_DIR/ca.key" ] && [ -s "$CA_DIR/ca.crt" ] && [ -f "$CA_DIR/index.txt" ] && [ -s "$CA_DIR/serial" ] \
+  || { echo "ERROR: CA files are missing" >&2; exit 1; }
+[ ! -e "$OUT" ] || { echo "ERROR: $OUT already exists" >&2; exit 1; }
+tar -czf "$WORK/ca.tar.gz" -C "$(dirname "$CA_DIR")" "$(basename "$CA_DIR")"
+tar -tzf "$WORK/ca.tar.gz" > /dev/null
+gpg --batch --encrypt --recipient "$RECIPIENT" --output "$WORK/ca.gpg" "$WORK/ca.tar.gz"
+[ -s "$WORK/ca.gpg" ]
+cp "$WORK/ca.gpg" "$OUT.part"
+cmp "$WORK/ca.gpg" "$OUT.part"
+mv "$OUT.part" "$OUT"
+echo "Backup saved: $OUT"
+)
 ```
 
-
-```text title="Expected output"
-x /etc/ssl/CA/
-x /etc/ssl/CA/private/
-x /etc/ssl/CA/private/ca-key.pem
-x /etc/ssl/CA/certs/
-x /etc/ssl/CA/certs/ca-cert.pem
-x /etc/ssl/CA/certs/intermediate-cert.pem
-x /etc/ssl/CA/crl/
-x /etc/ssl/CA/crl/ca.crl
-x /etc/ssl/CA/index.txt
-x /etc/ssl/CA/serial
-x /etc/ssl/CA/newcerts/
-x /etc/ssl/CA/newcerts/01.pem
-x /etc/ssl/CA/newcerts/02.pem
-...
+```text title="Example output (test data)"
+Backup saved: /backup/ca-backup-20261129-050000.tar.gz.gpg
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `bad decrypt` | Verify the passphrase matches exactly and that the encrypted file was not corrupted during transfer. |
-    | `tar: /etc/ssl/CA/: Cannot open: Permission denied` | Run the tar command with `sudo` to ensure read access to private key files in the CA directory. |
+Copy the backup to another system, then **test a restore** there. If the CA key is in an HSM, use the vendor's backup steps for the key instead.
+
 ### Verify CA Key Integrity
 
+!!! warning "Don't compare MD5 hashes of the modulus"
+    Two failed commands give the **same hash**, so missing files can look like a match.
+    `d41d8cd98f00b204e9800998ecf8427e` is the MD5 hash of **nothing**. Our old example
+    showed it as a success. The old check can also say that a correct EC key and
+    certificate **don't** match.
+
 ```bash
-# Check that the key and certificate match (modulus comparison)
-openssl rsa  -noout -modulus -in /etc/ssl/CA/ca.key | openssl md5
-openssl x509 -noout -modulus -in /etc/ssl/CA/ca.crt | openssl md5
-# Both outputs must be identical
+( set -euo pipefail
+KEY="/etc/ssl/CA/ca.key"
+CERT="/etc/ssl/CA/ca.crt"
+
+# Compare the public keys. This works for RSA and EC, and stops if a file can't be read.
+KEY_PUB=$(openssl pkey -in "$KEY" -pubout) && [ -n "$KEY_PUB" ] || { echo "UNKNOWN: cannot read $KEY" >&2; exit 3; }
+CERT_PUB=$(openssl x509 -in "$CERT" -noout -pubkey) && [ -n "$CERT_PUB" ] || { echo "UNKNOWN: cannot read $CERT" >&2; exit 3; }
+if [ "$KEY_PUB" = "$CERT_PUB" ]; then echo "MATCH"; else echo "NO MATCH" >&2; exit 1; fi
+)
 ```
 
-
-```text title="Expected output"
-(stdin)= d41d8cd98f00b204e9800998ecf8427e
-(stdin)= d41d8cd98f00b204e9800998ecf8427e
+```text title="Example output (test data)"
+MATCH
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `unable to load Private Key` | Verify the key file exists at `/etc/ssl/CA/ca.key` and you have read permissions with `ls -l /etc/ssl/CA/ca.key`. |
-    | `unable to load certificate` | Confirm the certificate file exists at `/etc/ssl/CA/ca.crt` and is in valid PEM format with `file /etc/ssl/CA/ca.crt`. |
 ---
 
 ## Windows ADCS — Restore Procedure
@@ -279,107 +279,91 @@ openssl x509 -noout -modulus -in /etc/ssl/CA/ca.crt | openssl md5
 ### Prerequisites
 
 - OS reinstalled or clean Windows Server instance
-- ADCS role installed but **not yet configured**
-- CA backup files accessible
+- CA backup files, the key password, and `CAPolicy.inf` if the CA had one
+- The old CA is off the network. **Never run two copies of the same CA.**
 
 ### Steps
 
-1. Install ADCS role and select *Certification Authority* role service (do not configure yet):
+!!! danger "Follow Microsoft's order"
+    - **Import the key first**, then set up the CA role with that **existing key**.
+      Don't create a new key.
+    - If you're replacing a server and need to remove the old CA, do that **before** you
+      install the new one. Doing it afterwards can make the new CA **unusable**. See
+      [moving a CA](https://learn.microsoft.com/troubleshoot/windows-server/certificates-and-public-key-infrastructure-pki/move-certification-authority-to-another-server).
+    - Use the same CA name and type. Check the rules if the server name is different.
 
-```powershell
-Install-WindowsFeature ADCS-Cert-Authority -IncludeManagementTools
-```
+Follow all of Microsoft's [migration steps](https://learn.microsoft.com/windows-server/identity/ad-cs/migrate-certification-authority). In short:
 
-2. Restore the CA database:
-
-```cmd
-certutil -restoreDB C:\CABackup\DB\
-```
-
-3. Restore the CA registry configuration:
-
-```cmd
-reg import C:\CABackup\CertSvc.reg
-```
-
-4. Restore the CA private key:
+1. Import the CA certificate and private key. For an HSM, use the vendor's steps.
+2. If the old CA had a `CAPolicy.inf` file, review it and copy it to `%windir%`.
+3. Install the CA role. Choose **Use existing private key**, then pick the imported certificate.
+4. Stop the service and restore the database. Use the **parent** of the `Database` folder:
 
 ```cmd
-certutil -restoreKey C:\CABackup\Key\<CAName>.p12
+net stop certsvc
+certutil -f -restoredb "<backup-folder>"
 ```
 
-5. Start the Certificate Services:
-
-```powershell
-Start-Service CertSvc
-```
-
-6. Verify CA functionality:
+5. **Back up the new server's CA registry settings.** Then review the old `.reg` file, and correct or remove server names and paths that don't apply. Don't import it without checking it.
+6. Import the reviewed file, start the service, and check the result:
 
 ```cmd
-REM Check CA status
+reg import "<reviewed-file>.reg"
+net start certsvc
 certutil -ping
-
-REM Verify the CA certificate chain
-certutil -verify -urlfetch C:\CABackup\CertEnroll\<CAName>.crt
-
-REM Confirm database is intact
-certutil -view -restrict "Disposition=20" -out CertificateTemplate,CommonName | more
+certutil -cainfo
 ```
 
-7. Re-publish the CRL and Delta CRL:
-
-```cmd
-certutil -CRL
-```
+7. Check the templates, the issued and revoked certificates, and the CRL locations. When everything is right, publish new CRLs with `certutil -CRL`, then check that clients can download them. **Publishing on the CA doesn't prove that clients can get them.** See [CRL publishing](https://learn.microsoft.com/windows-server/identity/ad-cs/operate-certificate-revocation-crl-cdp).
 
 ---
 
 ## OpenSSL CA — Restore Procedure
 
+The backup is unpacked into a **new folder** and checked before anything live changes. Stop everything that uses the CA first. Make sure this is the latest backup: **an older one can reuse serial numbers or lose revocations**.
+
 ```bash
-# Stop any services that might be calling the CA
-systemctl stop nginx  # or whatever signs/serves via this CA
+( set -euo pipefail
+umask 077
+BACKUP="/backup/<backup-file>.tar.gz.gpg"
+CA_DIR="/etc/ssl/CA"
+PARENT=$(dirname "$CA_DIR")
+NEW=$(mktemp -d "$PARENT/ca-restore.XXXXXX")
+trap 'rm -f "$NEW/ca.tar.gz"' EXIT
 
-# Restore from encrypted backup
-openssl enc -d -aes-256-cbc -pbkdf2 -pass pass:VaultPassphrase \
-  -in /backup/ca-backup-YYYYMMDD.tar.gz.enc | \
-  tar xzvf - -C /
+# gpg stops with an error if the file is damaged or the key is wrong
+gpg --decrypt --output "$NEW/ca.tar.gz" "$BACKUP"
+tar -tzf "$NEW/ca.tar.gz" > /dev/null
+tar -xzf "$NEW/ca.tar.gz" -C "$NEW"
+DIR="$NEW/$(basename "$CA_DIR")"
+[ -s "$DIR/ca.key" ] && [ -f "$DIR/index.txt" ] && [ -s "$DIR/serial" ]
 
-# Fix permissions
-chmod 700 /etc/ssl/CA
-chmod 600 /etc/ssl/CA/ca.key
-chmod 644 /etc/ssl/CA/ca.crt
-chown -R root:ssl-cert /etc/ssl/CA
+# The key and certificate must match
+KEY_PUB=$(openssl pkey -in "$DIR/ca.key" -pubout) && [ -n "$KEY_PUB" ]
+CERT_PUB=$(openssl x509 -in "$DIR/ca.crt" -noout -pubkey) && [ -n "$CERT_PUB" ]
+[ "$KEY_PUB" = "$CERT_PUB" ] || { echo "ERROR: the key and certificate don't match" >&2; exit 1; }
 
-# Verify integrity
-openssl rsa  -noout -modulus -in /etc/ssl/CA/ca.key | openssl md5
-openssl x509 -noout -modulus -in /etc/ssl/CA/ca.crt | openssl md5
-openssl x509 -noout -text -in /etc/ssl/CA/ca.crt | grep -E "Subject:|Not After"
+read -r -p "Checked the date, index.txt and serial in $DIR? Type RESTORE: " OK
+[ "$OK" = "RESTORE" ]
+OLD=""
+if [ -e "$CA_DIR" ]; then
+  OLD="$CA_DIR.old.$(date +%Y%m%d%H%M%S)"
+  mv "$CA_DIR" "$OLD"
+fi
+if ! mv "$DIR" "$CA_DIR"; then
+  if [ -n "$OLD" ]; then mv "$OLD" "$CA_DIR"; fi   # put the old folder back
+  exit 1
+fi
+echo "Restored. Old folder: ${OLD:-none}"
+)
 ```
 
-
-```text title="Expected output"
-Stopping nginx.service...
-Stopping nginx.service...
-Stopped nginx.service.
-x /etc/ssl/CA/
-x /etc/ssl/CA/ca.key
-x /etc/ssl/CA/ca.crt
-x /etc/ssl/CA/index.txt
-x /etc/ssl/CA/serial
-(stdin)= d41d8cd98f00b204e9800998ecf8427e
-(stdin)= d41d8cd98f00b204e9800998ecf8427e
-        Subject: C = US, ST = California, L = San Francisco, O = Example Corp, CN = Example Root CA
-            Not After : Dec 15 14:32:18 2034 GMT
+```text title="Example output (test data)"
+Restored. Old folder: /etc/ssl/CA.old.20261129050500
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `tar: /etc/ssl/CA: Cannot open: Permission denied` | Run the restore command with `sudo` or as root user. |
-    | `openssl: error in enc` | Verify the backup file exists at the specified path and the encryption passphrase is correct. |
-    | `chown: invalid user 'ssl-cert'` | Replace `ssl-cert` with an existing group name (e.g., `root` or check available groups with `getent group`). |
+Check the owner, permissions, serial number, CRL number and revoked certificates **before you sign anything**. The old folder still contains the private key, so protect it. Delete it securely only once the restored CA has been checked.
+
 ---
 
 ## Key Ceremony Documentation

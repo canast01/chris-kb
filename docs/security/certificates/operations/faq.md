@@ -17,7 +17,7 @@ Common questions about Certificate Management operations, configuration, and tro
 ## General
 
 **Q: How do I check certificate expiry dates across my infrastructure?**
-A: Use `openssl x509 -in cert.pem -noout -dates` for individual certs. For bulk checks: use Venafi, cert-manager, or a script with `echo | openssl s_client -connect host:443 2>/dev/null | openssl x509 -noout -dates`.
+A: Use `openssl x509 -in cert.pem -noout -dates` for individual certs. For bulk checks: use Venafi, cert-manager, or a script with `echo | openssl s_client -connect host:443 -servername host 2>/dev/null | openssl x509 -noout -dates`.
 
 **Q: How do I check the current Certificate Management version?**
 A: `openssl x509 -in cert.pem -noout -dates`
