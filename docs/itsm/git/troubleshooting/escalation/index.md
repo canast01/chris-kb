@@ -366,10 +366,15 @@ Branch created
 
 ```bash
 # Last resort — full restore from gitlab-backup archive
-sudo gitlab-ctl stop puma sidekiq
-sudo gitlab-backup restore BACKUP=<timestamp>_gitlab_backup
-# Restore secrets file if required
+# This OVERWRITES the current data. Use the same GitLab version and edition as the backup.
+# Restore the matching secrets FIRST, and keep a copy of the current file.
+sudo cp -a /etc/gitlab/gitlab-secrets.json "/etc/gitlab/gitlab-secrets.json.before-restore.$(date +%s)"
 sudo cp /secure/gitlab-secrets.json /etc/gitlab/
+sudo gitlab-ctl reconfigure
+sudo gitlab-ctl stop puma
+sudo gitlab-ctl stop sidekiq
+# BACKUP is the file name without "_gitlab_backup.tar"
+sudo gitlab-backup restore BACKUP=<timestamp_and_version>
 sudo gitlab-ctl reconfigure
 sudo gitlab-ctl restart
 sudo gitlab-rake gitlab:check SANITIZE=true

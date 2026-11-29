@@ -277,18 +277,19 @@ git commit -m "Remove large binary; add to .gitignore"
     | `error: pathspec 'path/to/large-binary.bin' did not match any files` | Verify the exact file path and that the file was actually staged in the previous commit using `git status` or `git diff --cached`. |
     | `fatal: Not a git repository (or any of the parent directories): .git` | Ensure you are in the root directory of the git repository before running these commands. |
 ```bash
-# Using git-filter-repo (recommended over BFG for complex cases)
+# Rewriting history affects everyone. Get approval, pause pushes, and keep a private backup.
+# Start from a FRESH clone: filter-repo removes the "origin" remote, so add it back.
+# Old copies can remain in forks, pull requests and caches. See:
+# https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository
 pip install git-filter-repo
-git filter-repo --invert-paths --path path/to/large-binary.bin
+git clone --mirror <repo-url> repo-clean.git && cd repo-clean.git && (
+  set -e
+  git filter-repo --invert-paths --path path/to/large-binary.bin
+  git remote add origin <repo-url>
+)
 
-# Force push to all remotes (coordinate with team first)
-git push --force-with-lease origin main
-
-# --- OR --- using BFG Repo Cleaner (faster for simple cases)
-bfg --delete-files large-binary.bin
-git reflog expire --expire=now --all
-git gc --prune=now --aggressive
-git push --force origin main
+# Check the result first. Then (WARNING: this replaces every branch and tag in the remote):
+# git push --force --mirror origin
 ```
 
 ```text title="Expected output"
@@ -372,12 +373,10 @@ git fetch   # will prompt for new credentials
 # Linux (libsecret / GNOME keyring)
 git config --global credential.helper libsecret
 
-# Linux (store in plain file — not recommended for production)
-git config --global credential.helper store
-# Credentials stored in ~/.git-credentials
-
-# Use a new PAT in the URL directly (temporary)
-git remote set-url origin https://oauth2:NEW_TOKEN@gitlab.example.com/org/repo.git
+# Don't use "credential.helper store" (it saves tokens as plain text), and don't put tokens
+# in remote URLs (they can end up in .git/config, shell history and logs).
+# To remove a token from the URL:
+git remote set-url origin https://gitlab.example.com/org/repo.git
 
 # Git Credential Manager (cross-platform)
 git credential-manager-core erase

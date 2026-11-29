@@ -408,8 +408,14 @@ SNAPS=$(curl -ks -X GET \
 
 DELETED=0
 SKIPPED=0
+FAILED=0
 
-echo "$SNAPS" | jq -c '.[]' | while IFS= read -r snap; do
+# Stop if the response is not a list (for example, an API error)
+SNAP_LIST=$(jq -ce 'if type == "array" then . else error("not a list") end' <<< "$SNAPS") || \
+  { echo "ERROR: could not read the snapshot list" >&2; exit 2; }
+
+# Process substitution keeps the counts. "jq | while" would lose them.
+while IFS= read -r snap; do
   id=$(echo "$snap" | jq -r '.id')
   name=$(echo "$snap" | jq -r '.name')
   ts=$(echo "$snap" | jq -r '.creation_timestamp // ""')
@@ -426,13 +432,18 @@ echo "$SNAPS" | jq -c '.[]' | while IFS= read -r snap; do
 
   echo "  DEL: ${name} (created: ${ts})"
   if [[ "${DRY_RUN}" == "false" ]]; then
-    curl -ks -X DELETE "${BASE}/volume_snapshot/${id}" "${AUTH[@]}" > /dev/null
-    DELETED=$((DELETED+1))
+    if curl -ksSf -X DELETE "${BASE}/volume_snapshot/${id}" "${AUTH[@]}" > /dev/null; then
+      DELETED=$((DELETED+1))
+    else
+      echo "  FAILED: ${name}" >&2
+      FAILED=$((FAILED+1))
+    fi
   fi
-done
+done < <(jq -c '.[]' <<< "$SNAP_LIST")
 
 echo "---"
-echo "Dry run: ${DRY_RUN} | Deleted: ${DELETED}"
+echo "Dry run: ${DRY_RUN} | Deleted: ${DELETED} | Failed: ${FAILED}"
+[ "$FAILED" -eq 0 ] || exit 1
 ```
 
 
@@ -445,7 +456,7 @@ Dry run: true
   DEL: snap-manual-vol-test-20250105 (created: 2025-01-05T22:41:03Z)
   DEL: snap-manual-vol-archive-20250103 (created: 2025-01-03T16:28:55Z)
 ---
-Dry run: true | Deleted: 0
+Dry run: true | Deleted: 0 | Failed: 0
 ```
 
 !!! warning "Common errors"

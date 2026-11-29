@@ -7174,7 +7174,19 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     check REST paths (permission audit, plugins, CQL) and token rotation on 10.x/11.x;
     plugin cache path; curl -u admin:password examples; split Cloud from Data Center
     ("Applies to" says both); Nutanix ncli syntax; SVG text.
-- [ ] itsm/git
+- [x] itsm/git
+  - B1 (2026-11-29): targeted review. The secret scanner marked every repo clean (invalid
+    regex hidden by 2>/dev/null, and its count was lost in a pipeline). Replaced and tested
+    with real Git: deleted, merge-commit, bare, normal-clone and unreadable repos; the
+    report never includes secrets. Also fixed and tested: GitLab clones skipped when names
+    repeat, the backup check ignoring bad packs, and webhook status codes. Fixed from the
+    docs, NOT run: history rewrites (git-filter-repo not installed), GitLab restore order,
+    mirror warnings and credential advice. Follow-up: run those on test systems; check
+    other Git/GitLab/GHES commands, LFS audit script (gawk only), GHES backup-utils
+    status; sample output; SVG text.
+    Also fixed the PowerStore snapshot cleanup (always reported "Deleted: 0" and ignored
+    failed deletions; tested with fakes). For the powerstore item: check whether
+    /volume_snapshot is a real API path, and remove curl -k.
 - [ ] itsm/jira
 - [ ] itsm/servicenow
 - [ ] san/brocade/fabric-os

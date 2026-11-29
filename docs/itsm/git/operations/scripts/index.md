@@ -26,9 +26,11 @@ clone_or_update() {
     echo "Updating: $name"
     git -C "$dest" fetch --all --prune --tags --quiet
   elif [[ -d "$dest" ]]; then
-    echo "Skipping (non-git dir exists): $dest"
+    echo "ERROR: folder exists but is not a Git repo: $dest" >&2
+    return 1
   else
     echo "Cloning: $name"
+    mkdir -p "$(dirname "$dest")"
     git clone --quiet "$url" "$dest"
   fi
 }
@@ -57,7 +59,7 @@ elif [[ "$PLATFORM" == "gitlab" ]]; then
     repos=$(curl -sf \
       --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
       "$GITLAB_URL/api/v4/groups/$GROUP_ID/projects?include_subgroups=true&per_page=100&page=$PAGE" | \
-      jq -r '.[] | "\(.ssh_url_to_repo) \(.path)"')
+      jq -r '.[] | "\(.ssh_url_to_repo) \(.path_with_namespace)"')
     [[ -z "$repos" ]] && break
     while IFS=' ' read -r url path; do
       clone_or_update "$url" "$path"
@@ -92,72 +94,68 @@ Done. Repositories in: /home/devops/repos
 #!/usr/bin/env bash
 # scan-secrets.sh
 # Usage: REPOS_DIR=/backup/git SINCE="90 days ago" ./scan-secrets.sh
+# Exit codes: 0 = nothing found, 1 = possible secrets found, 2 = a repo could not be scanned
+# This is a basic check. Use gitleaks or TruffleHog for full scans. It skips binary files
+# and commits older than SINCE (set SINCE="1970-01-01" for all history).
 set -euo pipefail
+umask 077   # only you can read the report
 
 REPOS_DIR="${REPOS_DIR:?Set REPOS_DIR}"
 SINCE="${SINCE:-90 days ago}"
-REPORT_FILE="/tmp/secret-scan-$(date +%Y%m%d-%H%M%S).txt"
-FINDINGS=0
+REPORT_FILE="$(mktemp "${TMPDIR:-/tmp}/secret-scan.XXXXXX")"
+FINDINGS=0; ERRORS=0; SCANNED=0
 
-# Patterns to match (extend as needed)
+# POSIX patterns only: use [[:space:]], not \s or \S
 PATTERNS=(
-  'AKIA[0-9A-Z]{16}'                          # AWS Access Key ID
-  'aws_secret_access_key\s*=\s*\S+'           # AWS Secret Key
-  '-----BEGIN (RSA|EC|OPENSSH) PRIVATE KEY'   # Private keys
-  'ghp_[A-Za-z0-9]{36}'                       # GitHub PAT
-  'glpat-[A-Za-z0-9_-]{20}'                   # GitLab PAT
-  'password\s*[:=]\s*["\047]\S+'              # Generic passwords
-  'api[_-]?key\s*[:=]\s*["\047][A-Za-z0-9]{20,}' # API keys
-  'Bearer\s+[A-Za-z0-9\-._~+/]+=*'           # Bearer tokens (caution: high noise)
+  'AKIA[0-9A-Z]{16}'                                        # AWS access key ID
+  'aws_secret_access_key[[:space:]]*=[[:space:]]*[^[:space:]]+' # AWS secret key
+  'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY'                   # Private keys
+  'ghp_[A-Za-z0-9]{36}'                                     # GitHub classic token
+  'github_pat_[A-Za-z0-9_]{20,}'                            # GitHub fine-grained token
+  'glpat-[A-Za-z0-9_-]{20}'                                 # GitLab token
+  "password[[:space:]]*[:=][[:space:]]*[\"'][^[:space:]]+"  # Generic passwords
 )
+REGEX=$(IFS='|'; echo "${PATTERNS[*]}")
 
-PATTERN_REGEX=$(IFS='|'; echo "${PATTERNS[*]}")
+# Test the pattern first. grep returns 1 for "no match" and 2 for an error.
+rc=0; grep -E -e "$REGEX" < /dev/null > /dev/null || rc=$?
+[ "$rc" -eq 1 ] || { echo "ERROR: invalid search pattern" >&2; exit 2; }
+[ -d "$REPOS_DIR" ] || { echo "ERROR: $REPOS_DIR not found" >&2; exit 2; }
 
-echo "Secret scan started: $(date -u)"
-echo "Repos dir: $REPOS_DIR"
-echo "Scanning commits since: $SINCE"
-echo "Report: $REPORT_FILE"
-echo ""
+# List each commit and file, never the secret itself
+scan_repo() {
+  git -C "$1" -c core.quotePath=false log --all -m -p --no-color --no-ext-diff --no-textconv \
+    --src-prefix=a/ --dst-prefix=b/ --since="$SINCE" --format='COMMIT %H' |
+  awk '/^COMMIT [0-9a-f]+$/ {c=$2; h=1; next}
+       /^diff --git / {h=1; next}
+       /^@@ / {h=0; next}
+       h && /^\+\+\+ / {f=substr($0,7); next}
+       !h && /^\+/ {print c "\t" f "\t" substr($0,2)}' |
+  { grep -E -e "$REGEX" || [ $? -eq 1 ]; } | cut -f1,2 | sort -u
+}
 
-{
-  echo "# Secret Scan Report"
-  echo "# Generated: $(date -u)"
-  echo "# Repos: $REPOS_DIR"
-  echo ""
-} > "$REPORT_FILE"
-
-find "$REPOS_DIR" -maxdepth 2 -name "*.git" -type d | sort | \
-while read -r repo; do
-  repo_name=$(basename "$repo" .git)
-  matches=$(git -C "$repo" log \
-    --since="$SINCE" \
-    --all \
-    -p \
-    --no-merges \
-    -G "$PATTERN_REGEX" 2>/dev/null | \
-    grep -E "$PATTERN_REGEX" | \
-    grep -v "^Binary" || true)
-
-  if [[ -n "$matches" ]]; then
-    echo "[FINDING] $repo_name"
-    {
-      echo "## $repo_name"
-      echo '```'
-      echo "$matches"
-      echo '```'
-      echo ""
-    } >> "$REPORT_FILE"
-    ((FINDINGS++)) || true
+# Process substitution keeps the counts. "find | while" would lose them.
+while IFS= read -r -d '' repo; do
+  SCANNED=$((SCANNED + 1))
+  # Don't let Git fall back to a parent repository
+  if ! top=$(cd "$repo" && GIT_DIR=. git rev-parse --absolute-git-dir 2>/dev/null) ||
+     ! matches=$(scan_repo "$top"); then
+    echo "[ERROR]   $repo could not be scanned"
+    ERRORS=$((ERRORS + 1))
+  elif [ -n "$matches" ]; then
+    echo "[FINDING] $repo"
+    printf '## %s\n%s\n\n' "$repo" "$matches" >> "$REPORT_FILE"
+    FINDINGS=$((FINDINGS + 1))
   else
-    echo "[CLEAN]   $repo_name"
+    echo "[OK]      $repo: no matches"
   fi
-done
+done < <(find "$REPOS_DIR" -maxdepth 2 -name "*.git" -type d -print0)
 
-echo ""
-echo "Scan complete. Findings: $FINDINGS"
-echo "Report written to: $REPORT_FILE"
-
-[[ $FINDINGS -gt 0 ]] && exit 1 || exit 0
+echo "Repos: $SCANNED | With findings: $FINDINGS | Errors: $ERRORS"
+echo "Report (commits and files only): $REPORT_FILE"
+[ "$SCANNED" -gt 0 ] || { echo "ERROR: no repositories found" >&2; exit 2; }
+[ "$ERRORS" -eq 0 ] || exit 2
+[ "$FINDINGS" -eq 0 ] || exit 1
 ```
 
 ```text title="Expected output"
@@ -197,10 +195,11 @@ TOTAL=0
 check_url() {
   local url="$1"
   local code
-  code=$(curl -sf -o /dev/null -w "%{http_code}" \
+  # No -f, so curl reports the real status (000 = no response)
+  code=$(curl -s -o /dev/null -w "%{http_code}" \
     --max-time "$TIMEOUT" \
     --connect-timeout 5 \
-    "$url" 2>/dev/null || echo "000")
+    "$url" 2>/dev/null) || true
   echo "$code"
 }
 

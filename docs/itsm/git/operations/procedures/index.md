@@ -187,6 +187,8 @@ git reset --soft HEAD~1
 # Mixed reset (default) — keep changes unstaged
 git reset HEAD~1
 
+# WARNING: a hard reset permanently deletes uncommitted changes, and reflog can't bring them back.
+# Run "git status" first, and commit or stash anything you need.
 # Hard reset — discard all changes (destructive)
 git reset --hard HEAD~1
 

@@ -15,18 +15,12 @@ Version history and release notes for Git.
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+Checked against the Git project's release tags on 2026-11-29.
 
 | Version | Released | Summary | Notes |
 |---------|----------|---------|-------|
-| 2.46 | 2024-Q3 | Git 2.46 — multi-pack bitmap improvements | Not yet verified |
-| 2.44 | 2024-Q1 | Git 2.44 — bundle URI improvements | Not yet verified |
-| 2.42 | 2023-Q3 | Git 2.42 — new reftable format | Not yet verified |
-| 2.40 | 2023-Q1 | Git 2.40 — improved fetch negotiation | Not yet verified |
-| 2.38 | 2022-Q3 | Git 2.38 — bundle URI preview, scalar updates | Not yet verified |
+| 2.56.1 | See tag | Latest release tag found | [Tag](https://github.com/git/git/releases/tag/v2.56.1) |
+| 2.56.0 | See tag | First 2.56 release | [Tag](https://github.com/git/git/releases/tag/v2.56.0) |
 
 ## Key Terminology
 

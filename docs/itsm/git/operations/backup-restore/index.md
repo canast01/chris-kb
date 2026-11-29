@@ -10,8 +10,9 @@ tags:
 git clone --mirror https://github.com/org/repo.git /backup/repo.git
 
 # Update an existing mirror (run on schedule)
-cd /backup/repo.git
-git remote update --prune
+# WARNING: this copies force-pushes and deleted branches too. Keep separate dated copies
+# (such as git bundles), because a mirror alone can't undo them.
+cd /backup/repo.git && git remote update --prune
 
 # Verify the mirror is complete
 git fsck --full
@@ -62,7 +63,8 @@ sudo gitlab-backup create BACKUP=custom_label STRATEGY=copy
 ls -lh /var/opt/gitlab/backups/
 # Example: 1715000000_2024_05_06_16.11.0_gitlab_backup.tar
 
-# Exclude specific data to speed up backup
+# WARNING: anything skipped is NOT in this backup (here: LFS files, uploads and more).
+# Use this only if those are backed up another way.
 sudo gitlab-backup create SKIP=artifacts,lfs,uploads,registry
 ```
 
@@ -106,7 +108,7 @@ sudo tar -czf /secure/gitlab-config-$(date +%Y%m%d).tar.gz \
     | `tar: /etc/gitlab/gitlab-secrets.json: Cannot stat: No such file or directory` | Verify GitLab is installed and the secrets file exists; if using a different GitLab installation path, adjust the paths accordingly. |
 ```bash
 # /etc/cron.d/gitlab-backup
-0 2 * * * root /opt/gitlab/bin/gitlab-backup create CRON=1 2>&1 | tee -a /var/log/gitlab-backup.log
+0 2 * * * root /opt/gitlab/bin/gitlab-backup create CRON=1 >> /var/log/gitlab-backup.log 2>&1
 
 # Cleanup old backups (keep 7 days)
 # /etc/gitlab/gitlab.rb:
@@ -214,9 +216,9 @@ Backup verification successful
     | `/var/log/ghes-backup.log: Permission denied` | Verify the /var/log directory is writable by the root user and the log file exists with `touch /var/log/ghes-backup.log && chmod 644 /var/log/ghes-backup.log`. |
 ```bash
 # Option 1: Push mirror to a new remote
-cd /backup/repo.git
-git remote set-url origin https://github.com/org/new-repo.git
-git push --mirror
+# WARNING: --mirror overwrites and DELETES branches and tags in the target.
+# Only use it with a new, empty repository, and check the URL first.
+cd /backup/repo.git && git push --mirror https://github.com/org/new-empty-repo.git
 
 # Option 2: Clone from the mirror locally
 git clone /backup/repo.git ~/restored-repo
@@ -252,17 +254,24 @@ Resolving deltas: 100% (1644/1644), done.
 # 1. Ensure GitLab version matches the backup version
 sudo gitlab-rake gitlab:env:info | grep "GitLab information"
 
-# 2. Stop services that use the database
+#    (the exact version AND the same edition, CE or EE)
+
+# 2. Restore the matching gitlab-secrets.json and gitlab.rb FIRST.
+#    Without the right secrets, encrypted data (such as CI/CD variables and 2FA) can't be read.
+#    Keep a copy of the current files, and check gitlab.rb is right for this server.
+sudo cp -a /etc/gitlab "/etc/gitlab.before-restore.$(date +%Y%m%d%H%M%S)"
+sudo tar -xzf /secure/gitlab-config-20240506.tar.gz -C /
+sudo gitlab-ctl reconfigure
+
+# 3. Stop services that use the database
 sudo gitlab-ctl stop puma
 sudo gitlab-ctl stop sidekiq
 
-# 3. Restore (replace timestamp with actual backup filename prefix)
+# 4. Restore. This OVERWRITES the current GitLab data.
+#    https://docs.gitlab.com/administration/backup_restore/restore_gitlab/
 sudo gitlab-backup restore BACKUP=1715000000_2024_05_06_16.11.0
 
-# 4. Restore configuration files (must be done BEFORE restore if secrets differ)
-sudo tar -xzf /secure/gitlab-config-20240506.tar.gz -C /
-
-# 5. Reconfigure and restart
+# 5. Restart
 sudo gitlab-ctl reconfigure
 sudo gitlab-ctl restart
 
@@ -408,11 +417,14 @@ git -C "$BACKUP_PATH" count-objects -vH
 
 echo "[3/4] Verifying pack files..."
 for pack in "$BACKUP_PATH"/objects/pack/*.idx; do
-  git -C "$BACKUP_PATH" verify-pack -v "$pack" > /dev/null && echo "OK: $pack"
+  [ -e "$pack" ] || continue   # no pack files
+  # Not "command && echo": set -e ignores a failure there
+  git -C "$BACKUP_PATH" verify-pack -v "$pack" > /dev/null
+  echo "OK: $pack"
 done
 
 echo "[4/4] Listing refs..."
-git -C "$BACKUP_PATH" show-ref | head -20
+git -C "$BACKUP_PATH" for-each-ref --count=20
 
 echo "Verification complete for: $BACKUP_PATH"
 ```

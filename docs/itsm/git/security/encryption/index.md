@@ -387,12 +387,20 @@ trufflehog git file://. --only-verified
 # Scan with gitleaks
 gitleaks detect --source . --report-format json --report-path gitleaks-report.json
 
-# If secrets are found — rewrite history with git filter-repo
+# If secrets are found, revoke or replace them FIRST. That may be all you need to do.
+# Rewriting history affects everyone. Get approval, pause pushes, and keep a private backup.
+# Start from a FRESH clone: filter-repo removes the "origin" remote, so add it back.
+# Old copies can remain in forks, pull requests and caches. See:
+# https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository
 pip install git-filter-repo
-git filter-repo --path secrets/old-secret.env --invert-paths
+git clone --mirror <repo-url> repo-clean.git && cd repo-clean.git && (
+  set -e
+  git filter-repo --invert-paths --path secrets/old-secret.env
+  git remote add origin <repo-url>
+)
 
-# Force-push rewritten history (coordinate with all users)
-git push --force-with-lease origin main
+# Check the result first. Then (WARNING: this replaces every branch and tag in the remote):
+# git push --force --mirror origin
 ```
 
 ```d2

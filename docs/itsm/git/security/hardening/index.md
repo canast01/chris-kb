@@ -323,13 +323,20 @@ updates:
 git log --all --oneline | head -20
 trufflehog git file://. --only-verified
 
-# Step 3: Remove from history with git-filter-repo
+# Steps 3 and 4: Remove it from history, check the result, then push
+# Rewriting history affects everyone. Get approval, pause pushes, and keep a private backup.
+# Start from a FRESH clone: filter-repo removes the "origin" remote, so add it back.
+# Old copies can remain in forks, pull requests and caches. See:
+# https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository
 pip install git-filter-repo
-git filter-repo --path path/to/secret-file --invert-paths
+git clone --mirror <repo-url> repo-clean.git && cd repo-clean.git && (
+  set -e
+  git filter-repo --invert-paths --path path/to/secret-file
+  git remote add origin <repo-url>
+)
 
-# Step 4: Force-push rewritten history
-# Coordinate with all repository users — they must re-clone
-git push --force-with-lease origin --all
+# Check the result first. Then (WARNING: this replaces every branch and tag in the remote):
+# git push --force --mirror origin
 
 # Step 5: Invalidate all clones
 # Notify team to delete local clones and re-clone from remote
