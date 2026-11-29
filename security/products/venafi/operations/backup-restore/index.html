@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/security/products/venafi/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Venafi TPP state lives in two places: the SQL Server database and the application configuration on the TPP server. Both must be backed up and restorable...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/security/products/venafi/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Venafi TPP state lives in two places: the SQL Server database and the application configuration on the TPP server. Both must be backed up and restorable...", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7683,50 +7683,69 @@ Venafi TPP state lives in two places: the SQL Server database and the applicatio
 </ul>
 <hr />
 <h2 id="what-to-back-up">What to Back Up<a class="headerlink" href="#what-to-back-up" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Back up the encryption key too</p>
+<p>If you use software encryption, <strong>you can't access the data in the database without the
+key</strong>. By default, the same key also protects certificate private keys, saved
+credentials and SSH keys. Our old list left it out. <strong>Make sure you have a copy now.</strong></p>
+</div>
+<p>Venafi Trust Protection Platform is now called <strong>Trust Protection Foundation</strong>. This is based on the 26.1 guides, so use the ones for your version.</p>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Contains</th>
-<th>Backup Method</th>
+<th>What</th>
+<th>Why you need it</th>
+<th>How to back it up</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>SQL Server database</td>
-<td>Certificate objects, policies, audit log, credentials</td>
-<td>SQL Server native backup / Always On</td>
+<td>Settings, certificates, saved private keys and credentials</td>
+<td>SQL Server backup, with test restores</td>
 </tr>
 <tr>
-<td>TPP application config</td>
-<td><code>web.config</code>, <code>VenafiPolicy.xml</code>, custom scripts</td>
-<td>File system backup</td>
+<td><strong>Software encryption key</strong></td>
+<td>Needed to access the data and rebuild a server</td>
+<td>Export it (see below). Keep it and its password apart from the database backup</td>
 </tr>
 <tr>
-<td>Adaptable App scripts</td>
-<td>PowerShell application drivers</td>
-<td><code>C:\Program Files\Venafi\Scripts\</code></td>
+<td><strong>HSM keys</strong></td>
+<td>Needed if you use hardware encryption</td>
+<td><strong>The product doesn't back these up.</strong> Use the HSM vendor's steps</td>
 </tr>
 <tr>
-<td>CA connector credentials</td>
-<td>Private keys and passwords for CA integration</td>
-<td>SQL DB (encrypted) + config export</td>
+<td>HSM connection details</td>
+<td>Needed to rebuild a server that uses an HSM</td>
+<td>Password vault</td>
 </tr>
 <tr>
-<td>TLS certificate (TPP web UI)</td>
-<td>Certificate serving the TPP HTTPS endpoint</td>
-<td>PFX export</td>
+<td>Local master administrator login</td>
+<td>Needed for disaster recovery</td>
+<td>Emergency access in a password vault that works when Venafi is down</td>
 </tr>
 <tr>
-<td>License file</td>
-<td><code>LicenseFile.xml</code></td>
-<td>File system backup</td>
+<td>Database connection details</td>
+<td>Needed to recover the database</td>
+<td>Password vault</td>
+</tr>
+<tr>
+<td>Custom scripts, web certificate and license</td>
+<td>Needed to rebuild your setup</td>
+<td>Protected version control, vault or backups</td>
 </tr>
 </tbody>
 </table>
+<p><strong>Export the software key:</strong> open the <strong>Configuration Console</strong> on the server, then go to <strong>Connectors &gt; Software &gt; Export Key</strong>. Set a strong password. Make a new copy <strong>every time the key changes</strong>. See "Backing up the software encryption key" in the <a href="https://docs.paloaltonetworks.com/trust-protection-foundation/Docs/26.1PDF/Administration_Guide.pdf">Administration Guide</a>.</p>
 <hr />
 <h2 id="backup-workflow">Backup Workflow<a class="headerlink" href="#backup-workflow" title="Permanent link">&para;</a></h2>
-<p><img alt="Backup Workflow" src="../../../../../assets/security-venafi-operations-backup-restore-mermaid-svg.svg" /></p>
+<ol>
+<li>Back up the SQL Server database and its logs.</li>
+<li>Export the software encryption key <strong>every time it changes</strong>. For an HSM, use the vendor's backup steps.</li>
+<li>Keep the key and its password apart from the database backups, and protect them all.</li>
+<li>Set up alerts for failed or missing backups.</li>
+<li><strong>Test a restore in an isolated environment.</strong> With approval, check that it can read a protected private key. Don't let it connect to your live CAs or servers.</li>
+</ol>
 <hr />
 <h2 id="sql-server-database-backup">SQL Server Database Backup<a class="headerlink" href="#sql-server-database-backup" title="Permanent link">&para;</a></h2>
 <h3 id="full-database-backup-t-sql">Full Database Backup (T-SQL)<a class="headerlink" href="#full-database-backup-t-sql" title="Permanent link">&para;</a></h3>
@@ -7751,31 +7770,37 @@ Venafi TPP state lives in two places: the SQL Server database and the applicatio
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">WITH</span><span class="w"> </span><span class="n">COMPRESSION</span><span class="p">,</span><span class="w"> </span><span class="n">CHECKSUM</span><span class="p">;</span>
 </code></pre></div>
 <h3 id="sql-server-agent-job-automated-backup">SQL Server Agent Job — Automated Backup<a class="headerlink" href="#sql-server-agent-job-automated-backup" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">-- Create a SQL Agent job to run the full backup nightly at 01:00</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">msdb</span><span class="p">.</span><span class="n">dbo</span><span class="p">.</span><span class="n">sp_add_job</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="o">@</span><span class="n">job_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'Venafi TPP - Nightly Full Backup'</span><span class="p">;</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">msdb</span><span class="p">.</span><span class="n">dbo</span><span class="p">.</span><span class="n">sp_add_jobstep</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="o">@</span><span class="n">job_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'Venafi TPP - Nightly Full Backup'</span><span class="p">,</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="o">@</span><span class="n">step_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'Full backup'</span><span class="p">,</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span><span class="o">@</span><span class="n">subsystem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'TSQL'</span><span class="p">,</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span><span class="o">@</span><span class="n">command</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'BACKUP DATABASE [VenafiTPP]</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="s1">                 TO DISK = N''\\backup-srv\Venafi\VenafiTPP_Full_'' +</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="s1">                           CONVERT(varchar,GETDATE(),112) + ''.bak''</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="s1">                 WITH COMPRESSION, CHECKSUM;'</span><span class="p">;</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">msdb</span><span class="p">.</span><span class="n">dbo</span><span class="p">.</span><span class="n">sp_add_schedule</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">    </span><span class="o">@</span><span class="n">schedule_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'Venafi Daily 01:00'</span><span class="p">,</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">    </span><span class="o">@</span><span class="n">freq_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">    </span><span class="o">@</span><span class="n">freq_interval</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">    </span><span class="o">@</span><span class="n">active_start_time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">010000</span><span class="p">;</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">-- BACKUP needs a fixed filename or a variable after DISK =. The old job joined text</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1">-- there with +, which isn't valid, so it couldn't make backups. See:</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1">-- https://learn.microsoft.com/sql/t-sql/statements/backup-transact-sql</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1">-- Set up an alert for failures. Also check that new files arrive, and test restores.</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1">-- Create a SQL Agent job to run the full backup nightly at 01:00</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">msdb</span><span class="p">.</span><span class="n">dbo</span><span class="p">.</span><span class="n">sp_add_job</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="o">@</span><span class="n">job_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'Venafi TPP - Nightly Full Backup'</span><span class="p">;</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">msdb</span><span class="p">.</span><span class="n">dbo</span><span class="p">.</span><span class="n">sp_add_jobstep</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span><span class="o">@</span><span class="n">job_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'Venafi TPP - Nightly Full Backup'</span><span class="p">,</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">    </span><span class="o">@</span><span class="n">step_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'Full backup'</span><span class="p">,</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">    </span><span class="o">@</span><span class="n">subsystem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'TSQL'</span><span class="p">,</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">    </span><span class="o">@</span><span class="n">command</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'SET NOCOUNT ON;</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="s1">DECLARE @file nvarchar(400) = N''\\backup-srv\Venafi\VenafiTPP_Full_''</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="s1">    + CONVERT(char(8), GETDATE(), 112) + N''_''</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="s1">    + REPLACE(CONVERT(char(8), GETDATE(), 108), N'':'', N'''') + N''.bak'';</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="s1">BACKUP DATABASE [VenafiTPP] TO DISK = @file WITH COMPRESSION, CHECKSUM;</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="s1">RESTORE VERIFYONLY FROM DISK = @file WITH CHECKSUM;'</span><span class="p">;</span>
 <a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">msdb</span><span class="p">.</span><span class="n">dbo</span><span class="p">.</span><span class="n">sp_attach_schedule</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="w">    </span><span class="o">@</span><span class="n">job_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'Venafi TPP - Nightly Full Backup'</span><span class="p">,</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="w">    </span><span class="o">@</span><span class="n">schedule_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'Venafi Daily 01:00'</span><span class="p">;</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">msdb</span><span class="p">.</span><span class="n">dbo</span><span class="p">.</span><span class="n">sp_add_jobserver</span>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="w">    </span><span class="o">@</span><span class="n">job_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'Venafi TPP - Nightly Full Backup'</span><span class="p">;</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">msdb</span><span class="p">.</span><span class="n">dbo</span><span class="p">.</span><span class="n">sp_add_schedule</span>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="w">    </span><span class="o">@</span><span class="n">schedule_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'Venafi Daily 01:00'</span><span class="p">,</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="w">    </span><span class="o">@</span><span class="n">freq_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="w">    </span><span class="o">@</span><span class="n">freq_interval</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="w">    </span><span class="o">@</span><span class="n">active_start_time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">010000</span><span class="p">;</span>
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">msdb</span><span class="p">.</span><span class="n">dbo</span><span class="p">.</span><span class="n">sp_attach_schedule</span>
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="w">    </span><span class="o">@</span><span class="n">job_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'Venafi TPP - Nightly Full Backup'</span><span class="p">,</span>
+<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a><span class="w">    </span><span class="o">@</span><span class="n">schedule_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'Venafi Daily 01:00'</span><span class="p">;</span>
+<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>
+<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">msdb</span><span class="p">.</span><span class="n">dbo</span><span class="p">.</span><span class="n">sp_add_jobserver</span>
+<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a><span class="w">    </span><span class="o">@</span><span class="n">job_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'Venafi TPP - Nightly Full Backup'</span><span class="p">;</span>
 </code></pre></div>
 <h3 id="sql-server-always-on-hadr-alternative">SQL Server Always On (HA/DR alternative)<a class="headerlink" href="#sql-server-always-on-hadr-alternative" title="Permanent link">&para;</a></h3>
 <p>For production environments, use SQL Server Always On Availability Groups as the primary DR mechanism for the database:</p>
@@ -7792,168 +7817,85 @@ Venafi TPP state lives in two places: the SQL Server database and the applicatio
 <hr />
 <h2 id="application-configuration-backup">Application Configuration Backup<a class="headerlink" href="#application-configuration-backup" title="Permanent link">&para;</a></h2>
 <h3 id="back-up-tpp-configuration-files">Back Up TPP Configuration Files<a class="headerlink" href="#back-up-tpp-configuration-files" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">$BackupDate</span> <span class="p">=</span> <span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="s1">'yyyy-MM-dd'</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">$BackupRoot</span> <span class="p">=</span> <span class="s2">"\\backup-srv\Venafi\Config\$BackupDate"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">New-Item</span> <span class="n">-ItemType</span> <span class="n">Directory</span> <span class="n">-Path</span> <span class="nv">$BackupRoot</span> <span class="n">-Force</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c"># Stop TPP service for consistent config snapshot (optional — files can be copied hot)</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nb">Stop-Service</span> <span class="n">VenafiPolicyServer</span> <span class="n">-Force</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="nv">$TPPRoot</span> <span class="p">=</span> <span class="s2">"C:\Program Files\Venafi"</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c"># Core configuration</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="nb">Copy-Item</span> <span class="s2">"$TPPRoot\Config\*"</span>                <span class="s2">"$BackupRoot\Config\"</span>  <span class="n">-Recurse</span> <span class="n">-Force</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="nb">Copy-Item</span> <span class="s2">"$TPPRoot\Website\web.config"</span>      <span class="s2">"$BackupRoot\"</span>         <span class="n">-Force</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="nb">Copy-Item</span> <span class="s2">"$TPPRoot\LicenseFile.xml"</span>         <span class="s2">"$BackupRoot\"</span>         <span class="n">-Force</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="c"># Adaptable App and CA scripts</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="nb">Copy-Item</span> <span class="s2">"$TPPRoot\Scripts\"</span>                <span class="s2">"$BackupRoot\Scripts\"</span> <span class="n">-Recurse</span> <span class="n">-Force</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="c"># IIS application pool and site configuration</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="p">&amp;</span> <span class="s2">"$env:windir\system32\inetsrv\appcmd.exe"</span> <span class="n">list</span> <span class="n">site</span> <span class="p">/</span><span class="n">xml</span> <span class="p">&gt;</span> <span class="s2">"$BackupRoot\IIS-sites.xml"</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="p">&amp;</span> <span class="s2">"$env:windir\system32\inetsrv\appcmd.exe"</span> <span class="n">list</span> <span class="n">apppool</span> <span class="p">/</span><span class="n">xml</span> <span class="p">&gt;</span> <span class="s2">"$BackupRoot\IIS-apppools.xml"</span>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="nb">Start-Service</span> <span class="n">VenafiPolicyServer</span>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="nb">Write-Host</span> <span class="s2">"TPP config backup complete: $BackupRoot"</span>
-</code></pre></div>
+<p>Don't use our old script. It stopped a service name that isn't in the <a href="https://docs.paloaltonetworks.com/trust-protection-foundation/Docs/26.1PDF/Administration_Guide.pdf">Administration Guide</a>, and it could say the backup was complete <strong>even if a file failed to copy</strong>.</p>
+<p>Keep your custom scripts in protected version control, and record your install choices, IIS settings and server roles. To rebuild a server, use the installer (see <a href="#restore-procedure">Restore</a>). Don't copy old program files over a new install.</p>
 <h3 id="export-policy-xml-via-tpp-api">Export Policy XML via TPP API<a class="headerlink" href="#export-policy-xml-via-tpp-api" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>https://tpp.corp.example.com/vedauth/authorize/oauth<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"client_id":"backup-client","username":"svc-venafi-backup","password":"&lt;password&gt;","scope":"configuration:manage"}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.access_token'</span><span class="k">)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1"># Export the full policy tree</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>curl<span class="w"> </span>-s<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">  </span><span class="s2">"https://tpp.corp.example.com/vedsdk/config/readeffectivepolicy?ObjectDN=%5CVED%5CPolicy"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">  </span>-o<span class="w"> </span>venafi-policy-export-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.json
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>https://tpp.corp.example.com/vedauth/revoke/token<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>{"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdmMtdmVuYWZpLWJhY2t1cCIsImlhdCI6MTcwOTMxNjgwMH0.a2b3c4d5e6f7g8h9i0j1k2l3m4n5o6p7","token_type":"Bearer","expires_in":3600}
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>                                 Dload  Upload   Total   Spent    Left  Speed
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>100 2847k  100 2847k    0     0  1.2M      0  0:00:02 --:--:-- 2847k
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add <code>-k</code> flag to curl commands or configure proper CA certificates in your environment.</td>
-</tr>
-<tr>
-<td><code>jq: parse error: Invalid JSON at line 1</code></td>
-<td>Verify the OAuth endpoint is accessible and the credentials are correct; check TPP service logs for authentication failures.</td>
-</tr>
-<tr>
-<td><code>curl: (7) Failed to connect to tpp.corp.example.com port 443: Connection refused</code></td>
-<td>Confirm the TPP hostname resolves and the HTTPS endpoint is listening; verify network connectivity and firewall rules.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>We couldn't confirm the old export, and it put a password in the command. <strong>Don't rely on it as a backup.</strong> Use the database backup and the encryption key. If you need a separate copy of your policies, ask vendor support for a supported method.</p>
 <hr />
 <h2 id="certificate-and-key-backup">Certificate and Key Backup<a class="headerlink" href="#certificate-and-key-backup" title="Permanent link">&para;</a></h2>
-<p>Certificates managed by TPP are stored in the SQL database (metadata and optionally private keys). Ensure the following:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c"># Verify that private key archival is enabled on the CA template in TPP</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c"># PVWA Web UI: Policy Folder → Properties → Certificate → Key Management → Store Private Keys: Enabled</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c"># Export a specific managed certificate (including private key) via REST</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="nv">$CertDN</span> <span class="p">=</span> <span class="s2">"\VED\Policy\Corp\Servers\server01.corp.example.com"</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="nv">$Encoded</span> <span class="p">=</span> <span class="no">[System.Web.HttpUtility]</span><span class="p">::</span><span class="n">UrlEncode</span><span class="p">(</span><span class="nv">$CertDN</span><span class="p">)</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="nv">$Body</span> <span class="p">=</span> <span class="p">@{</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    <span class="n">CertificateDN</span>  <span class="p">=</span> <span class="nv">$CertDN</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    <span class="n">Format</span>         <span class="p">=</span> <span class="s2">"PKCS #12"</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>    <span class="n">Password</span>       <span class="p">=</span> <span class="s2">"ExportPassphrase"</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>    <span class="n">IncludeChain</span>   <span class="p">=</span> <span class="nv">$true</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>    <span class="n">IncludePrivateKey</span> <span class="p">=</span> <span class="nv">$true</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">ConvertTo-Json</span>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="nb">curl </span><span class="n">-s</span> <span class="n">-X</span> <span class="n">POST</span> <span class="s2">"https://tpp.corp.example.com/vedsdk/certificates/retrieve"</span> <span class="p">\</span>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>  <span class="n">-H</span> <span class="s2">"Authorization: Bearer $TOKEN"</span> <span class="p">\</span>
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>  <span class="n">-H</span> <span class="s2">"Content-Type: application/json"</span> <span class="p">\</span>
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>  <span class="n">-d</span> <span class="nv">$Body</span> <span class="p">\</span>
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>  <span class="p">-</span><span class="n">-output</span> <span class="n">server01</span><span class="p">.</span><span class="n">pfx</span>
-</code></pre></div>
+<p>Don't export every private key as a backup. Each exported file is another secret to protect. Use the database backup and its encryption key instead.</p>
+<p>The old example mixed PowerShell and Bash commands, so it wouldn't work as written. It also had a password in it. If you need one certificate and its key, get approval and use the steps for your version. Let the tool ask for the password, and protect the file until you can delete it safely.</p>
 <hr />
 <h2 id="restore-procedure">Restore Procedure<a class="headerlink" href="#restore-procedure" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Before you restore</p>
+<ul>
+<li>Contact vendor support if you're not sure. Venafi Trust Protection Platform is now called <strong>Trust Protection Foundation</strong>. This is based on the 26.1 guides, so use the ones for your version.</li>
+<li>Make sure you have the <strong>right encryption key</strong>, the local master administrator
+  login, and the database and HSM connection details.</li>
+<li><strong>Keep the old database and servers unchanged</strong> until the restored system has been
+  checked. Back up the tail of the log if you can.</li>
+<li>Don't let two live copies of the system run at once. Both could renew or replace
+  certificates.</li>
+</ul>
+</div>
+<p>See "Disaster recovery operations" in the <a href="https://docs.paloaltonetworks.com/trust-protection-foundation/Docs/26.1PDF/Installation_Guide.pdf">Installation Guide</a>.</p>
 <h3 id="step-1-restore-the-sql-database">Step 1 — Restore the SQL Database<a class="headerlink" href="#step-1-restore-the-sql-database" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1">-- Restore from full backup (with tail-log backup if DB is still accessible)</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">RESTORE</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="p">[</span><span class="n">VenafiTPP</span><span class="p">]</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">DISK</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'\\backup-srv\Venafi\VenafiTPP_Full_20260508.bak'</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="k">WITH</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span><span class="k">MOVE</span><span class="w"> </span><span class="n">N</span><span class="s1">'VenafiTPP'</span><span class="w">     </span><span class="k">TO</span><span class="w"> </span><span class="n">N</span><span class="s1">'C:\SQLData\VenafiTPP.mdf'</span><span class="p">,</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">    </span><span class="k">MOVE</span><span class="w"> </span><span class="n">N</span><span class="s1">'VenafiTPP_log'</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="n">N</span><span class="s1">'C:\SQLLogs\VenafiTPP.ldf'</span><span class="p">,</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">    </span><span class="n">NORECOVERY</span><span class="p">,</span><span class="w">           </span><span class="c1">-- leave in restoring state if applying log backups</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">    </span><span class="n">STATS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1">-- Apply transaction log backups for point-in-time recovery</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="n">RESTORE</span><span class="w"> </span><span class="n">LOG</span><span class="w"> </span><span class="p">[</span><span class="n">VenafiTPP</span><span class="p">]</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="k">FROM</span><span class="w"> </span><span class="n">DISK</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'\\backup-srv\Venafi\VenafiTPP_Log_20260508_1400.bak'</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="k">WITH</span><span class="w"> </span><span class="n">NORECOVERY</span><span class="p">;</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="c1">-- Final recovery</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="n">RESTORE</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="p">[</span><span class="n">VenafiTPP</span><span class="p">]</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">RECOVERY</span><span class="p">;</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1">-- First stop ALL of the product's services on ALL servers.</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1">-- If the database is still there, back up the tail of the log and keep a copy.</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1">-- Check every backup file, the file paths and the free space.</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1">-- If SQL Server says the database already exists, STOP. Don't add REPLACE</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1">-- until the old database is safe and the overwrite has been approved.</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">RESTORE</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="p">[</span><span class="n">VenafiTPP</span><span class="p">]</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="k">FROM</span><span class="w"> </span><span class="n">DISK</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'\\backup-srv\Venafi\VenafiTPP_Full_20260508.bak'</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="k">WITH</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">    </span><span class="k">MOVE</span><span class="w"> </span><span class="n">N</span><span class="s1">'VenafiTPP'</span><span class="w">     </span><span class="k">TO</span><span class="w"> </span><span class="n">N</span><span class="s1">'C:\SQLData\VenafiTPP.mdf'</span><span class="p">,</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">    </span><span class="k">MOVE</span><span class="w"> </span><span class="n">N</span><span class="s1">'VenafiTPP_log'</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="n">N</span><span class="s1">'C:\SQLLogs\VenafiTPP.ldf'</span><span class="p">,</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">    </span><span class="n">NORECOVERY</span><span class="p">,</span><span class="w">           </span><span class="c1">-- leave in restoring state if applying log backups</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">    </span><span class="n">STATS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1">-- Apply transaction log backups for point-in-time recovery</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="n">RESTORE</span><span class="w"> </span><span class="n">LOG</span><span class="w"> </span><span class="p">[</span><span class="n">VenafiTPP</span><span class="p">]</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="k">FROM</span><span class="w"> </span><span class="n">DISK</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'\\backup-srv\Venafi\VenafiTPP_Log_20260508_1400.bak'</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="k">WITH</span><span class="w"> </span><span class="n">NORECOVERY</span><span class="p">;</span>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="c1">-- Final recovery</span>
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="n">RESTORE</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="p">[</span><span class="n">VenafiTPP</span><span class="p">]</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">RECOVERY</span><span class="p">;</span>
 </code></pre></div>
 <h3 id="step-2-restore-application-configuration">Step 2 — Restore Application Configuration<a class="headerlink" href="#step-2-restore-application-configuration" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nv">$RestoreSource</span> <span class="p">=</span> <span class="s2">"\\backup-srv\Venafi\Config\2026-05-08"</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nv">$TPPRoot</span>       <span class="p">=</span> <span class="s2">"C:\Program Files\Venafi"</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="nb">Stop-Service</span> <span class="n">VenafiPolicyServer</span> <span class="n">-Force</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="nb">Copy-Item</span> <span class="s2">"$RestoreSource\Config\*"</span>    <span class="s2">"$TPPRoot\Config\"</span>   <span class="n">-Recurse</span> <span class="n">-Force</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="nb">Copy-Item</span> <span class="s2">"$RestoreSource\web.config"</span>  <span class="s2">"$TPPRoot\Website\"</span>  <span class="n">-Force</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="nb">Copy-Item</span> <span class="s2">"$RestoreSource\LicenseFile.xml"</span> <span class="s2">"$TPPRoot\"</span>      <span class="n">-Force</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="nb">Copy-Item</span> <span class="s2">"$RestoreSource\Scripts\"</span>    <span class="s2">"$TPPRoot\Scripts\"</span>  <span class="n">-Recurse</span> <span class="n">-Force</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="c"># Restore IIS configuration</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="p">&amp;</span> <span class="s2">"$env:windir\system32\inetsrv\appcmd.exe"</span> <span class="n">add</span> <span class="n">site</span> <span class="p">/</span><span class="k">in</span> <span class="p">&lt;</span> <span class="s2">"$RestoreSource\IIS-sites.xml"</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="p">&amp;</span> <span class="s2">"$env:windir\system32\inetsrv\appcmd.exe"</span> <span class="n">add</span> <span class="n">apppool</span> <span class="p">/</span><span class="k">in</span> <span class="p">&lt;</span> <span class="s2">"$RestoreSource\IIS-apppools.xml"</span>
+<p><strong>After restoring the database:</strong></p>
+<ol>
+<li>Restore the database users' access.</li>
+<li>Check the service broker, which logging and notifications need:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">is_broker_enabled</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">databases</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'VenafiTPP'</span><span class="p">;</span>
 </code></pre></div>
+<ol>
+<li>If the result is <code>0</code>, make sure <strong>all of the product's services on all servers</strong> are stopped. Then run <code>ALTER DATABASE [VenafiTPP] SET ENABLE_BROKER</code>. If SQL Server reports an error, stop and ask for help.</li>
+</ol>
+<p><strong>If you lost a server:</strong> run the installer on a new one and follow the Configuration Console. Use the saved software key or your HSM connection details, then connect to the database. <strong>Don't copy old program or IIS files over the new install.</strong> See the <a href="https://docs.paloaltonetworks.com/trust-protection-foundation/Docs/26.1PDF/Installation_Guide.pdf">Installation Guide</a>.</p>
 <h3 id="step-3-update-sql-connection-string">Step 3 — Update SQL Connection String<a class="headerlink" href="#step-3-update-sql-connection-string" title="Permanent link">&para;</a></h3>
-<p>If the SQL Server hostname or IP changed during DR:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c"># Edit the connection string in the TPP config</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nv">$ConfigFile</span> <span class="p">=</span> <span class="s2">"C:\Program Files\Venafi\Config\VenafiPolicy.xml"</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="p">(</span><span class="nb">Get-Content</span> <span class="nv">$ConfigFile</span><span class="p">)</span> <span class="p">`</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>  <span class="o">-replace</span> <span class="s1">'Data Source=old-sql-server'</span><span class="p">,</span> <span class="s1">'Data Source=new-sql-server'</span> <span class="p">|</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>  <span class="nb">Set-Content</span> <span class="nv">$ConfigFile</span>
-</code></pre></div>
+<p>Don't edit the connection settings in a file. The guide says its command-line tool <strong>isn't for moving to another database</strong>, and it doesn't check whether the details are right. Follow the steps for your version, or ask vendor support. The Configuration Console checks the database connection and HSM PIN. See the <a href="https://docs.paloaltonetworks.com/trust-protection-foundation/Docs/26.1PDF/Installation_Guide.pdf">Installation Guide</a>.</p>
 <h3 id="step-4-start-tpp-and-validate">Step 4 — Start TPP and Validate<a class="headerlink" href="#step-4-start-tpp-and-validate" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nb">Start-Service</span> <span class="n">VenafiPolicyServer</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="c"># Wait for service to stabilize</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="nb">Start-Sleep</span> <span class="n">-Seconds</span> <span class="n">30</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="c"># Check service status</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="nb">Get-Service</span> <span class="n">VenafiPolicyServer</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Status</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="c"># Verify Web SDK is responding</span>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="nb">Invoke-WebRequest</span> <span class="n">-Uri</span> <span class="s2">"https://tpp.corp.example.com/vedsdk/authorize/"</span> <span class="p">`</span>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>  <span class="n">-Method</span> <span class="n">GET</span> <span class="n">-UseBasicParsing</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">StatusCode</span>
-</code></pre></div>
+<ol>
+<li>Start <strong>one</strong> server first. Check its services in the Configuration Console, then check the system status dashboard and logs.</li>
+<li><strong>Check that the encryption key works:</strong> with approval, use a test certificate to confirm that the system can read a protected private key. A login page alone doesn't prove this.</li>
+<li>Check users, policies, CA connections, logging and notifications.</li>
+<li>Look for renewals, installations or revocations <strong>that happened after the backup was made</strong>. Compare them with your CA and servers before you let the system make any changes.</li>
+<li>Then start the other servers, one at a time.</li>
+</ol>
 <hr />
 <h2 id="dr-failover-steps">DR Failover Steps<a class="headerlink" href="#dr-failover-steps" title="Permanent link">&para;</a></h2>
-<p>Use this procedure when the primary TPP server is unrecoverable and the DR instance must be promoted.</p>
-<p><img alt="DR Failover Steps diagram: or fail over AG" src="kroki-generated-4deba47b-2a5d-35d0-b6af-44214db4a002.svg" /></p>
+<p>Follow a plan that has been tested for your version and setup. The guide recommends at least <strong>two servers</strong>, and SQL Server Always On for the database. Standby mode is set up with the vendor's Professional Services.</p>
 <ol>
-<li>Restore SQL database on DR SQL instance (or fail over AG).</li>
-<li>Deploy TPP application on DR server from backup config.</li>
-<li>Update <code>VenafiPolicy.xml</code> with DR SQL server address.</li>
-<li>Start <code>VenafiPolicyServer</code> service.</li>
-<li>Update DNS record for <code>tpp.corp.example.com</code> to DR server IP.</li>
-<li>Reconfigure any hardcoded agent URLs (VCert agents, CI/CD pipelines).</li>
+<li>Make sure the main site is offline and <strong>can't start working again by itself</strong>.</li>
+<li>Check how current the DR database is, and what could be missing.</li>
+<li>Fail over or restore the database, using the steps above.</li>
+<li>Check that the DR servers have the <strong>same encryption key</strong> or HSM access, then start one.</li>
+<li>Run every check below before you change DNS or the load balancer.</li>
+<li>Use a tested plan to switch back, so no changes are lost.</li>
 </ol>
+<p>See "Disaster recovery operations" in the <a href="https://docs.paloaltonetworks.com/trust-protection-foundation/Docs/26.1PDF/Installation_Guide.pdf">Installation Guide</a>.</p>
 <hr />
 <h2 id="post-restore-validation">Post-Restore Validation<a class="headerlink" href="#post-restore-validation" title="Permanent link">&para;</a></h2>
 <table>
@@ -7971,9 +7913,9 @@ Venafi TPP state lives in two places: the SQL Server database and the applicatio
 <td>Login page displayed</td>
 </tr>
 <tr>
-<td>API responds</td>
-<td><code>GET /vedsdk/authorize/</code></td>
-<td>HTTP 200</td>
+<td>Encryption key works</td>
+<td>With approval, check a test certificate's private key</td>
+<td>The system can read it</td>
 </tr>
 <tr>
 <td>Policy tree intact</td>
@@ -8007,44 +7949,7 @@ Venafi TPP state lives in two places: the SQL Server database and the applicatio
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># API health check (automate this)</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>https://tpp.corp.example.com/vedauth/authorize/oauth<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"client_id":"health-check","username":"svc-monitor","password":"&lt;pass&gt;","scope":"certificate:read"}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.access_token'</span><span class="k">)</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Count certificates in a known policy folder</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>curl<span class="w"> </span>-s<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="w">  </span><span class="s2">"https://tpp.corp.example.com/vedsdk/certificates/?ParentDN=%5CVED%5CPolicy%5CCorp%5CServers&amp;Limit=1"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'{TotalCount}'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>{"TotalCount": 2847}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add <code>-k</code> flag to curl commands or configure proper CA certificates in your environment.</td>
-</tr>
-<tr>
-<td><code>jq: parse error: Cannot index number with string "access_token"</code></td>
-<td>Verify the OAuth endpoint URL and credentials are correct; the API may be returning an error object instead of a token.</td>
-</tr>
-<tr>
-<td><code>curl: (401) Unauthorized</code></td>
-<td>Ensure the Bearer token is valid and not expired; re-authenticate and verify the token variable is populated with <code>echo $TOKEN</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>For a read-only check that the API and login work, run <code>venafi-expiry-report.py</code> from the <a href="../scripts/">Scripts</a> page. Alert on exit codes 2 and 3. It doesn't check the encryption key, so do that check too.</p>
 <hr />
 <h2 id="backup-schedule-reference">Backup Schedule Reference<a class="headerlink" href="#backup-schedule-reference" title="Permanent link">&para;</a></h2>
 <table>
@@ -8070,16 +7975,10 @@ Venafi TPP state lives in two places: the SQL Server database and the applicatio
 <td>SQL Agent job</td>
 </tr>
 <tr>
-<td>TPP config files</td>
-<td>Weekly + on change</td>
-<td>90 days</td>
-<td>PowerShell script</td>
-</tr>
-<tr>
-<td>Policy XML export</td>
-<td>On every policy change</td>
-<td>Versioned, 1 year</td>
-<td>REST API script</td>
+<td><strong>Encryption keys</strong></td>
+<td>At setup, and <strong>every time they change</strong></td>
+<td>As long as any backup needs them</td>
+<td>Export Key or HSM vendor, kept apart from the database</td>
 </tr>
 <tr>
 <td>Adaptable App scripts</td>
@@ -8127,7 +8026,7 @@ Venafi TPP state lives in two places: the SQL Server database and the applicatio
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 10:43:37 UTC"><span class="timeago" datetime="2026-11-29T10:43:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 10:43:37 UTC">2026-11-29</span>
   </span>
 
     

@@ -7684,55 +7684,17 @@ Venafi is managed via the `vcert` CLI (Trust Protection Platform and Venafi as a
 <p><img alt="vcert CLI Workflow diagram: vcert getcred (authenticate to TPP or VaaS), Operation, vcert enroll --zone policy-folder --cn hostname" src="kroki-generated-772861f0-f56a-3dec-8357-399cf72fee88.svg" /></p>
 <hr />
 <h2 id="vcert-cli-authentication">vcert CLI — Authentication<a class="headerlink" href="#vcert-cli-authentication" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Authenticate to Venafi as a Service (VaaS)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>vcert<span class="w"> </span>getcred<span class="w"> </span>--platform<span class="w"> </span>vaas<span class="w"> </span>--apiKey<span class="w"> </span>&lt;api_key&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Authenticate to Trust Protection Platform (TPP)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>vcert<span class="w"> </span>getcred<span class="w"> </span>--platform<span class="w"> </span>tpp<span class="w"> </span>--url<span class="w"> </span>https://&lt;tpp_fqdn&gt;/vedsdk<span class="w">   </span>--username<span class="w"> </span>&lt;user&gt;<span class="w"> </span>--password<span class="w"> </span>&lt;pass&gt;
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Verify credentials</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>vcert<span class="w"> </span>checkcred<span class="w"> </span>--platform<span class="w"> </span>tpp<span class="w"> </span>--url<span class="w"> </span>https://&lt;tpp_fqdn&gt;/vedsdk<span class="w">   </span>-t<span class="w"> </span>&lt;token&gt;
+<p>Get a token with only the access it needs, and store it in a password vault. Don't type passwords or tokens in commands: other users may be able to see them. <code>vcert</code> can read them from these settings instead:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Example: your password vault sets VCERT_TOKEN for this job only</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">VCERT_URL</span><span class="o">=</span><span class="s2">"https://&lt;server&gt;"</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">VCERT_TRUST_BUNDLE</span><span class="o">=</span><span class="s2">"&lt;ca-file&gt;"</span><span class="w">   </span><span class="c1"># only needed for a private CA</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>:<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">VCERT_TOKEN</span><span class="p">:?get a token from your password vault</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>vcert<span class="w"> </span>enroll<span class="w"> </span>-h
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Successfully authenticated to Venafi as a Service
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Credentials saved to: /home/admin/.vcert/credentials.json
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Successfully authenticated to Trust Protection Platform
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Credentials saved to: /home/admin/.vcert/credentials.json
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Session established with tpp.example.com
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Token expires: 2025-02-15T14:32:00Z
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Credentials verified successfully
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Platform: Trust Protection Platform
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>User: admin@example.com
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>Status: Valid
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>Token expiration: 2025-02-15T14:32:00Z
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://github.com/Venafi/vcert/blob/master/README-CLI-PLATFORM.md
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: invalid API key format</code></td>
-<td>Verify the API key is correctly copied from the Venafi console and contains no extra whitespace.</td>
-</tr>
-<tr>
-<td><code>Error: unable to connect to https://&lt;tpp_fqdn&gt;/vedsdk: connection refused</code></td>
-<td>Confirm the TPP FQDN is correct, the server is running, and network connectivity exists from your client to the TPP instance.</td>
-</tr>
-<tr>
-<td><code>Error: authentication failed: invalid credentials</code></td>
-<td>Verify the username and password are correct and the user account has not been locked or disabled in TPP.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p><code>--tpp-user</code> and <code>--tpp-password</code> are <strong>deprecated</strong>. Revoke a token as soon as it's no longer needed. See the <a href="https://github.com/Venafi/vcert/blob/master/README-CLI-PLATFORM.md">vcert guide</a>.</p>
 <hr />
 <h2 id="certificate-requests">Certificate Requests<a class="headerlink" href="#certificate-requests" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Request a certificate (TPP)</span>
@@ -7824,123 +7786,45 @@ Venafi is managed via the `vcert` CLI (Trust Protection Platform and Venafi as a
 </div>
 <hr />
 <h2 id="certificate-retrieval">Certificate Retrieval<a class="headerlink" href="#certificate-retrieval" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Retrieve an existing certificate</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>vcert<span class="w"> </span>retrieve<span class="w"> </span>--platform<span class="w"> </span>tpp<span class="w"> </span>--url<span class="w"> </span>https://&lt;tpp_fqdn&gt;/vedsdk<span class="w">   </span>-t<span class="w"> </span>&lt;token&gt;<span class="w">   </span>--id<span class="w"> </span><span class="s2">"\VED\Policy\Certificates\&lt;folder&gt;\&lt;cn&gt;"</span><span class="w">   </span>--cert-file<span class="w"> </span>cert.pem<span class="w"> </span>--key-file<span class="w"> </span>key.pem<span class="w"> </span>--chain-file<span class="w"> </span>chain.pem
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Retrieve in PKCS#12 format</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>vcert<span class="w"> </span>retrieve<span class="w"> </span>--platform<span class="w"> </span>tpp<span class="w"> </span>--url<span class="w"> </span>https://&lt;tpp_fqdn&gt;/vedsdk<span class="w">   </span>-t<span class="w"> </span>&lt;token&gt;<span class="w">   </span>--id<span class="w"> </span><span class="s2">"\VED\Policy\Certificates\&lt;folder&gt;\&lt;cn&gt;"</span><span class="w">   </span>--format<span class="w"> </span>pkcs12<span class="w"> </span>--file<span class="w"> </span>cert.p12<span class="w"> </span>--password<span class="w"> </span>&lt;p12_pass&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Successfully retrieved certificate.
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Certificate: cert.pem
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>Private Key: key.pem
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>Chain: chain.pem
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>Successfully retrieved certificate.
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>Certificate: cert.p12
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: invalid credentials</code></td>
-<td>Verify the token is valid and has not expired by checking TPP token management or regenerating a new token.</td>
-</tr>
-<tr>
-<td><code>Error: certificate not found at path \VED\Policy\Certificates\&lt;folder&gt;\&lt;cn&gt;</code></td>
-<td>Confirm the certificate path exists in TPP by navigating to the policy folder and checking the exact certificate object name.</td>
-</tr>
-<tr>
-<td><code>Error: permission denied writing to cert.pem</code></td>
-<td>Ensure the output directory is writable and the user running vcert has write permissions to the target location.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Use <code>vcert pickup</code> to get a certificate, and run <code>vcert pickup -h</code> to see the options. If it includes a private key, let <code>vcert</code> ask for the password, or read it from a protected file. Protect the file until you can delete it safely. See the <a href="https://github.com/Venafi/vcert/blob/master/README-CLI-PLATFORM.md">vcert guide</a>.</p>
 <hr />
 <h2 id="tpp-rest-api">TPP REST API<a class="headerlink" href="#tpp-rest-api" title="Permanent link">&para;</a></h2>
 <p>The TPP REST API base URL is <code>https://&lt;tpp_fqdn&gt;/vedsdk</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Authenticate and get token</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>https://&lt;tpp_fqdn&gt;/vedauth/authorize/integrated<span class="w">   </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w">   </span>-d<span class="w"> </span><span class="s1">'{"Username":"&lt;user&gt;","Password":"&lt;pass&gt;","client_id":"vcert-cli","scope":"certificate:manage,delete,discover"}'</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># List certificates in a policy folder</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>https://&lt;tpp_fqdn&gt;/vedsdk/certificates/retrieve<span class="w">   </span>-H<span class="w"> </span><span class="s2">"X-Venafi-Api-Key: &lt;token&gt;"</span><span class="w">   </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w">   </span>-d<span class="w"> </span><span class="s1">'{"PolicyDN":"\\VED\\Policy\\Certificates\\&lt;folder&gt;"}'</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Get certificate details</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>curl<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://&lt;tpp_fqdn&gt;/vedsdk/certificates/&lt;cert_guid&gt;"</span><span class="w">   </span>-H<span class="w"> </span><span class="s2">"X-Venafi-Api-Key: &lt;token&gt;"</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># Request a new certificate</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>https://&lt;tpp_fqdn&gt;/vedsdk/certificates/request<span class="w">   </span>-H<span class="w"> </span><span class="s2">"X-Venafi-Api-Key: &lt;token&gt;"</span><span class="w">   </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w">   </span>-d<span class="w"> </span><span class="s1">'{"PolicyDN":"\\VED\\Policy\\Certificates\\&lt;folder&gt;","Subject":"CN=&lt;cn&gt;"}'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>{"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImV4cCI6MTcwOTMxNjgwMH0.x7K9mN2pQ5vW8zL1","token_type":"Bearer","expires_in":3600}
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>{"Certificates":[{"Guid":"a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6","Name":"web-prod-01.example.com","Subject":"CN=web-prod-01.example.com","Issuer":"CN=Internal CA","ValidFrom":"2024-01-15T10:30:00Z","ValidUntil":"2025-01-15T10:30:00Z"},{"Guid":"b2c3d4e5-f6g7-48h9-i0j1-k2l3m4n5o6p7","Name":"api-staging.example.com","Subject":"CN=api-staging.example.com","Issuer":"CN=Internal CA","ValidFrom":"2024-02-01T14:22:00Z","ValidUntil":"2025-02-01T14:22:00Z"}],"Count":2}
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>{"Guid":"a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6","Name":"web-prod-01.example.com","Subject":"CN=web-prod-01.example.com,O=Example Corp,C=US","Issuer":"CN=Internal CA,O=Example Corp,C=US","ValidFrom":"2024-01-15T10:30:00Z","ValidUntil":"2025-01-15T10:30:00Z","Thumbprint":"3F2504E0A27EA1D01D4F0368B0EE4B92E94C57D8","Status":"Active"}
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>{"Guid":"c3d4e5f6-g7h8-49i0-j1k2-l3m4n5o6p7q8","CertificateRequestId":"req-2024-031847","Status":"Pending","Subject":"CN=newapp.example.com","CreatedDate":"2024-03-18T09:45:22Z"}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>{"Error":"Unauthorized","Code":401}</code></td>
-<td>Verify credentials are correct and the user account has API access permissions in Venafi TPP.</td>
-</tr>
-<tr>
-<td><code>{"Error":"Invalid policy path","Code":400}</code></td>
-<td>Ensure the PolicyDN path uses correct escaping (double backslashes) and the folder exists in the certificate policy tree.</td>
-</tr>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add <code>-k</code> flag to curl or configure proper CA certificates if using self-signed TPP certificates in non-production environments.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Use the API guide for your exact version. <code>vcert</code> sends the token as <code>Authorization: Bearer &lt;token&gt;</code>. Don't put passwords in commands, and <strong>keep certificate checks on</strong>. For a tested read-only example, see <a href="../../operations/scripts/">Scripts</a>.</p>
 <hr />
 <h2 id="certificate-inspection-openssl">Certificate Inspection (openssl)<a class="headerlink" href="#certificate-inspection-openssl" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Verify a retrieved certificate</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>cert.pem<span class="w"> </span>-noout<span class="w"> </span>-text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Subject:|Issuer:|Not After"</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Check certificate matches the private key</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="nv">A</span><span class="o">=</span><span class="k">$(</span>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>cert.pem<span class="w"> </span>-noout<span class="w"> </span>-pubkey<span class="k">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nv">B</span><span class="o">=</span><span class="k">$(</span>openssl<span class="w"> </span>pkey<span class="w"> </span>-in<span class="w"> </span>key.pem<span class="w"> </span>-pubout<span class="k">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">  </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$A</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$A</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"</span><span class="nv">$B</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"MATCH"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">  </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"NOT CONFIRMED: the key and certificate don't match, or a file can't be read"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="c1"># Verify certificate chain</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>openssl<span class="w"> </span>verify<span class="w"> </span>-CAfile<span class="w"> </span>chain.pem<span class="w"> </span>cert.pem
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="c1"># Test TLS with the certificate</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;host&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;host&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Verify a retrieved certificate</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>cert.pem<span class="w"> </span>-noout<span class="w"> </span>-text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Subject:|Issuer:|Not After"</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Check certificate matches the private key</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nv">A</span><span class="o">=</span><span class="k">$(</span>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>cert.pem<span class="w"> </span>-noout<span class="w"> </span>-pubkey<span class="k">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nv">B</span><span class="o">=</span><span class="k">$(</span>openssl<span class="w"> </span>pkey<span class="w"> </span>-in<span class="w"> </span>key.pem<span class="w"> </span>-pubout<span class="k">)</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$A</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$A</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"</span><span class="nv">$B</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"MATCH"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"NOT CONFIRMED: the key and certificate don't match, or a file can't be read"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># Verify certificate chain</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>openssl<span class="w"> </span>verify<span class="w"> </span>-CAfile<span class="w"> </span>chain.pem<span class="w"> </span>cert.pem
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># Test TLS with the certificate</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;host&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;host&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Subject: CN = example.acme.com, O = ACME Corporation, C = US
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>Issuer: CN = DigiCert Global CA G2, O = DigiCert Inc, C = US
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>Not After : Dec 15 10:30:45 2025 GMT
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>MATCH
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>cert.pem: OK
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>depth=0 self signed certificate
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>verify return:1
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>---
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>Certificate chain
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a> 0 s:CN = example.acme.com, O = ACME Corporation, C = US
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>   i:CN = DigiCert Global CA G2, O = DigiCert Inc, C = US
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>-----BEGIN CERTIFICATE-----
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>MIIFWTCCBEGgAwIBAgIQD8CSqAc+TEwrlXuwMlqWDDANBgkqhkiG9w0BAQsFADB
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>...
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>-----END CERTIFICATE-----
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>subject=CN = example.acme.com, O = ACME Corporation, C = US
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>issuer=CN = DigiCert Global CA G2, O = DigiCert Inc, C = US
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>---
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Subject: CN = example.acme.com, O = ACME Corporation, C = US
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Issuer: CN = DigiCert Global CA G2, O = DigiCert Inc, C = US
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>Not After : Dec 15 10:30:45 2025 GMT
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>MATCH
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>cert.pem: OK
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>depth=0 self signed certificate
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>verify return:1
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>---
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>Certificate chain
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a> 0 s:CN = example.acme.com, O = ACME Corporation, C = US
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>   i:CN = DigiCert Global CA G2, O = DigiCert Inc, C = US
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>-----BEGIN CERTIFICATE-----
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>MIIFWTCCBEGgAwIBAgIQD8CSqAc+TEwrlXuwMlqWDDANBgkqhkiG9w0BAQsFADB
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>...
+<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>-----END CERTIFICATE-----
+<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>subject=CN = example.acme.com, O = ACME Corporation, C = US
+<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>issuer=CN = DigiCert Global CA G2, O = DigiCert Inc, C = US
+<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>---
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8005,7 +7889,7 @@ Venafi is managed via the `vcert` CLI (Trust Protection Platform and Venafi as a
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 10:08:10 UTC"><span class="timeago" datetime="2026-11-29T10:08:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 10:08:10 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 10:43:37 UTC"><span class="timeago" datetime="2026-11-29T10:43:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 10:43:37 UTC">2026-11-29</span>
   </span>
 
     
