@@ -9,7 +9,7 @@ description: "PowerShell is a cross-platform task automation shell built on .NET
 <div class="kb-summary">
 PowerShell is a cross-platform task automation shell built on .NET. This page covers the execution engine, pipeline model, remoting, module system, and runspace architecture.
 
-*Applies to: PowerShell 7.x*
+*Applies to: PowerShell 7.6 (LTS) and 7.7*
 </div>
 
 ---
@@ -18,9 +18,9 @@ PowerShell is a cross-platform task automation shell built on .NET. This page co
 
 | Attribute | Windows PowerShell | PowerShell Core / PowerShell 7+ |
 |---|---|---|
-| Runtime | .NET Framework 4.x | .NET 6 / 7 / 8 (cross-platform) |
+| Runtime | .NET Framework 4.x | .NET 10 (7.6 LTS) / .NET 11 (7.7) — cross-platform |
 | Platforms | Windows only | Windows, Linux, macOS |
-| Version | 5.1 (final, no new features) | 7.x (active development) |
+| Version | 5.1 (Windows component; deprecated beginning Windows Server 2028 preview) | 7.6 LTS / 7.7 (active development) |
 | Module support | Full Windows module library | Some Windows-only modules unavailable |
 | Remoting | WinRM only | WinRM + SSH |
 | Release cadence | Security patches only | Active feature releases |

@@ -9,7 +9,7 @@ description: "Operational procedures covering backup job creation, copy job setu
 <div class="kb-summary">
 Operational procedures covering backup job creation, copy job setup, SOBR management, and restore testing.
 
-*Applies to: Veeam 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
 ## Before you begin
@@ -35,7 +35,7 @@ sequenceDiagram
     participant vCenter as vCenter
 
     Admin->>VBR: Start Instant VM Recovery
-    VBR->>Proxy: Mount backup file as vPower NFS datastore
+    VBR->>Proxy: Mount backup file as vPower NFS datastore (mount server)
     Proxy->>Repo: Access latest restore point (.vbk / .vib)
     Repo-->>Proxy: Backup file accessible
     Proxy->>ESXi: Publish NFS datastore (vPower NFS service)
@@ -72,7 +72,7 @@ The backup job wizard exposes advanced options beyond the defaults — configure
 
 ## Run Instant VM Recovery
 
-Instant VM Recovery (IVR) starts a VM directly from a backup file in seconds, enabling rapid RTO without waiting for a full restore. The VM runs on the backup proxy (vPower NFS) until migrated to production storage.
+Instant VM Recovery (IVR) starts a VM directly from a backup file in seconds, enabling rapid RTO without waiting for a full restore. The VM runs from the vPower NFS datastore published by the mount server until migrated to production storage.
 
 1. In the VBR console, navigate to **Home > Backups > Disk** and locate the VM to recover.
 2. Right-click the restore point and select **Instant Recovery > VMware vSphere**.
@@ -199,18 +199,18 @@ In **Backup Infrastructure > Scale-Out Repositories**, select the SOBR and open 
 - **Encrypt data uploaded to object storage** — always enable for cloud targets.
 
 ```powershell
-# Trigger SOBR offload (capacity tier upload)
-$sobr = Get-VBRScaleOutBackupRepository -Name "SOBR-Primary"
-Invoke-VBRScaleOutBackupRepositoryOffload -ScaleOutBackupRepository $sobr
+# Start offload from the performance tier to the capacity tier
+$sobr = Get-VBRBackupRepository -ScaleOut -Name "SOBR-Primary"
+Start-VBRCapacityTierSync -Repository $sobr
 ```
 
-### Sealing Extents
+### Sealing and Evacuating Extents
 
 When an extent needs to be decommissioned:
 
-1. Right-click the extent and select **Set to Seal** — Veeam will evacuate data to other extents during the next job run.
-2. Monitor evacuation progress in **Backup Infrastructure** until the extent shows 0 restore points.
-3. Remove the extent only after it is fully evacuated.
+1. **Seal** (gradual): in **Backup Infrastructure > Scale-out Repositories**, select the extent and click **Seal extent**. No new data is written; jobs with active chains on the extent create a new active full on another extent, and old restore points are removed from the sealed extent by retention ([Switching to Sealed Mode](https://helpcenter.veeam.com/docs/vbr/userguide/sobr_seal.html)).
+2. **Evacuate** (immediate): to remove an extent, first evacuate backups — Veeam moves the backup files to other extents in the same SOBR ([Evacuating Backups from Extents](https://helpcenter.veeam.com/docs/vbr/userguide/sobr_evacuate.html)).
+3. Remove the extent only after it holds no backups.
 
 ---
 

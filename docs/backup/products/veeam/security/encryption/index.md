@@ -9,7 +9,7 @@ description: "Veeam encryption: backup job-level encryption, encryption key mana
 <div class="kb-summary">
 Veeam encryption: backup job-level encryption, encryption key management in the Veeam console, tape encryption, and password rotation procedures.
 
-*Applies to: Veeam 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
 ```d2
@@ -23,10 +23,10 @@ immutable_repository_configuration: "Immutable Repository Configuration" {shape:
 
 ### S3 Object Lock (SOBR Capacity Tier)
 
-Configure Object Lock in `Compliance` mode:
-- VBR console → SOBR → Capacity Tier → Enable immutability
-- Set immutability period = retention period + 10 days buffer
-- Compliance mode: even bucket owner cannot delete during immutability period
+- Create the bucket with S3 Object Lock and Versioning enabled, and make sure the bucket **default retention is disabled**
+- Enable immutability at the **Bucket** step of the New Object Storage Repository wizard; VBR applies **Compliance** object lock mode to each uploaded object
+- Set the immutability period to your requirement; VBR automatically adds Block Generation (10 days, or 30 days for Amazon S3, IBM Cloud, Google Cloud and 11:11 Cloud object storage) — do not pad it manually
+- Sources: <https://helpcenter.veeam.com/docs/vbr/userguide/immutability_os_enable.html>, <https://helpcenter.veeam.com/docs/vbr/userguide/hiw_immutability_os.html>, <https://helpcenter.veeam.com/docs/vbr/userguide/block_gen.html>
 
 ## Before you begin
 

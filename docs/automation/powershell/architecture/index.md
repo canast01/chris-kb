@@ -9,7 +9,7 @@ description: "Cross-platform automation shell on .NET; execution engine processe
 <div class="kb-summary">
 Cross-platform automation shell on .NET; execution engine processes input through parser → AST → runspace → pipeline; remoting via WinRM (5985/5986) or SSH; module system with PSGallery distribution; runspace pools for parallelism.
 
-*Applies to: PowerShell 7.x*
+*Applies to: PowerShell 7.6 (LTS) and 7.7*
 </div>
 
 ![PowerShell — Architecture — Diagram](../../../assets/automation-powershell-architecture-diagram.svg)
@@ -38,9 +38,9 @@ Cross-platform automation shell on .NET; execution engine processes input throug
 
 | Attribute | Windows PowerShell | PowerShell 7+ |
 |---|---|---|
-| Runtime | .NET Framework 4.x | .NET 6 / 7 / 8 (cross-platform) |
+| Runtime | .NET Framework 4.x | .NET 10 (7.6 LTS) / .NET 11 (7.7) — cross-platform |
 | Platforms | Windows only | Windows, Linux, macOS |
-| Version | 5.1 (final) | 7.x (active development) |
+| Version | 5.1 (Windows component; deprecated beginning Windows Server 2028 preview) | 7.6 LTS / 7.7 (active development) |
 | Remoting | WinRM only | WinRM + SSH |
 | Release cadence | Security patches only | Active feature releases |
 

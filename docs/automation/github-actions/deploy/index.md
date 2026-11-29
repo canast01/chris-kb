@@ -96,7 +96,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Run tests
         run: echo "add your test command here"
@@ -186,17 +186,7 @@ tar xzf ./actions-runner-linux-x64-2.x.x.tar.gz
 
 
 ```text title="Expected output"
-mkdir: created directory 'actions-runner'
-  % Total    % Received % Xferd  Average Speed   Time    Current
-                                 Dload  Upload   Speed
-100   142M  100   142M    0     0  8.2M      0  0:00:17 0:00:17 --:--:-- 8.2M
-√ Settings Configured for runner group Default
-√ Runner connection is good
-√ Runner registered successfully with name 'runner-ubuntu-22-04-001'
-√ Current runner version: 2.311.0
-√ Started listener process
-√ Started running job: deploy-production-v1.2.3
-√ Job completed with result: Succeeded
+Output varies (interactive prompts for runner group, name, labels and work folder); see https://github.com/actions/runner/releases for the current version and the exact download commands
 ```
 
 !!! warning "Common errors"
@@ -216,14 +206,7 @@ sudo ./svc.sh start
 
 
 ```text title="Expected output"
-Installing service...
-Creating systemd unit file at /etc/systemd/system/github-actions-deploy.service
-Reloading systemd daemon
-Service installed successfully
-Starting service...
-Service started successfully
-Active: active (running) since Mon 2024-01-15 14:32:18 UTC; 2s ago
-PID: 8742
+Output varies; the unit is named actions.runner.<org>-<repo>.<runnerName>.service (the name is stored in the runner's .service file); see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/configure-the-application
 ```
 
 !!! warning "Common errors"
@@ -231,7 +214,7 @@ PID: 8742
     |---|---|
     | `sudo: ./svc.sh: command not found` | Ensure you are in the correct directory where svc.sh is located and run `ls -la svc.sh` to verify the file exists. |
     | `Permission denied` | Make the script executable by running `chmod +x svc.sh` before executing it with sudo. |
-    | `Failed to start service: Unit github-actions-deploy.service failed to load` | Check that the systemd unit file was created correctly with `sudo systemctl cat github-actions-deploy.service` and verify all paths in the unit file are absolute. |
+    | `Unit actions.runner.<org>-<repo>.<runnerName>.service could not be found` | Read the exact unit name with `cat .service` in the runner directory, then check it with `sudo ./svc.sh status` (https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/monitor-and-troubleshoot). |
 Label runners (e.g. `self-hosted`, `linux`, `gpu`) and reference them in workflows
 with `runs-on: [self-hosted, linux]`.
 

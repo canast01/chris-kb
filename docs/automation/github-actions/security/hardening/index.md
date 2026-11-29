@@ -111,7 +111,7 @@ EOF
 | Branch protection | Require status checks and PR reviews on main |
 | Self-hosted runners | Isolate from production; use ephemeral runners |
 | Secret scanning | Enable push protection to block commits with secrets |
-| Audit log | Review `gh api /orgs/OWNER/audit-log` for anomalies |
+| Audit log | Review `gh api --method GET /orgs/ORG/audit-log` (Enterprise Cloud) for anomalies |
 
 ```d2
 direction: right

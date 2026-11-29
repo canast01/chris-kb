@@ -9,7 +9,7 @@ description: "PowerShell and qscript automation for Commvault job management, SL
 <div class="kb-summary">
 PowerShell and qscript automation for Commvault job management, SLA reporting, client health checks, and storage utilisation.
 
-*Applies to: Commvault 2024.x*
+*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
 </div>
 
 ```d2

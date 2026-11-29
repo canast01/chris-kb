@@ -53,15 +53,15 @@ creation, and first-backup validation.
 
 ### Hardware and OS
 
-- Windows Server 2019 or 2022, 64-bit (CommServe is Windows-only)
+- Windows Server 2016, 2019, 2022 or 2025 ([CommServe system requirements](https://documentation.commvault.com/11.46/commcell-console/commserve_server_system_requirements_windows.html)); a Linux CommServe is also supported ([Installing the CommServe Server in a Linux Environment](https://documentation.commvault.com/11.44/commcell-console/installing_commserve_server_in_linux_environment.html))
 - Minimum 8 vCPU, 16 GB RAM for CommServe; 32 GB recommended in production
 - 200 GB+ free disk for CommServe DB and working space (SSD strongly recommended)
 - MediaAgent servers: Windows or Linux, sized by throughput requirements
 
 ### SQL Server
 
-- SQL Server 2016, 2017, 2019, or 2022 (Standard or Enterprise)
-- SQL Express is not supported for CommServe in production
+- Microsoft SQL Server 2022 Standard is installed during a fresh CommServe installation; upgrades to 11.36 and later move existing instances to SQL Server 2022
+- The SQL Server instance must be dedicated to Commvault and cannot be shared with other applications
 - CommVault creates its own database (`CommServ`); the installer handles schema
 - The CommServe service account needs `sysadmin` on the SQL instance during install,
   `db_owner` ongoing
@@ -84,12 +84,15 @@ creation, and first-backup validation.
 
 | Port | Protocol | Purpose |
 |------|----------|---------|
-| 8400 | TCP | CommServe communication (clients and MediaAgents) |
-| 8401 | TCP | CommServe GUI/Console to server |
-| 8403 | TCP | Web Console (Command Center) HTTPS |
-| 8600–8699 | TCP | Client data transfer to MediaAgent |
-| 443 | TCP | Cloud storage connectors, Command Center |
-| 1433 | TCP | SQL Server access from CommServe |
+| 8400 | TCP | Commvault Communications Service (GxCVD), default CVD port on all machines |
+| 8401 | TCP | Server Event Manager (GxEvMgrS) on the CommServe — CommCell Console access |
+| 8403 | TCP | Commvault firewall/tunnel port (GxFWD, CVD port + 3) — all data and control traffic through firewalls |
+| 80, 443 | TCP | Command Center (browser access) |
+| 1433 (TCP), 1434 (UDP) | TCP/UDP | Direct SQL Server access to the CommServe from Web Server / Workflow Engine |
+
+Source: [Required Ports and Use Case-Specific Ports](https://documentation.commvault.com/v11/commcell-console/port_requirements_for_commvault.html),
+[TCP Ports Used for Services](https://documentation.commvault.com/11.44/commcell-console/tcp_ports_used_for_services.html).
+Jobs also use dynamic ports from the OS range unless a firewall configuration restricts them.
 
 Ensure all firewall rules are in place before starting installation.
 
@@ -106,8 +109,8 @@ Ensure all firewall rules are in place before starting installation.
 
 ### Step 1 — Download the Installer
 
-1. Log in to the CommVault Software Store (`cloud.commvault.com`).
-2. Download the latest `CommVault_11.x_Windows.exe` or the full installer package.
+1. Log in to the Commvault Support Portal (`support.commvault.com`) and open **Downloads & Packages**.
+2. Download the installation package for the current LTS release (11.44) or the release you have chosen.
 3. Copy to the CommServe target server.
 
 ### Step 2 — Launch Setup
@@ -132,17 +135,17 @@ Ensure all firewall rules are in place before starting installation.
 
 ### Step 5 — Firewall Exceptions
 
-- The installer prompts to create Windows Firewall exceptions for ports 8400, 8401,
-  8403, and the data transfer range (8600–8699).
+- Open the Commvault ports 8400, 8401 and 8403 in Windows Firewall (or your
+  third-party firewall) on the CommServe.
 - Accept, or configure manually if a third-party firewall is in use.
 
 ### Step 6 — Complete Installation
 
 - Click **Finish** and wait 20–30 minutes for the CommServe to initialize.
 - After completion, open the **CommCell Console** (Java-based) or browse to
-  `https://<commserve>:8403` for the **Command Center** (web UI).
-- Verify the CommServe service is running: `CommVault Communications Service`
-  in `services.msc`.
+  `https://<webserver>/commandcenter` for the **Command Center** (web UI, ports 80/443).
+- Verify the CommServe services are running (for example **Commvault Communications
+  Service (GxCVD)**) in **Commvault > Process Manager**.
 
 ---
 
@@ -329,8 +332,9 @@ a general file system volume to assign different retention.
 1. Right-click the subclient → **Backup** → **Full**.
 2. Monitor progress in **Job Controller** (CommCell Console) or **Job History**
    in Command Center.
-3. A successful job ends in **Committed** state. Any other terminal state
-   (Failed, Killed) indicates a problem to investigate.
+3. A successful job ends in **Completed** state. Other terminal states
+   (Completed w/ one or more errors, Failed, Killed) indicate a problem to investigate
+   ([job statuses](https://documentation.commvault.com/11.46/commcell-console/qlist_job.html)).
 
 ### Step 2 — Review Job Details
 

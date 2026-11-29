@@ -9,7 +9,7 @@ description: "How It Works reference covering Overview, Architecture, Supported 
 <div class="kb-summary">
 How It Works reference covering Overview, Architecture, Supported Platforms, Retention Schedule, Sizing Guidelines and 1 more sections.
 
-*Applies to: Veeam Backup & Replication 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
 ## Overview
@@ -88,9 +88,11 @@ Job --> Sched: Job result (Success / Warnings / Failed)
 
 | Scale | Backup Server | Proxies per Site |
 |---|---|---|
-| < 100 VMs | 4 vCPU, 8 GB RAM | 1–2 |
+| < 100 VMs | 8 vCPU, 16 GB RAM (Veeam minimum) | 1–2 |
 | 100–500 VMs | 8 vCPU, 16 GB RAM | 2–4 |
-| 500–2,000 VMs | 16 vCPU, 32 GB RAM (+ full SQL) | 4–8 |
+| 500–2,000 VMs | 16 vCPU, 32 GB RAM (+ dedicated database instance) | 4–8 |
+
+Veeam minimum for a v13 backup server: 8 cores (vCPUs) and 16 GB RAM plus 500 MB RAM per concurrent job ([system requirements](https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements_backup_server.html)).
 
 ## Instant VM Recovery RTO Targets
 

@@ -11,7 +11,7 @@ description: "Troubleshooting guide for EVS failures: host stuck in non-CREATED 
 <div class="kb-summary">
 Troubleshooting guide for EVS failures: host stuck in non-CREATED state, vSAN degraded health, HCX service mesh down, NSX-T routing failures, and API errors.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 ![Amazon EVS — Common Issues](../../../../assets/cloud-aws-evs-troubleshooting-common-issues.svg)
 
@@ -19,7 +19,7 @@ Troubleshooting guide for EVS failures: host stuck in non-CREATED state, vSAN de
 direction: right
 
 A: "Issue Reported" {shape: rectangle}
-C: "Contact AWS Support\nwith host-id + env-id" {shape: rectangle}
+C: "Contact AWS Support\nwith host name + env-id" {shape: rectangle}
 F: "Wait for resync\ndo not remove hosts" {shape: rectangle}
 G: "Check vSAN health\ncheck ENI MTU" {shape: rectangle}
 I: "Check DX path\nCheck HCX appliance\nhealth + certs" {shape: rectangle}
@@ -97,9 +97,9 @@ R2 -> R6
 ```bash
 # Check host state
 aws evs list-environment-hosts --environment-id $ENV_ID \
-  --query 'hostSummaries[*].[hostId,state]' --output table
+  --query 'environmentHosts[*].[hostName,hostState,ec2InstanceId]' --output table
 
-# If state is FAILED or CREATE_FAILED:
+# If hostState is CREATE_FAILED or UPDATE_FAILED:
 # 1. DO NOT delete the host immediately — preserve for AWS diagnostics
 # 2. Check CloudTrail for EVS API error events
 aws logs filter-log-events \
@@ -112,20 +112,14 @@ aws ec2 describe-instance-status \
   --filters Name=instance-state-name,Values=running \
   --query 'InstanceStatuses[?SystemStatus.Status!=`ok`]'
 
-# 4. Open AWS support case with host-id and environment-id
-# Provide: environment ID, host ID, approximate failure timestamp, CloudTrail export
+# 4. Open AWS support case with host name and environment ID
+# Provide: environment ID, host name, EC2 instance ID, approximate failure timestamp, CloudTrail export
 ```
 
 
 ```text title="Expected output"
----------------------------------
-|      hostId      |    state    |
-|---------------------------------|
-| host-0a1b2c3d4e5f6g7h | RUNNING     |
-| host-1f2g3h4i5j6k7l8m | RUNNING     |
-| host-2k3l4m5n6o7p8q9r | FAILED      |
-| host-3p4q5r6s7t8u9v0w | CREATE_FAILED |
----------------------------------
+(host table output varies; hostState is one of CREATING, CREATED, UPDATING, DELETING,
+ DELETED, CREATE_FAILED, UPDATE_FAILED — see https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html)
 
 {
     "events": [
@@ -137,7 +131,7 @@ aws ec2 describe-instance-status \
         {
             "eventId": "evt-87654321-4321-4321-4321-210987654321",
             "timestamp": 1699478400000,
-            "message": "{\"eventSource\":\"evs.amazonaws.com\",\"errorCode\":\"InvalidParameterValue\",\"eventName\":\"CreateEnvironmentHost\"}"
+            "message": "{\"eventSource\":\"evs.amazonaws.com\",\"errorCode\":\"ValidationException\",\"eventName\":\"CreateEnvironmentHost\"}"
         }
     ],
     "searchedLogStreams": 3
@@ -164,7 +158,7 @@ aws ec2 describe-instance-status \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (InvalidParameterValue) when calling the ListEnvironmentHosts operation: Invalid environment ID format` | Verify the environment ID is set correctly with `echo $ENV_ID` and matches the format `env-xxxxxxxxxxxxxxxx`. |
+    | `ValidationException` from ListEnvironmentHosts | Verify the environment ID is set correctly with `echo $ENV_ID` and matches the format `env-` plus 10 alphanumeric characters. |
     | `An error occurred (AccessDenied) when calling the FilterLogEvents operation: User is not authorized to perform: logs:FilterLogEvents` | Add the `logs:FilterLogEvents` permission to your IAM policy or use an IAM role with CloudTrail log access. |
     | `An error occurred (UnauthorizedOperation) when calling the DescribeInstanceStatus operation: You are not authorized to perform this operation` | Ensure your IAM user/role has `ec2:DescribeInstanceStatus` permission attached. |
 Get the host's event history to understand the sequence of state transitions:
@@ -172,15 +166,15 @@ Get the host's event history to understand the sequence of state transitions:
 ```bash
 # Get recent EVS API events for a specific host
 aws cloudtrail lookup-events \
-  --lookup-attributes AttributeKey=ResourceName,AttributeValue=$HOST_ID \
+  --lookup-attributes AttributeKey=ResourceName,AttributeValue=$HOST_NAME \
   --start-time $(date -u -v-72H +%Y-%m-%dT%H:%M:%SZ) \
   --query 'Events[*].[EventTime,EventName,ErrorCode]' \
   --output table
 
 # Check if the host's ENIs are still attached to the instance
-INSTANCE_ID=$(aws evs get-environment-host \
-  --environment-id $ENV_ID --host-id $HOST_ID \
-  --query 'host.instanceId' --output text)
+INSTANCE_ID=$(aws evs list-environment-hosts \
+  --environment-id $ENV_ID \
+  --query "environmentHosts[?hostName=='$HOST_NAME'].ec2InstanceId" --output text)
 
 aws ec2 describe-network-interfaces \
   --filters Name=attachment.instance-id,Values=$INSTANCE_ID \
@@ -209,12 +203,12 @@ eni-2e8b3c5d9f0a1b4g6     | available | None
     | Error | Fix |
     |---|---|
     | `An error occurred (InvalidParameterValue) when calling the LookupEvents operation: Invalid start time format` | Ensure the date command uses the correct format flag for your OS (use `date -u -d "72 hours ago" +%Y-%m-%dT%H:%M:%SZ` on Linux instead of `-v-72H`). |
-    | `An error occurred (ResourceNotFoundException) when calling the GetEnvironmentHost operation: Host not found` | Verify that `$ENV_ID` and `$HOST_ID` variables are set correctly and the host exists in the specified environment. |
-    | `An error occurred (UnauthorizedOperation) when calling the DescribeNetworkInterfaces operation: You are not authorized to perform this operation` | Ensure your AWS IAM credentials have `ec2:DescribeNetworkInterfaces` and `evs:GetEnvironmentHost` permissions attached. |
+    | Empty `$INSTANCE_ID` | Verify that `$ENV_ID` and `$HOST_NAME` are set correctly and the host is listed by `aws evs list-environment-hosts`. |
+    | `An error occurred (UnauthorizedOperation) when calling the DescribeNetworkInterfaces operation: You are not authorized to perform this operation` | Ensure your AWS IAM credentials have `ec2:DescribeNetworkInterfaces` and `evs:ListEnvironmentHosts` permissions attached. |
 Determining recovery vs replacement:
-- If ENIs are detached or the EC2 instance status shows a system failure, the host needs replacement — AWS support will coordinate.
+- If ENIs are detached or the EC2 instance status shows a system failure, the host needs replacement — you replace it through EVS (add a new host, move it into the cluster, delete the old one; [Replace a host (EVS-deployed)](https://docs.aws.amazon.com/evs/latest/userguide/host-replace-evs-deployed.html)); open an AWS Support case if the EVS API fails.
 - If the host's EC2 instance is running and ENIs are attached, the issue may be in the EVS control plane reporting — the host may be recoverable without replacement.
-- Never attempt to manually delete and re-add a FAILED host without AWS guidance. The EVS control plane may not cleanly deregister the host, leaving orphaned state.
+- Never stop, start or terminate an EVS host from the EC2 console; use the EVS console, CLI or API so the control plane stays consistent (on hosts with local storage, EC2 stop/terminate also loses the vSAN data).
 
 ## vSAN Degraded Health
 
@@ -287,9 +281,10 @@ for link in json.load(sys.stdin).get('items', []):
 # a) Direct Connect down → check DX connection in AWS console
 aws directconnect describe-connections --query 'connections[*].[connectionName,connectionState]'
 
-# b) HCX appliance IP unreachable → verify SG rules on VTEP subnet allow UDP 4500, UDP 500
-aws ec2 describe-security-groups --group-ids sg-hcx \
-  --query 'SecurityGroups[*].IpPermissions'
+# b) HCX appliance IP unreachable → verify the network ACL on the hcx VLAN subnet
+#    allows UDP 4500, UDP 500 both ways (security groups don't apply to VLAN subnets)
+aws ec2 describe-network-acls --filters Name=association.subnet-id,Values=subnet-hcx \
+  --query 'NetworkAcls[*].Entries'
 
 # c) Certificate expired → regenerate service mesh certificates
 #    HCX Manager UI → Interconnect → Service Mesh → Actions → Redeploy
@@ -314,27 +309,14 @@ link-03: DOWN
     ]
 }
 
-[
-    {
-        "IpProtocol": "udp",
-        "FromPort": 500,
-        "ToPort": 500,
-        "IpRanges": [{"CidrIp": "10.0.0.0/8"}]
-    },
-    {
-        "IpProtocol": "udp",
-        "FromPort": 4500,
-        "ToPort": 4500,
-        "IpRanges": [{"CidrIp": "10.0.0.0/8"}]
-    }
-]
+(network ACL entries output varies; see https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-network-acls.html)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip certificate verification for self-signed HCX Manager certificates. |
-    | `An error occurred (InvalidGroupId.NotFound) when calling the DescribeSecurityGroups operation: The security group 'sg-hcx' does not exist` | Replace `sg-hcx` with the actual security group ID (e.g., `sg-0a1b2c3d4e5f6g7h8`) from your AWS console. |
+    | Empty `NetworkAcls` list | Replace `subnet-hcx` with the hcx VLAN subnet ID from `aws evs list-environment-vlans --environment-id $ENV_ID`. |
     | `jq: command not found` | Install jq with `sudo yum install jq` or `sudo apt-get install jq`, or use the provided Python JSON parser instead. |
 To restart individual HCX appliances without redeploying the entire service mesh:
 
@@ -388,7 +370,7 @@ Common HCX outage causes:
 ```bash
 # Symptoms: VMs on NSX-T segments can't communicate with VPC resources or on-premises
 
-# 1. Check T0 router BGP status (should be Established for DX/TGW)
+# 1. Check T0 router BGP status (peers are the two VPC Route Server endpoints; should be Established)
 curl -sk -u "admin:$NSX_PASSWORD" \
   "$NSX_URL/api/v1/logical-routers?router_type=TIER0" | \
   python3 -c "import sys,json; [print(f\"{r['display_name']}: {r['id']}\") for r in json.load(sys.stdin)['results']]"
@@ -402,7 +384,8 @@ for n in json.load(sys.stdin).get('results',[]):
     print(f\"{n['neighbor_address']}: {n['connection_state']}\")
 "
 
-# 2. Verify ENI routing in VPC route table
+# 2. Verify Route Server-propagated routes in the VPC route table (VLAN subnets must be
+#    explicitly associated with a route table after creation) and static TGW routes
 aws ec2 describe-route-tables \
   --filters Name=vpc-id,Values=$EVS_VPC_ID \
   --query 'RouteTables[*].Routes[?DestinationCidrBlock!=`local`]'
@@ -463,8 +446,9 @@ d = json.load(sys.stdin)
 for n in d.get('results', []):
     print(f\"Neighbor: {n['neighbor_address']} | State: {n['connection_state']} | AS: {n['remote_as_number']}\")"
 
-# Check VPC route table — workload CIDR must point to T0 uplink ENI
-# If the route is missing, NSX-T may have lost the ENI attachment
+# Check VPC route table — workload CIDRs are propagated by VPC Route Server from the T0's BGP
+# If the route is missing, check the Route Server peers' BGP state; the transit gateway
+# needs static routes for the NSX overlay networks (it does not learn them)
 aws ec2 describe-route-tables \
   --filters Name=vpc-id,Values=$EVS_VPC_ID \
   --query 'RouteTables[*].Routes[?contains(DestinationCidrBlock, `172.16`) || contains(DestinationCidrBlock, `10.`)]'
@@ -506,76 +490,38 @@ Neighbor: 10.255.2.1 | State: ESTABLISHED | AS: 65002
 | Error Code | Meaning | Resolution |
 |---|---|---|
 | `AccessDeniedException` | IAM role lacks required evs:* permission | Verify IAM policy includes the specific action and resource ARN |
-| `ResourceInUseException` | Host still has vSAN evacuation in progress | Wait for BytesToSync = 0, then retry delete |
-| `LimitExceededException` | Account quota for EVS hosts reached | Request quota increase via Service Quotas console |
-| `ResourceNotFoundException` | Environment ID or host ID does not exist | Verify IDs with `aws evs list-environments` |
+| `ResourceNotFoundException` | Environment ID or host name does not exist (or is DELETED) | Verify with `aws evs list-environments` / `list-environment-hosts` |
 | `ValidationException` | Request parameters malformed | Check AWS CLI version; verify JSON structure of request body |
-| `InternalServerException` | AWS-side EVS control plane error | Retry with exponential backoff; open support case if persistent |
+| `InternalFailure` / `ServiceUnavailable` | AWS-side EVS control plane error | Retry with exponential backoff; open support case if persistent |
 | `ThrottlingException` | API call rate exceeded | Add jitter and backoff to automation scripts; EVS API limit is low |
 
 ```bash
 # Common API error: AccessDeniedException
-# Fix: verify IAM role has elasticvmwareservice:* on the specific environment ARN
+# Fix: verify the IAM policy grants the needed evs: action on the environment ARN
 
-# Common API error: ResourceInUseException when deleting host
-# Cause: host still in maintenance mode with vSAN evacuation incomplete
-# Fix: wait for vSAN BytesToSync = 0, then retry delete
+# Host creation fails when the Host count per EVS environment quota is too low
+# List the EVS quotas (service code: evs) and their codes
+aws service-quotas list-service-quotas --service-code evs \
+  --query 'Quotas[*].{Name:QuotaName,Code:QuotaCode,Value:Value}' --output table
 
-# Common API error: LimitExceededException
-# Check current quota
-aws service-quotas get-service-quota \
-  --service-code elasticvmwareservice \
-  --quota-code L-XXXXXXXX   # check quota name in console
-
-# Request quota increase
+# Request quota increase (use the QuotaCode returned above)
 aws service-quotas request-service-quota-increase \
-  --service-code elasticvmwareservice \
-  --quota-code L-XXXXXXXX \
+  --service-code evs \
+  --quota-code <quota-code> \
   --desired-value 10
 ```
 
 
-```text title="Expected output"
-{
-    "Quota": {
-        "ServiceCode": "elasticvmwareservice",
-        "ServiceName": "AWS Elastic VMware Service",
-        "QuotaArn": "arn:aws:service-quotas:us-west-2:123456789012:elasticvmwareservice/L-A1B2C3D4",
-        "QuotaName": "Maximum number of hosts per SDDC",
-        "Description": "The maximum number of hosts that can be added to a single SDDC",
-        "Value": 5.0,
-        "Unit": "None",
-        "Adjustable": true,
-        "GlobalQuota": false,
-        "UsageMetric": {
-            "MetricNamespace": "AWS/ElasticVMwareService",
-            "MetricName": "HostCount",
-            "MetricDimensions": {},
-            "MetricStatisticRecommendation": "Maximum"
-        }
-    }
-}
-{
-    "RequestedServiceQuotaChange": {
-        "Id": "sqr-1a2b3c4d5e6f7g8h",
-        "ServiceCode": "elasticvmwareservice",
-        "ServiceName": "AWS Elastic VMware Service",
-        "QuotaCode": "L-A1B2C3D4",
-        "QuotaName": "Maximum number of hosts per SDDC",
-        "DesiredValue": 10.0,
-        "Status": "PENDING",
-        "CreatedDate": "2024-01-15T14:32:18.000000+00:00",
-        "LastUpdatedDate": "2024-01-15T14:32:18.000000+00:00",
-        "Requester": "arn:aws:iam::123456789012:user/admin"
-    }
-}
+```text
+Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/service-quotas-evs.html
+(quota names: "Environment count per AWS account" default 3, "Host count per EVS environment" default 5)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (AccessDenied) when calling the GetServiceQuota operation: User: arn:aws:iam::123456789012:user/admin is not authorized to perform: service-quotas:GetServiceQuota` | Add `service-quotas:GetServiceQuota` and `service-quotas:RequestServiceQuotaIncrease` permissions to the IAM user or role. |
-    | `An error occurred (InvalidParameterException) when calling the GetServiceQuota operation: Invalid quota code: L-XXXXXXXX` | Replace the placeholder quota code with the actual code from the AWS console (e.g., `L-A1B2C3D4`). |
+    | `AccessDeniedException` from ListServiceQuotas | Add `servicequotas:ListServiceQuotas` and `servicequotas:RequestServiceQuotaIncrease` permissions to the IAM user or role. |
+    | `NoSuchResourceException` / invalid quota code | Use the `QuotaCode` returned by `list-service-quotas --service-code evs`. |
     | `An error occurred (QuotaExceededException) when calling the RequestServiceQuotaIncrease operation: You have already requested a quota increase for this quota` | Wait for the existing quota increase request to complete or be rejected before submitting a new one. |
 ---
 

@@ -9,7 +9,7 @@ description: "Authentication reference covering Multi-Factor Authentication, Cyb
 <div class="kb-summary">
 Authentication reference covering Multi-Factor Authentication, CyberArk Integration, VBR Windows Authentication Modes, Service Account Requirements, REST API Authentication and 3 more sections.
 
-*Applies to: Veeam 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
 ```plantuml
@@ -44,8 +44,11 @@ end note
 
 | Token Type | Default Lifetime | Notes |
 |---|---|---|
-| Access token | 15 minutes | Passed in every API request header |
-| Refresh token | 24 hours | Exchange for a new access token without re-authenticating |
+| Access token | 60 minutes (v12 REST docs) | Passed in every API request header; the v13 reference sample response shows `"expires_in": 900` |
+| Refresh token | 14 days (v12 REST docs) | Exchange for a new access token without re-authenticating; v13 `use_short_term_refresh=true` gives access-token lifetime + 15 minutes |
+| Authorization code | 5 minutes (v12 REST docs) | — |
+
+Sources: <https://helpcenter.veeam.com/archive/backup/120/vbr_rest/authorization_security.html>, <https://helpcenter.veeam.com/references/vbr/13/rest/1.3-rev2/tag/Login>. Read `expires_in` from the token response rather than hard-coding a lifetime.
 
 Use `grant_type=refresh_token` with the refresh token to get a new access token before expiry. Automate token refresh in scripts to avoid mid-run failures.
 
@@ -90,7 +93,7 @@ Best practices:
 | CyberArk credential retrieval | Credentials → Add → CyberArk; CCP URL + safe | Credentials never persisted in VBR DB |
 | AD authentication | Users and Roles → assign AD groups | Prefer group assignment over individual accounts |
 | VBR service account | Scoped local admin + vCenter role | No Domain Admin; use dedicated `svc-veeam` account |
-| REST API token expiry | Access: 15 min / Refresh: 24 hr | Automate refresh in any scripted API consumers |
+| REST API token expiry | v12 defaults: access 60 min / refresh 14 days; read `expires_in` | Automate refresh in any scripted API consumers |
 | Configuration backup encryption | General Options → Encrypt config backup | Store passphrase in secrets manager; test restore annually |
 | Guest credential scope | Per-job credentials, local admin on guest | Limit to jobs requiring application-aware processing |
 ---

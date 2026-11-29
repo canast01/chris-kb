@@ -68,10 +68,22 @@ provider "vsphere" {
 }
 
 # Data sources for existing infrastructure
-data "vsphere_datacenter"    "dc"    { name = "DC-PROD" }
-data "vsphere_datastore"     "ds"    { name = "VSAN-PROD-01"; datacenter_id = data.vsphere_datacenter.dc.id }
-data "vsphere_compute_cluster" "cls" { name = "Cluster-PROD"; datacenter_id = data.vsphere_datacenter.dc.id }
-data "vsphere_network"       "net"   { name = "VLAN-100-App"; datacenter_id = data.vsphere_datacenter.dc.id }
+data "vsphere_datacenter" "dc" { name = "DC-PROD" }
+
+data "vsphere_datastore" "ds" {
+  name          = "VSAN-PROD-01"
+  datacenter_id = data.vsphere_datacenter.dc.id
+}
+
+data "vsphere_compute_cluster" "cls" {
+  name          = "Cluster-PROD"
+  datacenter_id = data.vsphere_datacenter.dc.id
+}
+
+data "vsphere_network" "net" {
+  name          = "VLAN-100-App"
+  datacenter_id = data.vsphere_datacenter.dc.id
+}
 data "vsphere_virtual_machine" "tmpl" {
   name          = "rhel-9-template"
   datacenter_id = data.vsphere_datacenter.dc.id
@@ -243,7 +255,7 @@ jobs:
 
       - uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "1.7.5"
+          terraform_version: "1.17.2"
 
       - name: Init
         run: terraform init
@@ -285,7 +297,7 @@ variables:
 stages: [validate, plan, apply]
 
 .terraform:
-  image: hashicorp/terraform:1.7.5
+  image: hashicorp/terraform:1.17.2
   before_script:
     - cd ${TF_ROOT}
     - terraform init
@@ -329,7 +341,7 @@ projects:
   - name: platform-networking
     dir: infra/networking
     workspace: default
-    terraform_version: v1.7.5
+    terraform_version: v1.17.2
     autoplan:
       when_modified: ["**/*.tf", "**/*.tfvars", "../../modules/**/*.tf"]
       enabled: true
@@ -340,7 +352,7 @@ projects:
   - name: platform-compute
     dir: infra/compute
     workspace: default
-    terraform_version: v1.7.5
+    terraform_version: v1.17.2
     autoplan:
       when_modified: ["**/*.tf", "**/*.tfvars"]
     apply_requirements:
@@ -370,7 +382,7 @@ curl -s \
   "https://app.terraform.io/api/v2/runs"
 ```
 ```hcl
-# Terraform Cloud backend
+# HCP Terraform (formerly Terraform Cloud) — cloud block
 terraform {
   cloud {
     organization = "my-org"

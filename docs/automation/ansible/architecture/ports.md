@@ -12,7 +12,7 @@ description: "Firewall port reference for Ansible and Ansible Automation Platfor
 <div class="kb-summary">
 Firewall port reference for Ansible and Ansible Automation Platform (AAP). Ansible is agentless — it connects outbound from the control node or execution environment to managed hosts. The only listening ports are on AAP (the management UI/API) and on managed targets.
 
-*Applies to: Ansible Core 2.15+ / Ansible Automation Platform 2.x*
+*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 ![Ansible — Ports and Network Requirements](../../../assets/automation-ansible-architecture-ports.svg)
 

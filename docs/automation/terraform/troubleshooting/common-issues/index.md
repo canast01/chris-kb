@@ -11,7 +11,7 @@ description: "Common Issues reference covering Terraform Troubleshooting Decisio
 <div class="kb-summary">
 Common Issues reference covering Terraform Troubleshooting Decision Flow, Refresh and Reconciliation Issues, Workspace Issues, Common Error Reference.
 
-*Applies to: Terraform 1.x*
+*Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
 </div>
 
 ```d2
@@ -74,7 +74,7 @@ B5 -> R8
 
 ## Before you begin
 
-- **Access:** Provider credentials configured (`terraform login` or env vars)
+- **Access:** Provider credentials configured (env vars or credential files; `terraform login` only stores an HCP Terraform / Terraform Enterprise API token)
 - **Gather first:** recent error message text, event timestamps, and affected object names
 - **Scope:** confirm whether the issue affects a single object, host, cluster, or site
 - **Escalation:** open a vendor support ticket before running any destructive step
@@ -125,10 +125,26 @@ terraform workspace list
 # Switch workspace
 terraform workspace select staging
 
-# Delete a workspace (must not be current; state must be empty)
+# Delete a workspace (must not be current; must not track resources unless -force)
 terraform workspace select default
 terraform workspace delete old-workspace
+```
 
+
+```text title="Expected output"
+production
+
+  default
+  staging
+* production
+
+Switched to workspace "staging".
+
+Switched to workspace "default".
+Deleted workspace "old-workspace".
+```
+
+```hcl
 # Workspace-conditional logic in configuration
 locals {
   is_production = terraform.workspace == "production"
@@ -139,23 +155,11 @@ resource "aws_instance" "web" {
 }
 ```
 
-
-```text title="Expected output"
-default
-  staging
-* production
-
-staging
-
-(no output — command completes silently)
-(no output — command completes silently)
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `Error: workspace "old-workspace" does not exist` | Verify the workspace name with `terraform workspace list` before attempting deletion. |
-    | `Error: Cannot delete the currently selected workspace` | Switch to a different workspace with `terraform workspace select default` before deleting the target workspace. |
+    | `Workspace "<name>" is your active workspace.` / `You cannot delete the currently active workspace.` | Switch to a different workspace with `terraform workspace select default` before deleting the target workspace. |
 ## Common Error Reference
 
 | Error message | Cause | Fix |

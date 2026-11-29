@@ -9,7 +9,7 @@ description: "PowerShell access control: execution policy enforcement, JEA (Just
 <div class="kb-summary">
 PowerShell access control: execution policy enforcement, JEA (Just Enough Administration) configuration, module signing requirements, and constrained language mode.
 
-*Applies to: PowerShell 7.x*
+*Applies to: PowerShell 7.6 (LTS) and 7.7*
 </div>
 
 ---

@@ -9,7 +9,7 @@ description: "NetBackup automation scripts — job summary reporting, failed job
 <div class="kb-summary">
 NetBackup automation scripts — job summary reporting, failed job alerts, STU capacity monitoring, and catalog validation.
 
-*Applies to: NetBackup 10.x*
+*Applies to: NetBackup 11.x*
 </div>
 
 Automation scripts for NetBackup use the `admincmd` CLI tools and are typically scheduled via cron on the Master Server. All scripts should write output to a dated log under `/opt/netbackup/scripts/logs/` and send alerts via email or a syslog forwarder when thresholds are breached. Scripts should be owned by `root` and executable only by the backup service account.

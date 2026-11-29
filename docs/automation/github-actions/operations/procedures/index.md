@@ -45,7 +45,7 @@ jobB -> jobC
 jobC -> deploy
 ```
 
-```bash
+```yaml
 # .github/workflows/main.yml (calling workflow)
 jobs:
   deploy-staging:
@@ -54,11 +54,6 @@ jobs:
       environment: staging
     secrets:
       deploy_key: ${{ secrets.STAGING_DEPLOY_KEY }}
-```
-
-
-```text title="Expected output"
-(no output — command completes silently)
 ```
 
 !!! warning "Common errors"
@@ -124,9 +119,8 @@ gh workflow run deploy.yml \
 
 
 ```text title="Expected output"
-✓ Created workflow_dispatch event for deploy.yml on main
-Run ID: 8547291634
-https://github.com/acme-corp/infrastructure/actions/runs/8547291634
+✓ Created workflow_dispatch event for deploy.yml at <ref>
+(the created run URL is printed when available); see https://cli.github.com/manual/gh_workflow_run
 ```
 
 !!! warning "Common errors"
@@ -162,7 +156,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@v7
       with:
         python-version: ${{ inputs.python-version }}
         cache: pip
@@ -208,10 +202,10 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
           cache: pip
@@ -232,7 +226,7 @@ Upload build outputs to persist them between jobs or download after a workflow r
 
 ```yaml
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dist-packages
           path: dist/
@@ -244,7 +238,7 @@ Upload build outputs to persist them between jobs or download after a workflow r
     runs-on: ubuntu-24.04
     steps:
       - name: Download build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: dist-packages
           path: dist/
@@ -271,8 +265,8 @@ jobs:
     runs-on: ${{ matrix.os }}
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
       - run: pip install -r requirements.txt && pytest
@@ -328,12 +322,12 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - run: pip install build && python -m build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist
           path: dist/
@@ -345,7 +339,7 @@ jobs:
     permissions:
       id-token: write   # required for OIDC
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: dist
           path: dist/
@@ -366,20 +360,20 @@ jobs:
   docker:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Log in to Docker Hub
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Extract metadata
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: myorg/myapp
           tags: |
@@ -387,7 +381,7 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
 
       - name: Build and push
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v7
         with:
           context: .
           push: true
@@ -400,14 +394,14 @@ jobs:
 
 ```yaml
       - name: Log in to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push to GHCR
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v7
         with:
           push: true
           tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
@@ -430,19 +424,19 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Generate changelog
         id: changelog
-        uses: orhun/git-cliff-action@v3
+        uses: orhun/git-cliff-action@v4
         with:
           config: cliff.toml
           args: --current --strip header
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           body: ${{ steps.changelog.outputs.content }}
           files: dist/*
@@ -484,48 +478,18 @@ actionlint -ignore 'expression syntax error'
 
 # Run inside a Docker container (no install required)
 docker run --rm -v "$(pwd):/repo" --workdir /repo \
-  rhysd/actionlint:latest
+  rhysd/actionlint:latest -color
 ```
 
 
 ```text title="Expected output"
-==> Downloading https://ghcr.io/rhysd/actionlint/actionlint/latest
-==> Installing actionlint
-==> Caveats
-bash completion has been installed to:
-  /usr/local/etc/bash_completion.d
-==> Summary
-🍺  /usr/local/Cellar/actionlint/1.6.26/bin/actionlint installed
-
-.github/workflows/ci.yml:12:5: expression syntax error: unexpected token "}"
-.github/workflows/deploy.yml:8:3: shellcheck reported issue SC2086: Double quote to prevent globbing and word splitting.
-.github/workflows/test.yml:25:10: "ubuntu-latest" is deprecated. Use "ubuntu-22.04" or later instead.
-
-{
-  "errors": [
-    {
-      "message": "expression syntax error: unexpected token \"}\"",
-      "line": 12,
-      "column": 5,
-      "file": ".github/workflows/ci.yml"
-    }
-  ]
-}
-
-Unable to find image 'rhysd/actionlint:latest' locally
-latest: Pulling from rhysd/actionlint
-e692418e3537: Pull complete
-Digest: sha256:a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0
-Status: Downloaded newer image for rhysd/actionlint:latest
-
-.github/workflows/ci.yml:12:5: expression syntax error: unexpected token "}"
+Output varies; see https://github.com/rhysd/actionlint/blob/main/docs/usage.md
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `actionlint: command not found` | Run `brew install actionlint` on macOS or download the binary from the GitHub releases page for your OS. |
-    | `.github/workflows/ci.yml:12:5: expression syntax error: unexpected token "}"` | Check the GitHub Actions expression syntax in that workflow file; common causes are mismatched braces or incorrect variable interpolation. |
     | `Unable to find image 'rhysd/actionlint:latest' locally` | Ensure Docker is running and you have internet connectivity to pull the image, or pre-pull it with `docker pull rhysd/actionlint:latest`. |
 ### Schema Validation
 
@@ -541,23 +505,19 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 ```
 
 ```bash
-# Validate using ajv-cli against the schema
+# Validate using ajv-cli: -s takes a schema FILE, so download the schema first
 npm install -g ajv-cli
-ajv validate \
-  -s https://json.schemastore.org/github-workflow.json \
-  -d .github/workflows/ci.yml
+curl -fsSL -o github-workflow.json https://json.schemastore.org/github-workflow.json
+ajv validate -s github-workflow.json -d .github/workflows/ci.yml
 ```
 
 
 ```text title="Expected output"
-npm notice created a lockfile as package-lock.json
-npm notice found 0 vulnerabilities
-added 47 packages, and audited 48 packages in 2.3s
-.github/workflows/ci.yml valid
+Output varies; see https://github.com/ajv-validator/ajv-cli (exit code 1 if a data file is invalid)
 ```
 
 !!! warning "Common errors"
@@ -633,12 +593,17 @@ jobs:
   actionlint:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+
+      # rhysd/actionlint ships no action.yml; use its download script
+      - name: Download actionlint
+        id: get_actionlint
+        run: bash <(curl https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
+        shell: bash
 
       - name: Run actionlint
-        uses: rhysd/actionlint@v1
-        with:
-          fail-on-error: true
+        run: ${{ steps.get_actionlint.outputs.executable }} -color
+        shell: bash
 ```
 
 ### Common Validation Errors and Fixes
@@ -657,11 +622,11 @@ jobs:
 ```yaml
 # Avoid using @main or @master — pin to a specific tag or SHA
 steps:
-  - uses: actions/checkout@v4           # semver tag (recommended)
-  - uses: actions/setup-python@v5
+  - uses: actions/checkout@v7           # semver tag (recommended)
+  - uses: actions/setup-python@v7
 
   # For maximum security, pin to the commit SHA
-  - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+  - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 ```
 
 ```yaml
@@ -699,28 +664,7 @@ sudo ./svc.sh start
 
 
 ```text title="Expected output"
-% mkdir actions-runner && cd actions-runner
-% curl -o actions-runner-linux-x64-2.x.x.tar.gz -L https://github.com/actions/runner/releases/download/v2.x.x/actions-runner-linux-x64-2.x.x.tar.gz
-  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
-100   622  100   622    0     0   1205      0 --:--:-- --:--:-- --:--:--:--:--:--
-100 95.2M  100 95.2M    0     0  2847k      0 --:--:-- --:--:-- --:--:-- --:--:-- --:--:--
-% tar xzf ./actions-runner-linux-x64-2.x.x.tar.gz
-% ./config.sh --url https://github.com/OWNER/REPO --token ghr_1234567890abcdefghijklmnopqrstuvwxyz
-√ Connected to GitHub
-√ Runner registration is complete
-Runner name: 'runner-ubuntu-001'
-Runner version 2.314.1
-Runner OS: linux
-Runner Architecture: x64
-% sudo ./svc.sh install
-√ Created symlink /etc/systemd/system/multi-user.target.wants/actions.runner-OWNER-REPO-1.service → /etc/systemd/system/actions.runner-OWNER-REPO-1.service.
-% sudo ./svc.sh start
-√ Started GitHub Actions Runner service
-% systemctl status actions.runner-OWNER-REPO-1.service
-● actions.runner-OWNER-REPO-1.service - GitHub Actions Runner
-     Loaded: loaded (/etc/systemd/system/actions.runner-OWNER-REPO-1.service; enabled; vendor preset: enabled)
-     Active: active (running) since Mon 2024-01-15 14:32:18 UTC; 2s ago
+Output varies; see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/configure-the-application
 ```
 
 !!! warning "Common errors"
@@ -757,6 +701,10 @@ gh api --method PUT /repos/OWNER/REPO/environments/production \
 EOF
 ```
 
+```text title="Expected output"
+The response is the environment object (id, node_id, name, url, html_url, created_at, updated_at, protection_rules, deployment_branch_policy); see https://docs.github.com/en/rest/deployments/environments
+```
+
 ```yaml
 # Reference the environment in a workflow job
 jobs:
@@ -772,17 +720,17 @@ jobs:
 | Setting | Purpose |
 |---|---|
 | Required reviewers | Named users or teams must approve before the job runs |
-| Wait timer | Delay (minutes) between approval and job start |
+| Wait timer | Delay (1–43,200 minutes) after the job is initially triggered |
 | Branch restrictions | Only allow deployments from protected branches or named patterns |
 
 ## Debug a Failing Workflow
 
-Actions → select failed run → expand failing step → review logs → add `ACTIONS_STEP_DEBUG: true` secret for verbose output → re-run.
+Actions → select failed run → expand failing step → review logs → set `ACTIONS_STEP_DEBUG` to `true` (secret or variable) for verbose output → re-run.
 
 ```bash
-# Enable debug logging via gh CLI (set as a secret)
-gh secret set ACTIONS_STEP_DEBUG --body "true"
-gh secret set ACTIONS_RUNNER_DEBUG --body "true"
+# Enable debug logging via gh CLI (secret or variable; a secret takes precedence)
+gh variable set ACTIONS_STEP_DEBUG --body "true"
+gh variable set ACTIONS_RUNNER_DEBUG --body "true"
 
 # Re-run only the failed jobs (preserves passing jobs)
 gh run rerun <run-id> --failed
@@ -790,8 +738,13 @@ gh run rerun <run-id> --failed
 # Stream live logs for a running workflow
 gh run watch <run-id>
 
-# Download logs for offline inspection
-gh run download <run-id> --dir ./run-logs
+# Save logs for offline inspection (gh run download fetches artifacts, not logs)
+gh run view <run-id> --log > run-<run-id>.log
+gh api repos/{owner}/{repo}/actions/runs/<run-id>/logs > run-<run-id>-logs.zip
+```
+
+```text title="Expected output"
+Output varies; see https://cli.github.com/manual/gh_run_rerun , https://cli.github.com/manual/gh_run_view and https://docs.github.com/en/rest/actions/workflow-runs
 ```
 
 ```yaml
@@ -805,8 +758,8 @@ gh run download <run-id> --dir ./run-logs
 
 | Debug technique | When to use |
 |---|---|
-| `ACTIONS_STEP_DEBUG: true` secret | Need verbose runner and step output |
-| `ACTIONS_RUNNER_DEBUG: true` secret | Diagnose runner-level connectivity issues |
+| `ACTIONS_STEP_DEBUG` = `true` (secret or variable) | Need verbose step output |
+| `ACTIONS_RUNNER_DEBUG` = `true` (secret or variable) | Adds runner and worker process logs (`runner-diagnostic-logs` in the log archive) |
 | `env | sort` step | Confirm environment variables are set correctly |
 | Re-run failed jobs | Isolate transient vs. consistent failures |
 
@@ -819,10 +772,10 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Cache pip dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/pip
           key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements*.txt') }}
@@ -834,7 +787,7 @@ jobs:
 
       # For Node.js projects
       - name: Cache node_modules
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.npm
           key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
@@ -844,7 +797,7 @@ jobs:
 
 ```yaml
 # actions/setup-python has built-in caching (preferred for Python)
-- uses: actions/setup-python@v5
+- uses: actions/setup-python@v7
   with:
     python-version: '3.12'
     cache: pip                # handles cache key automatically
@@ -860,7 +813,7 @@ jobs:
 
 ## Schedule a Recurring Workflow
 
-Add `on: schedule: - cron: '0 6 * * 1'` trigger → verify next run time in Actions → Scheduled tab.
+Add `on: schedule: - cron: '0 6 * * 1'` trigger → the workflow file must be on the default branch → confirm runs appear in the Actions tab.
 
 ```yaml
 on:
@@ -872,7 +825,7 @@ jobs:
   weekly-report:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Run scheduled task
         run: python scripts/weekly_report.py
 ```
@@ -881,7 +834,7 @@ jobs:
 # Trigger a scheduled workflow manually for testing
 gh workflow run scheduled-report.yml
 
-# List upcoming scheduled runs (shows next trigger time)
+# List workflows including disabled ones (scheduled workflows in public repos are disabled after 60 days without activity)
 gh workflow list --all
 
 # View run history for a specific workflow
@@ -890,20 +843,9 @@ gh run list --workflow=scheduled-report.yml --limit 10
 
 
 ```text title="Expected output"
-✓ Created request ID: 1234567890
-To see runs for this workflow, try: gh run list --workflow=scheduled-report.yml
-
-NAME                           STATE      CREATED AT             UPDATED AT
-scheduled-report.yml           active     2024-01-15T09:22:14Z   2024-01-15T09:22:14Z
-daily-backup.yml               active     2024-01-10T14:33:22Z   2024-01-10T14:33:22Z
-weekly-audit.yml               active     2024-01-08T11:05:18Z   2024-01-08T11:05:18Z
-
-STATUS      CONCLUSION   NAME                 NUMBER   WORKFLOW              CREATED AT             UPDATED AT
-completed   success      scheduled-report.yml 4521     scheduled-report.yml  2024-01-15T08:00:12Z   2024-01-15T08:15:33Z
-completed   success      scheduled-report.yml 4520     scheduled-report.yml  2024-01-14T08:00:08Z   2024-01-14T08:14:22Z
-completed   failure      scheduled-report.yml 4519     scheduled-report.yml  2024-01-13T08:00:05Z   2024-01-13T08:22:11Z
-completed   success      scheduled-report.yml 4518     scheduled-report.yml  2024-01-12T08:00:09Z   2024-01-12T08:16:45Z
-...
+✓ Created workflow_dispatch event for scheduled-report.yml at <default-branch>
+gh workflow list columns: NAME, STATE, ID; gh run list columns: STATUS, TITLE, WORKFLOW, BRANCH, EVENT, ID, ELAPSED, AGE
+See https://cli.github.com/manual/gh_workflow_list and https://cli.github.com/manual/gh_run_list
 ```
 
 !!! warning "Common errors"
@@ -918,7 +860,7 @@ completed   success      scheduled-report.yml 4518     scheduled-report.yml  202
 | `*/15 * * * *` | Every 15 minutes |
 | `0 9 1 * *` | First of every month at 09:00 UTC |
 
-Note: GitHub Actions schedules run in UTC. Scheduled workflows may be delayed by up to 15 minutes under high load.
+Note: schedules run in UTC by default (an IANA `timezone` can be set); the shortest interval is every 5 minutes. The `schedule` event can be delayed during high load (for example the start of every hour), and some queued jobs may be dropped; schedule at a different minute to reduce this. Source: https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows
 
 ---
 
@@ -926,7 +868,7 @@ Note: GitHub Actions schedules run in UTC. Scheduled workflows may be delayed by
 
 - Workflow run appears in Actions tab with green checkmark (not red X)
 - Workflow logs show all steps completed without errors
-- Scheduled workflows trigger at the expected time (allow up to 15 min delay under load)
+- Scheduled workflows trigger at the expected time (runs can be delayed under high load)
 - Secrets referenced in the workflow are resolved — no `Context access might be invalid` warnings
 
 ---

@@ -9,7 +9,7 @@ description: "Recommended reading order for HashiCorp Terraform. Follow these st
 <div class="kb-summary">
 Recommended reading order for HashiCorp Terraform. Follow these stages in order to build a complete mental model before working with it in production.
 
-*Applies to: Terraform 1.x*
+*Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
 </div>
 
 ```d2
@@ -43,15 +43,15 @@ S4 -> S5
 **Read in this order**:
 
 - [How It Works](../architecture/how-it-works/) — providers, resources, data sources, the state file lifecycle (refresh → plan → apply), and the resource dependency graph that determines operation order
-- [Design Standards](../architecture/design-standards/) — module structure and calling conventions, workspace conventions, remote state backends (S3+DynamoDB, Terraform Cloud, AzureRM), and variable/output patterns
-- [Integrations](../architecture/integrations/) — Terraform Cloud/Enterprise as a remote execution backend, VCS-driven run triggers, and Sentinel policy-as-code enforcement on every plan
+- [Design Standards](../architecture/design-standards/) — module structure and calling conventions, workspace conventions, remote state backends (S3, HCP Terraform, AzureRM), and variable/output patterns
+- [Integrations](../architecture/integrations/) — HCP Terraform / Terraform Enterprise as a remote execution backend, VCS-driven run triggers, and Sentinel policy-as-code enforcement on every plan
 
 **Key concepts before moving on**:
 
 - The state file is Terraform's source of truth — if it diverges from reality, `plan` will try to converge, potentially destroying resources
 - `terraform plan` never changes infrastructure; `terraform apply` does — always review the plan output before confirming
 - Modules are reusable units of configuration; root modules call child modules and pass inputs via variables
-- State locking (DynamoDB for S3 backend) prevents concurrent `apply` operations from corrupting the state file
+- State locking (S3 lock file via `use_lockfile`; DynamoDB locking is deprecated) prevents concurrent `apply` operations from corrupting the state file
 
 **Why first**: Terraform's state model is the source of truth for everything it manages. Understanding it before writing code prevents drift, accidental destroys, and state corruption that is difficult to recover from.
 
@@ -80,11 +80,11 @@ S4 -> S5
 
 **Read in this order**:
 
-- [Health Checks](../operations/health-checks/) — run the routine first on every shift; `terraform plan` for drift detection, workspace state consistency checks, backend connectivity verification, and Terraform Cloud workspace run history
-- [CLI Reference](../operations/cli-reference/) — `init`, `plan`, `apply`, `destroy`, `state list`, `state show`, `state mv`, `state rm`, `import`, `output`, `workspace`, and `taint` command patterns
+- [Health Checks](../operations/health-checks/) — run the routine first on every shift; `terraform plan` for drift detection, workspace state consistency checks, backend connectivity verification, and HCP Terraform workspace run history
+- [CLI Reference](../operations/cli-reference/) — `init`, `plan`, `apply`, `destroy`, `state list`, `state show`, `state mv`, `state rm`, `import`, `output`, and `workspace` command patterns (`taint` is deprecated in favour of `terraform apply -replace=ADDRESS`)
 - [Procedures](../operations/procedures/) — importing existing resources with `terraform import`, removing orphaned state entries with `state rm`, targeted applies with `-target`, and module refactoring without destroying resources
-- [Backup & Restore](../operations/backup-restore/) — S3 versioning for state file backup, Terraform Cloud state history, manual state file backup before risky operations, and state recovery from S3 versions
-- [Scripts](../operations/scripts/) — plan/apply pipeline wrapper scripts, drift detection scheduled jobs, cost estimation via Infracost integration, and workspace listing/reporting automation
+- [Backup & Restore](../operations/backup-restore/) — S3 versioning for state file backup, HCP Terraform state history, manual state file backup before risky operations, and state recovery from S3 versions
+- [Scripts](../operations/scripts/) — a Windows plan/apply batch wrapper and a PowerShell state-audit script
 
 **Daily rhythm**: Check workspace run history → `terraform plan` for drift → review any pending applies → verify state backend health.
 
@@ -96,9 +96,9 @@ S4 -> S5
 
 **Read**:
 
-- [Access Control](../security/access-control/) — Terraform Cloud team permissions (read/plan/apply), remote state access policies (S3 bucket policy), variable set scoping to specific workspaces
+- [Access Control](../security/access-control/) — HCP Terraform team permissions (read/plan/apply), remote state access policies (S3 bucket policy), variable set scoping to specific workspaces
 - [Authentication](../security/authentication/) — provider credential injection via environment variables, OIDC for GitHub Actions and GitLab CI runners (no long-lived keys), and HashiCorp Vault dynamic credentials for AWS/Azure
-- [Encryption](../security/encryption/) — state file encryption at rest in S3 (SSE-KMS) or Terraform Cloud (AES-256), sensitive variable masking in Terraform Cloud, and `sensitive = true` on outputs that contain secrets
+- [Encryption](../security/encryption/) — state file encryption at rest in S3 (SSE-KMS) or HCP Terraform, sensitive variable masking in HCP Terraform, and `sensitive = true` on outputs that contain secrets
 - [Hardening](../security/hardening/) — Sentinel policies for mandatory tagging and resource type allowlisting, `required_providers` version constraints to prevent supply chain surprises, and `prevent_destroy` lifecycle guards on critical resources
 
 ---

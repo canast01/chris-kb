@@ -9,7 +9,7 @@ description: "Ansible CLI reference: ansible, ansible-playbook, ansible-vault, a
 <div class="kb-summary">
 Ansible CLI reference: `ansible`, `ansible-playbook`, `ansible-vault`, `ansible-galaxy`, `ansible-inventory`, and `ansible-doc` command syntax with common flags.
 
-*Applies to: Ansible 2.14+*
+*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 
 > Part of the [Ansible Operations](../index.md) reference.
@@ -330,35 +330,13 @@ ansible-playbook playbook.yml --vault-password-file ~/.vault_pass
 
 
 ```text title="Expected output"
-New Vault password: 
-Confirm New Vault password: 
-Encryption successful
-Encryption successful
-Decryption successful
----BEGIN ENCRYPTED FILE---
-$ANSIBLE_VAULT;1.1;AES256;filter_default
-66386d343962643662666439313966643966643966643966643966643966643966643966643966
-64396664396664396664396664396664396664396664396664396664396664396664396664396664
-39666439666439666439666439666439666439666439666439666439666439666439666439666439
----END ENCRYPTED FILE---
-db_password: !vault |
-  $ANSIBLE_VAULT;1.1;AES256;filter_default
-  66386d343962643662666439313966643966643966643966643966643966643966643966643966
-  64396664396664396664396664396664396664396664396664396664396664396664396664396664
-Rekeying /home/ansible/secrets.yml
-New Vault password: 
-Confirm New Vault password: 
-Rekey successful
-PLAY [all] *********************************************************************
-TASK [setup] *******************************************************************
-ok: [web-01.prod.local]
-ok: [db-01.prod.local]
-TASK [Deploy application] ******************************************************
-ok: [web-01.prod.local]
-changed: [db-01.prod.local]
-PLAY RECAP *********************************************************************
-web-01.prod.local          : ok=2    changed=0    unreachable=0    failed=0
-db-01.prod.local           : ok=2    changed=1    unreachable=0    failed=0
+Output varies; see https://docs.ansible.com/ansible/latest/vault_guide/vault_encrypting_content.html
+Documented encrypt_string result format (from that page):
+the_secret: !vault |
+          $ANSIBLE_VAULT;1.1;AES256
+          62313365396662343061393464336163383764373764613633653634306231386433626436623361
+          ...
+With a vault ID label the header is $ANSIBLE_VAULT;1.2;AES256;<label>
 ```
 
 !!! warning "Common errors"
@@ -393,24 +371,7 @@ ansible-lint playbook.yml --skip-list rule-id-1,rule-id-2
 
 
 ```text title="Expected output"
-Passed with max profile: basic
-Examining playbook.yml of type playbook
-Passed: 0 warning(s), 0 error(s)
-
-Examining roles/myrole/ of type role
-Passed: 0 warning(s), 0 error(s)
-
-id     title                                    description
-------  ----------------------------------------  -----------------------------------------------
-E101   syntax-error                             Ansible syntax error
-E102   unexpected-jinja2                        Unexpected Jinja2 variable or filter
-E103   undefined-var                            Undefined variable
-E201   trailing-spaces                          Trailing spaces
-E202   missing-newline-at-end-of-file           Missing newline at end of file
-...
-
-Examining playbook.yml of type playbook
-Passed: 0 warning(s), 0 error(s)
+Output varies; see https://ansible.readthedocs.io/projects/lint/usage/ (rules are named, e.g. fqcn, name, no-changed-when; summary line "Passed: ..." or "Failed: N failure(s) ...")
 ```
 
 !!! warning "Common errors"
@@ -418,7 +379,6 @@ Passed: 0 warning(s), 0 error(s)
     |---|---|
     | `ansible-lint: command not found` | Install ansible-lint with `pip install ansible-lint` or your package manager. |
     | `[Errno 2] No such file or directory: 'playbook.yml'` | Verify the playbook path is correct and the file exists in your current working directory. |
-    | `invalid choice: 'rule-id-1' (choose from 'E101', 'E102', ...)` | Use valid rule IDs from `ansible-lint --list-rules` output when specifying the skip-list. |
 ### ansible-doc
 
 Browse built-in module documentation from the command line — no browser needed.
@@ -427,7 +387,7 @@ Browse built-in module documentation from the command line — no browser needed
 # Show module documentation
 ansible-doc copy
 ansible-doc package
-ansible-doc yum
+ansible-doc ansible.builtin.dnf
 
 # List all available modules
 ansible-doc -l
@@ -439,94 +399,7 @@ ansible-doc -t lookup -l
 
 
 ```text title="Expected output"
-> FILE: copy
-
-NAME
-  copy - Copy files to remote hosts
-
-DESCRIPTION
-  The `copy' module copies files from the local or remote machine to a location on the remote machine.
-
-OPTIONS (= is mandatory):
-  - backup
-        Create a backup file including the timestamp information so you can get
-        the original file back if you somehow clobbered it incorrectly.
-        [default: False]
-  - content
-        When used instead of `src', sets the contents of a file directly to the
-        specified value.
-  - dest
-        Remote absolute path where the file should be copied to. This can be either
-        a file or directory.
-        [type: path] [Required]
-
-> FILE: package
-
-NAME
-  package - Generic OS package manager
-
-DESCRIPTION
-  Installs, upgrade and removes packages using the underlying OS package manager.
-
-OPTIONS (= is mandatory):
-  - name
-        Package name, or a list of package names, to install, upgrade, or remove.
-        [type: list] [Required]
-  - state
-        Whether to install (`present'), remove (`absent') a package, upgrade
-        (`latest') or set to a specific version.
-        [default: present]
-
-> FILE: yum
-
-NAME
-  yum - Manages packages with the yum package manager
-
-DESCRIPTION
-  Installs, upgrades, downgrades, removes, and lists packages and groups with the
-  `yum' package manager.
-
-OPTIONS (= is mandatory):
-  - name
-        A package name or package specifier with version, like `name-1.0'.
-        [type: list] [Required]
-  - state
-        Whether to install (`present', `latest'), or remove (`absent') a package.
-        [default: present]
-
-Ansible 2.10.8 (core 2.10.8)
-
----
-
-Ansible built-in modules (2.10.8):
-
-acl                                                  Sets and retrieves file ACL information.
-add_host                                            Add a host to the in-memory inventory.
-apt                                                 Manages apt-packages.
-assemble                                            Assemble configuration files from fragments.
-assert                                              Asserts given expressions are true.
-async_status                                        Obtain status of asynchronous task.
-...
-
----
-
-CONNECTION PLUGINS (2.10.8):
-
-local                                               execute on controller
-paramiko_ssh                                        Run tasks via python ssh (paramiko)
-psrp                                                Run tasks over Microsoft PowerShell Remoting Protocol
-ssh                                                 connect via ssh client binary
-...
-
-LOOKUP PLUGINS (2.10.8):
-
-config                                              Lookup current Ansible configuration values
-csvfile                                             read data from a CSV file
-dict                                                Returns an item from a dictionary
-env                                                 Read the value of environment variables
-file                                                read file contents
-first_found                                         return first file found from list
-...
+Output varies; see https://docs.ansible.com/ansible/latest/cli/ansible-doc.html
 ```
 
 !!! warning "Common errors"
@@ -553,46 +426,7 @@ ansible-config list
 
 
 ```text title="Expected output"
-# ansible-config view
-[defaults]
-host_key_checking = False
-inventory = /etc/ansible/hosts
-roles_path = /etc/ansible/roles:/usr/share/ansible/roles
-log_path = /var/log/ansible.log
-forks = 10
-timeout = 10
-gathering = smart
-
-# ansible-config dump
-ACTION_WARNINGS(default) = True
-AGENTLESS_MANAGER_TIMEOUT(default) = 0
-ALLOW_WORLD_READABLE_TMPFILES(default) = False
-ANSIBLE_LIBRARY(default) = /usr/share/ansible/plugins/modules
-ANSIBLE_PLUGINS(default) = /usr/share/ansible/plugins
-CACHE_PLUGIN(default) = memory
-CACHE_PLUGIN_CONNECTION(default) = 
-CACHE_PLUGIN_PREFIX(default) = ansible_facts
-...
-
-# ansible-config dump --only-changed
-HOST_KEY_CHECKING(/etc/ansible/ansible.cfg) = False
-INVENTORY(/etc/ansible/ansible.cfg) = /etc/ansible/hosts
-FORKS(/etc/ansible/ansible.cfg) = 10
-LOG_PATH(/etc/ansible/ansible.cfg) = /var/log/ansible.log
-
-# ansible-config list
-ACTION_WARNINGS:
-  default: true
-  description: By default Ansible will issue a warning when received from a task action
-  env: [ANSIBLE_ACTION_WARNINGS]
-  ini:
-  - {key: action_warnings, section: defaults}
-  type: boolean
-  version_added: '2.5'
-AGENTLESS_MANAGER_TIMEOUT:
-  default: 0
-  description: Number of seconds to wait for async tasks to finish
-...
+Output varies; see https://docs.ansible.com/ansible/latest/cli/ansible-config.html and setting names in https://docs.ansible.com/ansible/latest/reference_appendices/config.html
 ```
 
 !!! warning "Common errors"

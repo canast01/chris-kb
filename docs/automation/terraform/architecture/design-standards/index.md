@@ -9,7 +9,7 @@ description: "Consistent Terraform standards prevent state corruption, make code
 <div class="kb-summary">
 Consistent Terraform standards prevent state corruption, make code reviewable, and enable teams to manage infrastructure at scale without heroics.
 
-*Applies to: Terraform 1.x*
+*Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
 </div>
 
 ---
@@ -43,10 +43,10 @@ state_file_locking -> code_review_checklist: hardens
 | staging | Must match prod version |
 | prod | Must use exact version pin (`=`) |
 
-Use `~>` (pessimistic constraint) only when the module author follows semver strictly:
+Use `~>` (pessimistic constraint) only when the module author follows semver strictly. `~>` lets only the right-most version component increase ([version constraints](https://developer.hashicorp.com/terraform/language/expressions/version-constraints)):
 
 ```hcl
-version = "~> 5.8"    # Allows 5.8.x, not 5.9 or 6.x
+version = "~> 5.8"    # Allows 5.8 and later 5.x (5.9, 5.10), not 6.0
 version = "~> 5.8.0"  # Allows 5.8.x only — stricter
 version = "5.8.0"     # Exact — safest for production
 ```
@@ -161,21 +161,8 @@ terraform apply -var-file="prod.tfvars"
 
 
 ```text title="Expected output"
-var.environment
-  Environment name
-  Enter a value: prod
-
-var.instance_count
-  Number of instances to deploy
-  Enter a value: 3
-
-Plan: 12 to add, 0 to change, 0 to destroy.
-
-Do you want to perform these actions in workspace "prod"?
-  Terraform will perform the actions described above.
-  Apply complete! Resources: 12 added, 0 changed, 0 destroyed.
-
-Apply duration: 45s
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/apply
+With -var-file and TF_VAR_ set, Terraform does not prompt for those variables; it shows the plan and asks for "yes" before applying.
 ```
 
 !!! warning "Common errors"
@@ -205,7 +192,7 @@ override.tf.json
 .terraform/
 terraform.tfstate
 terraform.tfstate.backup
-.terraform.lock.hcl   # EXCEPTION: DO commit this file
+# Do NOT add .terraform.lock.hcl here: commit it (gitignore has no trailing comments)
 ```
 
 > The `.terraform.lock.hcl` file (provider lock file) must be committed to Git. It pins provider versions for reproducible runs.
@@ -266,21 +253,14 @@ State locking prevents concurrent operations from corrupting state. It is automa
 # Get the lock ID from the error message
 terraform force-unlock LOCK-ID-HERE
 
-# Verify lock state (S3 backend — check DynamoDB)
+# Verify lock state (S3 backend with deprecated DynamoDB locking only)
 aws dynamodb scan --table-name terraform-state-lock --region eu-west-1
 ```
 
 
 ```text title="Expected output"
-Unlock ID: LOCK-ID-HERE
-Path: prod/vpc/terraform.tfstate
-Created: 2024-01-15T09:47:23Z
-Info: Forced unlock by admin@example.com
-{
-    "Items": [],
-    "Count": 0,
-    "ScannedCount": 0
-}
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/force-unlock
+force-unlock asks for confirmation unless -force is given. DynamoDB locking is deprecated in the S3 backend; with use_lockfile = true the lock is an S3 object named <key>.tflock (https://developer.hashicorp.com/terraform/language/backend/s3).
 ```
 
 !!! warning "Common errors"
@@ -292,7 +272,6 @@ Best practices:
 
 - Never run `terraform apply` from multiple terminals/CI jobs simultaneously against the same workspace
 - Use serialised CI pipelines (no parallel apply jobs for the same root module)
-- Set the DynamoDB TTL on lock records if your backend supports it
 - Alert on lock records older than 30 minutes — indicates a stuck process
 
 ---
@@ -317,7 +296,7 @@ Use this checklist for all Terraform PRs before merging.
 - [ ] Security group ingress does not expose ports to `0.0.0.0/0` without justification
 - [ ] Storage encryption enabled
 - [ ] Public access blocked on storage buckets by default
-- [ ] `tfsec` or `checkov` scan passes (or findings documented and accepted)
+- [ ] `trivy config` (tfsec's successor), `tfsec` or `checkov` scan passes (or findings documented and accepted)
 
 ### State and Backend
 
@@ -340,7 +319,7 @@ Use this checklist for all Terraform PRs before merging.
 - [ ] `terraform-docs` output in module README is up to date
 
 ```bash
-# Run tfsec (security scanner)
+# Run tfsec (security scanner; its maintainers now recommend Trivy: trivy config .)
 tfsec .
 
 # Run checkov
@@ -352,41 +331,7 @@ terraform-docs markdown table --output-file README.md --output-mode inject .
 
 
 ```text title="Expected output"
-tfsec 1.28.1 by Aqua Security (https://www.aquasecurity.com)
-
-Passed checks: 47, Failed checks: 3, Skipped checks: 0
-
-Check: CUS001
-  Description: Ensure S3 bucket has versioning enabled
-  File: ./modules/storage/main.tf:12-18
-  Severity: MEDIUM
-
-Check: AVD-AWS-0001
-  Description: Root account should not have active access keys
-  File: ./variables.tf:45
-  Severity: HIGH
-
-Check: CUS002
-  Description: CloudTrail logging not enabled
-  File: ./modules/logging/main.tf:8
-  Severity: MEDIUM
-
-Passed checks: 47, Failed checks: 3, Skipped checks: 0
-
-Passed checks: 156, Failed checks: 2, Skipped checks: 8
-
-Check: CKV_AWS_21
-  Description: Ensure all data stored in the S3 is securely encrypted at rest
-  File: ./modules/storage/main.tf:12
-  Severity: MEDIUM
-
-Check: CKV_AWS_1
-  Description: Ensure CloudTrail log file validation is enabled
-  File: ./modules/logging/main.tf:8
-  Severity: HIGH
-
-Updating module documentation...
-Module documentation updated successfully in README.md
+Output varies; see https://github.com/aquasecurity/tfsec, https://www.checkov.io/2.Basics/CLI%20Command%20Reference.html and https://github.com/terraform-docs/terraform-docs
 ```
 
 !!! warning "Common errors"

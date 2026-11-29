@@ -51,7 +51,7 @@ This guide covers setting up a production-ready Terraform environment: installat
 
 | Requirement | Notes |
 |-------------|-------|
-| Terraform | 1.6+ recommended |
+| Terraform | Current release 1.17.2 (Nov 2026); S3 `use_lockfile` needs 1.11+ |
 | Cloud CLI | `aws`, `az`, or both — for provider authentication |
 | Git | Version-controlled root module |
 | Backend storage | S3 bucket (AWS) or Azure Storage Account (Azure) — created before `terraform init` |
@@ -70,20 +70,7 @@ brew install hashicorp/tap/terraform
 
 
 ```text title="Expected output"
-==> Tapping hashicorp/tap
-Cloning into '/opt/homebrew/Library/Taps/hashicorp/homebrew-tap'...
-remote: Enumerating objects: 1247, done.
-remote: Counting objects: 100% (1247/1247), done.
-remote: Compressing objects: 100% (892/892), done.
-remote: Receiving objects: 100% (1247/1247), done.
-==> Cloned successfully
-==> Installing terraform from hashicorp/tap
-==> Downloading https://releases.hashicorp.com/terraform/1.7.4/terraform_1.7.4_darwin_arm64.zip
-==> Downloading from https://releases.hashicorp.com/terraform/1.7.4/terraform_1.7.4_darwin_arm64.zip
-######################################################################## 100.0%
-==> Installing hashicorp/tap/terraform
-==> Pouring terraform--1.7.4.arm64_monterey.bottle.tar.gz
-🍺  /opt/homebrew/Cellar/terraform/1.7.4: 6 files, 89.2MB
+Output varies; see https://developer.hashicorp.com/terraform/install
 ```
 
 !!! warning "Common errors"
@@ -95,27 +82,13 @@ remote: Receiving objects: 100% (1247/1247), done.
 
 ```bash
 wget -O - https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
-echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(grep -oP '(?<=UBUNTU_CODENAME=).*' /etc/os-release || lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
 sudo apt update && sudo apt install terraform
 ```
 
 
 ```text title="Expected output"
---2024-01-15 14:32:18--  https://apt.releases.hashicorp.com/gpg
-Resolving apt.releases.hashicorp.com (apt.releases.hashicorp.com)... 151.101.1.140, 151.101.65.140
-Connecting to apt.releases.hashicorp.com (apt.releases.hashicorp.com)|151.101.1.140|:443... connected.
-HTTP request sent, awaiting response... 200 OK
-Length: 3149 (3.1K) [application/octet-stream]
-Saving to: 'STDOUT'
-deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com jammy main
-Hit:1 http://archive.ubuntu.com/ubuntu jammy InRelease
-Hit:2 http://security.ubuntu.com/ubuntu jammy-security InRelease
-Get:3 https://apt.releases.hashicorp.com jammy InRelease [7,234 B]
-Get:4 https://apt.releases.hashicorp.com jammy/main amd64 Packages [32.5 kB]
-Fetched 39.8 kB in 2s (18.2 kB/s)
-Reading package lists... Done
-Setting up terraform (1.7.4-1) ...
-Processing triggers for man-db (2.10.2-1) ...
+Output varies; see https://developer.hashicorp.com/terraform/install
 ```
 
 !!! warning "Common errors"
@@ -126,17 +99,13 @@ Processing triggers for man-db (2.10.2-1) ...
 **Linux (binary download):**
 
 ```bash
-curl -fsSL https://releases.hashicorp.com/terraform/1.8.5/terraform_1.8.5_linux_amd64.zip -o terraform.zip
+curl -fsSL https://releases.hashicorp.com/terraform/1.17.2/terraform_1.17.2_linux_amd64.zip -o terraform.zip
 unzip terraform.zip && sudo mv terraform /usr/local/bin/
 ```
 
 
 ```text title="Expected output"
-% Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
-100   102M  100   102M    0     0  8.2M      0  0:00:12 0:00:12 --:--:--  0:00:12
-Archive:  terraform.zip
-  inflating: terraform
+Output varies; see https://developer.hashicorp.com/terraform/install
 ```
 
 !!! warning "Common errors"
@@ -153,11 +122,8 @@ terraform version
 
 
 ```text title="Expected output"
-Terraform v1.5.7
+Terraform v1.17.2
 on linux_amd64
-
-Your version of Terraform is out of date! The newest version
-is 1.6.4. You can update by downloading from https://www.terraform.io/downloads.html
 ```
 
 !!! warning "Common errors"
@@ -165,38 +131,26 @@ is 1.6.4. You can update by downloading from https://www.terraform.io/downloads.
     |---|---|
     | `command not found: terraform` | Install Terraform or add its binary directory to your PATH environment variable. |
     | `Error: Failed to query available provider packages` | Ensure you have internet connectivity and that your firewall allows access to registry.terraform.io. |
-Expected output: `Terraform v1.8.x` or higher.
+Expected output: `Terraform v1.17.2` (or the version you installed) and the platform, per https://developer.hashicorp.com/terraform/cli/commands/version. An "out of date" notice appears if a newer release exists.
 
 Install `tfenv` if you need to manage multiple Terraform versions across projects:
 
 ```bash
 brew install tfenv
-tfenv install 1.8.5
-tfenv use 1.8.5
+tfenv install 1.17.2
+tfenv use 1.17.2
 ```
 
 
 ```text title="Expected output"
-==> Downloading https://github.com/tfutils/tfenv/releases/download/v3.0.1/tfenv-v3.0.1.tar.gz
-==> Downloading https://mirrors.aliyun.com/homebrew/bottles/tfenv-3.0.1.arm64_macos.bottle.tar.gz
-==> Installing tfenv
-==> Pouring tfenv-3.0.1.arm64_macos.bottle.tar.gz
-🍺  /opt/homebrew/Cellar/tfenv/3.0.1: 47 files, 398KB
-Installing Terraform v1.8.5
-Downloading release notes from https://releases.hashicorp.com/terraform/1.8.5/
-######################################################################## 100.0%
-Downloading Terraform v1.8.5 for darwin_arm64
-######################################################################## 100.0%
-Unzipping /Users/admin/.tfenv/versions/1.8.5/terraform
-Installing v1.8.5
-Switching to v1.8.5
+Output varies; see https://github.com/tfutils/tfenv
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `tfenv: command not found` | Add `/opt/homebrew/bin` to your `$PATH` or restart your shell after installation. |
-    | `Error: terraform v1.8.5 not found in remote` | Verify the version exists on releases.hashicorp.com or use `tfenv list-remote` to see available versions. |
+    | `Error: terraform v1.17.2 not found in remote` | Verify the version exists on releases.hashicorp.com or use `tfenv list-remote` to see available versions. |
     | `permission denied: /Users/admin/.tfenv/versions` | Run `mkdir -p ~/.tfenv/versions` and ensure your user owns the directory with `chmod 755`. |
 ---
 
@@ -206,7 +160,7 @@ Remote state enables team collaboration, state locking, and auditability. Never 
 
 **AWS S3 backend:**
 
-First, create the S3 bucket and DynamoDB lock table (one-time setup):
+First, create the S3 bucket (one-time setup). The DynamoDB table is only needed for the deprecated DynamoDB locking; with `use_lockfile = true` (Terraform 1.11+) Terraform locks state with an S3 object ([S3 backend](https://developer.hashicorp.com/terraform/language/backend/s3)):
 
 ```bash
 aws s3api create-bucket \
@@ -217,6 +171,7 @@ aws s3api put-bucket-versioning \
     --bucket tf-state-prod-<account-id> \
     --versioning-configuration Status=Enabled
 
+# Only if you still use deprecated DynamoDB locking:
 aws dynamodb create-table \
     --table-name tf-state-lock \
     --attribute-definitions AttributeName=LockID,AttributeType=S \
@@ -259,7 +214,7 @@ terraform {
     bucket         = "tf-state-prod-<account-id>"
     key            = "infra/terraform.tfstate"
     region         = "us-east-1"
-    dynamodb_table = "tf-state-lock"
+    use_lockfile   = true   # S3 native locking; dynamodb_table is deprecated
     encrypt        = true
   }
 }
@@ -339,7 +294,6 @@ az storage container create \
     |---|---|
     | `ResourceGroupNotFound: Resource group 'rg-platform-terraform' could not be found.` | Create the resource group first with `az group create --name rg-platform-terraform --location eastus`. |
     | `StorageAccountAlreadyTaken: The storage account named 'tfstateprod<suffix>' is already taken.` | Replace `<suffix>` with a unique numeric or alphanumeric string (storage account names must be globally unique). |
-    **`AuthorizationFailed: The client 'user@example.com' with object id 'xxx' does not have authorization to perform action 'Microsoft.Storage/storageAccounts/write' over scope '/subscriptions/xxx/resourceGroups/
 In `main.tf`:
 
 ```hcl
@@ -378,7 +332,7 @@ You may now begin working with Terraform. Try running "terraform plan" next.
     |---|---|
     | `Error: error reading the backend configuration: unsupported argument "region"` | Remove or correct the invalid argument in your backend block in the Terraform configuration. |
     | `Error: Failed to download module: error downloading "git::https://github.com/org/repo.git": git not found in PATH` | Install git on your system or add it to your PATH environment variable. |
-On success: `Backend "s3" (or "azurerm") initialised successfully.`
+On success, init prints `Successfully configured the backend "s3"!` (or `"azurerm"`) and `Terraform has been successfully initialized!` (https://developer.hashicorp.com/terraform/cli/commands/init).
 
 ---
 
@@ -583,27 +537,8 @@ terraform validate
 
 
 ```text title="Expected output"
-Initializing the backend...
-
-Initializing provider plugins...
-- Finding latest version of hashicorp/aws...
-- Installing hashicorp/aws v5.38.0...
-- Installed hashicorp/aws v5.38.0 (signed by HashiCorp)
-
-Terraform has been successfully initialized!
-
-You may now begin working with Terraform. Try running "terraform plan" next.
-
-Providers required by configuration:
-
-Provider                  Version
---------                  -------
-hashicorp/aws             5.38.0
-
-Terraform v1.7.2
-on linux_amd64
-
-Your configuration is valid.
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/providers and https://developer.hashicorp.com/terraform/cli/commands/validate
+A valid configuration prints "Success! The configuration is valid."
 ```
 
 !!! warning "Common errors"
@@ -628,16 +563,14 @@ terraform workspace new prod
 
 
 ```text title="Expected output"
-Created and switched to workspace "dev"
-Created and switched to workspace "staging"
-Created and switched to workspace "prod"
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/workspace/new
+Each command prints: Created and switched to workspace "<name>"!
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `Error: Workspace "dev" already exists` | Delete the existing workspace with `terraform workspace delete dev` or use `terraform workspace select dev` to switch to it instead. |
-    | `Error: Invalid workspace name "dev-test"` | Use only alphanumeric characters, hyphens, and underscores in workspace names; rename to a valid format like `dev_test`. |
 List workspaces:
 
 ```bash
@@ -646,10 +579,10 @@ terraform workspace list
 
 
 ```text title="Expected output"
-default
+  default
+  dev
 * prod
   staging
-  dev
 ```
 
 !!! warning "Common errors"
@@ -665,7 +598,8 @@ terraform workspace select prod
 
 
 ```text title="Expected output"
-(no output — command completes silently)
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/workspace/select
+Switched to workspace "prod".
 ```
 
 !!! warning "Common errors"
@@ -732,7 +666,7 @@ instance_ip = "10.42.8.15"
     |---|---|
     | `Error: error reading envs/prod.tfvars: open envs/prod.tfvars: no such file or directory` | Verify the tfvars file path is correct and the file exists in the working directory. |
     | `Error: Insufficient IAM permissions to perform: ec2:RunInstances` | Ensure the AWS credentials in use have the required IAM policies attached for the resources being created. |
-    | `Error: resource already exists in state` | Run `terraform refresh` to sync the state file with actual infrastructure, or manually remove the conflicting resource from state. |
+    | `Error: resource already exists in state` | The object already exists: bring it under management with an `import` block or `terraform import` instead of creating it (https://developer.hashicorp.com/terraform/language/import). To sync state with real infrastructure use `terraform apply -refresh-only` (`terraform refresh` is deprecated). |
 ---
 
 ## Set Up CI/CD Integration
@@ -763,7 +697,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: 1.8.5
+          terraform_version: 1.17.2
       - run: terraform init
         working-directory: infra
       - run: terraform plan -out=tfplan
@@ -776,7 +710,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: 1.8.5
+          terraform_version: 1.17.2
       - run: terraform init
         working-directory: infra
       - run: terraform apply -auto-approve
@@ -816,7 +750,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: 1.8.5
+          terraform_version: 1.17.2
       - run: terraform init
         working-directory: infra
       - name: Check for drift

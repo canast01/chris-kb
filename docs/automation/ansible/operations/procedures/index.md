@@ -9,7 +9,7 @@ description: "Ansible operational procedures: deploying playbooks, managing inve
 <div class="kb-summary">
 Ansible operational procedures: deploying playbooks, managing inventory sources, rotating vault passwords, and promoting changes from dev to production environments.
 
-*Applies to: Ansible 2.14+*
+*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 
 ---
@@ -144,33 +144,7 @@ ansible-playbook site.yml --check --diff
 
 
 ```text title="Expected output"
-PLAY [all] *********************************************************************
-
-TASK [Gathering Facts] *********************************************************
-ok: [web01.prod.local]
-ok: [web02.prod.local]
-ok: [db01.prod.local]
-
-TASK [Apply configuration] *****************************************************
-changed: [web01.prod.local]
-changed: [web02.prod.local]
-ok: [db01.prod.local]
-
-PLAY RECAP *********************************************************************
-web01.prod.local           : ok=8    changed=2    unreachable=0    failed=0
-web02.prod.local           : ok=8    changed=2    unreachable=0    failed=0
-db01.prod.local            : ok=7    changed=0    unreachable=0    failed=0
-
-playbook: site.yml
-  play #1 (all): all	TAGS: []
-    tasks:
-      config	TAGS: [config]
-      deploy	TAGS: [deploy]
-      packages	TAGS: [packages]
-      security	TAGS: [config,security]
-
-[CHECK] [DRY RUN] will change: [web01.prod.local]
-changed: [web01.prod.local] (dry run)
+Output varies; see https://docs.ansible.com/ansible/latest/cli/ansible-playbook.html (`--list-tags`: "list all available tags")
 ```
 
 !!! warning "Common errors"
@@ -629,10 +603,12 @@ Ansible resolves variable conflicts using a strict precedence order. Higher numb
 | 4 | Inventory host_vars/hostname |
 | 5 | Play `vars:` block |
 | 6 | `vars_files:` |
-| 7 | `include_vars` |
-| 8 | `set_fact` / `register` |
-| 9 | `vars/main.yml` in a role |
+| 7 | `vars/main.yml` in a role |
+| 8 | `include_vars` |
+| 9 | `set_fact` / `register` |
 | 10 (highest) | `-e` / `--extra-vars` on CLI |
+
+Simplified; the full 22-level order is in the [variable precedence list](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_variables.html).
 
 ### Defining and Using Variables
 
@@ -725,7 +701,7 @@ Ansible facts are automatically gathered variables about managed hosts:
     msg: "{{ ansible_distribution }} {{ ansible_distribution_version }}"
 
 - name: Set timezone based on datacenter
-  ansible.builtin.timezone:
+  community.general.timezone:
     name: "Europe/Athens"
   when: ansible_hostname | regex_search('^dc1')
 ```

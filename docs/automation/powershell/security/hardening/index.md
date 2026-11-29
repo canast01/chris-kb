@@ -9,7 +9,7 @@ description: "PowerShell hardening: Set-ExecutionPolicy AllSigned, ScriptBlock l
 <div class="kb-summary">
 PowerShell hardening: `Set-ExecutionPolicy AllSigned`, ScriptBlock logging, module logging, AMSI integration, and PowerShell 7 constrained language mode enforcement.
 
-*Applies to: PowerShell 7.x*
+*Applies to: PowerShell 7.6 (LTS) and 7.7*
 </div>
 
 ---
@@ -61,13 +61,16 @@ moduleAllow -> siem
 
 ```powershell
 # Enable script block logging (logs all script blocks to the event log)
-# Registry path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging
-$regPath = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging'
+# PowerShell 7 policy key: HKLM:\SOFTWARE\Policies\Microsoft\PowerShellCore\ScriptBlockLogging
+# (Windows PowerShell 5.1 uses HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging)
+# PowerShell 7 must have its event provider registered once: & "$PSHOME\RegisterManifest.ps1"
+$regPath = 'HKLM:\SOFTWARE\Policies\Microsoft\PowerShellCore\ScriptBlockLogging'
 New-Item -Path $regPath -Force | Out-Null
 Set-ItemProperty -Path $regPath -Name EnableScriptBlockLogging -Value 1
 
-# View PowerShell script block events
-Get-WinEvent -LogName 'Microsoft-Windows-PowerShell/Operational' |
+# View PowerShell 7 script block events
+# (Windows PowerShell 5.1 logs to 'Microsoft-Windows-PowerShell/Operational')
+Get-WinEvent -LogName 'PowerShellCore/Operational' |
     Where-Object { $_.Id -eq 4104 } | Select-Object -First 20 TimeCreated, Message
 ```
 

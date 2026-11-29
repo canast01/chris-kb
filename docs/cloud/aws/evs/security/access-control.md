@@ -9,7 +9,7 @@ description: "AWS IAM permissions for EVS cluster management, vSphere RBAC roles
 <div class="kb-summary">
 AWS IAM permissions for EVS cluster management, vSphere RBAC roles for VMs and infrastructure, SDDC Manager roles, and least-privilege design principles.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 ![Amazon EVS — Access Control](../../../../assets/cloud-aws-evs-security-access-control.svg)
 
@@ -52,8 +52,7 @@ AWS IAM permissions for EVS cluster management, vSphere RBAC roles for VMs and i
       "Effect": "Allow",
       "Action": [
         "evs:CreateEnvironmentHost",
-        "evs:DeleteEnvironmentHost",
-        "evs:UpdateEnvironment"
+        "evs:DeleteEnvironmentHost"
       ],
       "Resource": "arn:aws:evs:us-east-1:123456789:environment/env-xxx"
     }
@@ -71,8 +70,10 @@ aws evs list-environments
 # Create IAM role for EVS read-only access (for monitoring/ops team)
 aws iam create-role --role-name EVS-ReadOnly \
   --assume-role-policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"AWS":"arn:aws:iam::123456789012:root"},"Action":"sts:AssumeRole"}]}'
-aws iam attach-role-policy --role-name EVS-ReadOnly \
-  --policy-arn arn:aws:iam::aws:policy/AmazonEVSReadOnlyAccess
+# EVS has no AWS managed read-only policy (its only managed policy is the
+# service-linked AmazonEVSServiceRolePolicy); attach the EVSReadOnly JSON above inline
+aws iam put-role-policy --role-name EVS-ReadOnly \
+  --policy-name EVSReadOnly --policy-document file://evs-readonly.json
 ```
 
 
@@ -82,22 +83,8 @@ aws iam attach-role-policy --role-name EVS-ReadOnly \
     "Account": "123456789012",
     "Arn": "arn:aws:iam::123456789012:user/evs-admin"
 }
-{
-    "environments": [
-        {
-            "environmentId": "env-0a1b2c3d4e5f6g7h8",
-            "name": "production-us-east-1",
-            "status": "ACTIVE",
-            "createdAt": "2024-01-15T09:22:33Z"
-        },
-        {
-            "environmentId": "env-9i8j7k6l5m4n3o2p1",
-            "name": "staging-us-west-2",
-            "status": "ACTIVE",
-            "createdAt": "2024-01-10T14:45:12Z"
-        }
-    ]
-}
+(list-environments output varies: an "environmentSummaries" list —
+ see https://docs.aws.amazon.com/cli/latest/reference/evs/list-environments.html)
 {
     "Role": {
         "Path": "/",
@@ -108,13 +95,13 @@ aws iam attach-role-policy --role-name EVS-ReadOnly \
         "AssumeRolePolicyDocument": "%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22AWS%22%3A%22arn%3Aaws%3Aiam%3A%3A123456789012%3Aroot%22%7D%2C%22Action%22%3A%22sts%3AAssumeRole%22%7D%5D%7D"
     }
 }
-(no output — command completes silently)
+(put-role-policy: no output)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (AccessDenied) when calling the ListEnvironments operation: User: arn:aws:iam::123456789012:user/evs-admin is not authorized to perform: evs:ListEnvironments` | Attach the `AmazonEVSFullAccess` or `AmazonEVSReadOnlyAccess` policy to the IAM user or role. |
+    | `AccessDeniedException` from ListEnvironments | Grant `evs:ListEnvironments` (for example with the EVSReadOnly policy above); AWS publishes no `AmazonEVSFullAccess`/`AmazonEVSReadOnlyAccess` managed policy ([AWS managed policies for Amazon EVS](https://docs.aws.amazon.com/evs/latest/userguide/security-iam-awsmanpol.html)). |
     | `An error occurred (EntityAlreadyExists) when calling the CreateRole operation: Role with name EVS-ReadOnly already exists` | Use `aws iam delete-role --role-name EVS-ReadOnly` first, or choose a different role name. |
     | `An error occurred (MalformedPolicyDocument) when calling the CreateRole operation: Invalid principal in AssumeRolePolicyDocument` | Replace the hardcoded account ID `123456789012` with your actual AWS account ID from `aws sts get-caller-identity`. |
 ## IAM Policy Design
@@ -131,7 +118,7 @@ Scope IAM permissions to a specific environment ARN using a condition key. This 
       "Sid": "EVSClusterManagement",
       "Effect": "Allow",
       "Action": [
-        "evs:DescribeEnvironment",
+        "evs:GetEnvironment",
         "evs:CreateEnvironmentHost",
         "evs:DeleteEnvironmentHost",
         "evs:ListEnvironmentHosts"

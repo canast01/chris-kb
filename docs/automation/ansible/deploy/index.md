@@ -11,7 +11,7 @@ description: "Step-by-step guide to installing Ansible, configuring inventory an
 <div class="kb-summary">
 Step-by-step guide to installing Ansible, configuring inventory and SSH authentication, testing connectivity, and running your first playbook.
 
-*Applies to: Ansible 2.14+*
+*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 
 ```d2
@@ -67,15 +67,7 @@ apt install ansible
 
 
 ```text title="Expected output"
-Collecting ansible
-  Downloading ansible-2.10.7-py3-none-any.whl (24.3 MB)
-     |████████████████████████████████| 24.3 MB 2.3 MB/s
-Collecting jinja2>=2.11
-  Downloading Jinja2-3.1.2-py3-none-any.whl (133 kB)
-Collecting PyYAML>=5.3.1
-  Downloading PyYAML-6.0-cp39-cp39-linux_x86_64.whl (615 kB)
-Installing collected packages: MarkupSafe, jinja2, PyYAML, ansible
-Successfully installed ansible-2.10.7 jinja2-3.1.2 PyYAML-6.0 MarkupSafe-2.1.1
+Output varies; see https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html (current community package: ansible 15.0.0 on ansible-core 2.22, https://pypi.org/project/ansible/15.0.0/)
 ```
 
 !!! warning "Common errors"
@@ -91,12 +83,7 @@ ansible --version
 
 
 ```text title="Expected output"
-ansible 2.10.7
-  config file = /etc/ansible/ansible.cfg
-  configured module search path = ['/root/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']
-  module cache = /root/.ansible/cache/ansible_plugins
-  executable location = /usr/bin/ansible
-  python version = 3.9.13 (default, Nov 14 2022, 09:47:41) [GCC 9.4.0]
+Output varies; see https://docs.ansible.com/ansible/latest/cli/ansible.html
 ```
 
 !!! warning "Common errors"
@@ -284,7 +271,7 @@ staging-app-01 | UNREACHABLE! => {
     | Error | Fix |
     |---|---|
     | `[WARNING]: Unable to parse /etc/ansible/hosts as an inventory source` | Verify the inventory file path is correct and readable; use `-i inventory/hosts` if the file is named explicitly. |
-    | `fatal: [prod-web-01]: FAILED! => {"msg": "Missing sudo password"}` | Add `--ask-become-pass` flag or configure passwordless sudo in your inventory file with `ansible_become_password`. |
+    | `fatal: [prod-web-01]: FAILED! => {"msg": "Missing sudo password"}` | Add the `-K` / `--ask-become-pass` flag, configure passwordless sudo, or set `ansible_become_password` (vault-encrypted) in inventory. |
     | `[prod-db-01]: UNREACHABLE! => ... Connection timed out` | Check network connectivity and SSH access to the host; verify firewall rules allow port 22 and the host is online. |
 All hosts should return `"pong"`.
 
@@ -299,7 +286,8 @@ remote_user        = ansible
 private_key_file   = ~/.ssh/id_ed25519
 host_key_checking  = False
 retry_files_enabled = False
-stdout_callback    = yaml
+stdout_callback    = ansible.builtin.default
+callback_result_format = yaml
 
 [privilege_escalation]
 become       = True
@@ -481,7 +469,7 @@ kubernetes.core               2.4.0
     | Error | Fix |
     |---|---|
     | `[WARNING]: Unable to parse /home/ansible/.ansible/collections/ansible_collections as an installed collection` | Ensure the collections directory exists and has proper read permissions with `chmod 755 ~/.ansible/collections/ansible_collections`. |
-    | `[ERROR]: Ansible collections not found in expected paths` | Install collections using `ansible-galaxy collection install -r requirements.yml` or verify `ANSIBLE_COLLECTIONS_PATHS` environment variable is set correctly. |
+    | `[ERROR]: Ansible collections not found in expected paths` | Install collections using `ansible-galaxy collection install -r requirements.yml` or verify `ANSIBLE_COLLECTIONS_PATH` environment variable is set correctly. |
 ## Configure Ansible Vault for Secrets
 
 Never store plaintext passwords or API keys in playbooks or inventory. Use Ansible Vault to encrypt sensitive values.

@@ -9,7 +9,7 @@ description: "Standards reference covering Job Naming Convention, Retention Sche
 <div class="kb-summary">
 Standards reference covering Job Naming Convention, Retention Schedule, Backup Job Configuration Standards, Encryption Standard, Proxy Standards and 3 more sections.
 
-*Applies to: Veeam Backup & Replication 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
 ```d2
@@ -79,15 +79,15 @@ Algorithm: AES-256.
 | Setting | Standard |
 |---|---|
 | Minimum proxies per site | 2 (redundancy + parallel capacity) |
-| Transport mode preference | Hot-add (SAN) > Direct NFS > NBD |
-| Max concurrent tasks per proxy | vCPU count / 2 (default) |
+| Transport mode preference | Direct storage access (SAN / Direct NFS) > Virtual appliance (HotAdd) > Network (NBD) |
+| Max concurrent tasks per proxy | Auto-calculated; Veeam example: 8 tasks for 4 cores, 16 for 8 cores |
 | Proxy OS | Windows Server 2022 or RHEL 8+ (Linux proxy) |
 
 ## Repository Standards
 
 | Repository Type | Use Case | Performance Target |
 |---|---|---|
-| Linux hardened (immutable) | Primary onsite backup | XFS or ReFS; 10 GbE minimum |
+| Linux hardened (immutable) | Primary onsite backup | XFS (block cloning); 10 GbE minimum |
 | NFS/SMB share | Secondary onsite storage | Dedicated NAS volume; 10 GbE |
 | S3-compatible (SOBR capacity) | Long-term / archival | Glacier-class for yearly; Standard for monthly |
 
@@ -101,8 +101,8 @@ Algorithm: AES-256.
   "height": 180,
   "data": {
     "values": [
-      {"scale": "<100 VMs",     "metric": "vCPU",    "val": 4},
-      {"scale": "<100 VMs",     "metric": "RAM (GB)", "val": 8},
+      {"scale": "<100 VMs",     "metric": "vCPU",    "val": 8},
+      {"scale": "<100 VMs",     "metric": "RAM (GB)", "val": 16},
       {"scale": "100–500 VMs",  "metric": "vCPU",    "val": 8},
       {"scale": "100–500 VMs",  "metric": "RAM (GB)", "val": 16},
       {"scale": "500–2000 VMs", "metric": "vCPU",    "val": 16},
@@ -134,9 +134,11 @@ Algorithm: AES-256.
 
 | Scale | Backup Server | Proxies per Site |
 |---|---|---|
-| < 100 VMs | 4 vCPU, 8 GB RAM | 1–2 |
+| < 100 VMs | 8 vCPU, 16 GB RAM (Veeam minimum) | 1–2 |
 | 100–500 VMs | 8 vCPU, 16 GB RAM | 2–4 |
-| 500–2,000 VMs | 16 vCPU, 32 GB RAM (+ full SQL) | 4–8 |
+| 500–2,000 VMs | 16 vCPU, 32 GB RAM (+ dedicated database instance) | 4–8 |
+
+Veeam minimum for a v13 backup server: 8 cores (vCPUs) and 16 GB RAM plus 500 MB RAM per concurrent job ([system requirements](https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements_backup_server.html)).
 
 ## Instant VM Recovery RTO Targets
 

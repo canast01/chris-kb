@@ -9,7 +9,7 @@ description: "Operational scripts for EVS: daily health check, host add/remove w
 <div class="kb-summary">
 Operational scripts for EVS: daily health check, host add/remove workflow, vSAN capacity report, HCX migration status tracker, safe host removal, VCF password rotation, and capacity reporting.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 ![Amazon EVS — Scripts](../../../../assets/cloud-aws-evs-operations-scripts.svg)
 
@@ -52,12 +52,12 @@ echo "=== EVS Health Check $(date +%F) ==="
 echo ""
 echo "[AWS EVS Cluster]"
 STATE=$(aws evs get-environment --environment-id "$ENV_ID" \
-  --query 'environment.state' --output text 2>/dev/null)
+  --query 'environment.environmentState' --output text 2>/dev/null)
 [[ "$STATE" == "CREATED" ]] && echo "  [OK]  Cluster state: $STATE" \
   || echo "  [FAIL] Cluster state: $STATE (expected CREATED)"; ((STATE == "CREATED")) && PASS++ || FAIL++
 
 HOST_STATES=$(aws evs list-environment-hosts --environment-id "$ENV_ID" \
-  --query 'hostSummaries[*].state' --output text 2>/dev/null)
+  --query 'environmentHosts[*].hostState' --output text 2>/dev/null)
 FAILED_HOSTS=$(echo "$HOST_STATES" | tr ' ' '\n' | grep -cv "^CREATED$" || true)
 [[ "$FAILED_HOSTS" -eq 0 ]] && echo "  [OK]  All hosts CREATED" \
   || echo "  [FAIL] $FAILED_HOSTS host(s) not in CREATED state"
@@ -182,7 +182,7 @@ Automates the safe host removal sequence. Refuses to proceed if vSAN has outstan
 set -euo pipefail
 
 ENV_ID="${EVS_ENV_ID:?Set EVS_ENV_ID}"
-HOST_ID="${EVS_HOST_ID:?Set EVS_HOST_ID}"
+HOST_NAME="${EVS_HOST_NAME:?Set EVS_HOST_NAME (EVS hostName of the host to remove)}"
 VCENTER="${VCENTER_HOST:?Set VCENTER_HOST}"
 VCENTER_USER="${VCENTER_USER:-administrator@vsphere.local}"
 VCENTER_PASS="${VCENTER_PASSWORD:?Set VCENTER_PASSWORD}"
@@ -237,9 +237,9 @@ verify_host_gone() {
   while [[ $elapsed -lt $max_wait ]]; do
     local state
     state=$(aws evs list-environment-hosts --environment-id "$ENV_ID" \
-      --query "hostSummaries[?hostId=='${HOST_ID}'].state" --output text 2>/dev/null)
+      --query "environmentHosts[?hostName=='${HOST_NAME}' && hostState!='DELETED'].hostState" --output text 2>/dev/null)
     if [[ -z "$state" ]]; then
-      echo "  Host ${HOST_ID} is no longer in the host list."
+      echo "  Host ${HOST_NAME} is no longer in the host list."
       return 0
     fi
     echo "    [$(date +%T)] Host state: ${state}"
@@ -250,14 +250,14 @@ verify_host_gone() {
   return 1
 }
 
-echo "=== EVS Host Removal: ${HOST_ID} ==="
+echo "=== EVS Host Removal: ${HOST_NAME} ==="
 echo ""
 
 echo "[Step 1] Pre-check: verifying minimum host count..."
 HOST_COUNT=$(aws evs list-environment-hosts --environment-id "$ENV_ID" \
-  --query 'length(hostSummaries)' --output text)
-if [[ "$HOST_COUNT" -le 3 ]]; then
-  echo "  ERROR: Only ${HOST_COUNT} host(s) in cluster. Cannot remove — minimum is 3 remaining."
+  --query 'length(environmentHosts)' --output text)
+if [[ "$HOST_COUNT" -le 4 ]]; then
+  echo "  ERROR: Only ${HOST_COUNT} host(s) in cluster. Cannot remove — keep at least 4 (VCF/vSAN quorum)."
   exit 1
 fi
 echo "  Host count: ${HOST_COUNT} (will be $((HOST_COUNT - 1)) after removal — OK)"
@@ -281,10 +281,10 @@ echo "[Step 4] Waiting for vSAN evacuation to complete..."
 poll_bytes_to_sync
 
 echo ""
-echo "[Step 5] Deleting host via AWS EVS API..."
+echo "[Step 5] Deleting host via AWS EVS API (decommission it in SDDC Manager first)..."
 aws evs delete-environment-host \
   --environment-id "$ENV_ID" \
-  --host-id "$HOST_ID"
+  --host-name "$HOST_NAME"
 echo "  delete-environment-host submitted."
 
 echo ""
@@ -294,60 +294,23 @@ verify_host_gone
 echo ""
 echo "[Step 7] Remaining hosts in cluster:"
 aws evs list-environment-hosts --environment-id "$ENV_ID" \
-  --query 'hostSummaries[*].[hostId,hostName,state]' --output table
+  --query 'environmentHosts[*].[hostName,hostState]' --output table
 
 echo ""
 echo "=== Host removal complete ==="
 ```
 
 
-```text title="Expected output"
-=== EVS Host Removal: host-0a7f3c2e1b9d4k5m ===
-
-[Step 1] Pre-check: verifying minimum host count...
-  Host count: 5 (will be 4 after removal — OK)
-
-[Step 2] Pre-check: verifying vSAN BytesToSync is 0...
-  BytesToSync=0 — vSAN is healthy.
-
-[Step 3] Entering maintenance mode with vSAN full data evacuation...
-  Putting esx-prod-04.corp.local into maintenance mode with vSAN full data evacuation...
-Maintenance mode requested.
-
-[Step 4] Waiting for vSAN evacuation to complete...
-  Polling vSAN BytesToSync (timeout: 7200s)...
-    [14:32:18] BytesToSync=847293456
-    [14:33:18] BytesToSync=612847293
-    [14:34:18] BytesToSync=389472015
-    [14:35:18] BytesToSync=0
-  vSAN evacuation complete.
-
-[Step 5] Deleting host via AWS EVS API...
-  delete-environment-host submitted.
-
-[Step 6] Waiting for host to be removed from EVS list...
-  Waiting for host to disappear from EVS host list...
-    [14:36:12] Host state: DELETING
-    [14:36:42] Host state: DELETING
-  Host host-0a7f3c2e1b9d4k5m is no longer in the host list.
-
-[Step 7] Remaining hosts in cluster:
----------------------------------
-hostId                      hostName              state
----------------------------------
-host-1b8e4d9f2c6a3k7p       esx-prod-01.corp.local  RUNNING
-host-2c9f5e0g3d7b4l8q       esx-prod-02.corp.local  RUNNING
-host-3d0g6f1h4e8c5m9r       esx-prod-03.corp.local  RUNNING
-host-4e1h7g2i5f9d6n0s       esx-prod-05.corp.local  RUNNING
----------------------------------
-
-=== Host removal complete ===
+```text
+Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/evs-env-delete-host.html
+(the script prints each step; during deletion hostState shows DELETING, then the host
+ disappears or shows DELETED; the final table lists the remaining hostName/hostState rows)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `ERROR: Only 3 host(s) in cluster. Cannot remove — minimum is 3 remaining.` | Ensure the cluster has at least 4 hosts before attempting removal, or add additional hosts first. |
+    | `ERROR: Only 4 host(s) in cluster. Cannot remove — keep at least 4 (VCF/vSAN quorum).` | Add a host first; EVS-deployed environments start with the four hosts VCF needs for vSAN quorum ([Size your environment](https://docs.aws.amazon.com/evs/latest/userguide/plan-sizing.html)). |
     | `ERROR: vSAN BytesToSync=2147483648. Cluster has outstanding resync data.` | Wait for vSAN rebalancing to complete by monitoring the cluster health in vCenter before retrying the removal. |
     | `Connect-VIServer : Cannot find a vCenter Server system at '${VCENTER}'.` | Verify the VCENTER_HOST environment variable is set to a valid vCenter hostname/IP and is reachable from the host running this script. |
 ## vcf-password-rotate.sh
@@ -538,7 +501,7 @@ print_section() {
 
 get_aws_hosts() {
   aws evs list-environment-hosts --environment-id "$ENV_ID" \
-    --query 'hostSummaries[*].[hostName,instanceType,state]' \
+    --query 'environmentHosts[*].[hostName,instanceType,hostState]' \
     --output table
 }
 
@@ -604,11 +567,8 @@ echo "  Generated: $(date)"
   AWS Host Inventory
 ================================================================
 
-hostName                instanceType    state
-----------------------  --------------  -------
-evs-host-01.aws.local   m5.4xlarge      RUNNING
-evs-host-02.aws.local   m5.4xlarge      RUNNING
-evs-host-03.aws.local   m5.4xlarge      RUNNING
+(host inventory output varies: one row per host with a bare-metal instanceType such as
+ i4i.metal and hostState CREATED; see https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html)
 
 ================================================================
   vSAN Storage Capacity

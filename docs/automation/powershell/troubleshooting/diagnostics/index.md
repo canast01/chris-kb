@@ -11,7 +11,7 @@ description: "PowerShell diagnostic techniques: inspect the $Error automatic var
 <div class="kb-summary">
 PowerShell diagnostic techniques: inspect the $Error automatic variable for exception type and stack trace, enable Set-PSDebug -Trace 2 or Trace-Command for targeted subsystem tracing, capture a full transcript log to reproduce failures, diagnose WinRM connectivity issues with Test-WSMan and winrm enumerate, check execution policy at every scope, and collect a PS environment diagnostic snapshot for escalation.
 
-*Applies to: PowerShell 7.x / Windows PowerShell 5.1*
+*Applies to: PowerShell 7.6 (LTS) and 7.7 · Windows PowerShell 5.1*
 </div>
 
 ```d2
@@ -79,7 +79,7 @@ step_6_collect_diagnostic_bundle -> resolution
 ## Before you begin
 
 - **Access:** Terminal on the affected workstation or automation server; admin rights for execution policy changes and module installation; target system credentials for WinRM issues
-- **Gather first:** the exact error message (`$Error[0].Message`), the script name and line number (`$Error[0].InvocationInfo`), and whether the issue occurs on a specific system only or all targets
+- **Gather first:** the exact error message (`$Error[0].Exception.Message`), the script name and line number (`$Error[0].InvocationInfo`), and whether the issue occurs on a specific system only or all targets
 - **Scope:** confirm whether the error occurs locally or only during remoting — `Test-WSMan -ComputerName <target>` confirms basic WinRM connectivity without triggering auth
 
 ---
@@ -90,9 +90,10 @@ step_6_collect_diagnostic_bundle -> resolution
 # Most recent error — full detail
 $Error[0] | Format-List *
 
-# Inner exception (for wrapped .NET exceptions)
-$Error[0].InnerException
-$Error[0].InnerException.Message
+# Inner exception (for wrapped .NET exceptions) — ErrorRecord has no InnerException;
+# it lives on the Exception object
+$Error[0].Exception.InnerException
+$Error[0].Exception.InnerException.Message
 
 # Stack trace at the point of error
 $Error[0].ScriptStackTrace
@@ -112,7 +113,8 @@ Get-Error
 ## Step 2 — Enable trace logging
 
 ```powershell
-# Trace every line executed (Trace 1 = calls only, Trace 2 = + variable values)
+# Trace script execution (Trace 1 = each line as it runs; Trace 2 = lines plus
+# variable assignments, function calls, and script calls)
 Set-PSDebug -Trace 2
 .\MyScript.ps1
 Set-PSDebug -Off   # disable when done
@@ -152,7 +154,7 @@ Trace-Command -Name Modules -Expression {
 # Write trace to file
 Trace-Command -Name ParameterBinding -Expression {
     Set-Widget -Name 'widget-01' -Priority 5
-} -FilePath C:\Logs\trace.log -FileAppend
+} -FilePath C:\Logs\trace.log
 ```
 
 Available trace sources:
@@ -162,7 +164,6 @@ Available trace sources:
 | `CommandDiscovery` | How commands are resolved |
 | `ParameterBinding` | Parameter matching and conversion |
 | `Modules` | Module load, import, export |
-| `PipelineProcessor` | Pipeline object flow |
 | `TypeConversion` | .NET type coercion |
 | `ETS` | Extended Type System operations |
 
@@ -188,8 +189,10 @@ Stop-Transcript
 For production environments, enforce transcript logging centrally:
 
 ```text
-Computer Configuration → Administrative Templates → Windows Components →
-Windows PowerShell → Turn on PowerShell Transcription
+Computer Configuration → Administrative Templates → PowerShell Core →
+Turn on PowerShell Transcription
+  (Windows PowerShell 5.1: Administrative Templates → Windows Components →
+   Windows PowerShell → Turn on PowerShell Transcription)
   → Enable: Yes
   → Output Directory: \\fileserver\logs\pstranscripts\%COMPUTERNAME%
   → Include invocation headers: Yes
@@ -199,10 +202,12 @@ Windows PowerShell → Turn on PowerShell Transcription
 
 ```powershell
 # Enable script block logging — captures deobfuscated code before execution
-$path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging'
+# PowerShell 7 policy key (Windows PowerShell 5.1 uses ...\Microsoft\Windows\PowerShell\ScriptBlockLogging)
+$path = 'HKLM:\SOFTWARE\Policies\Microsoft\PowerShellCore\ScriptBlockLogging'
 New-Item $path -Force | Out-Null
 Set-ItemProperty $path -Name EnableScriptBlockLogging -Value 1
-# Logged to: Windows Event Log → Microsoft-Windows-PowerShell/Operational (Event ID 4104)
+# Logged to: PowerShellCore/Operational (Event ID 4104) for PowerShell 7;
+# Microsoft-Windows-PowerShell/Operational for Windows PowerShell 5.1
 ```
 
 ---
@@ -258,7 +263,7 @@ Get-ExecutionPolicy -List
 
 # Check why a script is blocked
 Get-Item .\MyScript.ps1 | Get-AuthenticodeSignature
-(Get-Item .\MyScript.ps1).Attributes   # Look for Zone.Identifier alternate data stream
+Get-Item .\MyScript.ps1 -Stream Zone.Identifier   # present = file is marked as downloaded
 
 # Unblock a downloaded script (removes Zone.Identifier ADS)
 Unblock-File -Path .\MyScript.ps1
@@ -336,7 +341,7 @@ Get-PSEnvironmentDiagnostics
 | Source | Path / Command | What to look for |
 |---|---|---|
 | Transcript | `C:\Logs\ps-transcript-*.txt` | Full session I/O including silent errors |
-| Script block log | Windows Event Log → PowerShell/Operational (Event 4104) | Deobfuscated script content before execution |
+| Script block log | PowerShellCore/Operational (PS 7) or Microsoft-Windows-PowerShell/Operational (PS 5.1), Event 4104 | Deobfuscated script content before execution |
 | WinRM event log | Windows Event Log → Microsoft-Windows-WinRM/Operational | Auth failures, listener errors |
 | Trace output | `C:\Logs\trace.log` (Trace-Command -FilePath) | Per-line subsystem trace |
 | Diagnostic bundle | `$env:TEMP\ps-diag-*.txt` | PS version, modules, errors, WinRM status |

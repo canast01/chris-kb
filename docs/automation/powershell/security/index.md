@@ -9,7 +9,7 @@ description: "PowerShell hardening — execution policy, JEA, script signing, co
 <div class="kb-summary">
 PowerShell hardening — execution policy, JEA, script signing, constrained language mode, and script block logging.
 
-*Applies to: PowerShell 7.x*
+*Applies to: PowerShell 7.6 (LTS) and 7.7*
 </div>
 
 <div class="kb-grid kb-grid-3">

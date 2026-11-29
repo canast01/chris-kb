@@ -55,113 +55,76 @@ winget install Microsoft.PowerShell
 Alternatively, download the `.msi` installer from the
 [GitHub releases page](https://github.com/PowerShell/PowerShell/releases).
 
-**Linux (Debian/Ubuntu)**
+**Linux (Ubuntu)** — register the Microsoft package repository (PMC) first; Ubuntu's own
+repositories don't include PowerShell ([Install PowerShell on Ubuntu](https://learn.microsoft.com/en-us/powershell/scripting/install/install-ubuntu)).
 
 ```bash
-sudo apt install powershell
+source /etc/os-release
+curl -sSL -O https://packages.microsoft.com/config/$ID/$VERSION_ID/packages-microsoft-prod.deb
+sudo apt install ./packages-microsoft-prod.deb
+rm packages-microsoft-prod.deb
+sudo apt-get update
+sudo apt-get install -y powershell
 ```
 
-
-```text title="Expected output"
-Reading package lists... Done
-Building dependency tree... Done
-Reading state information... Done
-The following NEW packages will be installed:
-  powershell
-0 upgraded, 1 newly installed, 0 removed
-Need to get 89.2 MB of archives.
-After this operation, 312 MB of additional disk space will be used.
-Get:1 https://packages.microsoft.com/ubuntu/22.04/prod jammy/main amd64 powershell amd64 7.4.1-1.ubuntu.22.04_amd64_deb [89.2 MB]
-Fetched 89.2 MB in 12s (7.4 MB/s)
-Selecting previously unselected package powershell.
-(Reading database ... 45821 files and directories currently installed.)
-Unpacking powershell (7.4.1-1.ubuntu.22.04_amd64_deb) ...
-Setting up powershell (7.4.1-1.ubuntu.22.04_amd64_deb) ...
-Processing triggers for man-db (2.10.2-1) ...
+```text
+Output varies; see https://learn.microsoft.com/en-us/powershell/scripting/install/install-ubuntu
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `E: Unable to locate package powershell` | Add the Microsoft PowerShell repository with `curl https://packages.microsoft.com/keys/microsoft.asc | sudo apt-key add -` and `sudo add-apt-repository https://packages.microsoft.com/ubuntu/$(lsb_release -rs)/prod` before running apt install. |
+    | `E: Unable to locate package powershell` | The Microsoft repository isn't registered for this release. Install `packages-microsoft-prod.deb` as above; if no file downloads, check [packages.microsoft.com/config](https://packages.microsoft.com/config/) for your distribution and version ([Linux repository](https://learn.microsoft.com/en-us/linux/packages)). Interim Ubuntu releases aren't supported. |
     | `E: Could not open lock file /var/lib/apt/lists/lock - open (13: Permission denied)` | Run the command with `sudo` or ensure your user has passwordless sudo configured. |
-**Linux (RHEL/Fedora/Rocky)**
+
+**Linux (RHEL 8 / 9 / 10)**
 
 ```bash
-sudo dnf install powershell
+source /etc/os-release
+curl -sSL -O https://packages.microsoft.com/config/$ID/${VERSION_ID%%.*}/packages-microsoft-prod.rpm
+sudo dnf install ./packages-microsoft-prod.rpm
+rm packages-microsoft-prod.rpm
+sudo dnf install powershell -y
 ```
 
-
-```text title="Expected output"
-Last metadata expiration check: 0:12:34 ago on Thu 15 Feb 2024 14:22:18 UTC.
-Dependencies resolved.
-================================================================================
- Package                    Architecture    Version              Repository
-================================================================================
-Installing:
- powershell                 x86_64          7.4.1-1.fc39         updates
-Installing dependencies:
- icu                        x86_64          73.2-1.fc39          fedora
- krb5-libs                  x86_64          1.21.1-1.fc39        updates
- openssl-libs               x86_64          3.1.4-1.fc39         updates
-
-Transaction Summary
-================================================================================
-Install  4 Packages
-
-Total download size: 187 M
-Installed size: 521 M
-Is this ok? [y/N]: y
-Downloading Packages:
-[============================] 100%
-Running transaction
-  Preparing        :                                                      1/1
-  Installing       : icu-73.2-1.fc39.x86_64                              1/4
-  Installing       : krb5-libs-1.21.1-1.fc39.x86_64                      2/4
-  Installing       : openssl-libs-3.1.4-1.fc39.x86_64                    3/4
-  Installing       : powershell-7.4.1-1.fc39.x86_64                      4/4
-  Verifying        : powershell-7.4.1-1.fc39.x86_64                      1/4
-
-Complete!
+```text
+Output varies; see https://learn.microsoft.com/en-us/powershell/scripting/install/install-rhel
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `No match for argument: powershell` | Enable the PowerShell repository with `sudo dnf copr enable petersen/powershell` before installation. |
-    | `Error: Failed to download metadata for repo 'updates'` | Check your network connectivity and ensure your DNF cache is fresh with `sudo dnf clean all && sudo dnf makecache`. |
+    | `No match for argument: powershell` | The Microsoft repository isn't registered. Install `packages-microsoft-prod.rpm` as above, or install the `.rpm` from the GitHub release page ([Install PowerShell on RHEL](https://learn.microsoft.com/en-us/powershell/scripting/install/install-rhel)). Microsoft supports RHEL 8, 9 and 10; other RPM distributions are community-supported. |
+    | `Error: Failed to download metadata for repo` | Check your network connectivity and ensure your DNF cache is fresh with `sudo dnf clean all && sudo dnf makecache`. |
+
 **Verify**
 
 ```bash
 pwsh --version
 ```
 
-
-```text title="Expected output"
-PowerShell 7.4.1
-Copyright (c) Microsoft Corporation. All rights reserved.
-
-https://aka.ms/powershell
+```text
+Output varies (pwsh -Version displays the version of this PowerShell executable); see https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pwsh
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `pwsh: command not found` | Install PowerShell Core using your package manager (e.g., `apt install powershell` on Ubuntu or `brew install powershell` on macOS). |
+    | `pwsh: command not found` | Install PowerShell using the steps above (Linux) or the PKG package on macOS ([Install PowerShell on macOS](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-macos)). |
     | `pwsh: No such file or directory` | Verify PowerShell is in your PATH by running `which pwsh` and add the installation directory to PATH if needed. |
 ---
 
 ## Install Required Modules
 
 ```powershell
-Install-Module -Name PSWindowsUpdate, Az, VMware.PowerCLI -Scope CurrentUser -Force
+Install-Module -Name PSWindowsUpdate, Az, VCF.PowerCLI -Scope CurrentUser -Force
 ```
 
 | Module | Purpose |
 |---|---|
 | `PSWindowsUpdate` | Manage Windows Updates programmatically |
 | `Az` | Azure resource management |
-| `VMware.PowerCLI` | vSphere / ESXi automation |
+| `VCF.PowerCLI` | vSphere / ESXi automation |
 
 Verify and update:
 
@@ -190,7 +153,7 @@ code $PROFILE
 Example profile:
 
 ```powershell
-Import-Module VMware.PowerCLI
+Import-Module VCF.PowerCLI
 Import-Module Az
 Set-Alias -Name k -Value kubectl
 $env:KUBECONFIG = "$HOME/.kube/config"
@@ -216,7 +179,10 @@ Get-ExecutionPolicy -List
 
 **Enterprise (GPO):** `Computer Configuration → Administrative Templates →
 Windows Components → Windows PowerShell → Turn on Script Execution`
-→ set to `Allow local scripts and remote signed scripts`.
+→ set to `Allow local scripts and remote signed scripts`. For PowerShell 7, install the
+PowerShell Core templates (`$PSHOME\InstallPSCorePolicyDefinitions.ps1`) and set the same policy under
+`Administrative Templates → PowerShell Core`, or tick **Use Windows PowerShell Policy setting**
+([about_Group_Policy_Settings](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_group_policy_settings)).
 
 Do not use `Unrestricted` or `Bypass` in production.
 
@@ -258,13 +224,16 @@ Stop-Transcript
 ```
 
 **GPO-based logging:** `Computer Configuration → Administrative Templates →
-Windows Components → Windows PowerShell`
+PowerShell Core` (PowerShell 7) or `Windows Components → Windows PowerShell` (Windows PowerShell 5.1)
 
 Enable **Turn on Module Logging** and **Turn on PowerShell Script Block Logging**.
 
 View events in **Event Viewer**:
-`Applications and Services Logs → Microsoft → Windows → PowerShell → Operational`
-(Event ID 4103 = module log, 4104 = script block content).
+`Applications and Services Logs → PowerShellCore → Operational` for PowerShell 7 (run
+`$PSHOME\RegisterManifest.ps1` once to register the event provider), or
+`Applications and Services Logs → Microsoft → Windows → PowerShell → Operational` for Windows PowerShell 5.1
+(Event ID 4103 = module log, 4104 = script block content;
+[about_Logging_Windows](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows)).
 
 ---
 
@@ -289,8 +258,8 @@ Write-Output "PowerShell environment is ready."
 
 | Check | Expected |
 |---|---|
-| `$PSVersionTable.PSVersion` | 7.x.x |
-| `Get-Module -ListAvailable` | Az, VMware.PowerCLI present |
+| `$PSVersionTable.PSVersion` | 7.6.x (LTS) or 7.7.x |
+| `Get-Module -ListAvailable` | Az, VCF.PowerCLI present |
 | `Test-WSMan` | Returns WinRM version without error |
 | `Get-ExecutionPolicy -Scope CurrentUser` | `RemoteSigned` |
 

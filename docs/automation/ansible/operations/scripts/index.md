@@ -9,7 +9,7 @@ description: "Ansible automation scripts: wrapper scripts for playbook execution
 <div class="kb-summary">
 Ansible automation scripts: wrapper scripts for playbook execution, dynamic inventory queries, vault-encrypted credential injection, and CI/CD pipeline integration patterns.
 
-*Applies to: Ansible 2.14+*
+*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 
 ---
@@ -901,7 +901,7 @@ Run before executing a production playbook. Performs syntax check, pings all tar
 PLAYBOOK="${PLAYBOOK:?PLAYBOOK is required}"
 INVENTORY="${INVENTORY_FILE:-/etc/ansible/hosts}"
 VAULT_PASSWORD_FILE="${VAULT_PASSWORD_FILE:-}"
-REQUIRED_COLLECTIONS=("ansible.builtin" "community.general")
+REQUIRED_COLLECTIONS=("community.general")   # ansible.builtin ships with ansible-core and is not listed
 FAIL=0
 
 fail() { echo "[FAIL] $1"; FAIL=$((FAIL+1)); }
@@ -928,7 +928,7 @@ UNREACHABLE=$(echo "$RESULT" | grep -c "UNREACHABLE" || true)
 echo ""
 echo "--- Required Collections ---"
 for col in "${REQUIRED_COLLECTIONS[@]}"; do
-  ansible-galaxy collection list 2>/dev/null | grep -q "${col//.//}" \
+  ansible-galaxy collection list 2>/dev/null | grep -qE "^${col//./\\.}[[:space:]]" \
     && ok "Collection installed: $col" \
     || fail "Collection missing: $col (run: ansible-galaxy collection install $col)"
 done
@@ -971,7 +971,6 @@ Inventory: /etc/ansible/hosts
 [OK]   All hosts reachable
 
 --- Required Collections ---
-[OK]   Collection installed: ansible.builtin
 [OK]   Collection installed: community.general
 
 --- Vault Password ---
@@ -1161,12 +1160,7 @@ exit $STATUS
 
 
 ```text title="Expected output"
-=== Ansible Health Check — 2024-01-15 14:32:47 ===
-Ansible version : ansible 2.10.7
-Hosts reachable : 12  |  unreachable: 0
-Collections installed: 8
-Log errors (24h): 2
-Status: WARNING
+Output varies; see https://docs.ansible.com/ansible/latest/cli/ansible.html (the script prints the first line of `ansible --version`)
 ```
 
 !!! warning "Common errors"

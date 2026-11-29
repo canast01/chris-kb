@@ -66,25 +66,7 @@ crontab -l | grep python
 
 
 ```text title="Expected output"
-Python 3.11.7
-pip 23.3.1 from /usr/local/lib/python3.11/site-packages/pip (python 3.11)
-total 48
-drwxr-xr-x  6 admin admin  4096 Jan 15 10:22 .venv
-drwxr-xr-x 18 admin admin  4096 Jan 15 09:45 ..
--rw-r--r--  1 admin admin   102 Jan 15 10:22 pyvenv.cfg
-drwxr-xr-x  3 admin admin  4096 Jan 15 10:22 bin
-drwxr-xr-x  2 admin admin  4096 Jan 15 10:22 include
-drwxr-xr-x  3 admin admin  4096 Jan 15 10:22 lib
-requests                      2.31.0
-boto3                         1.28.45
-azure-common                  1.1.28
-vmware-vsphere-automation-sdk 1.82.1
-ansible                       2.10.17
-paramiko                       3.3.1
-No broken requirements found.
-OK
-0 2 * * * /usr/local/bin/python3 /opt/scripts/health_check.py >> /var/log/health_check.log 2>&1
-30 * * * * /usr/local/bin/python3 /opt/scripts/sync_inventory.py
+Output depends on the host; see https://pip.pypa.io/en/stable/cli/pip_check/
 ```
 
 !!! warning "Common errors"
@@ -102,7 +84,7 @@ cat .python-version
 
 
 ```text title="Expected output"
-3.11.7 (set by /home/devops/.pyenv/versions/3.11.7/bin/python)
+3.11.7 (set by /home/devops/project/.python-version)
 3.11.7
 ```
 
@@ -189,25 +171,7 @@ pip3 list --outdated
 
 
 ```text title="Expected output"
-Package                    Version
--------------------------- -----------
-pip                        23.2.1
-setuptools                 68.0.0
-wheel                      0.41.2
-requests                   2.31.0
-paramiko                   3.3.1
-pyyaml                     6.0.1
-jinja2                     3.1.2
-ansible                    2.10.7
-prometheus-client          0.17.1
-
-Package                    Version Latest Type
--------------------------- ----------- ----------- -----
-pip                        23.2.1      24.0        wheel
-setuptools                 68.0.0      69.1.0      wheel
-requests                   2.31.0      2.32.1      wheel
-paramiko                   3.3.1       3.4.0       wheel
-pyyaml                     6.0.1       6.0.2       wheel
+Output depends on installed and latest package versions; see https://pip.pypa.io/en/stable/cli/pip_list/
 ```
 
 !!! warning "Common errors"
@@ -223,12 +187,7 @@ pip3 check
 
 
 ```text title="Expected output"
-WARNING: pip is being invoked by an old script wrapper.
-This will fail in a future version of pip.
-Please see https://github.com/pip/pip/issues/5599 for advice on fixing the underlying issue.
-To avoid this problem you can invoke Python with '-m pip' instead of trying to call pip directly.
-
-(no output — all dependencies are compatible)
+No broken requirements found.
 ```
 
 !!! warning "Common errors"
@@ -236,51 +195,25 @@ To avoid this problem you can invoke Python with '-m pip' instead of trying to c
     |---|---|
     | `ERROR: pip's dependency resolver does not currently take into account all the packages that are installed with your project in order to compare their dependency versions.` | Run `pip3 install --upgrade pip` to update pip to the latest version that fully resolves dependencies. |
     | `WARNING: Ignoring invalid distribution -ip` | Remove corrupted package metadata by running `pip3 install --force-reinstall <package_name>` or clear pip cache with `rm -rf ~/.cache/pip`. |
-Any output from `pip3 check` indicates a broken dependency graph that must be resolved.
+Any output other than `No broken requirements found.` indicates a broken dependency graph that must be resolved ([pip check](https://pip.pypa.io/en/stable/cli/pip_check/)).
 
 **Audit for known CVEs**
 
 ```bash
-pip3 install safety
-safety check
+pip3 install pip-audit
+pip-audit
 ```
 
 
 ```text title="Expected output"
-Collecting safety
-  Downloading safety-2.3.5-py2.py3-none-any.whl (33.2 MB)
-     |████████████████████████████████| 33.2 MB 2.3 MB/s
-Installing collected packages: safety
-Successfully installed safety-2.3.5
-╒════════════════════════════════════════════════════════════════════════════╕
-│                                                                                                       │
-│                       /$$$$$$            /$$                                                          │
-│                      /$$__  $$          | $$                                                          │
-│  /$$$$$$$  /$$$$$$$ | $$  \__//$$$$$$  /$$$$$$   /$$   /$$                                            │
-│ /$$_____/ /$$_____/ | $$$$   /$$__  $$|_  $$_/  | $$  | $$                                            │
-│|  $$$$$$ | $$       | $$_/  | $$  \ $$  | $$    | $$  | $$                                            │
-│ \____  $$| $$       | $$    | $$  | $$  | $$ /$$| $$  | $$                                            │
-│ /$$$$$$$/|  $$$$$$$| $$    |  $$$$$$/  |  $$$$/|  $$$$$$$                                             │
-│|_______/  \_______/|__/     \______/    \___/   \____  $$                                             │
-│                                                  /$$  | $$                                            │
-│                                                 |  $$$$$$/                                            │
-│  by SafetyDB.org                                \______/                                              │
-│                                                                                                       │
-╒════════════════════════════════════════════════════════════════════════════╕
-
- Safety 2.3.5 is scanning this environment
- Timestamp: 2024-01-15T09:42:33Z
-
- Found and scanned 47 packages
-
- No known security vulnerabilities found
+Output depends on the installed packages and current advisory data; see https://github.com/pypa/pip-audit#readme
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `pip3: command not found` | Install Python 3 and pip3 using your system package manager (apt-get install python3-pip on Debian/Ubuntu). |
-    | `safety: command not found` | Ensure the pip3 installation completed successfully and /usr/local/bin is in your PATH, or use python3 -m safety check instead. |
+    | `pip-audit: command not found` | Ensure the pip3 installation completed and the venv's `bin/` directory is on your PATH, or run `python3 -m pip_audit`. |
 **Export current dependencies (freeze)**
 
 ```bash
@@ -305,13 +238,7 @@ pip3 install -r requirements.txt
 
 
 ```text title="Expected output"
-Collecting certifi==2023.7.22
-Collecting requests==2.31.0
-Collecting pyyaml==6.0.1
-Collecting psutil==5.9.5
-Downloading requests-2.31.0-py3-none-any.whl (62 kB)
-Installing collected packages: certifi, charset-encoder, idna, urllib3, requests, pyyaml, psutil
-Successfully installed certifi-2023.7.22 requests-2.31.0 pyyaml-6.0.1 psutil-5.9.5
+Output depends on the requirements file and package versions; see https://pip.pypa.io/en/stable/cli/pip_install/
 ```
 
 !!! warning "Common errors"
@@ -345,7 +272,7 @@ python3 -c "import paramiko; print(paramiko.__version__)"
 
 | Indicator | Healthy | Action Required |
 |---|---|---|
-| `pip3 check` output | Empty (no conflicts) | Resolve conflicts by adjusting pinned versions |
+| `pip3 check` output | `No broken requirements found.` | Resolve conflicts by adjusting pinned versions |
 | CVE scan | Zero known vulnerabilities | Upgrade affected packages |
 | Outdated packages | None critical | Schedule controlled upgrades |
 | `requirements.txt` present | Yes, committed to VCS | Freeze and commit current state |
@@ -382,13 +309,7 @@ grep -r "python" /etc/cron.d/ /etc/cron.daily/ /etc/cron.hourly/ /etc/cron.weekl
 
 
 ```text title="Expected output"
-/etc/cron.d/python-health-check:*/15 * * * * root /usr/bin/python3 /opt/scripts/health_check.py >> /var/log/health_check.log 2>&1
-/etc/cron.d/backup-jobs:0 2 * * * root /usr/bin/python3 /opt/automation/backup.py --full
-/etc/cron.daily/system-audit:#!/bin/bash
-/usr/bin/python3 /opt/scripts/audit.py --daily
-/etc/cron.hourly/metrics-collector:#!/bin/bash
-/usr/bin/python3 /opt/monitoring/collect_metrics.py
-/etc/cron.weekly/db-maintenance:0 3 * * 0 root /usr/bin/python3 /opt/db/maintenance.py --optimize
+Output depends on the cron files on the host (only lines containing "python" are shown); see https://manpages.debian.org/cron
 ```
 
 !!! warning "Common errors"
@@ -434,16 +355,7 @@ grep CRON /var/log/cron | tail -50
 
 
 ```text title="Expected output"
-Jan 15 08:15:01 prod-app-01 CRON[2847]: (root) CMD (cd /opt/backup && ./daily-backup.sh)
-Jan 15 09:30:02 prod-app-01 CRON[3156]: (postgres) CMD (/usr/local/bin/pg_dump -U postgres maindb > /backups/maindb.sql)
-Jan 15 10:45:03 prod-app-01 CRON[3892]: (www-data) CMD (/usr/bin/php /var/www/html/cron/cleanup.php)
-Jan 15 12:00:01 prod-app-01 CRON[4521]: (root) CMD (/opt/monitoring/health-check.sh >> /var/log/health-check.log 2>&1)
-Jan 15 14:15:02 prod-app-01 CRON[5234]: (root) CMD (find /tmp -type f -mtime +7 -delete)
-Jan 15 16:30:01 prod-app-01 CRON[6145]: (syslog) CMD (/usr/sbin/logrotate /etc/logrotate.conf)
-Jan 15 18:45:03 prod-app-01 CRON[7089]: (root) CMD (/opt/scripts/sync-ntp.sh)
-Jan 15 20:00:02 prod-app-01 CRON[7856]: (backup) CMD (/usr/bin/rsync -av /data /mnt/backup/)
-Jan 15 22:15:01 prod-app-01 CRON[8734]: (root) CMD (/opt/monitoring/disk-usage-alert.sh)
-Jan 16 00:30:02 prod-app-01 CRON[9521]: (postgres) CMD (VACUUM ANALYZE;)
+Output depends on the host; see https://manpages.debian.org/cron
 ```
 
 !!! warning "Common errors"
@@ -459,12 +371,7 @@ systemctl list-timers --all | grep python
 
 
 ```text title="Expected output"
-NEXT                         LEFT     LAST                         PASSED   UNIT                          ACTIVATES
-Mon 2024-01-15 14:30:00 UTC  2h 15m   Mon 2024-01-15 12:30:12 UTC  5s       python-health-check.timer    python-health-check.service
-Mon 2024-01-15 15:00:00 UTC  2h 45m   Mon 2024-01-15 11:00:08 UTC  1h 30m   python-app-monitor.timer     python-app-monitor.service
-Mon 2024-01-15 16:15:00 UTC  3h 59m   Sun 2024-01-14 16:15:22 UTC  22h      python-backup-check.timer    python-backup-check.service
-
-3 timers listed.
+Output depends on the host (grep removes the header and the "N timers listed." footer); see https://www.freedesktop.org/software/systemd/man/latest/systemctl.html
 ```
 
 !!! warning "Common errors"

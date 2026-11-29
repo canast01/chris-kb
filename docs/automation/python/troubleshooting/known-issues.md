@@ -11,7 +11,7 @@ description: "Catalog of known Python scripting bugs, error codes, and workaroun
 <div class="kb-summary">
 Catalog of known Python scripting bugs, error codes, and workarounds covering virtual environments, dependency management, SSL, and REST API integrations.
 
-*Applies to: Python 3.10 / 3.12 for infrastructure automation scripts*
+*Applies to: supported Python releases (3.11 – 3.15 as of 2026-11-26) for infrastructure automation scripts*
 </div>
 ![Python (Automation Scripts) — Known Issues and Error Codes](../../../assets/automation-python-troubleshooting-known-issues.svg)
 
@@ -54,14 +54,14 @@ rest_api_integration -> resolution
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
 | `ModuleNotFoundError` after package install | All | Package installed to system Python, not active venv | Activate venv: `source venv/bin/activate`; reinstall package | N/A |
-| `pip: command not found` inside venv | Python 3.10 | venv created without pip | Recreate venv: `python -m venv --clear venv` | N/A |
+| `pip: command not found` inside venv | All | venv created without pip (`--without-pip`) or pip removed | Recreate venv: `python -m venv --clear venv` | N/A |
 
 ## REST API Integration
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
 | `ConnectionRefusedError: [Errno 111] Connection refused` | All | Target service not listening or port blocked | Verify service is running; check port with `nc -zv <host> <port>` | N/A |
-| `requests.exceptions.Timeout` on large API responses | All | Default timeout too short (requests default: None = infinite on connect, but blocked by server) | Set explicit timeout: `requests.get(url, timeout=30)` | N/A |
+| `requests.exceptions.Timeout` on large API responses | All | The `timeout=` value set on the call is shorter than the server needs (requests has no default timeout — without `timeout=` it waits indefinitely; see [requests timeouts](https://requests.readthedocs.io/en/latest/user/advanced/#timeouts)) | Raise the read timeout, e.g. `requests.get(url, timeout=(5, 120))` (connect, read) | N/A |
 | `json.decoder.JSONDecodeError` parsing API response | All | API returning HTML error page instead of JSON (e.g., 503) | Check `response.status_code` before parsing; log `response.text` for debugging | N/A |
 
 ## See also

@@ -47,9 +47,7 @@ installPkgs -> runScript
 runScript -> deactivate
 ```
 
-**What you should see**
-
-The script steps through 5 numbered stages printed in yellow. If Python is missing it prints installation instructions and stops. Otherwise it creates the virtual environment, installs all six packages, then tests each import and prints a colour-coded summary table showing the package name, OK/FAIL status, and installed version. A green "SUCCESS" message confirms everything is ready.
+The flow above shows the manual steps; the commands are in [CLI Reference — Windows-Specific](../cli-reference/#windows-specific).
 
 ---
 

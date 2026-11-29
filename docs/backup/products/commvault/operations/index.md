@@ -9,7 +9,7 @@ description: "Commvault day-to-day operations — job management, subclient conf
 <div class="kb-summary">
 Commvault day-to-day operations — job management, subclient configuration, data aging policies, SLA monitoring, and library health.
 
-*Applies to: Commvault 2024.x*
+*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
 </div>
 
 <div class="kb-grid kb-grid-3">

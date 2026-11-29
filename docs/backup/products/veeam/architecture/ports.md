@@ -12,40 +12,41 @@ description: "Firewall port reference for Veeam Backup & Replication. Covers VBR
 <div class="kb-summary">
 Firewall port reference for Veeam Backup & Replication. Covers VBR server, backup proxies, repositories, VMware infrastructure access, guest processing, and Veeam ONE monitoring.
 
-*Applies to: Veeam Backup & Replication v12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 ![Veeam — Ports and Network Requirements](../../../../assets/backup-veeam-architecture-ports.svg)
 
 ## Before you begin
 
-- Veeam B&R uses a dynamic data mover port range (2500–5000 TCP) for backup data transfer — this range must be open between proxies, repositories, and VBR server
-- Guest processing for Windows VMs uses VBR → guest VM on 6160 (Veeam Installer Service) and 6162 (Veeam Data Mover); for Linux VMs, SSH is used
-- If using a DMZ or isolated network for backup, all ports below must be open inbound on the backup network interface
-- Windows repositories may require DCOM/RPC ports (135 + ephemeral range); Linux repositories only need 22
+- Sources: Veeam Help Center "Ports" for v13 (https://helpcenter.veeam.com/docs/vbr/userguide/used_ports.html) and the v12 archive (https://helpcenter.veeam.com/archive/backup/120/vsphere/used_ports.html). Check the page for your exact build before writing firewall rules.
+- Veeam Data Mover traffic uses TCP 6162, with TCP 2500–3300 used for failover if 6162 is unavailable (v13). Open this between backup server, proxies, repositories, gateway and mount servers.
+- In v13 the backup server consolidates console, Web UI and REST traffic on TCP 443 (reverse proxy). v12 Windows backup servers use TCP 9392 + 9420 for the console and TCP 9419 for REST.
+- Guest processing uses 445/135 or 6173 (non-persistent components) or 6160/11731 (persistent agent components) for Windows guests, and 22 for Linux guests.
+- On Windows-based components, Veeam creates Windows Firewall rules automatically; third-party firewalls need manual rules.
 
 ---
 
-## Inbound — Client to VBR Server
+## Inbound — Clients to Backup Server
 
 | Port | Protocol | Source | Purpose |
 |---|---|---|---|
-| 9392 | TCP | Admin consoles, automation | VBR Console and component communication |
-| 9396 | TCP | REST API clients, Kasten, automation | Veeam REST API (v12) |
-| 9401 | TCP | Veeam Enterprise Manager | EM-to-VBR communication |
-| 9419 | TCP | Veeam agents (Windows/Linux) | Veeam Agent Management |
+| 443 | TCP | Web UI / Host Management console PC, VBR console, mount server, Veeam Infrastructure Appliance, REST clients | Backup server (v13); REST API also listens on 443 in v13 |
+| 10443 | TCP | Web UI / Host Management console PC | Veeam Software Appliance only |
+| 9419 | TCP | REST clients | v13: Swagger, and REST backward compatibility. v12: default REST API port |
+| 9420 | TCP | VBR console | v13 Windows backup server: console automatic update (12.3.2 P1 and later) |
+| 9392 | TCP | VBR console | v12 only: console to backup server (together with 9420) |
 
 ---
 
-## VBR Server to Backup Infrastructure
+## Backup Server to Backup Proxy / Repository
 
 | Port | Protocol | Source | Destination | Purpose |
 |---|---|---|---|---|
-| 9392 | TCP | VBR Server | Backup Proxy | VBR ↔ Proxy component communication |
-| 9392 | TCP | VBR Server | Backup Repository | VBR ↔ Repository communication |
-| 2500–5000 | TCP | VBR Server | Proxy / Repository | Data mover — backup job data transfer |
-| 135 | TCP | VBR Server | Windows Proxy / Repository | Microsoft RPC Endpoint Mapper |
-| 445 | TCP | VBR Server | Windows Proxy / Repository | SMB — deployment, component push |
-| 22 | TCP | VBR Server | Linux Proxy / Repository | SSH — deployment and management |
+| 6162, 2500–3300 | TCP | Backup proxy, repository, gateway, mount server | Backup server | Veeam Data Mover (2500–3300 is failover) |
+| 6160 | TCP | Backup server | Proxy / repository (Windows and Linux) | Veeam Installer Service |
+| 445, 137, 139 | TCP | Backup server | Windows proxy / repository | Component deployment (not needed if the Veeam Deployment Kit is installed; 137/139 only for SMB 1.0) |
+| 22 | TCP | Backup server | Linux proxy / repository | SSH (not needed when the role runs on a Veeam Infrastructure Appliance) |
+| 6162, 2500–3300 | TCP | Backup server | Linux repository | Veeam Data Mover |
 
 ---
 
@@ -53,9 +54,9 @@ Firewall port reference for Veeam Backup & Replication. Covers VBR server, backu
 
 | Port | Protocol | Source | Destination | Purpose |
 |---|---|---|---|---|
-| 443 | TCP | Backup Proxy | vCenter Server | vCenter API — VM inventory, VADP snapshot management |
-| 902 | TCP | Backup Proxy | ESXi hosts | vmware-authd — hot-add and network data transfer modes |
-| 903 | TCP | Backup Proxy | ESXi hosts | VMRC (remote console, used by some proxy modes) |
+| 443 | TCP | Backup proxy | vCenter Server | vCenter connection (can be customized in vCenter) |
+| 902 | TCP | Backup proxy | ESXi hosts | ESXi data transfer (not required for VMware Cloud on AWS) |
+| 443 | TCP | Backup proxy / backup server | ESXi hosts | Not required if a vCenter connection is used |
 
 ---
 
@@ -63,9 +64,8 @@ Firewall port reference for Veeam Backup & Replication. Covers VBR server, backu
 
 | Port | Protocol | Between | Purpose |
 |---|---|---|---|
-| 2500–5000 | TCP | Proxy ↔ Repository | Veeam Data Mover — backup data stream |
-| 445 | TCP | Proxy → Windows Repository | SMB (Direct to repository share, if SMB repo) |
-| 22 | TCP | Proxy → Linux Repository | SSH + SFTP (Linux repository data path) |
+| 6162, 2500–3300 | TCP | Proxy → repository | Veeam Data Mover (2500–3300 is failover) |
+| 6162, 2500–3300 | TCP | Mount server (vPower NFS) → repository | Instant Recovery, SureBackup, Linux file-level recovery |
 
 ---
 
@@ -75,16 +75,18 @@ Firewall port reference for Veeam Backup & Replication. Covers VBR server, backu
 
 | Port | Protocol | Source | Destination | Purpose |
 |---|---|---|---|---|
-| 6160 | TCP | VBR Server / Proxy | Guest VM IP | Veeam Installer Service — push/install guest agent |
-| 6162 | TCP | VBR Server / Proxy | Guest VM IP | Veeam Data Mover (within guest) |
-| 445 | TCP | VBR Server | Guest VM IP | SMB — fallback for agent push without VBS |
-| 135 | TCP | VBR Server | Guest VM IP | DCOM/RPC (WMI-based application discovery) |
+| 445, 135 | TCP | Guest interaction proxy | Guest VM | Non-persistent runtime components (not needed in networkless mode) |
+| 6173 | TCP | Guest interaction proxy | Guest VM | Non-persistent runtime components (not needed in networkless mode) |
+| 6160, 11731 | TCP | Guest interaction proxy | Guest VM | Persistent agent components (11731 is failover) |
+| 6173 | TCP | Guest interaction proxy | Guest VM | Persistent agent components |
 
 ### Linux Guest VMs
 
 | Port | Protocol | Source | Destination | Purpose |
 |---|---|---|---|---|
-| 22 | TCP | VBR Server / Proxy | Guest VM IP | SSH — guest script execution, pre/post freeze scripts |
+| 22 | TCP | Guest interaction proxy | Guest VM | Non-persistent runtime components (not needed in networkless mode) |
+| 22, 2500–3300 | TCP | Backup server | Guest VM | Persistent agent components |
+| 6160, 6162 | TCP | Guest interaction proxy | Guest VM | Persistent agent components (6162 if used as control channel instead of SSH) |
 
 ---
 
@@ -92,8 +94,7 @@ Firewall port reference for Veeam Backup & Replication. Covers VBR server, backu
 
 | Port | Protocol | Source | Destination | Purpose |
 |---|---|---|---|---|
-| 443 | TCP | VBR Server / Repository | S3-compatible endpoint or Azure Blob | Object storage offload |
-| 443 | TCP | VBR Server / Repository | AWS S3 / Azure endpoint | Cloud tier — immutable backups |
+| 443 | TCP | Gateway server / backup server | S3-compatible endpoint or Azure Blob | Object storage offload |
 
 ---
 
@@ -101,19 +102,23 @@ Firewall port reference for Veeam Backup & Replication. Covers VBR server, backu
 
 | Port | Protocol | Source | Destination | Purpose |
 |---|---|---|---|---|
-| 9394 | TCP | Veeam ONE Server | VBR Server | Veeam ONE ↔ VBR data collection |
-| 1239 | TCP | Veeam ONE Agent | Veeam ONE Server | Agent-based monitoring (Veeam ONE agents on managed hosts) |
-| 443 | TCP | Veeam ONE Server | vCenter Server | vCenter API for infrastructure data |
+| 2741, 2805 | TCP | Backup server | Veeam ONE Server | Required for Veeam ONE only |
+| 1239 | TCP | Backup server | Veeam ONE Web Services Server | Required for Veeam ONE only |
+
+For ports used by the Veeam ONE server itself, see the Veeam ONE deployment guide.
 
 ---
 
 ## Enterprise Manager
 
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 9080 | TCP | Admin workstations | Enterprise Manager web UI (HTTP) |
-| 9443 | TCP | Admin workstations | Enterprise Manager web UI (HTTPS) |
-| 9401 | TCP | Enterprise Manager | VBR Servers | EM management of VBR |
+Source: https://helpcenter.veeam.com/docs/vbr/em/used_ports.html?ver=13
+
+| Port | Protocol | Source | Destination | Purpose |
+|---|---|---|---|---|
+| 9080 | TCP | Admin workstations | Enterprise Manager | Web UI (HTTP) |
+| 9443 | TCP | Admin workstations | Enterprise Manager | Web UI (HTTPS) |
+| 443 | TCP | Enterprise Manager | v13 backup server | Initial connection, Identity Service, data collection |
+| 9392, 9405 | TCP | Enterprise Manager | v12 Windows backup server | Initial connection (9392) and certificate-based data collection (9405) |
 
 ---
 
@@ -121,9 +126,10 @@ Firewall port reference for Veeam Backup & Replication. Covers VBR server, backu
 
 | Port | Protocol | Destination | Purpose |
 |---|---|---|---|
-| 443 | TCP | veeam.com, my.veeam.com | License activation, update check |
+| 443 | TCP | vbr.butler.veeam.com | License updates (13.1+: also update rollout) |
+| 443 | TCP | download2.veeam.com | Product and security updates (Windows backup server) |
 | 443 | TCP | S3/Azure/cloud endpoints | Object storage targets (if configured) |
-| 25 | TCP | SMTP relay | Email notifications |
+| 25 / 587 | TCP | SMTP relay | Email notifications (587 when SSL is enabled) |
 
 ---
 
@@ -131,62 +137,48 @@ Firewall port reference for Veeam Backup & Replication. Covers VBR server, backu
 
 | From | To | Ports | Notes |
 |---|---|---|---|
-| Admin consoles | VBR Server | 9392, 9396 | VBR console + REST API |
-| VBR Server | Backup Proxy | 9392, 2500-5000, 135, 445 | Or 22 for Linux proxy |
-| VBR Server | Backup Repository | 9392, 2500-5000, 445 | Or 22 for Linux repo |
-| Backup Proxy | vCenter | 443 | VADP snapshot control |
-| Backup Proxy | ESXi hosts | 902 | Hot-add and NBD data transfer |
-| Proxy | Repository | 2500-5000 | Data mover; this range must be fully open |
-| VBR Server | Windows guest VMs | 6160, 6162, 445 | Application-aware processing |
-| VBR Server | Linux guest VMs | 22 | Guest script execution |
-| VBR / Repository | S3 endpoint | 443 | Object storage / cloud tier |
-| Veeam ONE | VBR Server | 9394 | Monitoring data collection |
+| Admin consoles / REST clients | Backup server | 443 (v13); 9392, 9420, 9419 (v12) | Console, Web UI, REST |
+| Backup server | Backup proxy / repository | 6160, 6162, 2500–3300, 445 (Windows) or 22 (Linux) | Deployment and data mover |
+| Backup proxy | vCenter | 443 | vCenter connection |
+| Backup proxy | ESXi hosts | 902 | Data transfer |
+| Proxy | Repository | 6162, 2500–3300 | Data mover |
+| Guest interaction proxy | Windows guest VMs | 445, 135, 6173 or 6160, 11731 | Application-aware processing |
+| Guest interaction proxy | Linux guest VMs | 22 | Guest processing |
+| Gateway / backup server | S3 endpoint | 443 | Object storage / capacity tier |
+| Backup server | Veeam ONE | 2741, 2805, 1239 | Veeam ONE integration |
 
 ---
 
 ## Verify
 
 ```bash
-# From admin workstation — test VBR REST API
-curl -sk -o /dev/null -w "%{http_code}" https://<vbr-server>:9396/api/v1/serverInfo
-
-# From VBR Server — test proxy reachability
-Test-NetConnection -ComputerName <proxy-hostname> -Port 9392
+# From admin workstation — test VBR REST API reachability (v13: port 443; v12: port 9419)
+# Unauthenticated request: a 401 response proves the REST service is reachable
+curl -sk -o /dev/null -w "%{http_code}" https://<vbr-server>/api/v1/serverInfo
 
 # From proxy — test vCenter API port
 nc -zv <vcenter-fqdn> 443
 
-# From proxy — test ESXi agent port
+# From proxy — test ESXi data transfer port
 nc -zv <esxi-ip> 902
-
-# From proxy — test repository data mover port
-Test-NetConnection -ComputerName <repo-server> -Port 2500
-
-# From VBR Server — test guest processing port (Windows guest)
-Test-NetConnection -ComputerName <vm-ip> -Port 6160
 ```
 
-
 ```text title="Expected output"
-200
-ComputerName     : backup-proxy-01.corp.local
-RemoteAddress    : 10.45.22.18
-RemotePort       : 9392
-TcpTestSucceeded : True
+401
+Output of nc varies by platform. The 401 code is the documented response
+for a request without an authorization header; see
+https://helpcenter.veeam.com/references/vbr/13/rest/1.3-rev2/tag/Service
+```
 
-Connection to vcenter.corp.local 443 port [tcp/https] succeeded!
+```powershell
+# From VBR Server — test Installer Service port on a proxy
+Test-NetConnection -ComputerName <proxy-hostname> -Port 6160
 
-Connection to 10.50.15.42 902 port [tcp/*] succeeded!
+# From proxy — test repository data mover port
+Test-NetConnection -ComputerName <repo-server> -Port 6162
 
-ComputerName     : repo-nas-02.corp.local
-RemoteAddress    : 10.60.8.44
-RemotePort       : 2500
-TcpTestSucceeded : True
-
-ComputerName     : prod-web-vm-07.corp.local
-RemoteAddress    : 10.72.44.19
-RemotePort       : 6160
-TcpTestSucceeded : True
+# From guest interaction proxy — test persistent guest agent port (Windows guest)
+Test-NetConnection -ComputerName <vm-ip> -Port 6160
 ```
 
 !!! warning "Common errors"

@@ -93,23 +93,24 @@ def fetch_widget(name: str) -> dict:
 ```
 ```text
 # requirements.txt — pin exact versions for reproducibility
-requests==2.31.0
-boto3==1.34.55
-pydantic==2.5.3
-structlog==24.1.0
+# (example pins = latest PyPI releases on 2026-11-26; re-pin when you upgrade)
+requests==2.34.2
+boto3==1.44.12
+pydantic==2.14.4
+structlog==26.1.0
 
 # requirements-dev.txt
 -r requirements.txt
-pytest==8.0.2
-mypy==1.8.0
-black==24.2.0
-ruff==0.3.2
+pytest==9.2.0
+mypy==2.4.1
+black==26.10.1
+ruff==0.17.6
 ```
 ```yaml
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.5.0
+    rev: v6.0.0
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer
@@ -119,19 +120,19 @@ repos:
       - id: detect-private-key
 
   - repo: https://github.com/psf/black
-    rev: 24.2.0
+    rev: 26.10.1
     hooks:
       - id: black
         language_version: python3.11
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.3.2
+    rev: v0.17.6
     hooks:
-      - id: ruff
+      - id: ruff-check
         args: [--fix]
 
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v1.8.0
+    rev: v2.4.1
     hooks:
       - id: mypy
         additional_dependencies:
@@ -239,30 +240,7 @@ pytest -k "test_fetch"
 
 
 ```text title="Expected output"
-============================= test session starts ==============================
-platform linux -- Python 3.11.7, pytest-8.0.1, py-1.13.0, pluggy-1.2.0
-rootdir: /home/devops/project, configfile: pytest.ini, testpaths: tests
-collected 42 items
-
-tests/test_api.py .................................. [ 71%]
-tests/test_utils.py .......... [100%]
-
-============================== 42 passed in 2.34s ==============================
-
----------- coverage: platform linux-gnu, pytest-8.0.1, coverage-7.2.0 ----------
-Name                      Stmts   Miss  Cover   Missing
------------------------------------------------------------
-src/api.py                   156     12    92%    45-47, 89-91
-src/utils.py                  84      3    96%    112
-src/config.py                 42      0   100%
------------------------------------------------------------
-TOTAL                        282     15    95%
-
-tests/test_api.py::test_fetch_user PASSED                                 [ 33%]
-tests/test_api.py::test_fetch_posts PASSED                                [ 66%]
-tests/test_api.py::test_fetch_comments PASSED                             [100%]
-
-3 passed in 0.87s
+Output depends on your test suite; see https://docs.pytest.org/en/stable/how-to/usage.html and https://pytest-cov.readthedocs.io/en/latest/reporting.html
 ```
 
 !!! warning "Common errors"

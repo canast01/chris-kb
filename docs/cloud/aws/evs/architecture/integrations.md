@@ -9,7 +9,7 @@ description: "EVS integration with on-premises infrastructure via HCX and Direct
 <div class="kb-summary">
 EVS integration with on-premises infrastructure via HCX and Direct Connect, AWS native services (S3, Route 53, IAM), and cross-account VPC connectivity via Transit Gateway.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 ![Amazon EVS — Integrations](../../../../assets/cloud-aws-evs-architecture-integrations.svg)
 
@@ -63,7 +63,7 @@ For migrations exceeding 100 concurrent VMs, deploy multiple Service Mesh instan
 
 The complete HCX migration workflow follows these phases:
 
-1. **Pre-checks**: verify HCX Manager version compatibility, confirm Direct Connect or VPN connectivity, validate firewall rules (port 443 and 8301 between sites)
+1. **Pre-checks**: verify HCX Manager version compatibility, confirm Direct Connect/VPN (via transit gateway) or HCX public-internet connectivity, validate firewall rules (port 443 and 8301 between sites)
 2. **Compute profile**: define which vCenter clusters, datastores, and networks are eligible for migration on both the source and EVS side
 3. **Service Mesh deployment**: HCX deploys IX, WAN Optimizer, and NE appliances; verify all pairs show green status in HCX Manager
 4. **Network Extension (NE)**: stretch the on-premises segment to EVS so migrated VMs retain their IP addresses; the L2 extension bridges the segment over the HCX IX tunnel
@@ -75,7 +75,7 @@ The complete HCX migration workflow follows these phases:
 ```text
 HCX components:
   HCX Manager (on-premises): deployed as OVA on on-prem vCenter; manages HCX service mesh
-  HCX Cloud (EVS side):      auto-deployed by EVS; mirrors on-prem HCX Manager
+  HCX Cloud (EVS side):      you install and activate it; EVS only creates the hcx VLAN subnet
   Service Mesh:              Interconnect (IX) + WAN Opt + Network Extension (NE) appliances
 
 Migration types:
@@ -94,12 +94,12 @@ Network Extension (NE):
 # Check: HCX Manager → Interconnect → Service Mesh → Status = Green
 
 # HCX vMotion requires port 443 and 8301 open between on-prem and EVS HCX Cloud
-# Direct Connect private VIF or VPN must have these ports allowed
+# The DX (via transit gateway) or VPN path and the hcx VLAN network ACL must allow these ports
 ```
 
 ## Direct Connect
 
-Direct Connect provides the private, dedicated network path between on-premises and EVS. It is required for HCX vMotion (live migration) in production environments.
+Direct Connect provides the private, dedicated network path between on-premises and EVS. EVS requires it to terminate on a transit gateway (Direct Connect gateway → TGW); a private VIF to the EVS VPC is not supported ([Supported network configurations](https://docs.aws.amazon.com/evs/latest/userguide/plan-network-supported.html)). HCX can also run over the public internet (supported since 2025-09-18, [document history](https://docs.aws.amazon.com/evs/latest/userguide/doc-history.html)).
 
 ### Connection Types and LAG
 
@@ -115,15 +115,15 @@ For EVS production use, a LAG of two 10 Gbps dedicated connections provides both
 
 Direct Connect uses BGP to exchange routes between on-premises and AWS:
 
-- **AWS advertises to on-premises**: the VPC CIDR ranges (management /20, VTEP /20, vMotion /20, vSAN /20) and, if using Transit Gateway, any other VPC CIDRs attached to TGW
+- **AWS advertises to on-premises**: the EVS VPC CIDR (which holds the service access subnet and the 10 VLAN subnets, each /28 to /24) through the transit gateway, plus any other VPC CIDRs attached to the TGW
 - **On-premises advertises to AWS**: your on-premises subnet prefixes; EVS needs to route return traffic to on-premises VMs during HCX migrations and to reach on-premises services (DNS, AD)
-- **EVS T0 advertises workload CIDRs**: the T0 BGP peer announces NSX-T workload segment prefixes into the VPC, which then propagates to Direct Connect if TGW route propagation is enabled
+- **EVS T0 advertises workload CIDRs**: the T0 announces NSX-T workload segment prefixes over BGP to Amazon VPC Route Server, which programs the VPC route tables. The transit gateway does **not** learn NSX routes from Route Server: add static routes for the NSX overlay networks to the TGW route tables ([Supported network configurations](https://docs.aws.amazon.com/evs/latest/userguide/plan-network-supported.html))
 
 Avoid advertising overly broad prefixes from on-premises (e.g., a default route) unless you want to route all EVS internet traffic through your on-premises edge.
 
 ### VPN Failover
 
-Configure a Site-to-Site VPN as a backup to Direct Connect. When Direct Connect goes down, BGP sessions fail and AWS automatically routes traffic over the VPN. The VPN provides lower throughput (up to 1.25 Gbps per tunnel) but ensures management connectivity is maintained during a Direct Connect outage.
+Configure a Site-to-Site VPN, attached to the transit gateway (a VPN that terminates directly in the EVS VPC is not supported), as a backup to Direct Connect. When Direct Connect goes down, BGP sessions fail and AWS automatically routes traffic over the VPN. The VPN provides lower throughput (up to 1.25 Gbps per tunnel) but ensures management connectivity is maintained during a Direct Connect outage.
 
 ```text
 Connection types:
@@ -131,8 +131,8 @@ Connection types:
   Hosted:    Sub-1G via AWS partner; faster provisioning; shared infrastructure
 
 VIF types for EVS:
-  Private VIF: access VPC resources (management subnet, EVS hosts); required for HCX
-  Transit VIF: attach to Transit Gateway; recommended for multi-VPC or hybrid architectures
+  Private VIF to the EVS VPC: NOT supported by EVS
+  Transit VIF: DX gateway -> Transit Gateway (required path)
 
 BGP peering:
   AWS side: ASN 64512 (default) or custom
@@ -152,7 +152,7 @@ To attach the EVS VPC to a Transit Gateway:
 2. Select Attachment Type: VPC
 3. Select the EVS VPC and the subnets to route through TGW (typically the management and workload subnets)
 4. After attachment is created, update the EVS VPC route table: add a route for each spoke VPC CIDR pointing to the TGW attachment
-5. On the TGW route table, enable route propagation from the EVS VPC attachment so spoke VPCs learn the EVS CIDR automatically
+5. On the TGW route table, enable route propagation from the EVS VPC attachment so spoke VPCs learn the EVS VPC CIDR, and add static routes for the NSX overlay (workload) networks pointing to the EVS VPC attachment — the TGW does not learn NSX routes from VPC Route Server
 
 ### TGW Route Table Design for Hub-and-Spoke
 
@@ -184,9 +184,9 @@ Architecture:
   Spoke VPCs → TGW attachments
   TGW route table: propagate EVS CIDR, on-prem CIDR, spoke VPC CIDRs
 
-Note: EVS T0 router advertises workload VM prefixes via BGP to VPC ENI.
-The VPC route table entry for those prefixes points to the T0 uplink ENI.
-TGW then propagates those routes to connected spoke VPCs.
+Note: EVS T0 advertises workload VM prefixes via BGP to VPC Route Server,
+which programs the VPC route tables. The TGW does not learn them:
+add static TGW routes for the NSX overlay networks.
 ```
 
 ## Monitoring Integration
@@ -195,22 +195,15 @@ EVS integrates with AWS monitoring services to provide visibility into host heal
 
 ### CloudWatch Metrics
 
-EVS publishes host metrics to the `AWS/EVS` CloudWatch namespace. Key metrics:
-
-| Metric | Dimension | Description |
-|---|---|---|
-| HostCount | ClusterId | Number of hosts in the cluster in CREATED state |
-| HostStatus | ClusterId, HostId | Per-host health status (0 = unhealthy, 1 = healthy) |
-
-Use CloudWatch dashboards to track cluster host count over time and alert on unexpected drops. A CloudWatch Alarm on `HostStatus` with threshold `< 1` on any host triggers an alert when a host enters an unhealthy state.
+Amazon EVS does not publish a host-health metric namespace. Monitor the EC2 instances that run your hosts with the EC2 status-check metrics (`AWS/EC2`, `StatusCheckFailed`), and monitor VCF components with VCF tools (VCF Operations, vCenter, SDDC Manager). CloudWatch also collects AWS usage metrics for the EVS quotas (environments and hosts). See [Monitor hosts and VCF](https://docs.aws.amazon.com/evs/latest/userguide/monitor-observability.html).
 
 ### CloudTrail
 
-All EVS API calls are recorded in CloudTrail under the `evs:*` event source. This covers:
+EVS API calls are recorded in CloudTrail with the event source `evs.amazonaws.com` ([Log API calls with CloudTrail](https://docs.aws.amazon.com/evs/latest/userguide/logging-using-cloudtrail.html)). This covers:
 
-- `evs:CreateEnvironment` — cluster creation events
-- `evs:DeleteEnvironment` — cluster deletion
-- `evs:CreateVmwareVcenterIp` — VCF management IP allocation
+- `CreateEnvironment` — environment creation events
+- `DeleteEnvironment` — environment deletion
+- `CreateEnvironmentHost` / `DeleteEnvironmentHost` — host add and removal
 - `evs:ListEnvironments`, `evs:GetEnvironment` — read-only operations (logged but typically filtered from alerts)
 
 Configure a CloudTrail trail to deliver EVS events to an S3 bucket for long-term audit retention. Use CloudWatch Logs Insights to query for destructive operations (`evs:Delete*`) and alert via SNS.
@@ -219,65 +212,51 @@ Configure a CloudTrail trail to deliver EVS events to an S3 bucket for long-term
 
 The AWS Health Dashboard publishes service health events for EVS, including:
 
-- Scheduled maintenance for the underlying bare-metal infrastructure
-- Host hardware failures requiring AWS replacement
-- Regional service degradation events
+- EC2 scheduled maintenance and retirement events for the instances that run your hosts (you replace the host before the event)
+- Impaired environment health (for example an unreachable required connector)
+- vSAN capacity warnings when a cluster reaches 70% utilization
 
-Configure AWS Health event notifications via EventBridge: create a rule matching `source: aws.health` and `detail.service: EVS`, then route alerts to SNS or a ticketing system.
+Configure AWS Health event notifications via EventBridge: host events are EC2 events, so create a rule matching `source: aws.health` and `detail.service: EC2`, then route alerts to SNS or a ticketing system; match the instance ID to `ec2InstanceId` from `aws evs list-environment-hosts` ([Get notified about host events](https://docs.aws.amazon.com/evs/latest/userguide/monitor-notifications.html)).
 
 ### CloudWatch Alarms
 
-Recommended alarms for EVS clusters:
+Recommended alarm for each EVS host: an EC2 status-check alarm on the host's instance (`ec2InstanceId` from `aws evs list-environment-hosts`):
 
 ```bash
-# Alarm: any host in unhealthy state
+# Alarm: EC2 status check failed on an EVS host instance
 aws cloudwatch put-metric-alarm \
-  --alarm-name evs-host-unhealthy \
-  --namespace AWS/EVS \
-  --metric-name HostStatus \
-  --dimensions Name=ClusterId,Value=evs-cluster-id \
+  --alarm-name evs-host-esx01-statuscheck \
+  --namespace AWS/EC2 \
+  --metric-name StatusCheckFailed \
+  --dimensions Name=InstanceId,Value=i-0123456789abcdef0 \
   --period 300 --evaluation-periods 1 \
-  --threshold 1 --comparison-operator LessThanThreshold \
-  --statistic Minimum \
-  --alarm-actions arn:aws:sns:us-east-1:123456789012:evs-alerts
-
-# Alarm: host count drops below expected minimum
-aws cloudwatch put-metric-alarm \
-  --alarm-name evs-host-count-low \
-  --namespace AWS/EVS \
-  --metric-name HostCount \
-  --dimensions Name=ClusterId,Value=evs-cluster-id \
-  --period 300 --evaluation-periods 1 \
-  --threshold 3 --comparison-operator LessThanThreshold \
-  --statistic Minimum \
+  --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold \
+  --statistic Maximum \
   --alarm-actions arn:aws:sns:us-east-1:123456789012:evs-alerts
 ```
 
-
-```text title="Expected output"
-{
-    "AlarmArn": "arn:aws:cloudwatch:us-east-1:123456789012:alarm:evs-host-unhealthy"
-}
-{
-    "AlarmArn": "arn:aws:cloudwatch:us-east-1:123456789012:alarm:evs-host-count-low"
-}
+```text
+(no output — put-metric-alarm returns no output on success;
+ see https://docs.aws.amazon.com/cli/latest/reference/cloudwatch/put-metric-alarm.html)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (InvalidParameterValue) when calling the PutMetricAlarm operation: Invalid namespace: AWS/EVS` | Use a custom namespace like `EVS/Cluster` or verify the metric namespace exists in your CloudWatch metrics. |
     | `An error occurred (ValidationError) when calling the PutMetricAlarm operation: 1 validation error detected: Value at 'alarmActions' failed to satisfy constraint: Member must satisfy regular expression pattern: arn:aws[a-z\-]*:[a-z0-9\-]+:.*` | Verify the SNS topic ARN is correctly formatted and the topic exists in the specified region. |
+
 ## AWS Native Service Integration
 
 ```bash
 # S3 — object storage for backups and cold data
-# Access from EVS VMs: via VPC Endpoint (Gateway) or NAT Gateway
-# Recommended: S3 Gateway VPC Endpoint (no cost, stays in VPC)
+# EVS does not support a gateway VPC endpoint for S3; use an interface
+# endpoint (AWS PrivateLink) or the NAT gateway
 aws ec2 create-vpc-endpoint \
   --vpc-id vpc-evs-xxx \
+  --vpc-endpoint-type Interface \
   --service-name com.amazonaws.us-east-1.s3 \
-  --route-table-ids rtb-evs-workload
+  --subnet-ids subnet-evs-xxx \
+  --security-group-ids sg-evs-xxx
 
 # Route 53 — DNS for VCF components
 # Create private hosted zone for vcf.internal
@@ -291,63 +270,14 @@ aws route53 create-hosted-zone \
 # EVS creates an IAM service-linked role: AWSServiceRoleForAmazonEVS
 # Do not delete this role — EVS uses it for host lifecycle management
 
-# CloudWatch — EVS publishes host metrics (CPU, memory, disk) to CloudWatch
-# Namespace: AWS/EVS
-# Useful metric: HostCount, HostStatus
-aws cloudwatch get-metric-statistics \
-  --namespace AWS/EVS \
-  --metric-name HostStatus \
-  --dimensions Name=ClusterId,Value=evs-cluster-id \
-  --period 300 --statistics Average \
-  --start-time $(date -u -v-1H +%Y-%m-%dT%H:%M:%SZ) \
-  --end-time $(date -u +%Y-%m-%dT%H:%M:%SZ)
+# CloudWatch — EVS has no host-metric namespace; use AWS/EC2 status-check
+# metrics for host instances (see Monitoring Integration above)
 ```
 
 
-```text title="Expected output"
-{
-    "VpcEndpoint": {
-        "VpcEndpointId": "vpce-0a1b2c3d4e5f6g7h8",
-        "VpcId": "vpc-evs-xxx",
-        "ServiceName": "com.amazonaws.us-east-1.s3",
-        "State": "available",
-        "RouteTableIds": [
-            "rtb-evs-workload"
-        ],
-        "CreationTimestamp": "2024-01-15T14:32:18.000Z"
-    }
-}
-{
-    "HostedZone": {
-        "Id": "/hostedzone/Z0A1B2C3D4E5F6",
-        "Name": "vcf.internal.",
-        "CallerReference": "1705334538",
-        "Config": {
-            "PrivateZone": true
-        },
-        "ResourceRecordSetCount": 2
-    },
-    "ChangeInfo": {
-        "Id": "/change/C2ABCD1234EF5",
-        "Status": "PENDING",
-        "SubmittedAt": "2024-01-15T14:32:40.000Z"
-    }
-}
-{
-    "Datapoints": [
-        {
-            "Timestamp": "2024-01-15T14:00:00Z",
-            "Average": 1.0,
-            "Unit": "Count"
-        },
-        {
-            "Timestamp": "2024-01-15T14:05:00Z",
-            "Average": 1.0,
-            "Unit": "Count"
-        }
-    ],
-    "Label": "HostStatus"
-}
+```text
+Output varies; see https://docs.aws.amazon.com/cli/latest/reference/ec2/create-vpc-endpoint.html
+and https://docs.aws.amazon.com/cli/latest/reference/route53/create-hosted-zone.html
 ```
 
 !!! warning "Common errors"
@@ -355,7 +285,6 @@ aws cloudwatch get-metric-statistics \
     |---|---|
     | `An error occurred (InvalidVpcId.NotFound) when calling the CreateVpcEndpoint operation: The VPC ID 'vpc-evs-xxx' does not exist` | Replace `vpc-evs-xxx` with your actual EVS VPC ID from the AWS console. |
     | `An error occurred (InvalidInput) when calling the CreateHostedZone operation: Invalid VPC association` | Ensure the VPC ID exists in the specified region and the VPC has DNS support enabled. |
-    | `An error occurred (InvalidParameterValue) when calling the GetMetricStatistics operation: The parameter StartTime must be before EndTime` | Verify the system clock is correct and that the `-v-1H` date offset syntax is supported on your OS (use `date -u -d '1 hour ago'` on Linux instead). |
 ## See also
 
 - [Amazon EVS — How It Works](../how-it-works/)

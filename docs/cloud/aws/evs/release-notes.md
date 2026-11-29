@@ -1,32 +1,36 @@
 ---
 tags:
   - aws
-description: "Version history and release notes for AWS EVS."
+description: "Version history and release notes for Amazon EVS."
 ---
 # AWS EVS — Release Notes
 
-*Applies to: AWS Elastic VMware Service*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 
 <div class="kb-summary">
-Version history and release notes for AWS EVS.
+Version history and release notes for Amazon EVS.
 </div>
 
 ![Release Notes](../../../assets/evs-release-notes.svg)
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+Amazon EVS has no product version numbers of its own; it is versioned by the VCF releases and instance types it supports. The milestones below were checked on 2026-11-26 against the AWS What's New posts and the EVS User Guide document history.
 
 | Version | Released | Summary | Notes |
 |---------|----------|---------|-------|
-| 1.3 | 2024-Q3 | AWS EVS 1.3 — vSphere 8.0 U3 baseline | Not yet verified |
-| 1.2 | 2024-Q1 | AWS EVS 1.2 — SDDC interconnect improvements | Not yet verified |
-| 1.1 | 2023-Q3 | AWS EVS 1.1 — NSX 4.1 support | Not yet verified |
-| 1.0 | 2023-Q1 | AWS EVS 1.0 GA — VMware workloads on AWS bare metal | Not yet verified |
-| Preview | 2022-Q4 | AWS EVS preview — initial availability regions | Not yet verified |
+| EDO + r7i, VCF 9.1.1 | 2026-11-17 | r7i.metal-24xl/-48xl (diskless) for VCF 9.x, external principal storage (Amazon FSx for NetApp ONTAP), EVS Deployment Orchestrator (EDO), EVS Agent Skill | [AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-evs-r7i-agent-skill-support/); EDO VCF 9.1.1 support logged 2026-11-16 in the [document history](https://docs.aws.amazon.com/evs/latest/userguide/doc-history.html) |
+| i7i.metal-48xl | 2026-08-27 | i7i.metal-48xl instance type added | [Document history](https://docs.aws.amazon.com/evs/latest/userguide/doc-history.html) |
+| VCF 9.0 / 9.1 | 2026-07-06 | VCF 9.0 and 9.1 supported in all EVS Regions (Self-deployed mode, `SELF_DEPLOYED`); Solutions for EVS GitHub repository | [AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/07/amazon-evs-vcf9/) |
+| 32 hosts per environment | 2026-05-18 | Up to 32 hosts in each EVS environment | [Document history](https://docs.aws.amazon.com/evs/latest/userguide/doc-history.html) |
+| Self-deployed mode | 2026-05-06 | Self-deployed mode (you install VCF; VCF 9.0 and 9.1) documented | [Document history](https://docs.aws.amazon.com/evs/latest/userguide/doc-history.html) |
+| i7i.metal-24xl | 2026-04-27 | i7i.metal-24xl instance type added | [Document history](https://docs.aws.amazon.com/evs/latest/userguide/doc-history.html) |
+| VCF 5.2.2 | 2026-01-20 | VCF 5.2.2 supported; VCF and ESX version selection at environment and host creation | [Document history](https://docs.aws.amazon.com/evs/latest/userguide/doc-history.html) |
+| GA (VCF 5.2.1) | 2025-08-05 | General availability: VCF 5.2.1 on i4i.metal in six Regions, license portability (bring your own VCF subscription), on-demand, 1-year and 3-year options | [AWS What's New](https://aws.amazon.com/about-aws/whats-new/2025/08/aws-general-availability-amazon-elastic-evs/) |
+| User Guide release | 2025-06-09 | Initial EVS User Guide release (before GA) | [Document history](https://docs.aws.amazon.com/evs/latest/userguide/doc-history.html) |
+
+!!! note "VCF 9.x and r7i.metal are now supported"
+    The rest of this section was originally written for EVS-deployed VCF 5.2.1 on i4i.metal. Since 2026-07-06 EVS also supports VCF 9.0/9.1 in Self-deployed mode, and since 2026-11-17 the diskless r7i.metal-24xl/-48xl types with external principal storage for VCF 9.x. See [Supported VCF versions and instance types](https://docs.aws.amazon.com/evs/latest/userguide/versions-provided.html).
 
 ## Key Terminology
 

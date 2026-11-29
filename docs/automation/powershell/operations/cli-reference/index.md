@@ -9,12 +9,12 @@ description: "PowerShell is Microsoft's cross-platform command shell and scripti
 <div class="kb-summary">
 PowerShell is Microsoft's cross-platform command shell and scripting language. Unlike the old CMD prompt, PowerShell works with objects — every command outputs structured data you can pipe, filter, sort, and transform.
 
-*Applies to: PowerShell 7.x*
+*Applies to: PowerShell 7.6 (LTS) and 7.7*
 </div>
 
- The `VMware.PowerCLI` module extends PowerShell with hundreds of cmdlets for managing vSphere, making it the primary automation tool for VMware infrastructure.
+ The `VCF.PowerCLI` module (successor to the deprecated `VMware.PowerCLI` module — [PowerShell Gallery](https://www.powershellgallery.com/packages/VMware.PowerCLI)) extends PowerShell with hundreds of cmdlets for managing vSphere, making it the primary automation tool for VMware infrastructure.
 
-> Works on Windows, macOS, and Linux (PowerShell 7+). VMware PowerCLI requires `Install-Module VMware.PowerCLI`.
+> Works on Windows, macOS, and Linux (PowerShell 7+). VMware PowerCLI requires `Install-Module VCF.PowerCLI`.
 
 ## Before you begin
 
@@ -148,7 +148,7 @@ PowerCLI is the official VMware module for managing vSphere from PowerShell. It 
 
 ```powershell
 # Install and configure
-Install-Module VMware.PowerCLI -Scope CurrentUser
+Install-Module VCF.PowerCLI -Scope CurrentUser
 Set-PowerCLIConfiguration -InvalidCertificateAction Ignore -Confirm:$false
 Set-PowerCLIConfiguration -ParticipateInCeip $false -Confirm:$false
 

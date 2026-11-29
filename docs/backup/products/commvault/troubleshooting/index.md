@@ -11,7 +11,7 @@ description: "Diagnosing Commvault job failures, media agent connectivity, subcl
 <div class="kb-summary">
 Diagnosing Commvault job failures, media agent connectivity, subclient errors, schedule issues, and restore failures.
 
-*Applies to: Commvault 2024.x*
+*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
 </div>
 
 <div class="kb-grid kb-grid-3">

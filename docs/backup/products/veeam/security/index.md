@@ -9,7 +9,7 @@ description: "Veeam hardening — RBAC, immutable repositories, backup encryptio
 <div class="kb-summary">
 Veeam hardening — RBAC, immutable repositories, backup encryption, Linux hardened repository, and access controls.
 
-*Applies to: Veeam 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
 <div class="kb-grid kb-grid-4">

@@ -11,7 +11,7 @@ description: "AWS support escalation for EVS: severity levels, required data for
 <div class="kb-summary">
 AWS support escalation for EVS: severity levels, required data for support cases, joint VMware/AWS ticket coordination, and TAM escalation for production-critical issues.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 ![Amazon EVS — Escalation](../../../../assets/cloud-aws-evs-troubleshooting-escalation.svg)
 
@@ -61,21 +61,21 @@ Use this matrix to determine who to contact first and when to open joint cases.
 | Issue Type | First Contact | Escalation | Joint Case? |
 |---|---|---|---|
 | Host FAILED or CREATE_FAILED | AWS Support | AWS TAM after 2 hours with no progress | No — AWS owns host infrastructure |
-| vSAN data loss risk (object inaccessible) | VMware/Broadcom GSS | VMware TAM / Duty Manager | Yes if EVS host or ENI is also failed |
-| NSX-T control plane down (Manager VMs unreachable) | VMware/Broadcom GSS | VMware TAM | Yes if vSAN or host failure contributed |
-| HCX migration failure | AWS Support (DX/network layer) + VMware GSS (HCX layer) | Both TAMs | Always — HCX spans both |
-| EVS API error (InternalServerException) | AWS Support | AWS TAM after 1 hour | No |
+| vSAN data loss risk (object inaccessible) | AWS Support (also Broadcom GSS with your Broadcom entitlement) | VMware TAM / Duty Manager | Yes if EVS host or ENI is also failed |
+| NSX-T control plane down (Manager VMs unreachable) | AWS Support (also Broadcom GSS with your Broadcom entitlement) | VMware TAM | Yes if vSAN or host failure contributed |
+| HCX migration failure | AWS Support (also Broadcom GSS for the HCX layer) | Both TAMs | Always — HCX spans both |
+| EVS API error (InternalFailure / ServiceUnavailable) | AWS Support | AWS TAM after 1 hour | No |
 | DX connectivity loss affecting EVS management | AWS Support | AWS TAM immediately (P1 scope) | No |
-| SDDC Manager workflow stuck | VMware/Broadcom GSS | VMware TAM | No |
-| vCenter unreachable (not vSAN-related) | VMware/Broadcom GSS | VMware TAM | No |
+| SDDC Manager workflow stuck | AWS Support (also Broadcom GSS with your Broadcom entitlement) | VMware TAM | No |
+| vCenter unreachable (not vSAN-related) | AWS Support (also Broadcom GSS with your Broadcom entitlement) | VMware TAM | No |
 
-When an issue involves both infrastructure and software (e.g., a host failure that triggered vSAN degradation which then caused NSX-T Manager VMs to lose storage), open cases with both vendors simultaneously and share case IDs between them. AWS and VMware/Broadcom have a joint escalation process for EVS specifically.
+When an issue involves both infrastructure and software (e.g., a host failure that triggered vSAN degradation which then caused NSX-T Manager VMs to lose storage), open the AWS Support case first and, if you also open a Broadcom case, share case IDs between them. Per [Get help from AWS Support and Broadcom](https://docs.aws.amazon.com/evs/latest/userguide/get-help.html), AWS Support covers Amazon EVS, its infrastructure and VCF (including VCF configuration, HCX and NSX); Broadcom is an optional second contact with your Broadcom entitlement, and the contact for VCF subscriptions and license keys.
 
 ## Severity Levels
 
 | Severity | Definition | AWS Response SLA |
 |---|---|---|
-| Critical | Production cluster down; business-critical workloads unavailable | 15 min (Business/Enterprise) |
+| Critical | Production cluster down; business-critical workloads unavailable | 15 min (Enterprise) |
 | High | Production degraded; significant function impaired | 1 hour |
 | Medium | Non-critical failure; workaround available | 4 hours |
 | Low | General question or guidance needed | 1 business day |
@@ -89,10 +89,10 @@ Always include this data when opening an EVS case with AWS. Missing information 
 ```bash
 # 1. EVS environment and host IDs
 aws evs get-environment --environment-id $ENV_ID \
-  --query '[environment.environmentName, environment.state]' --output text
+  --query '[environment.environmentName, environment.environmentState, environment.environmentStatus]' --output text
 
 aws evs list-environment-hosts --environment-id $ENV_ID \
-  --query 'hostSummaries[*].[hostId,instanceType,state]' --output table
+  --query 'environmentHosts[*].[hostName,ec2InstanceId,instanceType,hostState]' --output table
 
 # 2. CloudTrail export (last 24 hours of EVS events)
 aws cloudtrail lookup-events \
@@ -103,7 +103,7 @@ aws cloudtrail lookup-events \
 # 3. EC2 instance status for EVS hosts
 aws ec2 describe-instance-status \
   --instance-ids $(aws evs list-environment-hosts --environment-id $ENV_ID \
-    --query 'hostSummaries[*].hostId' --output text) \
+    --query 'environmentHosts[*].ec2InstanceId' --output text) \
   --output json > ec2-instance-status.json
 
 # 4. VPC and subnet configuration
@@ -116,13 +116,9 @@ aws ec2 describe-subnets \
 
 
 ```text title="Expected output"
-prod-analytics-env	ACTIVE
-hostId                          instanceType    state
-──────────────────────────────  ──────────────  ───────
-host-0a7f2c1b9e4d5f3a          m5.2xlarge      RUNNING
-host-1b8e3d2c0f5e6g4b          m5.2xlarge      RUNNING
-host-2c9f4e3d1g6f7h5c          m5.xlarge       STOPPED
-host-3d0g5f4e2h7g8i6d          m5.2xlarge      RUNNING
+(environment and host output varies: environmentState CREATED, environmentStatus PASSED/FAILED;
+ one row per host with a bare-metal instanceType such as i4i.metal or r7i.metal-24xl —
+ see https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html)
 
 {
   "Events": [
@@ -317,11 +313,11 @@ Escalate to your AWS TAM when:
 # OR via AWS Support API:
 aws support create-case \
   --subject "EVS Production Cluster Outage - Environment $ENV_ID" \
-  --service-code "aws-elastic-vmware-service" \
+  --service-code "<evs-service-code>" \
   --severity-code "critical" \
   --category-code "general-guidance" \
   --communication-body "Environment ID: $ENV_ID
-Host IDs: <list>
+Host names / EC2 instance IDs: <list>
 Issue: <description>
 Impact: Production workloads unavailable since <timestamp>
 Steps taken: <what has been tried>
@@ -330,35 +326,17 @@ CloudTrail export attached. EC2 instance status attached."
 ```
 
 
-```text title="Expected output"
-{
-    "caseId": "case-1234567890abcdef0",
-    "displayId": "us-east-1/1234567890",
-    "subject": "EVS Production Cluster Outage - Environment prod-evs-cluster-02",
-    "status": "opened",
-    "serviceCode": "aws-elastic-vmware-service",
-    "severityCode": "critical",
-    "submittedBy": "arn:aws:iam::123456789012:user/admin-user",
-    "timeCreated": "2024-01-15T14:32:18.000Z",
-    "recentCommunications": {
-        "communications": [
-            {
-                "body": "Environment ID: prod-evs-cluster-02\nHost IDs: h-0a1b2c3d4e5f6g7h8, h-1i2j3k4l5m6n7o8p9\nIssue: Cluster nodes unreachable\nImpact: Production workloads unavailable since 2024-01-15T13:45:00Z\nSteps taken: Verified network connectivity, checked security groups\n\nCloudTrail export attached. EC2 instance status attached.",
-                "submittedBy": "arn:aws:iam::123456789012:user/admin-user",
-                "timeCreated": "2024-01-15T14:32:18.000Z",
-                "attachmentSet": []
-            }
-        ]
-    }
-}
+```text
+Output varies; see https://docs.aws.amazon.com/cli/latest/reference/support/create-case.html
+(the response returns the new caseId)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (ValidationException) when calling the CreateCase operation: Invalid severity code 'critical' for service 'aws-elastic-vmware-service'` | Use `--severity-code "urgent"` instead, as EVS support cases require the "urgent" severity level. |
+    | Invalid severity code | The `critical` severity requires an Enterprise-tier plan; use `urgent` on Business Support. List valid codes with `aws support describe-severity-levels`. |
     | `An error occurred (AccessDeniedException) when calling the CreateCase operation: User is not authorized to perform: support:CreateCase` | Attach the `AWSSupportAccess` IAM policy to the user or role executing this command. |
-    | `An error occurred (InvalidParameterException) when calling the CreateCase operation: Service code 'aws-elastic-vmware-service' is not valid` | Verify the correct service code with `aws support describe-services --query 'services[?name==`VMware Cloud on AWS`]'` and use the returned serviceCode value. |
+    | Invalid service code | Look up the Amazon EVS service code with `aws support describe-services` and use the returned `code` value (do not use the VMware Cloud on AWS code — that is a different service). |
 Expected response times by support tier:
 
 | Plan | Critical | High | Medium |
@@ -367,7 +345,7 @@ Expected response times by support tier:
 | Business | 1 hour (24/7 phone for critical) | 4 hours | 12 hours |
 | Developer | Not available | Not available | 12 business hours |
 
-Enterprise Support is required for EVS production. Business Support is the minimum for non-production. Developer Support has no SLA for infrastructure issues.
+Amazon EVS requires an AWS Business, Enterprise On-Ramp, or Enterprise Support plan ([Get help](https://docs.aws.amazon.com/evs/latest/userguide/get-help.html)); Developer and Basic plans are not sufficient. AWS Support covers EVS, its infrastructure and VCF; for VCF configuration or VMware products (HCX, NSX, VCF Operations) you can also contact Broadcom with your Broadcom entitlement, and VCF subscriptions/license keys go to Broadcom.
 
 To request TAM engagement on an existing case, add a case correspondence explicitly asking for TAM review: "Requesting TAM review — P1 production outage with no resolution progress in 4 hours." Your TAM will join the case within 30 minutes during business hours or can be reached directly by phone.
 

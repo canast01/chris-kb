@@ -8,7 +8,7 @@ description: "PowerShell automation knowledge base covering execution engine int
 <div class="kb-summary">
 PowerShell automation knowledge base covering execution engine internals, pipeline model, WinRM and SSH remoting, module development, runspace pools, and scripting patterns for Windows and cross-platform infrastructure automation.
 
-*Applies to: PowerShell 7.x*
+*Applies to: PowerShell 7.6 (LTS) and 7.7*
 </div>
 
 <div class="kb-grid kb-grid-3">

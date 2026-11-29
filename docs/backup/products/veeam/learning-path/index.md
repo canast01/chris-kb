@@ -9,7 +9,7 @@ description: "Recommended reading order for Veeam Backup & Replication. Follow t
 <div class="kb-summary">
 Recommended reading order for Veeam Backup & Replication. Follow these stages in order to build a complete mental model before working with it in production.
 
-*Applies to: Veeam Backup & Replication 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
 ```d2
@@ -59,7 +59,7 @@ S4 -> S5
 **Read in this order**:
 
 - [Health Checks](../operations/health-checks/) — Run the routine first on every shift; review session results for failures and warnings, check repository free space, validate SOBR capacity tier offload, review SureBackup results
-- [CLI Reference](../operations/cli-reference/) — Veeam PowerShell module: `Get-VBRJob`, `Start-VBRJob`, `Get-VBRRestorePoint`, `Start-VBRInstantRecovery`, `Get-VBRRepository`; REST API v1 endpoints for job control
+- [CLI Reference](../operations/cli-reference/) — Veeam PowerShell module: `Get-VBRJob`, `Start-VBRJob`, `Get-VBRRestorePoint`, `Start-VBRInstantRecovery`, `Get-VBRBackupRepository`; REST API v1 endpoints for job control
 - [Procedures](../operations/procedures/) — Instant Recovery (mount VM directly from backup), full VM restore, guest-level file/folder restore, application item restore (SQL, Exchange, Active Directory), SureBackup lab run for restore verification
 - [Backup & Restore](../operations/backup-restore/) — Full restore workflow, instant recovery to production, cross-platform restore (VMware to Hyper-V), restore from tape, SOBR capacity tier recall for restore
 - [Scripts](../operations/scripts/) — Automated job result reporting, repository capacity alerts, SureBackup schedule automation, backup copy verification scripts
@@ -74,7 +74,7 @@ S4 -> S5
 
 - [Access Control](../security/access-control/) — Veeam RBAC roles (Veeam Backup Administrator, Restore Operator, Veeam Backup Viewer), security for backup console access, vCenter credential least-privilege
 - [Authentication](../security/authentication/) — AD integration for Veeam console login, MFA for VBR server access, backup proxy service account management, encrypted credentials database
-- [Encryption](../security/encryption/) — Backup file encryption (AES-256) for at-rest and tape encryption, HTTPS for Veeam console and REST API, Linux hardened repository immutability (immutable flag via XFS)
+- [Encryption](../security/encryption/) — Backup file encryption (AES-256) for at-rest and tape encryption, HTTPS for Veeam console and REST API, Linux hardened repository immutability (immutable file attribute; XFS recommended)
 - [Hardening](../security/hardening/) — Isolated backup network for proxy traffic, Linux hardened repository as single-use backup target, 3-2-1-1-0 rule implementation, disable VBR console RDP from production networks
 
 ---

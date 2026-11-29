@@ -9,7 +9,7 @@ description: "Agentless IT automation over SSH/WinRM; the control node pushes mo
 <div class="kb-summary">
 Agentless IT automation over SSH/WinRM; the control node pushes modules to managed nodes, executes tasks, and removes them; organised via inventory, playbooks, roles, and collections; enterprise scale via AWX/AAP and Execution Environments.
 
-*Applies to: Ansible 2.x*
+*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 
 ![Ansible — Architecture — Diagram](../../../assets/automation-ansible-architecture-diagram.svg)

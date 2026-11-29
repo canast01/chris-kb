@@ -7,7 +7,7 @@ description: "Common questions about Commvault operations, configuration, and tr
 ---
 # Commvault — Frequently Asked Questions
 
-*Applies to: Commvault 11.x*
+*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
 
 <div class="kb-summary">
 Common questions about Commvault operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
@@ -17,10 +17,10 @@ Common questions about Commvault operations, configuration, and troubleshooting.
 ## General
 
 **Q: What Commvault version is recommended for new deployments?**
-A: Commvault 11 SP32+ (Feature Release) for new installations. Check the CommServe version under CommCell Console → Help → About or run `qlogin` and check build info.
+A: The current long-term support release, 11.44 (latest maintenance release 11.44.30, November 2026). Use an Innovation release (11.46) only if you need a capability not yet in LTS ([Commvault releases](https://documentation.commvault.com/11.46/software/commvault_software_releases_release_types_and_release_tracks.html)). Check the CommServe version under CommCell Console → Help → About.
 
 **Q: How do I check the current Commvault version?**
-A: `qlogin -cs <hostname> -u admin`
+A: In the CommCell Console, use Help → About. `qlogin` only logs on to the CommServe; it does not report the version ([qlogin](https://documentation.commvault.com/11.46/commcell-console/qlogin.html)).
 
 ## Configuration
 
@@ -28,7 +28,7 @@ A: `qlogin -cs <hostname> -u admin`
 A: DDB deduplication is enabled by default for disk libraries. Disable it only for already-compressed data (e.g., encrypted backups, video) where dedup ratio is below 1.1x.
 
 **Q: How do I enable Commvault Air Gap Protect for immutable backups?**
-A: Configure a Cloud Library pointing to an immutable object store (S3 Object Lock or Azure Immutable Blob). Set retention locks in the Storage Policy copy. Contact Commvault support for Air Gap Protect licensing.
+A: Configure cloud storage with object lock (for example an Amazon S3 bucket with object lock enabled), then enable **Storage lock** in the Immutability section of the cloud storage in Command Center ([Configuring Storage Lock](https://documentation.commvault.com/11.46/software/configuring_storage_lock.html)). Enabling storage lock is irreversible and you cannot lower the retention afterwards. Contact Commvault for Air Gap Protect licensing.
 
 ## Operations
 
@@ -36,7 +36,7 @@ A: Configure a Cloud Library pointing to an immutable object store (S3 Object Lo
 A: Upgrade the CommServe first, then MediaAgents one at a time. Drain running jobs before upgrading each MA. Use the Commvault Update Manager (push upgrades) via CommCell Console → Software → Install/Update Software.
 
 **Q: What is the correct procedure to add a new MediaAgent?**
-A: Install the Commvault package on the new server, register it to the CommServe, then configure disk/tape libraries. Verify connectivity with `qping -cs <commserve>` from the new MA.
+A: Install the Commvault package on the new server, register it to the CommServe, then configure disk/tape libraries. Verify connectivity with a readiness check, `qoperation checkready -c <new_ma_client_name>`, from the CommServe ([qoperation checkready](https://documentation.commvault.com/11.46/commcell-console/qoperation_checkready.html)).
 
 ## Troubleshooting
 

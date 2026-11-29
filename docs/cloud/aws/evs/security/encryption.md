@@ -9,7 +9,7 @@ description: "EVS encryption: vSAN encryption at rest, VM encryption via vSphere
 <div class="kb-summary">
 EVS encryption: vSAN encryption at rest, VM encryption via vSphere Encryption, TLS for all VCF management APIs, AWS KMS integration, and in-transit encryption for vMotion and vSAN traffic.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 ![Amazon EVS — Encryption](../../../../assets/cloud-aws-evs-security-encryption.svg)
 

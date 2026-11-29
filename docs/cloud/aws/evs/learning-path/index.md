@@ -9,7 +9,7 @@ description: "Recommended reading order for Amazon Elastic VMware Service (EVS).
 <div class="kb-summary">
 Recommended reading order for Amazon Elastic VMware Service (EVS). Follow these stages in order to build a complete mental model before working with it in production.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 
 ```d2
@@ -38,17 +38,17 @@ S4 -> S5
 
 ## Stage 1 — Architecture
 
-**Goal**: Understand how Amazon EVS maps VCF components onto dedicated i4i.metal hosts inside a customer VPC, and what that means for networking and control-plane access.
+**Goal**: Understand how Amazon EVS maps VCF components onto EC2 bare-metal hosts (i4i, i7i, or diskless r7i for VCF 9.x) inside a customer VPC, and what that means for networking and control-plane access.
 
 **Read in this order**:
 
 - [How It Works](../architecture/how-it-works/) — dedicated bare-metal host model, ENI attachment for management and vSAN, and the full VCF software stack (vCenter, NSX, SDDC Manager) running on EVS
-- [Design Standards](../architecture/design-standards/) — host sizing for i4i.metal, cluster topology and failure domains, NSX segment design for workload isolation, and SDDC Manager placement in the management cluster
+- [Design Standards](../architecture/design-standards/) — host sizing for the supported bare-metal types, cluster topology and failure domains, NSX segment design for workload isolation, and SDDC Manager placement in the management cluster
 - [Integrations](../architecture/integrations/) — Direct Connect for on-premises network extension, VPC peering to native AWS services (S3, RDS, EKS), and the AWS Console provisioning path via the EVS API
 
 **Key concepts before moving on**:
 
-- Each i4i.metal host runs ESXi and contributes CPU, RAM, and NVMe storage to vSAN — there is no shared SAN
+- Each i4i/i7i host runs ESXi and contributes CPU, RAM, and NVMe storage to vSAN ESA — there is no shared SAN (diskless r7i hosts, VCF 9.x only, use external principal storage such as FSx for NetApp ONTAP)
 - Management traffic (vCenter, NSX, SDDC Manager) flows over dedicated ENIs attached to the host; workload traffic uses a separate ENI
 - EVS VPCs must not overlap with on-premises CIDRs extended via Direct Connect — plan IP addressing before provisioning
 - NSX on EVS uses the same control plane as on-premises NSX; policy objects are compatible
@@ -99,7 +99,7 @@ S4 -> S5
 - [Access Control](../security/access-control/) — IAM roles for EVS API operations, vCenter SSO group mapping to roles, NSX role-based access (auditor vs operator vs admin), and SDDC Manager user permissions
 - [Authentication](../security/authentication/) — vCenter SSO federation with IAM Identity Center (SAML), MFA enforcement for vCenter and SDDC Manager UIs, and certificate-based API authentication
 - [Encryption](../security/encryption/) — vSAN data-at-rest encryption with HCI mesh key provider, TLS enforcement for vCenter and NSX API endpoints, and ESXi host certificate management
-- [Hardening](../security/hardening/) — security group rules for management ENIs (limit to bastion/jump host CIDRs), ESXi lockdown mode configuration, audit log forwarding to CloudWatch Logs, and vCenter alarm on failed logins
+- [Hardening](../security/hardening/) — network ACL rules for the VLAN subnets (security groups don't apply there; limit to bastion/jump host CIDRs), ESXi lockdown mode configuration, audit log forwarding to CloudWatch Logs, and vCenter alarm on failed logins
 
 ---
 
@@ -109,7 +109,7 @@ S4 -> S5
 
 **Read**:
 
-- [Common Issues](../troubleshooting/common-issues/) — host disconnected from vCenter (MTU mismatch or security group), NSX transport node degraded (BFD session loss), VPC routing broken for EVS management subnets, and vSAN health alarm
+- [Common Issues](../troubleshooting/common-issues/) — host disconnected from vCenter (MTU mismatch or network ACL), NSX transport node degraded (BFD session loss), VPC routing broken for EVS management subnets, and vSAN health alarm
 - [Diagnostics](../troubleshooting/diagnostics/) — VPC Flow Logs on EVS ENIs for dropped traffic, vCenter events and tasks view, NSX intelligence traceflow for East-West packet trace, and `esxcli network` for host-side NIC diagnostics
 - [Escalation](../troubleshooting/escalation/) — AWS Support for EVS infrastructure issues (host hardware, ENI, VPC), VMware GSS engagement for VCF software bugs (routed through AWS Support for EVS customers), and severity criteria for both
 

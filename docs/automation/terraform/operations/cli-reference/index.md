@@ -9,16 +9,16 @@ description: "Terraform is HashiCorp's infrastructure-as-code tool. You describe
 <div class="kb-summary">
 Terraform is HashiCorp's infrastructure-as-code tool. You describe your desired infrastructure in `.tf` files, and Terraform figures out what to create, change, or delete to reach that state.
 
-*Applies to: Terraform 1.x*
+*Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
 </div>
 
  State is stored in a `.tfstate` file — it's Terraform's record of what it has actually deployed.
 
-> Install with `brew install terraform` (macOS), `apt install terraform` (Debian), or download from terraform.io. Run `terraform init` in any new working directory before other commands.
+> Install with `brew tap hashicorp/tap && brew install hashicorp/tap/terraform` (macOS), `apt install terraform` after adding the HashiCorp apt repository (Debian/Ubuntu), or download from https://developer.hashicorp.com/terraform/install. Run `terraform init` in any new working directory before other commands.
 
 ## Before you begin
 
-- **Access:** Provider credentials configured (`terraform login` or env vars)
+- **Access:** Provider credentials configured (env vars or credential files); `terraform login` only stores an HCP Terraform / Terraform Enterprise API token
 - **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
 - **Dependencies:** no active upgrades or migrations on the same infrastructure
 - **Logging:** capture command output — paste into the change record on completion
@@ -43,7 +43,7 @@ terraform validate
 terraform fmt
 terraform fmt -recursive            # format all subdirectories
 terraform fmt -check                # exit non-zero if any files need formatting (CI use)
-terraform fmt -diff                 # show what would change without writing
+terraform fmt -diff -write=false    # show what would change without writing
 
 # Provider management
 terraform providers                 # list required providers and their versions
@@ -58,42 +58,8 @@ terraform graph -type=plan | dot -Tpng > plan.png
 
 
 ```text title="Expected output"
-Success! The configuration is valid.
-
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-
-Providers required by this configuration:
-
-  provider[registry.terraform.io/hashicorp/aws]
-    version = "~> 5.0"
-    constraints = "~> 5.0"
-    hashes = [
-      "h1:R+ObqmweUWxJ/9tIore2p+VHxfDJN51eKtyrnLul5s=",
-      "zh:1d2b7693efadc0b1fd92145b510ce65c32c06ccd901617270bcc287f5e1f854",
-    ]
-
-  provider[registry.terraform.io/hashicorp/null]
-    version = "~> 3.2"
-    constraints = "~> 3.2"
-
-(no output — command completes silently)
-
-Downloading 1.2.0 from registry.terraform.io/terraform-aws-modules/vpc/aws...
-- vpc in .terraform/modules/vpc
-
-(no output — command completes silently)
-
-digraph {
-  compound = true
-  newrank = true
-  subgraph "root" {
-    "[root] aws_vpc.main" [label = "aws_vpc.main", shape = "box"]
-    "[root] aws_subnet.private" [label = "aws_subnet.private", shape = "box"]
-    "[root] aws_subnet.private" -> "[root] aws_vpc.main"
-  }
-}
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/validate, https://developer.hashicorp.com/terraform/cli/commands/fmt and https://developer.hashicorp.com/terraform/cli/commands/providers
+terraform validate prints "Success! The configuration is valid."; terraform fmt lists the files it rewrote; terraform graph prints DOT (digraph) text.
 ```
 
 !!! warning "Common errors"
@@ -134,7 +100,7 @@ terraform force-unlock <lock_id>
 terraform import resource_type.name <resource_id>
 terraform import -var-file=prod.tfvars resource_type.name <id>
 
-# Generate config from existing resources (Terraform 1.5+)
+# Generate config for resources named in import blocks (Terraform 1.5+, experimental)
 terraform plan -generate-config-out=generated.tf
 
 # Outputs
@@ -146,46 +112,8 @@ terraform output -raw <output_name>   # plain string without quotes
 
 
 ```text title="Expected output"
-aws_instance.web_server
-aws_instance.db_server
-aws_security_group.main
-module.vpc.aws_vpc.primary
-module.vpc.aws_subnet.private[0]
-module.vpc.aws_subnet.private[1]
-
-# resource_type.name = {
-  "ami"           = "ami-0c55b159cbfafe1f0"
-  "availability_zone" = "us-east-1a"
-  "id"            = "i-0abcd1234efgh5678"
-  "instance_type" = "t3.medium"
-  "private_ip"    = "10.0.1.42"
-  "tags" = {
-    "Name" = "production-web"
-  }
-}
-
-(no output — command completes silently)
-
-(no output — command completes silently)
-
-State pulled and saved to backup.tfstate
-
-Successfully released lock ID: 7f8e9d0c-1a2b-3c4d-5e6f-7g8h9i0j1k2l
-
-aws_instance.imported_server: Importing from ID `i-0xyz9876abcd5432`...
-aws_instance.imported_server: Import complete!
-
-Generated configuration written to generated.tf
-
-database_url = "postgresql://prod-db.c9akciq32.us-east-1.rds.amazonaws.com:5432/maindb"
-api_endpoint = "https://api.example.com"
-
-{
-  "database_url": "postgresql://prod-db.c9akciq32.us-east-1.rds.amazonaws.com:5432/maindb",
-  "api_endpoint": "https://api.example.com"
-}
-
-postgresql://prod-db.c9akciq32.us-east-1.rds.amazonaws.com:5432/maindb
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/state/list, https://developer.hashicorp.com/terraform/cli/commands/import and https://developer.hashicorp.com/terraform/cli/commands/output
+terraform force-unlock asks "Do you really want to force-unlock?" unless -force is given (https://github.com/hashicorp/terraform/blob/main/internal/command/unlock.go).
 ```
 
 !!! warning "Common errors"
@@ -221,20 +149,19 @@ terraform workspace delete <name>
   staging
   production
 
-(no output — command completes silently)
-
-(no output — command completes silently)
+Created and switched to workspace "<name>"!
+Switched to workspace "<name>".
 
 staging
 
-(no output — command completes silently)
+Deleted workspace "<name>".
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `Error: workspace "production" does not exist` | Verify the workspace name with `terraform workspace list` before selecting. |
-    | `Error: workspace cannot be deleted while it is the current workspace` | Switch to a different workspace with `terraform workspace select <other-name>` before deleting. |
+    | `Workspace "<name>" is your active workspace.` / `You cannot delete the currently active workspace.` | Switch to a different workspace with `terraform workspace select <other-name>` before deleting. |
 ---
 
 ## Console, Debug & Patterns
@@ -251,7 +178,7 @@ terraform console
 # Debug logging
 TF_LOG=DEBUG terraform plan
 TF_LOG=TRACE terraform apply
-TF_LOG_PATH=./debug.log terraform plan
+TF_LOG=DEBUG TF_LOG_PATH=./debug.log terraform plan   # TF_LOG_PATH needs TF_LOG set
 
 # Common workflow patterns
 # Full cycle (plan → save → apply saved plan)
@@ -271,37 +198,8 @@ terraform apply -input=false tfplan
 
 
 ```text title="Expected output"
-> module.vpc.subnet_id
-"subnet-0a1b2c3d4e5f6g7h8"
-> var.environment
-"production"
-> length(var.availability_zones)
-3
-> 
-
-2024-10-15T14:23:45.123Z [DEBUG] Initializing the backend...
-2024-10-15T14:23:46.456Z [DEBUG] Backend initialized successfully
-2024-10-15T14:23:47.789Z [DEBUG] Terraform has been successfully initialized!
-2024-10-15T14:23:48.012Z [DEBUG] Refreshing Terraform state in-memory prior to plan...
-2024-10-15T14:23:49.345Z [TRACE] Evaluating variable "instance_count"...
-
-Initializing the backend...
-Initializing provider plugins...
-Terraform has been successfully initialized!
-
-Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the following symbols:
-  + create
-  - destroy
-  ~ modify
-
-Plan: 3 to add, 0 to destroy, 1 to modify.
-
-Saved a plan to: tfplan
-
-aws_instance.web[0]: Importing from ID "i-0123456789abcdef0"...
-aws_instance.web[0]: Import complete!
-
-Apply complete! Resources: 0 added, 0 destroyed, 0 modified.
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/console and https://developer.hashicorp.com/terraform/internals/debugging
+TF_LOG writes timestamped log lines to stderr (or to TF_LOG_PATH); TF_LOG_PATH has no effect unless TF_LOG is also set.
 ```
 
 !!! warning "Common errors"

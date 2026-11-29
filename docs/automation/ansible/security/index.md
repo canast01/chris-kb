@@ -9,7 +9,7 @@ description: "Ansible — Security reference: Authentication, Access Control, En
 <div class="kb-summary">
 Ansible — Security reference: Authentication, Access Control, Encryption, Hardening.
 
-*Applies to: Ansible 2.14+*
+*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 
 <div class="kb-grid kb-grid-3">

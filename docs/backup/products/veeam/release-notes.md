@@ -5,7 +5,7 @@ description: "Version history and release notes for Veeam Backup & Replication."
 ---
 # Veeam Backup & Replication — Release Notes
 
-*Applies to: Veeam Backup & Replication 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 
 <div class="kb-summary">
 Version history and release notes for Veeam Backup & Replication.
@@ -15,18 +15,29 @@ Version history and release notes for Veeam Backup & Replication.
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+Source: Veeam KB2680, "Build Numbers and Versions of Veeam Backup & Replication" — <https://www.veeam.com/kb2680> (checked 2026-11-26).
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 12.2 | 2024-Q3 | Veeam 12.2 — Entra ID backup GA, CDP improvements | Not yet verified |
-| 12.1 | 2024-Q1 | Veeam 12.1 — malware detection, ZTNA integration | Not yet verified |
-| 12.0 | 2023-Q1 | Veeam 12.0 — immutable backup to S3 GA | Not yet verified |
-| 11a | 2022-Q1 | Veeam 11a — patch release, CDP stability | Not yet verified |
-| 11.0 | 2021-Q2 | Veeam 11.0 — CDP, Kubernetes support GA | Not yet verified |
+| Version | Build | Released | Source |
+|---------|-------|----------|--------|
+| 13.1.2 | 13.1.2.57 | 2026-10-27 | [KB2680](https://www.veeam.com/kb2680) |
+| 13.1.1 | 13.1.1.18 | 2026-08-13 | [KB2680](https://www.veeam.com/kb2680) |
+| 13.1 | 13.1.0.411 | 2026-07-29 | [KB2680](https://www.veeam.com/kb2680) |
+| 13.0.3 | 13.0.3.63 | 2026-08-25 | [KB2680](https://www.veeam.com/kb2680) |
+| 13.0.2 | 13.0.2.29 | 2026-05-27 | [KB2680](https://www.veeam.com/kb2680) |
+| 13.0.1 | 13.0.1.180 | 2025-11-19 | [KB2680](https://www.veeam.com/kb2680) |
+| 13 (Veeam Software Appliance) | 13.0.0.4967 | 2025-09-03 | [KB2680](https://www.veeam.com/kb2680) |
+| 12.3.2 P4 | 12.3.2.4934 | 2026-09-29 | [KB2680](https://www.veeam.com/kb2680) |
+| 12.3.2 | 12.3.2.3617 | 2025-06-17 | [KB2680](https://www.veeam.com/kb2680) |
+| 12.3.1 | 12.3.1.1139 | 2025-03-19 | [KB2680](https://www.veeam.com/kb2680) |
+| 12.3 | 12.3.0.310 | 2024-12-03 | [KB2680](https://www.veeam.com/kb2680) |
+| 12.2 | 12.2.0.334 | 2024-08-28 | [KB2680](https://www.veeam.com/kb2680) |
+| 12.1.2 | 12.1.2.172 | 2024-05-21 | [KB2680](https://www.veeam.com/kb2680) |
+| 12.1 | 12.1.0.2131 | 2023-12-05 | [KB2680](https://www.veeam.com/kb2680) |
+| 12 GA | 12.0.0.1420 | 2023-02-14 | [KB2680](https://www.veeam.com/kb2680) |
+| 11a GA | 11.0.1.1261 | 2021-10-07 | [KB2680](https://www.veeam.com/kb2680) |
+| 11 GA | 11.0.0.837 | 2021-02-24 | [KB2680](https://www.veeam.com/kb2680) |
+
+Intermediate patch builds (for example 13.0.1 P1/P2 and 12.3.2 P1–P3) are listed in KB2680.
 
 ## Key Terminology
 

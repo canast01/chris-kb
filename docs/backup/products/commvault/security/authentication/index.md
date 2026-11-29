@@ -9,7 +9,7 @@ description: "Authentication reference covering Two-Factor Authentication, Cyber
 <div class="kb-summary">
 Authentication reference covering Two-Factor Authentication, CyberArk Integration, Related Reference.
 
-*Applies to: Commvault 2024.x*
+*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
 </div>
 
 ```plantuml

@@ -9,7 +9,7 @@ description: "The primary review surface is the Home view in the VBR console, wh
 <div class="kb-summary">
 The primary review surface is the **Home** view in the VBR console, which shows job counts grouped by status (Running, Success, Warning, Failed). Work through this list top-to-bottom every morning.
 
-*Applies to: Veeam 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
 ```d2
@@ -83,31 +83,29 @@ Run these commands on the VBR server each morning for a complete health snapshot
    ```
 4. **Failed backup sessions** — list all failures in the last 24 h:
    ```powershell
-   Get-VBRSession | Where {$_.Result -eq 'Failed' -and $_.CreationTime -gt (Get-Date).AddHours(-24)} | Select JobName,CreationTime,Result
+   Get-VBRBackupSession | Where {$_.Result -eq 'Failed' -and $_.CreationTime -gt (Get-Date).AddHours(-24)} | Select JobName,CreationTime,Result
    ```
-5. **Proxy connectivity** — verify all proxies are reachable:
+5. **Proxy inventory** — list all VMware backup proxies (check state in **Backup Infrastructure > Backup Proxies**):
    ```powershell
-   Get-VBRViProxy | Select Name,Host,@{n='Status';e={$_.Host.GetConnectionStatus()}}
+   Get-VBRViProxy | Select Name,Host
    ```
 6. **Tape library health** (if applicable) — confirm all drives are online:
    ```powershell
-   Get-VBRTapeLibrary | Select Name,State,DriveCount
+   Get-VBRTapeLibrary | Select Name,State,@{n='Drives';e={$_.Drives.Count}}
    ```
-7. **Veeam ONE alarms** (if deployed) — surface the latest errors:
-   ```powershell
-   Get-VBRAAuditEntry | Where {$_.Severity -eq 'Error'} | Select -First 20
-   ```
+7. **Veeam ONE alarms** (if deployed) — review active alarms in the Veeam ONE client (Veeam ONE is monitored from its own console, not from VBR PowerShell).
 8. **License expiry** — verify the licence is valid and not near expiry:
    ```powershell
    Get-VBRInstalledLicense | Select Edition,ExpirationDate,Status
    ```
 9. **Replica health** (if replication jobs exist) — check last result for every replica job:
    ```powershell
-   Get-VBRJob -Type Replica | Select Name,@{n='LastResult';e={$_.GetLastResult()}}
+   # Replication jobs follow the <env>-<workload>-repl naming standard
+   Get-VBRJob -Name "*-repl" | Select Name,@{n='LastResult';e={$_.GetLastResult()}}
    ```
-10. **VBR database connection** — confirm the configuration database is reachable:
+10. **Configuration backup** — confirm the configuration backup job is enabled and targets a repository:
     ```powershell
-    Get-VBRDatabaseConnection | Select ServerName,DatabaseName
+    Get-VBRConfigurationBackupJob | Select Enabled,Repository,RestorePointsToKeep
     ```
 
 Flag any extent below 10% free space for immediate action (offload trigger or capacity expansion).
@@ -139,10 +137,8 @@ Run or review the scheduled SureBackup job for critical VM groups. In **Home > L
 A SureBackup failure means the backup is not confirmed restorable — escalate immediately.
 
 ```powershell
-# List SureBackup sessions from the last 7 days
-Get-VBRBackupSession | Where-Object {
-    $_.JobType -eq "SureBackup" -and $_.CreationTime -gt (Get-Date).AddDays(-7)
-} | Select-Object JobName, Result, CreationTime, EndTime
+# List SureBackup sessions (Get-VBRBackupSession does not return SureBackup sessions)
+Get-VBRSureBackupSession
 ```
 
 ### Repository Capacity Trend
@@ -150,11 +146,10 @@ Get-VBRBackupSession | Where-Object {
 Pull weekly capacity snapshots and compare against the previous week to identify jobs with abnormal data growth.
 
 ```powershell
-# Capacity across all repositories
+# Capacity across all standalone repositories
 Get-VBRBackupRepository | Select-Object Name,
-    @{N="FreeGB";E={[math]::Round($_.FreeSpace/1GB,1)}},
-    @{N="TotalGB";E={[math]::Round($_.TotalSpace/1GB,1)}},
-    @{N="UsedPct";E={[math]::Round((1 - $_.FreeSpace/$_.TotalSpace)*100,1)}}
+    @{N="FreeGB";E={[math]::Round($_.GetContainer().CachedFreeSpace/1GB,1)}},
+    @{N="TotalGB";E={[math]::Round($_.GetContainer().CachedTotalSpace/1GB,1)}}
 ```
 
 Flag any repository trending to reach capacity within 30 days at current growth rate.

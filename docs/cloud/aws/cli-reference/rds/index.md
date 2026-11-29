@@ -480,11 +480,12 @@ aws rds download-db-log-file-portion \
   --log-file-name error/mysql-error.log \
   --output text
 
-# Stream log file pages (paginate with --marker)
+# Download the entire log file to full.txt (--starting-token 0 reads from the start)
 aws rds download-db-log-file-portion \
   --db-instance-identifier <id> \
   --log-file-name error/mysql-error.log \
-  --number-of-lines 200
+  --starting-token 0 \
+  --output text > full.txt
 
 # Enable enhanced monitoring (60-second granularity)
 aws rds modify-db-instance \

@@ -7,9 +7,9 @@ description: "EVS backup strategy: SDDC Manager configuration backup, vCenter VA
 # Amazon EVS — Backup & Restore
 
 <div class="kb-summary">
-EVS backup strategy: SDDC Manager configuration backup, vCenter VAMI backup, NSX-T config backup, VM workload backup options (Veeam, VADP, cloud-native), and restoration procedures. AWS manages host hardware; you manage the VMware data layer.
+EVS backup strategy: SDDC Manager configuration backup, vCenter VAMI backup, NSX-T config backup, VM workload backup options (Veeam, VADP, cloud-native), and restoration procedures. AWS maintains the EC2 bare-metal hosts; you manage host replacement and the VMware data layer.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 ![Amazon EVS — Backup & Restore](../../../../assets/cloud-aws-evs-operations-backup-restore.svg)
 
@@ -28,8 +28,8 @@ EVS is a shared-responsibility model for backup. AWS and VMware each own differe
 
 **What AWS manages (you do not back up):**
 
-- Bare-metal host hardware: if a host fails, AWS replaces the hardware
-- ESXi OS image: AWS re-provisions ESXi from an AWS-managed AMI when a host is replaced
+- Bare-metal host hardware and firmware: AWS performs scheduled maintenance on the EC2 instances; you replace a failed or retiring host through EVS (a host with local storage loses its vSAN data if EC2 reboots, stops or retires it — [Host maintenance and retirement events](https://docs.aws.amazon.com/evs/latest/userguide/evs-host-maintenance.html))
+- ESX image on new hosts: EVS installs the ESX version you choose (or the default) when you create a host
 - EVS environment metadata: stored in AWS and recoverable via the EVS API
 
 **What you must back up:**

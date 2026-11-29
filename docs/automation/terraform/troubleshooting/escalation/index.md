@@ -9,9 +9,9 @@ description: "Terraform escalation: when to open a HashiCorp support case, how t
 # Terraform — Escalation
 
 <div class="kb-summary">
-Terraform escalation: when to open a HashiCorp support case, how to file a provider bug on GitHub, how to collect state and log diagnostics, and the escalation path for state corruption, provider panics, and Terraform Cloud outages.
+Terraform escalation: when to open a HashiCorp support case, how to file a provider bug on GitHub, how to collect state and log diagnostics, and the escalation path for state corruption, provider panics, and HCP Terraform outages.
 
-*Applies to: Terraform 1.x / Terraform Cloud / HCP Terraform*
+*Applies to: Terraform CLI 1.x (checked against 1.17.2) / HCP Terraform (formerly Terraform Cloud) / Terraform Enterprise*
 </div>
 
 ```plantuml
@@ -49,7 +49,7 @@ SUP --> ENG: Case / resolution path
 
 | Severity | Definition | Support Channel |
 |---|---|---|
-| S1 — Critical | TF Cloud/Enterprise platform down; state corruption with data loss risk; production infrastructure stuck | HashiCorp support: support.hashicorp.com + phone (Enterprise SLA) |
+| S1 — Critical | HCP Terraform / Terraform Enterprise platform down; state corruption with data loss risk; production infrastructure stuck | HashiCorp support: support.hashicorp.com + phone (Enterprise SLA) |
 | S2 — High | Provider panic crashing all applies; state locked preventing all changes; Sentinel blocking critical deploys | HashiCorp support: support.hashicorp.com |
 | S3 — Medium | Single resource in wrong state; provider returning intermittent errors; plan output incorrect | GitHub issue on relevant provider repo |
 | S4 — Low | Feature request; configuration question; performance tuning | Community: discuss.hashicorp.com |
@@ -89,63 +89,8 @@ terraform providers 2>&1
 
 
 ```text title="Expected output"
-Terraform v1.6.4
-on linux_amd64
-
-Your version of Terraform is out of date! The newest version
-is 1.7.2. You can update by downloading from https://www.terraform.io/downloads.html
-
-Terraform has been successfully initialized!
-
-Associated Terraform configuration files:
-
-.terraform/modules/vpc
-.terraform/modules/security_groups
-
-# lock file for terraform >= 1.2
-provider "registry.terraform.io/hashicorp/aws" {
-  version     = "5.31.0"
-  constraints = ">= 5.0"
-  hashes = [
-    "h1:LlUeeWvzHBIKS1UeTVzUTc1/ZYkiXRHV5qKbqSQIAE=",
-  ]
-}
-
-provider "registry.terraform.io/hashicorp/kubernetes" {
-  version     = "2.24.1"
-  constraints = "~> 2.24"
-  hashes = [
-    "h1:7VRKyqKxYrXR6lGKbB8UKPqKvJxKxKxKvJxKxKvJxK=",
-  ]
-}
-
-terraform {
-  required_version = ">= 1.5"
-  required_providers {
-    aws = {
-      source  = "hashicorp/aws"
-      version = "~> 5.31"
-    }
-    kubernetes = {
-      source  = "hashicorp/kubernetes"
-      version = "~> 2.24"
-    }
-  }
-}
-
-default
-
-Providers required by configuration:
-
-.
-├── provider[registry.terraform.io/hashicorp/aws] 5.31.0
-└── provider[registry.terraform.io/hashicorp/kubernetes] 2.24.1
-
-Providers required by state:
-
-.
-├── provider[registry.terraform.io/hashicorp/aws] 5.31.0
-└── provider[registry.terraform.io/hashicorp/kubernetes] 2.24.1
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/version and https://developer.hashicorp.com/terraform/cli/commands/providers
+terraform version prints "Terraform v<version>", the platform and "+ provider <address> v<version>" lines; an out-of-date notice points to https://developer.hashicorp.com/terraform/install.
 ```
 
 !!! warning "Common errors"
@@ -156,7 +101,7 @@ Providers required by state:
 ### 2. Collect debug-level logs
 
 ```bash
-# Set trace logging — WARNING: this logs provider credentials in environment variable names
+# Set trace logging — WARNING: trace logs can contain sensitive values; sanitise before sharing
 export TF_LOG=TRACE
 export TF_LOG_PATH=/tmp/terraform-trace-$(date +%F-%H%M%S).log
 
@@ -169,21 +114,13 @@ unset TF_LOG TF_LOG_PATH
 
 
 ```text title="Expected output"
-2024-01-15T09:47:32.123Z [INFO] Terraform version: 1.5.7
-2024-01-15T09:47:32.456Z [DEBUG] initiate new HTTP client
-2024-01-15T09:47:33.012Z [TRACE] provider.terraform-provider-aws: Calling provider defined Configure Type...
-2024-01-15T09:47:33.234Z [TRACE] EvalApply: aws_instance.web_server
-2024-01-15T09:47:33.567Z [DEBUG] No changes. Infrastructure is up to date.
-
-Plan: 0 to add, 0 to change, 0 to destroy.
-2024-01-15T09:47:34.890Z [TRACE] Context shutdown complete
+Output varies; see https://developer.hashicorp.com/terraform/internals/debugging
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `Error: open /tmp/terraform-trace-*.log: permission denied` | Verify `/tmp` is writable with `ls -ld /tmp` and check your user permissions. |
-    | `Error: TF_LOG set to invalid log level "TRACE"` | Use only valid levels: TRACE, DEBUG, INFO, WARN, ERROR; verify the export statement spelling. |
 ### 3. Collect state file safely
 
 ```bash
@@ -247,36 +184,8 @@ print(dict(counts))
 
 
 ```text title="Expected output"
-Terraform used the remote state from s3://terraform-state-prod/main.tfstate
-
-Terraform will perform the following actions:
-
-  # aws_instance.web[0] will be created
-  + resource "aws_instance" "web" {
-      + ami           = "ami-0c55b159cbfafe1f0"
-      + instance_type = "t3.medium"
-      + tags          = {
-          + "Name" = "web-server-01"
-        }
-    }
-
-  # aws_security_group.app will be updated in-place
-  ~ resource "aws_security_group" "app" {
-      ~ ingress {
-          + cidr_blocks = ["10.0.0.0/8"]
-        }
-    }
-
-  # aws_rds_instance.db will be destroyed
-  - resource "aws_rds_instance" "db" {
-      - allocated_storage = 100
-      - engine            = "postgres"
-    }
-
-Plan: 1 to add, 1 to change, 1 to destroy.
-
-Saved the plan to: /tmp/tfplan
-{'create': 1, 'update': 1, 'delete': 1}
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/plan and https://developer.hashicorp.com/terraform/cli/commands/show
+The Python summary prints a dict of first actions, for example {'create': 1, 'update': 1, 'delete': 1}.
 ```
 
 !!! warning "Common errors"
@@ -319,21 +228,21 @@ Blast radius:
 
 ## How to Open a HashiCorp Support Case
 
-**For Terraform Cloud or Enterprise issues** (paid support):
+**For HCP Terraform (formerly Terraform Cloud) or Terraform Enterprise issues** (paid support):
 
 1. Go to **support.hashicorp.com** and sign in with your HashiCorp Cloud Platform or Enterprise account.
 
 2. Click **Submit a ticket**.
 
-3. Under **Product**, select **Terraform Cloud**, **Terraform Enterprise**, or **HCP Terraform**.
+3. Under **Product**, select **HCP Terraform** or **Terraform Enterprise**.
 
 4. Under **Severity**, select:
-   - **1 — Critical**: TF Cloud/Enterprise completely unavailable; state corruption; production infrastructure frozen
+   - **1 — Critical**: HCP Terraform / Terraform Enterprise completely unavailable; state corruption; production infrastructure frozen
    - **2 — High**: Major feature blocked (all applies failing); Sentinel blocking critical pipeline
    - **3 — Medium**: Single workspace broken; non-critical feature unavailable
    - **4 — Low**: Feature request; usage question
 
-5. In the **Subject**: `TF Cloud — All applies failing with provider panic after aws provider upgrade to 5.60.0`.
+5. In the **Subject**: `HCP Terraform — All applies failing with provider panic after aws provider upgrade to 5.60.0`.
 
 6. In the **Description**, paste:
    - Terraform and provider versions
@@ -363,7 +272,7 @@ Blast radius:
 ## Escalation Path
 
 ```text
-Step 1 — Identify the failure layer: Terraform Core, provider, backend, or TF Cloud platform
+Step 1 — Identify the failure layer: Terraform Core, provider, backend, or HCP Terraform platform
          ↓
 Step 2 — Provider bug: file GitHub issue on github.com/hashicorp/terraform-provider-<name>
          Include: minimal reproduction config, TF version, provider version, trace log
@@ -372,7 +281,7 @@ Step 3 — State corruption: open HashiCorp support case at support.hashicorp.co
          Attach sanitised state structure, plan log, and timeline
          → Do NOT attempt manual state edit — wait for HashiCorp guidance
          ↓
-Step 4 — TF Cloud/Enterprise platform issue: open support case + check status.hashicorp.com
+Step 4 — HCP Terraform / Enterprise platform issue: open support case + check status.hashicorp.com
          For Enterprise: call the emergency contact number in your contract for S1
          ↓
 Step 5 — If no progress in 4 hours for S1 / 1 business day for S2:
@@ -390,7 +299,7 @@ Step 6 — For state corruption with data loss risk:
 | Do NOT do this | Why | What to do instead |
 |---|---|---|
 | Edit the state file manually in a text editor | JSON is complex; a single mistake corrupts the entire state and Terraform cannot recover | Use `terraform state mv`, `terraform state rm`, or `terraform import` for state manipulation |
-| Run `terraform force-unlock` without confirming the lock is stale | If the lock is held by an active run, force-unlock causes concurrent state writes | Confirm the locking run is dead (TF Cloud: check runs page; S3: check DynamoDB lock table) |
+| Run `terraform force-unlock` without confirming the lock is stale | If the lock is held by an active run, force-unlock causes concurrent state writes | Confirm the locking run is dead (HCP Terraform: check runs page; S3: check the .tflock object or the deprecated DynamoDB lock table) |
 | Run `terraform destroy -target` on partially applied resources to clean up | Destroy operations use the current (possibly corrupt) state — may destroy wrong resources | Take a manual backup first; use `terraform state rm` to disassociate only |
 | Downgrade the provider version directly in `.terraform.lock.hcl` | Lock file hashes are cryptographic — manual edits will cause `init` to fail with hash mismatch | Use `terraform init -upgrade` with an explicit version constraint in `versions.tf` |
 | Share the raw state file with external support | State files contain plaintext provider credentials, tokens, and private keys | Extract resource structure only (`terraform state list`); never attach the raw `.tfstate` file |
@@ -418,7 +327,7 @@ terraform version 2>&1
 terraform workspace show
 terraform state list 2>&1 | wc -l   # total resource count
 
-# Check if lock is current (S3 + DynamoDB backend)
+# Check if lock is current (S3 backend with deprecated DynamoDB locking)
 aws dynamodb get-item \
   --table-name <lock-table-name> \
   --key '{"LockID":{"S":"<bucket>/<key>"}}' \
@@ -429,7 +338,7 @@ git log --oneline -5
 git diff HEAD~1 HEAD -- '*.tf'
 
 # Verify backend accessibility
-terraform init -backend-only -reconfigure 2>&1 | tail -5
+terraform init -reconfigure 2>&1 | tail -5
 
 # List workspace states to confirm which workspace is affected
 terraform workspace list
@@ -437,62 +346,8 @@ terraform workspace list
 
 
 ```text title="Expected output"
-Terraform v1.5.7
-on linux_amd64
-
-default
-42
-
-{
-    "Item": {
-        "LockID": {
-            "S": "terraform-prod-bucket/prod/terraform.tfstate"
-        },
-        "Digest": {
-            "S": "a7f3e2c9b1d4f6e8a2c5d7f9e1b3a5c7"
-        },
-        "Operation": {
-            "S": "OperationTypeApply"
-        },
-        "Info": {
-            "S": "user@host"
-        },
-        "Who": {
-            "S": "terraform"
-        },
-        "Version": {
-            "N": "1"
-        },
-        "Created": {
-            "N": "1698765432"
-        }
-    }
-}
-
-a3f2e1c 'Add RDS subnet group for multi-AZ failover'
-b5d4c3a 'Update security group ingress rules'
-c7f6e5d 'Provision ALB target group'
-d9h8g7f 'Initial VPC and subnet configuration'
-e1j0i9h 'Add CloudWatch monitoring dashboards'
-
-resource "aws_security_group" "alb" {
-  ingress {
--   from_port = 80
-+   from_port = 443
-    to_port   = 443
-  }
-}
-
-Initializing the backend...
-
-Successfully configured the backend "s3" [bucket="terraform-prod-bucket"]
-Initializing provider plugins...
-- Reusing previous version of hashicorp/aws from the dependency lock file
-- Using previously-installed hashicorp/aws v5.12.0
-
-  default
-* prod
-  staging
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/init, https://developer.hashicorp.com/terraform/cli/commands/workspace/list and https://awscli.amazonaws.com/v2/documentation/api/latest/reference/dynamodb/get-item.html
+A DynamoDB lock item contains LockID = "<bucket>/<key>" and an Info attribute holding the lock details as JSON (https://github.com/hashicorp/terraform/blob/main/internal/backend/remote-state/s3/client.go).
 ```
 
 !!! warning "Common errors"

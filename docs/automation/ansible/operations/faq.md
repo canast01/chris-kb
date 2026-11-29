@@ -7,7 +7,7 @@ description: "Common questions about Ansible operations, configuration, and trou
 ---
 # Ansible — Frequently Asked Questions
 
-*Applies to: Ansible 2.x*
+*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 
 <div class="kb-summary">
 Common questions about Ansible operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
@@ -17,7 +17,7 @@ Common questions about Ansible operations, configuration, and troubleshooting. F
 ## General
 
 **Q: What version of Ansible is recommended for enterprise deployments?**
-A: Ansible 2.15+ (the current stable branch) is recommended. Avoid 2.9.x for new deployments; it lacks many modern collection features. Run `ansible --version` to check.
+A: The latest ansible-core is 2.22 (released 2026-11-02); 2.20 and 2.21 are still maintained, while 2.15–2.17 are end of life ([support matrix](https://docs.ansible.com/ansible/latest/reference_appendices/release_and_maintenance.html)). On Ansible Automation Platform 2.5–2.7 the platform default is ansible-core 2.16, with 2.18 execution environments available (and 2.20 on AAP 2.7) ([AAP life cycle](https://access.redhat.com/support/policy/updates/ansible-automation-platform)). Run `ansible --version` to check.
 
 **Q: How do I check the current Ansible version?**
 A: `ansible --version`
@@ -44,7 +44,7 @@ A: Add the hostname to inventory, ensure SSH key is distributed (`ssh-copy-id`),
 A: The `ansible_python_interpreter` is not set explicitly. Add `ansible_python_interpreter=/usr/bin/python3` to host_vars or inventory group_vars to suppress and ensure correct interpreter.
 
 **Q: Performance is slow on large inventories — where do I start?**
-A: Check `forks` in `ansible.cfg` (default 5, raise to 20-50). Enable pipelining (`pipelining = True`). Enable fact caching. Use `--limit` to scope runs. Profile with `PROFILE_TASKS` callback.
+A: Check `forks` in `ansible.cfg` (default 5, raise to 20-50). Enable pipelining (`pipelining = True`). Enable fact caching. Use `--limit` to scope runs. Profile with the `ansible.posix.profile_tasks` callback (`callbacks_enabled = ansible.posix.profile_tasks` in `[defaults]`).
 
 ## Backup and Recovery
 

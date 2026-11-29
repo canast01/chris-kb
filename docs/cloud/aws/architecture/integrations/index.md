@@ -33,50 +33,24 @@ deepArchive -> expire
 
 **AD Connector** (proxy authentication to on-premises AD without replication):
 ```bash
-aws ds create-ad-connector --name corp.local --password <svc-account-pwd> \
+aws ds connect-directory --name corp.local --short-name CORP --size Small \
+    --password <svc-account-pwd> \
     --connect-settings VpcId=<vpc>,SubnetIds=<sub1>,<sub2>,CustomerDnsIps=<dc1-ip>,<dc2-ip>,CustomerUserName=svc_aws_connector
 ```
 
 
 ```text title="Expected output"
 {
-    "DirectoryId": "d-9067c8a2f1",
-    "Name": "corp.local",
-    "Status": "Creating",
-    "Type": "ADConnector",
-    "CreationDateTime": 1699564823.0,
-    "VpcSettings": {
-        "VpcId": "vpc-0a3f8c2e1b9d4f6a",
-        "SubnetIds": [
-            "subnet-0e2b1f4a8c3d9e7b",
-            "subnet-1f3c2g5b9d4e0f8c"
-        ],
-        "SecurityGroupId": "sg-0d7e4c1a2f9b3e6d",
-        "AvailabilityZones": [
-            "us-east-1a",
-            "us-east-1b"
-        ]
-    },
-    "ConnectSettings": {
-        "CustomerDnsIps": [
-            "10.50.10.5",
-            "10.50.10.6"
-        ],
-        "CustomerUserName": "svc_aws_connector",
-        "SubnetIds": [
-            "subnet-0e2b1f4a8c3d9e7b",
-            "subnet-1f3c2g5b9d4e0f8c"
-        ]
-    }
+    "DirectoryId": "d-1234567890"
 }
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (InvalidParameterException) when calling the CreateAdConnector operation: The password does not meet complexity requirements` | Ensure the service account password meets AWS AD Connector requirements (minimum 8 characters, uppercase, lowercase, number, and special character). |
-    | `An error occurred (InvalidParameterException) when calling the CreateAdConnector operation: The specified subnet is not available in the VPC` | Verify both subnets exist in the specified VPC and are in different availability zones. |
-    | `An error occurred (InvalidParameterException) when calling the CreateAdConnector operation: The specified DNS IP is not reachable` | Confirm the customer DNS IPs are reachable from the specified subnets and that security groups allow DNS traffic (port 53). |
+    | `An error occurred (InvalidParameterException) when calling the ConnectDirectory operation: The password does not meet complexity requirements` | Ensure the service account password meets AWS AD Connector requirements (minimum 8 characters, uppercase, lowercase, number, and special character). |
+    | `An error occurred (InvalidParameterException) when calling the ConnectDirectory operation: The specified subnet is not available in the VPC` | Verify both subnets exist in the specified VPC and are in different availability zones. |
+    | `An error occurred (InvalidParameterException) when calling the ConnectDirectory operation: The specified DNS IP is not reachable` | Confirm the customer DNS IPs are reachable from the specified subnets and that security groups allow DNS traffic (port 53). |
 ## IAM Identity Center (SSO)
 
 ```bash

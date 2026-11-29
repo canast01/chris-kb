@@ -8,153 +8,83 @@ search:
 # NetBackup — Common Issues
 
 ```bash
-# Check bpcd is running on the client
-bpps -a | grep bpcd
+# Check NetBackup processes (including bpcd) on the client
+bpps -x | grep bpcd
 
-# Test connectivity from master to client on NetBackup port
-telnet <client-hostname> 13782
+# Test connectivity from primary/media server to the client PBX port
+nc -zv <client-hostname> 1556
 
-# Review bpcd log on client
-tail -200 /usr/openv/netbackup/logs/bpcd/log.<yyyymmdd>
+# Test bpcd connectivity with NetBackup itself (run on the primary or media server)
+bptestbpcd -client <client-hostname>
 
-# Review bpbrm log on master
-tail -200 /usr/openv/netbackup/logs/bpbrm/log.<yyyymmdd>
+# Review legacy bpcd / bpbrm debug logs (directories must exist; names are <user>.<mmddyy>_<nnnnn>.log)
+ls -lt /usr/openv/netbackup/logs/bpcd/ /usr/openv/netbackup/logs/bpbrm/
 ```
 
 
 ```text title="Expected output"
-root@master# bpps -a | grep bpcd
-    root   2847     1  0 08:15 ?        00:00:02 /usr/openv/netbackup/bin/bpcd -standalone
-
-root@master# telnet client-prod-01 13782
-Trying 192.168.10.45...
-Connected to client-prod-01.example.com.
-Escape character is '^]'.
-Connection closed by foreign host.
-
-root@master# tail -200 /usr/openv/netbackup/logs/bpcd/log.20240115
-01/15/2024 08:15:32 bpcd: started
-01/15/2024 08:15:35 bpcd: listening on port 13782
-01/15/2024 08:16:12 bpcd: connection from 192.168.10.10 (master-01)
-01/15/2024 08:16:13 bpcd: backup job 12847 initiated
-01/15/2024 08:17:45 bpcd: job 12847 completed successfully
-
-root@master# tail -200 /usr/openv/netbackup/logs/bpbrm/log.20240115
-01/15/2024 08:16:10 bpbrm: job 12847 queued for client client-prod-01
-01/15/2024 08:16:12 bpbrm: initiating connection to 192.168.10.45:13782
-01/15/2024 08:16:13 bpbrm: job 12847 sent to bpcd
-01/15/2024 08:17:45 bpbrm: job 12847 completed with status 0
+Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14665732-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14667804-172138819 and https://docs.cohesity.com/docs/netbackup/11.1/80731497-171082245-0/v124789636-171082245 and https://docs.cohesity.com/docs/netbackup/11.2.0.1/86063237-173772185-0/v40601393-173772185
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `bpcd: not found in process list` | Restart bpcd on the client with `/usr/openv/netbackup/bin/bpcd -standalone` or verify the NetBackup installation is complete. |
-    | `telnet: Unable to connect to remote host: Connection refused` | Verify port 13782 is open in the firewall between master and client, and that bpcd is listening on the client. |
-    | `tail: cannot open '/usr/openv/netbackup/logs/bpcd/log.20240115' for reading: No such file or directory` | Correct the log filename date format (use `ls /usr/openv/netbackup/logs/bpcd/` to find the correct log file) or check that bpcd has actually run on that date. |
+    | `bpcd` not in the process list | Restart the NetBackup client services on the client and verify the NetBackup installation is complete. |
+    | `nc: connect ... failed: Connection refused` | Verify PBX port 1556 (and vnetd 13724 if Resilient Network is used) is open between the servers and the client, and that PBX is running on the client. |
+    | `ls: cannot access '/usr/openv/netbackup/logs/bpcd/'` | Legacy debug log directories are not created by default; create them with `mklogdir` (or `mkdir`) and reproduce the problem. |
 ```bash
-# Check catalog backup job history
-bplist -S <master-server> -policy NBU_Catalog -Listdead -d 01/01/1970 00:00:00
+# Check catalog backup images written in the last 24 hours
+bpimagelist -hoursago 24 -policy <catalog-policy> -U
 
-# Force an immediate catalog backup
-bpbackup -p NBU_Catalog_Backup
+# Force an immediate hot catalog backup
+bpbackupdb -p <catalog-policy> -s <schedule>
 
-# Check catalog database consistency
-bpdbm -consistency -verbose
+# Check catalog consistency (0 = quick, 2 = most in-depth)
+bpdbm -consistency 0
 ```
 
 ```text title="Expected output"
-Job ID: 2847362918
-Policy: NBU_Catalog
-Client: nbu-master-01.corp.local
-Schedule: NBU_Catalog_Full
-Status: COMPLETED
-Start Time: 01/15/2024 02:30:15
-End Time: 01/15/2024 02:45:22
-Elapsed Time: 15 minutes 7 seconds
-
-Job ID: 2847251643
-Policy: NBU_Catalog
-Client: nbu-master-01.corp.local
-Schedule: NBU_Catalog_Incr
-Status: COMPLETED
-Start Time: 01/14/2024 02:30:08
-End Time: 01/14/2024 02:31:44
-Elapsed Time: 1 minute 36 seconds
-
-Submitting backup request for policy NBU_Catalog_Backup...
-Job submitted successfully. Job ID: 2847398472
-Backup initiated on nbu-master-01.corp.local
-
-Checking catalog database consistency...
-Database: /usr/openv/netbackup/db/data
-Status: CONSISTENT
-Total Records: 1247834
-Orphaned Records: 0
-Integrity Check: PASSED
-Consistency verification completed successfully.
+Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14662243-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14659710-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14660975-172138819
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `bplist: invalid date format` | Use the correct date format `MM/DD/YYYY HH:MM:SS` or omit the `-d` flag to list all jobs. |
-    | `bpbackup: policy NBU_Catalog_Backup not found` | Verify the policy name exists with `bppllist` and use the exact policy name without extra characters. |
-    | `bpdbm: database locked by another process` | Wait for any running backup or maintenance jobs to complete, or restart the NetBackup database manager with `bpdbm -restart`. |
+        | `bpbackupdb`: policy not found | Verify the policy name exists with `bppllist` and use the exact policy name without extra characters. |
+    | `bpdbm` not responding | Check that bpdbm is up with `bpdbm -alive`. |
 ```bash
-# Check all STU free space
+# List all storage units
 bpstulist -U
 
-# Check disk pool usage (MSDP / AdvancedDisk)
+# Check disk pool usage (MSDP)
 nbdevquery -listdp -stype PureDisk -U
 
-# Expire old images to reclaim space
-bpexpdate -policy <policyname> -d 0 -backupid <backup-id>
+# Expire an image to reclaim space
+bpexpdate -backupid <backup-id> -d 0
 
-# Run image cleanup to actually reclaim the space
-bpimage -cleanup
+# Run image cleanup to delete expired images now
+bpimage -cleanup -allclients
 ```
 
 ```text title="Expected output"
-STU List:
-STU Name                          Media Server         Free Space (GB)  Total Space (GB)
-STU_PROD_001                      media-srv-01.corp    2847.5           5120.0
-STU_PROD_002                      media-srv-02.corp    1203.8           5120.0
-STU_PROD_003                      media-srv-03.corp    4092.1           5120.0
-STU_LEGACY_001                    media-srv-04.corp    512.3            2048.0
-
-Disk Pool List:
-Pool Name              Media Server         Type       Free Space (GB)  Status
-MSDP_Primary          media-srv-01.corp    PureDisk   8456.2           Active
-MSDP_Secondary        media-srv-02.corp    PureDisk   3124.7           Active
-AdvancedDisk_Archive  media-srv-03.corp    PureDisk   15892.4          Active
-
-Expiring images for policy 'DAILY_BACKUPS' with backup ID 'bkp_20240115_001'...
-Images marked for expiration: 47
-Reclaim potential: 523.6 GB
-
-Running image cleanup...
-Cleanup started at 2024-01-15 14:32:18
-Processing 47 expired images...
-Reclaimed space: 523.6 GB
-Cleanup completed successfully at 2024-01-15 14:35:42
+Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14667404-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14669537-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14661605-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14662057-172138819
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `bpstulist: command not found` | Ensure the NetBackup client or media server binaries are in your PATH, or source the NetBackup environment setup script (typically `. /usr/openv/netbackup/bin/bp.env`). |
-    | `nbdevquery: invalid option -- 's'` | Use the correct syntax `nbdevquery -listdp -stype PureDisk` without extra spaces, or check your NetBackup version for the correct flag format. |
-    | `bpimage -cleanup: No images to process` | Verify that expired images exist by running `bpimage -list` first; if none exist, ensure `bpexpdate` completed successfully and images were actually marked for expiration. |
+    | `bpstulist: command not found` | Run it on a NetBackup server with the full path `/usr/openv/netbackup/bin/admincmd/bpstulist`. |
+        | `bpimage -cleanup: No images to process` | Verify that expired images exist by running `bpimagelist -hoursago 24 -U` first; if none exist, ensure `bpexpdate` completed successfully and images were actually marked for expiration. |
 ```bash
-# Check MSDP pool status
-cacontrol --dsstat -d <msdp-path>
+# Check MSDP storage usage (run on the MSDP storage server)
+/usr/openv/pdde/pdcr/bin/crcontrol --dsstat
 
-# Check fingerprint database health
-cacontrol --dbstat
+# Check the disk pool state and capacity from the primary server
+nbdevquery -listdp -stype PureDisk -U
+```
 
-# Review dedupe log for anomalies
-tail -500 /usr/openv/netbackup/logs/spoold/log.<yyyymmdd>
+```text title="Expected output"
+Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.0/25074086-168257404-0/v33187953-168257404 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14669537-172138819
 ```
 
 ```d2
@@ -183,14 +113,14 @@ C: "Catalog backup failed" {shape: rectangle}
 D: "Policy class mismatch" {shape: rectangle}
 E: "Master / media server connectivity loss" {shape: rectangle}
 A1: "A1" {shape: rectangle}
-A2: "Start bpcd and verify port 13782 open — see Before\nyou begin" {shape: rectangle}
+A2: "Check client services; verify PBX port 1556\nopen — see Before you begin" {shape: rectangle}
 A3: "Check bpbrm and bpcd logs for TLS or host ID error" {shape: rectangle}
 B1: "B1" {shape: rectangle}
 B2: "Check ltid process and tpconfig -d — see Before\nyou begin" {shape: rectangle}
 B3: "Check for volume in use by another job; wait or\ncancel conflicting job" {shape: rectangle}
 C1: "C1" {shape: rectangle}
 C2: "Check MSDP pool and STU free space — see Before\nyou begin" {shape: rectangle}
-C3: "Run bpdbm -consistency and force catalog backup\nwith bpbackup" {shape: rectangle}
+C3: "Run bpdbm -consistency and force catalog backup\nwith bpbackupdb" {shape: rectangle}
 D1: "D1" {shape: rectangle}
 D2: "Correct policy type in NetBackup console to match\nclient OS" {shape: rectangle}
 D3: "Check schedule type and retention level for the policy" {shape: rectangle}

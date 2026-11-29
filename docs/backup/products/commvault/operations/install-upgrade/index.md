@@ -2,14 +2,14 @@
 tags:
   - commvault
   - operations
-description: "Install & Upgrade reference covering Release Cadence, Upgrade Order, CommVault to Metallic SaaS Migration, EOL Tracking."
+description: "Install & Upgrade reference covering Release Cadence, Upgrade Order, CommVault to Commvault Cloud SaaS Migration, EOL Tracking."
 ---
 # Commvault — Install & Upgrade
 
 <div class="kb-summary">
-Install & Upgrade reference covering Release Cadence, Upgrade Order, CommVault to Metallic SaaS Migration, EOL Tracking.
+Install & Upgrade reference covering Release Cadence, Upgrade Order, CommVault to Commvault Cloud SaaS Migration, EOL Tracking.
 
-*Applies to: Commvault 2024.x*
+*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
 </div>
 
 ```d2
@@ -18,7 +18,7 @@ direction: right
 plan: "Plan" {shape: oval}
 release_cadence: "Release Cadence" {shape: rectangle}
 upgrade_order: "Upgrade Order" {shape: rectangle}
-commvault_to_metallic_saas_migration: "CommVault to Metallic SaaS Migration" {shape: rectangle}
+commvault_to_metallic_saas_migration: "CommVault to Commvault Cloud SaaS Migration" {shape: rectangle}
 eol_tracking: "EOL Tracking" {shape: rectangle}
 verify: "Verify" {shape: rectangle}
 validate: "Validate" {shape: oval}
@@ -42,15 +42,15 @@ verify -> validate
 
 ## Release Cadence
 
-CommVault releases Feature Releases (FRs) quarterly, each receiving Maintenance Releases (MRs/SPs) for approximately 12 months post-GA.
+Commvault ships Long-term support (LTS) and Innovation releases. Current LTS is 11.44 (June 15, 2026, end of life December 15, 2028); current Innovation release is 11.46 (July 15, 2026).
 
-| Release Type | Cadence | Support Window |
-|---|---|---|
-| Feature Release (FR) | Quarterly | ~12 months of maintenance releases |
-| Maintenance Release (MR) | As needed | Cumulative for the FR branch |
-| Hotfix | On demand | Targeted; requires SR for delivery |
+| Release Type | Cadence | Lifespan | Updates |
+|---|---|---|---|
+| Long-term support (LTS) | Annually | 2.5 years | Monthly bug-fix maintenance releases for the first 2 years, then as needed |
+| Innovation | Monthly | 2 months | Monthly innovation releases; bug fixes as needed; access via Release Request Form |
 
-Check current version EOL: [documentation.commvault.com](https://documentation.commvault.com) → Product Lifecycle.
+Commvault recommends installing the latest maintenance release within 2 weeks of its release, and moving customers on 11.42 or older to LTS 11.44. When a release reaches end of life, upgrade to the latest LTS release to stay supported.
+Source: [Commvault software releases, release types, and release tracks](https://documentation.commvault.com/11.46/software/commvault_software_releases_release_types_and_release_tracks.html).
 
 ## Upgrade Order
 
@@ -58,13 +58,12 @@ Check current version EOL: [documentation.commvault.com](https://documentation.c
 
 Verify in Command Center: Jobs → Active Jobs — confirm no jobs stuck in queued state.
 
-## CommVault to Metallic SaaS Migration
+## CommVault to Commvault Cloud SaaS Migration
 
-For cloud migration of on-premises CommVault to Metallic (SaaS):
-1. Deploy Metallic Gateway appliance or Cloud Connector
-2. Re-register existing clients to Metallic CommCell
-3. Initial full backup to Metallic; daily incrementals going forward
-4. Decommission on-premises CommServe after retention requirements satisfied
+Metallic, Commvault's SaaS offering, became part of Commvault Cloud in November 2023 ([Commvault blog](https://www.commvault.com/blogs/commvault-cloud-saas-protection)). For moving on-premises protection to the Commvault Cloud SaaS service:
+1. Plan the move with your Commvault account team; the exact migration steps depend on the workloads
+2. Start new backups in Commvault Cloud before retiring the on-premises copies
+3. Decommission on-premises CommServe after retention requirements satisfied
 
 ## EOL Tracking
 

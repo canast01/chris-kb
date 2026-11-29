@@ -118,24 +118,24 @@ CodeSha256: abcd1234efgh5678ijkl9012mnop3456qrst7890uv
     | Error | Fix |
     |---|---|
     | `An error occurred (ResourceNotFoundException) when calling the ListFunctions operation: The resource you requested does not exist.` | Verify your AWS credentials and region are configured correctly with `aws configure`. |
-    | `An error occurred (InvalidParameterValueException) when calling the UpdateFunctionConfiguration operation: The runtime parameter of python3.12 is not supported.` | Check the Lambda runtime is available in your region using `aws lambda list-runtimes` and ensure the function's architecture supports it. |
+    | `InvalidParameterValueException` from `UpdateFunctionConfiguration` naming the runtime | Check the identifier against the supported-runtimes table (https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html); deprecated runtimes block function updates after their published date. |
 ```bash
 # Check current EKS version
 aws eks describe-cluster --name <cluster-name> --query 'cluster.version'
 
-# List available upgrade versions
-aws eks describe-addon-versions --kubernetes-version 1.30
+# List add-on versions compatible with the target Kubernetes version
+aws eks describe-addon-versions --kubernetes-version 1.35
 
 # Upgrade cluster control plane
-aws eks update-cluster-version --name <cluster-name> --kubernetes-version 1.30
+aws eks update-cluster-version --name <cluster-name> --kubernetes-version 1.35
 
 # Upgrade node groups after control plane
 aws eks update-nodegroup-version --cluster-name <cluster-name> \
-    --nodegroup-name <nodegroup-name> --kubernetes-version 1.30
+    --nodegroup-name <nodegroup-name> --kubernetes-version 1.35
 ```
 
 ```text title="Expected output"
-"1.29"
+"1.34"
 {
     "addons": [
         {
@@ -170,7 +170,7 @@ aws eks update-nodegroup-version --cluster-name <cluster-name> \
         "params": [
             {
                 "key": "version",
-                "value": "1.30"
+                "value": "1.35"
             }
         ],
         "createdAt": "2024-01-20T14:32:18.123456+00:00",
@@ -185,7 +185,7 @@ aws eks update-nodegroup-version --cluster-name <cluster-name> \
         "params": [
             {
                 "key": "version",
-                "value": "1.30"
+                "value": "1.35"
             }
         ],
         "createdAt": "2024-01-20T14:35:42.654321+00:00",
@@ -198,7 +198,7 @@ aws eks update-nodegroup-version --cluster-name <cluster-name> \
     | Error | Fix |
     |---|---|
     | `An error occurred (ResourceNotFoundException) when calling the DescribeCluster operation: No cluster found for name: <cluster-name>` | Replace `<cluster-name>` with your actual EKS cluster name and verify the cluster exists in the current AWS region. |
-    | `An error occurred (InvalidParameterException) when calling the UpdateClusterVersion operation: Cluster version 1.30 is not available for upgrade from version 1.29` | Check available versions with `aws eks describe-addon-versions` and ensure you're upgrading to a version newer than your current version. |
+    | `An error occurred (InvalidParameterException) when calling the UpdateClusterVersion operation: Cluster version 1.35 is not available for upgrade from version 1.34` | Check available versions with `aws eks describe-cluster-versions` and ensure you're upgrading to a version newer than your current version. |
     | `An error occurred (InvalidParameterException) when calling the UpdateNodegroupVersion operation: NodeGroup <nodegroup-name> not found` | Verify the nodegroup name matches exactly and exists in the cluster using `aws eks list-nodegroups --cluster-name <cluster-name>`. |
 ```bash
 # Check RI utilisation

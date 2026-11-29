@@ -11,7 +11,7 @@ description: "Veeam diagnostic commands: check job status and session history wi
 <div class="kb-summary">
 Veeam diagnostic commands: check job status and session history with PowerShell, identify proxy and repository issues, collect the support bundle, and gather log files for Veeam B&R and Veeam ONE cases.
 
-*Applies to: Veeam Backup & Replication 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
 ```d2
@@ -24,7 +24,7 @@ D: "Get-VBRBackupSession\nLast 20 sessions" {shape: rectangle}
 E: "Check infra health\nProxy / Repo status" {shape: rectangle}
 F: "F" {shape: rectangle}
 G: "Reset CBT\nVMware VADP API" {shape: rectangle}
-H: "Test-NetConnection\nProxy port 2500" {shape: rectangle}
+H: "Test-NetConnection\nProxy port 6162" {shape: rectangle}
 I: "Get-VBRBackupRepository\nCheck free space" {shape: rectangle}
 J: "J" {shape: rectangle}
 K: "Collect support bundle\nVBR Console → Help" {shape: rectangle}
@@ -71,7 +71,7 @@ log_locations -> resolution
 
 ## Before you begin
 
-- **Access:** Veeam Backup & Replication console (local admin or Veeam Administrator role); PowerShell with Veeam snap-in (`Add-PSSnapin VeeamPSSnapIn`)
+- **Access:** Veeam Backup & Replication console (local admin or Veeam Administrator role); PowerShell with the `Veeam.Backup.PowerShell` module (installed with the console; the old snap-in is not used)
 - **Gather first:** the failing job name, last successful run time, and the exact error message from the job session log
 - **Scope:** confirm whether the issue affects a single VM, a single job, all jobs on one proxy, or all jobs platform-wide
 - **CBT caution:** resetting CBT forces a full VM scan on the next backup run — only do this for a single VM, not all VMs at once
@@ -81,11 +81,11 @@ log_locations -> resolution
 
 ## Step 1 — Check job and session status
 
-Run these commands in PowerShell on the Backup Server with the Veeam snap-in loaded:
+Run these commands in a Veeam PowerShell session (main menu **Console > PowerShell**, or `Connect-VBRServer` from Windows PowerShell):
 
 ```powershell
-# Load Veeam PowerShell snap-in (if not auto-loaded)
-Add-PSSnapin VeeamPSSnapIn -ErrorAction SilentlyContinue
+# Connect to the backup server (not needed when started from Console > PowerShell)
+Connect-VBRServer -Server localhost
 
 # List all jobs with last result and last run time
 Get-VBRJob | Select-Object Name, JobType, LastResult,
@@ -99,14 +99,9 @@ Get-VBRBackupSession | Sort-Object EndTime -Descending | Select-Object -First 20
   Format-Table -AutoSize
 # Result column: Success, Failed, Warning
 
-# Get session log for a specific failed job
-$session = Get-VBRBackupSession | Where-Object {$_.JobName -eq "<job-name>"} |
-  Sort-Object EndTime -Descending | Select-Object -First 1
-$session.GetTaskSessions() | ForEach-Object {
-  Write-Host "VM: $($_.Name) — $($_.Status)"
-  $_.Logger.GetLog().UpdatedRecords | Where-Object {$_.Status -ne "ESucceed"} |
-    Select-Object -Last 30 | ForEach-Object { Write-Host $_.Title }
-}
+# Task (per-VM) results for a job's sessions; session names are
+# "<job-name> (Incremental)" / "(Full)" / "(Synthetic Full)"
+Get-VBRBackupSession -Name "<job-name> (Incremental)" | Get-VBRTaskSession
 ```
 
 ---
@@ -132,10 +127,9 @@ Get-VBRBackupRepository | Select-Object Name, Type,
   }} | Format-Table -AutoSize
 # Alert if AvailPct < 10%
 
-# SOBR extent status (if Scale-Out Backup Repository in use)
+# SOBR performance extents (if Scale-Out Backup Repository in use)
 Get-VBRBackupRepository -ScaleOut | ForEach-Object {
-  $_.Extents | Select-Object @{n='SOBR';e={$_.Repository.Name}},
-    @{n='FreeGB';e={[math]::Round($_.Repository.GetContainer().CachedFreeSpace/1GB,1)}}
+  Get-VBRRepositoryExtent -Repository $_
 }
 ```
 
@@ -144,18 +138,18 @@ Get-VBRBackupRepository -ScaleOut | ForEach-Object {
 ## Step 3 — Test network connectivity to proxies and repositories
 
 ```powershell
-# Test Veeam data transport port (2500) to each proxy
+# Test Veeam Data Mover port (6162) to each proxy
 Get-VBRViProxy | ForEach-Object {
-  $result = Test-NetConnection -ComputerName $_.Host.Name -Port 2500 -WarningAction SilentlyContinue
+  $result = Test-NetConnection -ComputerName $_.Host.Name -Port 6162 -WarningAction SilentlyContinue
   [PSCustomObject]@{
-    Proxy  = $_.Host.Name
-    Port2500 = $result.TcpTestSucceeded
+    Proxy    = $_.Host.Name
+    Port6162 = $result.TcpTestSucceeded
   }
 } | Format-Table -AutoSize
 # Expected: all TcpTestSucceeded = True
 
-# Test Veeam transport port to repository (if remote repo)
-Test-NetConnection -ComputerName <repo-hostname> -Port 2500
+# Test Veeam Data Mover port to repository (2500–3300 is the failover range)
+Test-NetConnection -ComputerName <repo-hostname> -Port 6162
 
 # For SMB/CIFS repositories: also test port 445
 Test-NetConnection -ComputerName <repo-hostname> -Port 445
@@ -171,23 +165,7 @@ Get-Service "VeeamTransportSvc" | Select-Object Name, Status, StartType
 
 CBT (Changed Block Tracking) failures cause "Failed to read changed block tracking data" errors in backup jobs.
 
-```powershell
-# Check CBT state for all VMs in a job
-$job = Get-VBRJob -Name "<job-name>"
-$job.GetObjectsInJob() | ForEach-Object {
-  $vm = Find-VBRViEntity -Name $_.Name
-  [PSCustomObject]@{
-    VM   = $vm.Name
-    CBT  = $vm.ExtendedDetails.IsCBTEnabled
-  }
-} | Format-Table -AutoSize
-
-# Reset CBT for a specific VM (forces full scan on next run)
-$vm = Find-VBRViEntity -Name "<vm-name>"
-Disable-VBRViChangeTracking -Entity $vm
-Enable-VBRViChangeTracking -Entity $vm
-# Run active full backup after reset to establish a new CBT baseline
-```
+Reset CBT on the affected VM as described in Veeam KB1113, "How to reset vSphere Virtual Machine CBT": <https://www.veeam.com/kb1113>. Run an active full backup afterwards to establish a new CBT baseline.
 
 **When to reset CBT:**
 - Error: `"Failed to read CBT data"` or `"CBT is unsupported"`
@@ -200,16 +178,21 @@ Enable-VBRViChangeTracking -Entity $vm
 
 ```text
 Method 1: VBR Console (recommended)
-  1. Open VBR Console → Main Menu → Help → Technical Support
-  2. Select "Export Logs" in the Support Information wizard
-  3. Select the relevant job(s) and time range
-  4. Click "Save" — the wizard creates a ZIP: VeeamSupport_<date>.zip
-  5. The ZIP includes: Backup Server logs, database log excerpts, and proxy logs for the selected job
+  1. Main menu → Help → Support Information (launches the Export Logs wizard)
+  2. Scope: "Export logs for this job" (job issues) or
+     "Export all logs for selected components" (restore / other issues)
+  3. Date range: last N+1 days, where N = days since the issue occurred
+  4. Location: default C:\temp\logs on the backup server
+  5. Apply — when finished, "Open folder" shows the .zip for Veeam Support
+  Sources: https://helpcenter.veeam.com/docs/vbr/userguide/launch_export_logs_wizard.html
+           https://www.veeam.com/kb1832
 
 Method 2: Manual log collection
-  - Backup Server logs: C:\ProgramData\Veeam\Backup\
-  - Proxy logs:        C:\ProgramData\Veeam\Backup\ (on the proxy Windows host)
-  - Veeam ONE logs:    C:\ProgramData\Veeam\Veeam ONE\ (if Veeam ONE is deployed)
+  - Windows backup server / Windows proxies and repositories: %ProgramData%\Veeam\Backup
+  - Linux backup server (Veeam Software Appliance): /var/log/VeeamBackup
+    (clean 13.1 installs: /var/lib/veeam/VeeamBackupLogFolder for backup service logs)
+  - Linux servers and ESXi hosts: /var/log/VeeamBackup or /tmp/VeeamBackup
+  Source: https://helpcenter.veeam.com/docs/vbr/userguide/logging.html
 ```
 
 ---
@@ -218,11 +201,12 @@ Method 2: Manual log collection
 
 | Component | Path | What to look for |
 |---|---|---|
-| Backup Server | `C:\ProgramData\Veeam\Backup\Backup.log` | Job errors, transport errors |
-| Transport service | `C:\ProgramData\Veeam\Backup\Svc.VeeamTransport.log` | Data mover connection failures |
-| Veeam ONE server | `C:\ProgramData\Veeam\Veeam ONE\Veeam.ONE.log` | Reporting / monitoring errors |
-| Windows Event log | Application log: source = `Veeam Backup` | Service crashes, disk errors |
-| Configuration DB | SQL: `VeeamBackup` database → `Jobs` table | Job configuration and history |
+| Veeam Backup Service | `%ProgramData%\Veeam\Backup\Svc.VeeamBackup.log` ([KB1825](https://www.veeam.com/kb1825)) | Service-level errors |
+| Jobs, components, services | `%ProgramData%\Veeam\Backup\` (separate folders per job) | Job errors, transport errors |
+| PowerShell cmdlets | `%UserProfile%\AppData\Local\Veeam\Backup\VeeamPowerShell.log` | Cmdlet errors |
+| Installation / upgrade | `%ProgramData%\Veeam\Setup\Temp` | Setup failures |
+| Linux backup server | `/var/log/VeeamBackup` | Job and service logs (v13 appliance) |
+| Windows Event log | Application log (Veeam providers) | Service crashes, disk errors |
 
 ```powershell
 # Windows Event log for Veeam errors (last 24 hours)

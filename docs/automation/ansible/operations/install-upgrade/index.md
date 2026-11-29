@@ -16,28 +16,7 @@ ansible --version
 
 
 ```text title="Expected output"
-Last metadata expiration check: 0:12:34 ago on Thu 19 Dec 2024 02:45:22 PM UTC.
-Dependencies resolved.
-================================================================================
- Package                    Architecture    Version              Repository
-================================================================================
-Installing:
- epel-release               noarch          9-7.el9              @System
-Complete!
-Last metadata expiration check: 0:00:01 ago on Thu 19 Dec 2024 02:45:55 PM UTC.
-Dependencies resolved.
-================================================================================
- Package                    Architecture    Version              Repository
-================================================================================
-Installing:
- ansible-core               x86_64          2.15.8-1.el9         epel
- python3-jinja2             x86_64          3.0.1-2.el9          appstream
- python3-markupsafe         x86_64          2.1.1-1.el9          appstream
-Complete!
-ansible [core 2.15.8]
-  config file = /etc/ansible/ansible.cfg
-  configured module search path = ['/root/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']
-  python version = 3.11.7 (main, Dec 19 2024, 14:22:33) [GCC 13.2.0]
+Output varies; see https://docs.ansible.com/ansible/latest/installation_guide/installation_distros.html (EPEL route for CentOS Stream / AlmaLinux / Rocky Linux)
 ```
 
 !!! warning "Common errors"
@@ -83,9 +62,10 @@ ansible -i inventory/ web01 -m ansible.builtin.raw \
 ```
 ```powershell
 # On Windows target — enable WinRM
-$url = "https://raw.githubusercontent.com/ansible/ansible/devel/examples/scripts/ConfigureRemotingForAnsible.ps1"
-Invoke-WebRequest $url -OutFile $env:temp\ConfigureRemotingForAnsible.ps1
-powershell.exe -ExecutionPolicy ByPass -File $env:temp\ConfigureRemotingForAnsible.ps1
+# ConfigureRemotingForAnsible.ps1 is no longer in the ansible repo (URL returns 404).
+# Creates the HTTP listener on 5985; for HTTPS (5986) see
+# https://docs.ansible.com/ansible/latest/os_guide/windows_winrm.html
+Enable-PSRemoting -Force
 ```
 ```bash
 pip install pywinrm
@@ -94,19 +74,7 @@ ansible -i inventory/ winhost -m ansible.windows.win_ping \
 ```
 
 ```text title="Expected output"
-Collecting pywinrm
-  Downloading pywinrm-0.4.4-py2.py3-none-any.whl (44 kB)
-     |████████████████████████████████| 44 kB 2.3 MB/s
-Collecting pyspnego>=0.1.5 (from pywinrm)
-  Downloading pyspnego-0.10.2-py3-none-any.whl (148 kB)
-     |████████████████████████████████| 148 kB 5.1 MB/s
-Installing collected packages: pyspnego, pywinrm
-Successfully installed pyspnego-0.10.2 pywinrm-0.4.4
-
-winhost | SUCCESS => {
-    "changed": false,
-    "ping": "pong"
-}
+Output varies; see https://docs.ansible.com/ansible/latest/os_guide/windows_winrm.html (current pywinrm on PyPI: 0.5.0)
 ```
 
 !!! warning "Common errors"
@@ -121,7 +89,7 @@ winhost | SUCCESS => {
 
 # Upgrade in venv
 source /opt/ansible/bin/activate
-pip install --upgrade ansible-core==2.17.3
+pip install --upgrade ansible-core==2.22.0   # needs Python 3.13+
 
 # Verify collections still compatible
 ansible-galaxy collection list
@@ -136,67 +104,13 @@ ansible-playbook -i inventory/staging/ site.yml
 ```
 
 ```text title="Expected output"
-(/opt/ansible) $ pip install --upgrade ansible-core==2.17.3
-Collecting ansible-core==2.17.3
-  Downloading ansible-core-2.17.3.tar.gz (12.4 MB)
-Installing collected packages: ansible-core
-  Attempting uninstall: ansible-core
-    Found existing installation: ansible-core==2.16.5
-    Uninstalling ansible-core-2.16.5...
-Successfully installed ansible-core-2.17.3
-
-(/opt/ansible) $ ansible-galaxy collection list
-
-Collection                    Version
------------------------------ -------
-ansible.netcommon             6.1.0
-ansible.posix                 1.5.4
-community.general             8.2.0
-community.vmware              4.1.0
-kubernetes.core               3.0.1
-
-(/opt/ansible) $ ansible-playbook --syntax-check site.yml
-playbook: site.yml
-
-(/opt/ansible) $ ansible-lint site.yml
-Passed with 0 warnings
-
-(/opt/ansible) $ ansible-playbook -i inventory/staging/ site.yml --check
-PLAY [Configure web servers] ***************************************************
-
-TASK [Gathering Facts] *********************************************************
-ok: [web-staging-01]
-ok: [web-staging-02]
-
-TASK [Install packages] ********************************************************
-changed: [web-staging-01]
-changed: [web-staging-02]
-
-PLAY RECAP *********************************************************************
-web-staging-01             : ok=8 changed=2 unreachable=0 failed=0
-web-staging-02             : ok=8 changed=2 unreachable=0 failed=0
-
-(/opt/ansible) $ ansible-playbook -i inventory/staging/ site.yml
-PLAY [Configure web servers] ***************************************************
-
-TASK [Gathering Facts] *********************************************************
-ok: [web-staging-01]
-ok: [web-staging-02]
-
-TASK [Install packages] ********************************************************
-changed: [web-staging-01]
-changed: [web-staging-02]
-
-PLAY RECAP *********************************************************************
-web-staging-01             : ok=8 changed=3 unreachable=0 failed=0
-web-staging-02             : ok=8 changed=3 unreachable=0 failed=0
+Output varies; see https://docs.ansible.com/ansible/latest/porting_guides/porting_guides.html (review the porting guide for each core version you cross)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `ERROR! Unexpected Exception: No module named 'jinja2'` | Run `pip install jinja2` in the venv before upgrading ansible-core. |
-    | `[WARNING]: Skipping unknown variable 'ansible_python_interpreter'` | Update deprecated variable names in inventory or group_vars to use `ansible_python_executable` instead. |
     | `fatal: [web-staging-01]: FAILED! => {"msg": "Timeout waiting for privilege escalation prompt."}` | Ensure staging inventory has correct `ansible_become_pass` or SSH key permissions for the staging user. |
 ```bash
 grep -r "include:"          playbooks/ roles/   # → include_tasks
@@ -245,7 +159,7 @@ spec:
 EOF
 
 # Get admin password
-kubectl get secret awx-prod-admin-password \
+kubectl get secret awx-prod-admin-password -n awx \
   -o jsonpath="{.data.password}" | base64 --decode
 ```
 
@@ -264,27 +178,18 @@ ansible-admin-p4s9w2k1x7
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `error: the server doesn't have a resource type "awx" in group "awx.ansible.com"` | Ensure the AWX Operator CRD is fully deployed by waiting for the operator pod to be ready with `kubectl wait --for=condition=ready pod -l control-plane=controller-manager -n awx-operator-system --timeout=300s`. |
+    | `error: the server doesn't have a resource type "awx" in group "awx.ansible.com"` | Ensure the AWX Operator CRD is fully deployed by waiting for the operator pod to be ready with `kubectl -n awx rollout status deployment/awx-operator-controller-manager` (config/default installs into namespace `awx`). |
     | `Error from server (NotFound): secrets "awx-prod-admin-password" not found` | Wait for the AWX instance to finish initializing (typically 2-3 minutes) before retrieving the secret; check status with `kubectl get awx -n awx`. |
     | `error: unable to recognize "STDIN": no matches for kind "AWX" in version "awx.ansible.com/v1beta1"` | Verify the operator deployment completed successfully and the CRD is registered with `kubectl get crd | grep awx`. |
 ```bash
 # Update operator version — instance CR stays unchanged
 kubectl apply -k github.com/ansible/awx-operator/config/default?ref=<new_version>
-kubectl rollout status deployment/awx-prod -n awx
+kubectl rollout status deployment/awx-prod-web -n awx
+kubectl rollout status deployment/awx-prod-task -n awx
 ```
 
 ```text title="Expected output"
-namespace/awx created
-serviceaccount/awx-operator-controller-manager created
-role.rbac.authorization.k8s.io/awx-operator-leader-election-role created
-rolebinding.rbac.authorization.k8s.io/awx-operator-leader-election-rolebinding created
-clusterrole.rbac.authorization.k8s.io/awx-operator-manager-role created
-clusterrolebinding.rbac.authorization.k8s.io/awx-operator-manager-rolebinding created
-deployment.apps/awx-operator-controller-manager configured
-Waiting for deployment spec update to be observed...
-Waiting for deployment "awx-prod" rollout to finish: 1 old replicas pending termination...
-Waiting for deployment "awx-prod" rollout to finish: 0 of 2 updated replicas are available...
-deployment "awx-prod" successfully rolled out
+Output varies; see https://github.com/ansible/awx-operator/blob/devel/docs/upgrade/upgrading.md (back up first; upgrading the operator upgrades the AWX deployment)
 ```
 
 !!! warning "Common errors"

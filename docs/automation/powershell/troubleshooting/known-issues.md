@@ -11,7 +11,7 @@ description: "Catalog of known PowerShell and WinRM bugs, error codes, and worka
 <div class="kb-summary">
 Catalog of known PowerShell and WinRM bugs, error codes, and workarounds covering remoting, execution policy, and module loading.
 
-*Applies to: PowerShell 5.1 (Windows), PowerShell 7.x (cross-platform)*
+*Applies to: Windows PowerShell 5.1 (Windows), PowerShell 7.6 (LTS) and 7.7 (cross-platform)*
 </div>
 ![PowerShell / PowerShell Remoting — Known Issues and Error Codes](../../../assets/automation-powershell-troubleshooting-known-issues.svg)
 

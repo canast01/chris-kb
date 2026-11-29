@@ -2,14 +2,14 @@
 tags:
   - architecture
   - netbackup
-description: "Veritas NetBackup three-tier architecture — Primary Server catalog and scheduling, Media Servers for data movement, and Clients with backup agents."
+description: "Cohesity NetBackup three-tier architecture — Primary Server catalog and scheduling, Media Servers for data movement, and Clients with backup agents."
 ---
 # NetBackup — Architecture
 
 <div class="kb-summary">
-Veritas NetBackup three-tier architecture — Primary Server catalog and scheduling, Media Servers for data movement, and Clients with backup agents.
+Cohesity NetBackup three-tier architecture — Primary Server catalog and scheduling, Media Servers for data movement, and Clients with backup agents.
 
-*Applies to: NetBackup 10.x*
+*Applies to: NetBackup 11.x*
 </div>
 
 ![NetBackup — Architecture — Diagram](../../../../assets/backup-netbackup-architecture-diagram.svg)
@@ -27,7 +27,7 @@ Veritas NetBackup three-tier architecture — Primary Server catalog and schedul
 |---|---|
 | Primary Server | Central scheduler, catalog DB (PostgreSQL), EMM device database |
 | Media Server | Data mover; writes to storage units; runs deduplication (MSDP) |
-| Client | Backup agent on protected host; sends data to Media Server via TCP 13724 |
+| Client | Backup agent on protected host; sends data to Media Server via PBX (TCP 1556) |
 | MSDP | Media Server Deduplication Pool; inline dedup; supports AIR image replication |
 | Catalog | Most critical component — tracks all backup images; must be protected separately |
 

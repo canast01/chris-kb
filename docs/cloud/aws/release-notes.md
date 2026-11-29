@@ -15,18 +15,16 @@ Version history and release notes for AWS.
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+AWS is a continuously released cloud platform with no single product version. The rows below are dated, verified changes that affect the commands and runtimes used in this section.
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 2024-Q3 | 2024-Q3 | AWS — EC2 C8g instances GA, EBS io2 Block Express | Not yet verified |
-| 2024-Q1 | 2024-Q1 | AWS — EKS 1.29, RDS Graviton3 default | Not yet verified |
-| 2023-Q3 | 2023-Q3 | AWS — VPC Lattice GA, GuardDuty EKS runtime | Not yet verified |
-| 2023-Q1 | 2023-Q1 | AWS — ECS Fargate spot improvements | Not yet verified |
-| 2022-Q3 | 2022-Q3 | AWS — Lake Formation governed tables GA | Not yet verified |
+| Version | Released | Summary | Source |
+|---------|----------|---------|--------|
+| AWS CLI v2 2.42.4 | 2026-11-25 | Current AWS CLI v2 release (command reference pages used in this section are generated from it) | [CLI v2 changelog](https://raw.githubusercontent.com/aws/aws-cli/v2/CHANGELOG.rst), [tag commit](https://api.github.com/repos/aws/aws-cli/commits/2.42.4) |
+| Amazon EKS Kubernetes 1.37 | 2026-10-01 | EKS release; standard support to 2027-12-01, extended support to 2028-12-01 | [EKS Kubernetes versions](https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html) |
+| Amazon EKS Kubernetes 1.36 | 2026-06-02 | EKS release; standard support to 2027-08-02 | [EKS Kubernetes versions](https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html) |
+| Amazon Linux 2 end of life | 2026-06-30 | AL2-based Lambda runtimes (Java 8/11/17 AL2, Python 3.11, provided.al2) only get critical patches until their deprecation dates | [Lambda runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html) |
+| Amazon EKS Kubernetes 1.35 | 2026-01-27 | EKS release; standard support to 2027-03-27 | [EKS Kubernetes versions](https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html) |
+| IAM Identity Center rename | 2022-07-26 | AWS Single Sign-On renamed AWS IAM Identity Center; `sso`/`sso-admin` CLI namespaces unchanged | [What is IAM Identity Center?](https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html) |
 
 ## Key Terminology
 

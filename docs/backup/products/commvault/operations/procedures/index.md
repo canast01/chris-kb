@@ -6,14 +6,16 @@ tags:
 # Commvault Operational Procedures — Runbooks
 
 ```bash
-# Check client connectivity readiness
-qoperation execscript -sn QS_CheckReadiness
+# Check client connectivity readiness (summary report)
+qoperation checkready -c <client_name> -sm > checkready_summary.html
 
-# Confirm all jobs are complete (no active jobs)
-qlist jobs
+# Confirm all jobs are complete (lists active jobs only)
+qlist job
+```
 
-# Check CommServe services status
-qlist services
+```text title="Expected output"
+Output varies; see https://documentation.commvault.com/11.46/commcell-console/qoperation_checkready.html
+When there are no active jobs, qlist job returns: No jobs to display
 ```
 
 ```d2

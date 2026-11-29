@@ -278,7 +278,7 @@ aws lambda update-alias \
 
 ```bash
 # Set reserved concurrency (hard cap; 0 throttles all invocations)
-aws lambda put-reserved-concurrency \
+aws lambda put-function-concurrency \
   --function-name <name> \
   --reserved-concurrent-executions 100
 
@@ -289,7 +289,7 @@ aws lambda put-provisioned-concurrency-config \
   --provisioned-concurrent-executions 10
 
 # Remove reserved concurrency
-aws lambda delete-reserved-concurrency-config --function-name <name>
+aws lambda delete-function-concurrency --function-name <name>
 ```
 
 
@@ -309,7 +309,7 @@ aws lambda delete-reserved-concurrency-config --function-name <name>
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (ResourceNotFoundException) when calling the PutReservedConcurrency operation: The resource you requested does not exist.` | Verify the function name exists in the current AWS region using `aws lambda list-functions`. |
+    | `An error occurred (ResourceNotFoundException) when calling the PutFunctionConcurrency operation: The resource you requested does not exist.` | Verify the function name exists in the current AWS region using `aws lambda list-functions`. |
     | `An error occurred (InvalidParameterValueException) when calling the PutProvisionedConcurrencyConfig operation: The qualifier does not exist.` | Ensure the alias or version (e.g., `prod`) exists; list versions with `aws lambda list-versions-by-function --function-name <name>`. |
 ## Function URLs
 

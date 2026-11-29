@@ -117,12 +117,8 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 ```
 ```yaml
 # AWX Settings → System
-AWX_PROOT_ENABLED: true           # job isolation
-AWX_PROOT_HIDE_PATHS:             # prevent job access to control filesystem
-  - /etc/passwd
-  - /home
-  - /root
-  - /var/lib/awx/projects         # prevent cross-project access
+# Jobs run in execution-environment containers; only paths listed here are exposed
+AWX_ISOLATION_SHOW_PATHS: []      # "Paths to expose to isolated jobs" — keep empty
 
 SESSION_COOKIE_AGE: 1800          # 30 min session timeout
 OAUTH2_PROVIDER:
@@ -137,7 +133,11 @@ execution_environment: "Default EE"   # or custom validated EE
 # execution-environment.yml
 ---
 version: 3
-base_image: registry.redhat.io/ansible-automation-platform-24/ee-minimal-rhel9:latest
+images:
+  base_image:
+    name: registry.redhat.io/ansible-automation-platform-25/ee-minimal-rhel9:latest
+options:
+  package_manager_path: /usr/bin/microdnf   # ee-minimal uses microdnf
 
 dependencies:
   galaxy:
@@ -201,12 +201,12 @@ from="10.0.50.10",no-agent-forwarding,no-X11-forwarding,no-port-forwarding ssh-e
   changed_when: false
 ```
 ```yaml
-# Run OpenSCAP scan as part of Ansible playbook
+# Run OpenSCAP scan as part of Ansible playbook (profile "cis" = CIS RHEL 9 Level 2 - Server)
 - name: Run CIS benchmark scan
   ansible.builtin.command:
     cmd: >
       oscap xccdf eval
-      --profile xccdf_org.ssgproject.content_profile_cis_server_l2
+      --profile xccdf_org.ssgproject.content_profile_cis
       --results /tmp/oscap-results.xml
       --report /tmp/oscap-report.html
       /usr/share/xml/scap/ssg/content/ssg-rhel9-ds.xml

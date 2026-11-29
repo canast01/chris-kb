@@ -66,15 +66,19 @@ backup-server:/backups/awx/awx-dump-2024-01-15.json                             
 ```bash
 pip install awxkit
 
-# Export all objects
-awx export --all --output awx-backup-$(date +%F).json \
+# Export all objects (no resource flags = export everything; output goes to stdout)
+awx export \
   --conf.host https://awx.example.com \
-  --conf.token "$AWX_TOKEN"
+  --conf.token "$AWX_TOKEN" > awx-backup-$(date +%F).json
 
 # Export specific types
-awx export --job_templates --output job_templates.json
-awx export --credentials --output credentials.json  # values are $encrypted$
-awx export --inventory --output inventories.json
+awx export --job_templates > job_templates.json
+awx export --credentials > credentials.json  # secret values are not exported
+awx export --inventory > inventories.json
+```
+
+```text title="Expected output"
+Output varies; see https://github.com/ansible/awx/blob/devel/awxkit/awxkit/cli/resource.py (`awx export > exportfile`)
 ```
 ```yaml
 - name: Export AWX job templates
@@ -201,49 +205,33 @@ Vault password:
     | `ERROR! the role 'some_role' was not found in /opt/ansible-project/roles` | Verify the requirements.yml file exists in the project root and contains valid role definitions with proper source URLs. |
     | `fatal: [prod-web-01]: UNREACHABLE! => {"msg": "Failed to connect to the host via ssh: Permission denied (publickey)."}` | Confirm SSH keys have correct permissions (600 for keys, 700 for .ssh directory) and the backup-server path is accessible. |
 ```bash
-# Kubernetes AWX operator
-kubectl scale deployment awx-prod -n awx --replicas=0
-kubectl exec -n awx awx-prod-postgres-0 -- \
-  psql -U awx -d awx -f /tmp/awx-dump.sql
-kubectl scale deployment awx-prod -n awx --replicas=1
+# Kubernetes AWX operator: restore from an AWXBackup into a (new) AWX deployment
+cat <<EOF | kubectl apply -f -
+apiVersion: awx.ansible.com/v1beta1
+kind: AWXRestore
+metadata:
+  name: restore1
+  namespace: awx
+spec:
+  deployment_name: awx-prod
+  backup_name: awxbackup-2024-01-15
+EOF
 
 # Re-import job templates if needed
-awx import < awx-backup.json \
+awx import \
   --conf.host https://awx.example.com \
-  --conf.token "$AWX_TOKEN"
+  --conf.token "$AWX_TOKEN" < awx-backup.json
 ```
 
 ```text title="Expected output"
-deployment.apps/awx-prod scaled down to 0 replicas
-pod/awx-prod-postgres-0 selected
-psql (13.9 (Debian 13.9-1.pgdg110+1))
-Type "help" for help.
-
-awx=# \i /tmp/awx-dump.sql
-CREATE TABLE
-INSERT 0 1247
-INSERT 0 3891
-ALTER TABLE
-COMMIT
-deployment.apps/awx-prod scaled up to 1 replicas
-{
-  "imported": 42,
-  "updated": 8,
-  "error_count": 0,
-  "job_templates": [
-    {"id": 15, "name": "Deploy-Prod", "status": "ok"},
-    {"id": 16, "name": "Backup-Daily", "status": "ok"},
-    ...
-  ]
-}
+Output varies; see https://github.com/ansible/awx-operator/blob/devel/roles/restore/README.md (delete the old AWX CR and its postgres-15 PVC first; see https://github.com/ansible/awx-operator/blob/devel/docs/upgrade/upgrading.md)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `error: unable to forward port because pod is not running` | Wait for the awx-prod pod to reach Running state before executing the psql command, or increase the replica count before running the restore. |
+    | AWXRestore does not complete | Check the operator log: `kubectl logs -n awx deployments/awx-operator-controller-manager -c awx-manager` (https://github.com/ansible/awx-operator/blob/devel/docs/installation/basic-install.md). |
     | `Error: Invalid token or host unreachable` | Verify that `$AWX_TOKEN` is set correctly and that `https://awx.example.com` is accessible from your current network location. |
-    | `psql: error: FATAL: remaining connection slots are reserved for non-replication superuser connections` | Reduce concurrent connections or scale down other AWX services before restoring the database dump. |
 ```bash
 #!/bin/bash
 # Run monthly to verify backup integrity

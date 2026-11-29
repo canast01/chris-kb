@@ -41,35 +41,7 @@ which python   # Should point to ~/.pyenv/shims/python
 
 
 ```text title="Expected output"
-% Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
-100   270  100   270    0     0    892      0 --:--:-- --:--:-- --:--:-- --:--:--:-- 100%
-Cloning into '/home/ubuntu/.pyenv'...
-remote: Enumerating objects: 11247, done.
-remote: Counting objects: 100% (1234/1234), done.
-Receiving objects: 100% (11247/11247), done.
-Resolving deltas: 100% (7891/7891), done.
-
-  3.12.0
-  3.12.1
-  3.12.2
-  3.12.3
-  3.12.4
-  3.12.5
-...
-
-Installing Python 3.12.3...
-Downloading Python-3.12.3.tar.gz...
-######################################################################## 100.0%
-Compiling Python 3.12.3...
-Installation successful.
-
-  system
-  3.11.7
-* 3.12.3 (set by /opt/automation/my-project/.python-version)
-
-Python 3.12.3
-/home/ubuntu/.pyenv/shims/python
+Output depends on the pyenv release and the Python build; see https://github.com/pyenv/pyenv#readme
 ```
 
 !!! warning "Common errors"
@@ -102,37 +74,13 @@ pytest tests/
 ```
 
 ```text title="Expected output"
-/opt/automation/backup-tool/backup.py
-/opt/automation/deploy-service/main.py
-/opt/automation/deploy-service/utils.py
-/opt/automation/monitoring/check_health.py
-/home/automation/scripts/cleanup.py
-/etc/systemd/system/backup-automation.service
-/etc/systemd/system/deploy-worker.service
-=== /opt/automation/backup-tool/venv ===
-Python 3.9.18
-=== /opt/automation/deploy-service/.venv ===
-Python 3.10.12
-=== /opt/automation/monitoring/.venv ===
-Python 3.11.7
-six                                    1.16.0
-python-dateutil                        2.8.2
-Downloading pyenv...
-Installed python-3.12.3
-created virtual environment at /tmp/test-venv-312
-Collecting pip==23.3.1 from -r requirements.txt
-Successfully installed 100 packages in 2.34s
-======================== test session starts =========================
-collected 47 tests
-tests/unit/test_backup.py ............................ [ 53%]
-tests/integration/test_deploy.py ..................... [ 100%]
-======================== 47 passed in 8.23s ==========================
+Output depends on the scripts and venvs on the host; see https://docs.python.org/3/library/venv.html
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `pyenv: command not found` | Install pyenv with `curl https://pyenv.run | bash` and add it to your PATH, or use `apt install pyenv` on Debian-based systems. |
+    | `pyenv: command not found` | Install pyenv with `curl https://pyenv.run \| bash` and add it to your PATH as shown in the [pyenv README](https://github.com/pyenv/pyenv#readme). |
     | `ERROR: Could not open requirements file: [Errno 2] No such file or directory: 'requirements.txt'` | Ensure you are in the correct project directory containing requirements.txt before running pip install. |
     | `FAILED tests/integration/test_deploy.py::test_api_connection - ConnectionError: Failed to connect to localhost:8080` | Start required test services (database, API mock server) or mark integration tests as skipped with `@pytest.mark.skip` before running in isolated environments. |
 ```bash
@@ -172,53 +120,13 @@ journalctl -u my-automation.service -f   # Watch logs
 ```
 
 ```text title="Expected output"
-Downloading Python-3.12.3... (this may take a minute)
-Installing Python-3.12.3... (this may take a few minutes)
-Installed Python-3.12.3 to /home/user/.pyenv/versions/3.12.3
-
-collected 47 tests in 0.23s
-
-test_api_endpoints.py::test_health_check PASSED
-test_api_endpoints.py::test_user_auth PASSED
-test_database.py::test_connection_pool PASSED
-...
-======================== 47 passed in 2.34s ========================
-
-Setting local Python version to 3.12.3
-Collecting pip
-Downloading pip-24.0-py3-none-any.whl (1.5MB)
-Installing collected packages: pip
-Successfully installed pip-24.0
-
-Collecting flask==2.3.2
-Downloading Flask-2.3.2-py3-none-any.whl (101kB)
-...
-Successfully installed flask-2.3.2 requests-2.31.0 sqlalchemy-2.0.15
-
-WARNING: pip-check found 0 broken requirements.
-
-collected 47 tests in 0.25s
-
-test_api_endpoints.py::test_health_check PASSED
-test_api_endpoints.py::test_user_auth PASSED
-...
-======================== 47 passed in 2.41s ========================
-
-ExecStart=/opt/automation/my-project/.venv/bin/python -m my_automation.main
-
-● my-automation.service - My Automation Service
-     Loaded: loaded (/etc/systemd/system/my-automation.service; enabled; vendor preset: enabled)
-     Active: active (running) since Mon 2024-01-15 14:32:18 UTC; 1s ago
-   Process: 8742 ExecStart=/opt/automation/my-project/.venv/bin/python -m my_automation.main (code=exited, status=0/SUCCESS)
-  Main PID: 8743 (python)
-     Tasks: 3 (limit: 2048)
-    Memory: 42.3M
+Output depends on the project (on success `pip check` prints `No broken requirements found.`); see https://pip.pypa.io/en/stable/cli/pip_check/
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `pyenv: command not found` | Install pyenv using your package manager (apt install pyenv on Ubuntu, or brew install pyenv on macOS) and add it to your PATH. |
+    | `pyenv: command not found` | Install pyenv (`brew install pyenv` on macOS, or `curl https://pyenv.run \| bash`) and add it to your PATH as shown in the [pyenv README](https://github.com/pyenv/pyenv#readme). |
     | `ERROR: Could not find a version that satisfies the requirement <package>==X.Y.Z` | Check requirements.txt for version pins incompatible with Python 3.12; update or remove version constraints and re-run pip install. |
     | `ModuleNotFoundError: No module named 'pytest'` | Add pytest to requirements.txt and re-run pip install -r requirements.txt in the activated venv. |
 ```bash
@@ -226,39 +134,13 @@ ExecStart=/opt/automation/my-project/.venv/bin/python -m my_automation.main
 pip install pip-audit
 pip-audit -r requirements.txt
 
-# safety — alternative vulnerability checker
+# safety — alternative vulnerability checker (Safety CLI 3.x)
 pip install safety
-safety check -r requirements.txt
-
-# Output example:
-# +===========+==============+==============+============================+
-# | package   | version      | vuln_id      | advisory                   |
-# +==========+==============+==============+============================+
-# | requests  | 2.28.0       | CVE-2023-32681 | Unintended leak via Proxy |
-# +===========+==============+==============+============================+
+safety scan   # scans the project in the current directory; prompts for a Safety account login on first use
 ```
 
 ```text title="Expected output"
-Collecting pip-audit
-  Downloading pip_audit-2.6.1-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (4.2 MB)
-Installing collected packages: pip-audit
-Successfully installed pip-audit-2.6.1
-Auditing /home/devops/app/requirements.txt
-Found 3 known security vulnerabilities in 2 packages
-  CVE-2023-32681 in requests==2.28.0: Unintended leak via Proxy-Auth header
-  CVE-2024-35195 in requests==2.28.0: Potential DoS via malformed URLs
-  CVE-2023-27043 in email-validator==1.1.5: ReDoS in email validation regex
-Collecting safety
-  Downloading safety-3.0.1-py3-none-any.whl (78 kB)
-Installing collected packages: safety
-Successfully installed safety-3.0.1
-+===========+==============+==============+============================+
-| package   | version      | vuln_id      | advisory                   |
-+===========+==============+==============+============================+
-| requests  | 2.28.0       | CVE-2023-32681 | Unintended leak via Proxy |
-| requests  | 2.28.0       | CVE-2024-35195 | Potential DoS via URLs    |
-| email-val | 1.1.5        | CVE-2023-27043 | ReDoS in regex validation  |
-+===========+==============+==============+============================+
+Output depends on the dependencies and the current advisory data; see https://github.com/pypa/pip-audit#readme and https://pypi.org/project/safety/
 ```
 
 !!! warning "Common errors"
@@ -286,51 +168,7 @@ git diff requirements.txt
 ```
 
 ```text title="Expected output"
-Package    Version Latest Type
-certifi    2023.7.22 2024.2.2 wheel
-requests   2.31.0  2.32.3 wheel
-urllib3    2.0.4   2.1.0  wheel
-setuptools 68.0.0  69.1.0 wheel
-
-Collecting requests
-  Downloading requests-2.32.3-py3-none-any.whl (62 kB)
-Installing collected packages: requests
-  Attempting uninstall: requests
-    Found existing installation: requests 2.31.0
-    Uninstalling requests-2.31.0
-    Successfully uninstalled requests-2.31.0
-  Successfully installed requests-2.32.3
-
-============================= test session starts ==============================
-collected 47 items
-tests/ PASSED [100%]
-============================== 47 passed in 2.34s ===============================
-
-Collecting certifi urllib3 setuptools
-  Downloading certifi-2024.2.2-py3-none-any.whl (163 kB)
-  Downloading urllib3-2.1.0-py3-none-any.whl (61 kB)
-  Downloading setuptools-69.1.0-py3-none-any.whl (819 kB)
-Installing collected packages: certifi, urllib3, setuptools
-  Successfully installed certifi-2024.2.2 urllib3-2.1.0 setuptools-69.1.0
-
-============================= test session starts ==============================
-collected 47 items
-tests/ PASSED [100%]
-============================== 47 passed in 2.18s ===============================
-
-diff --git a/requirements.txt b/requirements.txt
-index 4a2c8f1..9e3d5b2 100644
---- a/requirements.txt
-+++ b/requirements.txt
-@@ -1,8 +1,8 @@
--certifi==2023.7.22
--requests==2.31.0
--urllib3==2.0.4
--setuptools==68.0.0
-+certifi==2024.2.2
-+requests==2.32.3
-+urllib3==2.1.0
-+setuptools==69.1.0
+Output depends on installed and latest package versions; see https://pip.pypa.io/en/stable/cli/pip_list/
 ```
 
 !!! warning "Common errors"
@@ -378,7 +216,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install pip-audit
-      - run: pip-audit -r requirements.txt --output json > audit-results.json
+      - run: pip-audit -r requirements.txt --format json --output audit-results.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -386,18 +224,22 @@ jobs:
           path: audit-results.json
 ```
 ```bash
-# 2to3 — automated syntax conversion (built-in)
+# 2to3 — automated syntax conversion. Shipped with CPython only up to 3.12
+# (deprecated in 3.11, removed in 3.13 — run it from a 3.11/3.12 interpreter)
 2to3 --list-fixes                        # Show available fixers
 2to3 -l -d legacy_script.py             # Diff without modifying
 2to3 -w legacy_script.py                # Write converted file (.bak backup created)
 
-# pylint for Python 3 compatibility
-pip install pylint
-pylint --py3k legacy_script.py
+# pylint's Python 3 porting checker (--py3k) was removed in pylint 2.11;
+# use 2to3 above, then pyupgrade below
 
 # pyupgrade — modernise Python 3 syntax further
 pip install pyupgrade
 pyupgrade --py311-plus script.py
+```
+
+```text title="Expected output"
+Output depends on the source files; see https://docs.python.org/3.12/library/2to3.html and https://github.com/asottile/pyupgrade#readme
 ```
 ```python
 # six provided Python 2/3 compatibility — remove after full migration to Python 3

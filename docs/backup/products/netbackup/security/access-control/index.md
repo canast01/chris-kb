@@ -9,7 +9,7 @@ description: "Access Control reference covering NetBackup Access Control (NBAC).
 <div class="kb-summary">
 Access Control reference covering NetBackup Access Control (NBAC).
 
-*Applies to: NetBackup 10.x*
+*Applies to: NetBackup 11.x*
 </div>
 
 ```d2

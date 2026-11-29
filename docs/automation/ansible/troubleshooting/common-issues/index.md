@@ -11,7 +11,7 @@ description: "Ansible troubleshooting: unreachable hosts, privilege escalation f
 <div class="kb-summary">
 Ansible troubleshooting: unreachable hosts, privilege escalation failures, variable precedence conflicts, vault decryption errors, and module compatibility issues.
 
-*Applies to: Ansible 2.14+*
+*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 
 ---

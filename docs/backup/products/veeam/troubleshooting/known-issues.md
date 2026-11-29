@@ -11,7 +11,7 @@ description: "Catalog of known Veeam bugs, error codes, and workarounds covering
 <div class="kb-summary">
 Catalog of known Veeam bugs, error codes, and workarounds covering backup jobs, restore operations, and VMware integration.
 
-*Applies to: Veeam B&R v12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 ![Veeam Backup & Replication — Known Issues and Error Codes](../../../../assets/backup-veeam-troubleshooting-known-issues.svg)
 
@@ -52,14 +52,14 @@ ports -> resolution
 | `Failed to create snapshot` on VM | Veeam v12.x | Existing snapshots on VM or consolidation required | Consolidate VM snapshots in vCenter; remove Veeam helper snapshots if orphaned | N/A |
 | `An error occurred while consolidating disks` | Veeam v12.x | vCenter disk consolidation failing post-backup (VMDK lock) | Manually consolidate in vCenter; check ESXi host for locked VMDK | N/A |
 | `Unable to truncate SQL logs` (app-aware processing) | Veeam v12.x | VSS writer failing on SQL Server in guest | Check VSS writer state in guest: `vssadmin list writers`; restart failing VSS writer service | N/A |
-| Backup job switches to Network mode (unexpectedly slow) | Veeam v12.x | Hot-add or SAN transport failing silently; fallback to NBD | Check proxy VM: disk access or vCenter permissions; enable `failover to network mode = disabled` to force failure instead of silent fallback | N/A |
+| Backup job switches to Network mode (unexpectedly slow) | Veeam v12.x | Hot-add or Direct storage access failing; automatic failover to Network mode | Check proxy VM disk access or vCenter permissions; in proxy settings clear **Failover to network mode if primary mode fails, or is unavailable** to make the job fail instead (Network mode is still used if no other mode can process the data) | N/A |
 
 ## Restore
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| Instant Recovery VM shows `inaccessible` in vCenter | Veeam v12.x | iSCSI target from Veeam not connected to ESXi host | Disconnect and reconnect Instant Recovery disk; check Veeam iSCSI target on port 3260 | N/A |
-| `Cannot restore — backup file is corrupted` | Veeam v12.x | Repository storage I/O error during backup write | Run `veeamzip -check` on backup file; use earlier restore point if available | N/A |
+| Instant Recovery VM shows `inaccessible` in vCenter | Veeam v12.x | vPower NFS datastore on the mount server not reachable from the ESXi host | Check the Veeam vPower NFS Service (`VeeamNFSSvc`) on the mount server and the vPower NFS ports (TCP/UDP 111, mount port 1058+ or 1063+) from ESXi | N/A |
+| `Cannot restore — backup file is corrupted` | Veeam v12.x | Repository storage I/O error during backup write | Check the backup file with Veeam Backup Validator ([docs](https://helpcenter.veeam.com/docs/vbr/userguide/backup_validator.html)); use earlier restore point if available | N/A |
 
 ## Scale-Out Backup Repository (SOBR)
 
@@ -71,7 +71,7 @@ ports -> resolution
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| Data mover connection timeout | Veeam v12.x | TCP 2500–5000 blocked between proxy and repository | Open TCP 2500–5000 between all Veeam proxies and repositories | N/A |
+| Data mover connection timeout | Veeam v12.x | TCP 6162 / 2500–3300 blocked between proxy and repository | Open TCP 6162 and 2500–3300 (failover) between Veeam proxies and repositories ([Ports](https://helpcenter.veeam.com/docs/vbr/userguide/used_ports.html)) | N/A |
 
 ## See also
 

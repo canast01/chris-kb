@@ -11,7 +11,7 @@ description: "Diagnosing Veeam job failures, transport mode errors, repository i
 <div class="kb-summary">
 Diagnosing Veeam job failures, transport mode errors, repository issues, restore failures, and agent connectivity problems.
 
-*Applies to: Veeam 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
 <div class="kb-grid kb-grid-3">

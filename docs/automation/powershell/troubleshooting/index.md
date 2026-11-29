@@ -11,7 +11,7 @@ description: "Diagnosing script failures, module conflicts, remoting errors, exe
 <div class="kb-summary">
 Diagnosing script failures, module conflicts, remoting errors, execution policy issues, and common PowerShell problems.
 
-*Applies to: PowerShell 7.x*
+*Applies to: PowerShell 7.6 (LTS) and 7.7*
 </div>
 
 <div class="kb-grid kb-grid-3">

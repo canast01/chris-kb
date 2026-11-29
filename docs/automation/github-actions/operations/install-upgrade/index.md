@@ -10,6 +10,10 @@ cd /opt/actions-runner   # or wherever the runner is installed
 ./config.sh --version
 ```
 
+```text title="Expected output"
+Prints the runner version only (for example 2.338.2); compare with https://github.com/actions/runner/releases
+```
+
 ```yaml
 on: workflow_dispatch
 jobs:
@@ -17,7 +21,7 @@ jobs:
     runs-on: [self-hosted, <runner-label>]
     steps:
       - run: echo "Runner version check"
-      - run: cat /opt/actions-runner/.runner
+      - run: /opt/actions-runner/config.sh --version
 ```
 
 ```d2

@@ -41,7 +41,7 @@ SUP --> ENG: Case / resolution path
 - **Gather first:** run ID, workflow name, runner name, and exact error message from the failed job log
 - **Scope:** confirm whether the issue affects a single workflow, all workflows on one runner, or all runners org-wide
 - **Platform check:** always check `githubstatus.com` before escalating — GitHub incidents account for many runner and API failures
-- **Logging:** enable step debug logging first (`ACTIONS_STEP_DEBUG: true` secret) to capture detailed output
+- **Logging:** enable step debug logging first (`ACTIONS_STEP_DEBUG` = `true` as a secret or variable) to capture detailed output
 
 ---
 
@@ -64,8 +64,8 @@ Run through this before opening a GitHub Enterprise support case.
 | GitHub Actions status | Check githubstatus.com → Actions component | No active incident |
 | Issue affects all runners | Test with a minimal workflow on a different runner label | If only one runner, it is a runner issue |
 | Minimal workflow reproduces issue | Create a 3-step test workflow and trigger manually | Confirm if issue is workflow-specific or runner-global |
-| Runner registration valid | Organization Settings → Actions → Runners | Runner shows "Active" or "Idle" |
-| Runner version current | Compare runner version to github.com/actions/runner/releases | Outdated runner versions cause authentication errors |
+| Runner registration valid | Organization Settings → Actions → Runners | Runner shows "Active" or "Idle" (not "Offline") |
+| Runner version current | Compare `./config.sh --version` to github.com/actions/runner/releases | Runners not updated within 63 days of a new version stop receiving jobs (https://docs.github.com/en/actions/reference/runners/self-hosted-runners) |
 | OIDC token endpoint reachable | Check workflow has `id-token: write` permission | OIDC requires explicit permission declaration |
 
 ---
@@ -83,8 +83,8 @@ gh auth login
 # View run details and logs for a specific run ID
 gh run view <run-id> --log
 
-# Download all logs for a run (saves to ./run-<id>/)
-gh run download <run-id> --dir ./run-logs-$(date +%F)
+# Download the full log archive for a run (gh run download fetches artifacts, not logs)
+gh api repos/{owner}/{repo}/actions/runs/<run-id>/logs > run-logs-$(date +%F).zip
 
 # List recent failed runs for a repository
 gh run list --status failure --limit 20
@@ -92,23 +92,7 @@ gh run list --status failure --limit 20
 
 
 ```text title="Expected output"
-? What is your preferred protocol for git operations? HTTPS
-? Authenticate Git with your GitHub credentials? Yes
-? How would you like to authenticate GitHub CLI? Login with a web browser
-
-! First copy your one-time code: F4D2-A8C9
-Press Enter to open github.com in your browser...
-✓ Authentication complete. Logged in as devops-admin
-
-Name                                    Status      Conclusion  Workflow              Run ID    Created
-Deploy to Production                    completed   failure     deploy.yml            8472651   2024-01-15T14:32:10Z
-Build and Test Suite                    completed   failure     ci.yml                8472598   2024-01-15T13:18:45Z
-Security Scan                           completed   success     security.yml          8472547   2024-01-15T12:05:22Z
-Unit Tests                              completed   failure     test.yml              8472489   2024-01-15T11:42:18Z
-...
-
-Downloading logs for run 8472651...
-✓ Downloaded to ./run-logs-2024-01-15/
+Output varies; see https://cli.github.com/manual/gh_auth_login , https://cli.github.com/manual/gh_run_view and https://cli.github.com/manual/gh_run_list
 ```
 
 !!! warning "Common errors"
@@ -125,7 +109,7 @@ ls -la /opt/actions-runner/_diag/
 
 # Collect the most recent runner log files
 ls -lt /opt/actions-runner/_diag/ | head -10
-cp /opt/actions-runner/_diag/*.log /tmp/runner-diag-$(date +%F)/
+mkdir -p /tmp/runner-diag-$(date +%F) && cp /opt/actions-runner/_diag/*.log /tmp/runner-diag-$(date +%F)/
 
 # Get runner registration info (includes runner ID and org)
 cat /opt/actions-runner/.runner
@@ -137,32 +121,12 @@ sudo systemctl status actions.runner.*.service
 launchctl list | grep actions.runner
 
 # Get runner application version
-cat /opt/actions-runner/package.json | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('version','unknown'))"
+/opt/actions-runner/config.sh --version
 ```
 
 
 ```text title="Expected output"
-total 2048
-drwxr-xr-x  8 runner runner    4096 Jan 15 10:42 .
-drwxr-xr-x  5 runner runner    4096 Jan 10 09:15 ..
--rw-r--r--  1 runner runner  512000 Jan 15 10:42 Worker_20250115-104215_abc123de.log
--rw-r--r--  1 runner runner  384000 Jan 15 10:15 Worker_20250115-101530_xyz789ab.log
--rw-r--r--  1 runner runner  256000 Jan 15 09:45 Runner_20250115-094512_def456gh.log
--rw-r--r--  1 runner runner  128000 Jan 15 09:12 Runner_20250115-091200_ijk012mn.log
--rw-r--r--  1 runner runner   64000 Jan 15 08:30 Startup_20250115-083000_opq345rs.log
-...
-{
-  "runnerId": 42,
-  "runnerName": "ubuntu-runner-01",
-  "runnerGroupId": 1,
-  "workFolder": "_work"
-}
-● actions.runner.myorg.ubuntu-runner-01.service - GitHub Actions Runner (myorg.ubuntu-runner-01)
-     Loaded: loaded (/etc/systemd/system/actions.runner.myorg.ubuntu-runner-01.service; enabled; vendor preset: enabled)
-     Active: active (running) since Mon 2025-01-15 08:22:14 UTC; 2h 20min ago
-     Main PID: 3847 (Runner.Listener)
-       CGroup: /system.slice/actions.runner.myorg.ubuntu-runner-01.service
-2.315.0
+Output varies: _diag/ holds Runner_*.log and Worker_*.log files named with a UTC timestamp; .runner is the runner's JSON registration file; config.sh --version prints the version number. See https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/monitor-and-troubleshoot
 ```
 
 !!! warning "Common errors"
@@ -170,15 +134,14 @@ drwxr-xr-x  5 runner runner    4096 Jan 10 09:15 ..
     |---|---|
     | `cat: /opt/actions-runner/.runner: No such file or directory` | Verify the runner is installed in /opt/actions-runner and re-run the installation script if the directory is missing. |
     | `sudo: systemctl: command not found` | Use `launchctl list | grep actions.runner` on macOS instead, or verify systemd is available on Linux systems. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Ensure /opt/actions-runner/package.json exists and is valid JSON; reinstall the runner if the file is corrupted. |
 ### 3. Collect OIDC configuration (for OIDC/cloud auth issues)
 
 ```bash
 # Check OIDC subject customization for the repo
 gh api /repos/{owner}/{repo}/actions/oidc/customization/sub
 
-# Check org-level OIDC policy
-gh api /orgs/{org}/actions/oidc/customization/issuer
+# Check org-level OIDC subject claim template
+gh api /orgs/<org>/actions/oidc/customization/sub
 
 # Verify the workflow has correct permissions
 grep -A5 'permissions:' .github/workflows/failing-workflow.yml
@@ -186,22 +149,7 @@ grep -A5 'permissions:' .github/workflows/failing-workflow.yml
 
 
 ```text title="Expected output"
-{
-  "use_default": false,
-  "include_claim_keys": [
-    "repo",
-    "context",
-    "actor"
-  ]
-}
-{
-  "issuer_url": "https://token.actions.githubusercontent.com",
-  "audiance": "sts.amazonaws.com"
-}
-permissions:
-  id-token: write
-  contents: read
-  deployments: write
+Each call returns the subject claim template, e.g. {"use_default": false, "include_claim_keys": ["repo", "context"]} (the org endpoint returns "include_claim_keys" and "use_immutable_subject", without "use_default"); see https://docs.github.com/en/rest/actions/oidc
 ```
 
 !!! warning "Common errors"
@@ -220,12 +168,7 @@ gh api "/orgs/{org}/audit-log?phrase=action:workflows&per_page=100" \
 
 
 ```text title="Expected output"
-{"timestamp":"2024-01-15T14:32:18Z","action":"workflows.approve_workflow_run","actor":"alice-dev","org":"acme-corp","repo":"backend-service","workflow_id":2847,"conclusion":"success"}
-{"timestamp":"2024-01-15T14:28:55Z","action":"workflows.disable_workflow","actor":"bob-admin","org":"acme-corp","repo":"infra-automation","workflow_name":"deploy-prod.yml","reason":"manual_disable"}
-{"timestamp":"2024-01-15T13:45:22Z","action":"workflows.create_workflow_run","actor":"ci-bot","org":"acme-corp","repo":"frontend-app","branch":"main","workflow_id":1923}
-{"timestamp":"2024-01-15T13:12:09Z","action":"workflows.approve_workflow_run","actor":"carol-lead","org":"acme-corp","repo":"data-pipeline","run_number":487}
-{"timestamp":"2024-01-15T12:58:33Z","action":"workflows.update_workflow","actor":"alice-dev","org":"acme-corp","repo":"backend-service","file":".github/workflows/test.yml"}
-...
+(no terminal output — one JSON event per line is written to the .jsonl file; workflows events include workflows.created_workflow_run, workflows.completed_workflow_run, workflows.approve_workflow_job, workflows.disable_workflow); see https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/audit-log-events-for-your-organization
 ```
 
 !!! warning "Common errors"
@@ -242,7 +185,7 @@ Create a plain text file:
 GitHub org / repo: myorg/myrepo
 Runner label: self-hosted, linux, x64
 Runner hostname: runner-001.example.com
-Runner version: 2.314.1
+Runner version: <output of ./config.sh --version, e.g. 2.338.2>
 
 Issue first observed: 2026-06-15 10:30 UTC
 Last known good run: 2026-06-15 09:00 UTC
@@ -291,7 +234,7 @@ Blast radius:
 7. Under **Attachments**, upload:
    - Runner diagnostic logs from `_diag/`
    - Workflow YAML file (`failing-workflow.yml`)
-   - Run log download from `gh run download`
+   - Run log archive (`gh api repos/{owner}/{repo}/actions/runs/<run-id>/logs`)
    - Audit log export (if OIDC or secret issue)
 
 8. Click **Submit**. You will receive a ticket number by email.
@@ -308,11 +251,10 @@ Blast radius:
 
 | Do NOT do this | Why | What to do instead |
 |---|---|---|
-| Delete and re-register the runner while jobs are queued | Queued jobs stay assigned to the old runner and will never run | Drain the runner first: disable it in org settings, wait for queue to clear |
 | Rotate organisation secrets during an active incident | All in-flight workflows will fail immediately with auth errors | Only rotate after confirming the exact secret affected; communicate the outage window |
 | Force-cancel all running jobs without notifying teams | May corrupt state in downstream systems (deployments, database migrations) | Identify which jobs are safe to cancel; cancel only after team review |
 | Enable `ACTIONS_STEP_DEBUG` on production workflows permanently | Leaks environment variables and sensitive inputs to logs | Enable only for isolated debug runs; remove the secret immediately after |
-| Downgrade the runner binary manually | Unsigned binaries may not authenticate; runner auto-updates will re-upgrade | Pin runner versions at org level through GitHub settings, not manual binary replacement |
+| Downgrade the runner binary manually | Automatic updates will re-upgrade it, and a runner more than 63 days behind a new release stops receiving jobs | To control updates, register with `./config.sh ... --disableupdate` and update within 63 days (https://docs.github.com/en/actions/reference/runners/self-hosted-runners) |
 
 ---
 
@@ -342,71 +284,8 @@ gh secret list --org {org}
 
 
 ```text title="Expected output"
-GitHub: operational
-Actions: operational
-API Requests: operational
-Webhooks: operational
-Pages: operational
-Codespaces: operational
-
-[
-  {
-    "databaseId": 8947562341,
-    "displayTitle": "Deploy to production",
-    "conclusion": "failure",
-    "createdAt": "2026-06-14T18:32:15Z"
-  },
-  {
-    "databaseId": 8947501289,
-    "displayTitle": "Unit tests",
-    "conclusion": "failure",
-    "createdAt": "2026-06-14T14:21:09Z"
-  },
-  {
-    "databaseId": 8947445672,
-    "displayTitle": "Build and push image",
-    "conclusion": "failure",
-    "createdAt": "2026-06-14T09:15:43Z"
-  }
-]
-
-{
-  "runners": [
-    {
-      "id": 742,
-      "name": "ubuntu-runner-01",
-      "status": "online",
-      "busy": true
-    },
-    {
-      "id": 741,
-      "name": "ubuntu-runner-02",
-      "status": "online",
-      "busy": false
-    },
-    {
-      "id": 739,
-      "name": "macos-runner-prod",
-      "status": "offline",
-      "busy": false
-    }
-  ]
-}
-
-2026-06-14T18:32:15Z ##[error] Docker image build failed: exit code 1
-2026-06-14T18:32:16Z Error: failed to push image to registry.example.com/app:latest
-2026-06-14T18:32:17Z ##[error] Authentication token expired
-
-{
-  "enabled": true,
-  "allowed_actions": "all",
-  "selected_actions_url": ""
-}
-
-✓ SECRET_REGISTRY_TOKEN
-✓ SLACK_WEBHOOK_URL
-✓ DATABASE_PASSWORD
-✓ DEPLOY_KEY
+Output varies. The status script prints one "<component>: <status>" line per component; /repos/{owner}/{repo}/actions/permissions/workflow returns {"default_workflow_permissions": "read", "can_approve_pull_request_reviews": true}; gh secret list --org prints NAME, UPDATED, VISIBILITY columns.
+See https://docs.github.com/en/rest/actions/permissions and https://cli.github.com/manual/gh_secret_list
 ```
 
 !!! warning "Common errors"

@@ -1,32 +1,42 @@
 ---
 tags:
   - netbackup
-description: "Version history and release notes for Veritas NetBackup."
+description: "Version history and release notes for Cohesity NetBackup (formerly Veritas NetBackup)."
 ---
-# Veritas NetBackup — Release Notes
+# Cohesity NetBackup — Release Notes
 
-*Applies to: NetBackup 10.x*
+*Applies to: NetBackup 10.0–11.2.0.1*
 
 <div class="kb-summary">
-Version history and release notes for Veritas NetBackup.
+Version history and release notes for Cohesity NetBackup (formerly Veritas NetBackup).
 </div>
 
 ![Release Notes](../../../assets/netbackup-release-notes.svg)
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+GA and end-of-support dates are from the SORT end-of-support-life matrix (product "NetBackup - Enterprise Server"). NetBackup is now a Cohesity product; release notes for the current release are at [docs.cohesity.com](https://docs.cohesity.com/docs/netbackup/11.2.0.1/103228346-173151032-0).
 
-| Version | Released | Summary | Notes |
+| Version | Released (GA) | End of Support Life (EOSL) | Source |
 |---------|----------|---------|-------|
-| 10.4 | 2024-Q3 | NetBackup 10.4 — workload accelerator enhancements | Not yet verified |
-| 10.3 | 2024-Q1 | NetBackup 10.3 — Flex Scale HA improvements | Not yet verified |
-| 10.2 | 2023-Q3 | NetBackup 10.2 — cloud-first policy management | Not yet verified |
-| 10.1 | 2023-Q1 | NetBackup 10.1 — Kubernetes CSI snapshot backup | Not yet verified |
-| 10.0 | 2022-Q2 | NetBackup 10.0 GA — containerised media server | Not yet verified |
+| 11.2.0.1 | 2026-09-08 | To be determined (SORT) | [SORT EOSL matrix](https://sort.veritas.com/cohesity/eosl/show_matrix) |
+| 11.2 | 2026-05-28 | 2029-05-28 | [SORT EOSL matrix](https://sort.veritas.com/cohesity/eosl/show_matrix) |
+| 11.1.0.2 | 2026-02-23 | 2031-11-24 | [SORT EOSL matrix](https://sort.veritas.com/cohesity/eosl/show_matrix) |
+| 11.1 | 2025-11-24 | 2028-11-24 | [SORT EOSL matrix](https://sort.veritas.com/cohesity/eosl/show_matrix) |
+| 11.0.0.1 | 2025-08-12 | 2031-03-18 | [SORT EOSL matrix](https://sort.veritas.com/cohesity/eosl/show_matrix) |
+| 11.0 | 2025-03-18 | 2028-03-18 | [SORT EOSL matrix](https://sort.veritas.com/cohesity/eosl/show_matrix) |
+| 10.5.0.1 | 2025-01-22 | 2030-09-30 | [SORT EOSL matrix](https://sort.veritas.com/cohesity/eosl/show_matrix) |
+| 10.5 | 2024-09-30 | 2027-09-30 | [SORT EOSL matrix](https://sort.veritas.com/cohesity/eosl/show_matrix) |
+| 10.4.0.1 | 2024-06-17 | 2030-03-27 | [SORT EOSL matrix](https://sort.veritas.com/cohesity/eosl/show_matrix) |
+| 10.4 | 2024-03-27 | 2027-03-27 | [SORT EOSL matrix](https://sort.veritas.com/cohesity/eosl/show_matrix) |
+| 10.3.0.1 | 2024-01-15 | 2029-10-23 | [SORT EOSL matrix](https://sort.veritas.com/cohesity/eosl/show_matrix) |
+| 10.3 | 2023-10-23 | 2026-10-23 | [SORT EOSL matrix](https://sort.veritas.com/cohesity/eosl/show_matrix) |
+| 10.2.0.1 | 2023-06-19 | 2029-03-31 | [SORT EOSL matrix](https://sort.veritas.com/cohesity/eosl/show_matrix) |
+| 10.2 | 2023-03-31 | 2026-03-31 | [SORT EOSL matrix](https://sort.veritas.com/cohesity/eosl/show_matrix) |
+| 10.1.1 | 2022-12-19 | 2028-09-08 | [SORT EOSL matrix](https://sort.veritas.com/cohesity/eosl/show_matrix) |
+| 10.1 | 2022-09-08 | 2025-09-08 | [SORT EOSL matrix](https://sort.veritas.com/cohesity/eosl/show_matrix) |
+| 10.0.0.1 | 2022-06-27 | 2028-03-28 | [SORT EOSL matrix](https://sort.veritas.com/cohesity/eosl/show_matrix) |
+| 10.0 | 2022-03-28 | 2025-03-28 | [SORT EOSL matrix](https://sort.veritas.com/cohesity/eosl/show_matrix) |
 
 ## Key Terminology
 

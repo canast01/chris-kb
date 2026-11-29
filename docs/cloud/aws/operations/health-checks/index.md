@@ -513,13 +513,14 @@ aws ce get-anomaly-monitors \
     | Error | Fix |
     |---|---|
     | `An error occurred (AccessDenied) when calling the GetCostAndUsage operation: User: arn:aws:iam::123456789012:user/admin is not authorized to perform: ce:GetCostAndUsage` | Attach the `CE_ReadOnly` or `Billing` IAM policy to the user or role executing the command. |
-    | `An error occurred (ValidationException) when calling the DescribeBudgets operation: Invalid account id` | Verify the AWS account ID is correct and the IAM principal has `budgets:DescribeBudgets` permission. |
+    | `An error occurred (ValidationException) when calling the DescribeBudgets operation: Invalid account id` | Verify the AWS account ID is correct and the IAM principal has the `budgets:ViewBudget` permission (it authorizes `DescribeBudgets`). |
     | `date: invalid date 'TZ=UTC0 7 days ago'` | Use `date -d '7 days ago' +%Y-%m-%d` (without `-u` flag) or ensure GNU coreutils is installed on macOS by using `brew install coreutils` and calling `gdate` instead. |
 > Billing alarms require the CloudWatch region set to `us-east-1` (global billing metrics are only published there). Use Cost Explorer anomaly detection for multi-service monitoring.
 
 ```bash
 # Check existing billing alarms (must run in us-east-1)
-aws cloudwatch describe-alarms \
+aws cloudwatch describe-alarms-for-metric \
+  --metric-name EstimatedCharges \
   --namespace AWS/Billing \
   --region us-east-1 \
   --query 'MetricAlarms[*].{Name:AlarmName,Threshold:Threshold,State:StateValue}' \
@@ -528,24 +529,14 @@ aws cloudwatch describe-alarms \
 
 
 ```text title="Expected output"
--------------------------------------------------------------------------------------------------
-|                                    DescribeAlarms                                            |
-+---------------------------------+---------------+---------------+
-|             Name                |   Threshold   |     State     |
-+---------------------------------+---------------+---------------+
-|  monthly-spend-500-usd          |  500.0        |  OK           |
-|  daily-spend-100-usd            |  100.0        |  ALARM        |
-|  forecast-1000-usd              |  1000.0       |  OK           |
-|  critical-spend-2000-usd        |  2000.0       |  INSUFFICIENT_DATA |
-+---------------------------------+---------------+---------------+
+Output varies; see https://awscli.amazonaws.com/v2/documentation/api/latest/reference/cloudwatch/describe-alarms-for-metric.html
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (UnauthorizedOperation) when calling the DescribeAlarms operation: User: arn:aws:iam::123456789012:user/admin is not authorized to perform: cloudwatch:DescribeAlarms` | Add `cloudwatch:DescribeAlarms` permission to the IAM user/role policy. |
+    | Not-authorized error on the `DescribeAlarmsForMetric` operation | Add the `cloudwatch:DescribeAlarmsForMetric` permission to the IAM user/role policy. |
     | `Unable to locate credentials` | Configure AWS credentials using `aws configure` or set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables. |
-    | `The Billing namespace does not have any alarms configured` | Create billing alarms first using `aws cloudwatch put-metric-alarm` with `--namespace AWS/Billing`. |
 ---
 
 ```bash
@@ -623,7 +614,7 @@ default       app-deployment-6f7g8h9i0-9j2k3l4m5     0/3     Pending            
     |---|---|
     | `An error occurred (ResourceNotFoundException) when calling the DescribeCluster operation: No cluster found for name: my-cluster.` | Verify the cluster name matches exactly and you are querying the correct AWS region with `--region`. |
     | `error: You must be logged in to the server (Unauthorized)` | Run `aws eks update-kubeconfig --name my-cluster --region eu-west-1` to refresh your kubeconfig credentials. |
-    | `error: exec plugin: invalid apiVersion "client.authentication.k8s.io/v1alpha1"` | Update your AWS CLI to the latest version with `pip install --upgrade awscli` to fix kubeconfig authentication plugin version mismatch. |
+    | `error: exec plugin: invalid apiVersion "client.authentication.k8s.io/v1alpha1"` | Update to the latest AWS CLI v2 with the official installer (https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), then rerun `aws eks update-kubeconfig` to regenerate the kubeconfig. |
 ```bash
 # ALB / NLB target group health
 aws elbv2 describe-target-health \

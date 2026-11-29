@@ -9,7 +9,7 @@ description: "AWS CLI commands for EVS cluster and host management, PowerCLI for
 <div class="kb-summary">
 AWS CLI commands for EVS cluster and host management, PowerCLI for vSphere operations, NSX-T REST API for network queries, and HCX API for migration management on EVS bare-metal hosts.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 ![Amazon EVS — CLI Reference](../../../../assets/cloud-aws-evs-operations-cli-reference.svg)
 
@@ -29,13 +29,16 @@ AWS CLI commands for EVS cluster and host management, PowerCLI for vSphere opera
 | List all environments | `aws evs list-environments --output table` |
 | Get environment details | `aws evs get-environment --environment-id env-xxx` |
 | List hosts in environment | `aws evs list-environment-hosts --environment-id env-xxx --output table` |
-| Get a specific host | `aws evs get-environment-host --environment-id env-xxx --host-id host-xxx` |
-| Add a host | `aws evs create-environment-host --environment-id env-xxx --host '{...}'` |
-| Remove a host | `aws evs delete-environment-host --environment-id env-xxx --host-id host-xxx` |
+| Show one host (there is no get-host command) | `aws evs list-environment-hosts --environment-id env-xxx --query "environmentHosts[?hostName=='esxi-host-05']"` |
+| Add a host | `aws evs create-environment-host --environment-id env-xxx --host hostName=esxi-host-05,keyName=my-key,instanceType=i4i.metal` |
+| Remove a host | `aws evs delete-environment-host --environment-id env-xxx --host-name esxi-host-05` |
 | List environment VLANs | `aws evs list-environment-vlans --environment-id env-xxx` |
+| List VCF/ESX versions and instance types | `aws evs get-versions` |
 | Create new environment | `aws evs create-environment --cli-input-json file://evs-env.json` |
 | Check environment tags | `aws evs list-tags-for-resource --resource-arn arn:aws:evs:...` |
-| Update environment tags | `aws evs tag-resource --resource-arn arn:aws:evs:... --tags Key=Env,Value=prod` |
+| Update environment tags | `aws evs tag-resource --resource-arn arn:aws:evs:... --tags Env=prod` |
+
+The full command list is in the [AWS CLI `evs` reference](https://docs.aws.amazon.com/cli/latest/reference/evs/). Host records are keyed by `hostName`; the API has no host ID, and `delete-environment-host` takes `--host-name`.
 
 ## AWS EVS CLI
 
@@ -43,300 +46,205 @@ AWS CLI commands for EVS cluster and host management, PowerCLI for vSphere opera
 
 ```bash
 aws evs list-environments \
-  --query 'environmentSummaries[*].[environmentId,environmentName,state,createdAt]' \
+  --query 'environmentSummaries[*].[environmentId,environmentName,environmentState,createdAt]' \
   --output table
 ```
 
-
-```text title="Expected output"
----------------------------------------------------------------------------------------------------------
-|                                    environmentSummaries                                              |
-+----------+---------------------------+---------------+---------------------------+
-|  env-a7f2b9c1d4e5  |  production-us-east-1   |  ACTIVE       |  2024-01-15T09:23:47Z    |
-|  env-c3k8m2n9p1q6  |  staging-us-west-2      |  ACTIVE       |  2024-01-10T14:52:31Z    |
-|  env-e9r5s7t2u4v8  |  development-eu-west-1  |  INACTIVE     |  2023-12-28T11:18:09Z    |
-|  env-f1w3x6y8z2a4  |  qa-ap-southeast-1      |  ACTIVE       |  2024-01-12T16:45:22Z    |
-|  env-h5b7c9d1e3f6  |  legacy-us-east-1       |  TERMINATING  |  2023-11-05T08:31:15Z    |
----------------------------------------------------------------------------------------------------------
+```text
+Output varies; see https://docs.aws.amazon.com/cli/latest/reference/evs/list-environments.html
+(environmentState is one of CREATING, CREATED, DELETING, DELETED, CREATE_FAILED)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (UnauthorizedOperation) exception has occurred: User: arn:aws:iam::123456789012:user/admin is not authorized to perform: evs:ListEnvironments on resource: *` | Ensure the IAM user or role has the `evs:ListEnvironments` permission attached in their policy. |
+    | `AccessDeniedException` | Ensure the IAM user or role has the `evs:ListEnvironments` permission attached in their policy. |
     | `Unable to locate credentials. You can configure credentials by running "aws configure".` | Configure AWS credentials using `aws configure` or set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables. |
-Expected output structure:
-
-```text
-----------------------------------------------------------
-|               ListEnvironments                         |
-+----------------+-------------------+---------+---------+
-|  env-0a1b2c3d  |  evs-prod-cluster |  ACTIVE | 2024-01 |
-|  env-9z8y7x6w  |  evs-dev-cluster  |  ACTIVE | 2024-03 |
-+----------------+-------------------+---------+---------+
-```
 
 ### get-environment
 
 ```bash
-aws evs get-environment --environment-id env-0a1b2c3d
+aws evs get-environment --environment-id env-abcde12345
 ```
 
-
-```text title="Expected output"
+```text title="Sample response (AWS EVS User Guide, abridged)"
 {
-    "environment": {
-        "environmentId": "env-0a1b2c3d",
-        "name": "production-web-cluster",
-        "status": "ACTIVE",
-        "createdAt": "2024-01-15T09:32:47Z",
-        "region": "us-east-1",
-        "vpcId": "vpc-8f4a9e2b",
-        "subnetIds": [
-            "subnet-12345678",
-            "subnet-87654321"
-        ],
-        "securityGroupIds": [
-            "sg-0a1b2c3d"
-        ],
-        "instanceType": "t3.large",
-        "desiredCapacity": 3,
-        "currentCapacity": 3,
-        "tags": {
-            "Environment": "production",
-            "Team": "platform"
-        }
-    }
+ "environment": {
+ "environmentId": "env-abcde12345",
+ "environmentState": "CREATED",
+ "environmentArn": "arn:aws:evs:us-east-2:111122223333:environment/env-abcde12345",
+ "environmentName": "testEnv",
+ "vpcId": "vpc-1234567890abcdef0",
+ "serviceAccessSubnetId": "subnet-01234a1b2cde1234f",
+ "vcfVersion": "VCF-5.2.2",
+ ...
+ }
 }
+Full sample: https://docs.aws.amazon.com/evs/latest/userguide/verify-env-creation.html
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (ResourceNotFoundException) when calling the GetEnvironment operation: Environment env-0a1b2c3d not found` | Verify the environment ID is correct and exists in the current region using `aws evs list-environments`. |
-    | `An error occurred (AccessDeniedException) when calling the GetEnvironment operation: User is not authorized to perform: evs:GetEnvironment` | Add the `evs:GetEnvironment` permission to your IAM user or role policy. |
+    | `ResourceNotFoundException` | The environment ID does not exist in this Region or is `DELETED`; verify it with `aws evs list-environments`. |
+    | `AccessDeniedException` | Add the `evs:GetEnvironment` permission to your IAM user or role policy. |
     | `Unable to locate credentials` | Configure AWS credentials using `aws configure` or set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables. |
+
 Extract key fields with `--query`:
 
 ```bash
-aws evs get-environment --environment-id env-0a1b2c3d \
-  --query 'environment.{ID:environmentId,Name:environmentName,State:state,VcfVersion:vcfVersion,VPCID:vpcId}' \
+aws evs get-environment --environment-id env-abcde12345 \
+  --query 'environment.{ID:environmentId,Name:environmentName,State:environmentState,Status:environmentStatus,VcfVersion:vcfVersion,VPCID:vpcId}' \
   --output table
 ```
 
-
-```text title="Expected output"
--------------------------------------------
-|                    Environment Details   |
-+-------------------------------------------+
-|  ID          | env-0a1b2c3d              |
-|  Name        | prod-vcf-cluster-01       |
-|  State       | ACTIVE                    |
-|  VcfVersion  | 5.2.1                     |
-|  VPCID       | vpc-0f8e9d7c5b2a1e4f      |
--------------------------------------------
+```text
+Output varies; see https://docs.aws.amazon.com/cli/latest/reference/evs/get-environment.html
+(vcfVersion is VCF-5.2.1, VCF-5.2.2 or SELF_DEPLOYED; environmentStatus is PASSED, FAILED or UNKNOWN)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (InvalidEnvironmentId.NotFound) when calling the GetEnvironment operation: Environment env-0a1b2c3d not found` | Verify the environment ID exists in your region using `aws evs list-environments`. |
-    | `An error occurred (AccessDenied) when calling the GetEnvironment operation: User is not authorized to perform: evs:GetEnvironment` | Add the `evs:GetEnvironment` permission to your IAM user or role policy. |
+    | `ResourceNotFoundException` | Verify the environment ID exists in your Region using `aws evs list-environments`. |
+    | `ValidationException` | The environment ID must match the pattern `env-` followed by 10 alphanumeric characters. |
     | `Unable to locate credentials` | Configure AWS credentials using `aws configure` or set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables. |
+
 ### create-environment
+
+EVS-deployed mode (Amazon EVS installs VCF 5.2.x and creates four hosts). The required options are `--vpc-id`, `--service-access-subnet-id`, `--vcf-version`, `--terms-accepted` and `--initial-vlans`; EVS-deployed mode also needs `--license-info`, `--hosts` (four), `--connectivity-info` (two route server peer IDs), `--vcf-hostnames` and `--site-id`. For VCF 9.x use `--vcf-version SELF_DEPLOYED`, which does not accept `--license-info`, `--hosts`, `--vcf-hostnames`, `--site-id` or `--connectivity-info`. A complete, vendor-written request is in [Create an environment](https://docs.aws.amazon.com/evs/latest/userguide/getting-started-create-env.html).
 
 ```bash
 aws evs create-environment \
   --environment-name evs-prod-cluster \
+  --vpc-id vpc-1234567890abcdef0 \
+  --service-access-subnet-id subnet-01234a1b2cde1234f \
+  --vcf-version VCF-5.2.2 \
+  --terms-accepted \
   --kms-key-id arn:aws:kms:us-east-1:123456789012:key/mrk-xxx \
-  --vcf-version VCF-5.1 \
-  --connectivity-info '{"privateRouteServerPeerings":[{"routeServerId":"rts-xxx"}]}' \
-  --vcf-host-names '["evs-host-01","evs-host-02","evs-host-03","evs-host-04"]' \
-  --vcenter-configuration '{"datastoreName":"vsanDatastore","rootPassword":"P@ssw0rd!","vmFolderName":"management-vms"}' \
-  --nsx-configuration '{"nsxManagerRootPassword":"P@ssw0rd!","overlaySubnetwork":"192.168.100.0/26"}' \
-  --initial-vlans '[{"cidr":"10.0.10.0/24","mtu":9000,"vlanId":10,"vlanType":"vmotionVlan"}]'
+  --license-info solutionKey=00000-00000-00000-abcde-11111,vsanKey=00000-00000-00000-abcde-22222 \
+  --initial-vlans file://initial-vlans.json \
+  --hosts file://hosts.json \
+  --connectivity-info privateRouteServerPeerings=rsp-1234567890abcdef0,rsp-abcdef01234567890 \
+  --vcf-hostnames file://vcf-hostnames.json \
+  --site-id my-site-id
 ```
 
-
-```text title="Expected output"
-{
-    "environmentId": "env-0a1b2c3d4e5f6g7h",
-    "environmentName": "evs-prod-cluster",
-    "vcfVersion": "VCF-5.1",
-    "status": "CREATING",
-    "creationTime": "2024-01-15T14:32:18.456Z",
-    "kmsKeyId": "arn:aws:kms:us-east-1:123456789012:key/mrk-xxx",
-    "hostCount": 4,
-    "connectivityStatus": "PENDING",
-    "operationId": "op-8f9g0h1i2j3k4l5m"
-}
+```text
+Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/getting-started-create-env.html
+(the response is an "environment" object with "environmentState": "CREATING")
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (InvalidParameterException) when calling the CreateEnvironment operation: Invalid KMS key ARN format or key does not exist` | Verify the KMS key ARN exists in the specified region and your IAM principal has kms:DescribeKey permissions. |
-    | `An error occurred (ValidationException) when calling the CreateEnvironment operation: VCF version VCF-5.1 is not supported in this region` | Check the AWS documentation for supported VCF versions in us-east-1 or switch to a supported version. |
-    | `An error occurred (InvalidParameterException) when calling the CreateEnvironment operation: Invalid VLAN configuration: MTU 9000 exceeds maximum allowed value` | Reduce the MTU value to 1500 or verify your network infrastructure supports jumbo frames before retrying. |
+    | `ValidationException` | An input fails the API constraints (for example a VLAN CIDR outside /28 to /24, an unsupported `--vcf-version`, or EVS-deployed-only options passed with `SELF_DEPLOYED`); read `fieldList` in the error. |
+    | `AccessDeniedException` | Add `evs:CreateEnvironment` (and the EC2/Secrets Manager/KMS permissions the User Guide lists) to your IAM principal. |
+
 ### create-environment-host
 
 ```bash
 aws evs create-environment-host \
-  --environment-id env-0a1b2c3d \
+  --environment-id env-abcde12345 \
   --host '{
     "instanceType": "i4i.metal",
     "keyName": "evs-cluster-key",
     "hostName": "evs-host-05",
-    "placementGroupId": "pg-xxx"
+    "placementGroupId": "pg-0123456789abcdef0"
   }'
 ```
 
-
-```text title="Expected output"
-{
-    "environmentHostId": "eh-f7a9e2c1b4d6",
-    "environmentId": "env-0a1b2c3d",
-    "hostName": "evs-host-05",
-    "instanceType": "i4i.metal",
-    "instanceId": "i-0d7f2a9c1e5b3f8a",
-    "keyName": "evs-cluster-key",
-    "placementGroupId": "pg-xxx",
-    "state": "PROVISIONING",
-    "launchTime": "2024-01-15T14:32:47.000Z",
-    "publicIpAddress": "54.192.47.183",
-    "privateIpAddress": "10.18.5.42",
-    "tags": []
-}
+```text
+Output varies; see https://docs.aws.amazon.com/cli/latest/reference/evs/create-environment-host.html
+(the response holds "environmentSummary" and "host"; host.hostState starts as CREATING)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (InvalidParameterValue) when calling the CreateEnvironmentHost operation: Invalid environment ID: env-0a1b2c3d` | Verify the environment exists with `aws evs describe-environments` and use a valid environment ID. |
-    | `An error occurred (InvalidKeyPair.NotFound) when calling the CreateEnvironmentHost operation: The key pair 'evs-cluster-key' does not exist` | Create the key pair first with `aws ec2 create-key-pair --key-name evs-cluster-key` or use an existing key name. |
-    | `An error occurred (InvalidParameterValue) when calling the CreateEnvironmentHost operation: Placement group pg-xxx does not exist or is not available` | Create the placement group with `aws ec2 create-placement-group --group-name pg-xxx --strategy cluster` before launching the host. |
-Expected output:
-
-```json
-{
-    "host": {
-        "hostId": "host-05abcdef",
-        "environmentId": "env-0a1b2c3d",
-        "instanceType": "i4i.metal",
-        "state": "CREATING",
-        "createdAt": "2024-06-11T10:00:00Z"
-    }
-}
-```
+    | `ValidationException` | Check the environment ID, that `instanceType` is supported for the environment's VCF version (VCF 5.2.x: i4i.metal, i7i.metal-24xl, i7i.metal-48xl), and that `placementGroupId` and `dedicatedHostId` are not both set. |
+    | `ThrottlingException` | Retry with backoff. |
+    | `AccessDeniedException` | Add `evs:CreateEnvironmentHost` to your IAM policy. |
 
 ### list-environment-hosts
 
 ```bash
-aws evs list-environment-hosts --environment-id env-0a1b2c3d \
-  --query 'hostSummaries[*].[hostId,hostName,instanceType,state,createdAt]' \
+aws evs list-environment-hosts --environment-id env-abcde12345 \
+  --query 'environmentHosts[*].[hostName,ipAddress,instanceType,hostState,createdAt]' \
   --output table
 ```
 
-
-```text title="Expected output"
----------------------------------------------------------------------------------------------------------
-|                                    listEnvironmentHosts                                              |
-+------------------+------------------------+---------------+----------+---------------------------+
-| hostId           | hostName               | instanceType  | state    | createdAt                 |
-+------------------+------------------------+---------------+----------+---------------------------+
-| host-f4e8a9b2c1  | evs-worker-prod-01     | t3.xlarge     | RUNNING  | 2024-01-15T09:23:47.000Z  |
-| host-d7c2e5f1a9  | evs-worker-prod-02     | t3.xlarge     | RUNNING  | 2024-01-15T09:24:12.000Z  |
-| host-b3a6c8e2f5  | evs-worker-prod-03     | t3.xlarge     | STOPPED  | 2024-01-15T09:24:38.000Z  |
-| host-e1f9a4c6d2  | evs-bastion-prod       | t3.large      | RUNNING  | 2024-01-14T14:51:22.000Z  |
-| host-c5b2d7e9a1  | evs-monitor-prod       | t3.medium     | RUNNING  | 2024-01-14T14:52:05.000Z  |
-+------------------+------------------------+---------------+----------+---------------------------+
+```text
+Output varies; see https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html
+(hostState is one of CREATING, CREATED, UPDATING, DELETING, DELETED, CREATE_FAILED, UPDATE_FAILED;
+ instanceType is i4i.metal, i7i.metal-24xl, i7i.metal-48xl, r7i.metal-24xl or r7i.metal-48xl)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (ResourceNotFoundException) when calling the ListEnvironmentHosts operation: Environment env-0a1b2c3d not found` | Verify the environment ID is correct using `aws evs list-environments`. |
-    | `An error occurred (AccessDeniedException) when calling the ListEnvironmentHosts operation: User is not authorized to perform: evs:ListEnvironmentHosts` | Add the `evs:ListEnvironmentHosts` permission to your IAM policy. |
+    | `ResourceNotFoundException` | Verify the environment ID is correct using `aws evs list-environments`. |
+    | `AccessDeniedException` | Add the `evs:ListEnvironmentHosts` permission to your IAM policy. |
     | `Unable to locate credentials` | Configure AWS credentials using `aws configure` or set `AWS_PROFILE`, `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY` environment variables. |
-Filter only ACTIVE hosts:
+
+Filter only hosts in the `CREATED` state:
 
 ```bash
-aws evs list-environment-hosts --environment-id env-0a1b2c3d \
-  --query 'hostSummaries[?state==`ACTIVE`].[hostId,hostName,instanceType]' \
+aws evs list-environment-hosts --environment-id env-abcde12345 \
+  --query 'environmentHosts[?hostState==`CREATED`].[hostName,instanceType,ec2InstanceId]' \
   --output table
 ```
 
-
-```text title="Expected output"
------------------------------------------
-|                 hostId                  |      hostName      | instanceType |
-|-----------------------------------------|--------------------|--------------| 
-| host-0f8e9d7c6b5a4321                  | evs-prod-web-01    | m5.xlarge    |
-| host-1a2b3c4d5e6f7g8h                  | evs-prod-web-02    | m5.xlarge    |
-| host-2x9y8z7w6v5u4t3s                  | evs-prod-db-01     | r5.2xlarge   |
-| host-3p2o1n0m9l8k7j6i                  | evs-prod-cache-01  | c5.large     |
-| host-4q3r2s1t0u9v8w7x                  | evs-prod-api-01    | m5.2xlarge   |
------------------------------------------
+```text
+Output varies; see https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html
+(EVS hosts are always bare-metal instance types; see the list above)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (InvalidParameterException) when calling the ListEnvironmentHosts operation: Invalid environment ID format` | Verify the environment ID matches the format `env-` followed by alphanumeric characters using `aws evs describe-environments`. |
-    | `An error occurred (AccessDeniedException) when calling the ListEnvironmentHosts operation: User is not authorized to perform: evs:ListEnvironmentHosts` | Add the `evs:ListEnvironmentHosts` permission to your IAM policy or assume a role with EVS read access. |
+    | `ValidationException` | Verify the environment ID matches the format `env-` followed by 10 alphanumeric characters (check with `aws evs list-environments`). A list call on an environment that is still initializing also returns this error. |
+    | `AccessDeniedException` | Add the `evs:ListEnvironmentHosts` permission to your IAM policy or assume a role with EVS read access. |
+
 ### delete-environment-host
 
-Always put the ESXi host in vSphere maintenance mode and verify vSAN BytesToSync is 0 before running this command.
+For VCF 5.2.x (EVS-deployed), decommission the host in SDDC Manager first (remove it from its cluster, then decommission it), as described in [Delete a host (VCF 5.x)](https://docs.aws.amazon.com/evs/latest/userguide/evs-env-delete-host.html). Before you remove it, put the ESXi host in vSphere maintenance mode and verify vSAN BytesToSync is 0.
 
 ```bash
 aws evs delete-environment-host \
-  --environment-id env-0a1b2c3d \
-  --host-id host-01abcdef
+  --environment-id env-abcde12345 \
+  --host-name esxi-host-05
 ```
 
-
-```text title="Expected output"
-{
-    "environmentId": "env-0a1b2c3d",
-    "hostId": "host-01abcdef",
-    "status": "DELETION_IN_PROGRESS",
-    "requestId": "req-f7e2d9c4-8b1a-4f6e-9d2e-1c3b5a7f9e2d",
-    "timestamp": "2024-01-15T14:32:18.456Z"
-}
+```text
+Output varies; see https://docs.aws.amazon.com/cli/latest/reference/evs/delete-environment-host.html
+(the response holds "environmentSummary" and "host"; host.hostState moves to DELETING, then DELETED)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (ResourceNotFoundException) when calling the DeleteEnvironmentHost operation: Environment env-0a1b2c3d not found` | Verify the environment ID exists with `aws evs describe-environments` and use the correct ID. |
-    | `An error occurred (InvalidParameterException) when calling the DeleteEnvironmentHost operation: Host host-01abcdef is not part of environment env-0a1b2c3d` | Confirm the host belongs to the specified environment using `aws evs describe-environment-hosts --environment-id env-0a1b2c3d`. |
-    | `An error occurred (ConflictException) when calling the DeleteEnvironmentHost operation: Cannot delete host in DELETION_IN_PROGRESS state` | Wait for the previous deletion to complete before attempting another delete operation. |
+    | `ResourceNotFoundException` | Verify the environment ID exists with `aws evs list-environments` and that the host name is listed by `aws evs list-environment-hosts`. |
+    | `ValidationException` | Check `--environment-id` and `--host-name` values; the command takes a host name, not an ID. |
+
 Poll until the host is removed:
 
 ```bash
-watch -n 30 "aws evs list-environment-hosts --environment-id env-0a1b2c3d \
-  --query 'hostSummaries[*].[hostId,hostName,state]' --output table"
+watch -n 30 "aws evs list-environment-hosts --environment-id env-abcde12345 \
+  --query 'environmentHosts[].[hostName,hostState]' --output table"
 ```
 
-
-```text title="Expected output"
-Every 30.0s: aws evs list-environment-hosts --environment-id env-0a1b2c3d --query 'hostSummaries[*].[hostId,hostName,state]' --output table
-
-|  hostId  |      hostName      |  state   |
-|----------|--------------------|----------|
-| host-001 | evs-worker-01.prod | RUNNING  |
-| host-002 | evs-worker-02.prod | RUNNING  |
-| host-003 | evs-worker-03.prod | RUNNING  |
-| host-004 | evs-control-01.prod| HEALTHY  |
-| host-005 | evs-control-02.prod| HEALTHY  |
+```text
+Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/evs-env-delete-host.html
+(the deleted host disappears from the list or shows hostState DELETED)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (InvalidParameterException) when calling the ListEnvironmentHosts operation: Invalid environment ID format` | Verify the environment ID matches the pattern `env-` followed by alphanumeric characters using `aws evs describe-environments --query 'environments[*].environmentId'`. |
+    | `ValidationException` | Verify the environment ID matches the pattern `env-` followed by 10 alphanumeric characters using `aws evs list-environments --query 'environmentSummaries[*].environmentId'`. |
     | `Unable to locate credentials` | Configure AWS credentials using `aws configure` or ensure the `AWS_PROFILE`, `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY` environment variables are set. |
-    | `An error occurred (AccessDeniedException) when calling the ListEnvironmentHosts operation: User is not authorized to perform: evs:ListEnvironmentHosts` | Add the `evs:ListEnvironmentHosts` permission to your IAM user or role policy. |
+    | `AccessDeniedException` | Add the `evs:ListEnvironmentHosts` permission to your IAM user or role policy. |
 ## vSphere PowerCLI
 
 Connect to vCenter before running any PowerCLI commands:
@@ -544,12 +452,9 @@ for r in d.get('results', []):
 ```
 
 
-```text title="Expected output"
-tier0-prod-router TIER0 ACTIVE-ACTIVE
-tier1-web-router TIER1 ACTIVE-STANDBY
-tier1-db-router TIER1 ACTIVE-STANDBY
-tier1-mgmt-router TIER1 
-edge-cluster-router TIER0 ACTIVE-ACTIVE
+```text
+Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/plan-nsx-design.html
+(an EVS environment has exactly one Tier-0 gateway, on a two-node Active/Standby Edge cluster)
 ```
 
 !!! warning "Common errors"
@@ -776,7 +681,7 @@ esxcli storage core adapter list
 # vSAN disk list on this host
 esxcli vsan storage list
 
-# NVMe device list (EVS hosts use NVMe for vSAN cache and capacity)
+# NVMe device list (hosts with local NVMe use it for vSAN ESA; r7i hosts are diskless)
 esxcli nvme device list
 
 # VMkernel interface list

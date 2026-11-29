@@ -10,7 +10,7 @@ description: "Veeam Backup & Replication — Backup Server scheduling, Proxy dat
 <div class="kb-summary">
 Veeam Backup & Replication — Backup Server scheduling, Proxy data movement via VADP or agent, and Scale-Out Backup Repository with immutable object storage offload.
 
-*Applies to: Veeam Backup & Replication 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
 <div class="kb-grid kb-grid-3">

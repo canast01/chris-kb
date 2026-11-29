@@ -13,7 +13,7 @@ description: "Firewall port reference for Terraform and Terraform Enterprise (TF
 <div class="kb-summary">
 Firewall port reference for Terraform and Terraform Enterprise (TFE). Terraform CLI is a client tool with no listening ports. The relevant rules are outbound from the execution environment to provider APIs, and inbound to TFE when self-hosted.
 
-*Applies to: Terraform CLI 1.x / Terraform Enterprise / HCP Terraform*
+*Applies to: Terraform CLI 1.x (checked against 1.17.2) / Terraform Enterprise / HCP Terraform*
 </div>
 ![Terraform — Ports and Network Requirements](../../../assets/automation-terraform-architecture-ports.svg)
 
@@ -120,11 +120,8 @@ terraform plan -var 'test=true' 2>&1 | grep -i "error\|warning\|failed\|timeout"
 
 
 ```text title="Expected output"
-200
-200
-200
-Connection to 10.42.18.55 port 22 [tcp/ssh] succeeded!
-Plan succeeded
+Output varies; see https://curl.se/docs/manpage.html (-w "%{http_code}")
+The status code depends on the endpoint and on authentication (an unauthenticated vCenter session call does not return 200); any HTTP code, rather than a timeout, shows the port is reachable.
 ```
 
 !!! warning "Common errors"

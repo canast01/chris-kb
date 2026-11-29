@@ -9,7 +9,7 @@ description: "Recommended reading order for PowerShell infrastructure automation
 <div class="kb-summary">
 Recommended reading order for PowerShell infrastructure automation. Follow these stages in order to build a complete mental model before working with it in production.
 
-*Applies to: PowerShell 7.x*
+*Applies to: PowerShell 7.6 (LTS) and 7.7*
 </div>
 
 ```d2
@@ -70,7 +70,7 @@ S4 -> S5
 
 - Publish modules to an internal NuGet feed rather than copying `.psm1` files manually — this enables versioning and `Install-Module -Repository` installation
 - Use `#Requires -Modules ModuleName` at the top of every script that depends on an external module
-- Test scripts on both 5.1 and 7+ if they must run on both — the PowerShell Compatibility module helps but is not perfect
+- Test scripts on both 5.1 and 7+ if they must run on both — PowerShell 7's Windows PowerShell Compatibility feature (`Import-Module -UseWindowsPowerShell`) helps but is not perfect ([about_Windows_PowerShell_Compatibility](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_windows_powershell_compatibility))
 
 ---
 
@@ -81,7 +81,7 @@ S4 -> S5
 **Read in this order**:
 
 - [Health Checks](../operations/health-checks/) — run the routine first on every shift; scheduled task exit codes and last run result, transcript log review for errors, remoting connectivity checks, and module version currency
-- [CLI Reference](../operations/cli-reference/) — `Get-Command`, `Get-Help`, `Get-Member`, `Invoke-Command`, `Enter-PSSession`, `Start-Job`, `Get-Job`, `Register-ScheduledJob` patterns for daily operations
+- [CLI Reference](../operations/cli-reference/) — `Get-Command`, `Get-Help`, `Get-Member`, `Invoke-Command`, `Enter-PSSession`, `Start-Job`, `Get-Job` patterns for daily operations (`Register-ScheduledJob` is Windows PowerShell 5.1 only — the PSScheduledJob module isn't in PowerShell 7; use Task Scheduler cmdlets such as `Register-ScheduledTask`)
 - [Procedures](../operations/procedures/) — adding a new module to a production server, rotating script credentials in the Windows Credential Manager, updating scheduled tasks, and managing execution policy via GPO
 - [Backup & Restore](../operations/backup-restore/) — script repository backup (Git remote), module version snapshot to internal feed, and credential store recovery procedure
 - [Scripts](../operations/scripts/) — reusable function library: bulk `Invoke-Command` runner, AD object reporter, REST API wrapper with `Invoke-RestMethod`, and Pester unit test stubs for module validation

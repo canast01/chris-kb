@@ -9,7 +9,7 @@ description: "EVS operational procedures: adding and removing hosts, host replac
 <div class="kb-summary">
 EVS operational procedures: adding and removing hosts, host replacement, vSAN rebalance, NSX-T segment and edge cluster management, VCF password rotation, vSAN storage policy updates, and HCX migration workflows.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 
 ## Before you begin
@@ -43,8 +43,8 @@ G -> H
 ```
 
 ```bash
-# 1. Verify vSAN has enough hosts remaining (minimum 3 after removal; 4 for FTT=1 with full tolerance)
-aws evs list-environment-hosts --environment-id $ENV_ID --query 'length(hostSummaries)'
+# 1. Verify vSAN has enough hosts remaining (keep the VCF topology minimum; Broadcom recommends 4+ for production)
+aws evs list-environment-hosts --environment-id $ENV_ID --query 'length(environmentHosts)'
 
 # 2. Put host in maintenance mode with full data evacuation (PowerCLI)
 Set-VMHost -VMHost "evs-host-01.vcf.internal" -State Maintenance -Evacuate $true
@@ -53,66 +53,50 @@ Set-VMHost -VMHost "evs-host-01.vcf.internal" -State Maintenance -Evacuate $true
 # 3. Wait for vSAN resync to complete (BytesToSync = 0)
 Get-VsanResyncDashboard -Cluster (Get-Cluster) | Select BytesToSync, ActiveTasks
 
-# 4. Delete host via EVS API
-aws evs delete-environment-host --environment-id $ENV_ID --host-id host-xxx
+# 4. Decommission the host in SDDC Manager (remove from cluster, then decommission),
+#    then delete it via the EVS API (the command takes the host name)
+aws evs delete-environment-host --environment-id $ENV_ID --host-name evs-host-01
 
 # 5. Verify host is gone from host list
 aws evs list-environment-hosts --environment-id $ENV_ID \
-  --query 'hostSummaries[*].[hostId,hostName,state]' --output table
+  --query 'environmentHosts[*].[hostName,hostState]' --output table
 
 # 6. Verify vSAN rebalance on remaining hosts
 Get-VsanResyncDashboard -Cluster (Get-Cluster) | Select BytesToSync, RecoveryETA
 ```
 
 
-```text title="Expected output"
-3
-
-(no output — command completes silently)
-
-BytesToSync ActiveTasks
------------ -----------
-          0           0
-
-(no output — command completes silently)
-
------------------------------------------
-|  hostId      |  hostName           |  state      |
------------------------------------------
-|  host-yyy    |  evs-host-02.vcf... |  ACTIVE     |
-|  host-zzz    |  evs-host-03.vcf... |  ACTIVE     |
-|  host-www    |  evs-host-04.vcf... |  ACTIVE     |
------------------------------------------
-
-BytesToSync RecoveryETA
------------ -----------
-          0  00:00:00
+```text
+Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/evs-env-delete-host.html
+(step 1 prints the host count; after step 4 the host is no longer listed or shows hostState DELETED;
+ BytesToSync must read 0 before and after the removal)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `The host has 2 remaining hosts. Minimum 3 required for vSAN cluster.` | Verify cluster size before removal or adjust FTT policy; use `aws evs describe-environment --environment-id $ENV_ID` to confirm host count. |
+    | vSAN cannot evacuate data (too few remaining hosts for the storage policy) | Verify cluster size before removal or adjust FTT policy; use `aws evs list-environment-hosts --environment-id $ENV_ID` to confirm host count. |
     | `Set-VMHost : The object 'evs-host-01.vcf.internal' cannot be found.` | Verify the exact hostname with `Get-VMHost | Select Name` and ensure vCenter connectivity with `Test-VcenterConnection`. |
-    | `An error occurred (ResourceNotFound) when calling the DeleteEnvironmentHost operation: Host host-xxx not found.` | Confirm the correct host ID from `aws evs list-environment-hosts` output and ensure the host is in maintenance mode before deletion. |
+    | `ResourceNotFoundException` from DeleteEnvironmentHost | Confirm the exact `hostName` from `aws evs list-environment-hosts` output and ensure the host is in maintenance mode and decommissioned before deletion. |
 ## Add a Host
 
 ```bash
 # 1. Verify current cluster capacity before adding
 aws evs list-environment-hosts --environment-id $ENV_ID \
-  --query 'hostSummaries[*].state' --output text
+  --query 'environmentHosts[*].hostState' --output text
 
-# 2. Request new host via AWS EVS API
+# 2. Request new host via AWS EVS API (create DNS A/PTR records for it first;
+#    hostName, keyName and instanceType are all required)
 aws evs create-environment-host \
   --environment-id $ENV_ID \
-  --host '{"instanceType":"i4i.metal","keyName":"evs-cluster-key"}'
+  --host '{"hostName":"evs-host-05","instanceType":"i4i.metal","keyName":"evs-cluster-key"}'
 
 # 3. Monitor host provisioning (takes ~30-60 min)
 watch -n 30 'aws evs list-environment-hosts --environment-id $ENV_ID \
-  --query "hostSummaries[*].[hostId,state]" --output table'
+  --query "environmentHosts[*].[hostName,hostState]" --output table'
 
-# 4. Once host state = CREATED, verify it appears in vCenter
-# vCenter → Cluster → Hosts → new host should be Connected
+# 4. Once hostState = CREATED, commission the host and add it to the
+#    cluster in SDDC Manager (VCF 5.2.x); it then appears in vCenter
 
 # 5. Verify vSAN automatically adds the host disk groups
 Get-VsanDiskGroup | Where-Object { $_.VMHost.Name -eq "new-host.vcf.internal" }
@@ -122,50 +106,27 @@ Get-VsanResyncDashboard -Cluster (Get-Cluster) | Select BytesToSync
 ```
 
 
-```text title="Expected output"
-ACTIVE	ACTIVE	ACTIVE	ACTIVE	ACTIVE
-{
-    "hostId": "host-evs-0847",
-    "state": "PROVISIONING"
-}
-
-Every 30.0s: aws evs list-environment-hosts --environment-id env-prod-cluster-01 ...
-
-hostId              state
-──────────────────  ──────────────
-host-evs-0842       CREATED
-host-evs-0843       CREATED
-host-evs-0844       CREATED
-host-evs-0845       CREATED
-host-evs-0847       CREATED
-
-CanonicalName                 : /vmfs/volumes/vsan:52d4a8c1-8f2e-4c2a-91b3-7e3c9a2f1d48
-Disks                         : {naa.55cd2e404bd3c4a1, naa.55cd2e404bd3c4a2}
-IsSsd                         : True
-VMHost                        : new-host.vcf.internal
-DiskCount                     : 2
-
-BytesToSync : 847293456384
-ResyncRate  : 12582912
-TimeRemaining : 67200
+```text
+Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/evs-env-create-host.html
+(the new host moves from hostState CREATING to CREATED; vSAN then resyncs until BytesToSync is 0)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (InvalidEnvironmentId) when calling the ListEnvironmentHosts operation: The environment ID 'env-prod-cluster-01' does not exist or you do not have access.` | Verify the environment ID with `aws evs list-environments` and ensure your IAM role has `evs:ListEnvironmentHosts` permissions. |
+    | `ResourceNotFoundException` or `ValidationException` from ListEnvironmentHosts | Verify the environment ID (format `env-` plus 10 alphanumeric characters) with `aws evs list-environments` and ensure your IAM role has `evs:ListEnvironmentHosts` permissions. |
     | `error: watch: command not found` | Install `procps` package with `apt-get install procps` or use `while true; do ... sleep 30; done` as an alternative. |
     | `Get-VsanDiskGroup : The term 'Get-VsanDiskGroup' is not recognized` | Load the vSAN PowerCLI module with `Import-Module VMware.VimAutomation.Vsan` before running PowerShell commands. |
 ## Host Replacement (AWS-Initiated)
 
-AWS performs the physical host replacement when a bare-metal host fails a hardware health check. AWS will notify you when the replacement host is available. Your responsibility is the VMware layer.
+AWS does not replace EVS hosts for you. AWS performs scheduled maintenance on the underlying EC2 bare-metal instances and notifies you in advance (email and AWS Health event) of system-maintenance and instance-retirement events; you monitor host health and replace a host before the event or after a failure. For VCF 5.2.x: create the new host with the EVS console or `aws evs create-environment-host`, move it into the cluster in SDDC Manager, then delete the old host. Replace a host with local storage before the event — an EC2 reboot loses the vSAN data on its instance store. See [Host maintenance and retirement events](https://docs.aws.amazon.com/evs/latest/userguide/evs-host-maintenance.html) and [Replace a host (EVS-deployed)](https://docs.aws.amazon.com/evs/latest/userguide/host-replace-evs-deployed.html).
 
-**Trigger:** AWS notifies via EVS event or CloudWatch alarm that a host has been replaced.
+**Trigger:** an AWS Health scheduled event for the host's EC2 instance, or a failed EC2 status check (CloudWatch alarm).
 
 ```bash
-# 1. Confirm the new host appears in the EVS host list with state = ACTIVE
+# 1. Confirm the new host appears in the EVS host list with hostState = CREATED
 aws evs list-environment-hosts --environment-id $ENV_ID \
-  --query 'hostSummaries[*].[hostId,hostName,state]' --output table
+  --query 'environmentHosts[*].[hostName,hostState]' --output table
 
 # 2. Verify the new host appears in vCenter as Connected
 # vCenter → Hosts and Clusters → new host should be present and Connected
@@ -200,34 +161,9 @@ Get-VM | Select Name, VMHost | Sort VMHost
 ```
 
 
-```text title="Expected output"
----------------------------------------------------------------------------
-|                        hostId                        |   hostName    | state  |
-|---------------------------------------------------------------------------|
-| host-12a4f8c9-7e2b-4d91-a3c2-9f1e8b6c5d3a          | esx-prod-04   | ACTIVE |
-| host-98b3e7d2-1c4a-4f6b-8e9d-2a5c7b1f3e6h          | esx-prod-05   | ACTIVE |
----------------------------------------------------------------------------
-
-VMHost                                    CacheDisks CapacityDisks
-------                                    ---------- ---------------
-esx-prod-04.corp.local                             2             10
-esx-prod-05.corp.local                             2             10
-
-BytesToSync ActiveTasks RecoveryETA
------------ ----------- -----------
-          0           0 00:00:00
-
-esx-prod-04.corp.local Success
-esx-prod-05.corp.local Success
-
-Name                                      VMHost
-----                                      ------
-prod-web-01                               esx-prod-01.corp.local
-prod-web-02                               esx-prod-04.corp.local
-prod-app-03                               esx-prod-02.corp.local
-prod-app-04                               esx-prod-04.corp.local
-prod-db-01                                esx-prod-03.corp.local
-prod-db-02                                esx-prod-05.corp.local
+```text
+Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/host-replace-evs-deployed.html
+(the new host shows hostState CREATED; BytesToSync reaches 0; its NSX transport node state is success)
 ```
 
 !!! warning "Common errors"
@@ -305,74 +241,8 @@ After rotation completes, update any external automation or scripts that referen
 
 ## NSX-T Edge Cluster Scale-Out
 
-Add Edge nodes when workloads have high North-South throughput requirements, or when existing Edge nodes are CPU or bandwidth saturated.
+Not supported on Amazon EVS. EVS supports one Tier-0 gateway per environment, on one NSX Edge cluster with two Edge nodes in Active/Standby mode, so you can't add Edge nodes to that cluster to scale north-south throughput. Size the two Edge nodes instead (AWS recommends the Large form factor). In EVS-deployed environments, don't modify the Tier-0/Tier-1 gateways or the Edge node VMs that Amazon EVS created. See [Plan NSX Edge and VPC Route Server design](https://docs.aws.amazon.com/evs/latest/userguide/plan-nsx-design.html) and [Update and upgrade](https://docs.aws.amazon.com/evs/latest/userguide/evs-lifecycle-mgmt.html).
 
-**When to scale out:** Edge node CPU sustained above 70%, or when adding gateway services (load balancers, NAT) that require additional capacity.
-
-```bash
-# Step 1: Deploy a new Edge VM from SDDC Manager or NSX Manager
-# SDDC Manager handles Edge deployment in VCF environments — use SDDC Manager UI
-# SDDC Manager → Workload Domains → Cluster → Add Edge Node
-
-# If adding manually via NSX Manager (non-VCF-managed):
-# NSX Manager → System → Fabric → Nodes → Edge Transport Nodes → Add Node
-# Select form factor: Large (16 vCPU, 64 GB RAM recommended for production)
-# Assign uplink profiles and transport zones matching existing Edge nodes
-
-# Step 2: Once Edge node is deployed, verify it appears as a transport node
-curl -sk -u "admin:$NSX_PASS" \
-  "$NSX_URL/api/v1/transport-nodes?node_types=EdgeNode" | \
-  python3 -c "
-import sys, json
-d = json.load(sys.stdin)
-for n in d.get('results', []):
-    print(n['display_name'], n.get('state',''))
-"
-
-# Step 3: Add the new Edge node to the existing Edge Cluster
-# Get existing Edge Cluster ID
-EDGE_CLUSTER_ID=$(curl -sk -u "admin:$NSX_PASS" \
-  "$NSX_URL/api/v1/edge-clusters" | \
-  python3 -c "import sys,json; d=json.load(sys.stdin); print(d['results'][0]['id'])")
-
-# Get new Edge node transport node ID
-NEW_EDGE_TN_ID=$(curl -sk -u "admin:$NSX_PASS" \
-  "$NSX_URL/api/v1/transport-nodes?node_types=EdgeNode" | \
-  python3 -c "import sys,json; d=json.load(sys.stdin); [print(n['id']) for n in d['results'] if 'new-edge' in n['display_name']]")
-
-# Add member to Edge Cluster via PUT (full replacement of member list)
-curl -sk -X PUT -u "admin:$NSX_PASS" \
-  -H "Content-Type: application/json" \
-  "$NSX_URL/api/v1/edge-clusters/${EDGE_CLUSTER_ID}" \
-  -d "{
-    \"members\": [
-      {\"transport_node_id\": \"<existing-edge-tn-id>\"},
-      {\"transport_node_id\": \"${NEW_EDGE_TN_ID}\"}
-    ]
-  }"
-
-# Step 4: Verify Edge Cluster member count and status
-curl -sk -u "admin:$NSX_PASS" \
-  "$NSX_URL/api/v1/edge-clusters/${EDGE_CLUSTER_ID}/status" | \
-  python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('member_statuses',[]))"
-```
-
-
-```text title="Expected output"
-edge-01 UP
-edge-02 UP
-new-edge-01 UP
-edge-cluster-1
-tn-edge-02-uuid-a1b2c3d4e5f6
-[{'transport_node_id': 'tn-edge-01-uuid-9x8y7z6w5v4u', 'status': 'UP', 'realtime_status': 'REALIZED'}, {'transport_node_id': 'tn-edge-02-uuid-a1b2c3d4e5f6', 'status': 'UP', 'realtime_status': 'REALIZED'}]
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `jq: error (at <stdin>:0): Cannot index array with string "results"` | Verify NSX_URL is correct and the API endpoint is returning valid JSON; test with `curl -sk -u "admin:$NSX_PASS" "$NSX_URL/api/v1/edge-clusters" | head -20`. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command or configure NSX Manager certificate in your CA bundle; the `-sk` flags should suppress this but verify NSX_URL uses https. |
-    | `ValueError: No JSON object could be decoded` | Ensure NSX_PASS is set correctly and the admin user has API permissions; test authentication with `curl -sk -u "admin:$NSX_PASS" "$NSX_URL/api/v1/transport-nodes" -w "\n%{http_code}\n"` to check for 401 responses. |
 ## vSAN Storage Policy Update
 
 Storage policies (SPBM) control the data protection level for VM objects. Update policies when changing FTT, RAID type, or adding encryption requirements.

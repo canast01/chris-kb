@@ -9,7 +9,7 @@ description: "Day-to-day PowerShell administration — script execution, module 
 <div class="kb-summary">
 Day-to-day PowerShell administration — script execution, module management, remoting, scheduled jobs, and runbook maintenance.
 
-*Applies to: PowerShell 7.x*
+*Applies to: PowerShell 7.6 (LTS) and 7.7*
 </div>
 
 <div class="kb-grid kb-grid-3">

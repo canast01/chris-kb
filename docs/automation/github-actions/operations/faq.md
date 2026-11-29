@@ -20,7 +20,7 @@ Common questions about GitHub Actions operations, configuration, and troubleshoo
 A: For GitHub-hosted runners, the version is managed by GitHub. For self-hosted runners, run `./actions-runner/config.sh --version` or check the runner's `_diag/` logs.
 
 **Q: How do I check the current GitHub Actions version?**
-A: `cat /usr/local/share/runner/version`
+A: GitHub Actions is a hosted service; the component you version is the self-hosted runner application. Run `./config.sh --version` in the runner directory and compare it with https://github.com/actions/runner/releases (v2.338.2, 26 Oct 2026).
 
 ## Configuration
 
@@ -36,7 +36,7 @@ A: Use the `actions/cache` action with a key based on the lockfile hash. For npm
 A: Use `needs:` to chain jobs sequentially. Use `environment:` with required reviewers for production gates. Use matrix strategy with `max-parallel: 1` for staged rollouts.
 
 **Q: What is the correct procedure to add a new self-hosted runner?**
-A: Go to Settings → Actions → Runners → New self-hosted runner. Follow the install steps. Add appropriate labels. Ensure the runner service starts on boot (`./svc.sh install && ./svc.sh start`).
+A: Go to Settings → Actions → Runners → New self-hosted runner. Follow the install steps. Add appropriate labels. Ensure the runner service starts on boot (`sudo ./svc.sh install && sudo ./svc.sh start`).
 
 ## Troubleshooting
 
@@ -52,7 +52,7 @@ A: Check runner availability under Settings → Actions → Runners. Confirm sel
 A: Workflows live in `.github/workflows/` and are version-controlled with the repo. Ensure secrets are documented in a secrets manager (e.g., Vault) since they cannot be read back from GitHub.
 
 **Q: Can I restore a deleted workflow run's logs?**
-A: No — once a run is deleted or expired (default 90 days), logs are gone. Download artifacts and logs during the retention window using the GitHub API or `gh run download`.
+A: No — once a run is deleted or expired (default 90 days), logs are gone. Download logs during the retention window with `gh run view <run-id> --log` or the REST "download workflow run logs" endpoint, and artifacts with `gh run download`.
 
 ## See Also
 

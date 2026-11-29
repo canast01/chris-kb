@@ -14,7 +14,7 @@ CLI Reference reference covering Python Script Execution Pipeline, Package Manag
 
 ## Before you begin
 
-- **Access:** Python 3.10+ installed on the control host; `pip` or `pipx` available
+- **Access:** a supported Python release (3.11+ as of 2026-11-26) installed on the control host; `pip` or `pipx` available
 - **Timing:** safe to run at any time — all commands below are read-only unless noted
 - **Dependencies:** virtual environment activated (`source venv/bin/activate`) before running scripts
 
@@ -69,26 +69,7 @@ pip install requests paramiko boto3 pyVmomi netapp-ontap py-pure-client \
 
 
 ```text title="Expected output"
-Collecting requests
-  Downloading requests-2.31.0-py3-none-any.whl (62 kB)
-Collecting paramiko
-  Downloading paramiko-3.4.0-py3-none-any.whl (225 kB)
-Collecting boto3
-  Downloading boto3-1.28.85-py3-none-any.whl (135 kB)
-Collecting pyVmomi
-  Downloading pyVmomi-8.0.1.0-py3-none-any.whl (512 kB)
-Collecting netapp-ontap
-  Downloading netapp-ontap-9.13.0-py3-none-any.whl (1.2 MB)
-Collecting py-pure-client
-  Downloading py-pure-client-1.28.0-py3-none-any.whl (89 kB)
-Collecting python-dotenv
-  Downloading python-dotenv-1.0.0-py3-none-any.whl (19 kB)
-Collecting pyyaml
-  Downloading PyYAML-6.0.1-cp311-cp311-linux_x86_64.whl (733 kB)
-Collecting ansible-core
-  Downloading ansible-core-2.15.5-py3-none-any.whl (2.1 MB)
-...
-Successfully installed requests-2.31.0 paramiko-3.4.0 boto3-1.28.85 pyVmomi-8.0.1.0 netapp-ontap-9.13.0 py-pure-client-1.28.0 python-dotenv-1.0.0 PyYAML-6.0.1 ansible-core-2.15.5 cryptography-41.0.7 jinja2-3.1.2 markupsafe-2.1.3 urllib3-2.1.0 botocore-1.31.85 s3transfer-0.7.0 six-1.16.0 pycryptodome-3.19.0 bcrypt-4.1.1 cffi-1.16.0 pynacl-1.5.0
+Output depends on package versions and platform wheels; see https://pip.pypa.io/en/stable/cli/pip_install/
 ```
 
 !!! warning "Common errors"
@@ -104,7 +85,13 @@ Successfully installed requests-2.31.0 paramiko-3.4.0 boto3-1.28.85 pyVmomi-8.0.
 ```bash
 # Pass environment variables to a Python script
 API_KEY=mykey python3 script.py
+```
 
+```text title="Expected output"
+Output depends on script.py; see https://docs.python.org/3/library/os.html#os.environ
+```
+
+```python
 # Read in Python
 import os
 api_key = os.environ["API_KEY"]                     # raises if missing
@@ -120,16 +107,11 @@ load_dotenv()
 api_key = os.environ.get("API_KEY")
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `KeyError: 'API_KEY'` | Use `os.environ.get("API_KEY", "default")` instead of `os.environ["API_KEY"]` to provide a fallback value. |
-    | `FileNotFoundError: [Errno 2] No such file or directory: '.env'` | Ensure the `.env` file exists in the script's working directory or specify the full path in `load_dotenv("/path/to/.env")`. |
+    | Variables read as `None` although a `.env` file exists | `load_dotenv()` does not raise when it finds no file — it searches upward from the calling script's directory (not the shell's working directory) and silently loads nothing. Pass the path explicitly, `load_dotenv("/path/to/.env")`, or use `load_dotenv(verbose=True)` to log a missing file ([python-dotenv](https://github.com/theskumar/python-dotenv)). |
 ---
 
 ## Running Scripts
@@ -156,46 +138,7 @@ curl -s https://api.example.com/status | python3 -m json.tool
 
 
 ```text title="Expected output"
-$ python3 script.py
-Starting operation...
-Processing complete. Duration: 2.34s
-
-$ python3 script.py --host 10.0.0.1 --port 443 --verbose
-[2024-01-15 14:23:45] INFO: Connecting to 10.0.0.1:443
-[2024-01-15 14:23:46] DEBUG: TLS handshake successful
-[2024-01-15 14:23:47] INFO: Request completed with status 200
-[2024-01-15 14:23:47] INFO: Operation finished in 1.82s
-
-$ python3 -m mypackage.script
-Initializing module...
-Task executed successfully
-
-$ curl -s https://api.example.com/data | python3 parse.py
-Parsed 847 records
-Average response time: 124ms
-Export written to output.csv
-
-$ python3 -m json.tool data.json
-{
-  "version": "2.1.4",
-  "timestamp": "2024-01-15T14:23:47Z",
-  "servers": [
-    {
-      "hostname": "web-prod-01",
-      "ip": "10.0.1.42",
-      "status": "healthy"
-    }
-  ],
-  "total_count": 12
-}
-
-$ curl -s https://api.example.com/status | python3 -m json.tool
-{
-  "cluster_status": "operational",
-  "nodes_online": 8,
-  "uptime_hours": 720,
-  "last_check": "2024-01-15T14:23:51Z"
-}
+Output depends on your scripts and data (`python3 -m json.tool` indents with 4 spaces by default); see https://docs.python.org/3/library/json.html#module-json.tool
 ```
 
 !!! warning "Common errors"
@@ -212,9 +155,8 @@ $ curl -s https://api.example.com/status | python3 -m json.tool
 # Run with pdb (Python debugger) — breaks at first line
 python3 -m pdb script.py
 
-# Embed a breakpoint in code (Python 3.7+)
-# Add to your script:
-breakpoint()     # drops into pdb at this line
+# Embed a breakpoint in code (Python 3.7+): add this line to the script itself
+#   breakpoint()     # drops into pdb at this line
 
 # Post-mortem: inspect state after an unhandled exception
 python3 -c "
@@ -238,40 +180,7 @@ python3 -c "import netapp_ontap; print(netapp_ontap.__file__)"
 
 
 ```text title="Expected output"
-> /home/admin/script.py(1)<module>()
--> import requests
-(Pdb) 
-
-# (no output — command completes silently until breakpoint() is hit)
-
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-  File "/home/admin/script.py", line 42, in fetch_data
-    response = api_client.get(endpoint)
-KeyError: 'api_key'
-> /home/admin/script.py(42)fetch_data()
--> response = api_client.get(endpoint)
-(Pdb) 
-
-# python3 -v output (truncated):
-# installing zipimport hook
-# installed zipimport hook
-# # installing setuptools
-# # installed setuptools
-# # installing pkg_resources
-# # installed pkg_resources
-# # search sys.path for netapp_ontap
-# # trying /usr/lib/python3.9/site-packages/netapp_ontap
-# # trying /usr/lib/python3.9/site-packages/netapp_ontap.py
-# # trying /usr/lib/python3.9/site-packages/netapp_ontap.pyc
-# # trying /usr/lib/python3.9/site-packages/netapp_ontap/__init__.py
-# # trying /usr/lib/python3.9/site-packages/netapp_ontap/__init__.pyc
-# # zipimport: found 14 objects matching 'netapp_ontap'
-# ...
-
-OK
-
-/usr/local/lib/python3.9/site-packages/netapp_ontap/__init__.py
+Output depends on the script being debugged; see https://docs.python.org/3/library/pdb.html
 ```
 
 !!! warning "Common errors"
@@ -285,18 +194,18 @@ OK
 ```python
 # Prefer logging over print() for production scripts
 import logging
-logging.basicConfig(level=logging.INFO,
+import os
+
+# Enable debug level via environment. Call basicConfig() once: a second call
+# does nothing once the root logger has handlers (unless force=True).
+level = logging.DEBUG if os.environ.get("DEBUG") else logging.INFO
+logging.basicConfig(level=level,
                     format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
 
 logger.info("Connecting to %s", host)
 logger.warning("Capacity above 90%%")
 logger.error("Connection failed: %s", err)
-
-# Enable debug level via environment
-import os
-level = logging.DEBUG if os.environ.get("DEBUG") else logging.INFO
-logging.basicConfig(level=level)
 ```
 
 ---
@@ -360,8 +269,8 @@ pip freeze > requirements.txt
 
 # Or maintain a hand-crafted file with minimum versions:
 # requirements.txt
-# requests>=2.31.0
-# netapp-ontap>=22.11.0
+# requests>=2.32.0
+# netapp-ontap>=9.13.1.0
 # boto3>=1.34.0
 # paramiko>=3.4.0
 # pyyaml>=6.0.1
@@ -381,30 +290,13 @@ rm -rf venv-test
 
 
 ```text title="Expected output"
-certifi==2024.2.2
-charset-normalizer==3.3.2
-idna==3.6
-netapp-ontap==22.11.0
-paramiko==3.4.0
-pyyaml==6.0.1
-requests==2.31.0
-boto3==1.34.0
-botocore==1.34.27
-jmespath==1.0.1
-s3transfer==0.7.0
-urllib3==2.1.0
-Created virtual environment at venv-test
-Collecting requests==2.31.0
-  Downloading requests-2.31.0-py3-none-any.whl (62 kB)
-Installing collected packages: certifi, charset-normalizer, idna, urllib3, requests, boto3, paramiko, netapp-ontap, pyyaml
-Successfully installed requests-2.31.0 boto3-1.34.0 paramiko-3.4.0 netapp-ontap-22.11.0 pyyaml-6.0.1
-All imports OK
+`pip freeze > file` and `python3 -m venv` print nothing; pip install output depends on package versions; see https://pip.pypa.io/en/stable/cli/pip_install/
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `ERROR: Could not find a version that satisfies the requirement netapp-ontap==22.11.0` | Verify the package name and version exist on PyPI, or use a version available in your organization's private repository. |
+    | `ERROR: Could not find a version that satisfies the requirement netapp-ontap==<version>` | Verify the package name and version exist on PyPI, or use a version available in your organization's private repository. |
     | `ModuleNotFoundError: No module named 'requests'` | Ensure pip install completed successfully and the virtual environment is activated before running the import test. |
 ---
 

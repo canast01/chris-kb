@@ -9,7 +9,7 @@ description: "EVS health check routine: cluster and host status via AWS CLI, vSA
 <div class="kb-summary">
 EVS health check routine: cluster and host status via AWS CLI, vSAN and vCenter via PowerCLI, NSX-T component health, HCX service mesh status, and capacity review.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 
 ## Before you begin
@@ -33,11 +33,11 @@ VCENTER_USER="${VCENTER_USER:-administrator@vsphere.local}"
 
 echo "=== [1] AWS EVS Cluster State ==="
 aws evs get-environment --environment-id "$ENV_ID" \
-  --query '[environment.state, environment.environmentName]' --output text
+  --query '[environment.environmentState, environment.environmentStatus, environment.environmentName]' --output text
 
 echo "=== [2] Host States ==="
 aws evs list-environment-hosts --environment-id "$ENV_ID" \
-  --query 'hostSummaries[*].[hostId,instanceType,state]' --output table
+  --query 'environmentHosts[*].[hostName,instanceType,hostState]' --output table
 
 echo "=== [3] vCenter Host Health (PowerCLI) ==="
 pwsh -Command "
@@ -80,14 +80,12 @@ pwsh -Command "
 
 ```text title="Expected output"
 === [1] AWS EVS Cluster State ===
-HEALTHY	prod-evs-cluster-01
+(output varies: environmentState should be CREATED and environmentStatus PASSED;
+ see https://docs.aws.amazon.com/evs/latest/userguide/evs-env-status-check.html)
 
 === [2] Host States ===
-hostId                          instanceType    state
-──────────────────────────────  ──────────────  ──────
-i-0a7f2c9e1b4d5f8a2            m5.4xlarge      RUNNING
-i-0b8e3d0f2c6a9e1b4            m5.4xlarge      RUNNING
-i-0c9f4e1g3d7b0f2c5            m5.4xlarge      RUNNING
+(output varies: one row per host, bare-metal instanceType such as i4i.metal,
+ hostState CREATED; see https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html)
 
 === [3] vCenter Host Health (PowerCLI) ===
 Name                ConnectionState PowerState
@@ -147,9 +145,8 @@ curl -sk -u "admin:$NSX_PASSWORD" \
 nsx-manager-01: 192.168.1.10
 nsx-manager-02: 192.168.1.11
 nsx-manager-03: 192.168.1.12
-nsx-edge-01: RUNNING
-nsx-edge-02: RUNNING
-nsx-edge-03: RUNNING
+(Edge node output varies; an EVS environment has exactly two NSX Edge nodes in one
+ Active/Standby Edge cluster — see https://docs.aws.amazon.com/evs/latest/userguide/plan-nsx-design.html)
 ```
 
 !!! warning "Common errors"

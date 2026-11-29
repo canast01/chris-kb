@@ -23,10 +23,10 @@ D: "VPC Reachability Analyzer\nCheck SG rules and NACL for REJECT" {shape: recta
 E: "aws iam simulate-principal-policy\nFind which policy statement denies the action" {shape: rectangle}
 F: "aws ec2 describe-instance-status\nCheck system and instance status checks" {shape: rectangle}
 G: "CloudWatch metrics: CPUUtilization / DBConnections\nCheck enhanced monitoring and slow query log" {shape: rectangle}
-H: "aws logs filter-log-events /aws/lambda/function\nCheck throttling CloudWatch metric" {shape: rectangle}
+H: "aws logs tail /aws/lambda/function\nCheck throttling CloudWatch metric" {shape: rectangle}
 I: "kubectl get nodes -o wide\nkubectl get pods -A --field-\nselector=status.phase!=Running" {shape: rectangle}
 J: "aws cloudformation describe-stack-events\nRead ResourceStatusReason column" {shape: rectangle}
-K: "aws cloudtrail lookup-events --max-results 50\nFilter for ErrorCode or specific resource" {shape: rectangle}
+K: "aws cloudtrail lookup-events --max-items 50\nFilter for ErrorCode or specific resource" {shape: rectangle}
 L: "L" {shape: rectangle}
 M: "Identify SG rule or NACL blocking port\nCheck SG for source IP / CIDR" {shape: rectangle}
 N: "Check route table: aws ec2 describe-route-tables\nCheck internet gateway and NAT gateway" {shape: rectangle}
@@ -113,14 +113,14 @@ aws configure list
 
 # Search CloudTrail for recent management events (last 1 hour)
 aws cloudtrail lookup-events \
-  --max-results 50 \
+  --max-items 50 \
   --lookup-attributes AttributeKey=EventName,AttributeValue=DeleteSecurityGroup \
   --query 'Events[*].[EventTime,Username,EventName,Resources[0].ResourceName]' \
   --output table
 
 # Find events by resource ARN (e.g., who modified a specific S3 bucket)
 aws cloudtrail lookup-events \
-  --max-results 50 \
+  --max-items 50 \
   --lookup-attributes AttributeKey=ResourceName,AttributeValue=my-bucket \
   --query 'Events[*].[EventTime,Username,EventName,ErrorCode]' \
   --output table
@@ -128,7 +128,7 @@ aws cloudtrail lookup-events \
 
 # Last 1 hour of all error events in this region
 aws cloudtrail lookup-events \
-  --max-results 100 \
+  --max-items 100 \
   --start-time $(date -u -d "1 hour ago" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || \
                 date -u -v-1H +%Y-%m-%dT%H:%M:%SZ) \
   --query 'Events[?ErrorCode!=null].[EventTime,Username,EventName,ErrorCode]' \
@@ -632,10 +632,10 @@ DRIFTED
 | Source | Path / Command | What to look for |
 |---|---|---|
 | CloudTrail | `aws cloudtrail lookup-events` | Who changed what; API errors with ErrorCode |
-| VPC Flow Logs | `aws logs filter-log-events /aws/vpc/flowlogs` | REJECT entries = SG or NACL blocking traffic |
-| CloudWatch Logs | `aws logs filter-log-events /aws/lambda/name` | Application errors and Lambda cold starts |
+| VPC Flow Logs | `aws logs filter-log-events --log-group-name /aws/vpc/flowlogs` | REJECT entries = SG or NACL blocking traffic |
+| CloudWatch Logs | `aws logs filter-log-events --log-group-name /aws/lambda/name` | Application errors and Lambda cold starts |
 | EKS audit | `/aws/eks/cluster-name/cluster` log group | Kubernetes API audit events |
-| RDS slow query | `/aws/rds/instance/name/slowquery` log group | Queries exceeding the slow_query_time threshold |
+| RDS slow query | `/aws/rds/instance/name/slowquery` log group | Queries exceeding the `long_query_time` threshold (MySQL) |
 | CloudFormation | `describe-stack-events` | ROLLBACK trigger, resource creation errors |
 
 ---

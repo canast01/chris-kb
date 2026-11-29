@@ -9,7 +9,7 @@ description: "NetBackup encryption: KMS server configuration, backup data encryp
 <div class="kb-summary">
 NetBackup encryption: KMS server configuration, backup data encryption policy settings, client-side encryption, and encryption key lifecycle management.
 
-*Applies to: NetBackup 10.x*
+*Applies to: NetBackup 11.x*
 </div>
 
 | Encryption Mode | Location | CPU Impact |

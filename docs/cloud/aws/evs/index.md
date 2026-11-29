@@ -10,14 +10,14 @@ description: "Amazon Elastic VMware Service (EVS): VMware Cloud Foundation on AW
 <div class="kb-summary">
 Amazon Elastic VMware Service (EVS): VMware Cloud Foundation on AWS bare-metal — vSphere, vSAN, NSX-T, and HCX running natively on dedicated EC2 bare-metal instances in your VPC.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 
 ![Amazon EVS — Diagram](../../../assets/cloud-aws-evs-diagram.svg)
 <div class="kb-grid">
   <a class="kb-card" href="architecture/">
     <span class="kb-card-title">Architecture</span>
-    <span class="kb-card-desc">EVS cluster design, vSAN stretched, NSX-T overlay, VPC integration</span>
+    <span class="kb-card-desc">EVS cluster design, vSAN ESA, NSX-T overlay, VPC integration</span>
   </a>
   <a class="kb-card" href="deploy/">
     <span class="kb-card-title">Deploy</span>

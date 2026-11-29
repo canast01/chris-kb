@@ -57,6 +57,14 @@ ansible_port: 5986
 kinit svc-ansible@EXAMPLE.COM
 ansible -i inventory/ windows_hosts -m ansible.windows.win_ping
 ```
+
+```text title="Expected output"
+Output varies; see https://docs.ansible.com/ansible/latest/os_guide/windows_winrm.html (Kerberos section)
+```
+
+!!! note "AAP 2.5 and later"
+    External authentication (LDAP, SAML, RADIUS) is configured in the platform gateway; non-local authentication in automation controller is deprecated ([AAP 2.5 release notes](https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/2.5/html-single/release_notes/index)). The two blocks below show the legacy AWX / AAP 2.4 controller settings.
+
 ```yaml
 # AWX Settings → Authentication → LDAP
 LDAP Server URI: ldaps://dc01.example.com:636

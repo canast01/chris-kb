@@ -11,7 +11,7 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -21,13 +21,13 @@ jobs:
                https://api.github.com/repos/${{ github.repository }}
 ```
 
-```bash
+```yaml
 # Create a fine-grained PAT at:
 # GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens
 
 # Store as a repository secret, then reference in workflows
 - name: Cross-repo checkout
-  uses: actions/checkout@v4
+  uses: actions/checkout@v7
   with:
     repository: myorg/other-repo
     token: ${{ secrets.PAT_TOKEN }}

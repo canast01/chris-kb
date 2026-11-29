@@ -9,7 +9,7 @@ description: "Health Checks reference covering Module Health, Scheduled Tasks, R
 <div class="kb-summary">
 Health Checks reference covering Module Health, Scheduled Tasks, Remoting Connectivity.
 
-*Applies to: PowerShell 7.x*
+*Applies to: PowerShell 7.6 (LTS) and 7.7*
 </div>
 
 ```d2
@@ -49,8 +49,10 @@ $PSVersionTable
 # 2. Module inventory
 Get-Module -ListAvailable | Sort Name | Select Name,Version | Format-Table
 
-# 3. Scheduled task health — running tasks or tasks with non-zero last result
-Get-ScheduledTask | Where {$_.State -eq 'Running' -or $_.LastTaskResult -ne 0} | Select TaskName,State,LastTaskResult
+# 3. Scheduled task health — running tasks, and tasks with a non-zero last result
+#    (LastTaskResult comes from Get-ScheduledTaskInfo, not from Get-ScheduledTask)
+Get-ScheduledTask | Where-Object State -eq 'Running' | Select-Object TaskName,TaskPath,State
+Get-ScheduledTask | Get-ScheduledTaskInfo | Where-Object LastTaskResult -ne 0 | Select-Object TaskName,TaskPath,LastTaskResult
 
 # 4. Execution policy — verify no unexpected restrictions
 Get-ExecutionPolicy -List
@@ -65,7 +67,7 @@ pwsh -Version
 **List only installed PSGallery modules**
 
 ```powershell
-Get-InstalledModule | Sort-Object Name | Select-Object Name, Version, PublishedAt
+Get-InstalledModule | Sort-Object Name | Select-Object Name, Version, PublishedDate
 ```
 
 **Check for outdated modules**
@@ -114,8 +116,8 @@ PowerShell automation frequently runs as scheduled tasks. Tasks that fail silent
 **List all scheduled tasks with non-zero last result**
 
 ```powershell
-Get-ScheduledTask | Where-Object { $_.LastTaskResult -ne 0 } |
-    Select-Object TaskName, TaskPath, State, LastTaskResult |
+Get-ScheduledTask | Get-ScheduledTaskInfo | Where-Object { $_.LastTaskResult -ne 0 } |
+    Select-Object TaskName, TaskPath, LastRunTime, LastTaskResult |
     Sort-Object LastTaskResult
 ```
 
@@ -137,10 +139,10 @@ Get-ScheduledTaskInfo -TaskName "<TaskName>" | Select-Object LastRunTime, LastTa
 | Exit code | Meaning |
 |---|---|
 | `0` | Success |
-| `1` | General error |
+| `1` | Non-zero exit code returned by the task's action (for example a script's `exit 1`) |
 | `0x41301` | Task is currently running |
 | `0x80070005` | Access denied — check task account permissions |
-| `0x8007010B` | Directory not found — check script path |
+| `0x8007010B` | Win32 error 267, "The directory name is invalid" — check the action's start-in directory and script path |
 
 **Re-enable a disabled task**
 

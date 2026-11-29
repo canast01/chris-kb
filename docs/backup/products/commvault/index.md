@@ -8,7 +8,7 @@ description: "Commvault enterprise backup and recovery — CommServe command and
 <div class="kb-summary">
 Commvault enterprise backup and recovery — CommServe command and control, MediaAgent data movement with deduplication, and multi-site storage library management.
 
-*Applies to: Commvault 11.x*
+*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
 </div>
 
 <div class="kb-grid kb-grid-3">

@@ -11,7 +11,7 @@ description: "Terraform diagnostic commands: enable TF_LOG trace logging, inspec
 <div class="kb-summary">
 Terraform diagnostic commands: enable TF_LOG trace logging, inspect plan output as JSON, audit state with terraform state commands, debug provider authentication, diagnose backend connectivity, and safely recover from state lock incidents.
 
-*Applies to: Terraform 1.x / OpenTofu 1.x*
+*Applies to: Terraform CLI 1.x (checked against 1.17.2) / OpenTofu 1.x*
 </div>
 
 ```d2
@@ -26,7 +26,7 @@ F: "F" {shape: rectangle}
 G: "Check env vars\nterraform providers" {shape: rectangle}
 H: "terraform state list\nInspect state" {shape: rectangle}
 I: "terraform init -reconfigure\nRe-init backend" {shape: rectangle}
-J: "terraform refresh\nResync state to reality" {shape: rectangle}
+J: "terraform apply -refresh-only\nResync state to reality" {shape: rectangle}
 K: "K" {shape: rectangle}
 L: "Check: AWS_ACCESS_KEY_ID\nAZURE_CLIENT_SECRET etc" {shape: rectangle}
 M: "Check: ~/.aws/credentials\nor tf login status" {shape: rectangle}
@@ -79,9 +79,9 @@ step_6_state_lock_recovery_caution -> resolution
 
 ## Before you begin
 
-- **Access:** Provider credentials configured (env vars, credential file, or `terraform login`); read access to the backend (S3 bucket, Azure container, Terraform Cloud workspace)
+- **Access:** Provider credentials configured (env vars, credential file, or `terraform login`); read access to the backend (S3 bucket, Azure container, HCP Terraform workspace)
 - **Gather first:** the exact error message from `terraform plan` or `terraform apply`, the provider name and version, and whether a state lock is present
-- **Never edit `.tfstate` directly:** the JSON structure has checksums; manual edits corrupt state and may require full re-import
+- **Never edit `.tfstate` directly:** Terraform tracks `lineage` and `serial` and `state push` refuses mismatches (https://developer.hashicorp.com/terraform/cli/commands/state/push); manual edits can corrupt state and may require re-import
 - **State backups:** `terraform state pull > backup-$(date +%F).tfstate` before any state manipulation command
 - **force-unlock caution:** only use `terraform force-unlock` after confirming the process that set the lock is truly gone — removing an active lock allows concurrent applies, which corrupts state
 
@@ -110,25 +110,8 @@ terraform providers
 
 
 ```text title="Expected output"
-Success! The configuration is valid.
-
-Terraform has been successfully initialized!
-
-Terraform v1.5.7
-on linux_amd64
-+ provider registry.terraform.io/hashicorp/aws v5.31.0
-+ provider registry.terraform.io/hashicorp/azurerm v3.85.0
-+ provider registry.terraform.io/hashicorp/null v3.2.2
-
-Providers required by configuration:
-.
-├── provider[registry.terraform.io/hashicorp/aws] (v5.31.0)
-├── provider[registry.terraform.io/hashicorp/azurerm] (v3.85.0)
-└── provider[registry.terraform.io/hashicorp/null] (v3.2.2)
-
-module.networking
-├── provider[registry.terraform.io/hashicorp/aws] (v5.31.0)
-└── provider[registry.terraform.io/hashicorp/null] (v3.2.2)
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/validate, https://developer.hashicorp.com/terraform/cli/commands/version and https://developer.hashicorp.com/terraform/cli/commands/providers
+terraform validate prints "Success! The configuration is valid."; terraform version prints "Terraform v<version>", the platform and "+ provider <address> v<version>" lines.
 ```
 
 !!! warning "Common errors"
@@ -148,8 +131,8 @@ export TF_LOG_PATH=./terraform-debug-$(date +%F-%H%M).log
 terraform plan 2>&1 | tee /tmp/tf-plan-output.txt
 
 # Provider-only trace (reduces noise if only provider API calls are needed)
-export TF_LOG_PROVIDER=DEBUG
-export TF_LOG=INFO
+export TF_LOG_PROVIDER=DEBUG   # provider logs only; TF_LOG_CORE does the same for core
+unset TF_LOG
 terraform plan 2>&1 | tee /tmp/tf-plan-output.txt
 
 # After diagnosis — unset to avoid trace log overhead
@@ -164,31 +147,8 @@ grep -E "HTTP.*[45][0-9][0-9]" terraform-debug-*.log | head -20
 
 
 ```text title="Expected output"
-terraform-debug-2025-01-15-1423.log
-
-Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the following symbols:
-  ~ update in-place
-
-Terraform will perform the following actions:
-
-  # aws_instance.web[0] will be updated in-place
-  ~ resource "aws_instance" "web" {
-      ~ tags = {
-          ~ "Environment" = "staging" -> "production"
-        }
-    }
-
-Plan: 0 to add, 1 to change, 0 to destroy.
-
-2025-01-15T14:23:47.823Z [DEBUG] provider.terraform-provider-aws: {"jsonrpc":"2.0","id":42,"method":"ApplyResourceChange","params":{"typeName":"aws_instance","priorState":{"values":{"ami":"ami-0c55b159cbfafe1f0"}}}}
-2025-01-15T14:23:48.156Z [DEBUG] provider.terraform-provider-aws: HTTP 200 OK - DescribeInstances completed successfully
-2025-01-15T14:23:49.234Z [WARN] provider.terraform-provider-aws: Rate limit approaching - 45 requests remaining in current window
-
-terraform-debug-2025-01-15-1423.log:2025-01-15T14:23:50.891Z [ERROR] provider.terraform-provider-aws: AccessDenied: User: arn:aws:iam::123456789012:user/terraform is not authorized to perform: ec2:ModifyInstanceAttribute on resource: arn:aws:ec2:us-east-1:123456789012:instance/i-0abcd1234efgh5678
-terraform-debug-2025-01-15-1423.log:2025-01-15T14:23:51.102Z [ERROR] Terraform encountered an error: failed to update resource
-
-terraform-debug-2025-01-15-1423.log:2025-01-15T14:23:48.445Z [DEBUG] provider.terraform-provider-aws: HTTP 403 Forbidden - ModifyInstanceAttribute denied
-terraform-debug-2025-01-15-1423.log:2025-01-15T14:23:49.667Z [DEBUG] provider.terraform-provider-aws: HTTP 401 Unauthorized - Invalid AWS credentials
+Output varies; see https://developer.hashicorp.com/terraform/internals/debugging
+Log lines carry a timestamp and a [TRACE]/[DEBUG]/[INFO]/[WARN]/[ERROR] level; the exact provider messages depend on the provider.
 ```
 
 !!! warning "Common errors"
@@ -228,7 +188,7 @@ cat ~/.aws/credentials | grep -A3 "\[<profile-name>\]"
 # To use a specific profile in Terraform:
 export AWS_PROFILE=<profile-name>
 
-# For Terraform Cloud authentication:
+# For HCP Terraform / Terraform Enterprise authentication:
 terraform login
 # Verify: ~/.terraform.d/credentials.tfrc.json exists and contains token for app.terraform.io
 ```
@@ -276,9 +236,6 @@ eyJhbGciOiJSUzI1NiIsImtpZCI6IjEyMzQ1Njc4OTBhYmNkZWY...
 aws_access_key_id = AKIA3EXAMPLE9876543
 aws_secret_access_key = aBc1XyZ9DefGhIjKlMnOpQrStUvWxYz2Example
 
-Terraform will be configured to use the Terraform Cloud/Enterprise credentials in:
-  /home/user/.terraform.d/credentials.tfrc.json
-
 Success! Terraform has obtained and saved an API token.
 ```
 
@@ -302,7 +259,7 @@ terraform state list
 # Show all attributes for a specific resource
 terraform state show aws_instance.web01
 # Compare these values to what the cloud console shows
-# Discrepancies = drift; resolve with terraform refresh or targeted import
+# Discrepancies = drift; review with terraform plan -refresh-only (terraform refresh is deprecated)
 
 # Pull remote state as JSON for offline inspection
 terraform state pull | jq '.' > /tmp/state-$(date +%F).json
@@ -312,60 +269,16 @@ terraform state pull | jq '.resources | length'
 terraform state pull | jq '.resources[] | select(.type == "aws_s3_bucket") | {name, instances}'
 
 # Check backend configuration
-cat .terraform/terraform.tfstate          # local; shows which workspace is active
+cat .terraform/terraform.tfstate          # last-known backend configuration
+cat .terraform/environment                # name of the active workspace
 # For S3 backend: also check DynamoDB for an active lock entry
 aws dynamodb scan --table-name <lock-table-name> --filter-expression "attribute_exists(LockID)"
 ```
 
 
 ```text title="Expected output"
-aws_instance.web01
-aws_instance.web02
-aws_s3_bucket.logs
-aws_iam_role.lambda_exec
-aws_dynamodb_table.sessions
-...
-
-# resource "aws_instance" "web01":
-resource "aws_instance" "web01" {
-  id                   = "i-0a7f2c9e1b4d5f8a2"
-  ami                  = "ami-0c55b159cbfafe1f0"
-  instance_type        = "t3.medium"
-  private_ip           = "10.0.1.42"
-  public_ip            = "203.0.113.87"
-  availability_zone    = "us-east-1a"
-  vpc_security_group_ids = ["sg-0f1a2b3c4d5e6f7a8"]
-  tags = {
-    Name = "web01"
-    Environment = "production"
-  }
-}
-
-5
-
-{
-  "name": "prod-logs",
-  "instances": [
-    {
-      "index_key": null,
-      "attributes": {
-        "bucket": "prod-logs-2024",
-        "region": "us-east-1"
-      }
-    }
-  ]
-}
-
-{
-  "version": 4,
-  "terraform_version": "1.6.2",
-  "serial": 247,
-  "lineage": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "outputs": {},
-  "resources": [...]
-}
-
-Item: {LockID: {S: "prod/terraform.tfstate"}, Digest: {S: "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6"}, Operation: {S: "OperationTypeApply"}, Info: {S: "user@admin-laptop"}, Path: {S: "prod"}, Created: {N: "1704067200"}}
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/state/list, https://developer.hashicorp.com/terraform/cli/commands/state/show and https://developer.hashicorp.com/terraform/cli/commands/state/pull
+With deprecated DynamoDB locking, a lock item has LockID = "<bucket>/<key>" and an Info attribute holding the lock details as JSON; a separate "<bucket>/<key>-md5" item holds the state Digest (https://github.com/hashicorp/terraform/blob/main/internal/backend/remote-state/s3/client.go).
 ```
 
 !!! warning "Common errors"
@@ -393,68 +306,32 @@ az storage blob list \
   --prefix <workspace-key> \
   --auth-mode login
 
-# For Terraform Cloud
+# For HCP Terraform
 curl -s -H "Authorization: Bearer $(cat ~/.terraform.d/credentials.tfrc.json | jq -r '.credentials."app.terraform.io".token')" \
   "https://app.terraform.io/api/v2/organizations" | jq '.data[].attributes.name'
 # Expected: your organization name
 
-# Diagnose state lock (S3 + DynamoDB backend)
-# Check if a lock exists in DynamoDB
+# Diagnose state lock (S3 backend with deprecated DynamoDB locking)
+# Check if a lock exists in DynamoDB (LockID = "<bucket>/<key>"; the "-md5" item is the state digest, not the lock)
 aws dynamodb get-item \
   --table-name <dynamodb-lock-table> \
-  --key '{"LockID": {"S": "<s3-bucket>/<state-prefix>/terraform.tfstate-md5"}}' \
+  --key '{"LockID": {"S": "<s3-bucket>/<state-prefix>/terraform.tfstate"}}' \
   --query 'Item'
-# If output is non-empty, a lock is active; note the LockID for force-unlock
+# If output is non-empty, a lock is active; the lock ID for force-unlock is in the Info JSON
+# With use_lockfile = true, check for the S3 object <key>.tflock instead:
+aws s3 ls s3://<s3-bucket>/<state-prefix>/terraform.tfstate.tflock
 ```
 
 
 ```text title="Expected output"
-Initializing the backend...
-Successfully configured the backend "s3"!
-
-Terraform has been successfully initialized!
-
-2024-01-15T09:42:33Z        0 2024-01-15T08:12:44Z PRD/terraform.tfstate
-2024-01-15T09:42:33Z        0 2024-01-15T08:12:44Z PRD/terraform.tfstate.backup
-
-{
-  "name": "my-org",
-  "created-at": "2023-11-20T14:22:15.000Z",
-  "email": "ops@example.com"
-}
-
-{
-    "Item": {
-        "LockID": {
-            "S": "terraform-state-prod/terraform.tfstate-md5"
-        },
-        "Digest": {
-            "S": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6"
-        },
-        "Operation": {
-            "S": "OperationTypeApply"
-        },
-        "Info": {
-            "S": "user@hostname"
-        },
-        "Who": {
-            "S": "terraform@prod-runner"
-        },
-        "Version": {
-            "S": "1.6.2"
-        },
-        "Created": {
-            "N": "1705318953"
-        }
-    }
-}
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/init and https://developer.hashicorp.com/terraform/language/backend/s3
+A DynamoDB lock item contains only LockID and Info (lock details as JSON) (https://github.com/hashicorp/terraform/blob/main/internal/backend/remote-state/s3/client.go).
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `An error occurred (AccessDenied) when calling the ListBucket operation: Access Denied` | Verify the IAM role/user has `s3:ListBucket` and `s3:GetObject` permissions on the state bucket. |
-    | `Error: error reading the backend configuration: unsupported attribute "region"` | Remove or correct the region attribute in the backend block; use `aws_region` environment variable instead. |
     | `error: Item not found` | No lock exists; if Terraform is hanging, check for network connectivity to DynamoDB or verify the lock table name matches your backend configuration. |
 ---
 
@@ -531,57 +408,8 @@ terraform graph | dot -Tsvg > /tmp/tf-graph.svg
 
 
 ```text title="Expected output"
-Terraform used the following default actions for this workspace: apply
-
-Terraform will perform the following actions:
-
-  # aws_instance.web[0] will be created
-  + resource "aws_instance" "web" {
-      + ami           = "ami-0c55b159cbfafe1f0"
-      + instance_type = "t3.micro"
-      + tags          = {
-          + "Name" = "web-server-01"
-        }
-    }
-
-  # aws_security_group.allow_http will be updated in-place
-  ~ resource "aws_security_group" "allow_http" {
-      ~ ingress {
-          + cidr_blocks = [
-              + "0.0.0.0/0",
-            ]
-          + from_port   = 80
-          + protocol    = "tcp"
-          + to_port     = 80
-        }
-    }
-
-  # aws_rds_instance.primary will be destroyed
-  - resource "aws_rds_instance" "primary" {
-      - allocated_storage    = 20
-      - engine               = "postgres"
-      - identifier           = "prod-db-01"
-    }
-
-Plan: 2 to add, 1 to change, 1 to destroy.
-
-────────────────────────────────────────────────────────────────────────────────
-
-Saved the plan to: tfplan
-
-To perform exactly these actions, run the command below
-to apply:
-    terraform apply tfplan
-
-digraph {
-	compound = true
-	newrank = true
-	subgraph "root" {
-		"[root] aws_instance.web[0]" [label = "aws_instance.web[0]", shape = "box"]
-		"[root] aws_security_group.allow_http" [label = "aws_security_group.allow_http", shape = "box"]
-		"[root] aws_instance.web[0]" -> "[root] aws_security_group.allow_http"
-	}
-}
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/show and https://developer.hashicorp.com/terraform/cli/commands/graph
+terraform show tfplan prints the saved plan; the jq filters print resource addresses and actions from resource_changes; terraform graph prints DOT text.
 ```
 
 !!! warning "Common errors"

@@ -9,12 +9,12 @@ description: "Scripts reference covering Purpose, Multi-Workspace Deploy Pipelin
 <div class="kb-summary">
 Scripts reference covering Purpose, Multi-Workspace Deploy Pipeline, Windows: Terraform Plan and Apply (CMD Batch), Windows: Terraform State Audit (PowerShell).
 
-*Applies to: Terraform 1.x*
+*Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
 </div>
 
 ## Before you begin
 
-- **Access:** Provider credentials configured (`terraform login` or env vars)
+- **Access:** Provider credentials configured (env vars or credential files; `terraform login` only stores an HCP Terraform / Terraform Enterprise API token)
 - **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
 - **Dependencies:** no active upgrades or migrations on the same infrastructure
 - **Logging:** capture command output — paste into the change record on completion
@@ -75,7 +75,7 @@ The script works through each workspace (dev, staging, prod) in order. For each 
 
 ## Windows: Terraform Plan and Apply (CMD Batch)
 
-Automates the full Terraform workflow on Windows: checks for terraform.exe, runs init, validate, and plan, prompts for confirmation, applies if confirmed, and logs everything to a timestamped file.
+Automates the full Terraform workflow on Windows: checks for terraform.exe, runs init, validate, and plan, prompts for confirmation, and applies if confirmed. It builds a timestamped log file name (`LOGFILE`) but does not write to it; redirect output yourself if you need a log.
 
 ```bat
 @echo off
@@ -111,7 +111,7 @@ echo [1/6] Checking for terraform.exe...
 terraform -version >nul 2>&1
 if errorlevel 1 (
     echo ERROR: terraform.exe not found in PATH.
-    echo Download from https://terraform.io/downloads, extract to C:\Tools, add C:\Tools to PATH.
+    echo Download from https://developer.hashicorp.com/terraform/install, extract to C:\Tools, add C:\Tools to PATH.
     pause
     exit /b 1
 )
@@ -196,24 +196,8 @@ tf-plan-apply.bat
 
 
 ```text title="Expected output"
-Microsoft Windows [Version 10.0.19045]
-(c) Microsoft Corporation. All rights reserved.
-
-C:\Users\YourName\Desktop>tf-plan-apply.bat
-Running Terraform plan and apply workflow...
-Initializing Terraform working directory...
-Terraform has been successfully initialized!
-
-Terraform plan output:
-Plan: 3 to add, 0 to change, 0 to destroy.
-
-Apply in progress...
-aws_instance.web_server: Creating...
-aws_security_group.allow_http: Creating...
-aws_instance.web_server: Creation complete after 45s [id=i-0a7f8c2e9b1d3f5a]
-aws_security_group.allow_http: Creation complete after 12s [id=sg-087c3f9e2b1a4d6f]
-
-Apply complete! Resources: 3 added, 0 changed, 0 destroyed.
+Output varies; see the script above
+The script prints its own step headers ("=== Terraform Plan and Apply ===", "[1/6] Checking for terraform.exe..." through "[6/6] Review the plan output above."), the terraform init/validate/plan output, the "Type YES to apply" prompt and, if confirmed, the terraform apply output.
 ```
 
 !!! warning "Common errors"
@@ -224,7 +208,7 @@ Apply complete! Resources: 3 added, 0 changed, 0 destroyed.
     | `Error: Failed to read state file` | Confirm the Terraform state file has read/write permissions and the working directory is correct. |
 **What you should see**
 
-The script runs through 6 numbered steps. After the plan output you are prompted to type `YES` to apply. A log file is saved to your Desktop with a timestamp in the filename.
+The script runs through 6 numbered steps. After the plan output you are prompted to type `YES` to apply.
 
 ---
 
@@ -331,26 +315,8 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 
 ```text title="Expected output"
-Terraform State Audit Report
-Generated: 2024-01-15 14:32:47 UTC
-Project: prod-infrastructure
-State File: terraform.tfstate
-State Version: 4
-
-Audit Results:
-  Total Resources: 247
-  Managed Resources: 189
-  Data Sources: 58
-  Drift Detected: 3 resources
-  Last Modified: 2024-01-15 09:22:15 UTC
-  Checksum: a7f3e9c2d1b4f8e6
-
-Drift Summary:
-  - aws_instance.web-01: Security group mismatch
-  - aws_s3_bucket.logs: Versioning disabled (expected: enabled)
-  - aws_rds_instance.primary: Parameter group out of sync
-
-Audit Complete. No critical issues found.
+Output varies; see the script above and https://developer.hashicorp.com/terraform/internals/json-format
+The script prints "=== Terraform State Audit ===", the run time and folder, a table of Address/Type/Provider for each resource, a count per resource type, a "=== Tainted Resources ===" section, and the report path.
 ```
 
 !!! warning "Common errors"

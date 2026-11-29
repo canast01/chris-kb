@@ -9,7 +9,7 @@ description: "EVS hardening: NSX-T micro-segmentation default deny, VPC security
 <div class="kb-summary">
 EVS hardening: NSX-T micro-segmentation default deny, VPC security groups, AWS VPC flow logs, disabling unnecessary services on ESXi, and CIS hardening controls for VCF.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 ![Amazon EVS — Hardening](../../../../assets/cloud-aws-evs-security-hardening.svg)
 
@@ -182,34 +182,36 @@ Enable logging on all deny hits. Denied traffic logs are essential for identifyi
 
 ## VPC Security Group Hardening
 
-EVS management ENIs (those connecting the VMkernel adapters and management components to the VPC) should be locked down to specific source CIDRs. The common mistake is allowing `0.0.0.0/0` for management ports — this exposes vCenter and NSX-T management to any VPC resource.
+Security groups don't apply to traffic on the ENIs in Amazon EVS VLAN subnets (where the VMkernel adapters, vCenter, NSX, SDDC Manager and HCX appliances sit), so you lock that traffic down with **network ACLs** on the VLAN subnets ([Supported network configurations](https://docs.aws.amazon.com/evs/latest/userguide/plan-network-supported.html), [Create a network ACL for VLAN subnet traffic](https://docs.aws.amazon.com/evs/latest/userguide/evs-env-nacl-cong.html)). Security groups still apply to the service access subnet (`--service-access-security-groups`) and the VPC Route Server endpoints (which must allow inbound TCP 179). Network ACLs are stateless: allow the return traffic for every rule. The common mistake is allowing `0.0.0.0/0` for management ports — this exposes vCenter and NSX-T management to any VPC resource.
 
 Required ports per VMkernel type and component:
 
 | Port | Protocol | Purpose | Source |
 |---|---|---|---|
-| 443 | TCP | vCenter HTTPS, NSX-T HTTPS, SDDC Manager HTTPS | Management CIDR only |
-| 902 | TCP/UDP | ESXi host management (hostd) | vCenter ENI CIDR |
-| 8301 | TCP/UDP | SDDC Manager internal | Management subnet |
-| 2377 | TCP | ESXi vSAN cluster communication | ESXi host CIDRs only |
-| 4500 | UDP | HCX IPSEC (service mesh VTEP) | HCX peer CIDR |
+| 443 | TCP | vCenter HTTPS, NSX-T HTTPS, SDDC Manager HTTPS; also required from Amazon EVS to the host management and management VLAN subnets | Management CIDR only + EVS service access subnet |
+| 22 | TCP | SSH from Amazon EVS to the host management and management VLAN subnets (required) | EVS service access subnet |
+| 53 | TCP/UDP | DNS from Amazon EVS to the DHCP option set DNS servers (required) | — |
+| 179 | TCP | BGP between NSX Edge uplinks and VPC Route Server endpoints (required) | Route Server endpoint IPs |
+| 902 | TCP/UDP | ESXi host management (hostd) | vCenter CIDR |
+| 4500 | UDP | HCX IPSEC (service mesh) | HCX peer CIDR |
 | 500 | UDP | HCX IKE (IPSEC key exchange) | HCX peer CIDR |
 | 6081 | UDP | NSX-T Geneve tunnel (TEP) | ESXi host CIDRs only |
 
 ```bash
-# Restrict EVS management SG — only allow from management bastion or Direct Connect CIDR
-aws ec2 authorize-security-group-ingress \
-  --group-id sg-evs-management \
-  --protocol tcp --port 443 --cidr 10.0.0.0/8  # corporate range via DX
+# Restrict management access on the VLAN-subnet network ACL — allow HTTPS only
+# from the corporate range (via transit gateway / DX); NACLs are stateless,
+# so add the matching egress rule for return traffic as well
+aws ec2 create-network-acl-entry \
+  --network-acl-id acl-evs-vlan \
+  --ingress --rule-number 100 \
+  --protocol tcp --port-range From=443,To=443 \
+  --cidr-block 10.0.0.0/8 --rule-action allow
 
-aws ec2 authorize-security-group-ingress \
-  --group-id sg-evs-management \
-  --protocol tcp --port 902 --cidr 10.0.0.0/8  # ESXi host access
-
-# Deny internet-bound traffic from EVS VPC (no IGW attached by default)
-# Verify: no Internet Gateway attached to EVS VPC
-aws ec2 describe-internet-gateways \
-  --filters Name=attachment.vpc-id,Values=$EVS_VPC_ID
+aws ec2 create-network-acl-entry \
+  --network-acl-id acl-evs-vlan \
+  --egress --rule-number 100 \
+  --protocol tcp --port-range From=1024,To=65535 \
+  --cidr-block 10.0.0.0/8 --rule-action allow
 
 # Enable VPC Flow Logs for EVS VPC (security audit requirement)
 aws ec2 create-flow-logs \
@@ -220,103 +222,42 @@ aws ec2 create-flow-logs \
   --log-destination "arn:aws:s3:::evs-flow-logs-bucket"
 ```
 
-
-```text title="Expected output"
-{
-    "Return": true,
-    "SecurityGroupRules": [
-        {
-            "GroupId": "sg-evs-management",
-            "GroupOwnerId": "123456789012",
-            "SecurityGroupRuleId": "sgr-0a1b2c3d4e5f6g7h8",
-            "Description": "corporate range via DX",
-            "IsEgress": false,
-            "IpProtocol": "tcp",
-            "FromPort": 443,
-            "ToPort": 443,
-            "CidrIpv4": "10.0.0.0/8"
-        }
-    ]
-}
-{
-    "Return": true,
-    "SecurityGroupRules": [
-        {
-            "GroupId": "sg-evs-management",
-            "GroupOwnerId": "123456789012",
-            "SecurityGroupRuleId": "sgr-0x9y8z7w6v5u4t3s2",
-            "Description": "ESXi host access",
-            "IsEgress": false,
-            "IpProtocol": "tcp",
-            "FromPort": 902,
-            "ToPort": 902,
-            "CidrIpv4": "10.0.0.0/8"
-        }
-    ]
-}
-{
-    "InternetGateways": []
-}
-{
-    "Unsuccessful": [],
-    "Successful": [
-        {
-            "ResourceId": "vpc-0f1e2d3c4b5a6978",
-            "ResourceType": "VPC",
-            "FlowLogsId": "fl-0a1b2c3d4e5f6g7h",
-            "FlowLogsStatus": "ACTIVE"
-        }
-    ]
-}
+```text
+create-network-acl-entry produces no output
+(see https://docs.aws.amazon.com/cli/latest/reference/ec2/create-network-acl-entry.html);
+create-flow-logs output varies — see https://docs.aws.amazon.com/cli/latest/reference/ec2/create-flow-logs.html
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (InvalidGroupId.NotFound) when calling the AuthorizeSecurityGroupIngress operation: The security group 'sg-evs-management' does not exist` | Verify the security group ID exists in the correct AWS region and account using `aws ec2 describe-security-groups --group-ids sg-evs-management`. |
+    | `An error occurred (InvalidNetworkAclID.NotFound) when calling the CreateNetworkAclEntry operation` | Find the ACL associated with the VLAN subnets with `aws ec2 describe-network-acls --filters Name=association.subnet-id,Values=<vlan-subnet-id>`. |
     | `An error occurred (InvalidParameterValue) when calling the CreateFlowLogs operation: Invalid S3 bucket ARN format` | Use the correct S3 bucket ARN format `arn:aws:s3:::bucket-name` and ensure the bucket exists and has proper IAM permissions for VPC Flow Logs. |
-    | `An error occurred (InvalidVpcID.NotFound) when calling the DescribeInternetGateways operation: The vpc ID 'vpc-xxxxx' does not exist` | Ensure the `$EVS_VPC_ID` environment variable is set correctly with `export EVS_VPC_ID=vpc-xxxxxxxx` before running the commands. |
-```bash
-# Audit current SG rules for EVS management ENIs
-aws ec2 describe-network-interfaces \
-  --filters Name=subnet-id,Values=$EVS_MGMT_SUBNET_ID \
-  --query 'NetworkInterfaces[*].[NetworkInterfaceId,Groups[*].GroupId]' \
-  --output table
 
-# Check for overly permissive rules (0.0.0.0/0 or ::/0 sources)
-aws ec2 describe-security-groups \
-  --group-ids sg-evs-management \
-  --query 'SecurityGroups[*].IpPermissions[?IpRanges[?CidrIp==`0.0.0.0/0`]]'
+Note: EVS requires a NAT gateway (and so an internet gateway in a public subnet) for outbound internet access; restrict egress with network ACLs or AWS Network Firewall behind a Gateway Load Balancer rather than by removing the internet gateway.
+
+```bash
+# Audit the network ACL rules on the EVS VLAN subnets
+aws ec2 describe-network-acls \
+  --filters Name=vpc-id,Values=$EVS_VPC_ID \
+  --query 'NetworkAcls[*].[NetworkAclId,Associations[*].SubnetId]' \
+  --output json
+
+# Check for overly permissive allow rules (0.0.0.0/0 sources)
+aws ec2 describe-network-acls \
+  --filters Name=vpc-id,Values=$EVS_VPC_ID \
+  --query 'NetworkAcls[*].Entries[?CidrBlock==`0.0.0.0/0` && RuleAction==`allow`]'
 ```
 
-
-```text title="Expected output"
-NetworkInterfaceId          Groups
---------------------------  ----------------
-eni-0a7f2c8d9e1b4f3a2      sg-0f8c2a1d9e7b4c5a
-eni-1b8e3d9c0f2a5e4b1      sg-0f8c2a1d9e7b4c5a
-eni-2c9f4e0d1g3b6f5c2      sg-0g9d3b2e8f1c6a7d
-
-[
-    {
-        "IpProtocol": "tcp",
-        "FromPort": 22,
-        "ToPort": 22,
-        "IpRanges": [
-            {
-                "CidrIp": "0.0.0.0/0",
-                "Description": "SSH access"
-            }
-        ]
-    }
-]
+```text
+Output varies; see https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-network-acls.html
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (InvalidParameterValue) when calling the DescribeNetworkInterfaces operation: The filter 'subnet-id' is invalid` | Verify the EVS_MGMT_SUBNET_ID variable is set with `echo $EVS_MGMT_SUBNET_ID` and contains a valid subnet ID like `subnet-0a1b2c3d`. |
-    | `An error occurred (InvalidGroupId.NotFound) when calling the DescribeSecurityGroups operation: The security group 'sg-evs-management' does not exist` | Replace `sg-evs-management` with the actual security group ID (e.g., `sg-0f8c2a1d9e7b4c5a`) or use `--group-names` if the group is in EC2-Classic. |
+    | Empty result | Verify `$EVS_VPC_ID` is set with `echo $EVS_VPC_ID`. |
+
 ## ESXi Hardening
 
 CIS benchmark items specific to EVS deployments:

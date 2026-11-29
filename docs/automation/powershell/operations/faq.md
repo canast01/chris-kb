@@ -7,7 +7,7 @@ description: "Common questions about PowerShell operations, configuration, and t
 ---
 # PowerShell — Frequently Asked Questions
 
-*Applies to: PowerShell 5.x / 7.x*
+*Applies to: Windows PowerShell 5.1 · PowerShell 7.6 (LTS) and 7.7*
 
 <div class="kb-summary">
 Common questions about PowerShell operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
@@ -17,7 +17,7 @@ Common questions about PowerShell operations, configuration, and troubleshooting
 ## General
 
 **Q: What version of PowerShell is recommended for enterprise use?**
-A: PowerShell 7.4 LTS is the current recommendation. Windows PowerShell 5.1 is still required for some Windows-specific modules (e.g., Active Directory, Exchange). Run `$PSVersionTable` to check.
+A: PowerShell 7.6 LTS (latest patch 7.6.10, supported to 2028-11-14) is the current Long Term Servicing release; 7.7 (released 2026-11-10) is the newest Stable release. PowerShell 7.4 LTS and 7.5 reached end of support on 2026-11-10 ([lifecycle](https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle)). Windows PowerShell 5.1 is still needed for modules that don't load in PowerShell 7 (for example `PSScheduledJob`); many others, including ActiveDirectory, work in PowerShell 7 natively or through the Windows PowerShell Compatibility feature ([module compatibility](https://learn.microsoft.com/en-us/powershell/scripting/whats-new/migrating-from-windows-powershell-51-to-powershell-7)). Run `$PSVersionTable` to check.
 
 **Q: How do I check the current PowerShell version?**
 A: `$PSVersionTable.PSVersion`
@@ -25,7 +25,7 @@ A: `$PSVersionTable.PSVersion`
 ## Configuration
 
 **Q: What is the default execution policy and when should it be changed?**
-A: `Restricted` on Windows prevents any scripts from running. Set `RemoteSigned` for enterprise use: `Set-ExecutionPolicy RemoteSigned -Scope LocalMachine`. Never set `Unrestricted` in production.
+A: On Windows, if no policy is set in any scope the effective policy is `Restricted` on Windows clients (no scripts run) and `RemoteSigned` on Windows Server; on Linux and macOS the policy is always `Unrestricted` and can't be changed ([about_Execution_Policies](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies)). Set `RemoteSigned` for enterprise use: `Set-ExecutionPolicy RemoteSigned -Scope LocalMachine`. Never set `Unrestricted` in production.
 
 **Q: How do I enable PowerShell remoting for remote management?**
 A: Run `Enable-PSRemoting -Force` on the target. Ensure WinRM service is running. For non-domain environments, add the host to TrustedHosts: `Set-Item WSMan:\localhost\Client\TrustedHosts -Value 'hostname'`.
@@ -33,7 +33,7 @@ A: Run `Enable-PSRemoting -Force` on the target. Ensure WinRM service is running
 ## Operations
 
 **Q: How do I upgrade PowerShell across many hosts without disruption?**
-A: Deploy via SCCM/Intune or DSC. Test on a pilot group first. PowerShell 7 installs side-by-side with 5.1 — no conflict. Use `-Scope AllUsers` for system-wide install.
+A: Deploy via SCCM/Intune or DSC. Test on a pilot group first. PowerShell 7 installs side-by-side with 5.1 — no conflict. For modules, use `Install-Module -Scope AllUsers` for a system-wide install.
 
 **Q: What is the correct procedure to add a new PowerShell module to all hosts?**
 A: Publish to an internal PSRepository (`Register-PSRepository`), then deploy via DSC or a scheduled task running `Install-Module -Name ModuleName -Repository InternalRepo -Force`.

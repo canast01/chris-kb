@@ -9,7 +9,7 @@ description: "PowerShell scripts for Veeam job management, capacity reporting, S
 <div class="kb-summary">
 PowerShell scripts for Veeam job management, capacity reporting, SLA health checks, and backup copy automation.
 
-*Applies to: Veeam 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
 - Store VBR credentials using Windows Credential Manager or retrieve from CyberArk at runtime.

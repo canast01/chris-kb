@@ -11,7 +11,7 @@ description: "Catalog of known Ansible Automation Platform bugs, error codes, an
 <div class="kb-summary">
 Catalog of known Ansible Automation Platform bugs, error codes, and workarounds covering inventory, playbook execution, and Receptor mesh.
 
-*Applies to: Ansible Automation Platform 2.x*
+*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 ![Ansible / AAP — Known Issues and Error Codes](../../../assets/automation-ansible-troubleshooting-known-issues.svg)
 
@@ -71,7 +71,7 @@ winrm_windows -> resolution
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| `winrm or requests is not installed` | AAP 2.x | Python `pywinrm` not installed on execution node | Install: `pip install pywinrm` on execution node | N/A |
+| `winrm or requests is not installed` | AAP 2.x | Python `pywinrm` missing from the execution environment the job uses | Use an EE that contains `pywinrm` or add it to the EE `dependencies: python:` and rebuild with ansible-builder | N/A |
 | `AuthenticationError: 401 Unauthorized` | AAP 2.x | Windows credential type mismatch (basic vs Kerberos) | Configure WinRM for Basic or NTLM auth; or set up Kerberos properly | N/A |
 
 ## See also

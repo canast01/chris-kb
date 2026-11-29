@@ -9,7 +9,7 @@ description: "Commvault hardening — RBAC, encryption keys, audit logging, Comm
 <div class="kb-summary">
 Commvault hardening — RBAC, encryption keys, audit logging, CommServe access control, and network security configuration.
 
-*Applies to: Commvault 2024.x*
+*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
 </div>
 
 <div class="kb-grid kb-grid-4">

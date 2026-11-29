@@ -9,7 +9,7 @@ description: "vCenter SSO configuration, Active Directory integration for vSpher
 <div class="kb-summary">
 vCenter SSO configuration, Active Directory integration for vSphere and NSX-T, MFA for AWS console access, SSH key rotation for EVS bare-metal hosts, and service account management.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 ![Amazon EVS — Authentication](../../../../assets/cloud-aws-evs-security-authentication.svg)
 
@@ -299,7 +299,7 @@ vCenter SSO cannot enforce MFA natively. The correct approach is to use AD as th
 ## SSH Key Management (ESXi Hosts)
 
 ```bash
-# EVS hosts use SSH keys for initial ESXi DCUI access.
+# EVS hosts use the EC2 key pair for SSH access (DCUI is reachable only via the EC2 serial console).
 # Rotate the key pair periodically:
 
 # 1. Generate new key pair
@@ -309,7 +309,7 @@ chmod 400 evs-cluster-key-new.pem
 # 2. Deploy new public key to each ESXi host
 # Note: requires current SSH access or DCUI session
 for HOST in $(aws evs list-environment-hosts --environment-id $ENV_ID \
-  --query 'hostSummaries[*].hostId' --output text); do
+  --query 'environmentHosts[*].hostName' --output text); do
   echo "Updating key on host: $HOST"
   # Add new public key to /etc/ssh/keys-root/authorized_keys via current SSH session
 done
@@ -332,10 +332,11 @@ MIIEpAIBAAKCAQEA2x8vK9pL4mN3qR7sT2uV5wX8yZ0aB1cD4eF6gH7iJ9kL0mN
     "KeyName": "evs-cluster-key-new",
     "KeyFingerprint": "a1:b2:c3:d4:e5:f6:g7:h8:i9:j0:k1:l2:m3:n4:o5:p6"
 }
-Updating key on host: host-esx-001.us-west-2a
-Updating key on host: host-esx-002.us-west-2a
-Updating key on host: host-esx-003.us-west-2b
-Updating key on host: host-esx-004.us-west-2b
+Updating key on host: esx01
+Updating key on host: esx02
+Updating key on host: esx03
+Updating key on host: esx04
+(one line per hostName; all hosts of an EVS environment are in one Availability Zone)
 {
     "Return": true
 }

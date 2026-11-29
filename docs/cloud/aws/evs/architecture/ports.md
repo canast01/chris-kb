@@ -13,15 +13,15 @@ description: "Firewall port reference for AWS Elastic VMware Service (EVS). EVS 
 <div class="kb-summary">
 Firewall port reference for AWS Elastic VMware Service (EVS). EVS runs VMware vSphere, vSAN, and NSX-T natively on AWS bare-metal infrastructure inside customer VPCs. Port requirements are identical to a standard VMware SDDC — traffic flows within the VPC using the same protocols as on-premises VMware.
 
-*Applies to: AWS EVS (generally available 2025)*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 ![AWS Elastic VMware Service (EVS) — Ports and Network Requirements](../../../../assets/cloud-aws-evs-architecture-ports.svg)
 
 ## Before you begin
 
 - EVS hosts run inside the customer's **VPC** — all inter-host traffic (vSAN, vMotion, NSX Geneve) is VPC-internal and not subject to AWS internet firewalls.
-- AWS **Security Groups** on the EVS management network must allow the same ports as a standard vSphere deployment.
-- External access to vCenter and NSX Manager goes through the **VPC** (no internet exposure required — use Direct Connect or VPN for corporate access).
+- AWS **security groups don't apply** to traffic on the ENIs in EVS VLAN subnets; control it with **network ACLs** (stateless — allow the return traffic too), which must allow the same ports as a standard vSphere deployment plus the traffic EVS requires ([Create a network ACL for VLAN subnet traffic](https://docs.aws.amazon.com/evs/latest/userguide/evs-env-nacl-cong.html)).
+- External access to vCenter and NSX Manager goes through the **VPC** (no internet exposure required — use Direct Connect or Site-to-Site VPN attached to a transit gateway; EVS requires the transit gateway for on-premises connectivity).
 - EC2 instances in the same VPC can access EVS datastores via iSCSI or NFS through the VPC fabric.
 
 ## Management Access (VPN/Direct Connect → EVS VPC)
@@ -39,7 +39,6 @@ Firewall port reference for AWS Elastic VMware Service (EVS). EVS runs VMware vS
 |---|---|---|---|
 | 902 | TCP | vCenter → ESXi | ESXi authd agent |
 | 8000 | TCP | ESXi ↔ ESXi | vMotion migration traffic |
-| 2233 | TCP | ESXi ↔ ESXi | Fault Tolerance |
 | 6081 | UDP | ESXi ↔ ESXi | NSX Geneve overlay (TEP traffic) |
 | 12345, 12346 | UDP | ESXi ↔ ESXi | vSAN CMMDS cluster membership |
 | 2233 | TCP | ESXi ↔ ESXi | vSAN RDT data traffic |
@@ -59,8 +58,12 @@ Firewall port reference for AWS Elastic VMware Service (EVS). EVS runs VMware vS
 
 | Port | Protocol | Source | Destination | Purpose |
 |---|---|---|---|---|
-| 443 | TCP | EVS management network | evs.<region>.amazonaws.com | AWS EVS control plane API — lifecycle management, instance operations |
-| 443 | TCP | vCenter / NSX | *.amazonaws.com | Cloud connectivity for licensing, updates |
+| 443 | TCP | Amazon EVS (service access subnet) | Host management VLAN and management VLAN subnets | HTTPS access that EVS requires |
+| 22 | TCP | Amazon EVS (service access subnet) | Host management VLAN and management VLAN subnets | SSH access that EVS requires |
+| 53 | TCP/UDP | Amazon EVS | DNS servers in the DHCP option set | DNS queries from EVS |
+| 179 | TCP | NSX Edge uplink IPs | VPC Route Server endpoints | BGP with Amazon VPC Route Server |
+
+Source: [Create a network ACL for VLAN subnet traffic](https://docs.aws.amazon.com/evs/latest/userguide/evs-env-nacl-cong.html) (required traffic table, checked 2026-11-26). vSphere Fault Tolerance is not supported on EVS ([VCF feature support](https://docs.aws.amazon.com/evs/latest/userguide/vcf-feature-support.html)).
 
 ## Firewall Zone Summary
 
@@ -68,9 +71,9 @@ Firewall port reference for AWS Elastic VMware Service (EVS). EVS runs VMware vS
 |---|---|---|---|
 | Admin (via DX/VPN) | vCenter / NSX Manager | 443, 5480 | Management access — must traverse VPN or Direct Connect |
 | vCenter | ESXi hosts | 443, 902 | vSphere management |
-| ESXi ↔ ESXi (VPC-internal) | ESXi ↔ ESXi | 8000, 2233, 6081, 12345-12346 | vMotion, vSAN, NSX — VPC security group |
+| ESXi ↔ ESXi (VPC-internal) | ESXi ↔ ESXi | 8000, 2233, 6081, 12345-12346 | vMotion, vSAN, NSX — network ACL on the VLAN subnets (security groups don't apply) |
 | Transport nodes | NSX Manager | 443, 5671 | NSX fabric control |
-| EVS mgmt | evs.<region>.amazonaws.com | 443 | AWS control plane |
+| Amazon EVS | Host management + management VLAN subnets | 443, 22 | EVS control-plane access (required) |
 
 ## Verify
 
@@ -84,8 +87,9 @@ curl -sk -o /dev/null -w "%{http_code}" https://<nsx-manager-ip>/
 # From ESXi host (VPC-internal) — test vSAN port to peer
 nc -zv <peer-esxi-ip> 2233
 
-# Verify AWS EVS security group allows vSAN ports
-aws ec2 describe-security-groups --group-ids <evs-sg-id>
+# Verify the network ACL on the EVS VLAN subnets allows vSAN ports
+# (security groups don't apply to VLAN-subnet ENIs)
+aws ec2 describe-network-acls --filters Name=association.subnet-id,Values=<vlan-subnet-id>
 ```
 
 
@@ -93,45 +97,14 @@ aws ec2 describe-security-groups --group-ids <evs-sg-id>
 200
 200
 Connection to 10.42.18.15 port 2233 [tcp/*] succeeded!
-{
-    "SecurityGroups": [
-        {
-            "GroupId": "sg-0a7f2c8e9d1b4f3c2",
-            "GroupName": "evs-vsan-cluster",
-            "IpPermissions": [
-                {
-                    "IpProtocol": "tcp",
-                    "FromPort": 2233,
-                    "ToPort": 2233,
-                    "IpRanges": [
-                        {
-                            "CidrIp": "10.42.18.0/24",
-                            "Description": "vSAN peer communication"
-                        }
-                    ]
-                },
-                {
-                    "IpProtocol": "tcp",
-                    "FromPort": 8182,
-                    "ToPort": 8182,
-                    "IpRanges": [
-                        {
-                            "CidrIp": "10.42.18.0/24"
-                        }
-                    ]
-                }
-            ]
-        }
-    ]
-}
+(describe-network-acls output varies; see https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-network-acls.html)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in example; if error persists, verify vCenter/NSX Manager is running and accessible). |
-    | `Connection to <peer-esxi-ip> port 2233 [tcp/*] failed!` | Verify the peer ESXi host IP is correct, the security group allows inbound port 2233 from the source ESXi host's security group, and the host is running. |
-    | `An error occurred (InvalidGroupId.NotFound) when calling the DescribeSecurityGroups operation: The security group 'sg-xxxxx' does not exist` | Confirm the EVS security group ID is correct and exists in the same AWS region and VPC as your EVS cluster. |
+    | `Connection to <peer-esxi-ip> port 2233 [tcp/*] failed!` | Verify the peer ESXi host IP is correct, the network ACL on the vSan VLAN subnet allows port 2233 in both directions (NACLs are stateless), and the host is running. |
 ## See also
 
 - [AWS EVS — Architecture](../how-it-works/)

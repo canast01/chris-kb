@@ -11,7 +11,7 @@ description: "PowerShell troubleshooting: execution policy blocks, module import
 <div class="kb-summary">
 PowerShell troubleshooting: execution policy blocks, module import failures, remoting authentication errors, pipeline object type mismatches, and cmdlet version conflicts.
 
-*Applies to: PowerShell 7.x*
+*Applies to: PowerShell 7.6 (LTS) and 7.7*
 </div>
 
 ---
@@ -141,7 +141,8 @@ Set-PSDebug -Trace 0   # disable tracing
 # Error handling pattern
 try {
     Get-Content -Path 'nonexistent.txt' -ErrorAction Stop
-} catch [System.IO.FileNotFoundException] {
+} catch [System.Management.Automation.ItemNotFoundException] {
+    # Get-Content on a missing path raises ItemNotFoundException, not FileNotFoundException
     Write-Error "File not found: $_"
 } catch {
     Write-Error "Unexpected error: $($_.Exception.Message)"

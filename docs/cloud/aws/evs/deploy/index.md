@@ -13,7 +13,7 @@ description: "EVS cluster deployment: prerequisites, VPC setup, cluster creation
 <div class="kb-summary">
 EVS cluster deployment: prerequisites, VPC setup, cluster creation via AWS console or CLI, initial VCF configuration, HCX deployment, network extension, and post-deploy validation checklist.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 
 ```d2
@@ -52,41 +52,26 @@ postdeploy_validation_checklist -> validate
 
 ### AWS Account Prerequisites
 
-Before submitting a cluster creation request, verify that your account has sufficient capacity for `i4i.metal` instances. The default quota is 0 in most regions. Request the quota increase early — AWS typically takes 1-3 business days to approve i4i.metal increases.
+Before submitting an environment creation request, check two quotas ([Service quotas for Amazon EVS](https://docs.aws.amazon.com/evs/latest/userguide/service-quotas-evs.html)): the EVS **Host count per EVS environment** quota (default 5, adjustable) and the EC2 **Running On-Demand Standard instances** quota, which is measured in vCPUs — each i4i.metal host uses 128 vCPUs, so four hosts need 512 vCPUs. Request increases early.
 
 ```bash
 aws service-quotas request-service-quota-increase \
   --service-code ec2 \
-  --quota-code L-34B43A08 \
-  --desired-value 6 \
+  --quota-code L-1216C47A \
+  --desired-value 512 \
   --region us-east-1
 ```
 
 
-```text title="Expected output"
-{
-    "RequestedQuota": {
-        "Id": "sq-req-0a7f8c2e9b1d4f6a",
-        "ServiceCode": "ec2",
-        "ServiceName": "Amazon Elastic Compute Cloud",
-        "QuotaCode": "L-34B43A08",
-        "QuotaName": "Running On-Demand Standard instances",
-        "DesiredValue": 6.0,
-        "Status": "PENDING",
-        "CreatedDate": 1704067200.0,
-        "LastUpdatedDate": 1704067200.0,
-        "Requester": "arn:aws:iam::123456789012:user/admin-user",
-        "QuotaArn": "arn:aws:service-quotas:us-east-1:123456789012:ec2/L-34B43A08",
-        "GlobalQuota": false
-    }
-}
+```text
+Output varies; see https://docs.aws.amazon.com/cli/latest/reference/service-quotas/request-service-quota-increase.html
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `An error occurred (AccessDenied) when calling the RequestServiceQuotaIncrease operation: User: arn:aws:iam::123456789012:user/deploy is not authorized to perform: servicequotas:RequestServiceQuotaIncrease` | Add the `servicequotas:RequestServiceQuotaIncrease` IAM permission to the user or role. |
-    | `An error occurred (InvalidParameterException) when calling the RequestServiceQuotaIncrease operation: Invalid quota code: L-34B43A08` | Verify the quota code is correct by running `aws service-quotas list-service-quotas --service-code ec2 --region us-east-1`. |
+    | `An error occurred (InvalidParameterException) when calling the RequestServiceQuotaIncrease operation: Invalid quota code: L-1216C47A` | Verify the quota code is correct by running `aws service-quotas list-service-quotas --service-code ec2 --region us-east-1`. |
     | `An error occurred (ServiceException) when calling the RequestServiceQuotaIncrease operation: The request rate exceeded the limit. Please retry after some time.` | Wait a few seconds before retrying the quota increase request. |
 Track the request until it reaches `CASE_CLOSED` with the new limit applied:
 
@@ -108,7 +93,7 @@ aws service-quotas get-requested-service-quota-change \
     | `An error occurred (ResourceNotFoundException) when calling the GetRequestedServiceQuotaChange operation: Request ID req-1234567890abcdef not found` | Verify the request ID is correct and the quota increase request exists in your account. |
 ### Networking Prerequisites
 
-The VPC must have DNS resolution and DNS hostnames enabled. EVS relies on AWS-provided DNS for internal service discovery during bootstrapping.
+The VPC must be IPv4, /22 or larger, in one Availability Zone, and have DNS resolution and DNS hostnames enabled. Its DHCP option set must provide a domain name, two reachable DNS servers that hold the A/PTR records for every host and VCF appliance, and NTP ([Configure DNS and NTP](https://docs.aws.amazon.com/evs/latest/userguide/network-dhcp-dns-ntp.html)). EVS creates the 10 VLAN subnets itself; you create the service access subnet. EVS also requires a NAT gateway for outbound internet access and a transit gateway for on-premises connectivity ([Supported network configurations](https://docs.aws.amazon.com/evs/latest/userguide/plan-network-supported.html)).
 
 ```bash
 # Create VPC with DNS enabled
@@ -119,163 +104,49 @@ aws ec2 create-vpc \
 aws ec2 modify-vpc-attribute --vpc-id vpc-xxx --enable-dns-support
 aws ec2 modify-vpc-attribute --vpc-id vpc-xxx --enable-dns-hostnames
 
-# Set DHCP options to point to your DNS server (required for VCF name resolution)
+# Set DHCP options: two DNS servers that hold your VCF records, domain, NTP
 aws ec2 create-dhcp-options \
   --dhcp-configurations \
-    "Key=domain-name-servers,Values=[10.0.0.2,169.254.169.253]" \
-    "Key=domain-name,Values=[vcf.internal]"
+    "Key=domain-name-servers,Values=10.0.0.53,10.0.1.53" \
+    "Key=domain-name,Values=vcf.internal" \
+    "Key=ntp-servers,Values=169.254.169.123"
 aws ec2 associate-dhcp-options --dhcp-options-id dopt-xxx --vpc-id vpc-xxx
 
-# Create required subnets
-aws ec2 create-subnet --vpc-id vpc-xxx --cidr-block 10.0.0.0/20 \
+# Create the service access subnet (EVS creates the VLAN subnets itself)
+aws ec2 create-subnet --vpc-id vpc-xxx --cidr-block 10.0.0.0/24 \
   --availability-zone us-east-1a \
-  --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=evs-management}]'
+  --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=evs-service-access}]'
 
-aws ec2 create-subnet --vpc-id vpc-xxx --cidr-block 10.0.16.0/20 \
-  --availability-zone us-east-1a \
-  --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=evs-vtep}]'
-
-# Internet gateway — required for initial ESXi host provisioning even if you use Direct Connect
+# Internet gateway + NAT gateway — EVS requires a NAT gateway for outbound internet
 aws ec2 create-internet-gateway \
   --tag-specifications 'ResourceType=internet-gateway,Tags=[{Key=Name,Value=evs-igw}]'
 aws ec2 attach-internet-gateway --internet-gateway-id igw-xxx --vpc-id vpc-xxx
 ```
 
 
-```text title="Expected output"
-{
-    "Vpc": {
-        "VpcId": "vpc-0a7f3c2e1b9d4f6a8",
-        "CidrBlock": "10.0.0.0/16",
-        "State": "available",
-        "IsDefault": false,
-        "Tags": [
-            {
-                "Key": "Name",
-                "Value": "evs-vpc"
-            }
-        ]
-    }
-}
-(no output — command completes silently)
-(no output — command completes silently)
-{
-    "DhcpOptions": {
-        "DhcpOptionsId": "dopt-0c5a8e2f1b3d7a9c4",
-        "DhcpConfigurations": [
-            {
-                "Key": "domain-name-servers",
-                "Values": [
-                    {
-                        "Value": "10.0.0.2"
-                    },
-                    {
-                        "Value": "169.254.169.253"
-                    }
-                ]
-            },
-            {
-                "Key": "domain-name",
-                "Values": [
-                    {
-                        "Value": "vcf.internal"
-                    }
-                ]
-            }
-        ]
-    }
-}
-{
-    "AssociationId": "dopt-assoc-0f2e8b1a3c5d7g9h2"
-}
-{
-    "Subnet": {
-        "SubnetId": "subnet-0e4b2c1f8a3d5g7h9",
-        "VpcId": "vpc-0a7f3c2e1b9d4f6a8",
-        "CidrBlock": "10.0.0.0/20",
-        "AvailabilityZone": "us-east-1a",
-        "State": "available",
-        "Tags": [
-            {
-                "Key": "Name",
-                "Value": "evs-management"
-            }
-        ]
-    }
-}
-{
-    "Subnet": {
-        "SubnetId": "subnet-0f5c3d2g9b4e6h8i1",
-        "VpcId": "vpc-0a7f3c2e1b9d4f6a8",
-        "CidrBlock": "10.0.16.0/20",
-        "AvailabilityZone": "us-east-1a",
-        "State": "available",
-        "Tags": [
-            {
-                "Key": "Name",
-                "Value": "evs-vtep"
-            }
-        ]
-    }
-}
-{
-    "InternetGateway": {
-        "InternetGatewayId": "igw-0d6e4f3a2b1c8h5i7",
-        "Attachments": [],
-        "Tags": [
-            {
-                "Key": "Name",
-                "Value": "evs-igw"
-            }
-        ]
-    }
-}
-(no output — command completes silently)
+```text
+Output varies; see https://docs.aws.amazon.com/cli/latest/reference/ec2/create-dhcp-options.html
 ```
 
 !!! warning "Common errors"
     **`An error occurred (InvalidVpcID.NotFound) when calling the ModifyVpcAttribute operation: The vpc ID 'vpc-xxx' does
 ### Direct Connect Prerequisites
 
-HCX requires low-latency connectivity between on-premises and EVS. Create a private VIF and attach it to your Virtual Gateway or Transit Gateway before starting HCX deployment. Test connectivity from on-premises to the EVS management subnet before proceeding.
+HCX requires low-latency connectivity between on-premises and EVS. EVS requires a transit gateway for on-premises connectivity: use a transit VIF to a Direct Connect gateway associated with the transit gateway (a private VIF or VGW on the EVS VPC is not supported), and add static TGW routes for the NSX overlay networks. Test connectivity from on-premises to the EVS management subnet before proceeding.
 
 ```bash
-# Verify private VIF is in available state
+# Verify the transit VIF is in available state
 aws directconnect describe-virtual-interfaces \
-  --query 'virtualInterfaces[?virtualInterfaceType==`private`].[virtualInterfaceId,virtualInterfaceState]'
+  --query 'virtualInterfaces[?virtualInterfaceType==`transit`].[virtualInterfaceId,virtualInterfaceState]'
 
-# Confirm route is advertised to the EVS management subnet from your VGW
+# Confirm the VPC route tables route on-premises prefixes to the transit gateway
 aws ec2 describe-route-tables --filters Name=vpc-id,Values=vpc-xxx \
-  --query 'RouteTables[].Routes[?GatewayId!=null]'
+  --query 'RouteTables[].Routes[?TransitGatewayId!=null]'
 ```
 
 
-```text title="Expected output"
-[
-    [
-        "vif-0a7c2e9f1b4d6e2a",
-        "available"
-    ],
-    [
-        "vif-1b8d3f0a2c5e7f3b",
-        "available"
-    ]
-]
-
-[
-    {
-        "DestinationCidrBlock": "10.0.0.0/16",
-        "GatewayId": "vgw-0c9e1a2b3d4f5e6a",
-        "State": "active",
-        "Origin": "CreateRouteTable"
-    },
-    {
-        "DestinationCidrBlock": "192.168.0.0/16",
-        "GatewayId": "vgw-0c9e1a2b3d4f5e6a",
-        "State": "active",
-        "Origin": "CreateVpnConnection"
-    }
-]
+```text
+Output varies; see https://docs.aws.amazon.com/cli/latest/reference/directconnect/describe-virtual-interfaces.html
 ```
 
 !!! warning "Common errors"
@@ -305,10 +176,10 @@ The user or role performing cluster operations needs the following minimum permi
 }
 ```
 
-Create the EVS service-linked role manually if it does not already exist in the account:
+Amazon EVS creates its service-linked role `AWSServiceRoleForAmazonEVS` (trusted service `evs.amazonaws.com`) automatically when you create an environment ([Service-linked roles](https://docs.aws.amazon.com/evs/latest/userguide/using-service-linked-roles.html)). Create it manually only if you deleted it:
 
 ```bash
-aws iam create-service-linked-role --aws-service-name elasticvmwareservice.amazonaws.com
+aws iam create-service-linked-role --aws-service-name evs.amazonaws.com
 
 # Verify it was created
 aws iam get-role --role-name AWSServiceRoleForAmazonEVS \
@@ -316,18 +187,9 @@ aws iam get-role --role-name AWSServiceRoleForAmazonEVS \
 ```
 
 
-```text title="Expected output"
-{
-    "Role": {
-        "Path": "/aws-service-role/",
-        "RoleName": "AWSServiceRoleForAmazonEVS",
-        "RoleId": "AIDACKCEVSROLE12345678",
-        "Arn": "arn:aws:iam::123456789012:role/aws-service-role/elasticvmwareservice.amazonaws.com/AWSServiceRoleForAmazonEVS",
-        "CreateDate": "2024-01-15T14:32:18+00:00",
-        "AssumeRolePolicyDocument": "%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22Service%22%3A%22elasticvmwareservice.amazonaws.com%22%7D%2C%22Action%22%3A%22sts%3AAssumeRole%22%7D%5D%7D"
-    }
-}
-"arn:aws:iam::123456789012:role/aws-service-role/elasticvmwareservice.amazonaws.com/AWSServiceRoleForAmazonEVS"
+```text
+Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/using-service-linked-roles.html
+(get-role --query 'Role.Arn' prints the ARN of AWSServiceRoleForAmazonEVS)
 ```
 
 !!! warning "Common errors"
@@ -335,7 +197,7 @@ aws iam get-role --role-name AWSServiceRoleForAmazonEVS \
     |---|---|
     | `An error occurred (InvalidInput) when calling the CreateServiceLinkedRole operation: The service-linked role already exists.` | The role exists; skip creation and proceed directly to verification with the get-role command. |
     | `An error occurred (AccessDenied) when calling the CreateServiceLinkedRole operation: User: arn:aws:iam::123456789012:user/admin is not authorized to perform: iam:CreateServiceLinkedRole` | Attach the IAM policy `iam:CreateServiceLinkedRole` permission to your user or assume a role with sufficient privileges. |
-Security groups for EVS require specific ports. Create the management SG before cluster creation:
+The `--service-access-security-groups` option of `create-environment` takes a security group for the EVS control plane; it should allow DNS (TCP/UDP) to your DNS servers and HTTPS/SSH to the host management and management VM VLAN subnets. Security groups don't apply to the VLAN-subnet ENIs — use network ACLs for those ([Create a network ACL](https://docs.aws.amazon.com/evs/latest/userguide/evs-env-nacl-cong.html)). Example security group:
 
 ```bash
 aws ec2 create-security-group \
@@ -343,7 +205,7 @@ aws ec2 create-security-group \
   --description "EVS Management Security Group" \
   --vpc-id vpc-xxx
 
-# Add minimum required ingress rules
+# Example ingress rules (adjust to the EVS User Guide requirements)
 SGID=$(aws ec2 describe-security-groups \
   --filters Name=group-name,Values=evs-management-sg \
   --query 'SecurityGroups[0].GroupId' --output text)
@@ -418,7 +280,7 @@ aws ec2 authorize-security-group-ingress --group-id $SGID \
     |---|---|
     | `An error occurred (InvalidParameterValue) when calling the CreateSecurityGroup operation: Invalid id: "vpc-xxx" id does not exist` | Replace `vpc-xxx` with a valid VPC ID from your AWS account (e.g., `vpc-0a1b2c3d4e5f6g7h8`). |
     | `An error occurred (InvalidGroup.NotFound) when calling the AuthorizeSecurityGroupIngress operation: The security group 'sg-0a7f2c9e1b4d5f8k2' does not exist` | Add a short delay (`sleep 10`) after creating the security group before adding rules, since the group can take a few seconds to become visible to other API calls. |
-Create the SSH key pair for ESXi DCUI access:
+Create the SSH key pair for host SSH access (DCUI access on EVS is only through the EC2 serial console):
 
 ```bash
 aws ec2 create-key-pair --key-name evs-cluster-key --output text > evs-cluster-key.pem
@@ -438,97 +300,50 @@ evs-cluster-key	07:a3:2f:9c:e1:5b:4d:8f:2a:6c:9e:1d:7f:4b:3a:c2	RSA
     | `Unable to locate credentials. You have not configured AWS credentials.` | Configure AWS credentials using `aws configure` or set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables. |
 ## Create EVS Cluster (AWS CLI)
 
-Submit the cluster with all required parameters. The `connectivityInfo` block references the VPC created in the previous step. The `initialVlanSubnetTags` tells EVS which existing subnets to use for management and VTEP traffic.
+Submit the environment with all required parameters (EVS-deployed mode, VCF 5.2.x). `--initial-vlans` gives the CIDR blocks of the 10 VLAN subnets that EVS creates; `--connectivity-info` takes the two VPC Route Server peer IDs; `--hosts` must list the four hosts EVS requires. The full vendor sample is in [Create an environment](https://docs.aws.amazon.com/evs/latest/userguide/getting-started-create-env.html). For VCF 9.x use `--vcf-version SELF_DEPLOYED` and add hosts afterwards.
 
 ```bash
 aws evs create-environment \
   --environment-name prod-evs-cluster-01 \
-  --vcf-version VCF-5.1 \
-  --connectivity-info '{
-    "vpcId": "vpc-xxx",
-    "privateRouteServerPeerings": [
-      {
-        "routeServerId": "rs-xxx"
-      }
-    ]
-  }' \
-  --initial-vlan-subnet-tags '[
-    {
-      "key": "Name",
-      "value": "evs-management"
-    },
-    {
-      "key": "Name",
-      "value": "evs-vtep"
-    }
-  ]' \
+  --vpc-id vpc-xxx \
+  --service-access-subnet-id subnet-xxx \
+  --vcf-version VCF-5.2.2 \
+  --terms-accepted \
+  --license-info solutionKey=<vcf-solution-key>,vsanKey=<vsan-key> \
+  --initial-vlans file://initial-vlans.json \
   --hosts '[
-    {"instanceType": "i4i.metal", "keyName": "evs-cluster-key"},
-    {"instanceType": "i4i.metal", "keyName": "evs-cluster-key"},
-    {"instanceType": "i4i.metal", "keyName": "evs-cluster-key"}
+    {"hostName": "esx01", "instanceType": "i4i.metal", "keyName": "evs-cluster-key"},
+    {"hostName": "esx02", "instanceType": "i4i.metal", "keyName": "evs-cluster-key"},
+    {"hostName": "esx03", "instanceType": "i4i.metal", "keyName": "evs-cluster-key"},
+    {"hostName": "esx04", "instanceType": "i4i.metal", "keyName": "evs-cluster-key"}
   ]' \
-  --tags 'Environment=prod,Cluster=evs-01'
+  --connectivity-info privateRouteServerPeerings=rsp-xxx,rsp-yyy \
+  --vcf-hostnames file://vcf-hostnames.json \
+  --site-id <broadcom-site-id> \
+  --tags Environment=prod,Cluster=evs-01
 ```
 
 
-```text title="Expected output"
-{
-    "environmentId": "env-0a7f2c9e1b4d5k3m",
-    "environmentName": "prod-evs-cluster-01",
-    "vcfVersion": "VCF-5.1",
-    "status": "CREATE_IN_PROGRESS",
-    "creationTime": "2024-01-15T14:32:47.123Z",
-    "connectivity": {
-        "vpcId": "vpc-0f8a2c9e1b4d5k3m",
-        "privateRouteServerPeerings": [
-            {
-                "routeServerId": "rs-0a7f2c9e1b4d5k3m",
-                "status": "PEERING_IN_PROGRESS"
-            }
-        ]
-    },
-    "hosts": [
-        {
-            "hostId": "host-001",
-            "instanceType": "i4i.metal",
-            "instanceId": "i-0a7f2c9e1b4d5k3m",
-            "status": "PROVISIONING"
-        },
-        {
-            "hostId": "host-002",
-            "instanceType": "i4i.metal",
-            "instanceId": "i-0b8g3d0f2c5e6l4n",
-            "status": "PROVISIONING"
-        },
-        {
-            "hostId": "host-003",
-            "instanceType": "i4i.metal",
-            "instanceId": "i-0c9h4e1g3d6f7m5o",
-            "status": "PROVISIONING"
-        }
-    ],
-    "tags": {
-        "Environment": "prod",
-        "Cluster": "evs-01"
-    }
-}
+```text
+Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/getting-started-create-env.html
+(the response is an "environment" object with "environmentState": "CREATING")
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (InvalidParameterValue) when calling the CreateEnvironment operation: VPC vpc-xxx does not exist or is not accessible` | Replace `vpc-xxx` with a valid VPC ID from your AWS account using `aws ec2 describe-vpcs`. |
-    | `An error occurred (InvalidParameterValue) when calling the CreateEnvironment operation: Route server rs-xxx not found in VPC` | Verify the route server ID exists in the specified VPC and is in an AVAILABLE state using `aws ec2 describe-route-servers`. |
-    | `An error occurred (InvalidParameterValue) when calling the CreateEnvironment operation: Key pair evs-cluster-key does not exist` | Create the EC2 key pair first using `aws ec2 create-key-pair --key-name evs-cluster-key` or use an existing key name. |
-Capture the environment ID from the response, then poll until the state reaches `CREATED`. The transition from `CREATING` to `CREATED` normally takes 90-120 minutes.
+    | `ValidationException` from CreateEnvironment (VPC) | Replace `vpc-xxx` with a valid VPC ID from your AWS account using `aws ec2 describe-vpcs`. |
+    | `ValidationException` from CreateEnvironment (route server peers) | Verify the two route server peer IDs exist in the VPC using `aws ec2 describe-route-server-peers`. |
+    | `ValidationException` from CreateEnvironment (key pair) | Create the EC2 key pair first using `aws ec2 create-key-pair --key-name evs-cluster-key` or use an existing key name. |
+Capture the environment ID from the response, then poll until `environmentState` reaches `CREATED`.
 
 ```bash
 ENV_ID=$(aws evs list-environments \
-  --query 'environments[?name==`prod-evs-cluster-01`].environmentId' \
+  --query 'environmentSummaries[?environmentName==`prod-evs-cluster-01`].environmentId' \
   --output text)
 
 until [ "$(aws evs get-environment --environment-id $ENV_ID \
-  --query 'environment.state' --output text)" = "CREATED" ]; do
+  --query 'environment.environmentState' --output text)" = "CREATED" ]; do
   echo "$(date): still creating..."
   sleep 120
 done
@@ -536,96 +351,75 @@ echo "Cluster CREATED"
 ```
 
 
-```text title="Expected output"
-2024-01-15T09:42:33Z: still creating...
-2024-01-15T10:44:33Z: still creating...
-2024-01-15T11:46:33Z: still creating...
-Cluster CREATED
+```text
+Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/verify-env-creation.html
+(the loop prints "still creating..." until environmentState is CREATED)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (ResourceNotFoundException) when calling the GetEnvironment operation: Environment prod-evs-cluster-01 not found` | Verify the environment name matches exactly in your AWS account and region with `aws evs list-environments`. |
+    | `ValidationException` from GetEnvironment (empty `$ENV_ID`) | Verify the environment name in the `--query` filter matches exactly with `aws evs list-environments`. |
     | `Unable to locate credentials` | Configure AWS credentials using `aws configure` or set `AWS_PROFILE`, `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY` environment variables. |
 Verify all hosts reached the `CREATED` state before proceeding:
 
 ```bash
 aws evs list-environment-hosts \
   --environment-id $ENV_ID \
-  --query 'environmentHosts[].{HostId:hostId,State:state,InstanceType:instanceType}' \
+  --query 'environmentHosts[].{HostName:hostName,State:hostState,InstanceType:instanceType}' \
   --output table
 ```
 
 
-```text title="Expected output"
--------------------------------------------------------------------------------------------------
-|                                    EnvironmentHosts                                          |
-+--------------------------------+------------------+--------------------+
-| HostId                         | State            | InstanceType       |
-+--------------------------------+------------------+--------------------+
-| host-0a7f3c2e9b1d4k5m         | RUNNING          | t3.xlarge          |
-| host-1b8g4d3f0c2e5l6n         | RUNNING          | t3.xlarge          |
-| host-2c9h5e4g1d3f6m7o         | STOPPED          | t3.large           |
-| host-3d0i6f5h2e4g7n8p         | RUNNING          | t3.2xlarge         |
-| host-4e1j7g6i3f5h8o9q         | PENDING          | t3.xlarge          |
-+--------------------------------+------------------+--------------------
+```text
+Output varies; see https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html
+(four hosts, hostState CREATED, instanceType i4i.metal)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (InvalidParameterException) when calling the ListEnvironmentHosts operation: Invalid environment ID format` | Verify that `$ENV_ID` is set correctly with `echo $ENV_ID` and matches the expected environment identifier format. |
-    | `An error occurred (AccessDeniedException) when calling the ListEnvironmentHosts operation: User is not authorized to perform: evs:ListEnvironmentHosts` | Add the `evs:ListEnvironmentHosts` permission to your IAM user or role's policy. |
-Retrieve the SDDC Manager URL from the environment details:
+    | `ValidationException` from ListEnvironmentHosts | Verify that `$ENV_ID` is set correctly with `echo $ENV_ID` and matches the expected environment identifier format. |
+    | `AccessDeniedException` from ListEnvironmentHosts | Add the `evs:ListEnvironmentHosts` permission to your IAM user or role's policy. |
+Retrieve the SDDC Manager hostname from the environment details (there is no URL field; EVS returns the DNS hostnames you supplied):
 
 ```bash
 aws evs get-environment \
   --environment-id $ENV_ID \
-  --query 'environment.sddcManagerUrl' \
+  --query 'environment.vcfHostnames.sddcManager' \
   --output text
 ```
 
 
-```text title="Expected output"
-https://sddc-mgr-prod-01.us-west-2.vmware.cloud/
+```text
+Output varies; see https://docs.aws.amazon.com/cli/latest/reference/evs/get-environment.html
+(prints the SDDC Manager hostname you supplied in --vcf-hostnames)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (InvalidParameterException) when calling the GetEnvironment operation: Invalid environment ID format` | Verify the `$ENV_ID` variable is set correctly with `echo $ENV_ID` and matches the expected UUID format. |
-    | `An error occurred (AccessDeniedException) when calling the GetEnvironment operation: User is not authorized to perform: evs:GetEnvironment` | Ensure your AWS IAM user/role has the `evs:GetEnvironment` permission attached in the IAM policy. |
+    | `ValidationException` from GetEnvironment | Verify the `$ENV_ID` variable is set correctly with `echo $ENV_ID` and matches the format `env-` plus 10 alphanumeric characters. |
+    | `AccessDeniedException` from GetEnvironment | Ensure your AWS IAM user/role has the `evs:GetEnvironment` permission attached in the IAM policy. |
     | `Unable to locate credentials` | Configure AWS credentials using `aws configure` or set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables. |
 ## VCF Initial Configuration
 
 ### Retrieve Credentials
 
+EVS stores the VCF credentials as Secrets Manager secrets in your account; EVS does not document fixed secret names, so list the ARNs from the environment and read each one ([Retrieve VCF credentials](https://docs.aws.amazon.com/evs/latest/userguide/access-vcf.html)):
+
 ```bash
-aws secretsmanager get-secret-value \
-  --secret-id /evs/prod-evs-cluster-01/sddc-manager-credentials \
-  --query SecretString --output text | jq .
+aws evs get-environment --environment-id $ENV_ID \
+  --query 'environment.credentials[].secretArn' --output text
 
 aws secretsmanager get-secret-value \
-  --secret-id /evs/prod-evs-cluster-01/vcenter-credentials \
-  --query SecretString --output text | jq .
+  --secret-id <secret-arn> \
+  --query SecretString --output text
 ```
 
 
-```text title="Expected output"
-{
-  "username": "sddc-admin@vsphere.local",
-  "password": "Kx9$mP2@vL4#nQ8!rT5",
-  "hostname": "sddc-manager.prod-evs-cluster-01.internal",
-  "port": 443
-}
-{
-  "username": "administrator@vsphere.local",
-  "password": "Bw7&dF3$jH6!kL9@pM2",
-  "hostname": "vcenter.prod-evs-cluster-01.internal",
-  "port": 443,
-  "sso_domain": "vsphere.local"
-}
+```text
+Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/access-vcf.html
 ```
 
 !!! warning "Common errors"
@@ -644,40 +438,28 @@ NTP configuration is critical. Skewed time breaks SSO token validation and certi
 
 SDDC Manager UI path: Administration → Network Settings → NTP Configuration → Add NTP Server
 
-Use at minimum two NTP sources. Prefer AWS Time Sync Service (`169.254.169.123`) as the primary source for EVS environments.
+EVS hosts use the link-local Amazon Time Sync Service address `169.254.169.123` as their NTP source ([Configure DNS and NTP](https://docs.aws.amazon.com/evs/latest/userguide/network-dhcp-dns-ntp.html)).
 
 Verify all hosts are synchronized after applying:
 
 ```bash
-for HOST in $(aws evs list-environment-hosts \
+aws evs list-environment-hosts \
   --environment-id $ENV_ID \
-  --query 'environmentHosts[].hostId' --output text); do
-  echo "Host: $HOST"
-  aws evs get-environment-host \
-    --environment-id $ENV_ID \
-    --host-id $HOST \
-    --query 'environmentHost.ipAddress' --output text
-done
+  --query 'environmentHosts[].[hostName,ipAddress]' --output text
 ```
 
 
-```text title="Expected output"
-Host: host-0a1b2c3d4e5f6g7h
-10.42.128.15
-Host: host-1f2e3d4c5b6a7g8h
-10.42.128.22
-Host: host-2g3h4i5j6k7l8m9n
-10.42.128.31
-Host: host-3h4i5j6k7l8m9n0o
-10.42.128.44
+```text
+Output varies; see https://docs.aws.amazon.com/cli/latest/reference/evs/list-environment-hosts.html
+(one line per host: hostName and ipAddress)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (InvalidParameterException) when calling the ListEnvironmentHosts operation: Invalid environment ID` | Verify that `$ENV_ID` is set correctly with `echo $ENV_ID` and matches an existing environment in your AWS account. |
+    | `ValidationException` from ListEnvironmentHosts | Verify that `$ENV_ID` is set correctly with `echo $ENV_ID` and matches an existing environment in your AWS account. |
     | `Unable to locate credentials` | Configure AWS credentials using `aws configure` or ensure `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables are exported. |
-    | `An error occurred (AccessDeniedException) when calling the ListEnvironmentHosts operation` | Add `evs:ListEnvironmentHosts` and `evs:GetEnvironmentHost` permissions to your IAM user or role policy. |
+    | `AccessDeniedException` from ListEnvironmentHosts | Add the `evs:ListEnvironmentHosts` permission to your IAM user or role policy. |
 SSH to each ESXi host and confirm:
 
 ```bash
@@ -787,15 +569,16 @@ Recommended baseline policy for a 3-node cluster:
 ## HCX Deployment (On-Premises Side)
 
 ```bash
-# 1. Download HCX OVA from EVS console → HCX tab
+# 1. Install and activate HCX Cloud Manager in the EVS environment yourself
+#    (EVS only creates the hcx VLAN subnet; see the EVS HCX pages)
 # 2. Deploy HCX Manager OVA on on-premises vCenter
 #    - Assign management IP, DNS, NTP
-#    - Activate with HCX license key from EVS console
+#    - Activate with your HCX license (from Broadcom)
 
 # 3. Pair on-prem HCX Manager with EVS HCX Cloud
 #    - HCX Manager UI → Site Pairing → Add Site
 #    - URL: https://<evs-hcx-cloud-ip>
-#    - Credentials from EVS Secrets Manager
+#    - Credentials for the EVS-side vCenter (from Secrets Manager)
 
 # 4. Create Service Mesh (compute profile + service mesh)
 #    - Compute profile: select on-prem hosts and datastores
@@ -858,20 +641,21 @@ Expected state: `UP`. A state of `DEGRADED` indicates a connectivity issue betwe
 ```bash
 aws evs get-environment \
   --environment-id $ENV_ID \
-  --query 'environment.state' \
+  --query 'environment.environmentState' \
   --output text
 ```
 
 
-```text title="Expected output"
-RUNNING
+```text
+Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/verify-env-creation.html
+(expected value: CREATED)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (InvalidParameterException) when calling the GetEnvironment operation: Invalid environment ID format` | Ensure `$ENV_ID` is set to a valid environment identifier (e.g., `aws evs list-environments` to find valid IDs). |
-    | `An error occurred (ResourceNotFoundException) when calling the GetEnvironment operation: Environment not found` | Verify the environment exists in the current AWS region and account; check with `aws evs list-environments --region <region>`. |
+    | `ValidationException` from GetEnvironment | Ensure `$ENV_ID` is set to a valid environment identifier (e.g., `aws evs list-environments` to find valid IDs). |
+    | `ResourceNotFoundException` from GetEnvironment | Verify the environment exists in the current AWS region and account; check with `aws evs list-environments --region <region>`. |
 Expected output: `CREATED`. Any other state requires investigation in AWS CloudTrail and SDDC Manager logs.
 
 ### Check 2: All Hosts Connected in vCenter
@@ -947,28 +731,23 @@ HCX Manager → Interconnect → Service Mesh. All appliances (IX, WAN Opt, NE) 
 
 ### Check 7: Secrets Rotation Verification
 
-Verify that SDDC Manager can rotate VCF component passwords. This confirms Secrets Manager integration is functioning and that SDDC Manager has the credentials it needs to manage all components.
-
-SDDC Manager UI path: Security → Password Management → Rotate
-
-Select one non-critical component (for example, an NSX Manager local account) and run a test rotation. Confirm the new credential is reflected in AWS Secrets Manager after the rotation completes:
+Amazon EVS doesn't provide managed rotation of the Secrets Manager secrets it creates; you own their lifecycle ([Manage secrets](https://docs.aws.amazon.com/evs/latest/userguide/evs-env-secret-rotation.html)). If you rotate a VCF password in SDDC Manager (Security → Password Management), update the matching Secrets Manager secret yourself, then confirm the secret's last-changed date:
 
 ```bash
-aws secretsmanager get-secret-value \
-  --secret-id /evs/prod-evs-cluster-01/sddc-manager-credentials \
-  --query 'SecretString' --output text | jq .lastRotated
+aws secretsmanager describe-secret \
+  --secret-id <secret-arn> \
+  --query 'LastChangedDate' --output text
 ```
 
-
-```text title="Expected output"
-"2024-01-15T09:47:32Z"
+```text
+Output varies; see https://docs.aws.amazon.com/cli/latest/reference/secretsmanager/describe-secret.html
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (ResourceNotFoundException) when calling the GetSecretValue operation: Secrets Manager can't find the specified secret.` | Verify the secret name matches exactly and exists in the current AWS region with `aws secretsmanager list-secrets`. |
-    | `jq: parse error: Invalid JSON text at line 1` | The secret value is not valid JSON; remove the `| jq .lastRotated` pipe and inspect the raw output with `--query 'SecretString' --output text` alone. |
+    | `An error occurred (ResourceNotFoundException) when calling the DescribeSecret operation: Secrets Manager can't find the specified secret.` | List the secret ARNs with `aws evs get-environment --environment-id $ENV_ID --query 'environment.credentials[].secretArn'`. |
+
 ### Check 8: Bidirectional DNS Resolution
 
 Verify DNS works in both directions: from a VM inside EVS to on-premises hostnames, and from on-premises hosts to EVS component names.

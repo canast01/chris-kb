@@ -5,23 +5,23 @@ tags:
   - firewall
   - ports
   - backup
-description: "Firewall port reference for Veritas NetBackup. Covers the Primary Server (formerly Master), Media Servers, client VNETD communication, REST API..."
+description: "Firewall port reference for Cohesity NetBackup. Covers the Primary Server (formerly Master), Media Servers, client VNETD communication, REST API..."
 ---
 # NetBackup — Ports and Network Requirements
 
 <div class="kb-summary">
-Firewall port reference for Veritas NetBackup. Covers the Primary Server (formerly Master), Media Servers, client VNETD communication, REST API, OpsCenter, and VSA proxy for VMware.
+Firewall port reference for Cohesity NetBackup (formerly Veritas NetBackup). Covers the Primary Server (formerly Master), Media Servers, client VNETD communication, REST API, OpsCenter, and VSA proxy for VMware.
 
-*Applies to: NetBackup 10.x / NetBackup IT Analytics 10.x*
+*Applies to: NetBackup 11.x (ports checked against the 11.1 Network Ports Reference Guide)*
 </div>
 ![NetBackup — Ports and Network Requirements](../../../../assets/backup-netbackup-architecture-ports.svg)
 
 ## Before you begin
 
-- All inter-component communication in modern NetBackup (10.x) flows through port 1556 (VNETD / PBX — Process Bus eXchange)
-- The REST API and Web Console use 443 — this is separate from the 1556 operational channel
+- NetBackup components connect through port 1556 (VERITAS_PBX — Private Branch Exchange); vnetd (13724) is used only with the Resilient Network feature or back-level hosts ([default ports](https://docs.cohesity.com/docs/netbackup/11.1/80731497-171082245-0/v124789546-171082245))
+- The web UI and REST API use NBWMC on 443 (13731 only for smart card authentication) — [web UI ports](https://docs.cohesity.com/docs/netbackup/11.1/80731497-171082245-0/v145994452-171082245)
 - Clients must be able to reach the Primary Server and Media Server on 1556 for backup and restore operations
-- For VMware backups, the Media Server (or dedicated VADP proxy) needs 443 to vCenter and 902 to ESXi hosts
+- For VMware backups, the backup host needs 443 to vCenter and 902 to ESXi hosts for HotAdd/NBD/NBDSSL transport ([VMware ports](https://docs.cohesity.com/docs/netbackup/11.1/80731497-171082245-0/v124789778-171082245))
 
 ---
 
@@ -30,8 +30,8 @@ Firewall port reference for Veritas NetBackup. Covers the Primary Server (former
 | Port | Protocol | Source | Purpose |
 |---|---|---|---|
 | 443 | TCP | Admin browsers | NetBackup Web Console UI (HTTPS) |
-| 443 | TCP | REST API clients, automation | NetBackup REST API (nbwebservices) |
-| 1556 | TCP | Admin console (Java), NetBackup components | VNETD / PBX — NetBackup primary communication bus |
+| 443 | TCP | REST API clients, automation | NetBackup REST API (NBWMC web service) |
+| 1556 | TCP | Admin console (Java), NetBackup components | VERITAS_PBX — NetBackup communication (vnetd 13724 for Resilient Network) |
 | 22 | TCP | Jump hosts | SSH — Primary Server OS access |
 
 ---
@@ -65,7 +65,8 @@ Firewall port reference for Veritas NetBackup. Covers the Primary Server (former
 
 | Port | Protocol | Source | Destination | Purpose |
 |---|---|---|---|---|
-| 2052 | TCP | Media Server | Dell Data Domain (DD Boost) | OpenStorage Technology (OST) — deduplicated backup |
+| 2049, 2052, 111 (TCP); 111 (UDP) | TCP/UDP | Media Server | Dell Data Domain (DD Boost) | OST storage server: nfs, mountd, portmapper |
+| 2051 | TCP | Media Server | Dell Data Domain | Optimized duplication (replication) |
 | 443 | TCP | Media Server | Cloud storage (AWS S3, Azure Blob) | Cloud storage unit for backup copy or long-term retention |
 | 2049 | TCP | Media Server | NFS-based disk library | NFS disk unit |
 | 445 | TCP | Media Server | SMB-based disk library | SMB disk unit |
@@ -77,7 +78,7 @@ Firewall port reference for Veritas NetBackup. Covers the Primary Server (former
 | Port | Protocol | Source | Destination | Purpose |
 |---|---|---|---|---|
 | 443 | TCP | NetBackup Media Server / VADP proxy | vCenter Server | vCenter API — VADP, VM inventory, CBT, snapshot operations |
-| 902 | TCP | NetBackup Media Server / VADP proxy | ESXi hosts | vmware-authd — hot-add transport mode |
+| 902 | TCP | NetBackup Media Server / VADP proxy | ESXi hosts | HotAdd / NBD / NBDSSL transport, and restores through an ESXi host |
 
 ---
 
@@ -96,8 +97,8 @@ For cross-domain or cross-site backup image replication:
 
 | Port | Protocol | Between | Purpose |
 |---|---|---|---|
-| 1556 | TCP | Source Media Server ↔ Target Media Server | AIR — image replication data |
-| 443 | TCP | Source Primary ↔ Target Primary | Cross-domain trust and replication coordination |
+| 1556 | TCP | Between the source and target NetBackup domains | AIR — PBX |
+| 10082, 10102 | TCP | Between the source and target MSDP servers | AIR optimized duplication — spoold and spad ([deduplication ports](https://docs.cohesity.com/docs/netbackup/11.1/80731497-171082245-0/v124789758-171082245)) |
 
 ---
 
@@ -122,7 +123,7 @@ For cross-domain or cross-site backup image replication:
 | Primary Server | Clients | 1556 | Job initiation |
 | Clients | Primary / Media | 1556 | Data and status reporting |
 | Media Server | VADP proxy | 443 (vCenter), 902 (ESXi) | VMware backup |
-| Media Server | Data Domain | 2052 | OST / DD Boost |
+| Media Server | Data Domain | 2049, 2052, 111 (TCP/UDP), 2051 | OST / DD Boost and optimized duplication |
 | Media Server | Cloud storage | 443 | Cloud storage unit |
 | OpsCenter | Primary Server | 1556 | Reporting data |
 
@@ -131,47 +132,32 @@ For cross-domain or cross-site backup image replication:
 ## Verify
 
 ```bash
-# From admin workstation — test REST API
+# From admin workstation — test the REST API (GET /ping needs no authentication)
 curl -sk -o /dev/null -w "%{http_code}" https://<primary-server>/netbackup/ping
-
-# From client — test VNETD port to Primary Server
+# From client — test PBX port to Primary Server
 nc -zv <primary-server> 1556
-
-# From client — test VNETD port to Media Server
+# From client — test PBX port to Media Server
 nc -zv <media-server> 1556
-
-# From Media Server — test vCenter VADP port
+# From Media Server — test vCenter port
 nc -zv <vcenter-fqdn> 443
-
-# From Media Server — test ESXi agent port
+# From Media Server — test ESXi port
 nc -zv <esxi-ip> 902
-
-# From Media Server — test DD Boost port
+# From Media Server — test Data Domain mountd port
 nc -zv <data-domain-ip> 2052
-
-# From Primary Server CLI — check client status
-bpclntcmd -pn -client <client-hostname>
+# From Primary Server CLI — test bpcd connectivity to a client
+bptestbpcd -client <client-hostname>
 ```
 
-
 ```text title="Expected output"
-200
-Connection to primary-server.corp.local 1556 port [tcp/*] succeeded!
-Connection to media-server.corp.local 1556 port [tcp/*] succeeded!
-Connection to vcenter.corp.local 443 port [tcp/*] succeeded!
-Connection to esxi-prod-01.corp.local 902 port [tcp/*] succeeded!
-Connection to dd-boost-01.corp.local 2052 port [tcp/*] succeeded!
-Client Name                 Host Name              Status
-================================================================================
-backup-client-07            backup-client-07       ACTIVE
+Output varies by environment; see https://sort.veritas.com/public/documents/nbu/11.2/windowsandunix/productguides/html/getting-started/ and https://sort.veritas.com/public/documents/nbu/11.2/windowsandunix/productguides/html/gateway/ and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14667804-172138819
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Connection to <primary-server> 1556 port [tcp/*] failed: Connection refused` | Verify VNETD daemon is running on the primary server with `bpps -a` and restart NetBackup services if needed. |
+    | `Connection to <primary-server> 1556 port [tcp/*] failed: Connection refused` | Verify PBX (`pbx_exchange`) is running on the primary server with `bpps -x` and restart NetBackup services if needed. |
     | `curl: (60) SSL certificate problem: self signed certificate` | Remove the `-k` flag if using a valid certificate, or ensure the certificate is trusted on the admin workstation. |
-    **`Client Name                 Host Name              Status`** (no client listed) — Confirm the client hostname matches exactly in NetBackup configuration and that the client has successfully registered with `bpclntcmd -hn`.
+    **`bptestbpcd` fails** — Confirm the client hostname resolves (`bpclntcmd -hn <client-hostname>`) and matches the name in the NetBackup configuration.
 ---
 
 ## See also

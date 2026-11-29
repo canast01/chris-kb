@@ -9,7 +9,7 @@ description: "Authentication reference covering Provider Credential Flow — CI/
 <div class="kb-summary">
 Authentication reference covering Provider Credential Flow — CI/CD, CI/CD Credential Injection, Credential Management Reference.
 
-*Applies to: Terraform 1.x*
+*Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
 </div>
 
 ```plantuml
@@ -40,7 +40,7 @@ end note
 
 ## Before you begin
 
-- **Access:** Provider credentials configured (`terraform login` or env vars)
+- **Access:** Provider credentials configured (env vars or credential files; `terraform login` only stores an HCP Terraform / Terraform Enterprise API token)
 - **Change management:** security changes require CAB approval in most environments
 - **Rollback plan:** document current state before any security control change
 - **Testing:** validate in a non-production environment first where possible
@@ -81,14 +81,8 @@ export GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json
 
 
 ```text title="Expected output"
-Go to the following link in your browser:
-
-    https://accounts.google.com/o/oauth2/auth?client_id=764086051850-6qr4p6gpi6hn506pt8ejuq83di341hur.apps.googleusercontent.com&...
-
-Enter verification code: ••••••••
-Authenticated with account: admin@example.com
-Your current project is set to: my-project-prod
-Credentials saved to: /home/terraform/.config/gcloud/application_default_credentials.json
+Output varies; see https://cloud.google.com/sdk/gcloud/reference/auth/application-default/login
+The command opens a browser sign-in and saves Application Default Credentials to the well-known ADC location; the export prints nothing.
 ```
 
 !!! warning "Common errors"

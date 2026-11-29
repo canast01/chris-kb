@@ -52,7 +52,7 @@ All secrets rotated.
     | Error | Fix |
     |---|---|
     | `Error making API request.` | Verify `VAULT_ROLE_ID` and `VAULT_SECRET_ID` environment variables are set and the AppRole auth method is enabled on the Vault instance. |
-    | `Error: authentication required` | Ensure you are authenticated to GitHub CLI with `gh auth login` and have `admin:org_hook` permissions on the target repository. |
+    | `Error: authentication required` | Ensure you are authenticated to GitHub CLI with `gh auth login` (`gh secret set` needs the `repo` scope; see https://cli.github.com/manual/gh_secret_set). |
     | `jq: error (at <stdin>:1): Cannot index null with string "auth"` | Check that the Vault login response is valid JSON; confirm the Vault server is reachable at `VAULT_ADDR` and AppRole credentials are correct. |
 ```bash
 #!/bin/bash
@@ -133,22 +133,7 @@ fi
 ```
 
 ```text title="Expected output"
-[
-  {
-    "name": "build-and-test",
-    "id": 8472651293,
-    "branch": "main"
-  },
-  {
-    "name": "security-scan",
-    "id": 8472598447,
-    "branch": "feature/auth-refactor"
-  }
-]
-2 workflow failure(s) in the last 60m on `org/infra`
-• build-and-test (main): https://github.com/org/infra/actions/runs/8472651293
-• security-scan (feature/auth-refactor): https://github.com/org/infra/actions/runs/8472598447
-{"ok":true,"channel":"C04K9QKBLP2","ts":"1699564892.001200","message":{"type":"message","user":"U05LMKQ8Z9P","text":"*2 workflow failure(s) in the last 60m on `org/infra`*\n• build-and-test (main): https://github.com/org/infra/actions/runs/8472651293\n• security-scan (feature/auth-refactor): https://github.com/org/infra/actions/runs/8472598447\n","bot_id":"B05LMKQ8Z9P"}}
+Output varies: the script prints only the Slack API JSON response ("ok": true/false, channel, ts, message); see https://docs.slack.dev/reference/methods/chat.postMessage
 ```
 
 !!! warning "Common errors"
@@ -166,7 +151,7 @@ REPO="${1:-org/infra}"
 RUNNER_NAME="${2:-$(hostname)}"
 RUNNER_LABELS="${3:-self-hosted,linux,prod}"
 RUNNER_DIR="/home/github-runner/actions-runner"
-RUNNER_VERSION="2.319.1"
+RUNNER_VERSION="2.338.2"   # latest release 2026-10-26: https://github.com/actions/runner/releases
 
 # Download runner
 mkdir -p "$RUNNER_DIR" && cd "$RUNNER_DIR"
@@ -186,11 +171,15 @@ REG_TOKEN=$(gh api --method POST repos/$REPO/actions/runners/registration-token 
   --replace
 
 # Install and start service
-sudo ./svc.sh install github-runner
-sudo ./svc.sh start github-runner
-sudo ./svc.sh status github-runner
+sudo ./svc.sh install github-runner   # optional argument = user the service runs as
+sudo ./svc.sh start
+sudo ./svc.sh status
 
 echo "Runner $RUNNER_NAME registered and started."
+```
+
+```text title="Expected output"
+Output varies; see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/configure-the-application
 ```
 
 ```d2

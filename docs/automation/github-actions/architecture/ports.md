@@ -21,11 +21,15 @@ Firewall port reference for GitHub Actions with self-hosted runners. GitHub-host
 
 Self-hosted runners connect **outbound** to GitHub — no inbound from GitHub to the runner is required.
 
+Domain list per [Self-hosted runners reference — Communication](https://docs.github.com/en/actions/reference/runners/self-hosted-runners).
+
 | Port | Protocol | Destination | Purpose |
 |---|---|---|---|
-| 443 | TCP | github.com, api.github.com | Job polling, artifact upload/download, webhook processing |
-| 443 | TCP | *.actions.githubusercontent.com | Action runner runtime and caches |
-| 443 | TCP | ghcr.io, *.pkg.github.com | GitHub Container Registry (image pull for container jobs) |
+| 443 | TCP | github.com, api.github.com, *.actions.githubusercontent.com | Essential operations (job assignment); OIDC tokens |
+| 443 | TCP | codeload.github.com | Downloading actions |
+| 443 | TCP | results-receiver.actions.githubusercontent.com, *.blob.core.windows.net | Job summaries, logs, artifacts and caches |
+| 443 | TCP | objects.githubusercontent.com, objects-origin.githubusercontent.com, github-releases.githubusercontent.com, github-registry-files.githubusercontent.com | Runner version updates |
+| 443 | TCP | ghcr.io, *.pkg.github.com, pkg-containers.githubusercontent.com | GitHub Packages / Container Registry |
 
 ## Self-Hosted Runner — Deployment Targets (Job-Specific)
 
@@ -60,8 +64,8 @@ Runners connect to deployment targets during jobs. Open from the runner's IP to 
 # From self-hosted runner host — test GitHub connectivity
 curl -sk -o /dev/null -w "%{http_code}" https://api.github.com/
 
-# Test runner registration
-./config.sh --url https://github.com/<org>/<repo> --token <token> --check
+# Test runner network access to GitHub services (PAT needs the workflow scope)
+./config.sh --check --url https://github.com/<org>/<repo> --pat <personal-access-token>
 
 # From runner — test deployment target
 nc -zv <linux-deploy-target> 22
@@ -69,16 +73,14 @@ nc -zv <linux-deploy-target> 22
 
 
 ```text title="Expected output"
-200
-Runner registration check: OK
-Connection to 192.168.1.45 22 port [tcp/ssh] succeeded!
+Output varies: curl prints the HTTP status code; `config.sh --check` prints PASS or FAIL for each service (details in `_diag/`); see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/monitor-and-troubleshoot
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | Remove the `-k` flag if testing against a properly signed certificate, or ensure your corporate CA bundle is in the system trust store. |
-    | `Error: Not found` | Verify the `<org>/<repo>` path is correct and the token has `repo` and `admin:org_self_hosted_runner` scopes. |
+    | `FAIL` in `config.sh --check` output | Read the check's log file in the runner's `_diag/` directory; verify the `--url` path and that the PAT has the `workflow` scope (classic) or workflows read/write (fine-grained). |
     | `nc: connect to 192.168.1.45 port 22 (tcp) failed: Connection refused` | Confirm the SSH service is running on the target host with `systemctl status ssh` and that firewall rules allow inbound port 22. |
 ## See also
 

@@ -12,7 +12,7 @@ description: "Firewall port reference for Python automation scripts and services
 <div class="kb-summary">
 Firewall port reference for Python automation scripts and services. Python scripts have no fixed listening ports — this page covers the outbound API ports used by common Python automation libraries and the inbound ports for Python-based web services (Flask, FastAPI, Gunicorn).
 
-*Applies to: Python 3.10+ with common automation libraries*
+*Applies to: supported Python releases (3.11+ as of 2026-11-26) with common automation libraries*
 </div>
 ![Python — Ports and Network Requirements](../../../assets/automation-python-architecture-ports.svg)
 
@@ -36,8 +36,8 @@ Python automation scripts connect to APIs and infrastructure. Open from the host
 
 | Port | Protocol | Source | Purpose |
 |---|---|---|---|
-| 8080 | TCP | Clients / reverse proxy | Flask / FastAPI development server (common default) |
-| 8000 | TCP | Clients / reverse proxy | Gunicorn / uvicorn default port |
+| 5000 | TCP | Developer workstation | Flask development server default (`flask run` binds `127.0.0.1:5000`) |
+| 8000 | TCP | Clients / reverse proxy | Gunicorn default bind (`127.0.0.1:8000`) / uvicorn default port |
 | 443 | TCP | Clients (via reverse proxy — nginx/caddy/traefik) | Production HTTPS — Python app sits behind a reverse proxy |
 
 ## Python Package and Library Access
@@ -54,7 +54,7 @@ Python automation scripts connect to APIs and infrastructure. Open from the host
 | Python script host | REST APIs (vCenter, cloud) | 443 | All SDK-based automation |
 | Python script host | Linux hosts | 22 | SSH via paramiko/fabric |
 | Python script host | Windows hosts | 5986 | WinRM via pywinrm |
-| Reverse proxy | Python web service | 8000 or 8080 | Internal proxy → app |
+| Reverse proxy | Python web service | 8000 (or the port the app server binds) | Internal proxy → app |
 | Users | Reverse proxy | 443 | Production web services |
 
 ## Verify

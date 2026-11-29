@@ -9,7 +9,7 @@ description: "CLI Reference reference covering Backup Job Lifecycle, Backup Oper
 <div class="kb-summary">
 CLI Reference reference covering Backup Job Lifecycle, Backup Operations, Restore Operations, Clients & Policies, CommServe Maintenance and 1 more sections.
 
-*Applies to: Commvault 2024.x*
+*Applies to: Commvault 11.44 LTS / 11.46 Innovation (and supported LTS 11.36, 11.40)*
 </div>
 
 ## Before you begin
@@ -37,7 +37,7 @@ sequenceDiagram
     Sched->>JM: Trigger job per schedule policy
     JM->>Client: Initiate backup — send job token
     Client->>Client: Quiesce filesystem / app (VSS)
-    Client->>MA: Stream data (TCP 8403)
+    Client->>MA: Stream data (CVD 8400 or tunnel 8403)
     MA->>DDB: Deduplicate data blocks
     DDB-->>MA: Unique blocks only
     MA->>Storage: Write to primary copy (disk library)
@@ -57,12 +57,12 @@ sequenceDiagram
 direction: right
 
 q1: "q1" {shape: rectangle}
-volumeRestore: "Volume-level restore\nqoperation restore\n-subclient -topath" {shape: rectangle}
+volumeRestore: "Volume-level restore\nrestore XML via\nqoperation execute -af" {shape: rectangle}
 vmRestore: "Full VM restore\n(VSA subclient" {shape: rectangle}
 appRestore: "Application-aware restore\nPoint-in-time log replay\nor granular item restore" {shape: rectangle}
 q2: "q2" {shape: rectangle}
-winFlr: "File-level restore\nbrowse from catalog\nqoperation restore -subclient -topath" {shape: rectangle}
-linFlr: "File-level restore\nbrowse from catalog\nqoperation restore -subclient -topath" {shape: rectangle}
+winFlr: "File-level restore\nbrowse from catalog\nrestore XML via qoperation execute" {shape: rectangle}
+linFlr: "File-level restore\nbrowse from catalog\nrestore XML via qoperation execute" {shape: rectangle}
 verifyDest: "Verify destination\nhas sufficient space" {shape: rectangle}
 execute: "Execute restore\nMonitor in Job Controller" {shape: rectangle}
 validate: "Validate restored\ndata integrity" {shape: rectangle}
@@ -84,49 +84,24 @@ execute -> validate
 
 Always verify destination and time range before executing a restore.
 
+The old `qoperation restore` QCommand is deprecated; command-line restores are now run from XML
+files with `qoperation execute -af <restore_xml>` (see the
+[obsolete commands list](https://documentation.commvault.com/11.44/commcell-console/command_line_interface_obsolete_commands.html)).
+Use `qlist job` to watch the restore once it is submitted.
+
 ```bash
-# Restore to original location at a point in time
-qoperation restore -subclient <name> -totime "2024-01-01 12:00:00"
+# List active restore jobs (without -j, qlist job shows only active jobs)
+qlist job -jt restore
 
-# Restore to alternate path
-qoperation restore -subclient <name> -topath /restore/destination
-
-# List recent restore jobs
-qlist jobs -d 1 -restore
+# Show the failure/pending reason for one job (any status)
+qlist job -j <job_id> -co r
 ```
-
 
 ```text title="Expected output"
-Commvault Command Line Interface
-(c) Commvault Systems, Inc.
-
-Job ID: 12847
-Subclient: database_backup_01
-Restore Point: 2024-01-01 12:00:00
-Status: Submitted
-Destination: Original Location
-Job submitted successfully.
-
-Job ID: 12848
-Subclient: database_backup_01
-Restore Path: /restore/destination
-Status: Submitted
-Job submitted successfully.
-
-Job ID    | Subclient            | Type    | Status      | Start Time          | End Time
------------|----------------------|---------|-------------|---------------------|---------------------
-12848      | database_backup_01   | Restore | Completed   | 2024-01-15 14:22:10 | 2024-01-15 14:35:45
-12847      | database_backup_01   | Restore | Running     | 2024-01-15 14:20:00 | -
-12846      | web_app_backup       | Restore | Completed   | 2024-01-15 13:15:22 | 2024-01-15 13:28:10
-12845      | database_backup_01   | Restore | Failed      | 2024-01-15 12:45:00 | 2024-01-15 12:47:33
+Output varies; see https://documentation.commvault.com/11.46/commcell-console/qlist_job.html
+When no jobs match the filter, qlist job returns: No jobs to display
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid subclient name '<name>'` | Replace `<name>` with the actual subclient name from your backup policy (use `qlist subclients` to list available subclients). |
-    | `Error: Restore path '/restore/destination' does not exist or is not writable` | Ensure the destination directory exists and the Commvault service account has write permissions to it. |
-    | `Error: No restore points available for the specified time '2024-01-01 12:00:00'` | Verify the restore point exists within your backup retention period using `qlist backupsets -subclient <name>` to check available recovery points. |
 ---
 
 ## Clients & Policies
@@ -134,70 +109,54 @@ Job ID    | Subclient            | Type    | Status      | Start Time          |
 Manage client registration, storage policies, and schedules.
 
 ```bash
-# List all clients
+# List all clients (name, OS, active state)
 qlist client
 
 # List storage policies
-qlist storagepolicy
+qlist sp
 
-# List schedules
+# List weekly/daily schedules
 qlist schedule
 
-# List deduplication databases
-qlist ddb
+# List MediaAgents
+qlist mediaagent
 
-# Check client connectivity readiness
-qoperation execscript -sn QS_CheckReadiness
+# Check client readiness (summary report, HTML)
+qoperation checkready -c <client_name> -sm > checkready_summary.html
 
-# List backup sets for a client
-qlist backupset -c <client_name>
+# List backup sets for a client and agent type
+qlist backupset -c <client_name> -a <agent_type>
 ```
 
+```text title="Expected output (vendor documentation examples)"
+qlist client:
+ NAME          OS                   ACTIVE
+ ----          --                   ------
+ spock         Windows Server 2003  Yes
+ copper-Irina  Windows Server 2003  No
 
-```text title="Expected output"
-Client Name                          Client ID    OS Type         Status
-================================================================================
-prod-db-01.corp.local                2            Windows         Active
-prod-web-02.corp.local               3            Linux           Active
-backup-vault-01.corp.local           5            Windows         Active
-dev-app-03.corp.local                7            Linux           Inactive
-nas-storage-01.corp.local            9            Windows         Active
+qlist sp:
+ policy1
 
-Storage Policy Name                  Type         Copies
-================================================================================
-Daily_Incremental                    Backup       2
-Weekly_Full                          Backup       3
-Archive_Policy_90d                   Archive      1
-Dedup_Policy_Fast                    Backup       2
+qlist schedule:
+ TIME          BACKUPJOBS  RESTOREJOBS  ADMINJOBS
+ Sun 12:30:45  0           0            4
 
-Schedule Name                        Policy Name              Frequency
-================================================================================
-Daily_Incremental_0200               Daily_Incremental       Daily
-Weekly_Full_Sunday                   Weekly_Full             Weekly
-Monthly_Archive                      Archive_Policy_90d      Monthly
+qlist mediaagent:
+ client1
 
-Deduplication Database               Size (GB)    Dedup Ratio    Status
-================================================================================
-DDB_Pool_Primary                     2847.5       4.2:1          Healthy
-DDB_Pool_Secondary                   1563.2       3.8:1          Healthy
-
-Script execution completed successfully.
-Job ID: JID-20250117-004521
-Status: Ready
-
-Backup Set Name                      Agent Type               Status
-================================================================================
-FileSystem_Full                      File System              Active
-Database_Incremental                 SQL Server               Active
-Exchange_Mailbox                     Exchange                 Active
+qlist backupset:
+ defaultBackupSet
+ bs1
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `qlist: command not found` | Ensure the CommVault command line tools are installed and the PATH includes the CommVault bin directory (typically `/opt/commvault/Base/bin` on Linux or `C:\Program Files\CommVault\Base\bin` on Windows). |
-    | `Error: Client '<client_name>' not found` | Verify the exact client name using `qlist client` first, as client names are case-sensitive and must match the registered hostname exactly. |
-    | `Error: Access denied - insufficient privileges` | Run the command with appropriate CommVault admin credentials or ensure your user account has the necessary CommVault administrator role permissions. |
+!!! note "Verified syntax"
+    `qlist sp`, `qlist schedule`, `qlist mediaagent`, `qoperation checkready` and
+    `qlist backupset` are documented under
+    [CommServe QCommands](https://documentation.commvault.com/11.46/commcell-console/qlist_client.html).
+    Run `qlogin` first. Errors are printed as `"<command>: Error errorcode : errordescription"`.
+    No documented qlist QCommand reports DDB status; check DDBs in Command Center or the CommCell Console.
+
 ---
 
 ## CommServe Maintenance
@@ -205,84 +164,66 @@ Exchange_Mailbox                     Exchange                 Active
 Database backup and health tasks for CommServe.
 
 ```bash
-# Trigger CommServe database backup
-qsystem dbbackup
+# Start a full disaster recovery (DR) backup of the CommServe database
+qoperation drbackup -t Q_FULL
 
-# Commit pending configuration changes
-qcommit
-
-# Check CommServe services status
-qlist services
-
-# Check license usage
-qlist license
+# Linux CommServe: list running Commvault services
+commvault -all list
 ```
 
+```text title="Expected output (vendor documentation examples)"
+qoperation drbackup returns the DR backup job ID:
+175
 
-```text title="Expected output"
-CommServe database backup initiated successfully.
-Backup job ID: 123456
-Backup destination: /commvault/backup/db_backup_20240115_143022.bkp
-Estimated time: 45 minutes
-
-Configuration changes committed successfully.
-Commit ID: cv_commit_20240115_143022
-Changes applied to all MediaAgents.
-
-Service Name                          Status          PID
-CommServe                             Running         2847
-EventManager                          Running         3102
-CVD                                   Running         3156
-MediaAgent                            Running         3201
-GxEvMgrC                              Running         3245
-
-License Usage Report
-License Type              Total Seats    Used Seats    Expiry Date
-CommServe                 100            87            2025-06-30
-MediaAgent                 50            48            2025-06-30
-Backup Exec               25            12            2025-03-15
+commvault -all list:
+| Service   | PID  | Description                      |
+| cvd       | 3826 | Commvault Communications Service |
+| ClMgrS    | 3824 | Commvault Client Event Manager   |
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `qsystem: command not found` | Ensure the CommVault installation directory is in your PATH or source the environment setup script (typically `. /opt/commvault/base/setenv.sh`). |
-    | `Error: Cannot commit changes - pending validation errors detected` | Review pending configuration changes with `qlist pendingchanges` and resolve validation issues before running `qcommit`. |
-    | `License limit exceeded for MediaAgent` | Purchase additional MediaAgent licenses or deactivate unused agents to free up license seats. |
+On Windows, view and restart services from **Commvault > Process Manager**
+([Viewing Services on Windows](https://documentation.commvault.com/v11/software/viewing_services_on_windows.html)).
+Sources: [qoperation drbackup](https://documentation.commvault.com/11.46/commcell-console/qoperation_drbackup.html),
+[Commands to Control Services on UNIX Clients](https://documentation.commvault.com/11.46/commcell-console/commands_to_control_services_on_unix_clients.html).
+
 ---
 
 ## REST API
 
-All operations are also available via REST API for automation.
+Most operations are also available via the REST API. Since Platform Release 2024E,
+`webconsole/api` calls are directed to `commandcenter/api`
+([Available Web Services](https://documentation.commvault.com/11.40/software/available_web_services_for_rest_api.html)).
 
 ```bash
-# Authenticate and get token
-curl -X POST "https://<CommServe>/webconsole/api/Login" \
+# Authenticate and get a token (password must be Base64 UTF-8 encoded)
+curl -X POST "https://<CommandCenterHost>/commandcenter/api/Login" \
+  -H "Accept: application/json" \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"<password>","domain":""}'
+  -d '{"username":"admin","password":"<base64-password>"}'
 
 # List all clients
-curl -X GET "https://<CommServe>/webconsole/api/Client" \
+curl -X GET "https://<CommandCenterHost>/commandcenter/api/Client" \
+  -H "Accept: application/json" \
   -H "Authtoken: <token>"
 
 # List active jobs
-curl -X GET "https://<CommServe>/webconsole/api/Job?jobFilter=Active" \
+curl -X GET "https://<CommandCenterHost>/commandcenter/api/Job?jobCategory=Active" \
+  -H "Accept: application/json" \
   -H "Authtoken: <token>"
 ```
 
-
 ```text title="Expected output"
-{"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9eyJleHAiOjE3MDk4MzIwMDB9","userId":1,"userName":"admin"}
-{"clients":[{"clientId":2,"clientName":"fileserver-01.corp.local","hostName":"192.168.1.45","osType":"Windows","lastBackupTime":1709745600},{"clientId":3,"clientName":"db-server-prod.corp.local","hostName":"192.168.1.67","osType":"Linux","lastBackupTime":1709829120},{"clientId":5,"clientName":"exchange-01.corp.local","hostName":"192.168.1.89","osType":"Windows","lastBackupTime":1709658900}],"totalClients":3}
-{"jobs":[{"jobId":12847,"jobType":"Backup","clientName":"fileserver-01.corp.local","status":"Running","percentComplete":67,"startTime":1709831400},{"jobId":12851,"jobType":"Restore","clientName":"db-server-prod.corp.local","status":"Running","percentComplete":34,"startTime":1709831680}],"totalJobs":2}
+Output varies; see https://documentation.commvault.com/11.46/software/rest_api_authentication_post_login.html
+The Login response includes a "token" value (it starts with "QSDK "); send it in the
+Authtoken header of every later request. The token expires after 30 minutes of inactivity.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `{"error":{"errorCode":401,"errorMessage":"Invalid credentials"}}` | Verify the username, password, and domain are correct in the login request. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl to skip SSL verification, or configure proper CA certificates for the CommServe HTTPS endpoint. |
-    | `{"error":{"errorCode":403,"errorMessage":"Invalid or expired token"}}` | Re-authenticate to obtain a fresh token, as the previous token has expired or is malformed. |
+!!! note "Verified parameters"
+    `GET /Job` takes `jobCategory` (Active, Finished, All) and `jobFilter` (job type, for
+    example `backup,restore`); see
+    [REST API - GET Job](https://documentation.commvault.com/11.40/commcell-console/rest_api_get_job.html)
+    and [REST API - GET Client](https://documentation.commvault.com/11.40/commcell-console/rest_api_get_client.html).
+
 ---
 
 ## Verify

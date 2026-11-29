@@ -9,7 +9,7 @@ description: "Veeam Backup & Replication architecture — Backup Server manages 
 <div class="kb-summary">
 Veeam Backup & Replication architecture — Backup Server manages scheduling, Proxies handle data movement via VADP or agent, and SOBR provides tiered storage with immutable object offload.
 
-*Applies to: Veeam Backup & Replication 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
 ![Veeam — Architecture — Diagram](../../../../assets/backup-veeam-architecture-diagram.svg)

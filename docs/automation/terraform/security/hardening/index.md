@@ -9,7 +9,7 @@ description: "Hardening reference covering Security Scanning Pipeline, Dependenc
 <div class="kb-summary">
 Hardening reference covering Security Scanning Pipeline, Dependency and Provider Security, Hardening Checklist.
 
-*Applies to: Terraform 1.x*
+*Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
 </div>
 
 ```d2
@@ -25,7 +25,7 @@ dependency_and_provider_security -> hardening_checklist: hardens
 
 ## Before you begin
 
-- **Access:** Provider credentials configured (`terraform login` or env vars)
+- **Access:** Provider credentials configured (env vars or credential files; `terraform login` only stores an HCP Terraform / Terraform Enterprise API token)
 - **Change management:** security changes require CAB approval in most environments
 - **Rollback plan:** document current state before any security control change
 - **Testing:** validate in a non-production environment first where possible
@@ -70,50 +70,24 @@ git diff .terraform.lock.hcl
 
 # Verify provider checksums after init
 cat .terraform.lock.hcl | grep -A5 "provider"
+```
 
-# Use version constraints to limit provider versions
-# versions.tf
+```text title="Expected output"
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/providers/lock
+providers lock reports what it fetched and whether each package was signed, then updates .terraform.lock.hcl; each lock entry lists version, constraints and hashes.
+```
+
+```hcl
+# versions.tf — use version constraints to limit provider versions
 terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.0"   # allows patch updates only within 5.x
+      version = "~> 5.0"   # allows any 5.x (5.0 and later minor releases), not 6.0
     }
   }
   required_version = ">= 1.5.0"
 }
-```
-
-
-```text title="Expected output"
-# Lock provider versions to prevent unexpected upgrades
-Terraform will lock provider versions in .terraform.lock.hcl
-
-# Review the lock file for unexpected version changes
-diff --git a/.terraform.lock.hcl b/.terraform.lock.hcl
-index 4a2c8f1..9e3d5c2 100644
---- a/.terraform.lock.hcl
-+++ b/.terraform.lock.hcl
-@@ -1,6 +1,6 @@
- # This file is maintained automatically by "terraform init".
- # Manual edits may be lost in a future update.
--provider "registry.terraform.io/hashicorp/aws" {
-+provider "registry.terraform.io/hashicorp/aws" {
-   version     = "5.42.0"
--  constraints = "~> 5.0"
-+  constraints = "~> 5.1"
-
-# Verify provider checksums after init
-provider "registry.terraform.io/hashicorp/aws" {
-  version     = "5.42.0"
-  constraints = "~> 5.0"
-  hashes = [
-    "h1:lfGEkp3fvJ8UTnxYv+8RINN4Cjxc8C8+Tnc8LExPHE=",
-    "h1:mV7g+8n6DTT9vxJ8xfewKM8P7hvto2nQoAZMHBFAZ4=",
-  ]
-}
-
-(no output — command completes silently)
 ```
 
 !!! warning "Common errors"
@@ -125,7 +99,7 @@ provider "registry.terraform.io/hashicorp/aws" {
 
 | Area | Practice |
 |---|---|
-| Static analysis | Run `tfsec` or `checkov` in CI before every plan |
+| Static analysis | Run `trivy config .` (tfsec's successor, per https://github.com/aquasecurity/tfsec), `tfsec` or `checkov` in CI before every plan |
 | Policy enforcement | Use Sentinel or OPA to enforce tagging and compliance rules |
 | Provider versions | Lock with `terraform providers lock`; review changes in PRs |
 | Sensitive outputs | Mark with `sensitive = true`; review plan output for exposed secrets |

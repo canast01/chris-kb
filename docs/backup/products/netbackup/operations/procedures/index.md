@@ -9,7 +9,7 @@ description: "NetBackup operational procedures: creating and tuning backup polic
 <div class="kb-summary">
 NetBackup operational procedures: creating and tuning backup policies, storage unit configuration, schedule management, and deduplication pool maintenance.
 
-*Applies to: NetBackup 10.x*
+*Applies to: NetBackup 11.x (commands checked against the 11.2 Commands Reference Guide)*
 </div>
 
 ```d2
@@ -83,22 +83,15 @@ Add known issues here as they come up.
 
 ## Run an Ad-Hoc Backup
 
-`bpbackup -p <policy> -s <schedule> -c <client>` or Admin Console → Client Backups → Manual Backup.
+`bpbackup -i -p <policy> -h <client> -s <schedule>` starts an immediate manual backup of a client in a policy (or use **Backup now** for the policy in the web UI).
 
 ```bash
-bpbackup -p <policy> -s <schedule> -c <client>
+bpbackup -i -p <policy> -h <client> -s <schedule>
 ```
 
 
 ```text title="Expected output"
-bpbackup: initiating backup for policy 'weekly_full' schedule 'full_backup' client 'prod-db-01.corp.local'
-backup session id: 20240115_093847_a7f2c1e9
-connecting to master server: netbackup-master.corp.local (192.168.1.50)
-client authentication successful
-starting backup job...
-job id: 12847
-backup started at 2024-01-15 09:38:47
-estimated completion time: 2 hours 15 minutes
+Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14659534-172138819
 ```
 
 !!! warning "Common errors"
@@ -106,28 +99,18 @@ estimated completion time: 2 hours 15 minutes
     |---|---|
     | `bpbackup: policy '<policy>' not found` | Verify the policy name exists in NetBackup Admin Console or use `bppllist` to list available policies. |
     | `bpbackup: client '<client>' is not associated with policy '<policy>'` | Add the client to the policy's client list in NetBackup Admin Console or verify the client hostname matches exactly (case-sensitive). |
-    | `bpbackup: cannot connect to master server` | Ensure the NetBackup master server is running and reachable; check network connectivity and verify the master hostname in `/etc/netbackup/bp.conf`. |
+    | `bpbackup: cannot connect to master server` | Ensure the NetBackup primary server is running and reachable; check network connectivity and verify the `SERVER` entries in `/usr/openv/netbackup/bp.conf`. |
 ## Restore Files (bprestore)
 
-`bprestore -C <client> -p <policy> -s <schedule> -t <start-time> -T <end-time> <file-list>` — restores to original path.
+`bprestore -C <client> -p <policy> -s <start-date> -e <end-date> <file-list>` — restores to the original path (`-s`/`-e` bound the backup date range).
 
 ```bash
-bprestore -C <client> -p <policy> -s <schedule> -t <start-time> -T <end-time> <file-list>
+bprestore -C <client> -p <policy> -s <start-date> -e <end-date> <file-list>
 ```
 
 
 ```text title="Expected output"
-bprestore: restoring files from policy 'PROD_DAILY' schedule 'Full' for client 'web-srv-01.corp.local'
-bprestore: connecting to master server 'nbmaster.corp.local'...
-bprestore: session ID: 47a8c2f1-9d3e-4b21-8f6c-2e1a9b7d4c5f
-bprestore: searching backup images between 2024-01-15 08:00:00 and 2024-01-15 20:00:00
-bprestore: found 3 matching backup images
-bprestore: restoring 247 files (18.4 GB) to /data/restore
-bprestore: restore job 12847 submitted
-bprestore: job status: ACTIVE
-bprestore: 45% complete - 8.3 GB restored
-bprestore: restore job 12847 completed successfully
-bprestore: 247 files restored, 0 failed, 0 skipped
+Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14666184-172138819
 ```
 
 !!! warning "Common errors"
@@ -138,54 +121,24 @@ bprestore: 247 files restored, 0 failed, 0 skipped
     | `bprestore: no backup images found for the specified time range` | Confirm that backups actually ran during the specified time window by checking the NetBackup Activity Monitor or job logs. |
 ## Check Job Status
 
-`bpdbjobs -summary` for counts; `bpdbjobs -jobid <id> -L` for detail; `bperror -backstat -hoursago 24` for errors.
+`bpdbjobs -summary` for counts; `bpdbjobs -report -jobid <id> -all_columns` for detail; `bperror -backstat -hoursago 24` for errors.
 
 ```bash
 bpdbjobs -summary
-bpdbjobs -jobid <id> -L
+bpdbjobs -report -jobid <id> -all_columns
 bperror -backstat -hoursago 24
 ```
 
 
 ```text title="Expected output"
-bpdbjobs -summary
-Job ID    Policy Name          Client Name          Status    Elapsed Time
-12345     PROD_DB_BACKUP       db-server-01.corp    COMPLETED 00:45:23
-12346     PROD_DB_BACKUP       db-server-02.corp    COMPLETED 00:52:18
-12347     FILE_BACKUP          file-srv-03.corp     COMPLETED 01:12:45
-12348     PROD_DB_BACKUP       db-server-01.corp    FAILED    00:38:12
-12349     INCREMENTAL_BACKUP   db-server-02.corp    ACTIVE    00:15:33
-
-bpdbjobs -jobid 12348 -L
-Job ID: 12348
-Policy Name: PROD_DB_BACKUP
-Client Name: db-server-01.corp
-Status: FAILED
-Start Time: 2024-01-15 22:30:15
-End Time: 2024-01-15 23:08:27
-Elapsed Time: 00:38:12
-Bytes Backed Up: 847362560
-Files Backed Up: 15847
-Error Code: 12
-Error Message: Cannot open file for reading
-
-bperror -backstat -hoursago 24
-Backup Status Report - Last 24 Hours
-Host: netbackup-master-01
-Report Time: 2024-01-16 10:45:22 UTC
-Total Jobs: 18
-Successful: 15
-Failed: 2
-Incomplete: 1
-Warnings: 3
+Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14660746-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14661397-172138819
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `bpdbjobs: command not found` | Ensure the NetBackup client or master server is installed and /usr/openv/netbackup/bin is in your PATH. |
-    | `Error Code: 12 - Cannot open file for reading` | Verify file permissions on the backup source and ensure the NetBackup client process has read access to all backup paths. |
-    | `bperror: invalid option -- 'b'` | Use correct bperror syntax; try `bperror -backstat -hoursago 24` or check NetBackup version documentation for supported flags. |
+    | Status 12 (`file open failed`) | Verify file permissions on the backup source and ensure the NetBackup client process has read access to all backup paths. |
 ## Expire a Backup Image
 
 `bpexpdate -backupid <id> -d 0` — marks image expired; storage reclaimed at next image cleanup.
@@ -196,174 +149,112 @@ bpexpdate -backupid <id> -d 0
 
 
 ```text title="Expected output"
-Expiration date for backup ID 01a2b3c4d5e6f7g8h9i0j1k2 has been set to 0 days (immediate expiration).
-Backup will be eligible for deletion on the next retention cleanup cycle.
+Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14661605-172138819
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `bpexpdate: invalid backup ID format` | Verify the backup ID exists and is in the correct format by running `bplist -backupid <id>` first. |
+    | `bpexpdate: invalid backup ID format` | Verify the backup ID exists and is in the correct format by running `bpimagelist -backupid <id>` first. |
     | `bpexpdate: insufficient permissions` | Run the command as root or a user with NetBackup administrative privileges. |
 ## Import a Backup from Tape (Catalog Recovery)
 
-`bpimport -create_db_info -Bidfile <bidfile>` — imports catalog info from tape without restoring data.
+Phase 1: `bpimport -create_db_info -id <media_id>` reads the media and creates catalog information; Phase 2: `bpimport -Bidfile <bidfile>` imports the selected images.
 
 ```bash
-bpimport -create_db_info -Bidfile <bidfile>
+# Phase 1 - read the media and build catalog information
+bpimport -create_db_info -id <media_id>
+
+# Phase 2 - import the images listed in a backup ID file
+bpimport -Bidfile <bidfile>
 ```
 
 
 ```text title="Expected output"
-NetBackup Import Utility
-Version 10.2.1.5
-Copyright (c) 2023 Veritas Technologies LLC
-
-Processing bidfile: /opt/veritas/netbackup/bin/bidfile_prod_20240115.txt
-Reading database configuration...
-Importing 47 backup policies...
-Importing 12 storage units...
-Importing 8 media servers...
-Creating database schema...
-Validating policy definitions...
-Import completed successfully
-Total policies imported: 47
-Total storage units imported: 12
-Total media servers imported: 8
-Database initialization complete.
+Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14662768-172138819
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `bpimport: ERR - Cannot open bidfile: No such file or directory` | Verify the bidfile path is correct and the file exists with `ls -l <bidfile>`. |
-    | `bpimport: ERR - Invalid bidfile format at line 23` | Check the bidfile syntax against the NetBackup documentation and ensure all required fields are present and properly formatted. |
-    | `bpimport: ERR - Database connection failed: Permission denied` | Ensure the user running bpimport has root or nbadmin privileges and the NetBackup database service is running. |
 ## Manage Tape Media
 
-`vmupdate -rt TLD -rn <drive>` — update tape inventory; `vmchange -res <media-id>` — move media between pools.
+`vmupdate -rt tld -rn <robot_number>` — inventory a robot and update the volume configuration; `vmchange -p <pool_number> -m <media_id>` — move media to another volume pool.
 
 ```bash
-# Update tape inventory
-vmupdate -rt TLD -rn <drive>
+# Inventory a TLD robot and update the volume configuration
+vmupdate -rt tld -rn <robot_number>
 
-# Move media between pools
-vmchange -res <media-id>
+# Move media to another volume pool (pool index from vmpool -listall)
+vmchange -p <pool_number> -m <media_id>
 ```
 
 
 ```text title="Expected output"
-vmupdate -rt TLD -rn drive01
-Updating tape inventory for drive01...
-Drive Status: READY
-Media Count: 247
-Last Updated: 2024-01-15 14:32:18 UTC
-Inventory sync completed successfully.
-
-vmchange -res MED000847392
-Moving media MED000847392 to target pool...
-Source Pool: SCRATCH
-Destination Pool: PRODUCTION
-Media Status: AVAILABLE
-Move operation completed. Media now in PRODUCTION pool.
+Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14674674-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14673657-172138819
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `vmupdate: error: Drive <drive> not found or offline` | Verify the drive name with `vmquery -dr` and ensure the drive is online and accessible. |
+    | `vmupdate` cannot reach the robot | Confirm the robot number and type with `tpconfig -d` and that the robot is up. |
     | `vmchange: error: Media <media-id> is in use or locked` | Wait for any active backup jobs to complete or check media status with `vmquery -m <media-id>` before attempting the move. |
 ## Configure a New Policy
 
-`bppolicynew <policy-name>` → `bpplclients -add <client> <hardware> <OS> <policy>` → `bpplsched -add <policy> <sched-type>`.
+`bppolicynew <policy-name>` → `bpplclients <policy-name> -add <client> <hardware> <os>` → `bpplsched <policy-name> -add <sched_label> -st <FULL|INCR|CINC>`.
 
 ```bash
 bppolicynew <policy-name>
-bpplclients -add <client> <hardware> <OS> <policy>
-bpplsched -add <policy> <sched-type>
+bpplclients <policy-name> -add <client> <hardware> <os>
+bpplsched <policy-name> -add <sched_label> -st FULL
 ```
 
 
 ```text title="Expected output"
-Policy <policy-name> created successfully
-Client <client> added to policy <policy-name>
-Schedule added to policy <policy-name>
+Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14665633-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14664482-172138819 and https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14665154-172138819
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `bppolicynew: policy <policy-name> already exists` | Use a unique policy name or delete the existing policy with `bppolicynew -delete <policy-name>` first. |
+    | `bppolicynew: policy <policy-name> already exists` | Use a unique policy name or delete the existing policy with `bppldelete <policy-name>` first. |
     | `bpplclients: client <client> not found in NetBackup client list` | Verify the client hostname is registered in NetBackup and reachable via DNS or add it to the master server's hosts file. |
-    | `bpplsched: invalid schedule type <sched-type>` | Use a valid schedule type such as `Full`, `Incremental`, or `Differential`. |
+    | `bpplsched: invalid schedule type <sched-type>` | Use a valid `-st` value: `FULL`, `INCR` (differential incremental), `CINC` (cumulative incremental), `TLOG`, `UBAK` or `UARC`. |
 ## Check MSDP Dedup Pool Health
 
-`nbdevquery -listdp -U` — check used/free capacity and dedup ratio; `crcontrol --dsstat` — dedup store detail.
+`nbdevquery -listdp -U` — check disk pool capacity and usage; `/usr/openv/pdde/pdcr/bin/crcontrol --dsstat` — MSDP storage usage detail (run on the MSDP storage server).
 
 ```bash
 nbdevquery -listdp -U
-crcontrol --dsstat
+/usr/openv/pdde/pdcr/bin/crcontrol --dsstat
 ```
 
 
 ```text title="Expected output"
-Device Type                    Device Name              Media Type
------------------------------  ----------------------  ----------
-PureDisk                       pd-vault-01.corp.local  DISK
-PureDisk                       pd-vault-02.corp.local  DISK
-Symantec Backup Exec           sbe-storage-01          DISK
-TurboStore                      ts-primary-01           DISK
-Quantum DXi                     dxi-dedup-01            DISK
-
-Disaster Recovery Status Report
-================================
-Cluster Name: netbackup-dr-cluster
-Status: HEALTHY
-Last Sync: 2024-01-15 14:32:18 UTC
-Replication Lag: 0.2 seconds
-Primary Node: nbmaster-01.internal (192.168.1.45)
-Secondary Node: nbmaster-02.internal (192.168.1.46)
-Failover Ready: YES
+Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v14669537-172138819 and https://docs.cohesity.com/docs/netbackup/11.0/25074086-168257404-0/v33187953-168257404
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `nbdevquery: command not found` | Ensure NetBackup client is installed and /usr/openv/netbackup/bin is in your PATH, or run with full path `/usr/openv/netbackup/bin/nbdevquery`. |
-    | `crcontrol: error: unable to connect to cluster daemon on localhost:13224` | Verify the NetBackup cluster resource daemon is running with `crctl status` and restart it with `crctl start` if needed. |
+    | `crcontrol` cannot connect to the deduplication engine | Run it on the MSDP storage server and confirm the deduplication services (`spoold`, `spad`) are running with `bpps -x`. |
 ## Collect Debug Logs for Support
 
-`vxlogcfg -a -p 51216 -o 6 && nbpemreq -due` — enable verbose logging; `tar czf /tmp/nbu-logs.tgz /usr/openv/netbackup/logs/` — collect.
+`vxlogcfg -a --prodid 51216 --orgid Default -s DebugLevel=1 DiagnosticLevel=6` — raise unified logging levels; `tar czf /tmp/nbu-logs.tgz /usr/openv/netbackup/logs/` — collect legacy logs (prefer `nbsu` for support cases).
 
 ```bash
-vxlogcfg -a -p 51216 -o 6 && nbpemreq -due
+vxlogcfg -a --prodid 51216 --orgid Default -s DebugLevel=1 DiagnosticLevel=6
 tar czf /tmp/nbu-logs.tgz /usr/openv/netbackup/logs/
 ```
 
 
 ```text title="Expected output"
-Logging configured for port 51216 with verbosity level 6
-EMM request processed successfully
-tar: removing leading '/' from member names
-./usr/openv/netbackup/logs/
-./usr/openv/netbackup/logs/bprd/
-./usr/openv/netbackup/logs/bprd/bprd.log
-./usr/openv/netbackup/logs/bprd/bprd-20240115.log
-./usr/openv/netbackup/logs/nbpem/
-./usr/openv/netbackup/logs/nbpem/nbpem.log
-./usr/openv/netbackup/logs/nbpem/nbpem-20240115.log
-./usr/openv/netbackup/logs/bptm/
-./usr/openv/netbackup/logs/bptm/bptm.log
-...
-/tmp/nbu-logs.tgz created successfully (287MB)
+Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2.0.1/86063237-173772185-0/v40601087-173772185
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `vxlogcfg: command not found` | Ensure NetBackup is installed and /usr/openv/netbackup/bin is in your PATH, or use the full path `/usr/openv/netbackup/bin/vxlogcfg`. |
+    | `vxlogcfg: command not found` | Use the full path `/usr/openv/netbackup/bin/vxlogcfg`. |
     | `tar: /usr/openv/netbackup/logs/: Cannot open: Permission denied` | Run the command with `sudo` or as the root user, since NetBackup log directories typically require elevated privileges. |
-    | `nbpemreq: command not found` | Verify NetBackup EMM service is running with `nbpemreq -list` or check that `/usr/openv/netbackup/bin` is in PATH. |
 ---
 
 ## Verify

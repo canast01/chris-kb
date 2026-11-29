@@ -11,7 +11,7 @@ description: "EVS architecture: bare-metal EC2 instances running VCF, VPC-native
 <div class="kb-summary">
 EVS architecture: bare-metal EC2 instances running VCF, VPC-native networking, vSAN HCI storage, NSX-T overlay, and on-premises connectivity via Direct Connect or HCX.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 
 ![Amazon EVS — Architecture — Diagram](../../../../assets/cloud-aws-evs-architecture-diagram.svg)

@@ -9,7 +9,7 @@ description: "General-purpose PowerShell automation patterns — ITSM scripts fo
 <div class="kb-summary">
 General-purpose PowerShell automation patterns — ITSM scripts for daily checks, incident triage, change management, and health validation. Platform-specific scripts live with their product sections.
 
-*Applies to: PowerShell 7.x*
+*Applies to: PowerShell 7.6 (LTS) and 7.7*
 </div>
 
 See also:
@@ -65,7 +65,7 @@ function Check($label, $result) {
 Write-Host "=== PowerShell Daily Check — $(Get-Date) ==="
 
 # Module checks
-Check "VMware.PowerCLI installed"   (Get-Module VMware.PowerCLI -ListAvailable)
+Check "VCF.PowerCLI installed"   (Get-Module VCF.PowerCLI -ListAvailable)
 Check "Az module installed"          (Get-Module Az -ListAvailable)
 Check "Posh-SSH installed"           (Get-Module Posh-SSH -ListAvailable)
 
@@ -172,7 +172,7 @@ param(
     [Parameter(Mandatory)]
     [string]$ScriptPath,
 
-    [string[]]$RequiredModules = @("Az", "Posh-SSH", "VMware.PowerCLI"),
+    [string[]]$RequiredModules = @("Az", "Posh-SSH", "VCF.PowerCLI"),
     [string[]]$TargetHosts     = @("vcenter.local", "192.168.1.100")
 )
 
@@ -329,7 +329,7 @@ Lightweight scheduled health check reporting PS version, key module inventory wi
 
 $LogDir     = $env:LOG_DIR ?? "C:\Logs"
 $InfraHosts = @("vcenter.local", "192.168.1.100")   # Adjust to your environment
-$KeyModules = @("VMware.PowerCLI", "Az", "Posh-SSH")
+$KeyModules = @("VCF.PowerCLI", "Az", "Posh-SSH")
 $Status     = 0   # 0=OK  1=WARN  2=CRIT
 
 function Warn  { if ($script:Status -lt 1) { $script:Status = 1 } }

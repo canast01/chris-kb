@@ -9,7 +9,7 @@ description: "Hardening reference covering NetBackup Security Architecture, Fire
 <div class="kb-summary">
 Hardening reference covering NetBackup Security Architecture, Firewall Ports.
 
-*Applies to: NetBackup 10.x*
+*Applies to: NetBackup 11.x*
 </div>
 
 ```d2
@@ -32,16 +32,17 @@ netbackup_security_architecture -> firewall_ports: hardens
 
 ## NetBackup Security Architecture
 
-Forward to SIEM: configure `nblog` syslog output or use a log shipper agent pointing to `/usr/openv/netbackup/logs/audit/`.
+Forward to SIEM: export NetBackup audit records (for example with `nbauditreport`) and ship them with your log forwarder. See the [Security and Encryption Guide](https://docs.cohesity.com/docs/netbackup/11.2.0.1/21733320-173772184-0).
 
 ## Firewall Ports
 
 | Source | Destination | Port | Purpose |
 |---|---|---|---|
-| Master | Media, Clients | 13724, 13782 | bpcd, bpbrm |
-| Clients | Master | 1556 | vnetd |
+| Primary | Media, Clients | 1556 (13724 with Resilient Network) | PBX (vnetd) |
+| Clients | Primary | 1556 (13724 with Resilient Network) | PBX (vnetd) |
 | OpsCenter | Master | 1556 | Reporting |
-| Admin workstation | Admin Console | 1556 | Management |
+| Admin workstation | Primary (web UI / API) | 443 | NBWMC |
+| Java console host | Primary | 1556, 13724 | PBX, vnetd |
 
 ---
 

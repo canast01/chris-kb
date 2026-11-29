@@ -71,10 +71,14 @@ permissions:
   packages: write       # only for container image publish
 ```
 ```bash
-## Set default token permissions at org level
-gh api --method PATCH orgs/ORG \
-  -f members_can_create_repositories=false \
-  --field default_workflow_permissions=read
+## Set default GITHUB_TOKEN permissions at org level (returns 204 No Content)
+gh api --method PUT orgs/ORG/actions/permissions/workflow \
+  -f default_workflow_permissions=read \
+  -F can_approve_pull_request_reviews=false
+```
+
+```text title="Expected output"
+(no output — the endpoint returns 204 No Content); see https://docs.github.com/en/rest/actions/permissions
 ```
 ```yaml
 ## Restrict which workflows can use self-hosted runners
@@ -100,15 +104,13 @@ useradd -r -s /sbin/nologin -m -d /home/github-runner github-runner
 ./config.sh --ephemeral ...
 ## Prevents state accumulation between jobs
 
-## Restrict runner network access (only allow required endpoints)
-## github.com, api.github.com, objects.githubusercontent.com, *.actions.githubusercontent.com
+## Restrict runner network access (only allow required endpoints; full list by function in the docs)
+## essential: github.com, api.github.com, *.actions.githubusercontent.com
+## actions download: codeload.github.com; logs/artifacts/caches: results-receiver.actions.githubusercontent.com, *.blob.core.windows.net
 ```
 
 ```text title="Expected output"
-useradd: warning: home directory '/home/github-runner' already exists and is not empty
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
+Output varies; see https://docs.github.com/en/actions/reference/runners/self-hosted-runners
 ```
 
 !!! warning "Common errors"
@@ -127,26 +129,7 @@ gh api repos/ORG/REPO/secret-scanning/alerts | jq '.[] | {state, secret_type, ht
 ```
 
 ```text title="Expected output"
-{
-  "state": "open",
-  "secret_type": "github_pat",
-  "html_url": "https://github.com/ORG/REPO/security/secret-scanning/1"
-}
-{
-  "state": "open",
-  "secret_type": "slack_bot_token",
-  "html_url": "https://github.com/ORG/REPO/security/secret-scanning/2"
-}
-{
-  "state": "resolved",
-  "secret_type": "aws_access_key",
-  "html_url": "https://github.com/ORG/REPO/security/secret-scanning/3"
-}
-{
-  "state": "open",
-  "secret_type": "private_key",
-  "html_url": "https://github.com/ORG/REPO/security/secret-scanning/4"
-}
+PATCH prints the updated repository object; the alert list prints one {state, secret_type, html_url} object per alert (state is open or resolved); see https://docs.github.com/en/rest/secret-scanning/secret-scanning
 ```
 
 !!! warning "Common errors"
@@ -156,17 +139,22 @@ gh api repos/ORG/REPO/secret-scanning/alerts | jq '.[] | {state, secret_type, ht
     | `jq: parse error: Cannot index string with string "state"` | The API returned an error response instead of JSON array; verify the repository exists and secret scanning is enabled with `gh api repos/ORG/REPO | jq '.security_and_analysis'`. |
     | `HTTP 404: Not Found` | Replace `ORG/REPO` with actual organization and repository names, or verify the repository is accessible to the authenticated user. |
 ```bash
-## Org audit log — all Actions-related events
-gh api orgs/ORG/audit-log \
+## Org audit log (GitHub Enterprise Cloud) — all workflows-category events
+## --method GET is required: gh api switches to POST when -f fields are given
+gh api --method GET orgs/ORG/audit-log \
   --paginate \
   -f phrase="action:workflows" \
   -f per_page=100 \
   | jq '.[] | {action, actor, repo, created_at}'
 
-## Filter for secret access events
-gh api orgs/ORG/audit-log \
-  -f phrase="action:org.actions_secret" \
-  | jq '.[] | {action, actor, name: .config.secret_name}'
+## Organization Actions secret changes
+gh api --method GET orgs/ORG/audit-log \
+  -f phrase="action:org.update_actions_secret" \
+  | jq '.[] | {action, actor, created_at}'
+```
+
+```text title="Expected output"
+Output varies; event names include workflows.created_workflow_run, workflows.completed_workflow_run, org.create_actions_secret, org.update_actions_secret, org.remove_actions_secret; see https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/audit-log-events-for-your-organization
 ```
 ```yaml
 ## Mask a dynamically generated value

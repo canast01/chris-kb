@@ -9,7 +9,7 @@ description: "Health Checks reference covering Daily Check Flow, Daily Checklist
 <div class="kb-summary">
 Health Checks reference covering Daily Check Flow, Daily Checklist, Job Monitoring, Validation.
 
-*Applies to: NetBackup 10.x*
+*Applies to: NetBackup 11.x (commands checked against the 11.2 Commands Reference Guide)*
 </div>
 
 ```d2
@@ -48,23 +48,23 @@ Run these commands on the NetBackup Primary Server each morning for a complete h
 
 1. **NBU services status** — confirm all NetBackup daemons/services are running:
    ```bash
-   nbservices
+   bpps -x
    ```
 2. **Job activity summary** — review active and queued job counts:
    ```bash
    bpdbjobs -summary
    ```
-3. **Failed jobs (last 24 h)** — list all failed jobs with detail:
+3. **Backup status (last 24 h)** — review the backup status report for non-zero status codes:
    ```bash
-   bpdbjobs -filter starttime=-24:00:00,status=FAILED -l | head -50
+   bperror -backstat -hoursago 24 -U
    ```
 4. **Media server connectivity** — test connectivity to each media server (repeat per host):
    ```bash
    bptestbpcd -host <media-server>
    ```
-5. **Storage unit status** — confirm all STUs are Online:
+5. **Storage unit configuration** — list all storage units:
    ```bash
-   nbdevquery -liststu -U
+   bpstulist -U
    ```
 6. **MSDP pool status** — check dedup pool free space:
    ```bash
@@ -72,21 +72,17 @@ Run these commands on the NetBackup Primary Server each morning for a complete h
    ```
 7. **Client connectivity sample** — spot-check critical clients (repeat per host):
    ```bash
-   bptestbpcd -host <client>
+   bptestbpcd -client <client>
    ```
-8. **Catalog backup recency** — confirm catalog was backed up recently:
+8. **Catalog backup recency** — confirm the catalog policy wrote an image in the last 24 h:
    ```bash
-   bpbackupdb -h <primary-server> -l | head -5
+   bpimagelist -hoursago 24 -policy <catalog-policy> -U
    ```
-9. **Policy compliance** — verify a critical policy completed successfully in the last 24 h:
+9. **Policy compliance** — verify a critical policy wrote backup images in the last 24 h:
    ```bash
-   bpdbjobs -filter policy=<critical-policy>,starttime=-24:00:00 -l
+   bpimagelist -hoursago 24 -policy <critical-policy> -U
    ```
-10. **License check** — confirm licence keys are valid and not expired:
-    ```bash
-    nbdevconfig -listconfig | grep -i license
-    ```
-    Or check Admin Console → Host Properties → License Keys.
+10. **License check** — confirm licensing status in the NetBackup web UI.
 
 ## Daily Check Flow
 
@@ -94,16 +90,16 @@ Run these commands on the NetBackup Primary Server each morning for a complete h
 
 Run these checks each morning to confirm a healthy NetBackup environment.
 
-- [ ] `bpjobs -summary` — review totals; zero failed is the target
-- [ ] `bpdbjobs -report -failed -hoursago 24` — investigate each failure
+- [ ] `bpdbjobs -summary` — review totals; zero failed is the target
+- [ ] `bperror -backstat -hoursago 24 -U` — investigate each non-zero status
 - [ ] Confirm catalog backup job completed successfully
-- [ ] `bpstulist` — check `Total Capacity` vs `Free Space` on all disk STUs
+- [ ] `nbdevquery -listdp -U` — check used vs available capacity on all disk pools
 - [ ] `nbemmcmd -listhosts` — verify all media servers are registered and reachable
 - [ ] OpsCenter / Admin Console — review any active alerts
 
 **Weekly**
 
-- Verify tape media inventory if tape library in use (`tpconfig -d`, `vmquery -b`)
+- Verify tape media inventory if tape library in use (`tpconfig -d`, `vmquery -a -b`)
 - Review policy schedule calendar for upcoming full backup windows
 - Confirm deduplication ratio on OST storage units (Data Domain DDOS UI)
 

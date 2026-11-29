@@ -6,61 +6,36 @@ tags:
 # NetBackup — Authentication
 
 ```bash
-# List all certificates in the NetBackup CA
+# Show the NetBackup CA certificate details
 nbcertcmd -listCACertDetails
 
-# Re-issue client certificate (if expired or lost)
-nbcertcmd -getCertificate -server <master_server> -force
+# Re-issue this host's NetBackup host ID certificate (if expired or lost)
+nbcertcmd -getCertificate -server <primary_server> -force
 
-# Check certificate expiry across all clients
-nbcertcmd -listCerts | grep -E "Host|Expiry"
+# Show this host's certificate details, including expiry
+nbcertcmd -listCertDetails
 ```
 
-
 ```text title="Expected output"
-Certificate Authority Details:
-  CA Name: NetBackup_CA
-  CA Certificate: /usr/openv/var/security/cacert.pem
-  Issued Certificates: 47
-  CA Expiry Date: 2026-03-15 14:22:33 UTC
-  Fingerprint: A7:3F:9E:2C:B1:D4:6A:8F:E9:5C:12:7B:4D:9A:C3:E6
-
-Host: nbmaster01.corp.local
-  Certificate Status: Valid
-  Expiry Date: 2025-09-12 08:45:22 UTC
-  Issued: 2023-09-12 08:45:22 UTC
-
-Host: nbclient-prod-02
-  Certificate Status: Valid
-  Expiry Date: 2024-11-30 16:33:18 UTC
-  Issued: 2022-11-30 16:33:18 UTC
-
-Host: nbclient-backup-05
-  Certificate Status: Expired
-  Expiry Date: 2024-06-22 12:10:05 UTC
-  Issued: 2022-06-22 12:10:05 UTC
-...
+Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v119989639-172138819
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `nbcertcmd: command not found` | Ensure NetBackup is installed and /usr/openv/bin is in your PATH, or use the full path /usr/openv/bin/nbcertcmd. |
-    | `Error: Unable to connect to master server <master_server>` | Verify the master server hostname/IP is correct, the NetBackup daemons are running, and network connectivity exists on port 13782. |
-    | `Error: Certificate request failed - Host already has valid certificate` | Remove the -force flag if you only want to renew expired certificates, or use -force only when intentionally replacing an active certificate. |
+    | `nbcertcmd: command not found` | Use the full path `/usr/openv/netbackup/bin/nbcertcmd`. |
+    | `Error: Unable to connect to master server <master_server>` | Verify the master server hostname/IP is correct, the NetBackup daemons are running, and network connectivity exists on port 1556 (PBX) and 443. |
+    | Host already has a valid certificate | `-force` replaces an existing certificate; omit it unless you intend to replace the certificate (use `nbcertcmd -renewCertificate` to renew). |
 ```bash
-# On each NetBackup host — generate a CSR
-nbcertcmd -createCSR -cn <hostname> -out /tmp/<hostname>.csr
+# On each NetBackup host: configure the external certificate paths first
+# (see the NetBackup Security and Encryption Guide), then enroll with the primary server
+nbcertcmd -enrollCertificate -server <primary_server>
+# Verify the external certificate details
+nbcertcmd -listCertDetails -ECA
+```
 
-# Submit CSR to your CA; retrieve the signed cert and CA chain
-# Install the signed certificate
-nbcertcmd -enrollCertificate \
-  -server <master> \
-  -cert /tmp/<hostname>.crt \
-  -certChain /tmp/ca-chain.pem
-
-# Verify external cert is in use
-nbcertcmd -listCerts -CAType EXTERNAL
+```text title="Expected output"
+Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/15263389-172138819-0/v119989639-172138819 and https://docs.cohesity.com/docs/netbackup/11.2.0.1/21733320-173772184-0
 ```
 
 ```plantuml

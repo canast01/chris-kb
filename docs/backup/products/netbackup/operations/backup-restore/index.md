@@ -9,7 +9,7 @@ description: "Backup & Restore reference covering Purpose, Common checks, Incide
 <div class="kb-summary">
 Backup & Restore reference covering Purpose, Common checks, Incident notes, Change notes, Useful commands and 2 more sections.
 
-*Applies to: NetBackup 10.x*
+*Applies to: NetBackup 11.x*
 </div>
 
 ```plantuml

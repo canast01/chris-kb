@@ -8,7 +8,7 @@ description: "Ansible automation knowledge base covering agentless architecture,
 <div class="kb-summary">
 Ansible automation knowledge base covering agentless architecture, inventory and playbook design, role and collection management, AWX/AAP deployment, and troubleshooting for Linux, Windows, network, and cloud targets.
 
-*Applies to: Ansible 2.x*
+*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 
 <div class="kb-grid kb-grid-3">

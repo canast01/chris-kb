@@ -9,7 +9,7 @@ description: "Recommended reading order for Commvault data protection. Follow th
 <div class="kb-summary">
 Recommended reading order for Commvault data protection. Follow these stages in order to build a complete mental model before working with it in production.
 
-*Applies to: Commvault 11.x*
+*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
 </div>
 
 ```d2
@@ -35,7 +35,7 @@ S4 -> S5
 
 - [How It Works](../architecture/how-it-works/) — CommCell hierarchy: CommServe as the control plane, MediaAgents as data movers, iDataAgents (clients) on protected systems; storage policy defines data path from primary (disk) to secondary (tape/cloud); subclient policies define what is backed up and at what frequency
 - [Design Standards](../architecture/design-standards/) — MediaAgent sizing (streams, network bandwidth, library connections), storage policy copy design (primary, synchronous secondary, selective copy for archive), dedup (SIDB) engine placement, auxiliary copy scheduling for DR compliance
-- [Integrations](../architecture/integrations/) — VMware vCenter integration (VADP), Oracle RMAN, SAP HANA, SQL Server VSS, NetApp SnapProtect for storage snapshot integration, cloud libraries (Azure Blob, S3, Google Cloud), Metallic SaaS option for cloud-managed CommServe
+- [Integrations](../architecture/integrations/) — VMware vCenter integration (VADP), Oracle RMAN, SAP HANA, SQL Server VSS, IntelliSnap for storage snapshot integration, cloud libraries (Azure Blob, S3, Google Cloud), Commvault Cloud (formerly Metallic) SaaS option for cloud-managed CommServe
 
 **Why first**: Commvault's storage policy and subclient model is its most distinctive design concept — operators who skip this stage frequently create misconfigured policies that silently miss data.
 
@@ -86,8 +86,8 @@ S4 -> S5
 **Read**:
 
 - [Common Issues](../troubleshooting/common-issues/) — Backup job failing with network error to MediaAgent, auxiliary copy not completing (library unavailable, SIDB issue), VM restore failing (proxy error, datastore space), dedup database corruption warning
-- [Diagnostics](../troubleshooting/diagnostics/) — CommCell Event Viewer, job detail logs (`/var/log/commvault`), MediaAgent log files, library diagnostic tests, `qscript -f` for CommServe database queries
-- [Escalation](../troubleshooting/escalation/) — Commvault support case process, CommCell support bundle export (GxSupportBundle), Metallic support for SaaS-managed CommServe issues
+- [Diagnostics](../troubleshooting/diagnostics/) — CommCell Event Viewer, job detail logs (`/var/log/commvault`), MediaAgent log files, library diagnostic tests, `qoperation execscript -sn <qscript>` for QScripts
+- [Escalation](../troubleshooting/escalation/) — Commvault support case process, log collection with Send Log Files, Commvault Cloud support for SaaS-managed CommServe issues
 
 **Why last**: Commvault failures almost always trace back to storage policy copy misconfiguration or MediaAgent connectivity — context established by understanding the CommCell architecture in Stage 1.
 

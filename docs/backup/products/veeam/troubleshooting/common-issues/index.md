@@ -11,7 +11,7 @@ description: "Most Veeam job failures fall into a small set of categories: VMwar
 <div class="kb-summary">
 Most Veeam job failures fall into a small set of categories: VMware snapshot issues, repository space problems, proxy connectivity timeouts, and Veeam service instability.
 
-*Applies to: Veeam 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
  The first step for any failure is to open the job statistics view in the console — the task-level error message and reason field usually point to the root cause without needing to open log files.
@@ -53,7 +53,7 @@ B: "Repository full" {shape: rectangle}
 C: "Restore fails — no valid restore point" {shape: rectangle}
 D: "Tape job error" {shape: rectangle}
 A1: "A1" {shape: rectangle}
-A2: "Check proxy TCP 2500-3300 and VMware Tools — see\nTriage Decision Tree" {shape: rectangle}
+A2: "Check data mover TCP 6162/2500-3300 and VMware\nTools — see Triage Decision Tree" {shape: rectangle}
 A3: "Check VSS writer state and quiesce settings on guest" {shape: rectangle}
 B1: "B1" {shape: rectangle}
 B2: "Trigger capacity tier offload manually — see\nRepository Out of Space" {shape: rectangle}
@@ -124,7 +124,7 @@ snapQ -> snapCreate
 snapQ -> snapCommit
 ```
 
-Veeam uses ports 2500–3300 (TCP) for data channel communication between VBR, proxies, and repositories.
+Veeam Data Mover uses TCP 6162, with 2500–3300 as failover, between the backup server, proxies, and repositories ([Ports](https://helpcenter.veeam.com/docs/vbr/userguide/used_ports.html)).
 
 **Check proxy resource exhaustion:** if the proxy CPU or RAM is at capacity, tasks queue and eventually time out. Increase max concurrent tasks or add a proxy.
 
@@ -143,13 +143,7 @@ Get-VBRBackupRepository | Select Name, FriendlyPath, Path,
 **Immediate remediation:**
 
 1. Check if SOBR capacity tier offload is configured and working — manually trigger offload if needed.
-2. Identify large backup chains that can be reduced:
-
-```powershell
-# Find largest backup chains
-Get-VBRBackup | Select JobName, @{N="SizeGB";E={[math]::Round(($_.GetStorageFiles() | Measure-Object -Property Stats -Sum).Sum.DataSize / 1GB, 1)}} | Sort-Object SizeGB -Descending
-```
-
+2. Identify large backup chains in **Home > Backups > Disk** (backup properties show the size of each backup file).
 3. Reduce retention policy on some jobs to free space sooner.
 4. Delete orphaned backup files (Backups → Orphaned → Remove from disk).
 
@@ -161,13 +155,12 @@ Get-VBRBackup | Select JobName, @{N="SizeGB";E={[math]::Round(($_.GetStorageFile
 
 **Check in order:**
 
-1. **Datastore access from recovery proxy** — the proxy needs direct access to the backup repository to mount the NFS datastore used for instant recovery.
+1. **Mount server access to the repository** — the mount server running the vPower NFS Service needs TCP 6162 (2500–3300 failover) to the backup repository, and ESXi needs access to the vPower NFS mount ports on the mount server ([Ports](https://helpcenter.veeam.com/docs/vbr/userguide/used_ports.html)).
 2. **Network configuration of the recovered VM** — Instant Recovery places the VM in a publish network by default. Verify it is connected to the correct port group.
-3. **Veeam vPower NFS service** — if the NFS service is not running on the proxy, the virtual disk cannot be mounted:
+3. **Veeam vPower NFS Service** (`VeeamNFSSvc`) — if the service is not running on the mount server, the virtual disk cannot be mounted ([services list](https://helpcenter.veeam.com/docs/vbr/userguide/services_and_components.html)):
 
-```cmd
-# On the Veeam proxy — check the vPower NFS service
-Get-Service -Name VeeamVssProvider
+```powershell
+# On the mount server — check the vPower NFS service
 Get-Service -Name VeeamNFSSvc
 ```
 
@@ -177,7 +170,7 @@ Get-Service -Name VeeamNFSSvc
 
 **Symptom:** Jobs fail to start, Veeam console cannot connect, or the VBR service restarts repeatedly.
 
-```cmd
+```powershell
 # Check Windows Event Log on the VBR server
 Get-EventLog -LogName Application -Source "Veeam*" -Newest 50 | Select TimeGenerated, Message | Format-List
 
@@ -187,7 +180,7 @@ Get-Content "C:\ProgramData\Veeam\Backup\Svc.VeeamBackup.log" -Tail 100
 
 **Restart the VBR service:**
 
-```cmd
+```bat
 # Restart the Veeam Backup Service (all running jobs will be interrupted and resume from checkpoint)
 net stop "Veeam Backup Service"
 net start "Veeam Backup Service"
@@ -202,7 +195,7 @@ net start "Veeam Backup Service"
 **Check:**
 
 1. **WAN Accelerator stats** — if using WAN Acceleration, check if the cache is populated and the source/target accelerators are connected.
-2. **Target repository reachability** — test port 2500–3300 from the source repository server to the target.
+2. **Target repository reachability** — test TCP 6162 (and 2500–3300 failover) from the source to the target repository.
 3. **Retention difference** — the copy job may be waiting for a full restore point that matches the target retention window.
 4. **Seeding** — for a new backup copy job over a slow WAN, seed the initial full backup locally and ship it to the remote site (Veeam seeding procedure).
 

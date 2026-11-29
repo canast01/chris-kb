@@ -58,14 +58,14 @@ SUP --> ENG: Case / resolution path
 
 | Check | Command | Expected |
 |---|---|---|
-| Python version | `python3 --version` | Expected version (3.10+, 3.11+, etc.) |
+| Python version | `python3 --version` | The project's expected version, and a supported release (3.11+ as of 2026-11-26) |
 | Virtual environment active | `which python3` | Points to venv path, not system Python |
-| Dependencies installed | `pip check` | `No broken requirements` |
-| CVE status of dependencies | `pip-audit` or `safety check` | No known vulnerabilities |
+| Dependencies installed | `pip check` | `No broken requirements found.` |
+| CVE status of dependencies | `pip-audit` or `safety scan` | No known vulnerabilities |
 | Script syntax valid | `python3 -m py_compile <script>.py` | No output (success) |
 | Network/API reachable | `curl -s https://api.example.com/health` | HTTP 200 |
 | SSL cert valid | `python3 -c "import ssl,urllib.request; urllib.request.urlopen('https://api.example.com')"` | No SSL error |
-| Secret available | `echo $SECRET_VAR | wc -c` | Non-zero length |
+| Secret available | `printf %s "$SECRET_VAR" \| wc -c` | Non-zero length (`echo` would always count the newline) |
 
 ---
 
@@ -92,28 +92,7 @@ openssl version
 
 
 ```text title="Expected output"
-Python 3.11.7
-Package    Version
----------- -------
-pip        24.0
-requests   2.31.0
-urllib3    2.1.0
-certifi    2023.7.22
-setuptools 69.0.2
-wheel      0.42.0
-...
-certifi==2023.7.22
-charset-normalizer==3.3.2
-idna==3.6
-requests==2.31.0
-urllib3==2.1.0
-/usr/local/bin/python3
-/home/admin/venv-prod
-/home/admin/venv-prod
-['/home/admin/venv-prod/lib/python3.11/site-packages', '/usr/lib/python3.11', '/usr/lib/python3.11/lib-dynload']
-Linux ip-10-42-8-15 5.15.0-1234-aws #1234-Ubuntu SMP x86_64 GNU/Linux
-OpenSSL 3.0.11 19 Sep 2023
-OpenSSL 3.0.11 19 Sep 2023
+Output depends on the host (the redirected lines go to the files, not the terminal); see https://pip.pypa.io/en/stable/cli/pip_list/
 ```
 
 !!! warning "Common errors"
@@ -149,17 +128,7 @@ python3 -u /path/to/script.py 2>&1 | tee /tmp/script-output-$(date +%F-%H%M%S).l
 
 
 ```text title="Expected output"
-Starting script execution at 2024-01-15 14:32:18...
-Processing configuration from /etc/app/config.yaml
-Connected to database: postgres://db-prod-01.internal:5432/maindb
-Initializing worker pool with 8 threads
-[INFO] Task 1: Completed in 2.341s
-[INFO] Task 2: Completed in 1.892s
-[INFO] Task 3: Completed in 3.127s
-[WARNING] Task 4: Retrying connection (attempt 2/3)
-[INFO] Task 4: Completed in 5.614s
-Script execution completed successfully
-Output saved to /tmp/script-output-2024-01-15-143218.log
+Output depends on the script; see https://docs.python.org/3/using/cmdline.html#cmdoption-u
 ```
 
 !!! warning "Common errors"
@@ -191,30 +160,13 @@ pip-audit -r /tmp/requirements-current.txt
 
 
 ```text title="Expected output"
-Name: requests
-Version: 2.28.1
-Summary: Python HTTP for Humans.
-Home-page: https://requests.readthedocs.io
-Author: Kenneth Reitz
-Location: /usr/local/lib/python3.9/site-packages
-Requires: charset-normalizer, idna, urllib3, certifi
-Required-by: boto3, kubernetes
-
-Available versions: 2.28.2, 2.29.0, 2.31.0
-
-2.31.0
-Vulnerability found in certifi (2022.12.7):
-  ID: GHSA-35m3-r9hj-r8mm
-  Fix: Update certifi to 2023.7.22 or later
-  Severity: HIGH
-
-1 vulnerability found in /tmp/requirements-current.txt
+Output depends on the package; see https://pip.pypa.io/en/stable/cli/pip_show/ and https://github.com/pypa/pip-audit#readme
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `ERROR: No matching distribution found for <package-name>` | Verify the package name spelling and ensure PyPI is accessible; try `pip search <package-name>` or check https://pypi.org directly. |
+    | `ERROR: No matching distribution found for <package-name>` | Verify the package name spelling and ensure PyPI is accessible; search https://pypi.org/search/ in a browser (`pip search` no longer works against PyPI). |
     | `ModuleNotFoundError: No module named '<package>'` | Install the package with `pip install <package>` or check that the import name matches the distribution name (they sometimes differ, e.g., `pip install pillow` but `import PIL`). |
 ### 4. For API errors — capture request/response detail
 
@@ -303,7 +255,7 @@ python3 -c "
 import requests, ssl
 r = requests.get('https://api.example.com/health', timeout=10)
 print(f'Status: {r.status_code}')
-print(f'TLS version: {r.raw.version}')
+print(f'HTTP version: {r.raw.version}')   # urllib3 int, e.g. 11 = HTTP/1.1
 "
 
 # Check if issue is version-specific (install older version in test venv)
@@ -317,36 +269,7 @@ pip-audit -r /tmp/requirements-current.txt --format markdown
 
 
 ```text title="Expected output"
-Python 3.11.8
-Package            Version
------------------- -----------
-requests           2.31.0
-urllib3            2.1.0
-certifi            2023.7.22
-charset-normalizer 3.3.2
-idna                3.6
-pip                23.3.1
-setuptools         68.2.2
-...
-OpenSSL: OpenSSL 3.0.12 26 Jan 2024
-
-Verbose output saved to /tmp/repro-2024-01-15-143022.log
-Status: 200
-TLS version: 12
-
-created virtual environment with 3.11.8 at /tmp/test-venv
-Collecting requests==2.28.2
-  Downloading requests-2.28.2-py3-none-any.whl (62 kB)
-Installing collected packages: requests, urllib3, certifi, charset-normalizer, idna
-Successfully installed requests-2.28.2 urllib3-1.26.13 certifi-2022.12.7 charset-normalizer-3.3.2 idna-3.4
-Script completed successfully in 2.341s
-
-Auditing dependencies from /tmp/requirements-current.txt
-Found 2 vulnerabilities:
-| Package | Version | Vulnerability | Severity |
-|---------|---------|---|---|
-| urllib3 | 2.1.0 | CVE-2023-45803 | Medium |
-| certifi | 2023.7.22 | CVE-2023-37920 | Low |
+Output depends on the host, packages and current advisory data; see https://github.com/pypa/pip-audit#readme
 ```
 
 !!! warning "Common errors"

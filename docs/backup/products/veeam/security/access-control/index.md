@@ -9,7 +9,7 @@ description: "Access Control reference covering Role-Based Access Control, Audit
 <div class="kb-summary">
 Access Control reference covering Role-Based Access Control, Audit Log.
 
-*Applies to: Veeam 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
 Forward to SIEM using a log forwarder (Filebeat, Splunk UF) on the VBR server. Alert on:

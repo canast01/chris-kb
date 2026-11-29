@@ -9,7 +9,7 @@ description: "How It Works reference covering Overview, Three-Tier Topology, Dom
 <div class="kb-summary">
 How It Works reference covering Overview, Three-Tier Topology, Domain Sizing Guidelines.
 
-*Applies to: NetBackup 10.x*
+*Applies to: NetBackup 11.x*
 </div>
 
 ## Overview
@@ -21,7 +21,7 @@ NetBackup operates on a three-tier architecture: a centralized Primary Server (f
 ```d2
 direction: right
 
-Primary: "Primary Server · catalog · policy engine · bpem ·\nscheduler · job control" {shape: rectangle}
+Primary: "Primary Server · catalog · policy engine · nbpem ·\nscheduler · job control" {shape: rectangle}
 MediaSrv: "Media Servers · proxy I/O · MSDP dedup pools ·\ncompression · encryption" {shape: rectangle}
 Clients: "Clients · BU agent · bpbkar · Windows · Linux · NAS" {shape: rectangle}
 Storage: "Storage Units · AdvancedDisk · MSDP pool · tape\nrobot · cloud LSU" {shape: rectangle}

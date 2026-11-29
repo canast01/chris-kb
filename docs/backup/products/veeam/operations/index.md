@@ -9,19 +9,19 @@ description: "Veeam day-to-day operations — backup job management, restore pro
 <div class="kb-summary">
 Veeam day-to-day operations — backup job management, restore procedures, scale-out repository, and immutability settings.
 
-*Applies to: Veeam 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="cli-reference/">
   <strong>CLI Reference</strong>
-  <span>qcommand, qlist, qoperation, REST API, and job management.</span>
+  <span>Veeam PowerShell module, restore points, restores, repositories, and configuration backup.</span>
 </a>
 
 <a class="kb-card" href="health-checks/">
   <strong>Health Checks</strong>
-  <span>Daily checks, job review, MediaAgent health, and DDB monitoring.</span>
+  <span>Daily checks, job review, repository space, SureBackup, and tape status.</span>
 </a>
 
 <a class="kb-card" href="procedures/">

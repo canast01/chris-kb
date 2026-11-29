@@ -9,7 +9,7 @@ description: "Declarative IaC tool with Go provider plugins for 1000+ APIs; sing
 <div class="kb-summary">
 Declarative IaC tool with Go provider plugins for 1000+ APIs; single CLI binary drives init/plan/apply/destroy workflow; remote state backend with locking prevents concurrent mutations; modules package reusable infrastructure components.
 
-*Applies to: Terraform 1.x*
+*Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
 </div>
 
 ![Terraform — Architecture — Diagram](../../../assets/automation-terraform-architecture-diagram.svg)
@@ -38,10 +38,10 @@ Declarative IaC tool with Go provider plugins for 1000+ APIs; single CLI binary 
 
 | Backend | State storage | Locking mechanism | Best for |
 |---|---|---|---|
-| S3 + DynamoDB | AWS S3 | DynamoDB item | AWS-primary organisations |
+| S3 | AWS S3 | S3 lock file (`use_lockfile = true`, Terraform 1.11+); DynamoDB locking is deprecated ([S3 backend](https://developer.hashicorp.com/terraform/language/backend/s3)) | AWS-primary organisations |
 | GCS | Google Cloud Storage | GCS object lock | GCP-primary organisations |
 | Azure Blob | Azure Storage Account | Blob lease | Azure-primary organisations |
-| Terraform Cloud / Enterprise | Hosted | Native | Multi-cloud, managed service |
+| HCP Terraform (formerly Terraform Cloud) / Terraform Enterprise | Hosted | Native | Multi-cloud, managed service |
 
 ## High-Level Architecture
 

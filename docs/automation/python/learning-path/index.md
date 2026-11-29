@@ -42,9 +42,9 @@ S4 -> S5
 
 **Read in this order**:
 
-- [How It Works](../architecture/how-it-works/) — CPython interpreter model, the GIL, virtual environment isolation, `pip` dependency resolution, and the standard library (subprocess, os, pathlib, logging, argparse)
-- [Design Standards](../architecture/design-standards/) — project layout (`src/` layout vs flat), virtual environment conventions, `requirements.txt` vs `pyproject.toml`, structured logging patterns, and CLI entry points via `argparse` or `click`
-- [Integrations](../architecture/integrations/) — `paramiko` for SSH automation, `requests` for REST API calls, `pyVmomi` for vSphere, `netmiko` for network device CLI, and `boto3`/`azure-mgmt` for cloud providers
+- [How It Works](../architecture/how-it-works/) — runtime architecture model, when to use `asyncio` (with an `aiohttp` example), and a Docker image pattern for automation
+- [Design Standards](../architecture/design-standards/) — type-hinted functions, `structlog` structured logging, domain exceptions, pinned requirements, pre-commit/ruff configuration, and pytest with `responses`
+- [Integrations](../architecture/integrations/) — `requests` REST call patterns: pagination, retry sessions with `urllib3` `Retry`, HTTP error handling, and auth patterns
 
 **Key concepts before moving on**:
 
@@ -63,8 +63,8 @@ S4 -> S5
 
 **Read**:
 
-- [Deploy](../deploy/) — virtual environment creation and activation, `pip install -r requirements.txt`, script packaging with `setuptools`, and distribution to shared execution environments (CI runner, cron server, AWX EE)
-- [Install & Upgrade](../operations/install-upgrade/) — Python version management with `pyenv`, `pip-audit` for vulnerability scanning, library upgrades and compatibility testing, and `pip-compile` for deterministic lock files
+- [Deploy](../deploy/) — installing Python, virtual environment creation and activation, `pip install -r requirements.txt`, `.env` secrets with `python-dotenv`, VS Code setup, and a GitHub Actions CI workflow
+- [Install & Upgrade](../operations/install-upgrade/) — Python version management with `pyenv`, `pip-audit` for vulnerability scanning, library upgrades and compatibility testing, Poetry updates, and Python 2 to 3 migration tools
 
 **Deployment principles**:
 
@@ -81,10 +81,10 @@ S4 -> S5
 **Read in this order**:
 
 - [Health Checks](../operations/health-checks/) — run the routine first on every shift; scheduled script exit codes (non-zero = failure), log output review for ERROR/WARNING entries, and API endpoint connectivity checks
-- [CLI Reference](../operations/cli-reference/) — `python`, `pip`, `pip-compile`, `venv`, `pytest`, `pylint`/`ruff`, `bandit`, `black` command patterns for daily development and maintenance
-- [Procedures](../operations/procedures/) — adding a new library (add to `requirements.in`, run `pip-compile`, test), updating a script for API breaking changes, and rotating credentials used by automation scripts
+- [CLI Reference](../operations/cli-reference/) — common infrastructure packages, `pip`, environment variables, running and debugging scripts, logging, Windows `py` launcher usage, and `requirements.txt` practices
+- [Procedures](../operations/procedures/) — change readiness and maintenance-window steps, job scheduling and logging, lock files and idempotency, reports (pandas, Jinja2, email), packaging to PyPI, and pytest
 - [Backup & Restore](../operations/backup-restore/) — script repository backup (Git remote), virtual environment recreation from lock file, and API credential backup in a secret store
-- [Scripts](../operations/scripts/) — reusable helper modules: bulk SSH command runner via `paramiko`, vSphere inventory export via `pyVmomi`, REST API polling template with retry/backoff, and Jinja2 config templating
+- [Scripts](../operations/scripts/) — Windows Python environment setup flow
 
 **Daily rhythm**: Review overnight job logs → check exit codes → validate API credential expiry dates → run `pip-audit` weekly.
 
@@ -96,10 +96,10 @@ S4 -> S5
 
 **Read**:
 
-- [Access Control](../security/access-control/) — service account scoping for automation (least-privilege API tokens), per-script credential isolation, and audit logging for all privileged API calls made by scripts
-- [Authentication](../security/authentication/) — reading credentials from environment variables or secret stores (Vault, AWS Secrets Manager), avoiding hardcoded passwords, SSH key-only authentication with `paramiko`, and token rotation automation
-- [Encryption](../security/encryption/) — enforcing TLS verification in `requests` (`verify=True` always), encrypted secret storage, `cryptography` library for any in-script encryption, and secure random generation with `secrets` module
-- [Hardening](../security/hardening/) — input validation with `argparse` types, exception handling that logs and exits cleanly rather than swallowing errors, `bandit` static analysis in CI, and `pip-audit` for dependency vulnerability scanning
+- [Access Control](../security/access-control/) — least-privilege model for automation service accounts, checking AWS IAM permissions with `simulate-principal-policy`, and access-policy principles
+- [Authentication](../security/authentication/) — reading credentials from environment variables and `.env` files, the OAuth 2.0 client-credentials flow with `requests`, and where to store each kind of secret
+- [Encryption](../security/encryption/) — secrets and encryption architecture, Fernet file encryption with the `cryptography` library, and TLS verification (`verify=True`)
+- [Hardening](../security/hardening/) — secure script development checklist, restrictive file permissions for secrets, and a hardening checklist including `pip-audit` dependency scanning
 
 ---
 
@@ -109,9 +109,9 @@ S4 -> S5
 
 **Read**:
 
-- [Common Issues](../troubleshooting/common-issues/) — `ModuleNotFoundError` (wrong venv activated), SSL certificate verification failure, SSH `AuthenticationException`, `pyVmomi` API version mismatch after vCenter upgrade, and `requests.exceptions.Timeout`
-- [Diagnostics](../troubleshooting/diagnostics/) — structured `logging` DEBUG output, `pdb.set_trace()` breakpoints for interactive debugging, full `traceback` analysis, and `requests` session hooks for HTTP request/response logging
-- [Escalation](../troubleshooting/escalation/) — library GitHub issues (check closed issues first), PyPI package maintainer contact for security vulnerabilities, and vendor API support for `pyVmomi`/`netmiko` unexpected behaviour
+- [Common Issues](../troubleshooting/common-issues/) — `ModuleNotFoundError` (wrong venv activated), SSL certificate verification failure, `JSONDecodeError`, and `requests` connect/read timeouts
+- [Diagnostics](../troubleshooting/diagnostics/) — full `traceback` analysis, environment and import checks, `pdb` and `breakpoint()`, DEBUG logging, and profiling with `py-spy` and `memory_profiler`
+- [Escalation](../troubleshooting/escalation/) — internal severity levels, pre-escalation triage checklist, data collection (environment, traceback, dependency, HTTP debug logging), and what not to do
 
 **Why last**: Troubleshooting makes most sense once you understand the script's dependencies, the target API contract, and what a successful run produces end to end.
 

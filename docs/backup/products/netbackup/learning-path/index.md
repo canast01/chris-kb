@@ -2,14 +2,14 @@
 tags:
   - learning-path
   - netbackup
-description: "Recommended reading order for Veritas NetBackup. Follow these stages in order to build a complete mental model before working with it in production."
+description: "Recommended reading order for Cohesity NetBackup. Follow these stages in order to build a complete mental model before working with it in production."
 ---
-# Veritas NetBackup — Learning Path
+# Cohesity NetBackup — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for Veritas NetBackup. Follow these stages in order to build a complete mental model before working with it in production.
+Recommended reading order for Cohesity NetBackup. Follow these stages in order to build a complete mental model before working with it in production.
 
-*Applies to: NetBackup 10.x*
+*Applies to: NetBackup 11.x*
 </div>
 
 ```d2
@@ -85,9 +85,9 @@ S4 -> S5
 
 **Read**:
 
-- [Common Issues](../troubleshooting/common-issues/) — Job failing with status code 196 (client connect error), status 83 (media mount error), MSDP space reclamation stuck, AIR replication not completing, catalog recovery after primary server loss
-- [Diagnostics](../troubleshooting/diagnostics/) — `bpdbjobs -report`, Activity Monitor detail log, `nbemmcmd` for EMM database, unified logging (`vxlogview`), media server connectivity test (`bptestnetconn`), MSDP health check (`msdpcld`)
-- [Escalation](../troubleshooting/escalation/) — Veritas support case process, `nbsu` (NetBackup Support Utility) data collection, OS-level log collection from primary and media servers, catalog consistency check before escalation
+- [Common Issues](../troubleshooting/common-issues/) — Job failing with status code 196 (backup window closed), status 83 (media open error), MSDP space reclamation stuck, AIR replication not completing, catalog recovery after primary server loss
+- [Diagnostics](../troubleshooting/diagnostics/) — `bpdbjobs -report`, Activity Monitor detail log, `nbemmcmd` for EMM database, unified logging (`vxlogview`), media server connectivity test (`bptestnetconn`), MSDP usage check (`crcontrol --dsstat`)
+- [Escalation](../troubleshooting/escalation/) — Cohesity support case process, `nbsu` (NetBackup Support Utility) data collection, OS-level log collection from primary and media servers, catalog consistency check before escalation
 
 **Why last**: NetBackup error status codes only make sense in the context of the policy-volume-storage unit data path — understanding that flow in earlier stages makes troubleshooting systematic rather than random.
 

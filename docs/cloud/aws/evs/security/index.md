@@ -11,7 +11,7 @@ description: "EVS security controls: AWS IAM for cluster management, vSphere RBA
 <div class="kb-summary">
 EVS security controls: AWS IAM for cluster management, vSphere RBAC, NSX-T micro-segmentation, encryption at rest and in transit, and CIS hardening for VCF components.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 
 ![Amazon EVS — Security — Diagram](../../../../assets/cloud-aws-evs-security-diagram.svg)

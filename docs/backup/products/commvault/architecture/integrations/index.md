@@ -9,7 +9,7 @@ description: "Commvault integration with VMware vSphere, storage arrays, LDAP, S
 <div class="kb-summary">
 Commvault integration with VMware vSphere, storage arrays, LDAP, SMTP, and third-party monitoring platforms.
 
-*Applies to: Commvault 11.x*
+*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
 </div>
 
 Commvault integrates with virtualisation, storage, cloud, and identity platforms through a combination of native agents and vendor-certified plugins. VMware integration uses the Virtual Server Agent (VSA) deployed on a proxy with vCenter credentials, leveraging VADP for snapshot-based VM backups. IntelliSnap integrates with certified storage arrays to orchestrate hardware snapshots as backup sources, dramatically reducing backup windows and production impact.

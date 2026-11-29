@@ -7,9 +7,9 @@ description: "VCF upgrades via SDDC Manager, ESXi patching lifecycle, NSX-T and 
 # Amazon EVS — Lifecycle & Upgrades
 
 <div class="kb-summary">
-VCF upgrades via SDDC Manager, ESXi patching lifecycle, NSX-T and HCX upgrade sequence, pre-upgrade checklist, rollback considerations, and EVS host AMI updates managed through AWS.
+VCF upgrades via SDDC Manager, ESXi patching lifecycle, NSX-T and HCX upgrade sequence, pre-upgrade checklist, rollback considerations, and the AWS-managed EC2 bare-metal host maintenance.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 ![Amazon EVS — Lifecycle & Upgrades](../../../../assets/cloud-aws-evs-operations-install-upgrade.svg)
 
@@ -51,8 +51,8 @@ Required upgrade order:
    — ~30-60 min per host; allow time proportional to host count
 
 6. HCX (if deployed)
-   — upgrade last; HCX Cloud (EVS side) upgrades automatically with EVS
-   — HCX on-prem Manager must be manually upgraded to match
+   — upgrade last; you upgrade HCX on both sides (EVS does not)
+   — keep the on-prem HCX Manager on a matching version
 ```
 
 ## Pre-Upgrade Checklist
@@ -175,7 +175,7 @@ Get-VMHost -Location $cluster | ForEach-Object {
 **Trigger remediation for a host via PowerCLI:**
 
 ```powershell
-$baseline = Get-Baseline -Name "EVS-ESXi-8.0-U2"
+$baseline = Get-Baseline -Name "EVS-ESXi-8.0-U3"
 $host = Get-VMHost -Name "evs-host-01.vcf.internal"
 
 Test-Compliance -Entity $host -UpdateType HostPatch
@@ -186,7 +186,7 @@ SDDC Manager typically invokes remediation automatically as part of the VCF upgr
 
 ## HCX Version Upgrade
 
-HCX Cloud (the EVS-side appliance) upgrades automatically when EVS upgrades the VCF stack. You do not manage HCX Cloud upgrades directly. HCX on-premises Manager must be manually upgraded to match.
+You are responsible for patching, updating and upgrading the VCF software in an EVS environment, including integrated solutions such as VMware HCX; Amazon EVS does not upgrade HCX for you ([Update and upgrade](https://docs.aws.amazon.com/evs/latest/userguide/evs-lifecycle-mgmt.html)). Upgrade the EVS-side HCX Cloud Manager and the on-premises HCX Manager so they stay on matching versions.
 
 **Check current HCX version (both sides):**
 
@@ -217,7 +217,7 @@ EVS HCX Cloud:
     | `curl: (7) Failed to connect to hcx-onprem.corp.local port 443: Name or service not known` | Verify DNS resolution for the HCX hostnames or update `/etc/hosts` with correct IP mappings. |
     | `curl: (60) SSL certificate problem: self signed certificate` | The `-k` flag is already present; if still failing, ensure the HCX appliance certificate is valid and not expired. |
     | `jq: error (at <stdin>:1): Invalid JSON text at line 1` | Confirm `$HCX_PASS` is set correctly and the HCX API endpoint is responding with valid JSON (check credentials and network connectivity). |
-Both sides must run the same major HCX version. If EVS has upgraded HCX Cloud automatically, upgrade on-prem HCX Manager before using HCX for migrations.
+Both sides must run the same major HCX version. After you upgrade one side, upgrade the other before using HCX for migrations.
 
 **Upgrade on-prem HCX Manager:**
 
@@ -232,7 +232,7 @@ Both sides must run the same major HCX version. If EVS has upgraded HCX Cloud au
 ```bash
 # Access SDDC Manager
 # URL: https://sddc-manager.vcf.internal
-# Credentials: from AWS Secrets Manager /evs/<env-name>/sddc-manager-credentials
+# Credentials: from the Secrets Manager secret listed in get-environment (environment.credentials[].secretArn)
 
 # Check for available upgrade bundles
 # SDDC Manager UI → Lifecycle Management → Bundle Management → Download Available Bundles
@@ -285,11 +285,17 @@ Get-VM | Get-Snapshot | Where-Object { $_.Name -like "pre-upgrade-*" } | Remove-
 
 ## Version Compatibility Matrix
 
-| VCF Version | ESXi Version | NSX-T Version | vCenter Version |
+Versions that Amazon EVS supports, from [Supported VCF versions and instance types](https://docs.aws.amazon.com/evs/latest/userguide/versions-provided.html) (checked 2026-11-26). Amazon EVS never offered VCF 5.1, 5.0 or 4.5. For the vCenter and NSX builds in each VCF release, use the Broadcom VCF release notes (Bill of Materials).
+
+| VCF Version | Deployment mode (API `vcfVersion`) | ESX builds on EVS | Instance types |
 |---|---|---|---|
-| VCF 5.1 | ESXi 8.0 U2 | NSX 4.1 | vCenter 8.0 U2 |
-| VCF 5.0 | ESXi 8.0 U1 | NSX 4.0 | vCenter 8.0 U1 |
-| VCF 4.5 | ESXi 7.0 U3 | NSX 3.2 | vCenter 7.0 U3 |
+| VCF 5.2.1 | EVS-deployed (`VCF-5.2.1`, restricted: request access) | Default ESXi-8.0U3b-24280767 | i4i.metal, i7i.metal-24xl |
+| VCF 5.2.2 | EVS-deployed (`VCF-5.2.2`) | Default ESXi-8.0U3g-24859861 (ESXi 8.0 U3b to U3k selectable) | i4i.metal, i7i.metal-24xl, i7i.metal-48xl |
+| VCF 9.0 | Self-deployed (`SELF_DEPLOYED`), since 2026-07-06 | ESX 9.0.2.0 to 9.1.1.0 | i4i.metal, i7i.metal-24xl/-48xl, r7i.metal-24xl/-48xl |
+| VCF 9.1 (incl. 9.1.1) | Self-deployed (`SELF_DEPLOYED`), since 2026-07-06 | ESX 9.0.2.0 to 9.1.1.0 | i4i.metal, i7i.metal-24xl/-48xl, r7i.metal-24xl/-48xl |
+
+!!! note "VCF 9.x and r7i.metal are now supported"
+    Amazon EVS added VCF 9.0 and 9.1 on 2026-07-06 ([AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/07/amazon-evs-vcf9/)) and the diskless r7i.metal-24xl/-48xl types for VCF 9.x, with external principal storage such as Amazon FSx for NetApp ONTAP and the EVS Deployment Orchestrator (EDO), on 2026-11-17 ([AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-evs-r7i-agent-skill-support/)). Most procedures on this page were written for EVS-deployed VCF 5.2.x; in Self-deployed mode you install and lifecycle VCF 9.x yourself. In EVS-deployed environments you must upgrade NSX outside of SDDC Manager ([Update and upgrade](https://docs.aws.amazon.com/evs/latest/userguide/evs-lifecycle-mgmt.html)).
 
 Always verify the VMware Product Interoperability Matrix before upgrading EVS components.
 

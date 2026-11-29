@@ -9,14 +9,14 @@ description: "NetBackup day-to-day operations — policy management, job monitor
 <div class="kb-summary">
 NetBackup day-to-day operations — policy management, job monitoring, tape/disk pool administration, and catalog maintenance.
 
-*Applies to: NetBackup 10.x*
+*Applies to: NetBackup 11.x*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="cli-reference/">
   <strong>CLI Reference</strong>
-  <span>bpbackup, bprestore, bpadm, nbstatus, and admin commands.</span>
+  <span>bpbackup, bprestore, bplist, bpdbjobs, and admin commands.</span>
 </a>
 
 <a class="kb-card" href="health-checks/">

@@ -218,7 +218,7 @@ fcntl.flock(lock_file, fcntl.LOCK_UN)
 
 ### pandas DataFrames
 
-pandas is the standard library for tabular data manipulation in Python.
+pandas is the de facto standard third-party library (not part of the standard library) for tabular data manipulation in Python.
 
 ```bash
 pip install pandas openpyxl
@@ -331,7 +331,7 @@ def send_report(
     html_body: str,
     attachments: list[str] = None
 ) -> None:
-    msg = MIMEMultipart('alternative')
+    msg = MIMEMultipart('mixed')   # 'mixed' = body + attachments; 'alternative' is only for versions of the same content (RFC 2046)
     msg['Subject'] = subject
     msg['From'] = 'automation@example.com'
     msg['To'] = ', '.join(to_addresses)
@@ -397,23 +397,7 @@ deactivate
 
 
 ```text title="Expected output"
-(.venv) user@workstation:~/project$ which python
-/home/user/project/.venv/bin/python
-(.venv) user@workstation:~/project$ python --version
-Python 3.11.7
-(.venv) user@workstation:~/project$ pip install requests pandas
-Collecting requests
-  Downloading requests-2.31.0-py3-none-any.whl (62 kB)
-Collecting pandas
-  Downloading pandas-2.1.3-cp311-cp311-linux_x86_64.whl (11.7 MB)
-Installing collected packages: requests, pandas
-Successfully installed requests-2.31.0 pandas-2.1.3
-(.venv) user@workstation:~/project$ pip freeze > requirements.txt
-(.venv) user@workstation:~/project$ pip install -r requirements.txt
-Requirement already satisfied: requests in ./.venv/lib/python3.11/site-packages (2.31.0)
-Requirement already satisfied: pandas in ./.venv/lib/python3.11/site-packages (2.1.3)
-(.venv) user@workstation:~/project$ deactivate
-user@workstation:~/project$
+Output depends on the host and package versions; see https://docs.python.org/3/library/venv.html
 ```
 
 !!! warning "Common errors"
@@ -463,44 +447,13 @@ twine upload dist/*
 
 
 ```text title="Expected output"
-Collecting build
-  Downloading build-1.0.0-py3-none-any.whl (18.5 kB)
-Collecting twine
-  Downloading twine-4.0.2-py3-none-any.whl (37.2 kB)
-Installing collected packages: build, twine
-Successfully installed build-1.0.0 twine-4.0.2
-
-* Creating wheel...
-* Adding mypackage-1.0.0.dist-info/WHEEL
-* Adding mypackage-1.0.0.dist-info/METADATA
-Successfully built mypackage-1.0.0.tar.gz and mypackage-1.0.0-py3-none-any.whl
-
-Checking dist/mypackage-1.0.0.tar.gz: PASSED
-Checking dist/mypackage-1.0.0-py3-none-any.whl: PASSED
-
-Uploading distributions to https://test.pypi.org/legacy/
-Uploading mypackage-1.0.0.tar.gz
-100%|████████████| 12.3k/12.3k [00:02<00:00, 5.2kB/s]
-Uploading mypackage-1.0.0-py3-none-any.whl
-100%|████████████| 8.7k/8.7k [00:01<00:00, 7.1kB/s]
-
-View at: https://test.pypi.org/project/mypackage/1.0.0/
-
-Uploading distributions to https://upload.pypi.org/legacy/
-Username: __token__
-Password: 
-Uploading mypackage-1.0.0.tar.gz
-100%|████████████| 12.3k/12.3k [00:03<00:00, 4.1kB/s]
-Uploading mypackage-1.0.0-py3-none-any.whl
-100%|████████████| 8.7k/8.7k [00:02<00:00, 6.3kB/s]
-
-View at: https://pypi.org/project/mypackage/1.0.0/
+Output depends on the project and tool versions; see https://packaging.python.org/en/latest/tutorials/packaging-projects/
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `error: invalid value for 'classifiers': [line 5] 'License :: OSI Approved :: MIT License' is not a valid classifier` | Verify all classifiers in pyproject.toml match the official PyPI classifier list at https://pypi.org/pypi?%3Aaction=list_classifiers. |
+    | Upload rejected because of an invalid classifier | Use only classifiers from the official list at https://pypi.org/classifiers/. |
     | `HTTPError: 403 Forbidden` | Confirm your PyPI API token is valid and has upload permissions; regenerate the token in your PyPI account settings if needed. |
     | `FileNotFoundError: [Errno 2] No such file or directory: 'dist/mypackage-1.0.0.tar.gz'` | Run `python -m build` first to generate the distribution files in the dist/ directory. |
 | Step | Command |
@@ -562,29 +515,7 @@ pytest --cov=mymodule --cov-report=html
 
 
 ```text title="Expected output"
-tests/test_utils.py::test_add_numbers_positive PASSED                    [ 10%]
-tests/test_utils.py::test_add_numbers_negative PASSED                    [ 20%]
-tests/test_utils.py::test_add_numbers_zero PASSED                        [ 30%]
-tests/test_validators.py::test_email_valid PASSED                        [ 40%]
-tests/test_validators.py::test_email_invalid PASSED                      [ 50%]
-tests/test_helpers.py::test_parse_config PASSED                          [ 60%]
-tests/test_helpers.py::test_parse_config_missing_key PASSED              [ 70%]
-tests/test_helpers.py::test_parse_config_malformed PASSED                [ 80%]
-tests/integration/test_api.py::test_api_health_check PASSED              [ 90%]
-tests/integration/test_api.py::test_api_response_format PASSED           [100%]
-
-======================== 10 passed in 2.34s ========================
-
-Name                    Stmts   Miss  Cover   Missing
-------------------------------------------------------
-mymodule/__init__.py       12      0   100%
-mymodule/utils.py          45      3    93%   67-69, 102
-mymodule/validators.py     38      2    95%   41, 88
-mymodule/helpers.py        52      8    85%   15-22, 91-95
-------------------------------------------------------
-TOTAL                     147     13    91%
-
-Coverage HTML written to htmlcov/index.html
+Output depends on your test suite; see https://docs.pytest.org/en/stable/how-to/usage.html and https://pytest-cov.readthedocs.io/en/latest/reporting.html
 ```
 
 !!! warning "Common errors"
@@ -630,7 +561,7 @@ DB_HOST=db.staging.example.com python3 my_script.py
 
 
 ```text title="Expected output"
-(no output — command completes silently)
+`export` prints nothing; the script output depends on my_script.py; see https://docs.python.org/3/library/os.html#os.environ
 ```
 
 !!! warning "Common errors"
@@ -651,7 +582,7 @@ pip install python-dotenv
 from dotenv import load_dotenv
 import os
 
-load_dotenv()           # reads .env from the current directory
+load_dotenv()           # finds .env by searching upward from this script's directory
 db_host = os.environ.get('DB_HOST')
 api_key = os.environ.get('API_KEY')
 ```

@@ -9,10 +9,10 @@ description: "Encryption reference covering Backup Encryption, Linux Hardened Re
 <div class="kb-summary">
 Encryption reference covering Backup Encryption, Linux Hardened Repository (Immutable Backups).
 
-*Applies to: Commvault 2024.x*
+*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
 </div>
 
-Configure via VBR Repository settings: enable "Immutable" with retention period matching recovery requirements.
+For immutable backups, enable **Storage lock** on cloud storage in Command Center (Manage > Storage > Cloud > Configuration tab > Immutability). This is irreversible and you cannot lower the retention afterwards ([Configuring Storage Lock](https://documentation.commvault.com/11.46/software/configuring_storage_lock.html)).
 
 ```d2
 direction: down

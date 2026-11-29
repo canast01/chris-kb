@@ -11,7 +11,7 @@ description: "How to escalate Veeam backup issues to Veeam support: what data to
 <div class="kb-summary">
 How to escalate Veeam backup issues to Veeam support: what data to collect, how to export the log bundle, step-by-step case creation on the Veeam portal, and the escalation path when progress stalls.
 
-*Applies to: Veeam 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
 ---
@@ -52,7 +52,7 @@ Run these before opening the case. Many Veeam issues are resolvable without vend
 
 | Check | Where to look | Expected result |
 |---|---|---|
-| Veeam version | VBR Console → Help → About | Note full version string (e.g. 12.1.2.172) |
+| Veeam version | VBR Console → Help → About, or `Get-VBRBackupServerInfo` | Note full build (e.g. 13.1.2.57) |
 | Job failure error | VBR Console → Jobs → select job → Session → scroll to failed task | Read exact error text |
 | Proxy status | VBR Console → Backup Infrastructure → Backup Proxies | All proxies show Available |
 | Repository space | VBR Console → Backup Infrastructure → Backup Repositories | Free space > 15% |
@@ -67,7 +67,7 @@ Run these before opening the case. Many Veeam issues are resolvable without vend
 
 ### 1. Get the Veeam version and build number
 
-In VBR Console: click the **Help** menu → **About**. Note the full version string (example: `Veeam Backup & Replication 12.1.2.172`). Include this in the case description.
+In VBR Console: click the **Help** menu → **About**. Note the full build number (example: `13.1.2.57`; builds are listed in [Veeam KB2680](https://www.veeam.com/kb2680)). Include this in the case description.
 
 ### 2. Get the job session ID and exact error text
 
@@ -78,21 +78,20 @@ In VBR Console: click the **Help** menu → **About**. Note the full version str
 
 ### 3. Export the Veeam log bundle
 
-1. In VBR Console: click the **Help** menu (hamburger/menu icon in top left) → **Support Information**.
-2. Click **Export Logs**.
-3. In the Export Wizard:
-   - Select **Backup Server** and any **Backup Proxy** involved in the failing job
-   - Select the **Time Range** that covers the period of the failure (set start time to 1 hour before the first failure)
-   - Click **Export**
-4. Wait for the wizard to collect logs from the Backup Server and Proxy nodes.
-5. The log bundle ZIP is saved to `C:\ProgramData\Veeam\Backup\` by default. Note the exact path.
+1. In the VBR Console main menu, select **Help > Support Information** — this launches the Export Logs wizard.
+2. At the **Scope** step: for backup/replication job failures select **Export logs for this job**; for restore and other issues select **Export all logs for selected components** and pick the related servers.
+3. At the **Date Range** step, collect logs for the last N+1 days (N = days since the issue occurred).
+4. At the **Location** step, note the destination folder — by default `C:\temp\logs` on the backup server.
+5. Click **Apply**; when finished, **Open folder** shows the .zip to attach to the case.
+
+Sources: <https://www.veeam.com/kb1832>, <https://helpcenter.veeam.com/docs/vbr/userguide/export_logs_destination.html>
 
 This ZIP file is the most important attachment for the support case. It contains all service logs, job session data, and configuration snapshots.
 
 ### 4. Write the timeline
 
 ```text
-Veeam version: 12.1.2.172
+Veeam version: 13.1.2.57
 Backup Server: veeam-backup-01.corp.local
 Job name: VMware_Gold_Production
 Session ID: a7f2c4b1-...
@@ -119,7 +118,7 @@ Blast radius: 47 VMs in the backup job failed; no successful backup for 24h
 
 3. Under **Product**, select **Veeam Backup & Replication**.
 
-4. Under **Version**, select your exact version from the drop-down (e.g. `12.1`).
+4. Under **Version**, select your exact version from the drop-down (e.g. `13.1`).
 
 5. Under **Platform / Hypervisor**, select your environment (VMware vSphere, Hyper-V, Physical, etc.).
 
@@ -129,7 +128,7 @@ Blast radius: 47 VMs in the backup job failed; no successful backup for 24h
    - **Severity 3 — Medium**: Some jobs failing; single VM or job affected; workaround exists or impact is limited
    - **Severity 4 — Low**: How-to question, configuration advice, or non-urgent inquiry
 
-7. In the **Summary** field: product + symptom + scope. Example: `VBR 12.1 — CBT read error on 47 VMware VMs since nightly run 2026-06-14 02:15 UTC; no backup for 24h`.
+7. In the **Summary** field: product + symptom + scope. Example: `VBR 13.1 — CBT read error on 47 VMware VMs since nightly run 2026-06-14 02:15 UTC; no backup for 24h`.
 
 8. In the **Description** field, paste:
    - The Veeam version and build from Step 1
@@ -138,14 +137,11 @@ Blast radius: 47 VMs in the backup job failed; no successful backup for 24h
    - The timeline from Step 4
    - Steps already tried
 
-9. Under **Attachments**, upload the log bundle ZIP from Step 3. If the file exceeds 200 MB, the portal will provide an FTP upload link — use that.
+9. Under **Attachments**, upload the log bundle ZIP from Step 3.
 
 10. Click **Submit**. You will receive a case number immediately by email.
 
-11. **Severity 1 only:** call Veeam support immediately after submission:
-    - North America: +1-888-VEEAM-7U (check my.veeam.com for current numbers)
-    - EMEA: check my.veeam.com → Support → Contact Us for your regional number
-    - State "Severity 1 — active DR restore failing" at the start of the call.
+11. **Severity 1 only:** call Veeam support after submission — phone support requires an existing case number from the Customer Portal; use the regional numbers listed on my.veeam.com. State "Severity 1 — active DR restore failing" at the start of the call ([Veeam Customer Support Guide](https://www.veeam.com/legal/support-policy.html), section 5.4).
 
 ---
 
@@ -176,36 +172,31 @@ Blast radius: 47 VMs in the backup job failed; no successful backup for 24h
 Connect-VBRServer -Server localhost
 
 # List failed sessions in last 24 hours
-Get-VBRSession | Where-Object {$_.Result -eq "Failed" -and $_.CreationTime -gt (Get-Date).AddHours(-24)} |
-  Select-Object Name, CreationTime, EndTime, Result | Format-Table -AutoSize
+Get-VBRBackupSession | Where-Object {$_.Result -eq "Failed" -and $_.CreationTime -gt (Get-Date).AddHours(-24)} |
+  Select-Object JobName, CreationTime, EndTime, Result | Format-Table -AutoSize
 
-# Show the exact error for a specific session
-Get-VBRSession | Where-Object {$_.Id -eq '<session-id>'} | Select-Object -ExpandProperty Log |
-  Where-Object {$_.Status -eq 'EFailed'} | Select-Object -ExpandProperty Title
+# Show a specific session (Log property = session log records)
+Get-VBRBackupSession -Id '<session-id>' | Select-Object -ExpandProperty Log
 
-# Check CBT status for VMs in a job
-Get-VBRJob -Name "<job-name>" | Get-VBRJobObject | ForEach-Object {
-  $vm = Find-VBRObject -Entity $_.Object
-  [PSCustomObject]@{VM=$_.Name; CBT=$vm.ExtensionData.Config.ChangeTrackingEnabled}
-}
+# Per-VM task results for the session
+Get-VBRBackupSession -Id '<session-id>' | Get-VBRTaskSession
 
-# Proxy and repository availability
-Get-VBRViProxy | Select-Object Name, Host, Enabled, Type
-Get-VBRBackupRepository | Select-Object Name, FriendlyPath, IsOutOfDate
+# Proxy and repository inventory
+Get-VBRViProxy | Select-Object Name, Host
+Get-VBRBackupRepository | Select-Object Name, FriendlyPath
 ```
 
 ---
 
 ## Support Tiers and SLA Reference
 
-| Tier | Sev 1 SLA | Availability | Notes |
+| Program | Sev 1 target response | Hours | Notes |
 |---|---|---|---|
-| Standard | 4 hours | Business hours | For non-production environments |
-| Production | 2 hours | 24×7 | Standard enterprise support |
-| ProSupport | 1 hour | 24×7 | Designated senior engineer; proactive health checks |
-| ProSupport Plus | 30 minutes | 24×7 | TAM + proactive monitoring + quarterly reviews |
+| Basic | 2 business hours | Mon–Fri 8 a.m.–8 p.m. (customer local) | One year included with the license purchase |
+| Production | 1 hour | 24/7/365 | All production sockets must be on Production Support |
+| Premier | 30 minutes | 24/7/365 | Support Account Manager during local business hours |
 
-Check your support tier under **My Contracts** at my.veeam.com.
+Source: Veeam Customer Support Guide, sections 3 and 4 — <https://www.veeam.com/legal/support-policy.html>. Sev 2/3/4 targets: Production 3/6/8 hours, Basic 8/12/24 business hours, Premier 30 minutes.
 
 ---
 

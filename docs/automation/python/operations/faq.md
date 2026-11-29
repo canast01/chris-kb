@@ -17,7 +17,7 @@ Common questions about Python operations, configuration, and troubleshooting. Fo
 ## General
 
 **Q: What Python version is recommended for new infrastructure tooling?**
-A: Python 3.11 or 3.12 LTS. Avoid 3.8 (EOL Oct 2024). Check with `python3 --version` or `python3 -c 'import sys; print(sys.version)'`.
+A: A currently supported release. As of 2026-11-26, 3.15 and 3.14 receive bugfix releases and 3.11–3.13 receive security fixes only; 3.10 reached end of life on 2026-10-01, 3.9 on 2025-10-31 and 3.8 on 2024-10-07 ([status of Python versions](https://devguide.python.org/versions/)). Python has no LTS releases. Check with `python3 --version` or `python3 -c 'import sys; print(sys.version)'`.
 
 **Q: How do I check the current Python version?**
 A: `python3 --version`
@@ -41,7 +41,7 @@ A: Add to `pyproject.toml` or `requirements.in`, regenerate the lockfile (`pip-c
 ## Troubleshooting
 
 **Q: Script shows 'DeprecationWarning: datetime.datetime.utcnow()'. What does it mean?**
-A: Python 3.12 deprecated `utcnow()`. Replace with `datetime.now(timezone.utc)` which returns a timezone-aware object and is the correct approach going forward.
+A: Python 3.12 deprecated `datetime.utcnow()` and `datetime.utcfromtimestamp()` ([What's New in 3.12](https://docs.python.org/3/whatsnew/3.12.html)). Replace with `datetime.now(timezone.utc)` which returns a timezone-aware object and is the correct approach going forward.
 
 **Q: Script is slow processing large data sets — where do I start?**
 A: Profile with `cProfile` or `py-spy`. Check for unnecessary loops over large lists (use generators). Consider `multiprocessing.Pool` for CPU-bound work. For I/O-bound, use `asyncio`.

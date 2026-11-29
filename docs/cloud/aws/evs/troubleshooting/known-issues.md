@@ -12,7 +12,7 @@ description: "Catalog of known AWS EVS bugs and workarounds. EVS runs VMware vSp
 <div class="kb-summary">
 Catalog of known AWS EVS bugs and workarounds. EVS runs VMware vSphere, vSAN, and NSX on AWS bare-metal — issues may be at the AWS control plane layer or within the VMware layer running on top.
 
-*Applies to: AWS EVS (GA 2025)*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 ![AWS Elastic VMware Service (EVS) — Known Issues and Error Codes](../../../../assets/cloud-aws-evs-troubleshooting-known-issues.svg)
 
@@ -41,21 +41,21 @@ vmware_layer -> resolution
 
 - AWS EVS control plane issues: check AWS Health Dashboard and `evs.<region>.amazonaws.com` API.
 - VMware layer issues (vCenter, vSAN, NSX errors): refer to respective VMware known-issues pages.
-- EVS security group misconfigurations are the most common networking issue.
+- Security groups don't apply to traffic on the ENIs in EVS VLAN subnets; control that traffic with network ACLs, which are stateless ([Create a network ACL for VLAN subnet traffic](https://docs.aws.amazon.com/evs/latest/userguide/evs-env-nacl-cong.html)).
 
 ## AWS Control Plane
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| EVS cluster creation failing: `InsufficientCapacity` | EVS GA | i4i bare-metal capacity unavailable in requested AZ | Try different AZ; contact AWS sales for reserved capacity | N/A |
+| EVS cluster creation failing: `InsufficientCapacity` | EVS GA | EC2 bare-metal capacity for the chosen instance type unavailable in the AZ | Reserve capacity ahead with EC2 Capacity Reservations ([Reserve capacity for hosts](https://docs.aws.amazon.com/evs/latest/userguide/plan-capacity.html)); the environment's subnets fix the AZ, so changing AZ means a new environment | N/A |
 | EVS API returning `ServiceUnavailableException` | EVS GA | Transient AWS EVS control plane issue | Retry with exponential backoff; check AWS Health Dashboard | N/A |
 
 ## Networking
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| Cannot reach vCenter after EVS deployment | EVS GA | VPN/Direct Connect not established; or security group blocking 443 | Verify DX/VPN connectivity; check EVS management VPC security group allows 443 from admin IPs | N/A |
-| vSAN traffic degraded in EVS | EVS GA | EVS security group not allowing UDP 12345/12346 between ESXi hosts | Update EVS security group to allow vSAN ports between ESXi management IPs | N/A |
+| Cannot reach vCenter after EVS deployment | EVS GA | Transit gateway / Direct Connect / VPN path not established, or a network ACL on the VLAN subnets blocking 443 | Verify the transit gateway attachment and its static routes (EVS requires a transit gateway for on-premises connectivity); check the network ACL on the VM management VLAN subnet allows TCP 443 and the return traffic ([Supported network configurations](https://docs.aws.amazon.com/evs/latest/userguide/plan-network-supported.html)) | N/A |
+| vSAN traffic degraded in EVS | EVS GA | A custom network ACL on the vSan VLAN subnet blocking vSAN traffic between hosts (security groups don't apply to VLAN-subnet ENIs) | Allow the vSAN ports (see the Broadcom ports tool) in both directions in the network ACL associated with the VLAN subnets ([network ACL guidance](https://docs.aws.amazon.com/evs/latest/userguide/evs-env-nacl-cong.html)) | N/A |
 
 ## VMware Layer
 

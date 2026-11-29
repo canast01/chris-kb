@@ -89,7 +89,7 @@ log_locations -> resolution
 ```bash
 # List recent workflow runs for a repository
 gh run list --repo <owner>/<repo> --limit 20
-# Output columns: STATUS, TITLE, WORKFLOW, BRANCH, EVENT, ID, ELAPSED
+# Output columns: STATUS, TITLE, WORKFLOW, BRANCH, EVENT, ID, ELAPSED, AGE
 
 # View a specific run summary
 gh run view <run-id>
@@ -102,9 +102,8 @@ gh run view <run-id> --log
 # View only failing steps (faster for long runs)
 gh run view <run-id> --log-failed
 
-# Download all log artifacts as a ZIP
-gh run download <run-id> --dir ./run-logs-<run-id>
-# Each job gets its own directory; each step has a log file
+# Download the full log archive as a ZIP (gh run download fetches artifacts, not logs)
+gh api repos/{owner}/{repo}/actions/runs/<run-id>/logs > run-logs-<run-id>.zip
 
 # Watch a currently-running workflow in real time
 gh run watch <run-id>
@@ -115,26 +114,7 @@ gh run view <run-id> --log | grep -i "error\|failed\|exit code"
 
 
 ```text title="Expected output"
-$ gh run list --repo acme-corp/api-service --limit 20
-STATUS  TITLE                          WORKFLOW           BRANCH      EVENT       ID          ELAPSED
-✓       Merge pull request #1247       deploy.yml         main        push        8934521687  2m15s
-✓       Fix database migration         ci.yml             main        push        8934501234  1m42s
-✗       Add user authentication        ci.yml             feature/auth push        8934487651  3m8s
-✓       Update dependencies            ci.yml             develop     push        8934465432  2m31s
-✓       Release v2.1.0                 release.yml        main        workflow_dispatch 8934442198 5m12s
-...
-
-$ gh run view 8934487651
-NAME                    STATUS  CONCLUSION  STARTED             ELAPSED
-build                   ✓       success     2024-01-15 14:22:10 1m5s
-test-unit               ✓       success     2024-01-15 14:23:20 45s
-test-integration        ✗       failure     2024-01-15 14:24:10 2m3s
-lint                    ⊘       skipped     2024-01-15 14:26:15 0s
-
-$ gh run view 8934487651 --log | grep -i "error\|failed\|exit code"
-##[error] Test suite failed: 3 assertions failed in auth_test.go:127
-##[error] Exit code 1 returned from process: 'go test ./...'
-Error: connection refused on localhost:5432 (postgres not running)
+Output varies; see https://cli.github.com/manual/gh_run_list and https://cli.github.com/manual/gh_run_view
 ```
 
 !!! warning "Common errors"
@@ -147,20 +127,20 @@ Error: connection refused on localhost:5432 (postgres not running)
 
 ## Step 2 — Enable debug logging
 
-Debug logging is activated by setting repository (or environment) secrets — not variables.
+Debug logging is activated by setting a secret **or a variable** named `ACTIONS_STEP_DEBUG` / `ACTIONS_RUNNER_DEBUG` to `true`; if both are set, the secret takes precedence (https://docs.github.com/en/actions/how-tos/monitor-workflows/enable-debug-logging).
 
 ```text
 To enable in GitHub UI:
   1. Navigate to: Repository → Settings → Secrets and variables → Actions
-  2. Click "New repository secret"
+  2. Click "New repository secret" (or use the Variables tab)
   3. Add: Name = ACTIONS_STEP_DEBUG, Value = true
   4. Add: Name = ACTIONS_RUNNER_DEBUG, Value = true
   5. Re-run the failing jobs: Actions → select the run → Re-run failed jobs
 
-ACTIONS_STEP_DEBUG = true  → enables verbose output for each step (e.g., shows npm install details, docker build layers)
-ACTIONS_RUNNER_DEBUG = true → enables verbose host-level runner output (network, process, file system operations)
+ACTIONS_STEP_DEBUG = true  → more debug events in the step logs
+ACTIONS_RUNNER_DEBUG = true → adds the runner and worker process logs (runner-diagnostic-logs folder in the log archive)
 
-Remove these secrets when done — they increase log volume significantly.
+Remove these secrets/variables when done — they increase log volume.
 ```
 
 To dump all environment variables in a workflow step (useful for diagnosing secret injection and context issues):
@@ -191,7 +171,7 @@ permissions:
   contents: read
 ```
 
-```bash
+```yaml
 # Add a diagnostic step in the workflow to verify identity after OIDC
 # For AWS:
 - name: Verify OIDC identity
@@ -235,7 +215,6 @@ permissions:
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (AccessDenied) when calling the GetCallerIdentity operation: User: arn:aws:iam::123456789012:role/github-actions-role is not authorized to perform: sts:GetCallerIdentity` | Add `sts:GetCallerIdentity` permission to the IAM role's trust policy or inline policy. |
     | `ERROR: The subscription of account 'example@contoso.com' has been disabled.` | Verify the Azure subscription is active and the service principal has the correct role assignment in that subscription. |
     | `InvalidParameterValue: Invalid OIDC request provided to STS AssumeRoleWithWebIdentity` | Ensure the OIDC trust policy's `Subject` claim matches the exact GitHub token `sub` value (e.g., `repo:owner/repo:ref:refs/heads/main`), including branch or environment name. |
 **If OIDC fails with "AccessDenied" or "InvalidIdentityToken":**
@@ -263,23 +242,8 @@ gh secret set MY_SECRET --repo <owner>/<repo> < /path/to/secret-value.txt
 
 
 ```text title="Expected output"
-NAME                          UPDATED AT
-DOCKER_REGISTRY_TOKEN         2024-01-15T09:42:31Z
-DATABASE_PASSWORD             2024-01-15T08:17:22Z
-API_KEY_PRODUCTION            2024-01-14T16:53:09Z
-SLACK_WEBHOOK_URL             2024-01-12T11:28:44Z
-SSH_PRIVATE_KEY               2024-01-10T14:05:18Z
-
-NAME                          UPDATED AT
-STAGING_DB_HOST               2024-01-15T10:12:05Z
-STAGING_API_TOKEN             2024-01-14T09:33:41Z
-
-NAME                          UPDATED AT
-ORG_SIGNING_KEY               2024-01-15T12:44:19Z
-SHARED_REGISTRY_CREDS         2024-01-14T15:22:08Z
-TERRAFORM_CLOUD_TOKEN         2024-01-13T08:19:33Z
-
-✓ Set secret MY_SECRET for repository owner/repo
+gh secret list columns: NAME, UPDATED (org adds VISIBILITY); gh secret set prints: ✓ Set Actions secret MY_SECRET for <owner>/<repo>
+See https://cli.github.com/manual/gh_secret_list and https://cli.github.com/manual/gh_secret_set
 ```
 
 !!! warning "Common errors"
@@ -289,7 +253,7 @@ TERRAFORM_CLOUD_TOKEN         2024-01-13T08:19:33Z
     | `Error: authentication required` | Ensure you are authenticated with `gh auth login` and have the appropriate token scopes (repo or org). |
     | `Error: HTTP 422: Validation Failed` | Check that the secret name contains only alphanumeric characters and underscores, and does not start with a number. |
 **Secret scope troubleshooting:**
-- If a secret is set at org level but the job uses it via an environment, confirm the environment has the org secret listed under "Inherited secrets"
+- If a secret is set at org level, confirm the org secret's repository access policy includes this repository; if the same name exists at several levels, the environment secret overrides the repository secret, which overrides the organization secret (https://docs.github.com/en/actions/reference/security/secrets)
 - If the secret is `***` in the log but the step still fails auth, the secret value itself may be wrong — re-set it
 - If `${{ secrets.MY_SECRET }}` evaluates to an empty string, the secret name is likely misspelled or the wrong scope (repo vs env)
 
@@ -307,17 +271,17 @@ cd /path/to/actions-runner
 
 # Check runner service status (if configured as a service)
 # On Linux (systemd):
-sudo systemctl status actions.runner.<org>-<repo>.<runner-name>.service
-sudo journalctl -u actions.runner.*.service -n 100 --no-pager
+cat .service                      # prints the exact unit name
+sudo systemctl status actions.runner.<org>-<repo>.<runnerName>.service
+sudo journalctl -u actions.runner.<org>-<repo>.<runnerName>.service -n 100 --no-pager
 
 # On Windows:
 Get-Service -DisplayName "GitHub Actions Runner*" | Select-Object Name, Status
 
 # Read runner diagnostic logs
 ls _diag/
-# Files: Runner_<date>-<timestamp>-utc.log, Worker_<date>-<timestamp>-utc.log
-# Runner_*.log: runner host registration and job reception
-# Worker_*.log: individual job execution (one file per job run)
+# Runner_<UTC timestamp>.log: new file each time the runner application starts
+# Worker_<UTC timestamp>.log: one detailed log per job processed
 
 tail -200 _diag/Runner_*.log | grep -i "error\|warn\|fail"
 tail -200 _diag/Worker_*.log | grep -i "error\|warn\|fail"
@@ -325,44 +289,13 @@ tail -200 _diag/Worker_*.log | grep -i "error\|warn\|fail"
 # Test network from runner host
 curl -v https://github.com            # Must succeed (443)
 curl -v https://api.github.com        # GitHub API endpoint
-curl -v https://objects.githubusercontent.com  # Artifact/cache endpoint
 nslookup github.com                   # DNS must resolve
+./config.sh --check --url https://github.com/<org>/<repo> --pat <PAT>   # PASS/FAIL per GitHub service
 ```
 
 
 ```text title="Expected output"
-● actions.runner.myorg-myrepo.runner-01.service - GitHub Actions Runner
-     Loaded: loaded (/etc/systemd/system/actions.runner.myorg-myrepo.runner-01.service; enabled; vendor preset: enabled)
-     Active: active (running) since Mon 2024-01-15 09:42:33 UTC; 2 days ago
-   Main PID: 3847 (Runner.Listener)
-      Tasks: 12 (limit: 2048)
-     Memory: 156.3M
-        CPU: 2min 34s
-     CGroup: /system.slice/actions.runner.myorg-myrepo.runner-01.service
-             └─3847 /opt/actions-runner/bin/Runner.Listener run
-
-Jan 15 14:22:10 runner-host Runner.Listener[3847]: ##[group]Run initialize job
-Jan 15 14:22:11 runner-host Runner.Listener[3847]: Current runner version: '2.311.0'
-Jan 15 14:22:12 runner-host Runner.Listener[3847]: ##[group]Run git version
-
-_diag/:
-total 2840
--rw-r--r-- 1 runner docker  524288 Jan 15 14:35 Runner_20240115-143501-utc.log
--rw-r--r-- 1 runner docker  312456 Jan 15 14:22 Worker_20240115-142210-utc.log
--rw-r--r-- 1 runner docker  289012 Jan 15 13:58 Worker_20240115-135847-utc.log
-
-tail -200 _diag/Runner_*.log | grep -i "error\|warn\|fail":
-2024-01-15T14:33:22.1234567Z [Warning] Runner is running in offline mode. Attempting reconnection in 30 seconds.
-2024-01-15T14:34:01.5678901Z [Info] Successfully registered with GitHub.
-
-* Connected to github.com (140.82.113.3) port 443 (#0)
-* TLSv1.3 (OUT), TLS handshake, Client hello (1):
-* TLSv1.3 (IN), TLS handshake, Server hello (1):
-* HTTP/1.1 200 OK
-* Connection #0 to host github.com left intact
-
-Server: GitHub.com
-Address: 140.82.113.4
+Output varies; see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/monitor-and-troubleshoot
 ```
 
 !!! warning "Common errors"
@@ -375,7 +308,7 @@ Address: 140.82.113.4
 - `Runner is offline` → runner service crashed or host rebooted without auto-start; check systemd service
 - `No runners matching labels` → job `runs-on` label doesn't match any registered runner; check label assignments
 - `Workflow is pending` → all matching runners are busy; check runner concurrency limits
-- `Token has expired` → runner registration token expired; re-register: `./config.sh --url <url> --token <new-token>`
+- Registration token expired (tokens expire; see `expires_at` in the API response) → create a new one and re-register: `./config.sh --url <url> --token <new-token>`
 
 ---
 

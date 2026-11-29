@@ -7068,16 +7068,26 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
   - B1 (2026-11-25): accuracy fixes applied and vendor-verified; rules in scripts/known_invalid_commands.py; audit 73/73. Follow-up: illustrative sample output under already-valid commands not yet swept.
 - [x] storage/products/netapp/ontap
   - B1 (2026-11-25): accuracy fixes applied and vendor-verified; rules in scripts/known_invalid_commands.py; audit 73/73. Follow-up: illustrative sample output under already-valid commands not yet swept.
-- [ ] automation/ansible
-- [ ] automation/github-actions
-- [ ] automation/powershell
-- [ ] automation/python
-- [ ] automation/terraform
-- [ ] backup/products/commvault
-- [ ] backup/products/netbackup
-- [ ] backup/products/veeam
-- [ ] cloud/aws
-- [ ] cloud/aws/evs
+- [x] automation/ansible
+  - B1 (2026-11-28): accuracy fixes applied; agents checked against vendor docs, coordinator re-checked a sample of rules per section on vendor pages; rules in scripts/known_invalid_commands.py. Follow-up: items listed as unverified in the change report, and sample output under already-valid commands.
+- [x] automation/github-actions
+  - B1 (2026-11-28): accuracy fixes applied; agents checked against vendor docs, coordinator re-checked a sample of rules per section on vendor pages; rules in scripts/known_invalid_commands.py. Follow-up: items listed as unverified in the change report, and sample output under already-valid commands.
+- [x] automation/powershell
+  - B1 (2026-11-28): accuracy fixes applied; agents checked against vendor docs, coordinator re-checked a sample of rules per section on vendor pages; rules in scripts/known_invalid_commands.py. Follow-up: items listed as unverified in the change report, and sample output under already-valid commands.
+- [x] automation/python
+  - B1 (2026-11-28): accuracy fixes applied; agents checked against vendor docs, coordinator re-checked a sample of rules per section on vendor pages; rules in scripts/known_invalid_commands.py. Follow-up: items listed as unverified in the change report, and sample output under already-valid commands.
+- [x] automation/terraform
+  - B1 (2026-11-28): accuracy fixes applied; agents checked against vendor docs, coordinator re-checked a sample of rules per section on vendor pages; rules in scripts/known_invalid_commands.py. Follow-up: items listed as unverified in the change report, and sample output under already-valid commands.
+- [x] backup/products/commvault
+  - B1 (2026-11-28): accuracy fixes applied; agents checked against vendor docs, coordinator re-checked a sample of rules per section on vendor pages; rules in scripts/known_invalid_commands.py. Follow-up: items listed as unverified in the change report, and sample output under already-valid commands.
+- [x] backup/products/netbackup
+  - B1 (2026-11-28): accuracy fixes applied; agents checked against vendor docs, coordinator re-checked a sample of rules per section on vendor pages; rules in scripts/known_invalid_commands.py. Follow-up: items listed as unverified in the change report, and sample output under already-valid commands.
+- [x] backup/products/veeam
+  - B1 (2026-11-28): accuracy fixes applied; agents checked against vendor docs, coordinator re-checked a sample of rules per section on vendor pages (plus all 28 Veeam cmdlets); rules in scripts/known_invalid_commands.py. Follow-up: items listed as unverified in the change report, and sample output under already-valid commands.
+- [x] cloud/aws
+  - B1 (2026-11-28): accuracy fixes applied; agents checked against vendor docs, coordinator re-checked a sample of rules per section on vendor pages; rules in scripts/known_invalid_commands.py. Follow-up: items listed as unverified in the change report, and sample output under already-valid commands.
+- [x] cloud/aws/evs
+  - B1 (2026-11-28): accuracy fixes applied; agents checked against vendor docs, coordinator re-checked a sample of rules per section on vendor pages; rules in scripts/known_invalid_commands.py. Follow-up: items listed as unverified in the change report, and sample output under already-valid commands.
 - [ ] cloud/azure
 - [ ] compute/linux
 - [ ] compute/linux/mysql

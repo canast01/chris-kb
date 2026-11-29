@@ -9,7 +9,7 @@ description: "CLI Reference reference covering Backup Infrastructure Topology, S
 <div class="kb-summary">
 CLI Reference reference covering Backup Infrastructure Topology, Sessions & History, Restore Points, VM Restore, Infrastructure and 1 more sections.
 
-*Applies to: Veeam 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
 ## Before you begin
@@ -26,6 +26,25 @@ CLI Reference reference covering Backup Infrastructure Topology, Sessions & Hist
 The Veeam component hierarchy governs how jobs are routed, where data lands, and which components need to be healthy for a job to succeed.
 
 ![Backup Infrastructure Topology](../../../../../assets/backup-veeam-operations-cli-reference-mermaid-svg.svg)
+
+---
+
+## Veeam PowerShell module
+
+v13 and v12 use the **Veeam.Backup.PowerShell** module, installed with the Veeam Backup & Replication Console (the old `VeeamPSSnapIn` snap-in is not used). Start a session from the console main menu (**Console > PowerShell**) or from Windows PowerShell, then connect:
+
+```powershell
+# Confirm the module is installed
+Get-Module -Name Veeam.Backup.PowerShell -ListAvailable
+
+# Connect to a local or remote backup server
+Connect-VBRServer -Server "<vbr-server>" -Credential (Get-Credential)
+
+# Backup server name, build and patch level
+Get-VBRBackupServerInfo
+```
+
+Source: <https://helpcenter.veeam.com/docs/vbr/powershell/running_ps_sessions_windows.html>
 
 ---
 
@@ -47,12 +66,14 @@ Get-VBRBackup -Name "prod-vm-daily" | Get-VBRRestorePoint
 ## VM Restore
 
 ```powershell
-# Instant VM recovery to original location
 $rp = Get-VBRRestorePoint -Name "vm01" | Sort-Object CreationTime -Descending | Select -First 1
-Start-VBRRestoreVM -RestorePoint $rp -Reason "DR test"
 
-# Full VM restore
-Start-VBRVMFLRRestore -RestorePoint $rp
+# Instant VM Recovery to an ESXi host (-Server is mandatory)
+$esxi = Get-VBRServer -Name "<esxi-host>"
+Start-VBRInstantRecovery -RestorePoint $rp -Server $esxi -Reason "DR test"
+
+# Full VM restore to the original location
+Start-VBRRestoreVM -RestorePoint $rp -ToOriginalLocation -Reason "DR test"
 
 # File-level restore (Windows)
 Start-VBRWindowsFileRestore -RestorePoint $rp
@@ -63,16 +84,16 @@ Start-VBRWindowsFileRestore -RestorePoint $rp
 ## Infrastructure
 
 ```powershell
-# List repositories with free/total space
-Get-VBRRepository | Select Name,
-  @{N="FreeTB"; E={[math]::Round($_.FreeSpace/1TB,2)}},
-  @{N="TotalTB"; E={[math]::Round($_.TotalSpace/1TB,2)}}
+# List standalone repositories with cached free/total space
+Get-VBRBackupRepository | Select Name,
+  @{N="FreeTB"; E={[math]::Round($_.GetContainer().CachedFreeSpace/1TB,2)}},
+  @{N="TotalTB"; E={[math]::Round($_.GetContainer().CachedTotalSpace/1TB,2)}}
 
-# List proxies
+# List scale-out backup repositories
+Get-VBRBackupRepository -ScaleOut
+
+# List VMware backup proxies
 Get-VBRViProxy
-
-# List protected VMs
-Get-VBRProtectedVM
 ```
 
 ---
@@ -80,11 +101,12 @@ Get-VBRProtectedVM
 ## Configuration Backup
 
 ```powershell
-# Export configuration backup
-Export-VBRConfiguration -Path "C:\vbr-config-backup.xml"
+# Run the configuration backup job now (no parameters; target and schedule
+# come from the configuration backup job settings in the console)
+Export-VBRConfiguration
 
-# Check last config backup
-Get-VBRConfigurationDatabaseBackup
+# Show configuration backup job settings (Enabled, Repository, RestorePointsToKeep, ...)
+Get-VBRConfigurationBackupJob
 ```
 
 ---

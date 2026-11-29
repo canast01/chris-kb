@@ -12,16 +12,18 @@ description: "Firewall port reference for Commvault Complete Backup & Recovery. 
 <div class="kb-summary">
 Firewall port reference for Commvault Complete Backup & Recovery. Covers CommServe, Media Agents, IntelliSnap, VSA proxy for VMware, and client data transfer paths.
 
-*Applies to: Commvault 11.x / Commvault Cloud 2024+*
+*Applies to: Commvault 11.44 LTS / 11.46 Innovation / Commvault Cloud*
 </div>
 ![Commvault — Ports and Network Requirements](../../../../assets/backup-commvault-architecture-ports.svg)
 
 ## Before you begin
 
-- Commvault uses TCP 8400 as its primary inter-component port (CommServe → Media Agent, CommServe → client push, Media Agent ↔ Media Agent)
-- Data transfer between client and Media Agent uses port 8403 (dedicated data channel)
-- If clients initiate connections to CommServe (pull mode), only 8400 and 8403 need to be open from client to CommServe/MA
-- VSA proxy for VMware requires the same ports as a Veeam proxy: 443 to vCenter and 902 to ESXi
+- All Commvault network communication is TCP-based ([Required Ports](https://documentation.commvault.com/v11/commcell-console/port_requirements_for_commvault.html))
+- TCP 8400 is the default Commvault Communications Service (CVD/GxCVD) port on every machine; it must be open on MediaAgents for faster data traffic
+- TCP 8403 is the Commvault firewall tunnel port (GxFWD, CVD port + 3); it carries all data and control traffic when a firewall or NAT sits in between and must be open bidirectionally ([TCP Ports Used for Services](https://documentation.commvault.com/11.44/commcell-console/tcp_ports_used_for_services.html))
+- TCP 8401 is the Server Event Manager (GxEvMgrS) port on the CommServe, used by the CommCell Console
+- Without firewall restrictions, jobs also use dynamic ports from the OS dynamic range (GxCVD uses free ports between 49152 and 65535)
+- The VSA access node needs 443 (web service) and 902 to vCenter and ESXi hosts
 
 ---
 
@@ -29,9 +31,11 @@ Firewall port reference for Commvault Complete Backup & Recovery. Covers CommSer
 
 | Port | Protocol | Source | Purpose |
 |---|---|---|---|
-| 443 | TCP | Admin browsers | Commvault Command Center / Web Console (HTTPS) |
-| 80 | TCP | Admin browsers | HTTP — redirects to 443 |
-| 8400 | TCP | Admin console (Java), Commvault components | CommServe primary communication port |
+| 443 | TCP | Admin browsers | Command Center (HTTPS) |
+| 80 | TCP | Admin browsers | Command Center (HTTP) |
+| 8401 | TCP | CommCell Console (Java) | Administering the CommServe with the CommCell Console |
+| 8400 | TCP | Commvault components | Default CVD port |
+| 27017 | TCP | Web Server | MongoDB cache for Command Center pages (CommServe, Web Server) |
 | 22 | TCP | Jump hosts | SSH — CommServe and Media Agent Linux appliance access |
 
 ---
@@ -40,9 +44,9 @@ Firewall port reference for Commvault Complete Backup & Recovery. Covers CommSer
 
 | Port | Protocol | Source | Destination | Purpose |
 |---|---|---|---|---|
-| 8400 | TCP | CommServe | Media Agent | Primary Commvault service port — job management |
-| 8403 | TCP | CommServe | Media Agent | Commvault Tunnel Port — data transfer setup |
-| 9000–9100 | TCP | CommServe | Media Agent | Dynamic port range for data transfer (if not using 8403 tunnel) |
+| 8400 | TCP | CommServe | Media Agent | Default CVD port — job control and faster data traffic |
+| 8403 | TCP | CommServe | Media Agent | Tunnel port (GxFWD) — all data and control traffic through firewalls |
+| 49152–65535 | TCP | CommServe | Media Agent | OS dynamic port range used by GxCVD during jobs (no firewall restrictions) |
 
 ---
 
@@ -50,11 +54,13 @@ Firewall port reference for Commvault Complete Backup & Recovery. Covers CommSer
 
 | Port | Protocol | Source | Destination | Purpose |
 |---|---|---|---|---|
-| 8400 | TCP | CommServe | Client (Windows/Linux) | Push install of client software and job control |
-| 8403 | TCP | CommServe | Client | Data transfer |
-| 135 | TCP | CommServe | Windows clients | DCOM/RPC (Windows push install) |
-| 445 | TCP | CommServe | Windows clients | SMB (agent deployment) |
-| 22 | TCP | CommServe | Linux clients | SSH (Linux client push install) |
+| 8400 | TCP | CommServe | Client (Windows/Linux) | Default CVD port — job control |
+| 8403 | TCP | CommServe | Client | Tunnel port — data and control traffic through firewalls |
+| 135 | TCP | CommServe | Windows clients | DCOM (Windows push install, new clients) |
+| 445 | TCP | CommServe | Windows clients | SMB (Windows push install, new clients) |
+| 22 | TCP | CommServe | Linux clients | SSH (UNIX/Linux push install) |
+
+Push-install ports are from [Prerequisites for Installations Using the CommCell Console](https://documentation.commvault.com/11.46/commcell-console/prerequisites_for_installations_using_commcell_console.html).
 
 ---
 
@@ -63,20 +69,22 @@ Firewall port reference for Commvault Complete Backup & Recovery. Covers CommSer
 | Port | Protocol | Source | Destination | Purpose |
 |---|---|---|---|---|
 | 8400 | TCP | Client | CommServe | Job registration and control |
-| 8403 | TCP | Client | Media Agent | Data channel — backup data stream |
+| 8400 | TCP | Client | Media Agent | Default CVD port — backup data (no firewall) |
+| 8403 | TCP | Client | Media Agent | Tunnel port — backup data through a firewall |
 
 ---
 
 ## VSA Proxy for VMware
 
-The IntelliSnap VSA Proxy acts as a backup proxy for VM-level backups (similar to Veeam's proxy role).
+The Virtual Server Agent (VSA) access node acts as the backup proxy for VM-level backups.
 
 | Port | Protocol | Source | Destination | Purpose |
 |---|---|---|---|---|
-| 443 | TCP | VSA Proxy | vCenter Server | vCenter API — VM inventory, CBT, VADP snapshot control |
-| 902 | TCP | VSA Proxy | ESXi hosts | vmware-authd — hot-add transport mode |
-| 8400 | TCP | VSA Proxy | CommServe | Job status reporting |
-| 8403 | TCP | VSA Proxy | Media Agent | Data transfer to repository |
+| 443 | TCP | VSA access node | vCenter Server / ESXi | Web service — data transfer and metadata operations |
+| 902 | TCP | VSA access node | vCenter Server / ESXi | TCP/IP — data transfer and metadata operations |
+| 8400 | TCP | VSA access node | CommServe | Default CVD port — job control |
+| 8403 | TCP | VSA access node | Media Agent | Tunnel port — data through a firewall |
+| 111, 2049, 2050 | TCP | Database server or hypervisor | Media Agent (3DFS) | Live mount and live restore for VSA |
 
 ---
 
@@ -105,7 +113,7 @@ The IntelliSnap VSA Proxy acts as a backup proxy for VM-level backups (similar t
 
 | Port | Protocol | Between | Purpose |
 |---|---|---|---|
-| 1433 | TCP | CommServe | SQL Server (if external DB) | CommServe configuration database |
+| 1433 (TCP), 1434 (UDP) | TCP/UDP | Web Server, Workflow Engine → CommServe | Direct database access |
 
 ---
 
@@ -113,13 +121,13 @@ The IntelliSnap VSA Proxy acts as a backup proxy for VM-level backups (similar t
 
 | From | To | Ports | Notes |
 |---|---|---|---|
-| Admin browsers | CommServe / Command Center | 443, 8400 | Web UI and console |
-| CommServe | Media Agents | 8400, 8403 | Job control and data setup |
+| Admin browsers | Command Center | 80, 443 | Web UI |
+| CommCell Console | CommServe | 8401 | Java console |
+| CommServe | Media Agents | 8400, 8403 | Job control and data |
 | CommServe | Windows clients | 8400, 8403, 135, 445 | Push install and job control |
 | CommServe | Linux clients | 8400, 8403, 22 | Push install and job control |
-| Clients | Media Agent | 8403 | Data transfer channel |
-| VSA Proxy | vCenter | 443 | VADP backup |
-| VSA Proxy | ESXi hosts | 902 | Hot-add transport |
+| Clients | Media Agent | 8400, 8403 | Data transfer (8403 when tunnelled) |
+| VSA access node | vCenter / ESXi | 443, 902 | Data transfer and metadata |
 | Media Agent | Cloud/NAS library | 443, 445, 2049 | Repository access |
 
 ---
@@ -149,13 +157,8 @@ curl -sk -o /dev/null -w "%{http_code}" https://s3.amazonaws.com/
 
 
 ```text title="Expected output"
-200
-Connection to 192.168.1.50 port 8400 (tcp) succeeded!
-Connection to 192.168.1.50 port 8403 (tcp) succeeded!
-Connection to 10.20.15.100 port 443 (tcp) succeeded!
-Connection to 10.20.15.101 port 902 (tcp) succeeded!
-Connection to 192.168.1.50 port 8400 (tcp) succeeded!
-200
+Output varies: curl prints the HTTP status code of the Command Center page, and
+nc -zv reports whether each TCP connection succeeded or was refused.
 ```
 
 !!! warning "Common errors"

@@ -28,8 +28,9 @@ function Invoke-WidgetDeploy {
         Write-Verbose "Deployment response: $($result.status)"
         return $result
     }
-    catch [System.Net.WebException] {
-        # Specific exception type — handle network errors
+    catch [System.Net.Http.HttpRequestException] {
+        # Specific exception type — PowerShell 7 web cmdlets throw HttpRequestException
+        # (HTTP error responses arrive as its subclass Microsoft.PowerShell.Commands.HttpResponseException)
         Write-Error "Network error deploying $WidgetName`: $_" -ErrorAction Stop
     }
     catch [System.UnauthorizedAccessException] {
@@ -47,6 +48,8 @@ function Invoke-WidgetDeploy {
 }
 ```
 ```powershell
+# Windows PowerShell 5.1 only — the *-EventLog cmdlets were removed in PowerShell 7
+# (use Get-WinEvent / New-WinEvent there): https://learn.microsoft.com/en-us/powershell/scripting/whats-new/differences-from-windows-powershell
 # Register event source once (requires admin)
 New-EventLog -LogName Application -Source 'WidgetAutomation' -ErrorAction SilentlyContinue
 
@@ -93,7 +96,7 @@ Write-StructuredLog -Level 'INFO' -Message 'Widget deployed' -Properties @{
 ```powershell
 Import-Module PSFramework
 
-Set-PSFLoggingProvider -Name FileSystem -Enabled $true `
+Set-PSFLoggingProvider -Name logfile -Enabled $true `
     -FilePath 'C:\Logs\widget-%Date%.log'
 
 Write-PSFMessage -Level Important -Message "Widget $Name deployed successfully"
@@ -188,11 +191,17 @@ Describe 'Get-Widget' {
 # Run all tests with detailed output
 Invoke-Pester -Path ./Tests -Output Detailed
 
-# With code coverage
-Invoke-Pester -Path ./Tests -CodeCoverage ./Public/*.ps1 -CodeCoverageOutputFile coverage.xml
-
-# CI — output NUnit XML for test reporting
-Invoke-Pester -Path ./Tests -OutputFormat NUnitXml -OutputFile test-results.xml
+# Code coverage and NUnit XML results (Pester 6 — use a configuration object;
+# the v4-style -CodeCoverage/-OutputFile parameters are not in Pester 6)
+$config = New-PesterConfiguration
+$config.Run.Path                = './Tests'
+$config.CodeCoverage.Enabled    = $true
+$config.CodeCoverage.Path       = './Public'
+$config.CodeCoverage.OutputPath = 'coverage.xml'
+$config.TestResult.Enabled      = $true
+$config.TestResult.OutputFormat = 'NUnitXml'
+$config.TestResult.OutputPath   = 'test-results.xml'
+Invoke-Pester -Configuration $config
 ```
 
 ---

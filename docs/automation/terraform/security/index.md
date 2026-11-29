@@ -2,14 +2,14 @@
 tags:
   - security
   - terraform
-description: "Terraform security — state file encryption, secrets handling, provider authentication, and Terraform Cloud access controls."
+description: "Terraform security — state file encryption, secrets handling, provider authentication, and HCP Terraform (formerly Terraform Cloud) access controls."
 ---
 # Terraform — Security
 
 <div class="kb-summary">
-Terraform security — state file encryption, secrets handling, provider authentication, and Terraform Cloud access controls.
+Terraform security — state file encryption, secrets handling, provider authentication, and HCP Terraform (formerly Terraform Cloud) access controls.
 
-*Applies to: Terraform 1.x*
+*Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
 </div>
 
 <div class="kb-grid kb-grid-3">

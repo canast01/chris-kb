@@ -36,12 +36,16 @@ Event-driven CI/CD platform embedded in GitHub repositories; workflows defined i
 
 ## GitHub-Hosted Runner Specs
 
+Standard runners, public repositories (private repositories: Linux and Windows x64 get 2 vCPU / 8 GB). Source: [GitHub-hosted runners reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
+
 | Label | OS | vCPU | RAM |
 |---|---|---|---|
-| `ubuntu-24.04` / `ubuntu-latest` | Ubuntu 24.04 LTS | 4 | 16 GB |
-| `ubuntu-22.04` | Ubuntu 22.04 LTS | 4 | 16 GB |
-| `windows-2022` / `windows-latest` | Windows Server 2022 | 4 | 16 GB |
-| `macos-15` / `macos-latest` | macOS 15 (ARM, M1) | 4 | 14 GB |
+| `ubuntu-latest` / `ubuntu-26.04` | Ubuntu 26.04 LTS (`ubuntu-latest` moved from 24.04, rollout 19 Oct to 19 Nov 2026, [runner-images #14748](https://github.com/actions/runner-images/issues/14748)) | 4 | 16 GB |
+| `ubuntu-24.04` / `ubuntu-22.04` | Ubuntu 24.04 / 22.04 LTS | 4 | 16 GB |
+| `windows-latest` / `windows-2025` | Windows Server 2025 | 4 | 16 GB |
+| `windows-2022` | Windows Server 2022 | 4 | 16 GB |
+| `macos-latest` / `macos-26` | macOS 26 (arm64, M1) | 3 | 7 GB |
+| `macos-15` | macOS 15 (arm64, M1) | 3 | 7 GB |
 
 ## Core Execution Model
 

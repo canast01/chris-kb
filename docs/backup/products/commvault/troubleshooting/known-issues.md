@@ -11,7 +11,7 @@ description: "Catalog of known Commvault bugs, error codes, and workarounds cove
 <div class="kb-summary">
 Catalog of known Commvault bugs, error codes, and workarounds covering backup jobs, media agents, and VSA (VMware) integration.
 
-*Applies to: Commvault 11.x (Feature Release)*
+*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
 </div>
 ![Commvault — Known Issues and Error Codes](../../../../assets/backup-commvault-troubleshooting-known-issues.svg)
 
@@ -40,7 +40,7 @@ commserve -> resolution
 
 - Commvault errors appear in CommCell Console → Job Controller → Failed jobs — expand for event log.
 - Commvault KB at `documentation.commvault.com`.
-- Run `cvpkgadd` diagnostics or `commvault restart` service tool for service-level issues.
+- For service-level issues on UNIX/Linux, restart services with `commvault -all restart`; on Windows use **Commvault > Process Manager** ([Commands to Control Services on UNIX Clients](https://documentation.commvault.com/11.46/commcell-console/commands_to_control_services_on_unix_clients.html)). `cvpkgadd` is the UNIX installer, not a diagnostic tool.
 
 ## VMware (VSA)
 
@@ -54,8 +54,8 @@ commserve -> resolution
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| Media agent `Offline` in CommCell | Commvault 11.x | Commvault services not running on MA host | Restart Commvault services: `commvault restart` (Linux) or Services.msc (Windows) | N/A |
-| Backup job fails: `Cannot connect to media agent port 8400` | Commvault 11.x | TCP 8400 blocked between CommServe and MA | Verify TCP 8400 open; check MA firewall | N/A |
+| Media agent `Offline` in CommCell | Commvault 11.x | Commvault services not running on MA host | Restart Commvault services: `commvault -all restart` (Linux) or Commvault > Process Manager (Windows) | N/A |
+| Backup job fails: cannot connect to MediaAgent | Commvault 11.x | TCP 8400 (CVD) or tunnel port 8403 blocked between CommServe and MA | Verify TCP 8400 and 8403 open; check MA firewall | N/A |
 | DD Boost integration failing | Commvault 11.x | DD Boost user not enabled or port 2052 blocked | Enable DD Boost user on Data Domain; verify TCP 2052 from MA to DD | N/A |
 
 ## CommServe

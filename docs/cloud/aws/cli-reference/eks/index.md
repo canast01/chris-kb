@@ -216,7 +216,7 @@ Updating cluster configuration...
 
 ```bash
 # List available add-ons for a cluster version
-aws eks describe-addon-versions --kubernetes-version 1.29
+aws eks describe-addon-versions --kubernetes-version 1.34
 
 # List installed add-ons
 aws eks list-addons --cluster-name <cluster>

@@ -34,7 +34,6 @@ Successfully logged in. Your AWS SSO session will expire in 12 hours.
     | Error | Fix |
     |---|---|
     | `An error occurred (InvalidParameterException) when calling the ListPermissionSets operation: 1 validation error detected: Value 'arn:aws:sso:::instance/ssoins-<id>' at 'instanceArn' failed to match pattern` | Replace `<id>` with the actual SSO instance ID from `aws sso-admin list-instances`. |
-    | `An error occurred (AccessDeniedException) when calling the Login operation: User is not authorized to perform: sso:GetRoleCredentials` | Ensure the IAM user has `sso:GetRoleCredentials` and `sso:ListAccounts` permissions attached. |
 ```bash
 # Attach policy that denies all actions unless MFA is present
 # Apply this to IAM groups used for human console access:
@@ -192,9 +191,9 @@ aws ec2 modify-instance-metadata-defaults \
   --region eu-west-1
 
 # Verify
-aws ec2 describe-instance-metadata-options \
-  --instance-id i-0abc123 \
-  --query 'InstanceMetadataOptions.HttpTokens'
+aws ec2 describe-instances \
+  --instance-ids i-0abc123 \
+  --query 'Reservations[0].Instances[0].MetadataOptions.HttpTokens'
 ```
 
 ```text title="Expected output"

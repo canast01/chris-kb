@@ -10,7 +10,7 @@ tags:
 sudo apt-get update && sudo apt-get install -y gnupg software-properties-common curl
 curl -fsSL https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
 echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] \
-  https://apt.releases.hashicorp.com $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
+  https://apt.releases.hashicorp.com $(grep -oP '(?<=UBUNTU_CODENAME=).*' /etc/os-release || lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
 sudo apt-get update && sudo apt-get install terraform
 
 # Verify
@@ -19,23 +19,8 @@ terraform version
 
 
 ```text title="Expected output"
-Get:1 http://archive.ubuntu.com/ubuntu jammy InRelease [270 kB]
-Get:2 http://archive.ubuntu.com/ubuntu jammy-updates InRelease [119 kB]
-Reading package lists... Done
-Setting up gnupg (2.2.27-3ubuntu2.1) ...
-Setting up software-properties-common (0.99.30.2) ...
-Setting up curl (7.81.0-1ubuntu1.13) ...
-  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
-100  3662  100  3662    0     0  18456      0 --:--:-- -- 0:00:00 --:--:-- 0:00:00
-deb [arch=amd64 signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com jammy main
-Hit:1 https://apt.releases.hashicorp.com jammy InRelease
-Reading package lists... Done
-Setting up terraform (1.6.4-1) ...
-Terraform v1.6.4
-on linux_amd64
-+ provider registry.terraform.io/hashicorp/aws v5.31.0
-+ provider registry.terraform.io/hashicorp/null v3.2.2
+Output varies; see https://developer.hashicorp.com/terraform/install
+terraform version then prints "Terraform v<version>" and "on linux_amd64" (https://developer.hashicorp.com/terraform/cli/commands/version); the current release is 1.17.2.
 ```
 
 !!! warning "Common errors"
@@ -59,28 +44,8 @@ terraform init -upgrade
 ```
 
 ```text title="Expected output"
-Terraform v1.5.7
-on linux_amd64
-
-Your version of Terraform is out of date! The newest version
-is 1.6.4. You can update by downloading from https://www.terraform.io/downloads.html
-
-Hit:1 http://archive.ubuntu.com/ubuntu jammy InRelease
-Get:2 http://archive.ubuntu.com/ubuntu jammy-updates InRelease [119 kB]
-Reading package lists... Done
-Setting up terraform (1.6.4-1) ...
-Processing triggers for man-db (2.10.2-1) ...
-
-Upgrading hashicorp/tap/terraform
-==> Upgrading 1 outdated package:
-hashicorp/tap/terraform 1.5.7 -> 1.6.4
-==> Upgrading hashicorp/tap/terraform
-🍺  /usr/local/Cellar/hashicorp/tap/terraform/1.6.4: 5 files, 95.2MB
-
-Initializing the backend...
-Initializing provider plugins...
-Upgrading hashicorp/aws to version 5.31.0...
-Terraform has been successfully initialized!
+Output varies; see https://developer.hashicorp.com/terraform/install and https://developer.hashicorp.com/terraform/cli/commands/init
+terraform version shows an "out of date" notice pointing to https://developer.hashicorp.com/terraform/install when a newer release exists.
 ```
 
 !!! warning "Common errors"
@@ -125,7 +90,7 @@ verify -> validate
 
 ## Before you begin
 
-- **Access:** Provider credentials configured (`terraform login` or env vars)
+- **Access:** Provider credentials configured (env vars or credential files; `terraform login` only stores an HCP Terraform / Terraform Enterprise API token)
 - **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
 - **Dependencies:** no active upgrades or migrations on the same infrastructure
 - **Logging:** capture command output — paste into the change record on completion

@@ -54,40 +54,7 @@ sudo dnf install python3 python3-pip
 
 
 ```text title="Expected output"
-Last metadata expiration check: 0:12:34 ago on Thu 14 Nov 2024 09:47:22 AM UTC.
-Dependencies resolved.
-================================================================================
- Package                    Architecture       Version              Repository
-================================================================================
-Installing:
- python3                    x86_64             3.11.7-1.fc39        fedora
- python3-pip                x86_64             23.3.1-1.fc39        fedora
-Installing dependencies:
- python3-libs               x86_64             3.11.7-1.fc39        fedora
- libffi                     x86_64             3.4.4-1.fc39         fedora
- openssl-libs               x86_64             1:3.0.7-1.fc39       fedora
-
-Transaction Summary
-================================================================================
-Install  5 Packages
-
-Total download size: 48 M
-Installed size: 156 M
-Is this ok? [y/N]: y
-Downloading Packages:
-[1/5] python3-11.7-1.fc39.x86_64.rpm          100% |████████| 48 M  2.3 MB/s
-Running transaction check
-Transaction test succeeded.
-Running transaction
-  Installing : libffi-3.4.4-1.fc39.x86_64                                  1/5
-  Installing : openssl-libs-3.0.7-1.fc39.x86_64                            2/5
-  Installing : python3-libs-3.11.7-1.fc39.x86_64                           3/5
-  Installing : python3-3.11.7-1.fc39.x86_64                                4/5
-  Installing : python3-pip-23.3.1-1.fc39.x86_64                            5/5
-Verifying        : python3-3.11.7-1.fc39.x86_64                            1/5
-Verifying        : python3-pip-23.3.1-1.fc39.x86_64                        2/5
-
-Complete!
+Package versions depend on the distribution release; see https://docs.python.org/3/using/unix.html
 ```
 
 !!! warning "Common errors"
@@ -103,12 +70,7 @@ sudo apt install python3 python3-pip
 
 
 ```text title="Expected output"
-Reading package lists... Done
-Building dependency tree... Done
-Reading state information... Done
-python3 is already the newest version (3.10.12-1~20.04.1).
-python3-pip is already the newest version (20.0.2-5ubuntu1.9).
-0 upgraded, 0 newly installed, 0 removed.
+Package versions depend on the distribution release; see https://docs.python.org/3/using/unix.html
 ```
 
 !!! warning "Common errors"
@@ -124,19 +86,7 @@ brew install python
 
 
 ```text title="Expected output"
-==> Downloading https://ghcr.io/v2/homebrew/core/python/manifests/3.12.1
-==> Downloading https://ghcr.io/v2/homebrew/core/python/blobs/sha256:a1b2c3d4e5f6
-==> Downloading /usr/local/Cellar/python/3.12.1/bin/python3
-==> Pouring python--3.12.1.arm64_monterey.bottle.tar.gz
-==> Caveats
-Python has been installed as
-  /usr/local/bin/python3
-
-Unversioned symlinks `python`, `python-config`, `pip` etc. will be installed into
-  /usr/local/opt/python/libexec/bin
-
-==> Summary
-🍺  /usr/local/Cellar/python/3.12.1: 3,258 files, 62.8MB
+Output depends on the current Homebrew formula version; see https://docs.brew.sh/Homebrew-and-Python
 ```
 
 !!! warning "Common errors"
@@ -147,7 +97,7 @@ Unversioned symlinks `python`, `python-config`, `pip` etc. will be installed int
 **Windows**
 
 ```powershell
-winget install Python.Python.3
+winget install Python.Python.3.14   # winget IDs are per minor version: Python.Python.3.<minor>
 ```
 
 **Verify**
@@ -203,16 +153,7 @@ pip install --upgrade pip
 
 
 ```text title="Expected output"
-Requirement already satisfied: pip in /usr/local/lib/python3.11/site-packages (24.0)
-Collecting pip
-  Downloading pip-24.2.1-py3-none-any.whl (1.8 MB)
-     |████████████████████████████████| 1.8 MB 2.3 MB/s
-Installing collected packages: pip
-  Attempting uninstall: pip 24.0
-    Found existing installation: records 24.0
-    Uninstalling pip-24.0...
-    Successfully uninstalled pip-24.0
-Successfully installed pip-24.2.1
+Output depends on the installed and latest pip versions; see https://pip.pypa.io/en/stable/cli/pip_install/
 ```
 
 !!! warning "Common errors"
@@ -236,18 +177,7 @@ pip install requests boto3 azure-identity paramiko pyyaml
 
 
 ```text title="Expected output"
-Collecting requests
-  Downloading requests-2.31.0-py3-none-any.whl (62 kB)
-Collecting boto3
-  Downloading boto3-1.28.85-py3-none-any.whl (135 kB)
-Collecting azure-identity
-  Downloading azure-identity-1.14.0-py3-none-any.whl (156 kB)
-Collecting paramiko
-  Downloading paramiko-3.3.1-py3-none-any.whl (220 kB)
-Collecting pyyaml
-  Downloading PyYAML-6.0.1-cp311-cp311-linux_x86_64.whl (705 kB)
-Installing collected packages: requests, boto3, azure-identity, paramiko, pyyaml
-Successfully installed requests-2.31.0 boto3-1.28.85 azure-identity-1.14.0 paramiko-3.3.1 pyyaml-6.0.1
+Output depends on package versions and platform wheels; see https://pip.pypa.io/en/stable/cli/pip_install/
 ```
 
 !!! warning "Common errors"
@@ -288,23 +218,13 @@ pip freeze > requirements.txt
 Store credentials in a `.env` file and load them at runtime — never hard-code them
 in source files.
 
-```bash
-# .env
+```ini
+# .env  (file contents — create it with an editor; restrict it with chmod 600 .env)
 VCENTER_HOST=vcenter.corp.local
 VCENTER_USER=automation@corp.local
 VCENTER_PASS=changeme
 ```
 
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `bash: .env: command not found` | Create the `.env` file first with `touch .env` or use a text editor like `nano .env`. |
-    | `Permission denied` | Ensure the `.env` file has read permissions by running `chmod 600 .env`. |
 Install and use `python-dotenv`:
 
 ```bash
@@ -346,8 +266,13 @@ Manager, GitHub Actions secrets) rather than shipping a `.env` file.
 1. Install the **Python** extension (`ms-python.python`).
 2. Open the Command Palette (`Ctrl+Shift+P`) → **Python: Select Interpreter** →
    choose the `.venv` interpreter.
+3. Install the **Black Formatter** (`ms-python.black-formatter`) and **Ruff**
+   (`charliermarsh.ruff`) extensions — the Python extension no longer supports the
+   old `python.formatting.*` / `python.linting.*` settings
+   ([VS Code: Python linting](https://code.visualstudio.com/docs/python/linting),
+   [formatting](https://code.visualstudio.com/docs/python/formatting)).
 
-Install linting and formatting tools, then reference them in `.vscode/settings.json`:
+Install the tools in the venv too (for CI and the command line), then set the default formatter in `.vscode/settings.json`:
 
 ```bash
 pip install black ruff
@@ -355,9 +280,10 @@ pip install black ruff
 
 ```json
 {
-    "editor.formatOnSave": true,
-    "python.formatting.provider": "black",
-    "python.linting.ruffEnabled": true
+    "[python]": {
+        "editor.defaultFormatter": "ms-python.black-formatter",
+        "editor.formatOnSave": true
+    }
 }
 ```
 
@@ -418,15 +344,14 @@ Package            Version
 ------------------ ---------
 certifi            2024.2.2
 charset-normalizer 3.3.2
-idna                3.6
+idna               3.6
 python-dotenv      1.0.0
 requests           2.31.0
 urllib3            2.1.0
 ...
 2.31.0
-vcenter.prod.internal
+vcenter.corp.local
 Hello from deployment script
-Initialized connection pool with 4 workers
 ```
 
 !!! warning "Common errors"
@@ -434,10 +359,10 @@ Initialized connection pool with 4 workers
     |---|---|
     | `ModuleNotFoundError: No module named 'requests'` | Run `pip install requests` to install the missing dependency. |
     | `FileNotFoundError: [Errno 2] No such file or directory: 'scripts/hello.py'` | Verify the script path is correct and run the command from the project root directory. |
-    | `KeyError: 'VCENTER_HOST'` | Ensure the `.env` file exists in the current directory and contains the `VCENTER_HOST` variable. |
+    | `None` printed instead of the VCENTER_HOST value | `os.getenv()` returns `None` for a missing variable. Ensure `.env` contains `VCENTER_HOST` and is in the current directory (for `python3 -c`) or in the script's directory or a parent (for scripts). |
 | Check | Expected |
 |---|---|
-| `python3 --version` | Python 3.10 or later |
+| `python3 --version` | A supported release — 3.11 or later as of 2026-11-26 ([status](https://devguide.python.org/versions/)) |
 | `pip list` | All packages from `requirements.txt` listed |
 | `import requests` | Prints version without `ModuleNotFoundError` |
 | `load_dotenv()` check | Prints value from `.env`, not `None` |

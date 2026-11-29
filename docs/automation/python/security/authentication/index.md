@@ -74,34 +74,27 @@ bearerHeader -> apiEndpoint
 from dotenv import load_dotenv
 import os
 
-load_dotenv()   # loads .env from the current directory
+load_dotenv()   # finds .env by searching upward from this script's directory
 
 api_key = os.environ.get("API_KEY")
 api_url = os.environ.get("API_URL", "https://api.example.com")
 ```
 
-```bash
-# .env file — add to .gitignore
+```ini
+# .env file contents — add .env to .gitignore
 API_KEY=mykey
 API_URL=https://api.example.com
 DB_PASSWORD=s3cr3t
 ```
 
+If `.env` was already committed, `git rm --cached .env` stops tracking it, but the secret stays in history — rotate it.
 
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `fatal: pathspec '.env' did not match any files` | Create the `.env` file first with `touch .env` before adding it to `.gitignore`. |
-    | `warning: adding embedded git credentials` | Remove the `.env` file from git history with `git rm --cached .env` after adding it to `.gitignore`, then commit. |
 ## OAuth 2.0 (Client Credentials)
 
 Used for machine-to-machine authentication where no user interaction is needed.
 
 ```python
+import os
 import requests
 
 def get_access_token(token_url: str, client_id: str, client_secret: str, scope: str) -> str:

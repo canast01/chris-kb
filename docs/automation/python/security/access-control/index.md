@@ -45,34 +45,14 @@ iamRole -> auditLog
 # Verify effective permissions for an IAM role
 aws sts get-caller-identity
 aws iam simulate-principal-policy \
-  --policy-source-arn arn:aws:iam::123456789:role/automation-role \
+  --policy-source-arn arn:aws:iam::123456789012:role/automation-role \
   --action-names s3:GetObject \
   --resource-arns arn:aws:s3:::my-bucket/*
 ```
 
 
 ```text title="Expected output"
-{
-    "UserId": "AIDACKCEVSQ6C2EXAMPLE",
-    "Account": "123456789012",
-    "Arn": "arn:aws:iam::123456789012:user/automation-admin"
-}
-{
-    "EvaluationResults": [
-        {
-            "EvalActionName": "s3:GetObject",
-            "EvalResourceName": "arn:aws:s3:::my-bucket/*",
-            "EvalDecision": "allowed",
-            "MatchedStatements": [
-                {
-                    "SourceStatement": "arn:aws:iam::123456789012:role/automation-role inline policy"
-                }
-            ],
-            "EvalDecisionDetails": {},
-            "ResourceSpecificResults": []
-        }
-    ]
-}
+Output depends on the account and policies (JSON with `UserId`/`Account`/`Arn`, then `EvaluationResults`); see https://awscli.amazonaws.com/v2/documentation/api/latest/reference/sts/get-caller-identity.html and https://awscli.amazonaws.com/v2/documentation/api/latest/reference/iam/simulate-principal-policy.html
 ```
 
 !!! warning "Common errors"

@@ -43,24 +43,7 @@ pip install --no-index --find-links /opt/pip-cache/ -r requirements.txt
 ```
 
 ```text title="Expected output"
-Collecting setuptools==65.5.0
-Collecting wheel==0.38.4
-Collecting requests==2.28.1
-Collecting paramiko==3.0.0
-Collecting pyyaml==6.0
-Collecting cryptography==38.0.4
-Successfully downloaded setuptools-65.5.0-py3-none-any.whl (1.2MB)
-Successfully downloaded wheel-0.38.4-py3-none-any.whl (35KB)
-Successfully downloaded requests-2.28.1-py3-none-any.whl (62KB)
-Successfully downloaded paramiko-3.0.0-py3-none-any.whl (310KB)
-Successfully downloaded pyyaml-6.0.tar.gz (125KB)
-Successfully downloaded cryptography-38.0.4-py3-none-any.whl (3.8MB)
-...
-Collecting cffi==1.15.1 (from cryptography)
-Successfully downloaded cffi-1.15.1-cp39-cp39-linux_x86_64.whl (420KB)
-Processing /opt/pip-cache/setuptools-65.5.0-py3-none-any.whl
-Installing collected packages: cffi, pycparser, cryptography, paramiko, requests, pyyaml, wheel, setuptools
-Successfully installed setuptools-65.5.0 wheel-0.38.4 requests-2.28.1 paramiko-3.0.0 pyyaml-6.0 cryptography-38.0.4
+Output depends on the requirements file and platform wheels; see https://pip.pypa.io/en/stable/cli/pip_download/
 ```
 
 !!! warning "Common errors"
@@ -181,48 +164,7 @@ python -m widget_automation --check        # Application health check
 ```
 
 ```text title="Expected output"
-# pyenv installation and Python setup
-pyenv 2.3.25
-Python 3.12.3
-
-# Git clone
-Cloning into '/opt/automation'...
-remote: Enumerating objects: 2847, done.
-remote: Counting objects: 100% (2847/2847), done.
-Receiving objects: 100% (2847/2847), 1.24 MiB | 8.42 MiB/s, done.
-Resolving deltas: 100% (1156/1156), done.
-
-# Virtual environment and dependencies
-Successfully installed pip-24.0
-Collecting certifi==2024.2.2
-Collecting requests==2.31.0
-...
-Successfully installed 47 packages in 3.24s
-
-# Dependency check
-(no output — command completes silently)
-
-# Secrets restoration
-✓ Retrieved 12 secrets from Vault
-✓ .env file written to /opt/automation/.env
-
-# Configuration restore
-(no output — command completes silently)
-
-# Systemd setup
-(no output — command completes silently)
-
-# Cron verification and installation
-no crontab for root
-crontab: installing new crontab
-
-# Test suite and health check
-tests/unit/test_backup.py .....
-tests/integration/test_restore.py .....
-======================== 10 passed in 2.18s ========================
-✓ Application health check passed
-✓ Database connectivity: OK
-✓ Vault access: OK
+Output depends on the repository and host (on success `pip check` prints `No broken requirements found.`); see https://github.com/pyenv/pyenv#readme and https://pip.pypa.io/en/stable/cli/pip_check/
 ```
 
 !!! warning "Common errors"

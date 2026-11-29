@@ -25,7 +25,7 @@ F: "py-spy top --pid pid\nIdentify hot function" {shape: rectangle}
 G: "G" {shape: rectangle}
 H: "python3 -m pdb script.py\nStep through to error line" {shape: rectangle}
 I: "Fix and test" {shape: rectangle}
-J: "python3 -c import sys; print sys.path\nCheck venv activation" {shape: rectangle}
+J: "python3 -c 'import sys; print(sys.path)'\nCheck venv activation" {shape: rectangle}
 K: "K" {shape: rectangle}
 L: "pip install package\nor activate correct venv" {shape: rectangle}
 M: "pip install package==version" {shape: rectangle}
@@ -97,6 +97,7 @@ grep -n "Traceback\|Error\|Exception" /var/log/myapp/app.log | tail -50
 ```python
 # In your except block — log the full traceback including cause chain
 import logging
+import sys
 import traceback
 
 try:
@@ -144,31 +145,7 @@ pip show requests
 
 
 ```text title="Expected output"
-/home/devuser/myproject/.venv/bin/python3
-Python 3.11.7
-/home/devuser/myproject/.venv
-Package                Version
-pip                    24.0
-setuptools             68.2.2
-requests               2.31.0
-urllib3                2.1.0
-certifi                2023.7.22
-charset-normalizer     3.3.2
-idna                   3.6
-...
-Package                Version Latest Type
-urllib3                2.1.0   2.2.1  patch
-certifi                2023.7.22 2024.2.2 minor
-
-No broken requirements found.
-Name: requests
-Version: 2.31.0
-Summary: Python HTTP for Humans.
-Home-page: https://requests.readthedocs.io
-Author: Kenneth Reitz
-Location: /home/devuser/myproject/.venv/lib/python3.11/site-packages
-Requires: charset-normalizer, idna, urllib3, certifi
-Required-by:
+Output depends on the host and installed packages; see https://pip.pypa.io/en/stable/cli/pip_list/
 ```
 
 !!! warning "Common errors"
@@ -272,8 +249,9 @@ logging.exception("full traceback logged automatically above this line")
 ```
 
 ```bash
-# Enable DEBUG for a script from the command line without changing code
-PYTHONLOGLEVEL=DEBUG python3 script.py 2>&1 | tee /tmp/debug.log
+# CPython has no environment variable that sets the logging level; read one
+# yourself (see the DEBUG pattern in the CLI Reference) and run:
+DEBUG=1 python3 script.py 2>&1 | tee /tmp/debug.log
 
 # Enable development mode (ResourceWarning, asyncio debug, malloc debug)
 python3 -X dev script.py
@@ -284,21 +262,12 @@ python3 -W error script.py
 
 
 ```text title="Expected output"
-DEBUG:root:Initializing application context
-DEBUG:root:Loading configuration from /etc/app/config.yaml
-DEBUG:root:Connecting to database at postgres://db-prod-01.internal:5432/appdb
-DEBUG:root:Authentication token validated for user: admin@example.com
-DEBUG:root:Starting request handler on 0.0.0.0:8080
-INFO:root:Application ready
-DEBUG:root:Processing request id=a7f3c2e1-9b4d-11ed-b1d4-0242ac120002
-DEBUG:root:Query execution time: 234ms
-Output written to /tmp/debug.log
+Output depends on the script; see https://docs.python.org/3/using/cmdline.html
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `PYTHONLOGLEVEL: command not found` | Use `export PYTHONLOGLEVEL=DEBUG` or set it inline as `PYTHONLOGLEVEL=DEBUG python3 script.py` (ensure no typo in variable name). |
     | `ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/debug.log'>` | Add explicit `close()` calls or use context managers (`with open()`) in your Python script to properly release file handles. |
     | `DeprecationWarning: ... is deprecated and will be removed in Python 3.13` | Update the deprecated function call to its recommended replacement before the next Python version release, or suppress the warning with `-W ignore::DeprecationWarning` if the dependency hasn't updated yet. |
 ---
@@ -325,41 +294,14 @@ python3 -m memory_profiler script.py
 
 
 ```text title="Expected output"
-Collecting py-spy
-  Downloading py-spy-0.3.14-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.8 MB)
-Installing collected packages: py-spy
-Successfully installed py-spy-0.3.14
-
-py-spy top --pid 8472
-  %CPU  Function (filename:lineno)
-  45.2  process_batch (etl_worker.py:127)
-  18.7  json.loads (json/decoder.py:337)
-  12.4  database_insert (models.py:89)
-   8.1  _thread_lock (threading.py:512)
-   6.3  sleep (time.py:45)
-  Sampling... (Ctrl+C to stop)
-
-py-spy record -o /tmp/profile.svg -- python3 script.py
-Wrote flamegraph to /tmp/profile.svg
-
-Collecting memory_profiler
-  Downloading memory_profiler-0.61.0-py3-none-any.whl (31 kB)
-Installing collected packages: memory_profiler
-Successfully installed memory_profiler-0.61.0
-
-python3 -m memory_profiler script.py
-Line #    Mem usage    Increment  Occurrences   Line Contents
-     1   38.2 MiB      0.0 MiB           1   @profile
-     2   38.3 MiB      0.1 MiB           1   def load_data(filepath):
-    45   156.8 MiB    118.5 MiB           1       data = json.load(f)
-    47   157.2 MiB      0.4 MiB           1       return data
+Output depends on the profiled program; see https://github.com/benfred/py-spy
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `Permission denied: py-spy requires elevated privileges to attach to process <pid>` | Run `py-spy top --pid <pid>` with `sudo` or ensure the user owns the target process. |
-    | `ModuleNotFoundError: No module named 'memory_profiler'` | Add `@profile` decorator to the function you want to analyze, or reinstall with `pip install memory_profiler` in the correct environment. |
+    | `ModuleNotFoundError: No module named 'memory_profiler'` | Install it with `pip install memory_profiler` in the same environment that runs the script. |
     | `py-spy: could not attach to process <pid>: No such process` | Verify the PID is correct with `ps aux | grep python` before running py-spy. |
 ---
 
@@ -385,33 +327,7 @@ Line #    Mem usage    Increment  Occurrences   Line Contents
 
 
 ```text title="Expected output"
-=== Python version ===
-Python 3.11.8
-=== Virtual env ===
-VIRTUAL_ENV=/home/admin/venv
-=== Installed packages ===
-Package            Version
------------------- ---------
-certifi            2024.2.2
-charset-normalizer 3.3.2
-click              8.1.7
-flask              3.0.0
-requests           2.31.0
-urllib3            2.1.0
-... (12 more packages)
-=== Dependency check ===
-No broken requirements found.
-=== sys.path ===
-/home/admin/venv/lib/python3.11/site-packages
-/usr/lib/python3.11
-/usr/lib/python3.11/lib-dynload
-/usr/local/lib/python3.11/dist-packages
-=== Error output ===
-Traceback (most recent call last):
-  File "script.py", line 12, in <module>
-    import requests
-ModuleNotFoundError: No module named 'requests'
-Diagnostic snapshot saved to /tmp/python-diag-2024-01-15-1432.txt
+(little or no terminal output: stdout of every command, and stderr of the script run, is redirected into /tmp/python-diag-<date>.txt)
 ```
 
 !!! warning "Common errors"

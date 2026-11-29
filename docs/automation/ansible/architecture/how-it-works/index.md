@@ -9,7 +9,7 @@ description: "Ansible is an agentless IT automation engine that automates provis
 <div class="kb-summary">
 Ansible is an agentless IT automation engine that automates provisioning, configuration management, application deployment, orchestration, and many other IT processes.
 
-*Applies to: Ansible 2.x*
+*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 
  It uses SSH (or WinRM for Windows) to communicate with managed nodes, pushing small programs called modules to execute tasks, then removing them when complete. No agent daemon is required on any managed node.
@@ -140,7 +140,7 @@ Since Ansible Automation Platform 2.0, Ansible runs inside container images call
 
 ```bash
 ansible-navigator run site.yml \
-  --eei registry.redhat.io/ansible-automation-platform-24/ee-supported-rhel9:latest \
+  --eei registry.redhat.io/ansible-automation-platform-25/ee-supported-rhel9:latest \
   --mode stdout
 
 ansible-builder build \
@@ -164,16 +164,9 @@ ok: [localhost]
 PLAY RECAP *********************************************************************
 localhost                  : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
 
-Running command: podman build -t my-org/custom-ee:1.0 -f Containerfile.base .
-STEP 1/8: FROM quay.io/ansible/creator-base:v0.1.0
-STEP 2/8: ADD _build /tmp/_build
-STEP 3/8: RUN /tmp/_build/install-pip-packages.sh
-Collecting ansible-core==2.14.3
-Successfully installed ansible-core-2.14.3
-STEP 4/8: RUN /tmp/_build/install-galaxy-collections.sh
-Installing collection community.general
-STEP 8/8: COMMIT my-org/custom-ee:1.0
-Successfully tagged my-org/custom-ee:1.0
+Running command:
+  podman build -f context/Containerfile -t my-org/custom-ee:1.0 context
+Complete! The build context can be found at: /path/to/context
 ```
 
 !!! warning "Common errors"
@@ -181,7 +174,7 @@ Successfully tagged my-org/custom-ee:1.0
     |---|---|
     | `ERROR! the role 'common' was not found on 'localhost'` | Verify the role exists in your roles/ directory or install it via ansible-galaxy install. |
     | `podman: command not found` | Install podman or docker and ensure it is in your PATH; ansible-builder requires a container runtime. |
-    | `Error validating execution-environment.yml: 'version' is a required property` | Add a `version:` field to your execution-environment.yml file (e.g., `version: 1`). |
+    | EE file built with the wrong schema | ansible-builder 3.x needs `version: 3` in execution-environment.yml; without it the file is read as version 1 (see https://ansible.readthedocs.io/projects/builder/en/latest/definition/). |
 ---
 
 ## See also

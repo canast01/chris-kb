@@ -98,7 +98,7 @@ S4 -> S5
 
 - [Access Control](../security/access-control/) — `permissions:` block to scope `GITHUB_TOKEN` to minimum required (e.g. `contents: read`), environment protection rules (required reviewers, branch policies), and runner group access controls
 - [Authentication](../security/authentication/) — OIDC for AWS/Azure/GCP authentication from runners (no long-lived secrets), `secrets` vs `vars` context distinction, and GitHub Apps tokens vs PATs for machine access
-- [Encryption](../security/encryption/) — GitHub encrypted secrets (AES-256 at rest), OIDC token audience and subject claim scoping, and log masking for secret values referenced in steps
+- [Encryption](../security/encryption/) — GitHub encrypted secrets (Libsodium sealed boxes, encrypted before reaching GitHub), OIDC token audience and subject claim scoping, and log masking for secret values referenced in steps
 - [Hardening](../security/hardening/) — avoiding `pull_request_target` with untrusted fork content, pinning actions to SHA, enabling minimum `GITHUB_TOKEN` permissions at the organisation level, and CodeQL code scanning as a required status check
 
 ---
@@ -110,7 +110,7 @@ S4 -> S5
 **Read**:
 
 - [Common Issues](../troubleshooting/common-issues/) — runner offline (service stopped or network blocked), OIDC token exchange failure (audience mismatch or trust policy), environment approval timeout, matrix job partial failure, and expression evaluation errors
-- [Diagnostics](../troubleshooting/diagnostics/) — enabling `ACTIONS_STEP_DEBUG=true` and `ACTIONS_RUNNER_DEBUG=true` secrets, downloading full job logs via `gh run download`, inspecting runner `_diag/` log files, and verifying OIDC subject claims against the cloud trust policy
+- [Diagnostics](../troubleshooting/diagnostics/) — enabling `ACTIONS_STEP_DEBUG=true` and `ACTIONS_RUNNER_DEBUG=true` (secrets or variables), downloading full job logs via `gh run view --log` (`gh run download` fetches artifacts only), inspecting runner `_diag/` log files, and verifying OIDC subject claims against the cloud trust policy
 - [Escalation](../troubleshooting/escalation/) — GitHub Support ticket creation via github.com/contact/support (include run URL and runner ID), `actions/runner` GitHub repository for self-hosted runner bugs, and community GitHub Actions forums for workflow syntax questions
 
 **Why last**: Troubleshooting makes most sense once you understand the event model, runner lifecycle, job concurrency controls, and secret scoping under normal workflow execution.

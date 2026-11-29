@@ -13,7 +13,7 @@ description: "EVS troubleshooting: host failures, vSAN degraded health, HCX conn
 <div class="kb-summary">
 EVS troubleshooting: host failures, vSAN degraded health, HCX connectivity issues, NSX-T networking failures, and AWS support escalation process.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 
 ![Amazon EVS — Troubleshooting — Diagram](../../../../assets/cloud-aws-evs-troubleshooting-diagram.svg)

@@ -9,7 +9,7 @@ description: "Install & Upgrade reference covering Release Cadence, Decommission
 <div class="kb-summary">
 Install & Upgrade reference covering Release Cadence, Decommission Procedure.
 
-*Applies to: Veeam 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
 ```d2
@@ -38,7 +38,7 @@ verify -> validate
 
 ## Release Cadence
 
-Veeam releases major versions (VBR 12, 12.1, 12.2) annually with cumulative patches (P-releases) throughout the year.
+Veeam ships major versions with several feature releases and cumulative patches (P-releases) in between — for example 12 (2023-02-14), 12.1 (2023-12-05), 12.2 (2024-08-28), 12.3 (2024-12-03), 13 (2025-09-03) and 13.1 (2026-07-29). Check [Veeam KB2680](https://www.veeam.com/kb2680) for the current build.
 
 ### Upgrade Component Order
 

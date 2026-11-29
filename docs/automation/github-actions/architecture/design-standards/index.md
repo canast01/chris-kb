@@ -70,6 +70,7 @@ jobs:
 # Caller workflow
 jobs:
   deploy-staging:
+    needs: build
     uses: ./.github/workflows/reusable-deploy.yml
     with:
       environment: staging
@@ -93,7 +94,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@v7
       with:
         python-version: ${{ inputs.python-version }}
         cache: pip
@@ -109,23 +110,23 @@ runs:
 # Standard runners by use case
 runs-on: ubuntu-24.04      # Linux — prefer specific version over ubuntu-latest
 runs-on: windows-2022      # Windows
-runs-on: macos-14          # macOS (ARM)
+runs-on: macos-15          # macOS (arm64)
 
 # Self-hosted for resources, VPN access, or large assets
 runs-on: [self-hosted, linux, prod]
 ```
 
 !!! tip "Pin to specific runner versions"
-    `ubuntu-latest` changes without notice. Pin to `ubuntu-24.04` in production workflows to avoid unexpected breaks.
+    `ubuntu-latest` moves to a new OS version over a 1–2 month migration (it moved to Ubuntu 26.04 in Oct–Nov 2026, [runner-images #14748](https://github.com/actions/runner-images/issues/14748)). Pin to `ubuntu-24.04` in production workflows to avoid unexpected breaks.
 
 ## Action Version Pinning
 
 ```yaml
 # Pin to SHA — most secure (immutable)
-- uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
 # Pin to major version tag — balance of safety and updates
-- uses: actions/checkout@v4         # acceptable for trusted actions
+- uses: actions/checkout@v7         # acceptable for trusted actions
 
 # Never use @main or @master — unpredictable
 ```
@@ -134,7 +135,7 @@ runs-on: [self-hosted, linux, prod]
 
 ```yaml
 # Dependency caching
-- uses: actions/cache@v4
+- uses: actions/cache@v6
   with:
     path: |
       ~/.npm
@@ -145,7 +146,7 @@ runs-on: [self-hosted, linux, prod]
       ${{ runner.os }}-deps-
 
 # Docker layer caching
-- uses: docker/build-push-action@v5
+- uses: docker/build-push-action@v7
   with:
     cache-from: type=gha
     cache-to: type=gha,mode=max
@@ -191,7 +192,7 @@ jobs:
       fail-fast: false     # don't cancel other matrix jobs on failure
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
 ```
@@ -200,14 +201,14 @@ jobs:
 
 ```yaml
 # Upload build artifacts
-- uses: actions/upload-artifact@v4
+- uses: actions/upload-artifact@v7
   with:
     name: build-output-${{ github.sha }}
     path: dist/
     retention-days: 7      # don't keep forever
 
 # Download in subsequent job
-- uses: actions/download-artifact@v4
+- uses: actions/download-artifact@v8
   with:
     name: build-output-${{ github.sha }}
     path: dist/
@@ -219,12 +220,13 @@ jobs:
 # Always notify on failure in production deploys
 - name: Notify Slack on failure
   if: failure() && github.ref == 'refs/heads/main'
-  uses: slackapi/slack-github-action@v1
+  uses: slackapi/slack-github-action@v4
   with:
-    channel-id: "C0123ALERTS"
-    slack-message: "Deploy failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-  env:
-    SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+    method: chat.postMessage
+    token: ${{ secrets.SLACK_BOT_TOKEN }}
+    payload: |
+      channel: "C0123ALERTS"
+      text: "Deploy failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
 ```
 
 ## Workflow Checklist

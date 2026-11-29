@@ -9,7 +9,7 @@ description: "Veeam Backup & Replication provides comprehensive recovery options
 <div class="kb-summary">
 Veeam Backup & Replication provides comprehensive recovery options ranging from full VM restore to granular application-item recovery. Choosing the right restore type minimises RTO and avoids unnecessary data movement.
 
-*Applies to: Veeam 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
 ---
@@ -99,13 +99,11 @@ Full VM Restore copies the backup to a production datastore. Use for planned rec
 ![Veeam — Backup & Restore — Diagram](../../../../../assets/backup-veeam-operations-backup-restore-diagram.svg)
 
 ```powershell
-$vm     = Find-VBRViEntity -Name "PRODVM01"
 $backup = Get-VBRBackup -Name "PRODVM01 - Backup"
-$rp     = Get-VBRRestorePoint -Backup $backup | Sort-Object CreationTime | Select-Object -Last 1
+$rp     = Get-VBRRestorePoint -Backup $backup -Name "PRODVM01" | Sort-Object CreationTime | Select-Object -Last 1
 
-$options = New-VBRViRecoveryOptions -PowerVM $true
-
-Start-VBRRestoreVM -RestorePoint $rp -ToOriginalLocation -RecoveryOptions $options
+# Restore to the original location and power on the VM afterwards
+Start-VBRRestoreVM -RestorePoint $rp -ToOriginalLocation -PowerUp $true -Reason "Full VM restore"
 ```
 
 ---
@@ -150,14 +148,14 @@ Veeam Console → Home → Restore → Microsoft SQL Server Items →
 ```
 
 ```powershell
-# SQL restore via PowerShell
-$rp = Get-VBRRestorePoint -Backup (Get-VBRBackup -Name "SQLSERVER01") |
-      Sort-Object CreationTime -Descending | Select-Object -First 1
+# SQL restore via PowerShell (pattern from the Veeam cmdlet reference)
+# Application restore points come from jobs with application-aware processing
+$restorepoint = Get-VBRApplicationRestorePoint -SQL -Name "SQLSERVER01"
+$database     = Get-VBRSQLDatabase -ApplicationRestorePoint $restorepoint[0] -Name "ProductionDB"
+$guestcreds   = Get-VBRCredentials -Name "<domain>\<admin>"
 
-Start-VBRSQLDatabaseRestore -RestorePoint $rp `
-  -TargetSQLServer "SQLSERVER01" `
-  -DatabaseName "ProductionDB" `
-  -ToOriginalLocation
+# Restore to the original location (add -ServerName/-InstanceName/-DatabaseName for another location)
+Start-VBRSQLDatabaseRestore -Database $database -GuestCredentials $guestcreds
 ```
 
 ### Active Directory Object Recovery
@@ -174,10 +172,7 @@ Veeam Console → Home → Restore → Microsoft Active Directory Items →
 
 DataLabs allows testing restores in an isolated sandbox without touching production.
 
-```text
-Veeam Console → Inventory → Virtual Labs → Run Recovery Verification →
-  select backup → select VMs to test → select lab → Run verification
-```
+Recovery verification runs as a SureBackup job that uses a virtual lab (see below).
 
 **Scheduled SureBackup jobs automate this for all production backups:**
 

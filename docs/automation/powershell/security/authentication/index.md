@@ -9,7 +9,7 @@ description: "PowerShell authentication: credential objects, Get-Credential, ser
 <div class="kb-summary">
 PowerShell authentication: credential objects, `Get-Credential`, service account management, certificate-based auth, and `-UseDefaultCredentials` with Kerberos.
 
-*Applies to: PowerShell 7.x*
+*Applies to: PowerShell 7.6 (LTS) and 7.7*
 </div>
 
 ---
@@ -83,7 +83,7 @@ psCred -> cmdlet
 | `Get-Credential` | In-memory only | None | Interactive scripts |
 | `Export-Clixml` | DPAPI (user-bound) | Same user/machine | Scheduled tasks |
 | SecretManagement | Vault-dependent | Configurable | Production scripts |
-| Azure Key Vault | AES-256 | Cross-machine | Enterprise / cloud |
+| Azure Key Vault | Encrypted at rest by Key Vault (FIPS-validated key hierarchy) | Cross-machine | Enterprise / cloud |
 
 ---
 

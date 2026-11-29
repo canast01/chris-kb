@@ -77,14 +77,8 @@ gh secret set SLACK_BOT_TOKEN --body "$SLACK_BOT_TOKEN"
 ```
 
 ```text title="Expected output"
-✓ Set secret DEPLOY_SSH_KEY for repo acme-corp/infrastructure
-✓ Set secret AWS_ACCESS_KEY_ID for repo acme-corp/infrastructure
-✓ Set secret AWS_SECRET_ACCESS_KEY for repo acme-corp/infrastructure
-Key ID: s.xxxxxxxxxxxxxx
-Token ID: s.xxxxxxxxxxxxxx
-TTL: 768h
-✓ Set secret VAULT_TOKEN for repo acme-corp/infrastructure
-✓ Set secret SLACK_BOT_TOKEN for repo acme-corp/infrastructure
+✓ Set Actions secret <NAME> for <owner>/<repo>   (one line per gh secret set)
+See https://cli.github.com/manual/gh_secret_set
 ```
 
 !!! warning "Common errors"
@@ -101,16 +95,15 @@ gh api --method PUT repos/ORG/REPO/environments/production \
 
 # Add required reviewers
 gh api --method PUT repos/ORG/REPO/environments/production \
-  -f 'reviewers[][type]=User' -f 'reviewers[][id]=123'
+  -f 'reviewers[][type]=User' -F 'reviewers[][id]=123'
 
 # Set environment secrets
 gh secret set PROD_DB_PASSWORD --env production --body "$PROD_DB_PASSWORD"
 ```
 
 ```text title="Expected output"
-(no output — command completes silently)
-(no output — command completes silently)
-✓ Set secret PROD_DB_PASSWORD for environment production
+Each PUT prints the environment object (JSON); gh secret set prints: ✓ Set Actions secret PROD_DB_PASSWORD for <owner>/<repo>
+See https://docs.github.com/en/rest/deployments/environments and https://cli.github.com/manual/gh_secret_set
 ```
 
 !!! warning "Common errors"
@@ -138,25 +131,13 @@ sudo ./svc.sh start
 ```
 
 ```text title="Expected output"
-{"token":"AABCD1EF2GH3I4J5K6L7M8N9O0P1Q2R3S4T5U6V7W8X9Y0Z1A2B3C4D5E6F7G","expires_at":"2024-01-15T14:32:18Z"}
-AABCD1EF2GH3I4J5K6L7M8N9O0P1Q2R3S4T5U6V7W8X9Y0Z1A2B3C4D5E6F7G
-√ Connected to GitHub
-√ Runner registration is complete
-√ You are authenticated for the runner to use actions and repo packages
-√ Runner name: 'prod-runner-01'
-√ Runner version 2.311.0
-√ Runner labels: self-hosted,linux,prod
-√ Creating launch wrapper
-√ Setting up job server connection
-√ Installing service
-Service installed successfully
-Service started successfully
+Output varies; see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/configure-the-application
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Not Found (HTTP 404)` | Verify the organization and repository names in the API call match your GitHub instance and that the token has `admin:org_self_hosted_runners` permissions. |
+    | `HTTP 404: Not Found` | Verify the organization and repository names; creating a registration token requires admin access to the repository (https://docs.github.com/en/rest/actions/self-hosted-runners). |
     | `sudo: ./svc.sh: command not found` | Ensure you are in the `/home/github-runner/actions-runner` directory before running the service commands, or use the full path `sudo /home/github-runner/actions-runner/svc.sh`. |
     | `Error: Runner already exists with name 'prod-runner-01'` | Remove the existing runner from GitHub's UI (Settings > Actions > Runners) or use a unique `--name` value before re-registering. |
 ```bash
@@ -168,6 +149,10 @@ git clone git@github.com:ORG/.github.git /backups/github/org-github-repo
 
 # Export runner groups
 gh api orgs/ORG/actions/runner-groups | jq '.runner_groups[]' > runner-groups.json
+```
+
+```text title="Expected output"
+(no terminal output — results are written to org-secret-names.txt, /backups/github/org-github-repo and runner-groups.json; git clone prints progress)
 ```
 
 ```plantuml

@@ -11,7 +11,7 @@ description: "Diagnosing NetBackup job failures, status codes, media server erro
 <div class="kb-summary">
 Diagnosing NetBackup job failures, status codes, media server errors, client connectivity, and catalog issues.
 
-*Applies to: NetBackup 10.x*
+*Applies to: NetBackup 11.x*
 </div>
 
 <div class="kb-grid kb-grid-3">
@@ -28,7 +28,7 @@ Diagnosing NetBackup job failures, status codes, media server errors, client con
 
 <a class="kb-card" href="escalation/">
   <strong>Escalation</strong>
-  <span>Veritas support process, severity classification, and diagnostic bundles.</span>
+  <span>Cohesity support process, severity classification, and diagnostic bundles.</span>
 </a>
 
 </div>

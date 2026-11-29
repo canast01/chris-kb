@@ -264,7 +264,6 @@ Creating volume...
 | State      | creating                                                    |
 | Size       | 100                                                         |
 +---------------------------------------------------------------------------+
-Waiting for volume to become available...
 {
     "Attachments": [],
     "AvailabilityZone": "us-east-1a",
@@ -307,9 +306,8 @@ realtime =none                   exts=4, nextents=1
 BUCKET=my-prod-bucket-20240601
 REGION=eu-west-1
 
-# Create bucket (us-east-1 does not use --create-bucket-configuration)
-aws s3 mb s3://$BUCKET --region $REGION \
-  --create-bucket-configuration LocationConstraint=$REGION
+# Create bucket in $REGION (s3 mb takes the bucket Region from --region)
+aws s3 mb s3://$BUCKET --region $REGION
 
 # Enable versioning
 aws s3api put-bucket-versioning \
@@ -372,7 +370,7 @@ aws s3api get-bucket-encryption --bucket $BUCKET
 
 
 ```text title="Expected output"
-make_bucket: my-prod-bucket-20240601
+make_bucket: s3://my-prod-bucket-20240601
 (no output — command completes silently)
 (no output — command completes silently)
 (no output — command completes silently)
@@ -853,7 +851,6 @@ aws ec2 run-instances \
     "ImageId": "ami-0a7f3d8c9e2b1f4d6"
 }
 
-Waiting for image-available with max attempts 40 and delay 15 seconds...
 (no output — command completes silently)
 
 {

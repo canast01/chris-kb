@@ -11,7 +11,7 @@ description: "PowerShell escalation: when to escalate to Microsoft support, how 
 <div class="kb-summary">
 PowerShell escalation: when to escalate to Microsoft support, how to file a PowerShell Core bug, how to collect WinRM and DSC diagnostics, and the escalation path for remoting, module, and scheduled-task failures.
 
-*Applies to: PowerShell 5.1 / PowerShell 7.x*
+*Applies to: Windows PowerShell 5.1 · PowerShell 7.6 (LTS) and 7.7*
 </div>
 
 ```plantuml
@@ -58,14 +58,14 @@ SUP --> ENG: Case / resolution path
 
 | Check | Command | Expected Result |
 |---|---|---|
-| PS version matches expected | `$PSVersionTable` | `PSVersion: 7.4.x` or `5.1.x` |
+| PS version matches expected | `$PSVersionTable` | `PSVersion: 7.6.x` (LTS) / `7.7.x`, or `5.1.x` |
 | WinRM service running | `Get-Service WinRM` | `Status: Running` |
 | WinRM listener configured | `winrm enumerate winrm/config/listener` | Listener on HTTP or HTTPS |
 | Remote connectivity test | `Test-WSMan -ComputerName <target>` | No error returned |
 | Execution policy allows scripts | `Get-ExecutionPolicy -List` | `RemoteSigned` or `Unrestricted` at appropriate scope |
 | Module installed and version correct | `Get-InstalledModule <module>` | Expected version number |
 | JEA endpoint registered | `Get-PSSessionConfiguration` | Target endpoint visible in list |
-| DSC status clean | `Get-DscConfigurationStatus` | `Status: Success` on last enactment |
+| DSC status clean (Windows PowerShell 5.1) | `Get-DscConfigurationStatus` | `Status: Success` on last enactment |
 
 ---
 
@@ -123,6 +123,8 @@ Remove-PSSession $session
 ### 4. Collect DSC diagnostics
 
 ```powershell
+# Run in Windows PowerShell 5.1 — these DSC 1.1 cmdlets are not in PowerShell 7
+# (https://learn.microsoft.com/en-us/powershell/scripting/whats-new/differences-from-windows-powershell)
 # DSC configuration status and LCM settings
 Get-DscConfigurationStatus | Format-List | Out-File "$outDir\DSCStatus.txt"
 Get-DscLocalConfigurationManager | Format-List | Out-File "$outDir\LCMConfig.txt"
@@ -149,7 +151,7 @@ Stop-Transcript
 ### 6. Write the timeline
 
 ```text
-PowerShell version: 7.4.2 (Windows Server 2022)
+PowerShell version: 7.6.10 (Windows Server 2022)
 Module (if applicable): <module-name> version <version>
 Issue first observed: 2026-06-15 11:00 UTC
 Last known good: 2026-06-15 09:30 UTC
@@ -183,16 +185,10 @@ Blast radius:
 
 **For WinRM / DSC / Windows-level issues** (Microsoft support):
 
-1. Go to **support.microsoft.com** and sign in with a Microsoft account linked to your Microsoft contract.
-2. Select **Create a support request**.
-3. Under **Product family**, choose **Windows Server**.
-4. Under **Problem type**, select **Remote Management (WinRM/PowerShell)** or **Desired State Configuration**.
-5. Under **Severity**, select:
-   - **A — Critical**: All remote management broken; automation pipeline down
-   - **B — High**: WinRM broken on a group of servers; workaround available
-   - **C — Moderate**: Non-critical endpoint issue; reproducible but not blocking
-6. In the **Description**, paste: PS version, OS version, WinRM config output, event log entries, transcript.
-7. Upload the `$outDir` folder as a ZIP.
+1. Open a case through your paid support channel: **Support for business** (https://support.serviceshub.microsoft.com/) or **Contact support** (https://support.microsoft.com/contactus). Windows PowerShell 5.1, WinRM, and DSC issues go through Windows support channels ([PowerShell support lifecycle](https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle#support-options)).
+2. Set the case severity to match the impact table above (for example: all remote management broken and the automation pipeline down).
+3. In the description, paste: PS version, OS version, WinRM config output, event log entries, transcript.
+4. Upload the `$outDir` folder as a ZIP.
 
 **For module-specific bugs**: use the module vendor's support portal:
 - VMware PowerCLI: support.broadcom.com → VMware Products
@@ -261,6 +257,7 @@ $result = (Get-ScheduledTaskInfo -TaskName 'MyAutomationTask').LastTaskResult
 "Exit code: $result (0x{0:X8})" -f $result
 
 # Windows event log for PowerShell script block logging
+# (Windows PowerShell 5.1 log; PowerShell 7 logs to "PowerShellCore/Operational")
 Get-WinEvent -LogName "Microsoft-Windows-PowerShell/Operational" -MaxEvents 50 |
   Where-Object { $_.Id -in 4103, 4104 } |
   Select-Object TimeCreated, Id, Message |

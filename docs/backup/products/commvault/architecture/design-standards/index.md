@@ -9,7 +9,7 @@ description: "Standards reference covering Naming Conventions, Retention Schedul
 <div class="kb-summary">
 Standards reference covering Naming Conventions, Retention Schedule, VMware vSphere Standards, Encryption Standard.
 
-*Applies to: Commvault 11.x*
+*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
 </div>
 
 ```d2
@@ -44,7 +44,7 @@ vmware_vsphere_standards -> encryption_standard: hardens
 | Monthly | Secondary (offsite or cloud) | 12 months |
 | Yearly | Secondary (tape or cloud archive) | 7 years |
 
-Configure via SLA Plans in Command Center (preferred for FR32+) or directly in Storage Policy (legacy).
+Configure via plans in Command Center (preferred) or directly in Storage Policy (CommCell Console).
 
 ### Capacity Planning Flow
 

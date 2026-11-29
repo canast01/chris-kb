@@ -6,9 +6,16 @@ tags:
 # Commvault Backup and Restore — Procedures
 
 ```bash
-curl -s -X POST "https://commserve.example.com/webconsole/api/Login" \
+# Password must be Base64 UTF-8 encoded; since Platform Release 2024E use commandcenter/api
+curl -s -X POST "https://commandcenter.example.com/commandcenter/api/Login" \
+  -H "Accept: application/json" \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"<password>"}' | jq '.token'
+  -d '{"username":"admin","password":"<base64-password>"}' | jq '.token'
+```
+
+```text title="Expected output"
+Output varies; the token value starts with "QSDK ". See
+https://documentation.commvault.com/11.46/software/rest_api_authentication_post_login.html
 ```
 
 ```text
@@ -16,9 +23,6 @@ Subclient → Restore → In-Place → Overwrite existing data: Yes
 ```
 ```text
 Subclient → Restore → Out-of-Place → Specify destination client and path
-```
-```bash
-qoperation execscript -sn QS_ValidateCopy -si "StoragePolicyName" -si "CopyName"
 ```
 ```d2
 direction: right

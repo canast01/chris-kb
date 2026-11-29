@@ -27,9 +27,9 @@ run_this_routine -> health_thresholds: uses
 
 **Prerequisites:**
 
-- Veeam Backup & Replication console access (or PowerShell with Veeam snap-in loaded)
+- Veeam Backup & Replication console access (or PowerShell with the Veeam.Backup.PowerShell module)
 - At minimum Veeam Operator role — required to view job sessions and repository status
-- PowerShell: load the Veeam snap-in once per session with `Add-PSSnapin VeeamPSSnapIn` (v12 and earlier) or it auto-loads on v12.1+
+- PowerShell: v12 and v13 use the `Veeam.Backup.PowerShell` module installed with the console (the `VeeamPSSnapIn` snap-in is not used). Start from **Console > PowerShell** in the main menu, or run `Connect-VBRServer` from Windows PowerShell ([docs](https://helpcenter.veeam.com/docs/vbr/powershell/running_ps_sessions_windows.html))
 - No active full backups running — wait for them to complete before reviewing session results
 
 **Timing:** Safe to run during business hours. All commands are read-only. The UI checks in step 1 take 60 seconds; the PowerShell steps take under 2 minutes total.
@@ -51,7 +51,7 @@ Expected output: all job entries show a green tick (Success). Any Warning (yello
 **Step 2 — Query failed or warning sessions via PowerShell**
 
 ```powershell
-Get-VBRJob | Get-VBRJobSession | Where-Object { $_.Result -ne "Success" } | Select-Object JobName, Result, EndTime | Sort-Object EndTime -Descending
+Get-VBRBackupSession | Where-Object { $_.Result -ne "Success" -and $_.EndTime -gt (Get-Date).AddHours(-24) } | Select-Object JobName, Result, EndTime | Sort-Object EndTime -Descending
 ```
 
 Expected output: no rows. Any row returned identifies a backup job that did not complete successfully. Cross-reference with the console view from step 1.
@@ -74,7 +74,9 @@ Expected output: all repositories show free space above the warning threshold (s
 **Step 4 — Check backup copy job sessions**
 
 ```powershell
-Get-VBRBackupCopyJob | Get-VBRJobSession | Select-Object JobName, Result, EndTime | Sort-Object EndTime -Descending | Select-Object -First 10
+# Get-VBRBackupSession also returns backup copy job sessions
+$copyJobs = (Get-VBRBackupCopyJob).Name
+Get-VBRBackupSession | Where-Object { $copyJobs -contains $_.JobName } | Select-Object JobName, Result, EndTime | Sort-Object EndTime -Descending | Select-Object -First 10
 ```
 
 Expected output: all recent copy job sessions show `Success`. Any `Failed` or `Warning` result on a copy job means your off-site or secondary backup may be behind — check the target repository separately.

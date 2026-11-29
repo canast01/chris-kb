@@ -9,12 +9,12 @@ description: "Terraform operational procedures — standard apply workflow, plan
 <div class="kb-summary">
 Terraform operational procedures — standard apply workflow, plan and apply strategies, change readiness, workspace management, state operations, incident triage, and provider credential rotation.
 
-*Applies to: Terraform 1.x*
+*Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
 </div>
 
 ## Before you begin
 
-- **Access:** Provider credentials configured (`terraform login` or env vars)
+- **Access:** Provider credentials configured (env vars or credential files; `terraform login` only stores an HCP Terraform / Terraform Enterprise API token)
 - **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
 - **Dependencies:** no active upgrades or migrations on the same infrastructure
 - **Logging:** capture command output — paste into the change record on completion
@@ -63,27 +63,8 @@ terraform apply
 
 
 ```text title="Expected output"
-var.instance_type
-  Enter a value: t3.medium
-
-var.region
-  Enter a value: eu-west-1
-
-Plan: 3 to add, 0 to change, 0 to destroy.
-
-Do you want to perform these actions?
-  Terraform will perform the actions described above.
-  Only 'yes' will be accepted to approve.
-
-  Enter a value: yes
-
-aws_instance.web: Creating...
-aws_instance.web: Still creating... [10s elapsed]
-aws_instance.web: Creation complete after 15s [id=i-0a7f2c9e4b1d5f3a2]
-aws_security_group.allow_ssh: Creation complete after 3s [id=sg-087a3f5c2b9e1d4a6]
-aws_ebs_volume.data: Creation complete after 8s [id=vol-0f2e8c1a3b5d7g9h1]
-
-Apply complete! Resources: 3 added, 0 changed, 0 destroyed.
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/apply
+Values given with -var, -var-file or TF_VAR_ are not prompted for; Terraform shows the plan and asks "Do you want to perform these actions?" (only "yes" is accepted) before applying.
 ```
 
 !!! warning "Common errors"
@@ -212,43 +193,8 @@ terraform apply tfplan
 
 
 ```text title="Expected output"
-Terraform used the following state to generate this plan. Resources and data
-sources in your configuration may have changed since the last apply, in that
-case you may need to run apply again to reconcile.
-
-No changes. Your infrastructure matches the configuration.
-
-Plan: 0 to add, 0 to change, 0 to destroy.
-
-Saved the plan to: tfplan
-
-─────────────────────────────────────────────────────────────────────────────
-
-Terraform v1.5.2
-on linux_amd64
-
-Changes to Outputs:
-
-  ~ outputs = {
-      ~ "vpc_id" = "vpc-0a1b2c3d4e5f6g7h8" -> "vpc-0x9y8z7w6v5u4t3s2r"
-    }
-
-Plan: 0 to add, 0 to change, 1 to destroy.
-
-{
-  "address": "aws_vpc.main",
-  "actions": [
-    "delete"
-  ]
-}
-{
-  "address": "aws_subnet.private",
-  "actions": [
-    "update"
-  ]
-}
-
-Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/show
+terraform show tfplan prints the saved plan; terraform show -json tfplan prints the JSON plan (resource_changes[].change.actions); terraform apply tfplan applies without a confirmation prompt.
 ```
 
 !!! warning "Common errors"
@@ -269,21 +215,9 @@ Understanding the plan output symbols:
 | `-/+` | Resource must be destroyed and recreated |
 | `<=` | Data source will be read |
 
-```bash
-# Example plan output snippet
+```text
+# Example plan output snippet (not a command)
   # aws_instance.web will be updated in-place
-  ~ resource "aws_instance" "web" {
-        id            = "i-0abc12345def"
-      ~ instance_type = "t3.small" -> "t3.medium"
-        # (all other attributes unchanged)
-    }
-
-Plan: 0 to add, 1 to change, 0 to destroy.
-```
-
-
-```text title="Expected output"
-# aws_instance.web will be updated in-place
   ~ resource "aws_instance" "web" {
         id            = "i-0abc12345def"
       ~ instance_type = "t3.small" -> "t3.medium"
@@ -488,7 +422,8 @@ terraform import aws_instance.example i-1234567890abcdef0
 # Verify the imported state
 terraform state show aws_instance.example
 
-# Generate HCL from imported state (Terraform 1.5+)
+# Alternative (Terraform 1.5+): declare an import block instead of running terraform import,
+# then generate HCL for it (works only for resources named in import blocks)
 terraform plan -generate-config-out=generated.tf
 
 # Run plan — should show zero changes once HCL matches state
@@ -497,20 +432,8 @@ terraform plan
 
 
 ```text title="Expected output"
-aws_instance.example: Importing from ID "i-1234567890abcdef0"...
-aws_instance.example: Import complete! Resources imported: 1
-
-# aws_instance.example:
-resource "aws_instance" "example" {
-  ami           = "ami-0c55b159cbfafe1f0"
-  instance_type = "t3.micro"
-  subnet_id     = "subnet-0abcd1234efgh5678"
-  tags = {
-    Name = "web-server-prod"
-  }
-}
-
-No changes. Your infrastructure matches the configuration.
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/import and https://developer.hashicorp.com/terraform/language/import/generating-configuration
+The final terraform plan prints "No changes. Your infrastructure matches the configuration." once the HCL matches the imported object.
 ```
 
 !!! warning "Common errors"
@@ -527,16 +450,7 @@ terraform import google_compute_instance.vm projects/my-project/zones/us-east1-b
 
 
 ```text title="Expected output"
-aws_s3_bucket.logs: Importing from ID "my-bucket-name"...
-aws_s3_bucket.logs: Import complete!
-
-azurerm_resource_group.rg: Importing from ID "/subscriptions/12a34b56-78cd-90ef-1234-567890abcdef/resourceGroups/my-rg"...
-azurerm_resource_group.rg: Import complete!
-
-google_compute_instance.vm: Importing from ID "projects/my-project/zones/us-east1-b/instances/my-vm"...
-google_compute_instance.vm: Import complete!
-
-Import successful. Resources have been added to the Terraform state.
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/import
 ```
 
 !!! warning "Common errors"
@@ -555,20 +469,19 @@ Import successful. Resources have been added to the Terraform state.
 
 ## Move State Between Workspaces
 
-`terraform state mv -state-out=other.tfstate module.old module.new` or use `terraform workspace` commands → verify with `terraform plan` showing no changes.
+`terraform state mv -state-out=other.tfstate module.old module.new` (local backend only) or use `terraform workspace` commands → verify with `terraform plan` showing no changes.
 
 ```bash
 # List existing workspaces
 terraform workspace list
 
-# Create and switch to a new workspace
+# Create a new workspace (new also switches to it)
 terraform workspace new staging
-terraform workspace select staging
 
 # Move a resource address within the same state file
 terraform state mv aws_instance.old_name aws_instance.new_name
 
-# Move a resource to a different state file
+# Move a resource to a different state file (legacy -state-out: local backend only)
 terraform state mv \
   -state-out=staging.tfstate \
   module.app.aws_instance.web \
@@ -586,36 +499,8 @@ terraform plan
 
 
 ```text title="Expected output"
-* default
-  staging
-
-Successfully created and switched to workspace "staging"!
-
-Move "aws_instance.old_name" to "aws_instance.new_name"
-Successfully moved 1 resource instance(s).
-
-Move "module.app.aws_instance.web" to "module.app.aws_instance.web"
-Successfully moved 1 resource instance(s).
-
-{
-  "version": 4,
-  "terraform_version": "1.5.2",
-  "serial": 42,
-  "lineage": "a7f3c2e1-9b4d-4f8a-b2c9-d5e8f1a3b6c4",
-  "outputs": {},
-  "resources": [
-    {
-      "mode": "managed",
-      "type": "aws_instance",
-      "name": "new_name",
-      "instances": [...]
-    }
-  ]
-}
-
-State pushed to remote backend.
-
-No changes. Your infrastructure matches the configuration.
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/state/mv and https://developer.hashicorp.com/terraform/cli/commands/state/push
+terraform workspace new prints: Created and switched to workspace "staging"! state push refuses a state with a different lineage or a lower serial than the destination unless -force is used.
 ```
 
 !!! warning "Common errors"
@@ -623,18 +508,18 @@ No changes. Your infrastructure matches the configuration.
     |---|---|
     | `Error: resource address "aws_instance.old_name" does not exist in the current state` | Verify the exact resource address with `terraform state list` before attempting the move. |
     | `Error: failed to read state from remote backend: AccessDenied` | Ensure your AWS credentials are valid and you have `s3:GetObject` and `s3:PutObject` permissions on the state bucket. |
-    | `Error: state push rejected: serial number mismatch` | Do not manually edit the `serial` field in the state file; use `terraform state pull` and `terraform state push` without modifications to avoid conflicts. |
+    | state push refused (differing lineage or higher remote serial) | `terraform state push` blocks a state whose lineage differs or whose serial is lower than the destination; pull the latest state first rather than using `-force` (https://developer.hashicorp.com/terraform/cli/commands/state/push). |
 | Command | Purpose |
 |---|---|
 | `terraform workspace new <name>` | Create an isolated state environment |
 | `terraform workspace select <name>` | Switch active workspace |
 | `terraform state mv <src> <dst>` | Rename or refactor a resource address in state |
-| `terraform state mv -state-out` | Move resource to a different state file |
+| `terraform state mv -state-out` | Move resource to a different state file (local backend only) |
 | `terraform state pull / push` | Download or upload state from the remote backend |
 
 ## Manage Sensitive Outputs
 
-Mark output as sensitive: `output "password" { value = random_password.db.result; sensitive = true }` → access via: `terraform output -raw password` → never log sensitive outputs in CI.
+Mark output as sensitive: set `sensitive = true` in the `output` block (see the example below; HCL allows only one argument in a single-line block) → access via: `terraform output -raw password` → never log sensitive outputs in CI.
 
 ```hcl
 # outputs.tf
@@ -654,12 +539,12 @@ output "db_endpoint" {
 # Access a sensitive output value (prints raw value — handle with care)
 terraform output -raw db_password
 
-# Access as JSON (sensitive values are still redacted unless -raw is used per output)
+# Access as JSON — NOTE: -json and -raw print sensitive values in plain text
 terraform output -json
 
 # Pass a sensitive output to another tool without logging it
 DB_PASS=$(terraform output -raw db_password)
-psql -h "$DB_HOST" -U admin -d mydb -c "\l" <<< "$DB_PASS"
+PGPASSWORD="$DB_PASS" psql -h "$DB_HOST" -U admin -d mydb -c "\l"
 
 # Never do this — exposes the value in CI logs
 echo "Password is: $(terraform output -raw db_password)"
@@ -667,32 +552,8 @@ echo "Password is: $(terraform output -raw db_password)"
 
 
 ```text title="Expected output"
-sup3rS3cur3P@ssw0rd!2024
-{
-  "db_password": {
-    "sensitive": true,
-    "type": "string",
-    "value": "<sensitive>"
-  },
-  "db_host": {
-    "sensitive": false,
-    "type": "string",
-    "value": "prod-db-01.internal"
-  },
-  "db_port": {
-    "sensitive": false,
-    "type": "number",
-    "value": 5432
-  }
-}
-                                   List of databases
-   Name    |  Owner   | Encoding |   Collate   |    Ctype    |   Access privileges
------------+----------+----------+-------------+-------------+-----------------------
- mydb      | admin    | UTF8     | en_US.UTF-8 | en_US.UTF-8 |
- postgres  | postgres | UTF8     | en_US.UTF-8 | en_US.UTF-8 |
- template0 | postgres | UTF8     | en_US.UTF-8 | en_US.UTF-8 | =c/postgres
- template1 | postgres | UTF8     | en_US.UTF-8 | en_US.UTF-8 | =c/postgres
-(4 rows)
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/output
+terraform output -raw and terraform output -json both print sensitive values in plain text; only the plain terraform output listing shows <sensitive>.
 ```
 
 !!! warning "Common errors"
@@ -700,11 +561,10 @@ sup3rS3cur3P@ssw0rd!2024
     |---|---|
     | `Error: output not found` | Verify the output name exists in your Terraform configuration with `terraform output` (no arguments) to list all available outputs. |
     | `psql: error: FATAL: password authentication failed for user "admin"` | Ensure the password variable is correctly populated and the database user credentials match; test with `echo "$DB_PASS" | wc -c` to confirm the value was captured. |
-    | `Error: output "db_password" is sensitive` | Use the `-raw` flag to access sensitive outputs directly: `terraform output -raw db_password`. |
 | Practice | Reason |
 |---|---|
 | `sensitive = true` on output | Redacts value in `plan` and `apply` console output |
-| `terraform output -raw` | Retrieves the raw string value for use in scripts |
+| `terraform output -raw` | Retrieves the raw string value (unredacted, even if sensitive) for use in scripts |
 | Store secrets in Vault/SSM | Do not rely on Terraform state as a secrets store |
 | Encrypt remote backend | State contains sensitive output values in plain text |
 | Never `echo` sensitive outputs | Avoids leaking values into CI logs or shell history |

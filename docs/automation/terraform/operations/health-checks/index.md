@@ -9,7 +9,7 @@ description: "Health Checks reference covering Drift Detection Flow, Daily Check
 <div class="kb-summary">
 Health Checks reference covering Drift Detection Flow, Daily Checks.
 
-*Applies to: Terraform 1.x*
+*Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
 </div>
 
 ```d2
@@ -35,7 +35,7 @@ daily_checks -> generate_report
 
 ## Before you begin
 
-- **Access:** Provider credentials configured (`terraform login` or env vars)
+- **Access:** Provider credentials configured (env vars or credential files; `terraform login` only stores an HCP Terraform / Terraform Enterprise API token)
 - **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
 - **Dependencies:** no active upgrades or migrations on the same infrastructure
 - **Logging:** capture command output — paste into the change record on completion
@@ -72,41 +72,8 @@ terraform force-unlock --help
 
 
 ```text title="Expected output"
-Terraform v1.5.7
-on linux_amd64
-
-Your version of Terraform is out of date! The newest version
-is 1.6.2. You can update by downloading from https://www.terraform.io/downloads.html
-
-Providers used by the current state:
-
-provider[registry.terraform.io/hashicorp/aws]
-  version = 1.2.3
-  locked version = 1.2.3
-
-provider[registry.terraform.io/hashicorp/kubernetes]
-  version = 2.18.1
-  locked version = 2.18.1
-
-47
-
-No changes. Your infrastructure matches the configuration.
-
-Exit: 0
-
-  default
-* prod
-  staging
-
-Successfully configured the backend "s3"! Terraform will automatically
-use this backend in subsequent commands.
-
-Success! The configuration is valid.
-
-Usage: terraform force-unlock [options] LOCK_ID
-
-  Manually unlock the state for the defined backend, which removes the lock on
-  the state file database.
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/version, https://developer.hashicorp.com/terraform/cli/commands/providers and https://developer.hashicorp.com/terraform/cli/commands/force-unlock
+terraform plan -detailed-exitcode exits 0 (no changes), 1 (error) or 2 (changes present); terraform validate prints "Success! The configuration is valid."
 ```
 
 !!! warning "Common errors"
@@ -160,7 +127,7 @@ terraform state rm <resource_address>
 
 
 ```text title="Expected output"
-Removed aws_instance.web_server from state
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/state/rm
 ```
 
 !!! warning "Common errors"
@@ -323,10 +290,10 @@ terraform workspace list
 
 
 ```text title="Expected output"
-default
+  default
+  dev
 * prod
   staging
-  dev
 ```
 
 !!! warning "Common errors"
@@ -360,14 +327,15 @@ terraform workspace select <workspace_name>
 
 
 ```text title="Expected output"
-(no output — command completes silently)
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/workspace/select
+Switched to workspace "<workspace_name>".
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `Error: workspace "<workspace_name>" does not exist` | Run `terraform workspace list` to see available workspaces, then use the correct name. |
-    | `Error: Failed to select workspace: invalid character in workspace name` | Workspace names must contain only alphanumeric characters, hyphens, and underscores; rename or use a valid existing workspace. |
+    | `The workspace name "<name>" is not allowed.` | Workspace names must be URL-safe (unchanged by URL path escaping); rename or use a valid existing workspace (https://github.com/hashicorp/terraform/blob/main/internal/command/arguments/workspace.go). |
 **Confirm state is scoped to the correct workspace**
 
 ```bash
@@ -381,7 +349,7 @@ aws_instance.web_server_02
 aws_instance.database_primary
 aws_security_group.app_tier
 aws_security_group.db_tier
-aws_rds_instance.postgres_main
+aws_db_instance.postgres_main
 aws_s3_bucket.logs_archive
 aws_cloudwatch_log_group.application_logs
 ```
@@ -405,7 +373,7 @@ Run this immediately after switching workspaces to verify the resource list matc
 
 ## Backend Connectivity
 
-The remote backend (S3, Terraform Cloud, Azure Blob, GCS, etc.) must be reachable and properly authenticated for state reads, writes, and locking.
+The remote backend (S3, HCP Terraform, Azure Blob, GCS, etc.) must be reachable and properly authenticated for state reads, writes, and locking.
 
 **Test backend connectivity**
 
@@ -415,21 +383,8 @@ terraform init -backend=true
 
 
 ```text title="Expected output"
-Initializing the backend...
-
-Successfully configured the backend "local"! Terraform will automatically
-use this backend in subsequent commands provided the backend configuration
-remains at these settings.
-
-Initializing provider plugins...
-- Finding latest version of hashicorp/aws...
-- Installing hashicorp/aws v5.38.0...
-- Installed hashicorp/aws v5.38.0 (signed by HashiCorp)
-
-Terraform has been successfully initialized!
-
-You may now begin working with Terraform. Try running "terraform plan" to see
-any changes that would be required to apply your current configuration.
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/init
+With an already-initialized backend, init reports "Initializing the backend..." and ends with "Terraform has been successfully initialized!".
 ```
 
 !!! warning "Common errors"
@@ -461,7 +416,7 @@ terraform {
     key            = "health-checks/terraform.tfstate"
     region         = "us-east-1"
     encrypt        = true
-    dynamodb_table = "terraform-locks"
+    use_lockfile   = true   # S3 native locking (Terraform 1.11+); dynamodb_table is deprecated
   }
 }
 ```
@@ -503,7 +458,8 @@ terraform force-unlock <lock-id>
 
 
 ```text title="Expected output"
-Terraform state lock with ID "8f4c2a91-7e3b-4d19-b8f2-1a6c5e9d2b3f" forcefully unlocked.
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/force-unlock
+Terraform asks "Do you really want to force-unlock?" and requires "yes" unless -force is given.
 ```
 
 !!! warning "Common errors"
@@ -543,17 +499,7 @@ terraform import azurerm_resource_group.rg /subscriptions/SUB_ID/resourceGroups/
 
 
 ```text title="Expected output"
-aws_instance.web01: Importing from ID "i-0abcd1234efgh5678"...
-aws_instance.web01: Import complete!
-  Imported aws_instance (ID: i-0abcd1234efgh5678)
-
-module.network.aws_vpc.main: Importing from ID "vpc-0a1b2c3d4e5f"...
-module.network.aws_vpc.main: Import complete!
-  Imported aws_vpc (ID: vpc-0a1b2c3d4e5f)
-
-azurerm_resource_group.rg: Importing from ID "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/my-rg"...
-azurerm_resource_group.rg: Import complete!
-  Imported azurerm_resource_group (ID: /subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/my-rg)
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/import
 ```
 
 !!! warning "Common errors"
@@ -562,7 +508,7 @@ azurerm_resource_group.rg: Import complete!
     | `Error: resource address "aws_instance.web01" does not exist in the configuration` | Add the resource block `resource "aws_instance" "web01" {}` to your Terraform configuration before running import. |
     | `Error: error reading resource: ResourceNotFound` | Verify the resource ID is correct and exists in the target cloud account/subscription. |
     | `Error: error reading resource: Unauthorized` | Ensure your cloud credentials (AWS_PROFILE, ARM_CLIENT_ID, etc.) have permissions to read the target resource. |
-After import, add the matching resource block to your `.tf` files, then run `terraform plan` to verify state matches configuration.
+`terraform import` requires the matching resource block to exist in your `.tf` files before you run it; afterwards run `terraform plan` to verify state matches configuration (https://developer.hashicorp.com/terraform/cli/commands/import).
 
 ### moved Blocks
 
@@ -589,19 +535,8 @@ terraform plan
 
 
 ```text title="Expected output"
-Terraform used the following state to generate this plan:
-
-resource "aws_instance" "web_server" is read as:
-  - id = "i-0a7f3c8e9b2d1f4a6"
-  - ami = "ami-0c55b159cbfafe1f0"
-  - instance_type = "t3.micro"
-  - tags = {
-      "Name" = "production-web-01"
-    }
-
-No changes. Infrastructure is up-to-date.
-
-Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+Output varies; see https://developer.hashicorp.com/terraform/language/modules/develop/refactoring
+The plan reports each moved address as a move, not a destroy/create, and ends with no resources to add, change or destroy.
 ```
 
 !!! warning "Common errors"
@@ -664,7 +599,7 @@ jobs:
 | Check | Command | Notes |
 |---|---|---|
 | [ ] Review `terraform plan` output in CI pipeline for any unexpected o | `terraform plan` |  |
-| [ ] Confirm remote backend (S3, Azure Blob, or Terraform Cloud) is acc |  |  |
+| [ ] Confirm remote backend (S3, Azure Blob, or HCP Terraform) is acc |  |  |
 | [ ] Review active workspace | `terraform workspace list` | confirm correct workspace is selected |
 | [ ] Check `.terraform.lock.hcl` for expired provider versions or depre | `.terraform.lock.hcl` |  |
 | [ ] Review open pull requests that modify Terraform code for pending u |  |  |

@@ -9,16 +9,21 @@ tags:
 # macOS
 brew install gh
 
-# RHEL / Rocky / Fedora
-dnf install gh
+# RHEL / Rocky / Fedora (DNF4; DNF5 uses "dnf config-manager addrepo --from-repofile=...")
+sudo dnf install 'dnf-command(config-manager)'
+sudo dnf config-manager --add-repo https://cli.github.com/packages/rpm/gh-cli.repo
+sudo dnf install gh
 
-# Ubuntu / Debian
-type -p curl >/dev/null || apt install curl -y
-curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
-  | dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
-  | tee /etc/apt/sources.list.d/github-cli.list > /dev/null
-apt update && apt install gh -y
+# Ubuntu / Debian (official repository)
+(type -p wget >/dev/null || (sudo apt update && sudo apt install wget -y)) \
+  && sudo mkdir -p -m 755 /etc/apt/keyrings \
+  && out=$(mktemp) && wget -nv -O$out https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+  && cat $out | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null \
+  && sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
+  && sudo mkdir -p -m 755 /etc/apt/sources.list.d \
+  && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null \
+  && sudo apt update \
+  && sudo apt install gh -y
 
 # Verify
 gh --version
@@ -27,39 +32,7 @@ gh auth login
 
 
 ```text title="Expected output"
-# macOS
-Homebrew 4.2.15
-Installing gh...
-==> Downloading https://ghcr.io/v2/homebrew/core/gh/manifests/2.48.0
-==> Pouring gh--2.48.0.arm64_sonoma.bottle.tar.gz
-🍺  /usr/local/Cellar/gh/2.48.0: 100 files, 48.2MB
-
-# RHEL / Rocky / Fedora
-Dependencies resolved.
-Installing:
- gh                                x86_64    2.48.0-1.el9    fedora    18 MB
-Transaction Summary
-Install  1 Package
-Total download size: 18 MB
-Installed size: 48 MB
-Complete!
-
-# Ubuntu / Debian
-Reading package lists... Done
-Get:1 https://cli.github.com/packages InRelease [4,892 B]
-Get:2 https://cli.github.com/packages/stable/main amd64 Packages [8,234 B]
-Fetched 13.1 kB in 2s (6.2 kB/s)
-Reading package lists... Done
-Setting up gh (2.48.0) ...
-
-# Verify
-gh version 2.48.0 (2024-01-15)
-https://github.com/cli/cli/releases/tag/v2.48.0
-
-? What is your preferred protocol for Git operations on this host? [Use arrows to move, select with Enter]
-> HTTPS
-  SSH
-  Leave my Git credentials alone
+Output varies by package manager; gh --version prints the installed release (v2.106.0 is the latest as of 2026-11-25, https://github.com/cli/cli/releases); see https://github.com/cli/cli/blob/trunk/docs/install_linux.md
 ```
 
 !!! warning "Common errors"
@@ -87,8 +60,7 @@ gh api repos/OWNER/REPO/environments/production | jq .
 "development"
 "staging"
 "testing"
-(no output — command completes silently)
-(no output — command completes silently)
+(each PUT prints the created/updated environment object, same shape as below)
 {
   "id": 398432891,
   "node_id": "MDExOkVudmlyb25tZW50Mzk4NDMyODkx",
@@ -161,9 +133,9 @@ gh api --method DELETE repos/OWNER/REPO/actions/runners/$RUNNER_ID
 }
 ...
 
-ghs_16M4v9kL2pQr8xYzAbCdEfGhIjKlMnOpQrStUvWxYz
+LLBF3JGZDX3P5PMEXLND6TS6FCWO6
 
-ghr_1A2B3C4D5E6F7G8H9I0J1K2L3M4N5O6P7Q8R9S0T
+(remove token: same format)
 
 {
   "id": 1,
@@ -184,7 +156,6 @@ ghr_1A2B3C4D5E6F7G8H9I0J1K2L3M4N5O6P7Q8R9S0T
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `HTTP 404: Not Found (repository.actions.disabled)` | Enable GitHub Actions in the repository settings under Actions > General. |
     | `HTTP 401: Unauthorized` | Ensure your GitHub CLI token has `admin:org` or `repo` scope by running `gh auth status` and re-authenticating with `gh auth login`. |
     | `jq: error (at <stdin>:0): Cannot index null with string "runners"` | Verify OWNER/REPO/ORG values are correct and the runner exists before querying. |
 ```bash
@@ -227,8 +198,6 @@ gh api repos/OWNER/REPO/actions/artifacts | \
   "created_at": "2023-12-01T14:22:15Z",
   "expires_at": "2024-01-14T14:22:15Z"
 }
-Downloading artifact-name to /tmp/
-artifact-name (2.3 MB) downloaded
 Deleted artifact 1847293848
 Deleted artifact 1847293849
 ```
@@ -241,82 +210,69 @@ Deleted artifact 1847293849
 ```bash
 # List caches
 gh cache list
-gh cache list --sort size --order desc
+gh cache list --sort size_in_bytes --order desc
 
-# Delete a specific cache
-gh cache delete CACHE_KEY
+# Delete a specific cache (by ID or key)
+gh cache delete CACHE_ID_OR_KEY
 
 # Delete all caches for a branch
-gh cache delete --all --branch feature/my-branch
+gh cache delete --all --ref refs/heads/feature/my-branch
 
 # View cache usage
 gh api repos/OWNER/REPO/actions/cache/usage | jq .
 ```
 
 ```text title="Expected output"
-gh cache list
-NAME                                    ID                      CREATED_AT          LAST_ACCESSED_AT     SIZE_BYTES
-node_modules-ubuntu-22.04-main          C:a1b2c3d4e5f6g7h8     2024-01-15T09:23Z    2024-01-18T14:52Z    524288000
-build-artifacts-v2-main                 C:x9y8z7w6v5u4t3s2     2024-01-14T16:41Z    2024-01-17T11:30Z    314572800
-pip-cache-python3.11-main               C:m1n2o3p4q5r6s7t8     2024-01-12T13:15Z    2024-01-16T08:22Z    209715200
-
-gh cache list --sort size --order desc
-NAME                                    ID                      CREATED_AT          LAST_ACCESSED_AT     SIZE_BYTES
-node_modules-ubuntu-22.04-main          C:a1b2c3d4e5f6g7h8     2024-01-15T09:23Z    2024-01-18T14:52Z    524288000
-build-artifacts-v2-main                 C:x9y8z7w6v5u4t3s2     2024-01-14T16:41Z    2024-01-17T11:30Z    314572800
-pip-cache-python3.11-main               C:m1n2o3p4q5r6s7t8     2024-01-12T13:15Z    2024-01-16T08:22Z    209715200
-
-gh cache delete C:a1b2c3d4e5f6g7h8
-✓ Deleted cache node_modules-ubuntu-22.04-main
-
-gh cache delete --all --branch feature/my-branch
-✓ Deleted 3 caches for branch feature/my-branch
-
-gh api repos/OWNER/REPO/actions/cache/usage | jq .
+gh cache list columns: ID, KEY, SIZE, CREATED, ACCESSED (https://cli.github.com/manual/gh_cache_list)
+gh cache delete --all prints the number of caches deleted (https://cli.github.com/manual/gh_cache_delete)
 {
-  "total_cache_size_bytes": 1048576000,
-  "total_count": 8
+  "full_name": "octo-org/Hello-World",
+  "active_caches_size_in_bytes": 2322142,
+  "active_caches_count": 3
 }
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `gh: resource not found` | Verify the CACHE_KEY exists by running `gh cache list` and use the exact ID from the output. |
+    | `gh: resource not found` | Verify the cache exists by running `gh cache list` and use the exact ID or key from the output. |
     | `gh: authentication required` | Ensure you are authenticated with `gh auth login` and have `repo` scope permissions. |
 ```bash
-# Check Actions minutes usage (org)
-gh api orgs/ORG/settings/billing/actions | jq '{
-  total_minutes_used,
-  included_minutes,
-  total_paid_minutes_used
-}'
+# Actions usage for the org (enhanced billing platform usage report)
+gh api organizations/ORG/settings/billing/usage \
+  | jq '[.usageItems[] | select(.product | ascii_downcase == "actions")]'
 
-# Per-repo usage
+# Per-repo cache usage
 gh api repos/OWNER/REPO/actions/cache/usage | jq .
 ```
 
 ```text title="Expected output"
+[
+  {
+    "date": "2023-08-01",
+    "product": "Actions",
+    "sku": "Actions Linux",
+    "quantity": 100,
+    "unitType": "minutes",
+    "pricePerUnit": 0.008,
+    "grossAmount": 0.8,
+    "discountAmount": 0,
+    "netAmount": 0.8,
+    "organizationName": "GitHub",
+    "repositoryName": "github/example"
+  }
+]
 {
-  "total_minutes_used": 4827,
-  "included_minutes": 3000,
-  "total_paid_minutes_used": 1827
-}
-{
-  "full_cache_usage_bytes": 5368709120,
-  "full_cache_usage_gb": 5.0,
-  "full_cache_size_bytes": 10737418240,
-  "full_cache_size_gb": 10.0,
-  "active_cache_entries_count": 42,
-  "active_cache_size_bytes": 3221225472,
-  "active_cache_size_gb": 3.0
+  "full_name": "octo-org/Hello-World",
+  "active_caches_size_in_bytes": 2322142,
+  "active_caches_count": 3
 }
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `HTTP 404: Not Found (https://api.github.com/orgs/ORG/settings/billing/actions)` | Replace `ORG` with your actual organization name and verify you have admin permissions on that org. |
+    | `HTTP 404: Not Found` on the billing usage endpoint | Replace `ORG` with your organization name and check the endpoint requirements at https://docs.github.com/en/rest/billing/usage. |
     | `HTTP 403: Resource not accessible by integration` | Ensure your GitHub token has `admin:org_hook` and `read:org` scopes, or use `gh auth login` to re-authenticate with proper permissions. |
 ```bash
 # Find all failed runs in the last 7 days
@@ -333,12 +289,12 @@ gh run watch $(gh run list --limit 1 --json databaseId -q '.[0].databaseId')
 # Bulk re-run all failed jobs across recent runs
 gh run list --status failure --json databaseId -q '.[].databaseId' | \
   xargs -I{} gh run rerun {} --failed
-
-# List workflow files that haven't run in 30 days (candidates for cleanup)
-gh workflow list --json name,state,updatedAt | \
-  jq --arg cutoff "$(date -d '30 days ago' +%Y-%m-%dT%H:%M:%SZ)" \
-    '.[] | select(.updatedAt < $cutoff) | .name'
 ```
+
+```text title="Expected output"
+Output varies; see https://cli.github.com/manual/gh_run_list and https://cli.github.com/manual/gh_workflow_run
+```
+
 ```yaml
 # Workflow-level env
 env:
@@ -347,6 +303,7 @@ env:
 
 jobs:
   deploy:
+    runs-on: ubuntu-24.04
     env:
       DEPLOY_TARGET: prod-cluster   # job-level override
 

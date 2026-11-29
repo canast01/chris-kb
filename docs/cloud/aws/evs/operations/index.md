@@ -11,7 +11,7 @@ description: "EVS day-2 operations: cluster health, host management, vSAN capaci
 <div class="kb-summary">
 EVS day-2 operations: cluster health, host management, vSAN capacity, lifecycle upgrades, backup procedures, and runbook scripts for routine administration.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 
 ![Amazon EVS — Operations — Diagram](../../../../assets/cloud-aws-evs-operations-diagram.svg)

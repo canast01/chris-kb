@@ -9,7 +9,7 @@ description: "Hardening reference covering Network Security, Security Hardening 
 <div class="kb-summary">
 Hardening reference covering Network Security, Security Hardening Checklist.
 
-*Applies to: Commvault 2024.x*
+*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
 </div>
 
 ```d2
@@ -34,9 +34,12 @@ network_security -> security_hardening_checklist: hardens
 
 | Port | Purpose | Restriction |
 |---|---|---|
-| 8400/TCP | CommServe communication | Restrict to admin management subnets |
-| 8403/TCP | MediaAgent data movement | Allow from client subnets to MediaAgent IPs only |
-| 443/HTTPS | Command Center web UI | Restrict to admin subnets |
+| 8400/TCP | Default CVD port (GxCVD) on all Commvault machines | Allow only between Commvault components |
+| 8401/TCP | CommServe Server Event Manager — CommCell Console | Restrict to admin subnets |
+| 8403/TCP | Tunnel port (GxFWD) — all data and control traffic through firewalls | Allow only between Commvault components, bidirectionally |
+| 80, 443/TCP | Command Center web UI | Restrict to admin subnets |
+
+Source: [Required Ports and Use Case-Specific Ports](https://documentation.commvault.com/v11/commcell-console/port_requirements_for_commvault.html).
 
 ## Security Hardening Checklist
 
@@ -45,7 +48,7 @@ network_security -> security_hardening_checklist: hardens
 - [ ] Encryption enabled for all regulated data policies
 - [ ] DDB encryption enabled
 - [ ] 2FA enabled for Command Center
-- [ ] CommServe management ports (8400, 8403) firewall-restricted
+- [ ] Commvault ports (8400, 8401, 8403) firewall-restricted to Commvault components and admin subnets
 - [ ] CyberArk integration active for service account passwords
 - [ ] Audit log forwarded to SIEM; alerts configured
 - [ ] CommServe OS and SQL Server on supported, patched versions

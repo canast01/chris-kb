@@ -11,20 +11,20 @@ description: "Common Commvault issues — backup job failures, media agent error
 <div class="kb-summary">
 Common Commvault issues — backup job failures, media agent errors, deduplication problems, and client connectivity failures.
 
-*Applies to: Commvault 2024.x*
+*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
 </div>
 
 CommVault job failures are classified by error code and phase. The first diagnostic step is to open the job detail in the Job Controller and expand the phase-level log — this shows the specific module and error code.
 
 | Symptom | Likely Cause | Remediation |
 |---|---|---|
-| Job fails: network error (phase: backup) | MediaAgent cannot reach client on port 8400 | Check firewall rules; confirm client service is running (`cvd` daemon) |
+| Job fails: network error (phase: backup) | MediaAgent cannot reach client on port 8400 / tunnel port 8403 | Check firewall rules; confirm client service is running (`cvd` daemon) |
 | Job fails: DDB is offline | DDB disk full or corrupted | Check DDB disk space; run DDB verification; restore DDB from backup if corrupted |
 | CommServe SQL errors | SQL Server disk full or SQL service issue | Check SQL Server disk; review SQL Server error log; free space or expand volume |
 | Client authentication failure | Certificate mismatch or firewall blocking 8403 | Re-register client certificate; check `cvd` and `cvfwd` ports |
-| MediaAgent offline | Service stopped or network issue | Restart CommVault services on MediaAgent; check `CVMA` service status |
+| MediaAgent offline | Service stopped or network issue | Restart CommVault services on MediaAgent; check the Media Mount Manager service (GXMMM) and `CVMA.log` |
 | Auxiliary copy stuck | Source copy not pruned or tape library busy | Check tape drive availability; verify source data is not in use |
-| DDB corruption | Unexpected shutdown during write | Run `qoperation execscript -sn QS_DDBVerify`; escalate if phase 2 fails |
+| DDB corruption | Unexpected shutdown during write | Run a DDB data verification job (Deduplication Engines > All Tasks > Run Data Verification, [docs](https://documentation.commvault.com/11.46/commcell-console/performing_data_verification_operation_on_deduplicated_data.html)); escalate if it fails |
 
 ```d2
 direction: down
@@ -56,7 +56,7 @@ A2: "Check firewall and restart GxCVD on client — see\nCommon Issues Reference
 A3: "Check job phase log for hung pre/post script or\nVSS error" {shape: rectangle}
 B1: "B1" {shape: rectangle}
 B2: "Free DDB disk space and run DDB Verification job —\nsee Common Issues Reference" {shape: rectangle}
-B3: "Run qoperation execscript -sn QS_DDBVerify and\nescalate if phase 2 fails" {shape: rectangle}
+B3: "Run DDB Data Verification job and\nescalate if it fails" {shape: rectangle}
 C1: "C1" {shape: rectangle}
 C2: "Grant restore permission to target client in\nCommCell Console" {shape: rectangle}
 C3: "Check destination client credentials and iDA\ncompatibility" {shape: rectangle}

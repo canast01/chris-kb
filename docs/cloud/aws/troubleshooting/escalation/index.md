@@ -446,7 +446,6 @@ Name                                          Value
 ----------------------------------------------  -------
 Running On-Demand Standard instances           42/20
 VPC Elastic IPs                                8/5
-EC2-Classic Security Groups                    0/500
 
 i-0a7f2c9e1b4d5f3a2 (output truncated)
 [    0.000000] Linux version 5.10.184-175.749.amzn2.x86_64

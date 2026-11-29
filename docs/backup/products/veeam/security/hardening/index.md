@@ -9,7 +9,7 @@ description: "Hardening reference covering Network Security, Security Hardening 
 <div class="kb-summary">
 Hardening reference covering Network Security, Security Hardening Checklist.
 
-*Applies to: Veeam 12.x*
+*Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
 ```d2
@@ -34,8 +34,8 @@ network_security -> security_hardening_checklist: hardens
 
 | Port | Purpose | Restriction |
 |---|---|---|
-| 9392/TCP | VBR console communication | Restrict to admin management subnets |
-| 2500–3300/TCP | Data transfer (proxy) | Open between proxies and repositories only |
+| 443/TCP (v13) · 9392, 9420/TCP (v12) | VBR console / Web UI to backup server | Restrict to admin management subnets |
+| 6162, 2500–3300/TCP | Veeam Data Mover (2500–3300 is failover) | Open between backup infrastructure components only |
 | 443/TCP | vCenter API | VBR to vCenter |
 | 6160/TCP | Veeam Installer Service | Between VBR server and managed components |
 
@@ -46,7 +46,7 @@ network_security -> security_hardening_checklist: hardens
 - [ ] Linux hardened repository deployed for immutable local backups
 - [ ] S3 Object Lock in Compliance mode for cloud capacity tier
 - [ ] Encryption keys exported and stored in CyberArk/offline vault
-- [ ] VBR console port (9392) restricted to admin subnets via firewall
+- [ ] Backup server console/Web UI port (443 in v13; 9392 in v12) restricted to admin subnets via firewall
 - [ ] CyberArk integration active for infrastructure credentials
 - [ ] Audit log forwarded to SIEM; alerts configured
 - [ ] Veeam ONE alert for any backup job failing > 2 consecutive times

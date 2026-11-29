@@ -9,7 +9,7 @@ description: "Terraform is a declarative infrastructure-as-code tool that manage
 <div class="kb-summary">
 Terraform is a declarative infrastructure-as-code tool that manages resources across hundreds of providers via a consistent workflow. All execution is driven by a single CLI binary — there are no separate agents.
 
-*Applies to: Terraform 1.x*
+*Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
 </div>
 
 ---
@@ -26,7 +26,7 @@ APPLY: "terraform apply\nMutate infrastructure" {shape: rectangle}
 INIT: "INIT" {shape: rectangle}
 PR: "Provider Registry\nregistry.terraform.io" {shape: rectangle}
 MR: "Module Registry\nprivate or public" {shape: rectangle}
-STATE: "State Backend\nS3 / GCS / Azure Blob\n/ Terraform Cloud" {shape: rectangle}
+STATE: "State Backend\nS3 / GCS / Azure Blob\n/ HCP Terraform" {shape: rectangle}
 P1: "AWS Provider\nterraform-provider-aws" {shape: rectangle}
 P2: "Azure Provider\nterraform-provider-azurerm" {shape: rectangle}
 P3: "vSphere Provider\nterraform-provider-vsphere" {shape: rectangle}
@@ -35,7 +35,7 @@ AWS: "AWS APIs" {shape: rectangle}
 AZ: "Azure ARM APIs" {shape: rectangle}
 VS: "vSphere REST / SOAP APIs" {shape: rectangle}
 OTHER: "Other Cloud/SaaS APIs" {shape: rectangle}
-LOCK: "State Lock\nDynamoDB / Storage Account\n/ native backend lock" {shape: rectangle}
+LOCK: "State Lock\nS3 lock file / Azure blob lease\n/ native backend lock" {shape: rectangle}
 
 DEV -> CLI
 CLI -> PLAN
@@ -102,48 +102,7 @@ terraform import aws_s3_bucket.assets my-existing-bucket-name
 
 
 ```text title="Expected output"
-Initializing the backend...
-Initializing provider plugins...
-- Finding latest version of hashicorp/aws...
-- Installing hashicorp/aws v5.42.0...
-- Installed hashicorp/aws v5.42.0 (signed by HashiCorp)
-Terraform has been successfully initialized!
-
-(no output — command completes silently)
-
-Success! The configuration is valid.
-
-Terraform will perform the following actions:
-
-  # aws_vpc.main will be created
-  + resource "aws_vpc" "main" {
-      + cidr_block           = "10.0.0.0/16"
-      + enable_dns_hostnames = true
-      + id                   = (known after apply)
-    }
-
-Plan: 1 to add, 0 to change, 0 to destroy.
-
-Saved the plan to: tfplan
-
-Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
-
-aws_vpc.main
-aws_subnet.primary
-aws_security_group.default
-aws_s3_bucket.assets
-
-# aws_vpc.main:
-resource "aws_vpc" "main" {
-  cidr_block           = "10.0.0.0/16"
-  enable_dns_hostnames = true
-  id                   = "vpc-0a8f3c2b1d9e4f6a7"
-  tags                 = {}
-}
-
-aws_s3_bucket.assets: Importing from ID "my-existing-bucket-name"...
-aws_s3_bucket.assets: Import complete!
-  Imported aws_s3_bucket (ID: my-existing-bucket-name)
+Output varies; see https://developer.hashicorp.com/terraform/cli/commands/init, .../plan, .../apply and .../import (terraform fmt prints only the names of files it rewrote)
 ```
 
 !!! warning "Common errors"

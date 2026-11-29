@@ -11,7 +11,7 @@ direction: right
 
 plan: "Plan" {shape: oval}
 prerequisites: "Prerequisites" {shape: rectangle}
-create_aws_organization_and_enable_a: "Create AWS Organization and Enable AWS SSO" {shape: rectangle}
+create_aws_organization_and_enable_a: "Create AWS Organization and Enable IAM Identity Center" {shape: rectangle}
 create_accounts_and_ous: "Create Accounts and OUs" {shape: rectangle}
 configure_cloudtrail_all_regions: "Configure CloudTrail (All Regions)" {shape: rectangle}
 configure_aws_config: "Configure AWS Config" {shape: rectangle}
@@ -58,7 +58,7 @@ Before creating any accounts, define your OU structure on paper:
 
 ---
 
-## Create AWS Organization and Enable AWS SSO
+## Create AWS Organization and Enable IAM Identity Center
 
 **Create the organization from the management account:**
 
@@ -126,7 +126,7 @@ aws organizations enable-all-features
     |---|---|
     | `An error occurred (AlreadyEnabledException) when calling the EnableAllFeatures operation: All features are already enabled` | Verify the organization's current feature set with `aws organizations describe-organization` before attempting to enable. |
     | `An error occurred (AccessDeniedException) when calling the EnableAllFeatures operation: User is not authorized to perform: organizations:EnableAllFeatures` | Ensure the IAM principal has the `organizations:EnableAllFeatures` permission attached to their policy. |
-**Enable IAM Identity Center (AWS SSO):**
+**Enable IAM Identity Center (renamed from AWS SSO on July 26, 2022):**
 
 1. Console → IAM Identity Center → Enable.
 2. Choose your identity source:
@@ -537,8 +537,8 @@ aws configservice describe-conformance-pack-compliance \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (ConformancePackNotFoundException) when calling the DescribeConformancePack operation: Conformance pack with name CIS-AWS-Foundations does not exist` | Verify the conformance pack name matches exactly using `aws configservice list-conformance-packs` and check the correct AWS region is configured. |
-    | `An error occurred (AccessDenied) when calling the DescribeConformancePack operation: User is not authorized to perform: config:DescribeConformancePack` | Ensure your IAM user or role has the `config:DescribeConformancePack` permission attached via an appropriate policy. |
+    | `NoSuchConformancePackException` from `DescribeConformancePackCompliance` | Verify the conformance pack name matches exactly using `aws configservice describe-conformance-packs` and check the correct AWS region is configured. |
+    | Not-authorized error on `DescribeConformancePackCompliance` | Ensure your IAM user or role has the `config:DescribeConformancePackCompliance` permission attached via an appropriate policy. |
 ---
 
 ## Set Up VPC and Networking
@@ -821,38 +821,19 @@ aws securityhub enable-security-hub \
     --control-finding-generator SECURITY_CONTROL
 
 # Verify enabled standards
-aws securityhub describe-standards-subscriptions
+aws securityhub get-enabled-standards
 ```
 
 
 ```text title="Expected output"
-{
-    "SecurityHubArn": "arn:aws:securityhub:us-east-1:123456789012:hub/default"
-}
-{
-    "StandardsSubscriptions": [
-        {
-            "StandardsSubscriptionArn": "arn:aws:securityhub:us-east-1:123456789012:subscription/aws-foundational-security-best-practices/v/1.0.0",
-            "StandardsArn": "arn:aws:securityhub:::standards/aws-foundational-security-best-practices/v/1.0.0",
-            "StandardsControlArn": "arn:aws:securityhub:us-east-1:123456789012:control/aws-foundational-security-best-practices/v/1.0.0/...",
-            "StandardsName": "AWS Foundational Security Best Practices",
-            "StandardsStatus": "READY"
-        },
-        {
-            "StandardsSubscriptionArn": "arn:aws:securityhub:us-east-1:123456789012:subscription/cis-aws-foundations-benchmark/v/1.2.0",
-            "StandardsArn": "arn:aws:securityhub:::standards/cis-aws-foundations-benchmark/v/1.2.0",
-            "StandardsName": "CIS AWS Foundations Benchmark",
-            "StandardsStatus": "READY"
-        }
-    ]
-}
+enable-security-hub returns an empty body on success (https://docs.aws.amazon.com/securityhub/1.0/APIReference/API_EnableSecurityHub.html).
+get-enabled-standards output varies; see https://awscli.amazonaws.com/v2/documentation/api/latest/reference/securityhub/get-enabled-standards.html
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (ResourceConflictException) when calling the EnableSecurityHub operation: Security Hub is already enabled in this account.` | Security Hub is already active; remove the enable command or use `describe-standards-subscriptions` alone to verify current state. |
-    | `An error occurred (InvalidInputException) when calling the EnableSecurityHub operation: Invalid control finding generator: SECURITY_CONTROL` | Use a valid value like `SECURITY_CONTROL` or `STANDARD_CONTROL`, or omit the parameter to use the default. |
+    | `An error occurred (ResourceConflictException) when calling the EnableSecurityHub operation: Security Hub is already enabled in this account.` | Security Hub is already active; remove the enable command or use `get-enabled-standards` alone to verify current state. |
 Enable the CIS AWS Foundations standard explicitly if not auto-enabled:
 
 ```bash

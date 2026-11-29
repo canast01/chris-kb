@@ -9,7 +9,7 @@ description: "Procedures reference covering Change Readiness, Incident Triage, M
 <div class="kb-summary">
 Procedures reference covering Change Readiness, Incident Triage, Maintenance Window, Post-Change Validation, PowerShell Error Handling Flow.
 
-*Applies to: PowerShell 7.x*
+*Applies to: PowerShell 7.6 (LTS) and 7.7*
 </div>
 
 ## Before you begin
@@ -44,7 +44,7 @@ Procedures reference covering Change Readiness, Incident Triage, Maintenance Win
 - [ ] Re-run the script with `-Verbose` flag to capture detailed execution output
 - [ ] Inspect `$Error[0]` or `$Error` for the most recent error details
 - [ ] Check whether the service account or token used by the script has expired
-- [ ] Review the PowerShell event log for the time of failure: `Get-EventLog -LogName "Windows PowerShell" -Newest 50`
+- [ ] Review the PowerShell event log for the time of failure: `Get-WinEvent -LogName "Windows PowerShell" -MaxEvents 50` (`Get-EventLog` was removed in PowerShell 7 — [differences](https://learn.microsoft.com/en-us/powershell/scripting/whats-new/differences-from-windows-powershell))
 - [ ] Confirm WinRM is working for remoting: `Test-WSMan -ComputerName <hostname>`
 - [ ] Check that required modules are present on the target host (not just the control host)
 - [ ] Review transcript files from the failed run for the exact line and error message

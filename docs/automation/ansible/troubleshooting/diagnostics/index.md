@@ -11,7 +11,7 @@ description: "Ansible diagnostic commands: progressively increase verbosity with
 <div class="kb-summary">
 Ansible diagnostic commands: progressively increase verbosity with -v to -vvvv, inspect variables with ansible.builtin.debug, test SSH connectivity, run ad-hoc modules, clear stale fact cache, query AWX/AAP job failures via REST API, and diagnose common module errors.
 
-*Applies to: Ansible 2.14+; AWX / Ansible Automation Platform 2.x*
+*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 
 ```d2
@@ -32,7 +32,7 @@ M: "Check NOPASSWD sudoers\nVerify ansible_become_password" {shape: rectangle}
 N: "ansible-playbook --check --diff\nSee what would change without applying" {shape: rectangle}
 O: "Check -i inventory path and ansible.cfg\nVerify host/group name spelling" {shape: rectangle}
 P: "ansible web01 -m setup -a filter=ansible_network*\nInspect all host facts" {shape: rectangle}
-Q: "kubectl logs -n awx -l app.kubernetes.io/name=task\nCheck AWX task pod errors" {shape: rectangle}
+Q: "kubectl logs -n awx -l app.kubernetes.io/name=awx-task\nCheck AWX task pod errors" {shape: rectangle}
 R: "R" {shape: rectangle}
 A: "Ansible Issue" {shape: rectangle}
 
@@ -98,7 +98,7 @@ step_6_awx_aap_job_diagnostics -> resolution
 ```bash
 # Check YAML syntax without executing
 ansible-playbook site.yml --syntax-check
-# Expected: no output (success); any output = syntax error with file and line number
+# Expected: the playbook name and no ERROR; a syntax error is reported with file and line number
 
 # Confirm which hosts would be targeted
 ansible-playbook site.yml -i inventory/ --list-hosts
@@ -117,55 +117,7 @@ ansible web01 -i inventory/ -m debug -a "var=hostvars['web01']"
 
 
 ```text title="Expected output"
-playbook: site.yml
-
-[webservers]
-web01.prod.internal
-web02.prod.internal
-web03.prod.internal
-
-[databases]
-db01.prod.internal
-db02.prod.internal
-
-all:
-  children:
-    databases:
-      hosts:
-        db01.prod.internal:
-          ansible_host: 10.42.8.15
-          ansible_user: ansible
-        db02.prod.internal:
-          ansible_host: 10.42.8.16
-          ansible_user: ansible
-    webservers:
-      hosts:
-        web01.prod.internal:
-          ansible_host: 10.42.8.10
-          ansible_user: ansible
-        web02.prod.internal:
-          ansible_host: 10.42.8.11
-          ansible_user: ansible
-        web03.prod.internal:
-          ansible_host: 10.42.8.12
-          ansible_user: ansible
-...
-
-ansible 2.9.27
-  config file = /etc/ansible/ansible.cfg
-  configured module search path = [u'/home/ansible/.ansible/plugins/modules', u'/usr/share/ansible/plugins/modules']
-  ansible python module location = /usr/lib/python3.8/site-packages/ansible
-  executable location = /usr/bin/ansible
-  python version = 3.8.10 (default, Nov 14 2022, 12:59:47) [GCC 9.4.0]
-
-web01.prod.internal | SUCCESS => {
-    "hostvars['web01']": {
-        "ansible_host": "10.42.8.10",
-        "ansible_user": "ansible",
-        "environment": "production",
-        "app_port": 8080
-    }
-}
+Output varies; see https://docs.ansible.com/ansible/latest/cli/ansible-playbook.html and https://docs.ansible.com/ansible/latest/cli/ansible-inventory.html
 ```
 
 !!! warning "Common errors"
@@ -247,7 +199,7 @@ ansible-playbook site.yml -i inventory/ -vv
 # -vvv = show SSH connection negotiation (use for connection failures)
 ansible-playbook site.yml -i inventory/ -vvv
 
-# -vvvv = add Python module transfer trace (very verbose; for module loading issues)
+# -vvvv = connection debugging ("connection debugging might require -vvvv" per ansible-playbook docs)
 ansible-playbook site.yml -i inventory/ -vvvv
 
 # Maximum debug (Ansible internal debug messages)
@@ -446,6 +398,7 @@ db01                       : ok=2    changed=0    unreachable=0    failed=0    s
 
 ```bash
 # Get job stdout from AWX via REST API
+# (AAP 2.5+: use https://<gateway>/api/controller/v2/... instead of /api/v2/)
 AWX_TOKEN="<your-awx-api-token>"
 JOB_ID=1234
 
@@ -473,7 +426,7 @@ for j in json.load(sys.stdin).get('results', []):
 "
 
 # AWX pod logs (for AWX issues, not playbook failures)
-kubectl logs -n awx -l app.kubernetes.io/name=task --tail=100
+kubectl logs -n awx -l app.kubernetes.io/name=awx-task --tail=100
 ```
 
 
@@ -522,46 +475,13 @@ ansible --version >> ansible-debug-$(date +%Y%m%d-%H%M).txt
 # Confirm what's in ansible.cfg (mask any passwords before sharing)
 ansible-config dump --only-changed
 
-# For AWX: export job events from the UI
-# Job → Events tab → Export (downloads CSV of all task events)
+# For AWX/AAP: save the job stdout via the API (see Step 6: /api/v2/jobs/<id>/stdout/?format=txt;
+# /api/controller/v2/... on AAP 2.5+)
 ```
 
 
 ```text title="Expected output"
-ANSIBLE_DEBUG=1 ansible-playbook site.yml -i inventory/ -l web01 -vvvv 2>&1 | tee ansible-debug-20240115-143022.txt
-ansible 2.9.27
-  config file = /etc/ansible/ansible.cfg
-  configured module search path = ['/home/ansible/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']
-  python version = 3.8.10 (default, Nov 14 2023, 12:59:47) [GCC 9.4.0]
-
-<snip — verbose task execution output — 200+ lines>
-
-TASK [web : Configure nginx] ****
-task path: /opt/ansible/roles/web/tasks/main.yml:42
-<HOST> EXEC /bin/sh -c 'echo ~ansible && sleep 0'
-<HOST> EXEC /bin/sh -c 'echo ~ansible'
-changed: [web01] => {
-    "changed": true,
-    "cmd": "systemctl restart nginx",
-    "rc": 0,
-    "stderr": "",
-    "stdout": ""
-}
-
-PLAY RECAP *****
-web01                      : ok=18   changed=3    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0
-
-ansible --version
-ansible 2.9.27
-  config file = /etc/ansible/ansible.cfg
-  configured module search path = ['/home/ansible/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']
-  python version = 3.8.10 (default, Nov 14 2023, 12:59:47) [GCC 9.4.0]
-
-ansible-config dump --only-changed
-DEFAULT_HOST_LIST(/etc/ansible/ansible.cfg) = ['/opt/ansible/inventory/']
-DEFAULT_ROLES_PATH(/etc/ansible/ansible.cfg) = ['/opt/ansible/roles']
-DEFAULT_LOG_PATH(/etc/ansible/ansible.cfg) = /var/log/ansible.log
-INJECT_FACTS_AS_VARS(/etc/ansible/ansible.cfg) = False
+Output varies; see https://docs.ansible.com/ansible/latest/cli/ansible-config.html (setting names: https://docs.ansible.com/ansible/latest/reference_appendices/config.html)
 ```
 
 !!! warning "Common errors"

@@ -11,7 +11,7 @@ description: "Catalog of known Terraform and Terraform Enterprise bugs, error co
 <div class="kb-summary">
 Catalog of known Terraform and Terraform Enterprise bugs, error codes, and workarounds covering state management, provider errors, and locking.
 
-*Applies to: Terraform 1.5.x / 1.9.x, TFE (Terraform Enterprise)*
+*Applies to: Terraform CLI 1.x (checked against 1.17.2), TFE (Terraform Enterprise)*
 </div>
 ![Terraform / OpenTofu — Known Issues and Error Codes](../../../assets/automation-terraform-troubleshooting-known-issues.svg)
 
@@ -47,7 +47,7 @@ tfe_enterprise -> resolution
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
 | `Error acquiring the state lock` | All | Previous run crashed without releasing lock | Force unlock: `terraform force-unlock <lock-id>` (confirm no other operation running) | N/A |
-| `State file outdated — refresh required` | All | State file diverged from actual infrastructure | Run `terraform refresh` to re-sync state with reality | N/A |
+| `State file outdated — refresh required` | All | State file diverged from actual infrastructure | Run `terraform apply -refresh-only` to review and accept the changes into state (`terraform refresh` is deprecated: https://developer.hashicorp.com/terraform/cli/commands/refresh) | N/A |
 | `Error loading state` — backend unreachable | All | S3 bucket or TFE not reachable | Verify backend connectivity (TCP 443 to S3/TFE); check credentials | N/A |
 
 ## Provider Errors
@@ -62,7 +62,7 @@ tfe_enterprise -> resolution
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| TFE agent not connecting | TFE | TCP 443 from agent to TFE blocked | Verify TCP 443 from agent host to TFE; check agent token is valid | N/A |
+| HCP Terraform agent not connecting | TFE / HCP Terraform | TCP 443 from agent to TFE / HCP Terraform blocked | Verify TCP 443 from agent host to TFE; check agent token is valid | N/A |
 | Run stuck in `Planning` | TFE | Agent not available in agent pool | Check TFE → Settings → Agent Pools; ensure agent is online | N/A |
 
 ## See also

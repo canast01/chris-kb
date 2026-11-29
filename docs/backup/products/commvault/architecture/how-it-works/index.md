@@ -9,7 +9,7 @@ description: "How It Works reference covering Overview, Component Topology, Medi
 <div class="kb-summary">
 How It Works reference covering Overview, Component Topology, MediaAgent and Deduplication, Storage Library Types, Port Requirements and 1 more sections.
 
-*Applies to: Commvault 11.x*
+*Applies to: Commvault 11.44 LTS / 11.46 Innovation*
 </div>
 
 ## Overview
@@ -57,10 +57,11 @@ MediaAgent best practices:
 
 | Source | Destination | Port | Purpose |
 |---|---|---|---|
-| Clients | CommServe | 8400 | Job requests |
-| Clients | MediaAgent | 8403 | Data movement |
-| CommServe | MediaAgent | 8400 | Job orchestration |
-| Browser (admin) | Command Center | 443 | Web UI |
+| Clients | CommServe | 8400 (8403 tunnel through firewalls) | Job requests |
+| Clients | MediaAgent | 8400 (8403 tunnel through firewalls) | Data movement |
+| CommServe | MediaAgent | 8400 (8403 tunnel through firewalls) | Job orchestration |
+| CommCell Console | CommServe | 8401 | Java console |
+| Browser (admin) | Command Center | 80, 443 | Web UI |
 
 ## Multi-Site Topology
 

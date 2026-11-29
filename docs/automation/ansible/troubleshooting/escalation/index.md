@@ -11,7 +11,7 @@ description: "Ansible escalation: when to open a Red Hat support case for AAP, h
 <div class="kb-summary">
 Ansible escalation: when to open a Red Hat support case for AAP, how to file a community bug, how to collect AWX logs and execution environment info, and the internal escalation path for playbook failures, AWX outages, and Vault issues.
 
-*Applies to: Ansible 2.14+ / AWX / Ansible Automation Platform (AAP)*
+*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 
 ```d2
@@ -200,7 +200,7 @@ Playbook run took 8.42 seconds
 ### 3. Collect AWX job details (if using AWX)
 
 ```bash
-# Get job output for a specific job ID (via AWX API)
+# Get job output for a specific job ID (via AWX API; AAP 2.5+ uses /api/controller/v2/)
 AWX_URL="https://<awx-hostname>"
 TOKEN="<awx-oauth-token>"
 JOB_ID=<job-id>
@@ -234,7 +234,7 @@ curl -sk "${AWX_URL}/api/v2/jobs/${JOB_ID}/job_events/?page_size=50" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (7) Failed to connect to <awx-hostname> port 443: Connection refused` | Verify the AWX_URL is correct and the AWX service is running with `systemctl status awx-service` or equivalent. |
+    | `curl: (7) Failed to connect to <awx-hostname> port 443: Connection refused` | Verify the AWX_URL is correct and the AWX service is running (for example `kubectl get pods -n awx` on an operator install). |
     | `{"detail":"Invalid token","status_code":401}` | Regenerate the OAuth token in AWX UI (Settings > Users > Tokens) and ensure it has not expired. |
     | `curl: (60) SSL certificate problem: self signed certificate` | Remove the `-k` flag if using a valid certificate, or ensure your CA bundle is current; the `-k` flag bypasses verification for self-signed certs. |
 ### 4. Collect AWX pod logs (for platform-level failures)
@@ -246,38 +246,20 @@ kubectl get pods -n awx
 # Logs for each component pod (replace with actual pod names)
 kubectl logs -n awx deployment/awx-web     --since=1h > /tmp/awx-web.log
 kubectl logs -n awx deployment/awx-task    --since=1h > /tmp/awx-task.log
-kubectl logs -n awx deployment/awx-ee      --since=1h > /tmp/awx-ee.log  2>/dev/null || true
+kubectl logs -n awx deployment/awx-task -c awx-ee --since=1h > /tmp/awx-ee.log  2>/dev/null || true
 kubectl logs -n awx statefulset/awx-postgres-15 --since=1h > /tmp/awx-db.log  2>/dev/null || true
 
 # Get events for the awx namespace (pod crashes, OOM kills)
 kubectl get events -n awx --sort-by='.lastTimestamp' | tail -50 > /tmp/awx-events.txt
 
-# AWX support bundle (from AWX Settings → Subscriptions → Download Support Bundle)
-# This is the primary artifact for Red Hat support — attach to all SR cases
+# AAP on OpenShift: collect a must-gather archive for the support case
+# oc adm must-gather --image=registry.redhat.io/ansible-automation-platform-25/aap-must-gather-rhel8 --dest-dir <dest_dir>
+# AAP on VMs: generate an sos report (see the AAP troubleshooting guide)
 ```
 
 
 ```text title="Expected output"
-NAME                                    READY   STATUS    RESTARTS   AGE
-awx-web-5d8c9f4b7-km2xj                 1/1     Running   0          2d14h
-awx-task-7f6e2a1c3-np9qr                1/1     Running   2          2d10h
-awx-ee-deployment-4b3e8d2f-lq5rs        1/1     Running   0          1d23h
-awx-postgres-15-0                       1/1     Running   0          5d8h
-awx-redis-0                             1/1     Running   1          3d12h
-awx-receptor-worker-6c4d9e1a-vx2k8      1/1     Running   0          18h
-awx-operator-controller-mgr-8f7b2c-9kl  1/1     Running   0          6d4h
-
-[Logs written to /tmp/awx-web.log (2847 lines)]
-[Logs written to /tmp/awx-task.log (5123 lines)]
-[Logs written to /tmp/awx-ee.log (412 lines)]
-[Logs written to /tmp/awx-db.log (1956 lines)]
-
-LAST SEEN   TYPE      REASON                 OBJECT                          MESSAGE
-2m          Warning   BackOff                pod/awx-task-7f6e2a1c3-np9qr    Back-off restarting failed container
-5m          Normal    Pulled                 pod/awx-web-5d8c9f4b7-km2xj     Container image already present on host
-12m         Warning   FailedScheduling       pod/awx-ee-deployment-4b3e8d2f  0/3 nodes available: insufficient memory
-18m         Normal    Created                pod/awx-postgres-15-0           Created container postgres
-25m         Warning   OOMKilled              pod/awx-task-7f6e2a1c3-np9qr    Container awx-task was OOMKilled
+Output varies; see https://github.com/ansible/awx-operator/blob/devel/docs/installation/basic-install.md (an AWX named awx runs deployments awx-web and awx-task, statefulset awx-postgres-15, and awx-operator-controller-manager)
 ```
 
 !!! warning "Common errors"
@@ -345,7 +327,7 @@ Blast radius:
    - AWX pod status
 
 8. Upload attachments:
-   - AWX support bundle (from Settings → Subscriptions → Download Support Bundle)
+   - must-gather archive (OpenShift) or sos report (VM-based AAP) — see the [AAP troubleshooting guide](https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/2.5/html-single/troubleshooting_ansible_automation_platform/index)
    - `ansible-vvv-<date>.log` — full `-vvv` output
    - `awx-task.log` and `awx-web.log`
    - `awx-events.txt` — kubectl events
@@ -437,7 +419,7 @@ GitHub issue must include:
 | `amazon.aws` | github.com/ansible-collections/amazon.aws |
 | `community.general` | github.com/ansible-collections/community.general |
 | `cisco.ios` | github.com/ansible-collections/cisco.ios |
-| `servicenow.itsm` | github.com/ServiceNowITOM/servicenow-ansible |
+| `servicenow.itsm` | github.com/ansible-collections/servicenow.itsm |
 
 ---
 

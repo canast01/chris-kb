@@ -9,7 +9,7 @@ description: "Install & Upgrade reference covering Release Cadence, Upgrade Orde
 <div class="kb-summary">
 Install & Upgrade reference covering Release Cadence, Upgrade Order, Migration: Physical Master to Appliance, License Lifecycle.
 
-*Applies to: NetBackup 10.x*
+*Applies to: NetBackup 11.x*
 </div>
 
 ```d2
@@ -42,15 +42,17 @@ verify -> validate
 
 ## Release Cadence
 
-Veritas releases NetBackup on a major.minor cadence, with Long-Term Support (LTS) releases receiving maintenance updates for three years post-GA.
+Cohesity (formerly Veritas) publishes GA and end-of-support-life (EOSL) dates for each NetBackup release in the SORT EOSL matrix. In the matrix, feature releases (for example 11.1, 11.2) have EOSL three years after GA, while maintenance releases such as 11.1.0.2 and 11.0.0.1 have later EOSL dates.
 
-| Version | Type | EOS (check Veritas SORT) |
+| Version | GA | EOSL |
 |---|---|---|
-| 10.x | LTS | Check SORT tool |
-| 9.1.x | Standard | Check SORT tool |
-| 8.3.x | LTS (older) | Likely at or near EOL — review |
+| 11.2.0.1 | 2026-09-08 | To be determined |
+| 11.2 | 2026-05-28 | 2029-05-28 |
+| 11.1.0.2 | 2026-02-23 | 2031-11-24 |
+| 11.0.0.1 | 2025-08-12 | 2031-03-18 |
+| 10.5.0.1 | 2025-01-22 | 2030-09-30 |
 
-Check lifecycle dates at: [sort.veritas.com](https://sort.veritas.com) → EOL dates.
+Source: [SORT EOSL matrix](https://sort.veritas.com/cohesity/eosl/show_matrix) (product "NetBackup - Enterprise Server"). Full list: [Release Notes](../../release-notes.md).
 
 ## Upgrade Order
 
@@ -61,7 +63,7 @@ Check lifecycle dates at: [sort.veritas.com](https://sort.veritas.com) → EOL d
 Migrating from physical NetBackup installation to a NetBackup appliance requires catalog migration — do NOT upgrade and migrate in the same maintenance window:
 
 1. Deploy appliance with matching NetBackup version
-2. Migrate catalog: run `nbcatutil` to export and import catalog
+2. Migrate the catalog: take a catalog backup (`bpbackupdb -p <catalog-policy> -s <schedule>`) and recover it on the new primary with `bprecover`, following the vendor's catalog recovery procedure
 3. Redirect media servers to new master
 4. Decommission old master only after 24-48 hours validation
 
@@ -70,7 +72,7 @@ Migrating from physical NetBackup installation to a NetBackup appliance requires
 Track license types:
 - **APTARE/IT Analytics licenses**: annual subscription
 - **Capacity-based licensing**: TB under management; audit monthly
-- **Veritas support contract**: align renewal with SORT lifecycle dates
+- **Cohesity support contract**: align renewal with SORT lifecycle dates
 
 ---
 

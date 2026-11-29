@@ -13,7 +13,7 @@ description: "Firewall port reference for PowerShell remoting. PowerShell itself
 <div class="kb-summary">
 Firewall port reference for PowerShell remoting. PowerShell itself has no listening ports. The relevant ports are WinRM (Windows) and SSH (cross-platform) for remote sessions and Invoke-Command.
 
-*Applies to: PowerShell 7.x / Windows PowerShell 5.1*
+*Applies to: PowerShell 7.6 (LTS) and 7.7 · Windows PowerShell 5.1*
 </div>
 ![PowerShell — Ports and Network Requirements](../../../assets/automation-powershell-architecture-ports.svg)
 

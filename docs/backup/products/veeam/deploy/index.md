@@ -53,37 +53,35 @@ onboarding, proxy and repository configuration, and first-job validation.
 
 ### Hardware and OS
 
-- Windows Server 2019 or 2022 (Standard or Datacenter), 64-bit
-- Minimum 4 vCPU, 8 GB RAM for the VBR server; 16 GB+ recommended for production
-- 100 GB free disk for VBR installation and temporary files
-- Separate volume recommended for the backup catalog (default: `C:\VBRCatalog`)
+- v13 ships as the Linux-based Veeam Software Appliance (ISO/OVA) or as a Windows installer
+- Windows-based backup server: 64-bit Windows Server 2016, 2019, 2022 or 2025
+- Minimum 8 cores (vCPUs) and 16 GB RAM plus 500 MB RAM per concurrent job (both appliance and Windows)
+- Windows disk space: 5 GB for the product, 10 GB per 100 VMs for the guest file system catalog, at least 100 GB recommended for the Instant VM Recovery cache, at least 10 GB for logs
+- Source: <https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements_backup_server.html>
 
 ### SQL Server
 
-- Veeam bundles Microsoft SQL Server 2019 Express (10 GB DB limit)
-- For production, use an existing SQL Server 2016 or later instance
-- Create a dedicated database (`VeeamBackup`) or let the installer create it
-- VBR service account needs `db_owner` on the VeeamBackup database
+- v13 setup includes PostgreSQL 17 (the installer can create a new instance with a `VeeamBackup` database); PostgreSQL 14.x/15.x are also supported
+- Microsoft SQL Server 2016–2025 (existing instance only) is supported for Windows-based backup servers; Express editions are size-limited (50 GB for SQL Server 2025 Express, 10 GB for earlier Express versions)
+- Case-sensitive SQL collations are not supported
 
 ### Network Ports
 
 | Port | Protocol | Purpose |
 |------|----------|---------|
-| 9392 | TCP | VBR console to VBR server (default management) |
-| 9401 | TCP | REST API (Veeam Backup Enterprise Manager / REST clients) |
-| 2500–3300 | TCP | Data mover ports between proxy, repository, and VBR server |
+| 443 | TCP | v13: console, Web UI and REST API to the backup server (v12: 9392 + 9420 console, 9419 REST) |
+| 6162, 2500–3300 | TCP | Veeam Data Mover between proxy, repository, and backup server (2500–3300 is failover) |
 | 443 | TCP | vCenter and ESXi API access |
-| 902 | TCP | ESXi host management (NBD transport) |
-| 6160 | TCP | Veeam Installer Service on managed Windows servers |
-| 6162 | TCP | Veeam Data Mover on Linux servers |
+| 902 | TCP | ESXi host data transfer |
+| 6160 | TCP | Veeam Installer Service on managed Windows and Linux servers |
+
+See [Veeam — Ports](../architecture/ports.md) for the full list.
 
 ### Domain and Service Accounts
 
 - VBR server must be domain-joined (or workgroup with consistent local accounts)
-- Create a dedicated service account (e.g. `SVC-Veeam`) with:
-  - Local Administrator on the VBR server
-  - Local Administrator on all proxy and repository servers
-  - Read-only or backup-operator role on vCenter (or higher if using guest interaction)
+- The Veeam Backup Service runs as LOCAL SYSTEM by default; if you use a custom account, it needs the permissions in Veeam's "Permissions for Veeam Backup & Replication Services" topic
+- Use a dedicated vCenter account that holds the vSphere privileges required by Veeam (see the Veeam permissions reference for your version) — a read-only role is not sufficient for backup
 - DNS resolution for all target hosts must be forward and reverse resolvable
 
 ---
@@ -92,25 +90,21 @@ onboarding, proxy and repository configuration, and first-job validation.
 
 ### Step 1 — Obtain the ISO
 
-1. Download `VeeamBackup_12.x.iso` from the Veeam customer portal or
-   the free trial page at `veeam.com/downloads`.
+1. Download the latest Veeam Backup & Replication installation image from the
+   Download Veeam Products page (my.veeam.com or `veeam.com/downloads`).
 2. Mount the ISO on the Windows Server target (double-click or use
    `Mount-DiskImage` in PowerShell).
 
 ### Step 2 — Launch the Installer
 
-1. Open the mounted ISO root and run `Setup.exe`.
-2. The Veeam Backup & Replication setup hub opens.
-3. Click **Install** under *Veeam Backup & Replication*.
+1. Autorun opens a splash screen; if Autorun is disabled, run `Setup.exe` from the image.
+2. In the splash screen, click **Install**.
 
 ### Step 3 — Select Components
 
-On the component selection screen, choose:
-
-- **Veeam Backup & Replication** (required)
-- **Veeam Backup Catalog** (required; powers instant file-level search)
-- **Veeam Backup & Replication Console** (install on VBR server; also installable remotely)
-- **Veeam REST API** (required for automation and Enterprise Manager integration)
+At the **Select Veeam Backup & Replication Component** step, select
+**Install Veeam Backup & Replication**
+(<https://helpcenter.veeam.com/docs/vbr/userguide/install_vbr_select_component.html>).
 
 ### Step 4 — License
 
@@ -120,14 +114,15 @@ On the component selection screen, choose:
 
 ### Step 5 — SQL Configuration
 
-- Select an existing SQL instance or accept the bundled SQL Express.
-- For an existing instance: enter `SERVER\INSTANCE` and credentials.
-- The installer creates the `VeeamBackup` database automatically.
+- Choose the database engine: **PostgreSQL** (install a new instance or use an existing one, `HOSTNAME:PORT`) or **Microsoft SQL Server** (existing instance only, `HOSTNAME\INSTANCE`).
+- Select Windows or native database authentication.
+- A new PostgreSQL instance is created with a database named `VeeamBackup`
+  (<https://helpcenter.veeam.com/docs/vbr/userguide/install_vbr_sql.html>).
 
 ### Step 6 — Service Account
 
-- Enter the VBR service account (`DOMAIN\SVC-Veeam`) and password.
-- The installer grants the account required local privileges automatically.
+- The Veeam Backup Service runs as **LOCAL SYSTEM** by default (recommended), or as a custom `DOMAIN\USERNAME` account; gMSA is not supported
+  (<https://helpcenter.veeam.com/docs/vbr/userguide/install_vbr_account.html>).
 
 ### Step 7 — Complete Installation
 
@@ -150,8 +145,8 @@ In the VBR Console, navigate to **Backup Infrastructure** → **Managed Servers*
 
 1. Click **Add Server** → **VMware vSphere** → **vCenter Server**.
 2. Enter the vCenter FQDN or IP address.
-3. Enter credentials (a dedicated read/backup-operator account is sufficient for
-   inventory; use admin rights if enabling guest interaction features).
+3. Enter credentials for the dedicated vCenter account that holds the privileges
+   Veeam requires for backup and restore.
 4. Click **Next** → accept the certificate fingerprint.
 
 ### Step 3 — Scan Inventory
@@ -184,7 +179,7 @@ Backup proxies offload data movement from the VBR server.
 | Backup from Storage Snapshots | Array integration (NetApp, HPE, etc.) |
 
 - Choose the appropriate mode or set to **Automatic** to let VBR decide.
-- Set the **Maximum concurrent tasks** (typically 2–4 per proxy core).
+- Set **Max concurrent tasks** — the recommended value is calculated automatically; Veeam's example is up to 8 tasks for a 4-core CPU and 16 for an 8-core CPU (one task per VM disk).
 
 ### Step 3 — Linux Proxy (Optional)
 
@@ -323,9 +318,10 @@ If SureBackup is not licensed:
 
 ### Step 3 — Repository Health Check
 
-- In VBR Console, right-click the repository → **Check** → confirm no corrupted
-  restore points.
-- Verify free space is above 20% (below 10% triggers job failures).
+- In the backup job settings, **Storage → Advanced → Maintenance**, enable the periodic
+  health check for the latest restore point
+  (<https://helpcenter.veeam.com/docs/vbr/userguide/backup_job_advanced_maintenance_vm.html>).
+- Verify repository free space against your capacity threshold (for example, above 20%).
 
 ### Step 4 — Confirm Notifications
 

@@ -9,7 +9,7 @@ description: "Health Checks reference covering Inventory Health, Connectivity, V
 <div class="kb-summary">
 Health Checks reference covering Inventory Health, Connectivity, Vault and Secrets, AWX / Automation Platform.
 
-*Applies to: Ansible 2.14+*
+*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 
 ```d2
@@ -61,7 +61,7 @@ ansible-vault view <encrypted-file> --vault-password-file <vault-pass>
 ansible-playbook --syntax-check <playbook.yml>
 
 # 6. AWX/AAP job queue — review recent failures (if using Tower/AAP)
-awx jobs list --status failed --count 20
+awx jobs list --status failed --order_by=-finished
 
 # 7. Facts gather test
 ansible <host> -m setup -a 'filter=ansible_distribution' -i <inventory>
@@ -72,49 +72,7 @@ ansible-galaxy collection list
 
 
 ```text title="Expected output"
-ansible 2.10.17
-  config file = /etc/ansible/ansible.cfg
-  configured module search path = ['/home/ansible/.ansible/plugins/modules']
-  python version = 3.9.13
-2
-host1.prod.local | SUCCESS => {
-    "changed": false,
-    "ping": "pong"
-}
-host2.prod.local | SUCCESS => {
-    "changed": false,
-    "ping": "pong"
-}
-db-primary.internal | SUCCESS => {
-    "changed": false,
-    "ping": "pong"
-}
-Vault password:
----
-- hosts: all
-  roles:
-    - common
-    - monitoring
-  tasks:
-    - name: Health check
-      debug: msg="OK"
-
-Play name: Health check | Syntax OK
-id     name                                    status    created              elapsed
-==     ====                                    ======    =======              =======
-1247   Deploy webservers - prod-us-east-1      failed    2024-01-15T09:22Z    00:04:32
-1246   Backup validation - daily-sync           failed    2024-01-15T08:15Z    00:02:18
-1245   Config audit - compliance-check          failed    2024-01-15T07:30Z    00:01:45
-host1.prod.local | SUCCESS => {
-    "ansible_facts": {
-        "ansible_distribution": "Ubuntu"
-    }
-}
-# Collection        Version
-ansible.posix      1.5.4
-ansible.windows    1.14.0
-community.general  7.2.1
-community.mysql    3.8.0
+Output varies; see the per-command references: https://docs.ansible.com/ansible/latest/cli/ansible.html, https://docs.ansible.com/ansible/latest/cli/ansible-playbook.html, https://github.com/ansible/awx/tree/devel/awxkit
 ```
 
 !!! warning "Common errors"
@@ -360,7 +318,7 @@ root
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `fatal: [node1.prod]: FAILED! => {"msg": "Missing sudo password, unable to continue. Disable 'require_tty' in sudoers or set the 'ANSIBLE_SUDO_FLAGS' environment variable (default -H -S -n -u %s)."}` | Add `-k` flag to prompt for sudo password or configure passwordless sudo in sudoers with `NOPASSWD`. |
+    | `fatal: [node1.prod]: FAILED! => {"msg": "Missing sudo password"}` | Add `-K` (`--ask-become-pass`) to prompt for the become password, or configure passwordless sudo with `NOPASSWD`. |
     | `fatal: [node2.prod]: FAILED! => {"msg": "Unable to parse /etc/ansible/hosts as an inventory source"}` | Verify the inventory file path is correct and readable with `cat <inventory>` before running the command. |
 **Verify Python interpreter on managed nodes**
 
@@ -526,30 +484,19 @@ AWX (open source) and Red Hat Ansible Automation Platform (AAP) provide a centra
 **List recent failed jobs**
 
 ```bash
-awx jobs list --status failed --count 20
+awx jobs list --status failed --order_by=-finished
 ```
 
 
 ```text title="Expected output"
-id     name                                    organization  status   created              modified
-====   ====                                    ============  ======   =======              ========
-1847   Deploy-WebServers-Prod                  Engineering   failed   2024-01-15 14:32:18  2024-01-15 14:35:22
-1843   Database-Backup-Daily                   Operations    failed   2024-01-15 13:45:00  2024-01-15 13:47:15
-1841   Network-Config-Sync                     Infrastructure failed   2024-01-15 12:20:33  2024-01-15 12:22:51
-1839   SSL-Certificate-Renewal                 Security      failed   2024-01-15 11:15:44  2024-01-15 11:18:09
-1837   Patch-Management-Weekly                 Operations    failed   2024-01-14 22:00:05  2024-01-14 22:03:42
-1835   DNS-Update-Batch                        Infrastructure failed   2024-01-14 20:15:22  2024-01-14 20:17:38
-1833   Container-Registry-Cleanup              DevOps        failed   2024-01-14 18:45:11  2024-01-14 18:47:29
-1831   Firewall-Rule-Deploy                    Security      failed   2024-01-14 16:30:00  2024-01-14 16:32:44
-
-(Showing 8 of 20 failed jobs)
+Output varies; see https://github.com/ansible/awx/tree/devel/awxkit (default output format is JSON; use `-f human` for a table)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `Error: The provided token is invalid or expired` | Re-authenticate with `awx login` using valid credentials. |
-    | `Error: No such option: --status` | Verify AWX CLI version supports the `--status` flag; update with `pip install --upgrade awx-cli`. |
+    | `Error: No such option: --status` | Verify AWX CLI version supports the `--status` flag; update with `pip install --upgrade awxkit`. |
     | `Error: Connection refused to http://localhost:8052` | Ensure AWX controller is running and accessible; check `awx config host` points to correct URL. |
 **List running jobs**
 
@@ -559,12 +506,7 @@ awx jobs list --status running
 
 
 ```text title="Expected output"
-id     name                                    organization  status    created              modified
-====   ====                                    ============  ======    =======              ========
-1247   Deploy-WebServers-Prod                  Engineering   running   2024-01-15 09:23:14  2024-01-15 09:45:22
-1248   Database-Backup-Daily                   Operations    running   2024-01-15 09:30:05  2024-01-15 09:31:18
-1249   Network-Config-Sync                     Infrastructure running   2024-01-15 09:42:33  2024-01-15 09:43:01
-1250   Security-Patch-Staging                  Security      running   2024-01-15 09:44:12  2024-01-15 09:44:55
+Output varies; see https://github.com/ansible/awx/tree/devel/awxkit (default output format is JSON; use `-f human` for a table)
 ```
 
 !!! warning "Common errors"
@@ -581,13 +523,7 @@ kubectl get pods -n awx
 
 
 ```text title="Expected output"
-NAME                                               READY   STATUS    RESTARTS   AGE
-awx-operator-controller-manager-7d4f8c9b5-kxm2j   1/1     Running   0          45d
-awx-postgres-13-0                                  1/1     Running   2          45d
-awx-redis-0                                        1/1     Running   1          45d
-awx-web-deployment-5f8b9c2a-lmn9p                 1/1     Running   3          44d
-awx-task-deployment-6g7h2d3e-pqr4s                1/1     Running   2          44d
-awx-ee-default-execution-environment-pull-xyzab   0/1     ImagePullBackOff   0          2m
+Output varies; see https://github.com/ansible/awx-operator/blob/devel/docs/installation/basic-install.md (an AWX named awx runs deployments awx-web and awx-task, statefulset awx-postgres-15, and awx-operator-controller-manager)
 ```
 
 !!! warning "Common errors"
@@ -605,20 +541,13 @@ awx instances list
 
 
 ```text title="Expected output"
-id     hostname                    instance_group  cpu_explanation                          enabled  capacity  version
-1      awx-controller-01.prod      default         8 vCPU, 16 GB RAM                        true     40        21.12.0
-2      awx-controller-02.prod      default         8 vCPU, 16 GB RAM                        true     40        21.12.0
-3      awx-execution-01.prod       execution       16 vCPU, 32 GB RAM                       true     100       21.12.0
-4      awx-execution-02.prod       execution       16 vCPU, 32 GB RAM                       true     100       21.12.0
-5      awx-hybrid-01.prod          hybrid          4 vCPU, 8 GB RAM                         false    20        21.12.0
-
-(Showing 5 of 5 instances)
+Output varies; see https://github.com/ansible/awx/tree/devel/awxkit (default output format is JSON; use `-f human` for a table)
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: The server could not be reached` | Verify the AWX API endpoint is accessible and the AWX service is running with `systemctl status awx`. |
+    | `Error: The server could not be reached` | Verify the AWX API endpoint is accessible and the AWX pods are running (`kubectl get pods -n awx`). |
     | `Error: Invalid credentials or authentication token` | Ensure your AWX authentication token is valid by checking `awx config` and re-authenticating with `awx login`. |
     | `Error: command not found: awx` | Install the AWX CLI tool with `pip install awxkit` or verify it is in your PATH. |
 Review the `capacity` and `consumed_capacity` fields. High consumption indicates a need to scale the instance group.

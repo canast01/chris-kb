@@ -9,7 +9,7 @@ description: "Integrations reference covering PowerCLI VM Management Flow, Windo
 <div class="kb-summary">
 Integrations reference covering PowerCLI VM Management Flow, Windows.
 
-*Applies to: PowerShell 7.x*
+*Applies to: PowerShell 7.6 (LTS) and 7.7*
 </div>
 
 ## PowerCLI VM Management Flow
@@ -210,7 +210,7 @@ Get-CimInstance -ClassName Win32_ComputerSystem |
 | Active Directory | `Get-ADUser`, `Set-ADAccountPassword`, `New-ADUser`, `Add-ADGroupMember` |
 | Disk | `Get-Disk`, `Get-Partition`, `Get-Volume`, `Resize-Partition` |
 | Services | `Get-Service`, `Start-Service`, `Stop-Service`, `Set-Service` |
-| Event Logs | `Get-WinEvent`, `Get-EventLog` (legacy) |
+| Event Logs | `Get-WinEvent` (`Get-EventLog` is Windows PowerShell 5.1 only; removed in PowerShell 7) |
 | WMI/CIM | `Get-CimInstance`, `Invoke-CimMethod` |
 | Firewall | `Get-NetFirewallRule`, `New-NetFirewallRule`, `Set-NetFirewallRule` |
 

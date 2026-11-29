@@ -60,41 +60,14 @@ gh run list --status queued --limit 20
 # 5. Runner disk space — SSH to self-hosted runner
 df -h /
 
-# 6. Workflow run minutes (billed plan)
-gh api /repos/<owner>/<repo>/actions/billing/minutes
+# 6. Actions usage (organization billing usage report)
+gh api /organizations/<org>/settings/billing/usage \
+  --jq '.usageItems[] | select(.product | ascii_downcase == "actions")'
 ```
 
 
 ```text title="Expected output"
-name                          status  busy
-runner-ubuntu-01              online  false
-runner-ubuntu-02              online  true
-runner-macos-large            offline false
-runner-windows-build-01       online  false
-
-Showing 8 of 12 runs
-
-STATUS  TITLE                              WORKFLOW           BRANCH
-failure Deploy to production failed         deploy.yml         main
-failure Unit tests timeout                 test.yml           develop
-failure Docker build OOM                   build.yml          feature/api-v2
-
-Showing 3 of 3 runs
-
-STATUS  TITLE                              WORKFLOW           BRANCH
-queued  Integration tests                  test.yml           main
-queued  Security scan                      security.yml       develop
-
-Filesystem     Size  Used Avail Use% Mounted on
-/dev/sda1      100G   87G   8.2G  92% /
-
-{
-  "total_billable_minutes": 1250,
-  "total_paid_minutes": 0,
-  "ubuntu_minutes": 850,
-  "macos_minutes": 400,
-  "windows_minutes": 0
-}
+Output varies; see https://docs.github.com/en/rest/actions/self-hosted-runners , https://cli.github.com/manual/gh_run_list and https://docs.github.com/en/rest/billing/usage
 ```
 
 !!! warning "Common errors"
@@ -102,7 +75,7 @@ Filesystem     Size  Used Avail Use% Mounted on
     |---|---|
     | `gh: repository not found` | Replace `<owner>/<repo>` with actual repository path (e.g., `myorg/myrepo`). |
     | `Error: Not Authorized to access this endpoint` | Ensure your GitHub token has `repo` and `admin:repo_hook` scopes via `gh auth refresh -s repo,admin:repo_hook`. |
-    | `No space left on device` | Runner disk is critically full at 92%; SSH to the runner and delete old workflow artifacts or increase disk allocation immediately. |
+    | `No space left on device` | Runner disk is full; SSH to the runner, clean old `_work/` directories or increase disk allocation. |
 **List runners at the organisation level**
 
 ```bash
@@ -146,27 +119,12 @@ gh api /orgs/<org>/actions/runners --jq '.runners[] | {name,status,busy}'
 **Check runner version (outdated runners may stop receiving jobs)**
 
 ```bash
-gh api /repos/<owner>/<repo>/actions/runners --jq '.runners[] | {name,runner_version}'
+gh api /repos/<owner>/<repo>/actions/runners --jq '.runners[] | {name,version}'
 ```
 
 
 ```text title="Expected output"
-{
-  "name": "runner-ubuntu-01",
-  "runner_version": "2.311.0"
-}
-{
-  "name": "runner-ubuntu-02",
-  "runner_version": "2.311.0"
-}
-{
-  "name": "runner-macos-01",
-  "runner_version": "2.310.2"
-}
-{
-  "name": "runner-windows-01",
-  "runner_version": "2.311.0"
-}
+One object per runner with "name" and "version" (runner fields: id, runner_group_id, name, os, status, busy, labels, ephemeral, version); see https://docs.github.com/en/rest/actions/self-hosted-runners
 ```
 
 !!! warning "Common errors"
@@ -200,23 +158,7 @@ grep -r "runs-on:" .github/workflows/ | awk '{print $NF}' | sort -u
 
 
 ```text title="Expected output"
-# First command output (runner labels from API):
-ubuntu-latest
-ubuntu-20.04
-ubuntu-22.04
-windows-latest
-macos-latest
-custom-docker
-self-hosted
-
-# Second command output (runs-on values from workflows):
-macos-latest
-self-hosted
-ubuntu-20.04
-ubuntu-22.04
-ubuntu-latest
-windows-latest
-custom-docker
+Output varies; see https://docs.github.com/en/rest/actions/self-hosted-runners
 ```
 
 !!! warning "Common errors"
@@ -249,14 +191,7 @@ gh run list --status failure --limit 20
 
 
 ```text title="Expected output"
-STATUS  CONCLUSION  NAME                                    WORKFLOW             RUN ID      CREATED AT
-failure failure     Deploy to Production                    deploy.yml           8934521098  2024-01-15T14:32:10Z
-failure failure     Unit Tests - Python 3.11               test.yml             8934501234  2024-01-15T13:45:22Z
-failure failure     Security Scan                          security.yml         8934487654  2024-01-15T12:18:09Z
-failure failure     Build Docker Image                     build.yml            8934472891  2024-01-15T11:05:33Z
-failure failure     Integration Tests                      integration.yml      8934456723  2024-01-15T09:52:47Z
-failure failure     Lint and Format Check                  lint.yml             8934441098  2024-01-15T08:30:15Z
-...
+Output varies; see https://cli.github.com/manual/gh_run_list
 ```
 
 !!! warning "Common errors"
@@ -273,20 +208,7 @@ gh run view <run-id>
 
 
 ```text title="Expected output"
-✓ COMPLETED in 2m15s
-  status: completed
-  conclusion: success
-  event: push
-  branch: main
-  commit: a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6
-  author: devops-bot
-  created_at: 2024-01-15T09:42:18Z
-  updated_at: 2024-01-15T09:44:33Z
-  
-Jobs:
-ID                    NAME                STATUS    CONCLUSION  STARTED             DURATION
-1234567890            build-and-test      completed success     09:42:25Z           1m32s
-1234567891            deploy-staging      completed success     09:44:01Z           43s
+Output varies; see https://cli.github.com/manual/gh_run_view
 ```
 
 !!! warning "Common errors"
@@ -302,25 +224,7 @@ gh run view <run-id> --log-failed
 
 
 ```text title="Expected output"
-Run <run-id> completed with 1 failure
-
-FAILED ✗ Build and push Docker image
-  └─ docker build failed: no space left on device
-
-Log (last 50 lines):
-  Step 1/15 : FROM ubuntu:22.04
-  Step 2/15 : RUN apt-get update && apt-get install -y curl
-  Step 3/15 : COPY . /app
-  Step 4/15 : WORKDIR /app
-  Step 5/15 : RUN npm install
-  Step 6/15 : RUN npm run build
-  docker: Error response from daemon: no space left on device
-  
-Workflow: CI/CD Pipeline
-Commit: a3f8e2c1 (main)
-Author: devops-team
-Created: 2024-01-15T09:42:31Z
-Duration: 4m 23s
+Output varies; see https://cli.github.com/manual/gh_run_view
 ```
 
 !!! warning "Common errors"
@@ -336,15 +240,7 @@ gh run list --workflow <workflow-filename.yml> --status failure --limit 20
 
 
 ```text title="Expected output"
-STATUS  CONCLUSION  NAME                                    WORKFLOW             RUN ID      CREATED AT
-failure failure     Deploy to production - retry #3         deploy.yml           1234567890  2024-01-15T14:32:18Z
-failure failure     Deploy to production - retry #2         deploy.yml           1234567889  2024-01-15T14:28:45Z
-failure failure     Build and test suite                    deploy.yml           1234567888  2024-01-15T14:15:22Z
-failure failure     Security scan - timeout                 deploy.yml           1234567887  2024-01-15T13:52:10Z
-failure failure     Integration tests failed                deploy.yml           1234567886  2024-01-15T13:41:33Z
-failure failure     Docker image push failed                deploy.yml           1234567885  2024-01-15T13:28:19Z
-failure failure     Deployment validation error             deploy.yml           1234567884  2024-01-15T13:15:07Z
-failure failure     Unit tests - flaky assertion            deploy.yml           1234567883  2024-01-15T12:52:41Z
+Output varies; see https://cli.github.com/manual/gh_run_list
 ```
 
 !!! warning "Common errors"
@@ -361,12 +257,7 @@ gh workflow list
 
 
 ```text title="Expected output"
-NAME                                STATE      CREATED             UPDATED
-Build and Deploy                    active     2024-01-15 09:23    2024-01-20 14:47
-Security Scan                       active     2024-01-10 11:05    2024-01-19 22:31
-Unit Tests                          active     2024-01-08 16:42    2024-01-21 08:15
-Integration Tests                   active     2024-01-12 13:28    2024-01-20 19:44
-Dependency Check                    disabled   2024-01-05 10:11    2024-01-18 15:22
+Columns: NAME, STATE, ID (add --all to include disabled workflows); see https://cli.github.com/manual/gh_workflow_list
 ```
 
 !!! warning "Common errors"
@@ -399,15 +290,7 @@ gh secret list
 
 
 ```text title="Expected output"
-NAME                                UPDATED
-DOCKER_REGISTRY_PASSWORD            about 2 days ago
-DOCKER_REGISTRY_USERNAME            about 2 days ago
-SLACK_WEBHOOK_URL                   about 5 days ago
-SONARQUBE_TOKEN                     about 1 week ago
-AWS_ACCESS_KEY_ID                   about 2 weeks ago
-AWS_SECRET_ACCESS_KEY               about 2 weeks ago
-GITHUB_TOKEN                        about 3 weeks ago
-NPM_REGISTRY_TOKEN                  about 1 month ago
+Columns: NAME, UPDATED (names only; values are never returned); see https://cli.github.com/manual/gh_secret_list
 ```
 
 !!! warning "Common errors"
@@ -425,14 +308,7 @@ gh secret list --org <org>
 
 
 ```text title="Expected output"
-NAME                                UPDATED AT
-DOCKER_REGISTRY_PASSWORD            2024-01-15T09:32:14Z
-SLACK_WEBHOOK_URL                   2024-01-15T08:47:22Z
-SONARQUBE_TOKEN                     2024-01-14T16:21:09Z
-AWS_ACCESS_KEY_ID                   2024-01-14T14:55:33Z
-GITHUB_TOKEN                        2024-01-13T11:03:18Z
-NPM_REGISTRY_TOKEN                  2024-01-12T09:18:45Z
-DATADOG_API_KEY                     2024-01-11T13:42:07Z
+Columns: NAME, UPDATED, VISIBILITY; see https://cli.github.com/manual/gh_secret_list
 ```
 
 !!! warning "Common errors"
@@ -448,18 +324,13 @@ gh secret list --env <environment-name>
 
 
 ```text title="Expected output"
-NAME                                UPDATED AT
-DOCKER_REGISTRY_PASSWORD            2024-01-15T09:42:31Z
-SLACK_WEBHOOK_URL                   2024-01-15T08:17:22Z
-DATABASE_CONNECTION_STRING          2024-01-14T16:53:09Z
-KUBE_CONFIG_BASE64                  2024-01-14T11:28:45Z
-API_KEY_PRODUCTION                  2024-01-13T14:05:33Z
+Columns: NAME, UPDATED; see https://cli.github.com/manual/gh_secret_list
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: environment not found` | Verify the environment name exists in the repository by running `gh repo view --json environments`. |
+    | `Error: environment not found` | Verify the environment name exists with `gh api repos/{owner}/{repo}/environments --jq '.environments[].name'`. |
     | `Error: authentication required` | Ensure you are authenticated with `gh auth login` and have appropriate permissions for the repository. |
 **Identify expiring credentials (manual check)**
 
@@ -473,7 +344,7 @@ gh secret set <SECRET_NAME> --body "<new-value>"
 
 
 ```text title="Expected output"
-✓ Set secret <SECRET_NAME> for repository owner/repo-name
+✓ Set Actions secret <SECRET_NAME> for <owner>/<repo>
 ```
 
 !!! warning "Common errors"
@@ -545,32 +416,18 @@ find /home/runner/_work -maxdepth 2 -type d -mtime +7 -exec rm -rf {} +
 
 ```bash
 # systemd-based runner
-systemctl status actions.runner.<owner>.<repo>.<runner-name>.service
+systemctl status actions.runner.<org>-<repo>.<runnerName>.service   # exact name: cat .service in the runner directory
 ```
 
 
 ```text title="Expected output"
-● actions.runner.acme-corp.deployment-api.runner-01.service - GitHub Actions Runner
-     Loaded: loaded (/etc/systemd/system/actions.runner.acme-corp.deployment-api.runner-01.service; enabled; vendor preset: enabled)
-     Active: active (running) since Mon 2024-01-15 14:32:18 UTC; 2 days ago
-       Docs: https://github.com/actions/runner
-    Process: 8472 ExecStart=/home/runner/actions-runner/run.sh (code=exited, status=0/SUCCESS)
-   Main PID: 8473 (Runner.Listener)
-      Tasks: 12 (limit: 4096)
-     Memory: 287.3M
-     CGroup: /system.slice/actions.runner.acme-corp.deployment-api.runner-01.service
-             └─8473 /home/runner/actions-runner/bin/Runner.Listener run --startuptype service
-
-Jan 15 14:32:18 runner-host-01 systemd[1]: Started GitHub Actions Runner.
-Jan 15 14:35:42 runner-host-01 Runner.Listener[8473]: Current runner version: '2.311.0'
-Jan 15 14:35:43 runner-host-01 Runner.Listener[8473]: Runner registration complete
+Output varies; see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/monitor-and-troubleshoot
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Unit actions.runner.acme-corp.deployment-api.runner-01.service could not be found.` | Verify the service name matches the runner configuration and check `/etc/systemd/system/` for the correct `.service` file. |
-    | `Failed to get unit file state for actions.runner.acme-corp.deployment-api.runner-01.service: No such file or directory` | Run `systemctl daemon-reload` after creating or modifying the service file, then retry the status command. |
+    | `Unit actions.runner.<org>-<repo>.<runnerName>.service could not be found.` | Read the exact unit name from the runner's `.service` file (`cat .service`); the name is truncated if it exceeds 80 characters. |
 **Check runner process is active**
 
 ```bash
@@ -579,16 +436,14 @@ ps aux | grep Runner.Listener
 
 
 ```text title="Expected output"
-root      12847  0.1  0.3 1245680 98432 ?       Ssl  14:23   0:45 /opt/actions-runner/_work/_tool/Runner.Listener/2.314.1/Runner.Listener run --startuptype service
-runner    12891  0.0  0.2 892456 65120 ?        Sl   14:23   0:12 /opt/actions-runner/_work/_tool/Runner.Listener/2.314.1/Runner.Listener
-root      13045  0.0  0.0  6408  2104 pts/0    S+   14:28   0:00 grep --color=auto Runner.Listener
+Output varies; see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/monitor-and-troubleshoot
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `grep: (standard input): No such device or address` | Ensure the pipe is correctly formed and the `ps` command completes successfully before piping to `grep`. |
-    | `No such file or directory` | Verify the GitHub Actions runner is installed at `/opt/actions-runner/` and the Runner.Listener binary exists at the expected version path. |
+    | No `Runner.Listener` process listed | The runner is not running; start it with `sudo ./svc.sh start` from the runner directory. |
 **Key health indicators**
 
 | Indicator | Healthy | Action Required |
@@ -604,20 +459,15 @@ root      13045  0.0  0.0  6408  2104 pts/0    S+   14:28   0:00 grep --color=au
 ## Daily Checks
 
 ```bash
-# Validate using ajv-cli against the schema
+# Validate using ajv-cli: -s takes a schema FILE, so download the schema first
 npm install -g ajv-cli
-ajv validate \
-  -s https://json.schemastore.org/github-workflow.json \
-  -d .github/workflows/ci.yml
+curl -fsSL -o github-workflow.json https://json.schemastore.org/github-workflow.json
+ajv validate -s github-workflow.json -d .github/workflows/ci.yml
 ```
 
 
 ```text title="Expected output"
-npm WARN deprecated ajv-cli@5.0.0: ajv-cli is deprecated. Please use ajv package with CLI from ajv/cli
-added 47 packages, and audited 48 packages in 2.3s
-
-found 0 vulnerabilities
-.github/workflows/ci.yml valid
+Output varies; see https://github.com/ajv-validator/ajv-cli (exit code 1 if a data file is invalid)
 ```
 
 !!! warning "Common errors"
@@ -692,12 +542,17 @@ jobs:
   actionlint:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+
+      # rhysd/actionlint ships no action.yml; use its download script
+      - name: Download actionlint
+        id: get_actionlint
+        run: bash <(curl https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
+        shell: bash
 
       - name: Run actionlint
-        uses: rhysd/actionlint@v1
-        with:
-          fail-on-error: true
+        run: ${{ steps.get_actionlint.outputs.executable }} -color
+        shell: bash
 ```
 
 ### Common Validation Errors and Fixes
@@ -716,11 +571,11 @@ jobs:
 ```yaml
 # Avoid using @main or @master — pin to a specific tag or SHA
 steps:
-  - uses: actions/checkout@v4           # semver tag (recommended)
-  - uses: actions/setup-python@v5
+  - uses: actions/checkout@v7           # semver tag (recommended)
+  - uses: actions/setup-python@v7
 
   # For maximum security, pin to the commit SHA
-  - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+  - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 ```
 
 ```yaml

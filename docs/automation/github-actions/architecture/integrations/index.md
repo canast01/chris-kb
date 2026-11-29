@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 steps:
-  - uses: aws-actions/configure-aws-credentials@v4
+  - uses: aws-actions/configure-aws-credentials@v6
     with:
       role-to-assume: arn:aws:iam::123456789012:role/github-actions-prod
       aws-region: eu-west-1
@@ -22,7 +22,7 @@ steps:
 
 ```yaml
 # Deploy via kubectl
-- uses: azure/setup-kubectl@v4
+- uses: azure/setup-kubectl@v5
   with:
     version: v1.30.0
 
@@ -32,7 +32,7 @@ steps:
     kubectl rollout status deployment/app --timeout=300s
 
 # Helm
-- uses: azure/setup-helm@v4
+- uses: azure/setup-helm@v5
   with:
     version: v3.15.0
 
@@ -45,19 +45,17 @@ steps:
 ```yaml
 - name: Notify on failure
   if: failure()
-  uses: slackapi/slack-github-action@v1
+  uses: slackapi/slack-github-action@v4
   with:
-    channel-id: "C0123ALERTS"
-    slack-message: |
-      *Deployment failed* :red_circle:
-      Repo: ${{ github.repository }}
-      Branch: ${{ github.ref_name }}
-      Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-  env:
-    SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+    method: chat.postMessage
+    token: ${{ secrets.SLACK_BOT_TOKEN }}
+    payload: |
+      channel: "C0123ALERTS"
+      text: "Deployment failed in ${{ github.repository }} (${{ github.ref_name }}): ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
 ```
 ```yaml
-- uses: hashicorp/vault-action@v3
+- id: vault
+  uses: hashicorp/vault-action@v4
   with:
     url: https://vault.example.com
     method: jwt
@@ -75,7 +73,7 @@ steps:
 ```
 ```yaml
 - name: Run Ansible playbook
-  uses: dawidd6/action-ansible-playbook@v2
+  uses: dawidd6/action-ansible-playbook@v9
   with:
     playbook: site.yml
     directory: ./ansible
@@ -89,7 +87,7 @@ steps:
       --vault-password-file /tmp/vault_pass
 ```
 ```yaml
-- uses: hashicorp/setup-terraform@v3
+- uses: hashicorp/setup-terraform@v4
   with:
     terraform_version: 1.9.0
 
@@ -105,21 +103,7 @@ steps:
   if: github.ref == 'refs/heads/main'
   run: terraform apply plan.tfplan
 ```
-```yaml
-# Create Jira ticket on failure
-- name: Create Jira issue on failure
-  if: failure()
-  uses: atlassian/gajira-create@v3
-  with:
-    project: OPS
-    issuetype: Bug
-    summary: "CI failure — ${{ github.repository }} ${{ github.run_id }}"
-    description: "Workflow failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-  env:
-    JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
-    JIRA_USER_EMAIL: ${{ secrets.JIRA_USER_EMAIL }}
-    JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
-```
+Jira: the `atlassian/gajira-*` actions are deprecated and no longer maintained (see https://github.com/atlassian/gajira-create).
 
 ---
 

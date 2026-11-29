@@ -9,7 +9,7 @@ description: "Encryption reference covering Secrets and Encryption Architecture,
 <div class="kb-summary">
 Encryption reference covering Secrets and Encryption Architecture, Secrets Management with Terraform, Sensitive Variable Handling, Encryption Reference.
 
-*Applies to: Terraform 1.x*
+*Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
 </div>
 
 ```d2
@@ -25,7 +25,7 @@ sensitive_variable_handling -> encryption_reference: hardens
 
 ## Before you begin
 
-- **Access:** Provider credentials configured (`terraform login` or env vars)
+- **Access:** Provider credentials configured (env vars or credential files; `terraform login` only stores an HCP Terraform / Terraform Enterprise API token)
 - **Change management:** security changes require CAB approval in most environments
 - **Rollback plan:** document current state before any security control change
 - **Testing:** validate in a non-production environment first where possible
@@ -85,7 +85,7 @@ output "db_connection_string" {
 | Area | Practice |
 |---|---|
 | State at rest | `encrypt = true` in backend config; verify bucket encryption |
-| State in transit | All backends enforce TLS; do not use HTTP backends |
+| State in transit | Use HTTPS endpoints for every backend (the `http` backend accepts any URL, so use an `https://` address) |
 | Secrets in config | Use Secrets Manager or SSM; never hardcode in `.tf` files |
 | Sensitive variables | Mark with `sensitive = true` to suppress log output |
 | `.tfvars` files | Do not commit files containing secrets; use CI/CD secret injection |

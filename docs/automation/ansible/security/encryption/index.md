@@ -9,7 +9,7 @@ description: "Ansible encryption: ansible-vault encrypt, encrypt_string, vault I
 <div class="kb-summary">
 Ansible encryption: `ansible-vault encrypt`, `encrypt_string`, vault ID configuration, KMS-backed vault password files, and in-transit SSH encryption settings.
 
-*Applies to: Ansible 2.14+*
+*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 
 ```d2
@@ -38,7 +38,7 @@ sensitive_task_output -> encryption_standards_summary: hardens
 
 ## Ansible Vault
 
-Ansible Vault encrypts sensitive data at rest using AES-256-CBC. Encrypted content lives alongside plaintext YAML in the same repository — safely committed to Git.
+Ansible Vault encrypts sensitive data at rest using AES256 (AES-CTR with an HMAC-SHA256 integrity check). Encrypted content lives alongside plaintext YAML in the same repository — safely committed to Git.
 
 ```d2
 direction: right
@@ -94,8 +94,8 @@ ansible-playbook site.yml \
 
 
 ```text title="Expected output"
-Encryption successful for group_vars/prod/vault.yml
-Encryption successful for group_vars/staging/vault.yml
+Encryption successful
+Encryption successful
 
 PLAY [all] *********************************************************************
 
@@ -158,9 +158,8 @@ staging-web-01.internal    : ok=2    changed=1    unreachable=0    failed=0
     subject_alt_name: "DNS:{{ ansible_fqdn }}"
 
 - name: Deploy cert from HashiCorp Vault PKI
-  community.hashi_vault.hashi_vault:
+  community.hashi_vault.vault_write:
     path: pki/issue/web-role
-    method: POST
     data:
       common_name: "{{ ansible_fqdn }}"
       ttl: "720h"
@@ -208,7 +207,7 @@ ssh_args = -C -o ControlMaster=auto -o ControlPersist=60s \
 
 | Data Category | Method |
 |---|---|
-| Secrets at rest (vars files) | Ansible Vault AES-256-CBC |
+| Secrets at rest (vars files) | Ansible Vault AES256 (AES-CTR + HMAC-SHA256) |
 | SSH transport | Ed25519 keys + AES-256-GCM |
 | WinRM transport | HTTPS TLS 1.2+ |
 | TLS certificates | ECC P-384 or RSA 4096 |

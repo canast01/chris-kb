@@ -72,13 +72,13 @@ concurrency:
 ## Artifacts
 
 ```yaml
-- uses: actions/upload-artifact@v4
+- uses: actions/upload-artifact@v7
   with:
     name: dist-package
     path: dist/
     retention-days: 30
 
-- uses: actions/download-artifact@v4
+- uses: actions/download-artifact@v8
   with:
     name: dist-package
     path: dist/
@@ -86,16 +86,18 @@ concurrency:
 
 | Limit | Value |
 |---|---|
-| Default retention | 90 days |
-| Maximum size per artifact | 10 GB |
+| Default retention | 90 days (configurable; `retention-days` accepts 1–90) |
+| Artifacts per job | 500 |
 
 ---
 
 ## Platform Limits
 
+Source: [Actions limits](https://docs.github.com/en/actions/reference/limits), [Secrets reference](https://docs.github.com/en/actions/reference/security/secrets).
+
 | Limit | GitHub Free | GitHub Team | GitHub Enterprise |
 |---|---|---|---|
-| Concurrent jobs (Linux, hosted) | 20 | 60 | 180 |
+| Concurrent jobs (standard hosted runners) | 20 | 60 | 500 |
 | Job execution timeout | 6 hours | 6 hours | 6 hours |
 | Artifact storage included | 500 MB | 2 GB | 50 GB |
 | Cache storage per repository | 10 GB | 10 GB | 10 GB |

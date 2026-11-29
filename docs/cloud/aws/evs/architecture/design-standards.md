@@ -9,7 +9,7 @@ description: "EVS cluster sizing, AZ placement, CIDR planning, Direct Connect ba
 <div class="kb-summary">
 EVS cluster sizing, AZ placement, CIDR planning, Direct Connect bandwidth requirements, and VPC design rules for production EVS deployments.
 
-*Applies to: Amazon EVS*
+*Applies to: Amazon EVS (VCF 5.2.x and 9.0/9.1)*
 </div>
 ![Amazon EVS — Design Standards](../../../../assets/cloud-aws-evs-architecture-design-standards.svg)
 
@@ -30,20 +30,26 @@ PROD -> STR
 
 | Instance | vCPU | RAM | Raw Storage | Use Case |
 |---|---|---|---|---|
-| i3en.metal | 96 | 768 GB | 60 TB NVMe (15×4TB) | Large vSAN capacity |
-| i4i.metal | 128 | 1024 GB | 30 TB NVMe (8×3.75TB) | High-performance (vSAN ESA) |
-| r6i.metal | 128 | 1024 GB | EBS only (not vSAN) | External storage (NFS/iSCSI) |
+| i4i.metal | 128 | 1,024 GiB | 30 TB NVMe (8×3,750 GB) | vSAN ESA; VCF 5.2.x and 9.x |
+| i7i.metal-24xl | 96 | 768 GiB | 22.5 TB NVMe (6×3,750 GB) | vSAN ESA; VCF 5.2.x and 9.x |
+| i7i.metal-48xl | 192 | 1,536 GiB | 45 TB NVMe (12×3,750 GB) | vSAN ESA; VCF 5.2.2 and 9.x |
+| r7i.metal-24xl | 96 | 768 GiB | None (diskless) | External principal storage (e.g. FSx for NetApp ONTAP); VCF 9.x only |
+| r7i.metal-48xl | 192 | 1,536 GiB | None (diskless) | External principal storage (e.g. FSx for NetApp ONTAP); VCF 9.x only |
 
-- Start with i4i.metal for new deployments (vSAN ESA support)
-- All hosts in a cluster must be the same instance type
+Source: [Supported VCF versions and instance types](https://docs.aws.amazon.com/evs/latest/userguide/versions-provided.html); storage from the [EC2 specifications](https://docs.aws.amazon.com/ec2/latest/instancetypes/so.html). EVS never offered i3en.metal or r6i.metal.
+
+- i4i/i7i hosts run vSAN ESA on local NVMe (vSAN OSA is not supported on EVS)
+- All hosts in a VCF cluster must use the same instance type
 
 ## Cluster Sizing
 
 ```text
-Minimum (dev/test):
-  3 hosts × i4i.metal
+Minimum (EVS-deployed, VCF 5.2.x):
+  4 hosts (EVS creates four at environment creation)
   vSAN policy: RAID-1 FTT=1
   Usable capacity: ~50% raw (metadata + slack)
+  (Self-deployed VCF 9.x: no EVS minimum; follow
+   the VCF topology's Broadcom minimum)
 
 Production baseline:
   4 hosts — FTT=1 can survive 1 host failure
@@ -53,10 +59,9 @@ Production recommended:
   6 hosts — allows FTT=2 (2 concurrent host failures tolerated)
   Or: FTT=1 with capacity headroom for host replacement without evacuation
 
-Stretched (multi-AZ):
-  6 hosts minimum: 3 in AZ-a, 3 in AZ-b
-  1 witness appliance in AZ-c (t3.medium EC2 or dedicated)
-  vSAN policy: RAID-1 FTT=1 (site-level) + FTT=0 host
+Maximum:
+  Host count per EVS environment quota
+  (default 5, adjustable; EVS supports up to 32)
 ```
 
 ## vSAN Policy Selection
@@ -81,41 +86,32 @@ All policies can coexist in the same cluster. Assign policies per VM via vCenter
 
 ## Stretched Cluster Design
 
-A stretched cluster distributes EVS hosts across two Availability Zones within the same AWS region, providing site-level failure tolerance. EVS implements this as a vSAN stretched cluster with the following three-site model:
-
-- **AZ-a**: primary site — hosts 1-3 (or more); vSAN data component stored here
-- **AZ-b**: secondary site — hosts 4-6 (or more); vSAN data component stored here
-- **AZ-c**: witness site — a single t3.medium EC2 instance running the vSAN witness appliance; holds the metadata tiebreaker vote; no VM data is stored here
-
-The vSAN stretched policy is PFTT=1 (site-level failures to tolerate = 1) + SFTT=0 (host-level failures within a site = 0). This means vSAN writes one data copy to each AZ, and the witness breaks ties if one AZ becomes unreachable. If AZ-b fails, AZ-a retains quorum and workloads continue with no interruption.
-
-NSX-T Edge nodes must be deployed in both sites. Place at least one Edge node in AZ-a and one in AZ-b so that north-south traffic can continue when either site is the active site. The T0 gateway uses an active-standby uplink model between the two site Edge nodes.
-
-Direct Connect connectivity must reach both AZs. If you use a single Direct Connect location, confirm that the connection can reach the VPC subnets in both AZs (VPC subnets in the same VPC span all AZs by design, so routing typically works automatically through the VPC).
+Not supported on Amazon EVS. An EVS environment runs in one Availability Zone: all of its VPC subnets, its hosts and any external storage must be in the same Availability Zone, so a vSAN stretched cluster across AZs (with a witness in a third AZ) cannot be built. Plan recovery from an AZ or environment failure with a second environment in another AZ or Region and a DR tool. See [Plan for resilience and recovery](https://docs.aws.amazon.com/evs/latest/userguide/plan-resilience.html) and [Supported network configurations](https://docs.aws.amazon.com/evs/latest/userguide/plan-network-supported.html).
 
 ## VPC and CIDR Design
 
 ```text
-Subnet allocation per EVS cluster:
+Address plan per EVS environment (one VPC per environment):
 
-  10.0.0.0/20  — Management (vCenter, SDDC Manager, NSX Manager, ESXi mgmt VMkernel)
-  10.0.16.0/20 — NSX-T VTEP (Geneve tunnel overlay; one ENI per host)
-  10.0.32.0/20 — vMotion VMkernel (dedicated subnet recommended)
-  10.0.48.0/20 — vSAN VMkernel (dedicated for performance isolation)
-  10.1.0.0/16  — Workload VM segments (NSX-T logical networks, routed via T0)
+  VPC CIDR: IPv4 /22 or larger (/20+ if every subnet is /24)
+  Service access subnet: /24 recommended
+  10 VLAN subnets created by EVS (--initial-vlans), each /28 to /24:
+    vmkManagement, vmManagement, vMotion, vSan, vTep,
+    edgeVTep, nsxUplink, hcx, expansionVlan1, expansionVlan2
+  Workload VM segments: NSX overlay, routed via T0
 
 Rules:
   - No overlap with on-premises CIDR ranges
-  - VPC must be in the same region as the EVS cluster
-  - Security groups on ENIs: allow VMware ports (443, 902, 8301, etc.)
-  - VPC route table: workload subnets routed to ENI of T0 uplink
+  - All subnets in one Availability Zone; IPv4 only
+  - Security groups do not apply to VLAN-subnet ENIs; use network ACLs
+  - VLAN subnets cannot be added or resized after creation
 ```
 
-A /20 per management subnet accommodates up to 4,094 host addresses, which provides enough room for all VCF management VMs, ESXi VMkernel IPs, and future expansion without renumbering. Do not use smaller blocks — some VCF components require non-contiguous address reservations within the management range.
+Sizing rules are in [Plan your VPC and VLAN subnets](https://docs.aws.amazon.com/evs/latest/userguide/plan-network-sizing.html): the VPC CIDR must be /22 or larger, and with a /24 for the service access subnet and each of the 10 VLAN subnets you need 11 /24 blocks, so choose a /20 or larger.
 
-For multi-cluster EVS deployments, each cluster needs its own independent set of /20 blocks. Clusters share a VPC but use separate subnets; overlapping CIDR ranges between clusters cause routing conflicts at the VPC level. A common pattern is to use a /16 per cluster for all VMkernel subnets (four /20s fit within a /16 with room to spare).
+Each EVS environment needs its own VPC; a VPC cannot be used by more than one deployed EVS environment. Use CIDR blocks that are unique across your environments.
 
-EVS supports dual-stack on workload segments. NSX-T logical segments can carry both IPv4 and IPv6 traffic for workload VMs. Management infrastructure (vCenter, SDDC Manager, NSX Manager) remains IPv4-only; the dual-stack capability applies only to T1-attached workload segments.
+Amazon EVS supports IPv4 only ([Supported network configurations](https://docs.aws.amazon.com/evs/latest/userguide/plan-network-supported.html)).
 
 ## High Availability Design
 
@@ -145,7 +141,7 @@ Use Direct Connect dedicated connection (1 Gbps or 10 Gbps) for production. VPN 
 ## Operational Design Rules
 
 - **Maintenance windows**: host upgrades are one host at a time via vSAN evacuation; plan for 30-60 min per host
-- **Replacement nodes**: when AWS replaces a failed host, vSAN rebuilds data automatically; time depends on data volume
+- **Replacement nodes**: you replace a failed host through the EVS console or API (add a host, then delete the failed one); vSAN rebuilds data automatically; time depends on data volume
 - **vSAN slack**: keep ≥ 30% free capacity to allow host replacement without policy downgrade
 - **NSX Edge sizing**: for high-throughput workloads use dedicated Edge cluster (separate hosts); don't co-locate Edge VMs on compute hosts
 - **DNS**: create Route 53 private hosted zone or use on-premises DNS reachable via Direct Connect for VCF component names

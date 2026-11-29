@@ -9,7 +9,7 @@ description: "NetBackup hardening — access control, certificate management, en
 <div class="kb-summary">
 NetBackup hardening — access control, certificate management, encryption at rest and in transit, and audit logging.
 
-*Applies to: NetBackup 10.x*
+*Applies to: NetBackup 11.x*
 </div>
 
 <div class="kb-grid kb-grid-3">
