@@ -268,7 +268,7 @@ zone mode enhanced vsan 20
 
 # Verify
 show zone status vsan 10
-# Mode: Enhanced   (default-deny)
+# Check the mode AND "default-zone" on every switch: they are separate settings
 
 # Restrict ISL trunks to only required VSANs — remove VSAN 1
 interface fc2/1
@@ -307,7 +307,7 @@ fc2/1# no switchport trunk allowed vsan 1
     |---|---|
     | `% Invalid command` | Verify the MDS switch supports enhanced zoning mode (requires Fabric Services license on some models). |
     | `% Cannot remove VSAN 1 from ISL trunk — VSAN 1 is mandatory` | VSAN 1 cannot be removed from trunk ports; instead isolate it by removing all F_Ports and using zone deny rules on production VSANs. |
-    | `% Inconsistent zone configuration detected` | Run `zone commit vsan 10` and `zone commit vsan 20` to activate zoning changes after modifying trunk membership. |
+    | `% Inconsistent zone configuration detected` | Check `show zone status` and `show zone pending-diff` on both switches. Don't commit until you know who made each change. |
 ```bash
 banner motd #
 WARNING: This system is for authorized use only.

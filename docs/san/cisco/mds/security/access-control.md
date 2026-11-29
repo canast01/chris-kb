@@ -315,7 +315,7 @@ Trunk Information for fc2/1:
 
 ## Zoning as Data-Plane Access Control
 
-Zoning enforces which initiator-target pairs can communicate within a VSAN. Use enhanced zoning (default-deny) to ensure that non-zoned devices cannot communicate.
+Zoning enforces which initiator-target pairs can communicate within a VSAN. Set the default zone policy to deny on **every switch**. Enhanced zoning is a separate setting and doesn't do this.
 
 ```bash
 # Enable enhanced zoning on all production VSANs

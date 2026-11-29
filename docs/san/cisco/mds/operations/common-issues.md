@@ -179,44 +179,15 @@ Interface fc5/8 is in VSAN 10
     | `% Invalid command` | Verify the exact PWWN format (50:00:xx:xx:xx:xx:xx:xx) and ensure you're using the correct show command syntax for your MDS firmware version. |
     | `% No matching entries found` | Check that the host HBA has completed FLOGI login by verifying port status with `show interface fc<x/y>` and confirming the VSAN is assigned to that port. |
     | `Zone member not found in active zoneset` | Activate the zoneset containing both devices using `zoneset activate name <zoneset-name> vsan 10` and verify with `show zoneset active vsan 10`. |
-```bash
-# Check zone status for errors
+```text
+# These commands only show information
 show zone status vsan 10
-
-# Common cause: enhanced zoning enabled and commit required
-zone commit vsan 10
-
-# Then activate
-zoneset activate name <zoneset-name> vsan 10
+show zone pending-diff vsan 10
+show zoneset active vsan 10
 ```
 
-```text title="Expected output"
-VSAN: 10
-zoneset name: production-zoneset
-zone name: zone-db-servers
-  members:
-    50:00:09:73:00:12:34:56 (Storage-Array-01)
-    50:00:09:73:00:12:34:57 (Storage-Array-02)
-zone name: zone-app-servers
-  members:
-    50:00:0a:8b:00:45:67:89 (AppServer-01)
-    50:00:0a:8b:00:45:67:8a (AppServer-02)
+Find out who made each pending change. **`zone commit` applies all of them.** After checking the zoneset name, use this order in enhanced mode: activate, run `show zone pending-diff` again, then commit. See Cisco's [zoning guide](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/fabric/cisco-mds-9000-nx-os-fabric-configuration-guide-9x/configuring_and_managing_zones.html).
 
-Zoning session in progress. Commit required.
-
-Zone commit in progress...
-Commit successful. All changes have been committed to VSAN 10.
-
-Zoneset activation in progress...
-Zoneset 'production-zoneset' activated successfully for VSAN 10.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `% Invalid command` | Verify the zoneset name exists with `show zoneset name <zoneset-name> vsan 10` before activation. |
-    | `% Zoning session in progress. Commit required.` | Run `zone commit vsan 10` to commit pending changes before attempting activation. |
-    | `% VSAN 10 does not exist` | Confirm the VSAN is created and active with `show vsan` before executing zone commands. |
 ```bash
 # Verify current alias-to-WWPN mapping
 show device-alias database | grep <alias-name>
@@ -259,8 +230,12 @@ show zone member pwwn <old-pwwn> vsan 10
 zone name <zone-name> vsan 10
   no member device-alias <old-alias>
 
-# Activate and commit
+# Check the active zoneset name, then activate it
+show zoneset active vsan 10
 zoneset activate name <zoneset-name> vsan 10
+
+# Enhanced mode only: check every pending change, then commit
+show zone pending-diff vsan 10
 zone commit vsan 10
 copy running-config startup-config
 ```
@@ -293,7 +268,7 @@ Copy complete
     |---|---|
     | `ERROR: Zone <zone-name> does not exist in VSAN 10` | Verify the exact zone name with `show zone vsan 10` and ensure you're in the correct VSAN. |
     | `ERROR: Member device-alias <old-alias> not found in zone <zone-name>` | Confirm the device-alias exists in the zone using `show zone member` before attempting removal. |
-    | `ERROR: Zoneset <zoneset-name> is currently active and cannot be modified` | Deactivate the zoneset first with `no zoneset activate name <zoneset-name> vsan 10` before making changes. |
+    | `ERROR: Zoneset <zoneset-name> is currently active and cannot be modified` | Don't deactivate the active zoneset: it can stop storage traffic, including IVR traffic in other VSANs. Check `show zoneset active` and `show zone pending-diff`, then edit the full zoneset and activate it again. |
 ```bash
 # Check ISL port detail
 show interface fc2/1
@@ -499,26 +474,16 @@ Domain List for VSAN 10:
     |---|---|
     | `% Invalid command` | Verify the VSAN exists with `show vsan` and confirm you are in the correct mode (use `config t` if needed). |
     | `VSAN 10 does not exist` | Create the VSAN first using `vsan 10` in config mode, then enable it with `no shutdown`. |
-```bash
-fcdomain domain 3 static vsan 10
-# Then bring up the ISL
-interface fc2/1
-  no shutdown
-```
+!!! danger "Restarting a domain can stop traffic"
+    - `fcdomain restart disruptive` stops data traffic on **every switch in the VSAN**.
+      Most changes need it, including manually set domain IDs.
+    - A **nondisruptive** restart still stops traffic **on that switch**. Cisco only allows
+      it when you change a preferred ID to a static one, and the ID stays the same.
+    - Before either one, get change approval and check that hosts have working paths through the
+      other fabric. Contact Cisco support if you're not sure. See Cisco's [domain guide](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/system-management/cisco-mds-9000-nx-os-system-management-configuration-guide-9x/configuring_domain_parameters.html).
 
-```text title="Expected output"
-fcdomain domain 3 static vsan 10
-(no output — command completes silently)
-interface fc2/1
-  no shutdown
-(no output — command completes silently)
-```
+Set the new switch's domain ID **before you connect it**, while it has no hosts or storage. Choose an ID that isn't used in the fabric, and follow Cisco's steps. Check that the running ID matches (`show fcdomain domain-list vsan 10`) before you turn on the ISL.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `% Invalid command` | Verify you are in the correct configuration mode (use `config t` first) and that the syntax matches your MDS firmware version. |
-    | `% VSAN 10 does not exist` | Create the VSAN first using `vsan 10` command before assigning it to the fcdomain. |
 ```bash
 # Review install status
 show install all status
@@ -544,27 +509,8 @@ Install Failure Reason:
     |---|---|
     | `% Invalid command` | Verify you are in the correct mode (use `config terminal` if needed) and that the MDS switch supports these install commands. |
     | `% Feature not enabled: install` | Enable the install feature with `feature install` in configuration mode before running install status commands. |
-```bash
-install all nxos bootflash:<image-name>
-```
+Don't just run the install again. Find out why it failed first, then follow the upgrade steps in [Install and Upgrade](../install-upgrade/). Contact Cisco support if a module or supervisor isn't healthy.
 
-```text title="Expected output"
-Verifying image bootflash:/nxos.9.3.7.bin
-[####################] 100%
-Extracting nxos image
-[####################] 100%
-Image is valid
-Setting NXOS image as boot image...
-Boot image set to bootflash:/nxos.9.3.7.bin
-Reboot is required to activate the image. Issue "reload" command.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Image file not found at bootflash:<image-name>` | Verify the image filename exists in bootflash using `dir bootflash:` and correct any typos in the image name. |
-    | `Error: Insufficient space in bootflash. Required: 2048 MB, Available: 512 MB` | Delete old images with `delete bootflash:<old-image>` or add additional storage before retrying the install command. |
-    | `Error: Image verification failed - corrupted or invalid image` | Re-copy the image file to bootflash using SCP or SFTP and verify the checksum matches the release notes. |
 ```bash
 # Always save after any change
 copy running-config startup-config

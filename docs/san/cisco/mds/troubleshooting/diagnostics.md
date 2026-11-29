@@ -299,55 +299,21 @@ FSPF Neighbors for VSAN 10:
     |---|---|
     | `% Invalid command` | Verify you are in the correct mode (enable mode required) and the VSAN exists with `show vsan`. |
     | `% FSPF is not enabled on this switch` | Enable FSPF globally with `fspf enable` and ensure the VSAN is active with `vsan database` configuration. |
-```bash
-# Domain information for all VSANs
+```text
+# These commands only show information
 show fcdomain
-
-# Domain list for a specific VSAN
 show fcdomain domain-list vsan 10
-
-# Principal switch status (fabric arbitration)
-show fcdomain vsan 10 | include principal
-
-# Disruptive: reconfigure fabric (only if domain conflict confirmed)
-fcdomain restart disruptive vsan 10
+show fcdomain vsan 10
 ```
 
-```text title="Expected output"
-VSAN 10:
-  Local Domain ID: 42
-  Fabric Name: fabric-prod-01
-  Principal Switch: switch-core-01 (Domain ID: 1)
-  
-VSAN 20:
-  Local Domain ID: 55
-  Fabric Name: fabric-prod-02
-  Principal Switch: switch-core-02 (Domain ID: 2)
+!!! danger "Restarting a domain can stop traffic"
+    - `fcdomain restart disruptive` stops data traffic on **every switch in the VSAN**.
+      Most changes need it, including manually set domain IDs.
+    - A **nondisruptive** restart still stops traffic **on that switch**. Cisco only allows
+      it when you change a preferred ID to a static one, and the ID stays the same.
+    - Before either one, get change approval and check that hosts have working paths through the
+      other fabric. Contact Cisco support if you're not sure. See Cisco's [domain guide](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/system-management/cisco-mds-9000-nx-os-system-management-configuration-guide-9x/configuring_domain_parameters.html).
 
-Domain List for VSAN 10:
-  Domain ID 1: switch-core-01 (Principal)
-  Domain ID 42: mds9710-01 (Local)
-  Domain ID 43: mds9710-02
-  Domain ID 44: mds9148-01
-  Domain ID 45: mds9148-02
-
-Principal Switch Status:
-  Principal Switch: switch-core-01 (Domain ID: 1)
-  Priority: 128
-  Fabric Name: fabric-prod-01
-
-fcdomain restart disruptive vsan 10
-Warning: This command will disrupt all traffic on VSAN 10
-Proceed? (yes/no) [no]: yes
-Restarting fcdomain on VSAN 10...
-Domain reconfiguration in progress...
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Domain conflict detected on VSAN 10` | Run `show fcdomain vsan 10` to identify conflicting domain IDs, then resolve duplicate IDs before executing the disruptive restart. |
-    | `fcdomain restart: command rejected, fabric reconfiguration in progress` | Wait for the current fabric reconfiguration to complete (check with `show fcdomain vsan 10`) before attempting another restart. |
 ```bash
 # Full zone database for a VSAN (pending + committed)
 show zone vsan 10

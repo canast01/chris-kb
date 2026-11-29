@@ -33,7 +33,7 @@ A: NPIV is enabled per-interface: `feature npiv` globally, then `switchport mode
 ## Operations
 
 **Q: How do I perform a non-disruptive upgrade on a Cisco MDS switch?**
-A: Use ISSU (In-Service Software Upgrade) if supported for the target release: `install all nxos <image>`. ISSU upgrades supervisors and linecards sequentially without disrupting I/O. Verify ISSU compatibility in the release notes first.
+A: Check your exact path in Cisco's [upgrade guide](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/upgrade/cisco-mds-9000-software-upgrade-downgrade-guide-9x.html), then run `show install all impact kickstart <image> system <image>`. It only checks. `install all` without `show` **starts the upgrade**. Follow Cisco's [upgrade instructions](https://www.cisco.com/c/en/us/support/docs/storage-networking/mds-9000-nx-os-san-os-software/118952-technote-mds9k-00.html) exactly.
 
 **Q: What is the correct procedure to add a new host to a zone on Cisco MDS?**
 A: Get WWN from `show flogi database`. Add to zone: `zone name MyZone vsan 10; member pwwn <wwn>`. Update zoneset: `zoneset name MyZoneset vsan 10; member MyZone`. Activate: `zoneset activate name MyZoneset vsan 10`.
@@ -41,7 +41,7 @@ A: Get WWN from `show flogi database`. Add to zone: `zone name MyZone vsan 10; m
 ## Troubleshooting
 
 **Q: MDS shows 'Domain overlap' error. What does it mean?**
-A: Two switches have the same domain ID, causing fabric segmentation. Fix by changing domain ID on one switch: `fcdomain domain <id> preferred vsan <id>` and remerging the fabric. Plan domain IDs before connecting new switches.
+A: Two switches use the same domain ID, so the link between them is isolated. Changing a manually set ID needs `fcdomain restart disruptive`, which **stops traffic on every switch in that VSAN**. Keep the link down, plan an outage, and follow Cisco's [domain guide](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/system-management/cisco-mds-9000-nx-os-system-management-configuration-guide-9x/configuring_domain_parameters.html).
 
 **Q: FC performance degraded on MDS — where do I start?**
 A: Run `show interface fc x/x counters` for error counts. Check credit loss with `show interface fc x/x | include credit`. Use `show analytics top-ports` for congestion visibility. Look for SCSI timeouts in host/storage logs.

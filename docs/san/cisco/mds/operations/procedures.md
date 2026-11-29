@@ -156,10 +156,13 @@ switch(config-zoneset)# member esxi01_hba0__fa01_ct0_p0
 switch(config-zoneset)# member esxi01_hba1__fa01_ct1_p0
 switch(config-zoneset)# exit
 
-# Activate zone set
+# First check the active zoneset name: a wrong name can cut off storage.
+# "zoneset overwrite-control vsan 10" helps prevent this.
+switch# show zoneset active vsan 10
 switch# zoneset activate name dc1-fabA-prod vsan 10
 
-# Commit to fabric and save
+# Enhanced mode: check the changes, then commit. Basic mode: skip these two commands.
+switch# show zone pending-diff vsan 10
 switch# zone commit vsan 10
 switch# copy running-config startup-config
 ```
@@ -193,36 +196,23 @@ Configuration saved successfully.
 
 ![Enhanced Zoning (recommended)](../../../../assets/cisco-mds-proc-enhanced-zoning-recommended.svg)
 
-```bash
-# Enable enhanced zoning — default-deny for non-zoned devices
-switch# zone mode enhanced vsan 10
+!!! danger "Enhanced mode and default zone access are separate"
+    - **Enhanced zoning doesn't set default zone access to deny.** Check the default zone
+      on **every switch**, because that setting isn't shared across the fabric.
+    - Changing it to deny can cut off devices that rely on it. Make sure they're zoned first.
+    - Turning on enhanced mode takes a **fabric-wide lock** and distributes the active and
+      full zoning databases. Every switch must support it. Back up zoning first, and do one
+      fabric at a time in a maintenance window. See Cisco's [zoning guide](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/fabric/cisco-mds-9000-nx-os-fabric-configuration-guide-9x/configuring_and_managing_zones.html).
 
-# Confirm
-switch# show zone status vsan 10
-# Mode: Enhanced
+```text
+show zone status vsan 10
+show zoneset active vsan 10
+configure terminal
+zone mode enhanced vsan 10
+end
+show zone status vsan 10
 ```
 
-
-```text title="Expected output"
-switch# zone mode enhanced vsan 10
-switch# show zone status vsan 10
-
-VSAN: 10
-Admin Mode: enhanced
-Operation Mode: enhanced
-Default Zone Access: deny
-Session ID: 0x60a8c2d1
-Default Zone Reject Frames: 0
-Broadcast and Multicast Frames: 0
-Unicast Frames: 0
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `% Invalid command` | Verify the VSAN exists with `show vsan` and confirm you have zone admin privileges. |
-    | `% VSAN 10 does not exist` | Create the VSAN first using `vsan database` and `vsan 10 activate` commands. |
-    | `% Zone mode change will activate after session exit` | Exit the current session or use `no system session timeout` to apply changes immediately. |
 ### Example: Zone a New Host to FlashArray
 
 ![Example: Zone a New Host to FlashArray](../../../../assets/cisco-mds-proc-example-zone-a-new-host-to-flasharray.svg)
@@ -248,8 +238,11 @@ switch# zoneset name dc1-fabA-prod vsan 10
 switch(config-zoneset)# member web01_hba0__fa01_ct0_p0
 switch(config-zoneset)# exit
 
-# 4. Activate and save
+# 4. Check the active zoneset name, then activate and save
+switch# show zoneset active vsan 10
 switch# zoneset activate name dc1-fabA-prod vsan 10
+# Enhanced mode: check the changes, then commit. Basic mode: skip these two commands.
+switch# show zone pending-diff vsan 10
 switch# zone commit vsan 10
 switch# copy running-config startup-config
 
@@ -279,9 +272,9 @@ Copy complete.
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Device-alias name web01_hba0 pwwn 10:00:00:90:fa:ab:cd:ef is in use.` | Run `device-alias delete name web01_hba0` before re-adding, or use a unique device-alias name. |
+    | `Device-alias name web01_hba0 pwwn 10:00:00:90:fa:ab:cd:ef is in use.` | Don't delete an alias that may be in use. Find out which device and zones use it, then choose another name or plan the change. |
     | `Zone member device-alias fa01_ct0_p0 not found.` | Create the device-alias `fa01_ct0_p0` in the device-alias database before adding it to the zone. |
-    | `Zoneset activation failed: conflicting zone configuration.` | Run `zoneset deactivate name <current-zoneset> vsan 10` to deactivate the active zoneset before activating a new one. |
+    | `Zoneset activation failed: conflicting zone configuration.` | Don't deactivate the active zoneset: it can stop storage traffic, including IVR traffic in other VSANs. Check `show zoneset active` and `show zone pending-diff`, then edit the full zoneset and activate it again. |
 ### VSAN Membership
 
 ![VSAN Membership](../../../../assets/cisco-mds-proc-vsan-membership.svg)
@@ -415,7 +408,7 @@ zoneset name prod_zoneset vsan 10
     | `% No matching zones found` | Confirm the pwwn format is correct (16 hex digits with colons) and the device is actually zoned in VSAN 10. |
 ## Add a New Switch to an Existing VSAN
 
-Connect ISL → on existing switch: `vsan database; vsan <id> interface fc1/1` → on new switch: set domain ID to auto → `no shutdown` → verify `show topology` includes new switch.
+**Before you connect the new switch**, check that its domain IDs are unused, its zoning won't conflict, and its VSANs and default zone settings match. Save the zoning on both switches. Then turn on one ISL in a maintenance window, and check `show topology`, `show fcdomain domain-list` and `show zoneset active` before adding more.
 
 ```bash
 # On existing switch: add ISL port to VSAN
@@ -480,7 +473,7 @@ switch# device-alias commit
     | Error | Fix |
     |---|---|
     | `% Invalid PWWN format` | Ensure the PWWN is in the correct format (10 hexadecimal pairs separated by colons, e.g., 10:00:00:00:00:00:00:01). |
-    | `% Device alias 'host01_hba0' already exists` | Delete the existing device alias with `device-alias delete host01_hba0` before creating a new one with the same name. |
+    | `% Device alias 'host01_hba0' already exists` | Don't delete an alias that may be in use. Find out which device and zones use it, then choose another name or plan the change. |
 ## Create an IVR Zone (Inter-VSAN Routing)
 
 Configure IVR topology → `ivr zoneset name ivr_prod` → `ivr zone name zone_ivr_host01_array01` → add members from different VSANs → `ivr zoneset activate name ivr_prod`.

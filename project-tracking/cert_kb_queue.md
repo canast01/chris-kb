@@ -7245,7 +7245,19 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     Follow-up: end-of-support warnings on the other pages; "Applies to" labels;
     dcnm-server and keystore steps; database queries, log paths and ports; other
     sample output; move NDFC content to san/cisco/nexus-dashboard; SVG text.
-- [ ] san/cisco/mds
+- [x] san/cisco/mds
+  - B1 (2026-11-29): targeted review against Cisco's 9.x zoning, domain, interface and
+    monitoring guides and upgrade technote 118952. Fixed install all shown as a
+    "pre-check" (it can start the upgrade); the missing 9.4(1a) stop and CSCwo03706
+    warnings; zone commit shown as a check, and run before activation; tips to deactivate
+    the zoneset, delete VSANs or delete aliases; enhanced zoning wrongly called
+    default-deny; fcdomain restart disruptive in a read-only block; and checks that
+    hid SSH errors or always read CPU as 0%. Post-change checks now compare port names
+    and pWWNs. Scripts tested with fakes; **nothing run on a real switch, and the Ansible
+    changes were not run**. Follow-up: the batch and PowerShell scripts; the 9148S and
+    other older models (check their upgrade images); checkpoint command; IVR steps;
+    cli-reference (1,200+ lines), sample output and error tables; "Applies to" labels;
+    recommended release; SVG text.
 - [ ] san/cisco/nexus-dashboard
 - [ ] security/certificates
 - [ ] security/products/cyberark

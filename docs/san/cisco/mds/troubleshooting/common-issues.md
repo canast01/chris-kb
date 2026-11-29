@@ -189,43 +189,15 @@ E -> E1
 E -> F
 F -> F1
 ```
-```bash
-# Check zone status
+```text
+# These commands only show information
 show zone status vsan 10
-
-# Check for pending changes in enhanced mode
-zone commit vsan 10
-
-# Retry activate
-zoneset activate name <zoneset-name> vsan 10
+show zone pending-diff vsan 10
+show zoneset active vsan 10
 ```
 
-```text title="Expected output"
-VSAN: 10
-Zone Name                      Status       Type
-------                         ------       ----
-zone_prod_fc1                  Active       Standard
-zone_prod_fc2                  Active       Standard
-zone_test_01                   Active       Standard
-zone_legacy_storage            Suspended    Standard
+**`zone commit` applies every pending change**, which can include someone else's. Find out who made each change first. In enhanced mode, the order is **activate, check `show zone pending-diff`, then commit**. If you commit first, the activation waits for another commit. Check the zoneset name every time. See Cisco's [zoning guide](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/fabric/cisco-mds-9000-nx-os-fabric-configuration-guide-9x/configuring_and_managing_zones.html).
 
-Total zones: 4
-
-Commit operation completed successfully for VSAN 10.
-Pending changes: 0
-
-Zoneset name: zoneset_prod_v2
-Activation status: SUCCESS
-VSAN: 10
-Zoneset activated successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `% Invalid command` | Verify the zoneset name exists with `show zoneset` and confirm the VSAN number is correct. |
-    | `% Zoneset activation failed: Configuration locked by another user` | Wait for the active session to complete or use `no zone lock` to release the lock if safe. |
-    | `% Commit failed: Pending zone changes conflict with active zoneset` | Review pending changes with `show zone pending-changes vsan 10` and resolve conflicts before committing. |
 ```bash
 # Check ISL port state
 show interface fc2/1

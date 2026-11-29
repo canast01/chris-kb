@@ -15,18 +15,11 @@ Version history and release notes for Cisco MDS.
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+Checked against Cisco on 2026-11-29. Versions without a verified date were removed. **The newest release isn't always the recommended one**, so check Cisco's recommended releases for your switch.
 
 | Version | Released | Summary | Notes |
 |---------|----------|---------|-------|
-| 9.4(3) | 2024-Q3 | MDS NX-OS 9.4(3) — 64G FC GA | Not yet verified |
-| 9.4(2) | 2024-Q1 | MDS NX-OS 9.4(2) — CFS improvements | Not yet verified |
-| 9.3(2) | 2023-Q3 | MDS NX-OS 9.3(2) — IVR NAT enhancements | Not yet verified |
-| 9.3(1) | 2023-Q1 | MDS NX-OS 9.3(1) — Smart Zoning scale | Not yet verified |
-| 9.2(2) | 2022-Q3 | MDS NX-OS 9.2(2) — DPPM improvements | Not yet verified |
+| 9.4(5a) | 2026-09-01 | Newest release on Cisco's list when last checked (2026-11-25) | [Release notes](https://www.cisco.com/c/en/us/support/storage-networking/mds-9000-nx-os-san-os-software/products-release-notes-list.html) |
 
 ## Key Terminology
 

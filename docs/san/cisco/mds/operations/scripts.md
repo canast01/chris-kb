@@ -10,214 +10,205 @@ tags:
 
 ```bash
 #!/bin/bash
-# mds_fabric_health.sh
-# Usage: MDS_HOST=mds1 MDS_USER=admin ./mds_fabric_health.sh
+# mds_common.sh — shared code. Keep it in the same folder as the scripts below.
+# Needs SSH key login, and the switch's host key already in known_hosts.
+: "${MDS_HOST:?set MDS_HOST}" "${MDS_USER:?set MDS_USER}"
 
-MDS_HOST="${MDS_HOST:-192.168.1.20}"
-MDS_USER="${MDS_USER:-admin}"
-SSH_OPTS="-o StrictHostKeyChecking=no -o ConnectTimeout=10"
-PASS=0; WARN=1; CRIT=2
-overall=0
-
-run_cmd() {
-  ssh $SSH_OPTS "${MDS_USER}@${MDS_HOST}" "$1" 2>/dev/null
+# Usage: fetch <command> <pattern that must be in valid output>
+fetch() {
+  local out
+  if ! out=$(ssh -n -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 \
+      -o ServerAliveInterval=10 -o ServerAliveCountMax=3 \
+      "${MDS_USER}@${MDS_HOST}" "$1") || ! grep -Eqi "$2" <<< "$out"; then
+    echo "UNKNOWN: no valid output from '$1' on ${MDS_HOST}" >&2
+    return 1
+  fi
+  printf '%s\n' "${out//$'\r'/}"
 }
 
-status_label() {
-  case $1 in
-    0) echo "PASS"    ;;
-    1) echo "WARNING" ;;
-    2) echo "CRITICAL";;
-  esac
+# List the ports that are up, the devices logged in, and the active zonesets
+snapshot() {
+  local intf flogi zones
+  intf=$(fetch "show interface brief" '^fc[0-9]') || return 1
+  flogi=$(fetch "show flogi database" 'flogi|INTERFACE') || return 1
+  zones=$(fetch "show zoneset active" 'zoneset') || return 1
+  {
+    awk '/^fc/ && ($5 == "up" || $5 == "trunking") {print "port", $1}' <<< "$intf"
+    awk '/^(fc|port-channel|vfc)/ {print "login vsan", $2, $4}' <<< "$flogi"
+    awk '/^zoneset name/ {print "zoneset", $3, $4, $5}' <<< "$zones"
+  } | sort -u
 }
-
-echo "==============================="
-echo " Cisco MDS Fabric Health Check"
-echo " Host : ${MDS_HOST}"
-echo " $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
-echo "==============================="
-
-# --- show interface brief ---
-intf_out=$(run_cmd "show interface brief")
-down_fc=$(echo "$intf_out" | awk '/^fc/ && /down/' | wc -l | tr -d ' ')
-if   [ "$down_fc" -gt 5 ]; then s=$CRIT
-elif [ "$down_fc" -gt 0 ]; then s=$WARN
-else s=$PASS; fi
-[ $s -gt $overall ] && overall=$s
-printf "[%-8s] interface brief    — %d FC interface(s) down\n" "$(status_label $s)" "$down_fc"
-
-# --- show flogi database ---
-flogi_out=$(run_cmd "show flogi database")
-flogi_count=$(echo "$flogi_out" | grep -c "^fc") || flogi_count=0
-printf "[%-8s] flogi database     — %d logged-in device(s)\n" "PASS" "$flogi_count"
-
-# --- show topology ---
-topo_out=$(run_cmd "show topology")
-isolated=$(echo "$topo_out" | grep -ic "isolated\|no ISL") || isolated=0
-if   [ "$isolated" -gt 0 ]; then s=$WARN
-else s=$PASS; fi
-[ $s -gt $overall ] && overall=$s
-printf "[%-8s] topology           — %d isolated switch/ISL issue(s)\n" "$(status_label $s)" "$isolated"
-
-# --- show zoneset active ---
-zone_out=$(run_cmd "show zoneset active")
-zone_err=$(echo "$zone_out" | grep -ic "error\|mismatch") || zone_err=0
-if   [ "$zone_err" -gt 0 ]; then s=$CRIT
-else s=$PASS; fi
-[ $s -gt $overall ] && overall=$s
-printf "[%-8s] zoneset active     — %d zoning error(s)\n" "$(status_label $s)" "$zone_err"
-
-# --- show logging last 50 ---
-log_out=$(run_cmd "show logging last 50")
-log_crit=$(echo "$log_out" | grep -ic "critical\|ERROR\|link down") || log_crit=0
-if   [ "$log_crit" -gt 5 ]; then s=$CRIT
-elif [ "$log_crit" -gt 0 ]; then s=$WARN
-else s=$PASS; fi
-[ $s -gt $overall ] && overall=$s
-printf "[%-8s] logging            — %d critical/error log line(s)\n" "$(status_label $s)" "$log_crit"
-
-# --- show environment ---
-env_out=$(run_cmd "show environment")
-env_warn=$(echo "$env_out" | grep -ic "warning\|critical\|fail\|absent") || env_warn=0
-if   [ "$env_warn" -gt 0 ]; then s=$CRIT
-else s=$PASS; fi
-[ $s -gt $overall ] && overall=$s
-printf "[%-8s] environment        — %d environmental alert(s)\n" "$(status_label $s)" "$env_warn"
-
-echo "==============================="
-printf " Overall: %s\n" "$(status_label $overall)"
-echo "==============================="
-exit $overall
 ```
 
-
-```text title="Expected output"
-===============================
- Cisco MDS Fabric Health Check
- Host : 192.168.1.20
- 2024-01-15T14:32:47Z
-===============================
-[PASS    ] interface brief    — 0 FC interface(s) down
-[PASS    ] flogi database     — 47 logged-in device(s)
-[WARNING ] topology           — 1 isolated switch/ISL issue(s)
-[PASS    ] zoneset active     — 0 zoning error(s)
-[WARNING ] logging            — 3 critical/error log line(s)
-[CRITICAL] environment        — 2 environmental alert(s)
-===============================
- Overall: CRITICAL
-===============================
+```text title="Example output (test data)"
+(no output: the scripts below use this file)
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ssh: connect to host 192.168.1.20 port 22: Connection timed out` | Verify the MDS_HOST IP is correct and reachable, and that SSH port 22 is open on the switch. |
-    | `Permission denied (publickey,password).` | Ensure MDS_USER credentials are correct and the user has SSH access privileges on the MDS switch. |
-    | `show: command not found` | Confirm you are connecting to a Cisco MDS switch (not a Linux host) and that the SSH session properly enters the switch CLI. |
 ```bash
 #!/bin/bash
-# mds_interface_errors.sh
-# Usage: MDS_HOST=mds1 MDS_USER=admin ./mds_interface_errors.sh
-# Run via cron every 15 minutes.
+# mds_fabric_health.sh — read-only health check
+# Usage: MDS_HOST=<ip> MDS_USER=<user> EXPECTED_UP="fc1/1 fc1/2" ./mds_fabric_health.sh
+# EXPECTED_UP lists the ports that should be up. Unused ports can also show as "down".
+# Exit codes: 0 = OK, 2 = problem found, 3 = UNKNOWN (could not check)
+set -u
+: "${EXPECTED_UP:?list the ports that should be up}"
+. "$(dirname "$0")/mds_common.sh" || exit 3
 
-MDS_HOST="${MDS_HOST:-192.168.1.20}"
-MDS_USER="${MDS_USER:-admin}"
-SSH_OPTS="-o StrictHostKeyChecking=no -o ConnectTimeout=10 -o BatchMode=yes"
-BASELINE_FILE="/var/tmp/mds_err_baseline_${MDS_HOST}.dat"
-ALERT_THRESHOLD=100   # increment threshold to alert
-CRIT_THRESHOLD=1000
-TS=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
+INTF=$(fetch "show interface brief" '^fc[0-9]') || exit 3
+FLOGI=$(fetch "show flogi database" 'flogi|INTERFACE') || exit 3
+ZONES=$(fetch "show zoneset active" 'zoneset') || exit 3
+RES=$(fetch "show system resources" '[0-9.]+% idle') || exit 3
+PROBLEMS=0
 
-# Collect current error counters
-raw=$(ssh $SSH_OPTS "${MDS_USER}@${MDS_HOST}" "show interface counters errors" 2>/dev/null)
-
-if [ -z "$raw" ]; then
-  echo "[$TS] ERROR: Could not connect to $MDS_HOST" >&2
-  exit 2
-fi
-
-declare -A current
-
-while IFS= read -r line; do
-  # Match interface line: fc1/1 is up
-  if [[ $line =~ ^(fc[0-9/]+) ]]; then
-    cur_intf="${BASH_REMATCH[1]}"
-  fi
-  # Match counter lines: "   2 input errors"
-  if [[ -n "$cur_intf" && $line =~ ([0-9]+)[[:space:]]+(input errors|output errors|discards|buffer credit recovery|link failures) ]]; then
-    key="${cur_intf}__${BASH_REMATCH[2]// /_}"
-    current["$key"]="${BASH_REMATCH[1]}"
-  fi
-done <<< "$raw"
-
-# Load baseline
-declare -A baseline
-if [ -f "$BASELINE_FILE" ]; then
-  while IFS=$'\t' read -r k v; do
-    baseline["$k"]="$v"
-  done < "$BASELINE_FILE"
-fi
-
-# Compare
-alerts=()
-for key in "${!current[@]}"; do
-  cur="${current[$key]}"
-  base="${baseline[$key]:-0}"
-  delta=$(( cur - base ))
-  (( delta < 0 )) && delta=0  # counter reset
-  if (( delta >= CRIT_THRESHOLD )); then
-    alerts+=("CRIT  ${key/__/  }  delta=${delta}")
-  elif (( delta >= ALERT_THRESHOLD )); then
-    alerts+=("WARN  ${key/__/  }  delta=${delta}")
-  fi
+for PORT in $EXPECTED_UP; do
+  STATUS=$(awk -v p="$PORT" '$1 == p {print $5; exit}' <<< "$INTF")
+  case "$STATUS" in
+    up|trunking) ;;
+    *) echo "[PROBLEM] $PORT: ${STATUS:-not found}"; PROBLEMS=1 ;;
+  esac
 done
 
-# Print results
-echo "[$TS] MDS Interface Error Monitor — $MDS_HOST"
-if [ ${#alerts[@]} -gt 0 ]; then
-  printf '%s\n' "${alerts[@]}"
-  rc=1
-else
-  echo "OK — all counter deltas within threshold"
-  rc=0
+if ! grep -Eq '^zoneset name' <<< "$ZONES"; then
+  echo "[PROBLEM] No active zoneset"; PROBLEMS=1
 fi
 
-# Save new baseline
-: > "$BASELINE_FILE"
-for key in "${!current[@]}"; do
-  printf '%s\t%s\n' "$key" "${current[$key]}" >> "$BASELINE_FILE"
-done
+CPU=$(awk '/CPU states/ && match($0, /[0-9.]+% idle/) {print int(100 - substr($0, RSTART)); exit}' <<< "$RES")
+case "$CPU" in ''|*[!0-9]*) echo "UNKNOWN: could not read the CPU use" >&2; exit 3 ;; esac
+if [ "$CPU" -gt 70 ]; then echo "[PROBLEM] CPU at ${CPU}%"; PROBLEMS=1; fi
 
-exit $rc
+LOGINS=$(grep -Ec '^(fc|port-channel|vfc)' <<< "$FLOGI")
+echo "switch=$MDS_HOST cpu_pct=$CPU logins=$LOGINS problems=$PROBLEMS"
+echo "Also review 'show logging last 50' and 'show environment' yourself."
+[ "$PROBLEMS" -eq 0 ] || exit 2
 ```
 
-```text title="Expected output"
-[2024-01-15T14:32:18Z] MDS Interface Error Monitor — 192.168.1.20
-OK — all counter deltas within threshold
-[2024-01-15T14:47:18Z] MDS Interface Error Monitor — 192.168.1.20
-WARN  fc1/1  input errors  delta=145
-WARN  fc1/2  output errors  delta=87
-[2024-01-15T15:02:18Z] MDS Interface Error Monitor — 192.168.1.20
-CRIT  fc2/3  link failures  delta=1250
-WARN  fc1/4  buffer credit recovery  delta=312
-WARN  fc2/1  discards  delta=156
+```text title="Example output (test data)"
+switch=sw1 cpu_pct=9 logins=2 problems=0
+Also review 'show logging last 50' and 'show environment' yourself.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `[2024-01-15T14:32:18Z] ERROR: Could not connect to 192.168.1.20` | Verify SSH connectivity with `ssh -o ConnectTimeout=10 admin@192.168.1.20` and confirm the MDS host is reachable and SSH is enabled. |
-    | `Permission denied (publickey,password).` | Add the script's SSH key to the MDS device's authorized_keys or configure password-based SSH authentication with `sshpass` if BatchMode=yes is causing auth failure. |
-    | `/var/tmp/mds_err_baseline_192.168.1.20.dat: Permission denied` | Ensure the script runs with write permissions to `/var/tmp/` or change `BASELINE_FILE` to a writable directory like `/tmp/` or a dedicated monitoring directory. |
-```bash
-chmod +x mds_interface_errors.sh
-MDS_HOST=192.168.1.20 MDS_USER=admin ./mds_interface_errors.sh
+```python
+#!/usr/bin/env python3
+# mds_interface_errors.py - report error counters that went up since the last run
+# Usage: MDS_HOST=<ip> MDS_USER=<user> STATE_DIR=<private-folder> python3 mds_interface_errors.py
+# Needs SSH key login, and the switch's host key already in known_hosts.
+# Exit codes: 0 = OK, or BASELINE saved (nothing to compare yet)
+#             1 = errors went up, 3 = UNKNOWN (the old counts are kept)
+
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+LIMIT = 100  # EXAMPLE: report an increase of this many or more. Set your own.
+SINGLE = ["invalid CRC/FCS", "timeout discards", "credit loss", "link failures",
+          "sync losses", "signal losses"]
+
+
+def unknown(reason):
+    print(f"UNKNOWN: {reason}", file=sys.stderr)
+    sys.exit(3)
+
+
+def parse(text):
+    """Return {port: {counter: value}} from 'show interface'"""
+    ports, port, direction = {}, None, None
+    for line in text.replace("\r", "").split("\n"):
+        header = re.match(r"(\S+) is ", line)
+        if header:
+            name = header[1]
+            port = ports.setdefault(name, {}) if re.fullmatch(r"fc\d+/\d+", name) else None
+            direction = None
+        if port is None:
+            continue
+        frames = re.search(r"\d+ frames (input|output)", line)
+        if frames:
+            direction = frames[1]
+        both = re.search(r"(\d+) discards,\s*(\d+) errors", line)
+        if both and direction:
+            port[f"{direction} discards"] = int(both[1])
+            port[f"{direction} errors"] = int(both[2])
+        for counter in SINGLE:
+            found = re.search(rf"(\d+) {re.escape(counter)}", line)
+            if found:
+                port[counter] = int(found[1])
+    return ports
+
+
+def main():
+    try:
+        host, user, folder = (os.environ[k] for k in ("MDS_HOST", "MDS_USER", "STATE_DIR"))
+    except KeyError as e:
+        unknown(f"set {e}")
+    if not re.fullmatch(r"[\w.:-]+", host) or host.startswith("-"):
+        unknown("MDS_HOST is not valid")
+    path = os.path.join(folder, f"mds_errors_{host}.json")
+
+    try:
+        result = subprocess.run(
+            ["ssh", "-n", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
+             "-o", "ConnectTimeout=10", "-l", user, host, "show interface"],
+            capture_output=True, text=True, timeout=120)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        unknown(e)
+    ports = parse(result.stdout)
+    if result.returncode != 0 or not ports or any(
+            "input errors" not in c or "output errors" not in c for c in ports.values()):
+        unknown(f"could not read every port's counters: {result.stderr.strip()}")
+
+    old = None
+    try:
+        if os.path.exists(path):
+            with open(path) as f:
+                old = json.load(f)
+            gone = [(p, n) for p in old for n in old[p] if n not in ports.get(p, {})]
+            if gone:
+                unknown(f"counters missing since the last run: {gone[:5]}. "
+                        f"If this is expected, move {path} to start again.")
+    except (OSError, ValueError, TypeError, AttributeError) as e:
+        unknown(f"could not read the saved counts: {e}")
+
+    alerts = []
+    for port, counters in ports.items():
+        for name, value in counters.items():
+            before = (old or {}).get(port, {}).get(name)
+            if before is None:
+                continue
+            if value < before:
+                print(f"RESET  {port} {name}: was {before}, now {value}")
+            elif value - before >= LIMIT:
+                alerts.append(f"ERRORS {port} {name}: up by {value - before}")
+
+    # Write a temporary file first, so a failed save can't wipe the old counts
+    try:
+        with tempfile.NamedTemporaryFile("w", dir=folder, delete=False) as f:
+            json.dump(ports, f)
+        os.replace(f.name, path)
+    except OSError as e:
+        unknown(f"could not save the counts: {e}")
+
+    if alerts:
+        print("\n".join(alerts))
+    elif old is None:
+        print(f"BASELINE: saved counts for {len(ports)} ports. Nothing to compare yet.")
+    else:
+        print(f"OK: checked {len(ports)} ports")
+    return 1 if alerts else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
 ```
+
+Run it once to save a baseline, then schedule it with cron. Alert on exit codes **1** and **3**:
+
 ```text
 crontab -e
 ```
 ```text
-*/15 * * * * MDS_HOST=192.168.1.20 MDS_USER=admin /opt/scripts/mds_interface_errors.sh >> /var/log/mds_errors.log 2>&1
+*/15 * * * * MDS_HOST=<ip> MDS_USER=<user> STATE_DIR=<private-folder> python3 /opt/scripts/mds_interface_errors.py
 ```
 ```yaml
 ---
@@ -247,6 +238,11 @@ crontab -e
     - name: Capture running configuration
       ansible.builtin.raw: show running-config
       register: running_config
+      # Stop if the output isn't a complete-looking MDS configuration
+      failed_when: >-
+        running_config.rc != 0 or
+        'version ' not in running_config.stdout or
+        'vsan database' not in running_config.stdout
 
     - name: Save running-config to local file
       ansible.builtin.copy:
@@ -265,8 +261,10 @@ crontab -e
       delegate_to: localhost
 
     - name: Capture active zoneset (all VSANs)
-      ansible.builtin.raw: show zoneset active vsan all
+      ansible.builtin.raw: show zoneset active
       register: zoneset_active
+      failed_when: >-
+        zoneset_active.rc != 0 or 'zoneset name' not in zoneset_active.stdout
 
     - name: Save zoneset output
       ansible.builtin.copy:
@@ -485,356 +483,119 @@ Report generated: C:\Users\YourName\Desktop\mds-port-report-20240115-143022.csv
     | `The file 'C:\Program Files\PuTTY\plink.exe' cannot be found` | Install PuTTY or correct the `-PlinkPath` parameter to point to the actual plink.exe location. |
 ```bash
 #!/bin/bash
-# mds_daily_check.sh
-# Usage: MDS_HOST=<ip> SSH_USER=admin ./mds_daily_check.sh
-
-MDS_HOST="${MDS_HOST:-192.168.1.20}"
-SSH_USER="${SSH_USER:-admin}"
-SSH_OPTS="-o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=10"
-FAIL=0
-
-ssh_cmd() { ssh $SSH_OPTS "$SSH_USER@$MDS_HOST" "$1" 2>/dev/null; }
-
-echo "=== Cisco MDS Daily Check: $MDS_HOST — $(date) ==="
-
-# Version
-VER=$(ssh_cmd "show version" | grep "system:" | head -1)
-echo "[INFO] $VER"
-
-# Interfaces down
-INTF=$(ssh_cmd "show interface brief")
-DOWN=$(echo "$INTF" | awk '/^fc/ && /down/' | wc -l | tr -d ' ')
-if [ "$DOWN" -gt 0 ]; then
-  echo "[FAIL] $DOWN FC interface(s) down"; FAIL=$((FAIL+1))
-else
-  echo "[OK]   All FC interfaces up"
-fi
-
-# FLOGI count
-FLOGI=$(ssh_cmd "show flogi database" | grep -c "^fc" || true)
-echo "[INFO] $FLOGI device(s) logged in via FLOGI"
-
-# CPU/memory
-RES=$(ssh_cmd "show system resources")
-CPU=$(echo "$RES" | awk '/CPU states/ {print $NF}')
-echo "[INFO] CPU utilisation: $CPU"
-
-# Recent log errors
-LOG_ERRS=$(ssh_cmd "show logging last 20" | grep -ic "critical\|ERROR\|link down" || true)
-if [ "$LOG_ERRS" -gt 0 ]; then
-  echo "[FAIL] $LOG_ERRS severity error(s) in recent log"; FAIL=$((FAIL+1))
-else
-  echo "[OK]   No critical/error entries in recent log"
-fi
-
-echo ""
-echo "Daily check: $FAIL failure(s)"
-[ "$FAIL" -gt 0 ] && exit 2 || exit 0
+# mds_daily_check.sh — run the health check and save the result
+# Usage: the same settings as mds_fabric_health.sh, plus REPORT_DIR=<folder>
+set -u
+: "${MDS_HOST:?set MDS_HOST}" "${REPORT_DIR:?set REPORT_DIR}"
+REPORT="$REPORT_DIR/${MDS_HOST}_$(date +%Y%m%d_%H%M%S).txt"
+mkdir -p "$REPORT_DIR" && : > "$REPORT" || { echo "UNKNOWN: cannot write $REPORT" >&2; exit 3; }
+bash "$(dirname "$0")/mds_fabric_health.sh" > "$REPORT" 2>&1
+RC=$?
+cat "$REPORT"
+echo "Saved: $REPORT"
+case $RC in 0|2) exit "$RC" ;; *) exit 3 ;; esac
 ```
 
-```text title="Expected output"
-=== Cisco MDS Daily Check: 192.168.1.20 — Thu Mar 14 09:23:47 UTC 2024 ===
-[INFO] Cisco MDS 9148S Fibre Channel Switch
-system:   9148S
-[OK]   All FC interfaces up
-[INFO] 47 device(s) logged in via FLOGI
-[INFO] CPU utilisation: 12%
-[OK]   No critical/error entries in recent log
-
-Daily check: 0 failure(s)
+```text title="Example output (test data)"
+switch=sw1 cpu_pct=9 logins=2 problems=0
+Also review 'show logging last 50' and 'show environment' yourself.
+Saved: <report-folder>/sw1_20261129_041633.txt
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ssh: connect to host 192.168.1.20 port 22 (tcp) timed out` | Verify the MDS_HOST IP is correct and the switch is reachable with `ping 192.168.1.20`. |
-    | `Permission denied (publickey,password)` | Ensure SSH_USER is set to a valid admin account and key-based authentication is configured, or add `-o PubkeyAuthentication=no` to SSH_OPTS to allow password auth. |
-    | `show version: command not found` | Confirm you are connected to a Cisco MDS switch (not a different device) and that the SSH session is entering the correct CLI mode. |
 ```bash
 #!/bin/bash
-# mds_triage.sh
-# Usage: MDS_HOST=<ip> SSH_USER=admin ./mds_triage.sh
+# mds_triage.sh — collect information for troubleshooting (read-only)
+# Usage: MDS_HOST=<ip> MDS_USER=<user> ./mds_triage.sh
+# Exit codes: 0 = everything collected, 3 = something is missing
+set -u
+umask 077   # the file can contain sensitive information
+. "$(dirname "$0")/mds_common.sh" || exit 3
+OUT=$(mktemp "${TMPDIR:-/tmp}/mds_triage.XXXXXX") || exit 3
+MISSING=0
 
-MDS_HOST="${MDS_HOST:-192.168.1.20}"
-SSH_USER="${SSH_USER:-admin}"
-SSH_OPTS="-o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=10"
-OUTFILE="/tmp/mds_triage_${MDS_HOST}_$(date +%Y%m%d_%H%M%S).txt"
+for CMD in "show version" "show interface brief" "show flogi database" "show zoneset active" \
+    "show system resources" "show logging last 100" "show environment"; do
+  echo "--- $CMD" >> "$OUT"
+  fetch "$CMD" '[^[:space:]]' >> "$OUT" || { echo "MISSING" >> "$OUT"; MISSING=1; }
+done
 
-ssh_cmd() { ssh $SSH_OPTS "$SSH_USER@$MDS_HOST" "$1" 2>/dev/null; }
-
-{
-  echo "=== Cisco MDS Incident Triage: $MDS_HOST — $(date) ==="
-  echo ""
-  echo "--- show version ---"
-  ssh_cmd "show version"
-  echo ""
-  echo "--- show interface brief ---"
-  ssh_cmd "show interface brief"
-  echo ""
-  echo "--- show flogi database ---"
-  ssh_cmd "show flogi database"
-  echo ""
-  echo "--- show zoneset active vsan all ---"
-  ssh_cmd "show zoneset active vsan all"
-  echo ""
-  echo "--- show system resources ---"
-  ssh_cmd "show system resources"
-  echo ""
-  echo "--- show logging last 100 ---"
-  ssh_cmd "show logging last 100"
-  echo ""
-  echo "--- show environment ---"
-  ssh_cmd "show environment"
-} > "$OUTFILE" 2>&1
-
-echo "Triage data saved to: $OUTFILE"
+echo "Saved: $OUT"
+[ "$MISSING" -eq 0 ] || { echo "UNKNOWN: some information is missing" >&2; exit 3; }
 ```
 
-```text title="Expected output"
-=== Cisco MDS Incident Triage: 192.168.1.20 — Wed Jan 15 14:32:47 UTC 2025 ===
-
---- show version ---
-Cisco MDS SAN Operating System Software
-System uptime is 187 days 3 hours 22 minutes
-Kernel uptime is 187 days 3 hours 18 minutes
-System Load Average is 0.45, 0.38, 0.41
-Processes running are 187
-Memory used: 3847676K/8388608K available
-
---- show interface brief ---
-Interface            Status    Network
-fc1/1                up        1
-fc1/2                up        1
-fc1/3                down      --
-fc1/4                up        1
-fc2/1                up        2
-...
-
---- show flogi database ---
-FLOGI Database for VSAN 1:
-    FCID           Port Name               Node Name               Interface
-    0x010001       50:00:0a:0b:1c:2d:3e:4f 50:00:0a:0b:1c:2d:3e:50 fc1/1
-    0x010002       50:00:0a:0b:1c:2d:3e:51 50:00:0a:0b:1c:2d:3e:52 fc1/2
-
---- show zoneset active vsan all ---
-zoneset name PROD_ZONES vsan 1
-  zone name ZONE_SRV_01 vsan 1
-    member pwwn 50:00:0a:0b:1c:2d:3e:4f
-    member pwwn 50:00:0a:0b:1c:2d:3e:51
-
---- show system resources ---
-Load average:   0 min: 0.45  5 min: 0.38  15 min: 0.41
-Memory:         3847676 KB used / 4540880 KB free
-
---- show logging last 100 ---
-2025 Jan 15 14:28:33 +00:00 mds-prod %ETHPORT-5-IF_DOWN: Interface Ethernet1/1 is down
-2025 Jan 15 14:15:22 +00:00 mds-prod %ZONE-2-ZONESET_ACTIVATE: Zoneset PROD_ZONES activated
-
---- show environment ---
-Power Supply 1: OK
-Power Supply 2: OK
-Fan 1: OK
-Fan 2: OK
-Temperature: 38 C
-
-Triage data saved to: /tmp/mds_triage_192.168.1.20_20250115_143247.txt
+```text title="Example output (test data)"
+Saved: /tmp/mds_triage.eE4g6f
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ssh: connect to host 192.168.1.20 port 22 (tcp): Connection timed out` | Verify the MDS_HOST IP is correct and reachable; check network connectivity and firewall rules allowing SSH to port 22. |
-    | `Permission denied (publickey,password).` | Ensure SSH_USER is correct and has valid credentials configured; verify the admin account exists and SSH key authentication is properly set up. |
-    | `show: command not found` | The SSH session is not entering the MDS CLI properly; remove `-o BatchMode=yes` or add `terminal length 0` to the ssh_ command string so the command runs in the switch CLI. |
 ```bash
 #!/bin/bash
-# mds_precheck.sh
-# Usage: MDS_HOST=<ip> SSH_USER=admin EXPECTED_FLOGI=50 EXPECTED_ZONESET=prod_zoneset ./mds_precheck.sh
+# mds_precheck.sh — save the current state before a change
+# Usage: MDS_HOST=<ip> MDS_USER=<user> BASELINE=<new-file> ./mds_precheck.sh
+# Run the health check too. Exit codes: 0 = saved, 3 = UNKNOWN (do not start the change)
+set -u
+: "${BASELINE:?set BASELINE to a new file}"
+. "$(dirname "$0")/mds_common.sh" || exit 3
+[ ! -e "$BASELINE" ] || { echo "UNKNOWN: $BASELINE already exists" >&2; exit 3; }
 
-MDS_HOST="${MDS_HOST:-192.168.1.20}"
-SSH_USER="${SSH_USER:-admin}"
-SSH_OPTS="-o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=10"
-EXPECTED_FLOGI="${EXPECTED_FLOGI:-0}"
-EXPECTED_ZONESET="${EXPECTED_ZONESET:-}"
-FAIL=0
-
-ssh_cmd() { ssh $SSH_OPTS "$SSH_USER@$MDS_HOST" "$1" 2>/dev/null; }
-
-echo "=== Cisco MDS Pre-Change Check: $MDS_HOST — $(date) ==="
-
-# All expected interfaces up
-DOWN=$(ssh_cmd "show interface brief" | awk '/^fc/ && /down/' | wc -l | tr -d ' ')
-if [ "$DOWN" -gt 0 ]; then
-  echo "[FAIL] $DOWN FC interface(s) down"; FAIL=$((FAIL+1))
-else
-  echo "[OK]   All FC interfaces up"
-fi
-
-# Active zoneset matches expected name
-if [ -n "$EXPECTED_ZONESET" ]; then
-  ACTIVE_ZS=$(ssh_cmd "show zoneset active vsan all" | grep "^zoneset name" | awk '{print $3}' | head -1)
-  if [ "$ACTIVE_ZS" = "$EXPECTED_ZONESET" ]; then
-    echo "[OK]   Active zoneset: $ACTIVE_ZS"
-  else
-    echo "[FAIL] Active zoneset '$ACTIVE_ZS' does not match expected '$EXPECTED_ZONESET'"; FAIL=$((FAIL+1))
-  fi
-fi
-
-# No logging errors in last 30 min
-LOG_ERRS=$(ssh_cmd "show logging last 30" | grep -ic "critical\|ERROR" || true)
-if [ "$LOG_ERRS" -gt 0 ]; then
-  echo "[FAIL] $LOG_ERRS error(s) in recent log"; FAIL=$((FAIL+1))
-else
-  echo "[OK]   No recent log errors"
-fi
-
-# Supervisor CPU < 70%
-CPU_VAL=$(ssh_cmd "show system resources" | awk '/CPU states/ {gsub(/%/,"",$NF); print int($NF)}')
-if [ "${CPU_VAL:-0}" -gt 70 ]; then
-  echo "[FAIL] CPU at ${CPU_VAL}% — above 70% threshold"; FAIL=$((FAIL+1))
-else
-  echo "[OK]   CPU at ${CPU_VAL:-N/A}%"
-fi
-
-# FLOGI count matches expected
-if [ "$EXPECTED_FLOGI" -gt 0 ]; then
-  FLOGI=$(ssh_cmd "show flogi database" | grep -c "^fc" || true)
-  if [ "$FLOGI" -eq "$EXPECTED_FLOGI" ]; then
-    echo "[OK]   FLOGI count: $FLOGI"
-  else
-    echo "[FAIL] FLOGI count $FLOGI does not match expected $EXPECTED_FLOGI"; FAIL=$((FAIL+1))
-  fi
-fi
-
-echo ""
-echo "Pre-check: $FAIL failure(s)"
-[ "$FAIL" -gt 0 ] && exit 2 || exit 0
+STATE=$(snapshot) || exit 3
+for TYPE in port login zoneset; do
+  grep -q "^$TYPE " <<< "$STATE" || { echo "UNKNOWN: no $TYPE data" >&2; exit 3; }
+done
+printf 'host %s\n%s\n' "$MDS_HOST" "$STATE" > "$BASELINE" || exit 3
+echo "Saved: $BASELINE"
+grep -v '^host ' "$BASELINE" | cut -d' ' -f1 | sort | uniq -c
 ```
 
-```text title="Expected output"
-=== Cisco MDS Pre-Change Check: 192.168.1.20 — Wed Nov 15 14:32:47 UTC 2024 ===
-[OK]   All FC interfaces up
-[OK]   Active zoneset: prod_zoneset
-[OK]   No recent log errors
-[OK]   CPU at 42%
-[OK]   FLOGI count: 50
-
-Pre-check: 0 failure(s)
+```text title="Example output (test data)"
+Saved: <baseline-file>
+   2 login
+   2 port
+   1 zoneset
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Permission denied (publickey,password).` | Verify SSH_USER and MDS_HOST are correct, and that the admin account exists with proper SSH key or password authentication enabled on the MDS switch. |
-    | `Connection timed out` | Check network connectivity to the MDS_HOST IP address and confirm the SSH service is running on the switch (verify with `show ssh server status`). |
-    | `[FAIL] Active zoneset 'prod_zoneset' does not match expected 'prod_zoneset_v2'` | Confirm the EXPECTED_ZONESET environment variable matches the actual active zoneset name on the MDS, or activate the correct zoneset with `zoneset activate name <zoneset_name> vsan <vsan_id>`. |
 ```bash
 #!/bin/bash
-# mds_postcheck.sh
-# Usage: MDS_HOST=<ip> SSH_USER=admin ./mds_postcheck.sh
+# mds_postcheck.sh — compare the switch with the state saved before the change
+# Usage: MDS_HOST=<ip> MDS_USER=<user> BASELINE=<saved-file> ./mds_postcheck.sh
+# Exit codes: 0 = nothing missing, 2 = something is missing, 3 = UNKNOWN
+set -u
+: "${BASELINE:?set BASELINE to the saved file}"
+. "$(dirname "$0")/mds_common.sh" || exit 3
+grep -Fxq "host $MDS_HOST" "$BASELINE" || { echo "UNKNOWN: not a saved file for $MDS_HOST" >&2; exit 3; }
+grep -q '^login ' "$BASELINE" || { echo "UNKNOWN: the saved file is incomplete" >&2; exit 3; }
 
-MDS_HOST="${MDS_HOST:-192.168.1.20}"
-SSH_USER="${SSH_USER:-admin}"
-SSH_OPTS="-o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=10"
-FAIL=0
+NOW=$(snapshot) || exit 3
+BEFORE=$(grep -v '^host ' "$BASELINE" | sort -u)
+MISSING=$(comm -23 <(printf '%s\n' "$BEFORE") <(printf '%s\n' "$NOW"))
+NEW=$(comm -13 <(printf '%s\n' "$BEFORE") <(printf '%s\n' "$NOW"))
 
-ssh_cmd() { ssh $SSH_OPTS "$SSH_USER@$MDS_HOST" "$1" 2>/dev/null; }
-
-echo "=== Cisco MDS Post-Change Validation: $MDS_HOST — $(date) ==="
-
-# Interface states restored
-DOWN=$(ssh_cmd "show interface brief" | awk '/^fc/ && /down/' | wc -l | tr -d ' ')
-if [ "$DOWN" -gt 0 ]; then
-  echo "[FAIL] $DOWN FC interface(s) still down"; FAIL=$((FAIL+1))
-else
-  echo "[OK]   All FC interfaces up"
-fi
-
-# Zone set active
-ZONE=$(ssh_cmd "show zoneset active vsan all")
-if echo "$ZONE" | grep -qi "zoneset name"; then
-  ACTIVE_ZS=$(echo "$ZONE" | grep "^zoneset name" | awk '{print $3}' | head -1)
-  echo "[OK]   Active zoneset: $ACTIVE_ZS"
-else
-  echo "[FAIL] No active zoneset found"; FAIL=$((FAIL+1))
-fi
-
-# FLOGI database — initiators present
-FLOGI=$(ssh_cmd "show flogi database" | grep -c "^fc" || true)
-echo "[INFO] $FLOGI device(s) in FLOGI database"
-if [ "$FLOGI" -eq 0 ]; then
-  echo "[FAIL] FLOGI database empty — no logged-in devices"; FAIL=$((FAIL+1))
-fi
-
-# No new logging errors
-LOG_ERRS=$(ssh_cmd "show logging last 20" | grep -ic "critical\|ERROR" || true)
-if [ "$LOG_ERRS" -gt 0 ]; then
-  echo "[WARN] $LOG_ERRS new error(s) in logging after change — review"
-else
-  echo "[OK]   No new logging errors"
-fi
-
-echo ""
-echo "Post-change validation: $FAIL failure(s)"
-[ "$FAIL" -gt 0 ] && exit 2 || exit 0
-```
-
-```text title="Expected output"
-=== Cisco MDS Post-Change Validation: 192.168.1.20 — Wed Nov 15 14:32:47 UTC 2023 ===
-[OK]   All FC interfaces up
-[OK]   Active zoneset: prod_zoneset_v2
-[INFO] 47 device(s) in FLOGI database
-[OK]   No new logging errors
-
-Post-change validation: 0 failure(s)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ssh: connect to host 192.168.1.20 port 22 (tcp) timed out` | Verify the MDS_HOST IP is correct and reachable, and that SSH is enabled on the switch with `ssh server enable`. |
-    | `Permission denied (publickey,password).` | Confirm SSH_USER has valid credentials and key-based auth is configured, or add `-o PubkeyAuthentication=no` to SSH_OPTS to force password auth. |
-    | `[FAIL] 3 FC interface(s) still down` | Check the interface status on the MDS with `show interface fc1/1-3` and verify the post-change configuration was applied correctly. |
-```bash
-#!/bin/bash
-# mds_health_check.sh
-# Cron: */5 * * * * MDS_HOST=<ip> SSH_USER=admin /opt/scripts/mds_health_check.sh
-
-MDS_HOST="${MDS_HOST:-192.168.1.20}"
-SSH_USER="${SSH_USER:-admin}"
-SSH_OPTS="-o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=10"
-
-ssh_cmd() { ssh $SSH_OPTS "$SSH_USER@$MDS_HOST" "$1" 2>/dev/null; }
-
-FW=$(ssh_cmd "show version" | grep "system:" | awk '{print $NF}')
-INTF=$(ssh_cmd "show interface brief")
-UP=$(echo "$INTF" | awk '/^fc/ && /up/' | wc -l | tr -d ' ')
-DOWN=$(echo "$INTF" | awk '/^fc/ && /down/' | wc -l | tr -d ' ')
-FLOGI=$(ssh_cmd "show flogi database" | grep -c "^fc" || true)
-ZONESET=$(ssh_cmd "show zoneset active vsan all" | grep "^zoneset name" | awk '{print $3}' | head -1)
-CPU=$(ssh_cmd "show system resources" | awk '/CPU states/ {gsub(/%/,"",$NF); print int($NF)}')
-
-echo "switch=$MDS_HOST firmware=$FW interfaces_up=$UP interfaces_down=$DOWN flogi_count=$FLOGI active_zoneset=${ZONESET:-none} cpu_pct=${CPU:-N/A}"
-
-if [ "${DOWN:-0}" -gt 5 ]; then
+[ -z "$NEW" ] || { echo "New since the change:"; echo "$NEW"; }
+if [ -n "$MISSING" ]; then
+  echo "[PROBLEM] Missing since the change:"; echo "$MISSING"
   exit 2
-elif [ "${DOWN:-0}" -gt 0 ]; then
-  exit 1
 fi
-exit 0
+echo "[OK] Every port, login and zoneset name is still there."
+echo "This doesn't compare zone members. Also check the host paths."
 ```
 
-
-```text title="Expected output"
-switch=192.168.1.20 firmware=9.1(1) interfaces_up=48 interfaces_down=2 flogi_count=34 active_zoneset=production cpu_pct=18
+```text title="Example output (test data)"
+New since the change:
+login vsan 10 21:00:00:00:00:00:00:99
+[PROBLEM] Missing since the change:
+login vsan 10 21:00:00:00:00:00:00:02
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Permission denied (publickey,password).` | Ensure SSH key is installed in `~/.ssh/authorized_keys` on the MDS or add password authentication; verify `SSH_USER` matches a valid admin account. |
-    | `ssh: connect to host 192.168.1.20 port 22: Connection timed out` | Verify the MDS_HOST IP is reachable and SSH is enabled on the switch; check firewall rules and network connectivity with `ping $MDS_HOST`. |
-    | `show: command not found` | Confirm you are connecting to a Cisco MDS switch (not a Linux host); verify the SSH session is entering the MDS CLI correctly by testing `ssh_cmd "show version"` manually. |
+```bash
+#!/bin/bash
+# mds_health_check.sh — for a monitoring tool. Uses the same settings and exit codes
+# as mds_fabric_health.sh. Alert on 2 (problem) AND 3 (UNKNOWN).
+exec bash "$(dirname "$0")/mds_fabric_health.sh"
+```
+
+```text title="Example output (test data)"
+UNKNOWN: no valid output from 'show interface brief' on sw1
+```
+
 ## Before you begin
 
 - **Access:** Storage admin credentials (cluster admin or equivalent)

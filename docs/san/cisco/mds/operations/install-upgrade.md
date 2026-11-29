@@ -8,71 +8,32 @@ tags:
 *Applies to: Cisco MDS / NX-OS*
 ![Cisco MDS 9000 — Install and Upgrade](../../../../assets/san-cisco-mds-operations-install-upgrade.svg)
 
-```bash
-# Step 1 — Copy the target NX-OS image to the switch bootflash
-copy scp://<server>/<path>/nxos.bin bootflash:
+!!! danger "Before an upgrade"
+    - Follow Cisco's [upgrade instructions](https://www.cisco.com/c/en/us/support/docs/storage-networking/mds-9000-nx-os-san-os-software/118952-technote-mds9k-00.html) **exactly**, and use the local console.
+      Check every step of your path in the [upgrade guide](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/upgrade/cisco-mds-9000-software-upgrade-downgrade-guide-9x.html).
+    - **Going from a release before 9.4(1a) to one after it:** stop at 9.4(1a) first.
+    - **SAN Analytics (CSCwo03706):** if it's turned on, an upgrade can corrupt the
+      forwarding tables (TCAM). This affects the 9132T, 9148T, 9396T, and 9700 switches
+      with a 32 Gbps module. Save its settings and turn it off first, as Cisco describes.
+    - 9700 switches need extra steps, including a supervisor switchover.
+    - Upgrade one fabric at a time, and check that hosts have working paths through the other.
 
-# Step 2 — Verify the image MD5 checksum
-show file bootflash:nxos.bin md5sum
+**Check first.** These commands don't start the upgrade:
 
-# Step 3 — Run the install all pre-check (non-disruptive)
-install all nxos bootflash:nxos.bin
-
-# Review the pre-check output — confirm no blocking issues
-
-# Step 4 — Confirm and proceed (switch will reload)
-# The install all command prompts for confirmation before rebooting
-
-# Step 5 — After reload, verify
-show version
-show interface brief   # all ports up
-show vsan             # all VSANs active
-show zoneset active   # zoning intact
+```text
+show version image bootflash:<system-image>
+show incompatibility system bootflash:<system-image>
+show install all impact kickstart bootflash:<kickstart-image> system bootflash:<system-image>
 ```
 
+Read the impact for every module. **Stop if anything is disruptive** and that isn't planned. Also compare each file's checksum with Cisco's. Then back up the configuration to another server and finish all of Cisco's steps.
 
-```text title="Expected output"
-scp://<server>/<path>/nxos.bin copied to bootflash: (2847 MB in 187 seconds)
+**`install all` without `show` starts the upgrade.** Run it only in the maintenance window:
 
-bootflash:nxos.bin md5sum = a7f3e2c91d4b5f8e9c2a1b6d3e4f5a7b
-
-Pre-check passed: No blocking issues detected
-  - NX-OS version compatibility: OK
-  - Bootflash space available: 4.2 GB
-  - Active supervisor: sup-1
-  - Standby supervisor: sup-2
-
-Do you want to continue with the installation? (yes/no) [no]: yes
-Proceeding with install all...
-[####################] 100%
-Switch will reload in 30 seconds...
-
-Cisco MDS 9148S (2 Supervisor Module-3X)
-System uptime is 2 minutes 14 seconds
-Kernel uptime is 2 minutes 8 seconds
-Last reset at 142856 UTC Mon Jan 15 2024
-
-Interface  Vsan  Status
-Fc1/1      1     up
-Fc1/2      1     up
-Fc1/3      2     up
-...
-
-VSAN 1: Interoperability Mode ON, default VSAN
-VSAN 2: Interoperability Mode ON
-VSAN 3: Interoperability Mode ON
-
-zoneset name prod_zones active
-  zone name zone_prod_01 vsan 1
-  zone name zone_prod_02 vsan 2
+```text
+install all kickstart bootflash:<kickstart-image> system bootflash:<system-image>
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: bootflash: space is insufficient` | Verify available bootflash space with `show disk` and delete old images using `delete bootflash:old_image.bin` before copying. |
-    | `Error: MD5 checksum mismatch` | Re-download the NX-OS image from the Cisco repository and verify the source file integrity before copying again. |
-    | `Error: Pre-check failed: Incompatible supervisor module detected` | Ensure both supervisor modules are running compatible firmware versions using `show module` and upgrade the standby supervisor first if needed. |
 ```bash
 # Step 1 — Move all host and storage ports to other switches
 # Step 2 — Disable the ISL port-channels to isolate the switch from the fabric

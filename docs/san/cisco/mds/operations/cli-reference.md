@@ -936,62 +936,16 @@ Monitor session 5 removed.
     | `% Invalid command` | Verify the slot and port numbers exist on your MDS switch using `show interface brief`. |
     | `% Source and destination interfaces cannot be the same` | Assign different physical ports for source and destination in the monitor session configuration. |
     | `% Monitor session <n> does not exist` | Confirm the session number with `show monitor session all` before attempting to delete or modify it. |
-```bash
-# Current version
+```text
 show version
-show install all status         # result of last install operation
+show install all status
 
-# Stage and install from URL (TFTP/SCP/HTTP)
-install all kickstart <kickstart_url> system <system_url>
-
-# Non-disruptive upgrade check (ISSU)
-install all nxos <url> non-disruptive
-
-# Preview impact before committing
-install all kickstart <url> system <url> status
+# Check the impact (this doesn't start the upgrade)
+show install all impact kickstart bootflash:<kickstart-image> system bootflash:<system-image>
 ```
 
-```text title="Expected output"
-Cisco MDS 9148S Multilayer Fabric Switch
-System uptime is 45 day(s), 12 hour(s), 3 minute(s), 22 second(s)
-Kernel uptime is 45 day(s), 11 hour(s), 57 minute(s), 8 second(s)
-System version: 9.1(1)
-BIOS: version 3.45.01
-Kickstart: version 9.1(1)
+**`install all` without `show` starts the upgrade.** Use the steps in [Install and Upgrade](../install-upgrade/).
 
-Last Install Status:
-  Install operation completed successfully on 2024-01-15 14:32:18 +00:00
-  Kickstart image: bootflash:///mds9148-kickstart.9.1.2.bin
-  System image: bootflash:///mds9148-system.9.1.2.bin
-  Status: INSTALL_SUCCESS
-
-Install operation initiated for kickstart and system images
-Downloading kickstart image from tftp://192.168.1.50/mds9148-kickstart.9.1.3.bin ... 100%
-Downloading system image from tftp://192.168.1.50/mds9148-system.9.1.3.bin ... 100%
-Compatibility check passed
-Installation completed successfully. Reload required to activate new images.
-
-ISSU compatibility check in progress...
-Current version: 9.1(1)
-Target version: 9.1(3)
-ISSU capable: Yes
-Estimated downtime: 0 minutes (non-disruptive upgrade possible)
-
-Install preview for kickstart and system images:
-  Current kickstart: bootflash:///mds9148-kickstart.9.1(1).bin
-  New kickstart: bootflash:///mds9148-kickstart.9.1(3).bin
-  Current system: bootflash:///mds9148-system.9.1(1).bin
-  New system: bootflash:///mds9148-system.9.1(3).bin
-  Impact: Non-disruptive (ISSU capable)
-  Estimated time: 8 minutes
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Image file not found at tftp://192.168.1.50/mds9148-kickstart.9.1.3.bin` | Verify the TFTP server is reachable and the image filename matches exactly (check case sensitivity and extension). |
-    | `Error: Incompatible image version. Current: 9.1(1), Target: 9.1(3). Downgrade not supported.` | Ensure the target image version is equal to or higher than the current version. |
-    | `Error: Insufficient bootflash space. Required: 2048 MB, Available: 512 MB` | Delete old images using `delete bootflash:///mds9148-system.9.0.*.bin` to free space before staging. |
 ```bash
 # Save running to startup (before any change)
 copy running-config startup-config

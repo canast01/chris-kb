@@ -191,7 +191,7 @@ VSAN       Name                             State   Interoperability
     | Error | Fix |
     |---|---|
     | `% Invalid command` | Ensure you are in the correct configuration mode (enter `config t` then `vsan database` before entering VSAN definitions). |
-    | `% VSAN 10 already exists` | Delete the existing VSAN with `no vsan 10` before redefining it, or use a different VSAN ID. |
+    | `% VSAN 10 already exists` | Don't delete it: it may carry live traffic. Check `show vsan 10` and `show vsan 10 membership`, then use another ID if it's in use. |
 **Assign ports to VSANs:**
 
 ```bash
@@ -213,6 +213,8 @@ vsan database
 **Set the domain ID per VSAN:**
 
 ```bash
+# New, isolated switch only. Check that each ID is unused. A change after the switch is
+# live needs a restart that stops traffic across the VSAN.
 fcdomain domain 1 preferred vsan 10
 fcdomain domain 2 preferred vsan 20
 ```
