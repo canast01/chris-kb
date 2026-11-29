@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/storage/products/ceph/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Ceph operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-22", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/storage/products/ceph/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Ceph operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-29", "datePublished": "2026-06-21"}</script>
   
 
   
@@ -8007,7 +8007,7 @@ A: Default pool size is 3 replicas (<code>osd_pool_default_size = 3</code>). Red
 A: Enable the dashboard module: <code>ceph mgr module enable dashboard</code>. Set credentials: <code>ceph dashboard create-self-signed-cert; ceph dashboard ac-user-create admin -i &lt;password_file&gt; administrator</code>. Access at <code>https://&lt;mgr-host&gt;:8443</code>.</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
 <p><strong>Q: How do I perform a rolling Ceph upgrade without downtime?</strong>
-A: Upgrade monitors first (one at a time), then managers, then OSDs. Use <code>ceph orch upgrade start --ceph-version &lt;version&gt;</code> with cephadm. Monitor progress with <code>ceph orch upgrade status</code>. Set <code>noout</code> flag before OSD upgrades: <code>ceph osd set noout</code>.</p>
+A: Read the release notes and security notices first. With cephadm, run <code>ceph orch upgrade start --ceph-version &lt;version&gt;</code>, and it will upgrade everything in the right order. Check progress with <code>ceph orch upgrade status</code>. See <a href="../install-upgrade/">Install and Upgrade</a>.</p>
 <p><strong>Q: What is the correct procedure to add a new OSD node?</strong>
 A: Add the node to cephadm: <code>ceph orch host add &lt;hostname&gt; &lt;ip&gt;</code>. Deploy OSDs: <code>ceph orch daemon add osd &lt;hostname&gt;:/dev/sdX</code>. Verify OSD joins the cluster: <code>ceph osd tree</code>. Remove <code>noout</code> flag if set.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
@@ -8017,7 +8017,7 @@ A: Some placement groups have fewer than the required replica count. Usually cau
 A: Check <code>ceph osd perf</code> for per-OSD latency. Verify network bandwidth between OSDs (cluster network). Check <code>ceph df</code> for near-full OSDs (&gt;85% triggers backpressure). Review <code>ceph pg stat</code> for scrubbing activity.</p>
 <h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
 <p><strong>Q: How often should I back up Ceph cluster configuration?</strong>
-A: Back up monitor config: <code>ceph config-key dump &gt; ceph-config-backup.json</code> weekly. With cephadm, back up <code>/etc/ceph/</code> and the cephadm spec files. Test restore to a lab cluster annually.</p>
+A: Save the settings with <code>ceph-config-export.sh</code> on the <a href="../backup-restore/">Backup and Restore</a> page, and encrypt the files because they contain secrets. <strong>They don't contain your data</strong>, so back that up separately and test restoring it.</p>
 <p><strong>Q: Can I recover a single lost OSD's data without full cluster restore?</strong>
 A: If replication factor &gt;= 2 and the remaining OSDs are healthy, Ceph automatically re-replicates lost data to surviving OSDs. Simply replace the failed OSD and Ceph backfills it. No manual restore needed for single-OSD failures.</p>
 <h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -8047,7 +8047,7 @@ A: If replication factor &gt;= 2 and the remaining OSDs are healthy, Ceph automa
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 22, 2026 18:38:48 UTC"><span class="timeago" datetime="2026-11-22T18:38:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 22, 2026 18:38:48 UTC">2026-11-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 11:10:51 UTC"><span class="timeago" datetime="2026-11-29T11:10:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 11:10:51 UTC">2026-11-29</span>
   </span>
 
     

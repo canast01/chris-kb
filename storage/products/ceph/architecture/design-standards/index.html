@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Design Standards", "url": "https://chrisanastasiadis.com/storage/products/ceph/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph cluster design: node and disk sizing, OSD-to-MON-to-MGR ratios, network separation (public vs cluster), CRUSH hierarchy for fault domains, and...", "dateModified": "2026-07-13", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Design Standards", "url": "https://chrisanastasiadis.com/storage/products/ceph/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph cluster design: node and disk sizing, OSD-to-MON-to-MGR ratios, network separation (public vs cluster), CRUSH hierarchy for fault domains, and...", "dateModified": "2026-11-29", "datePublished": "2026-06-07"}</script>
   
 
   
@@ -8268,7 +8268,7 @@ Ceph cluster design: node and disk sizing, OSD-to-MON-to-MGR ratios, network sep
 <h2 id="upgrade-and-maintenance-standards">Upgrade and Maintenance Standards<a class="headerlink" href="#upgrade-and-maintenance-standards" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Check cluster compatibility before upgrade</span>
 <a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>ceph<span class="w"> </span>versions<span class="w">                     </span><span class="c1"># lists all daemon versions in cluster</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>ceph<span class="w"> </span>osd<span class="w"> </span>require-osd-release<span class="w"> </span>quincy<span class="w">  </span><span class="c1"># set minimum OSD release gate</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>ceph<span class="w"> </span>osd<span class="w"> </span>dump<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>require_osd_release<span class="w">   </span><span class="c1"># only check it: it can't be lowered again</span>
 <a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>
 <a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="c1"># Drain OSDs on a node before maintenance (graceful)</span>
 <a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">set</span><span class="w"> </span>noout<span class="w">               </span><span class="c1"># prevent OSDs from being marked out during maint</span>
@@ -8283,28 +8283,7 @@ Ceph cluster design: node and disk sizing, OSD-to-MON-to-MGR ratios, network sep
 <a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">unset</span><span class="w"> </span>norebalance
 <a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">unset</span><span class="w"> </span>nobackfill
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>{
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>  "mon": {
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>    "ceph version 17.2.6 (quincy)": 2
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>  },
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>  "mgr": {
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>    "ceph version 17.2.6 (quincy)": 2
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>  },
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>  "osd": {
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>    "ceph version 17.2.6 (quincy)": 24,
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>    "ceph version 17.2.5 (quincy)": 2
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>  },
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>  "mds": {}
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>}
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>set require_osd_release = quincy
-<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>noout is set
-<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>(no output — command completes silently)
-<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>norecover is set
-<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>norebalance is set
-<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a>nobackfill is set
-<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a>norecover is unset
-<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a>norebalance is unset
-<a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a>nobackfill is unset
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8465,7 +8444,7 @@ Ceph cluster design: node and disk sizing, OSD-to-MON-to-MGR ratios, network sep
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 11:10:51 UTC"><span class="timeago" datetime="2026-11-29T11:10:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 11:10:51 UTC">2026-11-29</span>
   </span>
 
     

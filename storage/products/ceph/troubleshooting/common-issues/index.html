@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/ceph/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Troubleshooting guide for frequent Ceph problems: OSD down/out, PG degraded and stuck, slow requests, nearfull/full cluster, clock skew, MON quorum loss...", "dateModified": "2026-07-13", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/ceph/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Troubleshooting guide for frequent Ceph problems: OSD down/out, PG degraded and stuck, slow requests, nearfull/full cluster, clock skew, MON quorum loss...", "dateModified": "2026-11-29", "datePublished": "2026-06-07"}</script>
   
 
   
@@ -7728,10 +7728,10 @@ Troubleshooting guide for frequent Ceph problems: OSD down/out, PG degraded and 
 *Applies to: Ceph Reef / Squid*
 </div>
 
-<p><img alt="Ceph — Common Issues diagram: Check OSD log smartctl + journalctl, Restart OSD or replace disk, ceph pg dumpstuck Find affected OSDs" src="kroki-generated-34e27dc0-5430-3802-a6c4-f424c00a698b.svg" /></p>
+<p><img alt="Ceph — Common Issues diagram: Check OSD log smartctl + journalctl, Restart OSD or replace disk, ceph pg dumpstuck Find affected OSDs" src="kroki-generated-fa17e4b2-423e-3422-a39a-e9db77cbc62d.svg" /></p>
 <p><img alt="Ceph — Common Issues diagram: Diagnostic Flow, OSD Down, HEALTHERR: OSD Full, Slow Ops / High Latency, PG Degraded / Undersized / Stuck, Clock Skew" src="kroki-generated-b756bfc7-4e92-3407-9d97-32788afd7ac7.svg" /></p>
 <h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Diagnostic Flow diagram: What is the symptom?, OSD down / cluster degraded, PG stuck — active+undersized, RADOS object not found, Monitor quorum lost" src="kroki-generated-bfb74e50-dc74-3b39-9efb-d38ad4ae4f38.svg" /></p>
+<p><img alt="Diagnostic Flow diagram: What is the symptom?, OSD down / cluster degraded, PG stuck — active+undersized, RADOS object not found, Monitor quorum lost" src="kroki-generated-9c60fa65-83f7-3b9e-b375-5584895f164c.svg" /></p>
 <hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
@@ -7812,95 +7812,24 @@ Troubleshooting guide for frequent Ceph problems: OSD down/out, PG degraded and 
 </div>
 <h2 id="health_err-osd-full">HEALTH_ERR: OSD Full<a class="headerlink" href="#health_err-osd-full" title="Permanent link">&para;</a></h2>
 <p>When the cluster hits the <code>full ratio</code> (default 95%), all writes are blocked including replication and recovery.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Confirm full state</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"OSD_FULL|FULL"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>ceph<span class="w"> </span>osd<span class="w"> </span>df<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-k8<span class="w"> </span>-rn<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20<span class="w">  </span><span class="c1"># find highest-utilisation OSDs</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Immediate override — allows writes past 100% temporarily (DANGEROUS)</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Only use to free space, then unset immediately</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">set</span><span class="w"> </span>nofull
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Buy time by raising the full threshold</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>ceph<span class="w"> </span>osd<span class="w"> </span>set-full-ratio<span class="w"> </span><span class="m">0</span>.97<span class="w">          </span><span class="c1"># temporary; reset after fix</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>ceph<span class="w"> </span>osd<span class="w"> </span>set-nearfull-ratio<span class="w"> </span><span class="m">0</span>.92
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Find large objects contributing to usage</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>rados<span class="w"> </span>df<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-k2<span class="w"> </span>-rn<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># Find large RBD images</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>rbd<span class="w"> </span>ls<span class="w"> </span>rbd<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>img<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">  </span><span class="nv">SIZE</span><span class="o">=</span><span class="k">$(</span>rbd<span class="w"> </span>info<span class="w"> </span>rbd/<span class="nv">$img</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>disk_usage<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $2}'</span><span class="k">)</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$SIZE</span><span class="s2"> </span><span class="nv">$img</span><span class="s2">"</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="k">done</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-h<span class="w"> </span>-r<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="c1"># Permanent fix options:</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="c1"># 1. Delete data or expired snapshots</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="c1"># 2. Add more OSDs (see Procedures)</span>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="c1"># 3. Increase pool min_size temporarily only in genuine emergency</span>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="c1"># After freeing space: unset override flags</span>
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">unset</span><span class="w"> </span>nofull
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>ceph<span class="w"> </span>osd<span class="w"> </span>set-full-ratio<span class="w"> </span><span class="m">0</span>.95<span class="w">   </span><span class="c1"># reset to default</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>HEALTH_WARN [WRN] OSD_FULL: 1 osds have reached or exceeded full threshold
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    osd.7 is full at 100.5%
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>HEALTH_WARN [WRN] OSD_NEARFULL: 2 osds are approaching full
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    osd.5 is near full at 94.2%
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    osd.9 is near full at 91.8%
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a> id  weight  reweight  size   raw use  %RAW_USE  %USED  %AVAIL
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>  7   1.00000  1.00000  10.0T   10.1T  100.50   100.50    0.00
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>  5   1.00000  1.00000  10.0T    9.4T   94.20    94.20    5.80
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>  9   1.00000  1.00000  10.0T    9.2T   91.80    91.80    8.20
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>  3   1.00000  1.00000  10.0T    8.7T   87.10    87.10   12.90
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>  1   1.00000  1.00000  10.0T    7.2T   72.10    72.10   27.90
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>set nofull
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>set-full-ratio 0.97
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>set-nearfull-ratio 0.92
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>pool name                 KB
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>rbd                  5242880000
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>cinder-volumes       3145728000
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>images               1048576000
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>...
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>2684354560 prod-vm-disk-001
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>1610612736 backup-archive-image
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>805306368 test-snapshot-v2
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>536870912 old-export-vol
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>268435456 temp-workspace
-<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>...
-<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>
-<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>unset nofull
-<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>set-full-ratio 0.95
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error ENOSPC: no space left on device</code></td>
-<td>Run <code>ceph osd set nofull</code> immediately to allow writes, then delete data or add OSDs urgently.</td>
-</tr>
-<tr>
-<td><code>Error: pool 'rbd' does not exist</code></td>
-<td>Replace <code>rbd</code> with the correct pool name from <code>ceph osd pool ls</code>.</td>
-</tr>
-<tr>
-<td><code>Error EINVAL: invalid full ratio 0.97: must be between 0.0 and 1.0</code></td>
-<td>Use decimal notation (0.97) not percentage; ensure the value is less than set-full-ratio.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Don't fill the last bit of free space</p>
+<p>Ceph stops writes to <strong>protect your data</strong>. Don't go around that limit, and don't
+change <code>min_size</code> to free space. That doesn't free any, and it can put data at risk.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ceph<span class="w"> </span>df
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>ceph<span class="w"> </span>osd<span class="w"> </span>df
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>ceph<span class="w"> </span>osd<span class="w"> </span>dump<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>full_ratio
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.ceph.com/en/latest/rados/operations/health-checks/
+</code></pre></div>
+<ol>
+<li>Stop or slow down the workloads that are writing data. Find out if one OSD is much fuller than the others, or if an OSD has failed.</li>
+<li><strong>Add space by adding OSDs.</strong> This is what Ceph recommends. See <a href="https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-osd/">No Free Drive Space</a>.</li>
+<li>Ceph says you can raise the full ratio by <strong>a small amount</strong> as a <strong>short-term</strong> fix. Get expert help first, write down the current value, and put it back when you've added space.</li>
+<li>Don't delete images, pools or snapshots unless their owner agrees and you have a tested backup.</li>
+</ol>
 <h2 id="slow-ops-high-latency">Slow Ops / High Latency<a class="headerlink" href="#slow-ops-high-latency" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Symptoms: HEALTH_WARN "X requests are blocked"</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>SLOW_OPS
@@ -7987,47 +7916,16 @@ Troubleshooting guide for frequent Ceph problems: OSD down/out, PG degraded and 
 <a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># Find which OSDs are mapped to a specific PG</span>
 <a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>ceph<span class="w"> </span>pg<span class="w"> </span>map<span class="w"> </span><span class="m">1</span>.5a<span class="w">    </span><span class="c1"># shows: osd.[primary] [osd.secondary, ...]</span>
 <a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="c1"># Force repair on a specific PG</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>ceph<span class="w"> </span>pg<span class="w"> </span>repair<span class="w"> </span><span class="m">1</span>.5a
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="c1"># Identify which OSDs are down causing undersized PGs</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>ceph<span class="w"> </span>osd<span class="w"> </span>tree<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"down|out"</span>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="c1"># If one OSD is permanently lost: reweight to 0 and let cluster rebalance</span>
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>ceph<span class="w"> </span>osd<span class="w"> </span>reweight<span class="w"> </span>osd.5<span class="w"> </span><span class="m">0</span>
-<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a>
-<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a><span class="c1"># Emergency only: temporarily reduce min_size (DANGEROUS — data loss risk)</span>
-<a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a><span class="c1"># ceph osd pool set rbd min_size 1   # use only if you have no other option, unset immediately</span>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="c1"># Don't start with "ceph pg repair". Find out what's wrong first (see Procedures).</span>
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="c1"># Identify which OSDs are down causing undersized PGs</span>
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>ceph<span class="w"> </span>osd<span class="w"> </span>tree<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"down|out"</span>
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>
+<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="c1"># If an OSD is lost and any PG is inactive or incomplete, STOP and get help. Keep the disk.</span>
+<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>
+<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a><span class="c1"># Don't lower min_size to get writes working again: it can cause data loss.</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>PG stat v 1234567: 2048 pgs: 2000 active+clean; 48 active+degraded
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>PG summary: 2000 active+clean, 48 active+degraded
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>stuck pg query returned 48 results:
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>1.5a ( [osd.2,osd.7,osd.11] ) [2,7,11] 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>1.8c ( [osd.4,osd.9] ) [4,9] 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>2.1f ( [osd.3,osd.6,osd.10] ) [3,6,10] 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>3.2b ( [osd.1,osd.8] ) [1,8] 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>...
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>osd.2 [osd.2,osd.7,osd.11] l lb 0 0.04999 1.0 up
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>osd.7 [osd.2,osd.7,osd.11] l lb 0 0.04999 1.0 up
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>osd.11 [osd.2,osd.7,osd.11] l lb 0 0.04999 1.0 down
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>instructing pg 1.5a on osd.2 to repair
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a> -1 root default
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>  -3 host ceph-node-01
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>   2 osd.2 up 1.0 1.0
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>   7 osd.7 up 1.0 1.0
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>  -5 host ceph-node-02
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>   4 osd.4 down 0.0 1.0
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>   9 osd.9 down 0.0 1.0
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>  -7 host ceph-node-03
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>   3 osd.3 out 0.0 1.0
-<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>   6 osd.6 up 1.0 1.0
-<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>  11 osd.11 down 0.0 1.0
-<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>
-<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a>reweighted osd.5 to 0.0
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies. See: https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-pg/
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8148,102 +8046,18 @@ Troubleshooting guide for frequent Ceph problems: OSD down/out, PG degraded and 
 </div>
 <h2 id="mon-quorum-lost">MON Quorum Lost<a class="headerlink" href="#mon-quorum-lost" title="Permanent link">&para;</a></h2>
 <p>A MON quorum loss blocks all writes and most reads. Minimum 2 of 3 MONs (or 3 of 5) must be up.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Symptoms: ceph -s hangs or returns Error ENOENT</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1"># All writes blocked</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># 1. SSH to each MON host and check daemon status</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>systemctl<span class="w"> </span>status<span class="w"> </span>ceph-mon@&lt;id&gt;
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># 2. Restart failed MONs</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>ceph-mon@&lt;id&gt;
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="c1"># Or via cephadm:</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>ceph<span class="w"> </span>orch<span class="w"> </span>daemon<span class="w"> </span>restart<span class="w"> </span>mon.&lt;hostname&gt;
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="c1"># 3. Verify quorum restored</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>ceph<span class="w"> </span>quorum_status
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="c1"># Output shows: "quorum_names" containing all expected MON hostnames</span>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="c1"># 4. If one MON host permanently failed:</span>
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>ceph<span class="w"> </span>mon<span class="w"> </span>rm<span class="w"> </span>&lt;id&gt;<span class="w">    </span><span class="c1"># run from a healthy MON host</span>
-<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="c1"># Then deploy a replacement MON:</span>
-<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a>ceph<span class="w"> </span>orch<span class="w"> </span>apply<span class="w"> </span>mon<span class="w"> </span>--placement<span class="o">=</span><span class="s2">"host1,host2,host3-new"</span>
-<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a>
-<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a><span class="c1"># 5. Check MON log for split-brain or election issues</span>
-<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>ceph-mon@&lt;id&gt;<span class="w"> </span>-n<span class="w"> </span><span class="m">200</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"election|quorum|paxos"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>● ceph-mon@mon0.service - Ceph monitor daemon
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>     Loaded: loaded (/lib/systemd/ceph-mon@.service; enabled; vendor preset: enabled)
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>     Active: failed (Result: exit-code) since Thu 2024-01-18 14:32:15 UTC; 2min 43s ago
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>     Process: 8421 ExecStart=/usr/bin/ceph-mon -f --cluster ${CLUSTER} --id %i --setuser ceph --setgroup ceph (code=exited, status=1)
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>Jan 18 14:32:15 ceph-mon1 systemd[1]: ceph-mon@mon0.service: Main process exited, code=exited, status=1/FAILURE
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>{
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>  "election_epoch": 156,
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>  "quorum": [
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>    1,
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>    2
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>  ],
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>  "quorum_names": [
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>    "mon1",
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>    "mon2"
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>  ],
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>  "quorum_leader_name": "mon1",
-<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a>  "monmap": {
-<a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a>    "epoch": 3,
-<a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a>    "fsid": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-<a id="__codelineno-11-22" name="__codelineno-11-22" href="#__codelineno-11-22"></a>    "modified": "2024-01-18T14:15:22.123456+0000",
-<a id="__codelineno-11-23" name="__codelineno-11-23" href="#__codelineno-11-23"></a>    "created": "2024-01-17T09:42:10.987654+0000",
-<a id="__codelineno-11-24" name="__codelineno-11-24" href="#__codelineno-11-24"></a>    "mons": [
-<a id="__codelineno-11-25" name="__codelineno-11-25" href="#__codelineno-11-25"></a>      {
-<a id="__codelineno-11-26" name="__codelineno-11-26" href="#__codelineno-11-26"></a>        "rank": 0,
-<a id="__codelineno-11-27" name="__codelineno-11-27" href="#__codelineno-11-27"></a>        "name": "mon0",
-<a id="__codelineno-11-28" name="__codelineno-11-28" href="#__codelineno-11-28"></a>        "public_addr": "10.20.30.41:6789/0"
-<a id="__codelineno-11-29" name="__codelineno-11-29" href="#__codelineno-11-29"></a>      },
-<a id="__codelineno-11-30" name="__codelineno-11-30" href="#__codelineno-11-30"></a>      {
-<a id="__codelineno-11-31" name="__codelineno-11-31" href="#__codelineno-11-31"></a>        "rank": 1,
-<a id="__codelineno-11-32" name="__codelineno-11-32" href="#__codelineno-11-32"></a>        "name": "mon1",
-<a id="__codelineno-11-33" name="__codelineno-11-33" href="#__codelineno-11-33"></a>        "public_addr": "10.20.30.42:6789/0"
-<a id="__codelineno-11-34" name="__codelineno-11-34" href="#__codelineno-11-34"></a>      },
-<a id="__codelineno-11-35" name="__codelineno-11-35" href="#__codelineno-11-35"></a>      {
-<a id="__codelineno-11-36" name="__codelineno-11-36" href="#__codelineno-11-36"></a>        "rank": 2,
-<a id="__codelineno-11-37" name="__codelineno-11-37" href="#__codelineno-11-37"></a>        "name": "mon2",
-<a id="__codelineno-11-38" name="__codelineno-11-38" href="#__codelineno-11-38"></a>        "public_addr": "10.20.30.43:6789/0"
-<a id="__codelineno-11-39" name="__codelineno-11-39" href="#__codelineno-11-39"></a>      }
-<a id="__codelineno-11-40" name="__codelineno-11-40" href="#__codelineno-11-40"></a>    ]
-<a id="__codelineno-11-41" name="__codelineno-11-41" href="#__codelineno-11-41"></a>  }
-<a id="__codelineno-11-42" name="__codelineno-11-42" href="#__codelineno-11-42"></a>}
-<a id="__codelineno-11-43" name="__codelineno-11-43" href="#__codelineno-11-43"></a>
-<a id="__codelineno-11-44" name="__codelineno-11-44" href="#__codelineno-11-44"></a>Jan 18 14:35:22 ceph-mon1 ceph-mon[8901]: election(156): mon.mon1 is new leader
-<a id="__codelineno-11-45" name="__codelineno-11-45" href="#__codelineno-11-45"></a>Jan 18 14:35:23 ceph-mon1 ceph-mon[8902]: paxos(paxos): commit 12456 at 156
-<a id="__codelineno-11-46" name="__codelineno-11-46" href="#__codelineno-11-46"></a>Jan 18 14:35:24 ceph-mon1 ceph-mon[8903]: quorum 1,2 quorum_names mon1,mon2
-<a id="__codelineno-11-47" name="__codelineno-11-47" href="#__codelineno-11-47"></a>Jan 18 14:35:25 ceph-mon1 ceph-mon[8904]: WARNING: mon0 not responding to heartbeat
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error ENOENT: error calling conf_read_file</code></td>
-<td>Verify the MON's data directory exists at <code>/var/lib/ceph/mon/ceph-&lt;id&gt;</code> and has correct ownership (<code>chown -R ceph:ceph /var/lib/ceph/mon/ceph-&lt;id&gt;</code>).</td>
-</tr>
-<tr>
-<td><code>unable to bind monitor socket: Address already in use</code></td>
-<td>Kill any orphaned ceph-mon processes with <code>pkill -9 ceph-mon</code> before restarting, or check if port 6789 is blocked by a firewall rule.</td>
-</tr>
-<tr>
-<td>**`mon.X is down (</td>
-<td></td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Keep every monitor's data</p>
+<p>If most monitors are down, normal <code>ceph</code> commands won't work. <strong>Don't delete or rebuild
+a monitor.</strong> Back up each monitor's data first, and get expert help if you can.</p>
 </div>
+<ol>
+<li>Check the power, network, disk space and clocks on <strong>every</strong> monitor host.</li>
+<li>Check each monitor's status and logs on its own host. With cephadm, run <code>cephadm ls</code> to find its service name, then <code>cephadm logs --name mon.&lt;id&gt;</code>.</li>
+<li>Try to bring the existing monitors back first. <strong>Most of them must be running</strong> for the cluster to work.</li>
+<li>If you can't, follow <a href="https://docs.ceph.com/en/latest/rados/operations/add-or-rm-mons/">Removing Monitors from an Unhealthy Cluster</a>. You must stop <strong>all</strong> monitors, then edit a copy of the monitor map taken from a surviving one. Those commands are for package installs, so ask for help if you use cephadm.</li>
+<li>If every monitor's data is lost, see <a href="https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-mon/">Troubleshooting Monitors</a>. <strong>Stop and get expert help.</strong></li>
+</ol>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8279,7 +8093,7 @@ Troubleshooting guide for frequent Ceph problems: OSD down/out, PG degraded and 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 11:10:51 UTC"><span class="timeago" datetime="2026-11-29T11:10:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 11:10:51 UTC">2026-11-29</span>
   </span>
 
     

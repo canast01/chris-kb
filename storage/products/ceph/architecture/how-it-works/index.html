@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — How It Works", "url": "https://chrisanastasiadis.com/storage/products/ceph/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph's RADOS layer stores all data as objects. Clients calculate data placement directly via CRUSH without a central metadata server — enabling linear...", "dateModified": "2026-07-13", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — How It Works", "url": "https://chrisanastasiadis.com/storage/products/ceph/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph's RADOS layer stores all data as objects. Clients calculate data placement directly via CRUSH without a central metadata server — enabling linear...", "dateModified": "2026-11-29", "datePublished": "2026-06-07"}</script>
   
 
   
@@ -8032,49 +8032,19 @@ Ceph's RADOS layer stores all data as objects. Clients calculate data placement 
 <a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># straw2: current default algorithm; provides best-balanced distribution</span>
 <a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
 <a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># Set optimal tunables for Luminous+</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>ceph<span class="w"> </span>osd<span class="w"> </span>crush<span class="w"> </span>tunables<span class="w"> </span>optimal
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="c1"># Compile/decompile for manual CRUSH map editing</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>ceph<span class="w"> </span>osd<span class="w"> </span>getcrushmap<span class="w"> </span>-o<span class="w"> </span>crush.bin
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>crushtool<span class="w"> </span>-d<span class="w"> </span>crush.bin<span class="w"> </span>-o<span class="w"> </span>crush.txt
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="c1"># Edit crush.txt to add/modify buckets and rules</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>crushtool<span class="w"> </span>-c<span class="w"> </span>crush.txt<span class="w"> </span>-o<span class="w"> </span>crush-new.bin
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>ceph<span class="w"> </span>osd<span class="w"> </span>setcrushmap<span class="w"> </span>-i<span class="w"> </span>crush-new.bin
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># This can move a lot of data and lock out older clients. Check every client first:</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1">#   ceph osd crush tunables optimal</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="c1"># Compile/decompile for manual CRUSH map editing</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>ceph<span class="w"> </span>osd<span class="w"> </span>getcrushmap<span class="w"> </span>-o<span class="w"> </span>crush.bin
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>crushtool<span class="w"> </span>-d<span class="w"> </span>crush.bin<span class="w"> </span>-o<span class="w"> </span>crush.txt
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="c1"># Edit crush.txt to add/modify buckets and rules</span>
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>crushtool<span class="w"> </span>-c<span class="w"> </span>crush.txt<span class="w"> </span>-o<span class="w"> </span>crush-new.bin
+<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="c1"># Applying a new CRUSH map can move a lot of data. Test it with crushtool --test, keep</span>
+<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="c1"># crush.bin, and get the change approved before you run:</span>
+<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="c1">#   ceph osd setcrushmap -i crush-new.bin</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>ID    CLASS WEIGHT  TYPE NAME
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>-1           10.80 root default
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>-2            3.60   host node-01
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a> 0    ssd  1.80       osd.0
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a> 1    ssd  1.80       osd.1
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>-3            3.60   host node-02
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a> 2    ssd  1.80       osd.2
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a> 3    ssd  1.80       osd.3
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>-4            3.60   host node-03
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a> 4    ssd  1.80       osd.4
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a> 5    ssd  1.80       osd.5
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>reweighted item id 5 to weight 3.6
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>chooseleaf_descend_once: 1
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>straw2: 1
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>chooseleaf_vary_r: 0
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>chooseleaf_stable: 1
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>adjusted tunables to optimal values
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>got crush map from cluster
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a># begin crush map
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>tunable choose_local_tries 0
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>tunable choose_local_fallback_tries 0
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>tunable choose_total_tries 50
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>tunable chooseleaf_descend_once 1
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>tunable chooseleaf_vary_r 1
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>tunable chooseleaf_stable 1
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>tunable straw_calc_version 1
-<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a>tunable allowed_bucket_algs 54
-<a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a># devices
-<a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a># types
-<a id="__codelineno-5-31" name="__codelineno-5-31" href="#__codelineno-5-31"></a># buckets
-<a id="__codelineno-5-32" name="__codelineno-5-32" href="#__codelineno-5-32"></a># rules
-<a id="__codelineno-5-33" name="__codelineno-5-33" href="#__codelineno-5-33"></a># end crush map
-<a id="__codelineno-5-34" name="__codelineno-5-34" href="#__codelineno-5-34"></a>updated crush map
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://docs.ceph.com/en/latest/rados/operations/crush-map/
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8498,7 +8468,7 @@ Ceph's RADOS layer stores all data as objects. Clients calculate data placement 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 11:10:51 UTC"><span class="timeago" datetime="2026-11-29T11:10:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 11:10:51 UTC">2026-11-29</span>
   </span>
 
     

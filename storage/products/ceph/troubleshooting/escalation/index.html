@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Escalation", "url": "https://chrisanastasiadis.com/storage/products/ceph/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph support escalation: Red Hat Ceph Storage support case process, community resources, severity levels, required diagnostic data, must-gather for...", "dateModified": "2026-11-23", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Escalation", "url": "https://chrisanastasiadis.com/storage/products/ceph/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph support escalation: Red Hat Ceph Storage support case process, community resources, severity levels, required diagnostic data, must-gather for...", "dateModified": "2026-11-29", "datePublished": "2026-06-07"}</script>
   
 
   
@@ -7988,114 +7988,44 @@ Ceph support escalation: Red Hat Ceph Storage support case process, community re
 </table>
 </div>
 <h2 id="emergency-recovery-commands">Emergency Recovery Commands<a class="headerlink" href="#emergency-recovery-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Cluster completely unresponsive — emergency recovery steps:</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># 1. Check MON quorum (minimum 2 of 3 must be up)</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>ceph<span class="w"> </span>mon<span class="w"> </span>stat
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>ceph<span class="w"> </span>quorum_status
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># 2. If no quorum: check MON services on each host</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="k">for</span><span class="w"> </span>host<span class="w"> </span><span class="k">in</span><span class="w"> </span>ceph-node1<span class="w"> </span>ceph-node2<span class="w"> </span>ceph-node3<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">  </span>ssh<span class="w"> </span><span class="nv">$host</span><span class="w"> </span><span class="s2">"systemctl status ceph-mon@</span><span class="nv">$host</span><span class="s2">"</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="k">done</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="c1"># 3. Restart failed MONs</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>ceph-mon@&lt;id&gt;
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>ceph<span class="w"> </span>orch<span class="w"> </span>daemon<span class="w"> </span>restart<span class="w"> </span>mon.&lt;hostname&gt;
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="c1"># 4. Cluster full stop (halt all writes for investigation)</span>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">set</span><span class="w"> </span>pause<span class="w">   </span><span class="c1"># pause all OSD I/O</span>
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="c1"># Resume:</span>
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">unset</span><span class="w"> </span>pause
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a><span class="c1"># 5. Recover MON from monmap (advanced — contact support first)</span>
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a><span class="c1"># ceph-mon --extract-monmap /tmp/monmap --mon-data /var/lib/ceph/mon/ceph-$host</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>$ ceph mon stat
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>e3: 3 mons at {ceph-node1=10.0.1.42:6789/0,ceph-node2=10.0.1.43:6789/0,ceph-node3=10.0.1.44:6789/0}, election epoch 156, quorum 0,1,2 ceph-node1,ceph-node2,ceph-node3, out of quorum since 0.000000
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>$ ceph quorum_status
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>{"quorum": [0, 1, 2], "quorum_names": ["ceph-node1", "ceph-node2", "ceph-node3"], "quorum_leader_name": "ceph-node1", "quorum_leader_rank": 0, "monmap": {"epoch": 3, "fsid": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "modified": "2024-01-15T09:22:14.123456+0000", "created": "2024-01-10T14:33:22.987654+0000", "mons": [{"rank": 0, "name": "ceph-node1", "public_addr": "10.0.1.42:6789/0"}, {"rank": 1, "name": "ceph-node2", "public_addr": "10.0.1.43:6789/0"}, {"rank": 2, "name": "ceph-node3", "public_addr": "10.0.1.44:6789/0"}]}}
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>$ ssh ceph-node1 "systemctl status ceph-mon@ceph-node1"
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>● ceph-mon@ceph-node1.service - Ceph cluster monitor daemon
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>     Loaded: loaded (/etc/systemd/system/ceph-mon@.service; enabled; vendor preset: enabled)
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>     Active: active (running) since Mon 2024-01-15 09:18:33 UTC; 4min 22s ago
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>     Process: 4521 ExecStartPre=/usr/lib/ceph/ceph-mon-pre-start.sh ceph-node1 (code=exited, status=0/SUCCESS)
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>    Main PID: 4589 (ceph-mon)
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>       Tasks: 18 (limit: 4915)
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>      Memory: 287.3M
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>      CGroup: /system.slice/system-ceph\x2dmon@ceph\x2dnode1.service
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>              └─4589 /usr/bin/ceph-mon -f --cluster ceph --id ceph-node1 --setuser ceph --setgroup ceph
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>$ ceph osd set pause
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>PauseRequested
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>$ ceph osd unset pause
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: error connecting to the cluster</code></td>
-<td>Verify MON quorum with <code>ceph mon stat</code>; if quorum is lost, restart failed MON services with <code>systemctl restart ceph-mon@&lt;hostname&gt;</code> on down nodes.</td>
-</tr>
-<tr>
-<td><code>Error: ENOENT: error reading /var/lib/ceph/mon/ceph-&lt;hostname&gt;/store.db</code></td>
-<td>The MON data directory is corrupted; restore it from a backup or remove the monitor and redeploy it so it resyncs from the remaining quorum.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Keep every monitor's data</p>
+<p>If most monitors are down, normal <code>ceph</code> commands won't work. <strong>Don't delete or rebuild
+a monitor.</strong> Back up each monitor's data first, and get expert help if you can.</p>
 </div>
+<ol>
+<li>Check the power, network, disk space and clocks on <strong>every</strong> monitor host.</li>
+<li>Check each monitor's status and logs on its own host. With cephadm, run <code>cephadm ls</code> to find its service name, then <code>cephadm logs --name mon.&lt;id&gt;</code>.</li>
+<li>Try to bring the existing monitors back first. <strong>Most of them must be running</strong> for the cluster to work.</li>
+<li>If you can't, follow <a href="https://docs.ceph.com/en/latest/rados/operations/add-or-rm-mons/">Removing Monitors from an Unhealthy Cluster</a>. You must stop <strong>all</strong> monitors, then edit a copy of the monitor map taken from a surviving one. Those commands are for package installs, so ask for help if you use cephadm.</li>
+<li>If every monitor's data is lost, see <a href="https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-mon/">Troubleshooting Monitors</a>. <strong>Stop and get expert help.</strong></li>
+</ol>
+<p>Don't use <code>ceph osd set pause</code> just to investigate. It <strong>stops all client reads and writes</strong>.</p>
 <h2 id="pre-case-self-service-checklist">Pre-Case Self-Service Checklist<a class="headerlink" href="#pre-case-self-service-checklist" title="Permanent link">&para;</a></h2>
 <p>Before opening a support case, check the Red Hat Knowledge Base for known solutions:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>1. Go to access.redhat.com/search
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>2. Search for the exact HEALTH code: e.g. "OSD_FULL" or "PG_INACTIVE"
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>3. Filter by product: Red Hat Ceph Storage
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>4. Check top solutions — most common issues have a KCS article
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>Common KCS articles:
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>  - "How to recover from a full Ceph cluster"
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>  - "Ceph MON quorum lost recovery steps"
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>  - "AUTH_INSECURE_GLOBAL_ID_RECLAIM explained and remediation"
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>  - "Clock skew between Ceph Monitor nodes"
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>1. Go to access.redhat.com/search
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>2. Search for the exact HEALTH code: e.g. "OSD_FULL" or "PG_INACTIVE"
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>3. Filter by product: Red Hat Ceph Storage
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>4. Check top solutions — most common issues have a KCS article
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>Common KCS articles:
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>  - "How to recover from a full Ceph cluster"
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>  - "Ceph MON quorum lost recovery steps"
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>  - "AUTH_INSECURE_GLOBAL_ID_RECLAIM explained and remediation"
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>  - "Clock skew between Ceph Monitor nodes"
 </code></pre></div>
 <h2 id="ceph-version-and-support-lifecycle">Ceph Version and Support Lifecycle<a class="headerlink" href="#ceph-version-and-support-lifecycle" title="Permanent link">&para;</a></h2>
 <p>Check the RHCS support lifecycle before opening a case — running an end-of-life version may limit support options.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Check running version</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>ceph<span class="w"> </span>version
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># List all daemon versions (important during rolling upgrades)</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>ceph<span class="w"> </span>versions
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># RHCS support lifecycle:</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1"># RHCS 5 (Octopus-based): check access.redhat.com for EOL date</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="c1"># RHCS 6 (Quincy-based):  current; full support</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c1"># RHCS 7 (Reef-based):    current; full support</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Check running version</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>ceph<span class="w"> </span>version
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># List all daemon versions (important during rolling upgrades)</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>ceph<span class="w"> </span>versions
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># RHCS support lifecycle:</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Red Hat Ceph Storage: check the dates for your exact version at access.redhat.com</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>ceph version 16.2.14 (3fa80b905f538541846fb43e8db18cf3e9e1d054) pacific
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>{
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>  "mon": {
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>    "ceph version 16.2.14 (3fa80b905f538541846fb43e8db18cf3e9e1d054) pacific": 3
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>  },
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>  "mgr": {
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>    "ceph version 16.2.14 (3fa80b905f538541846fb43e8db18cf3e9e1d054) pacific": 2
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>  },
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>  "osd": {
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>    "ceph version 16.2.14 (3fa80b905f538541846fb43e8db18cf3e9e1d054) pacific": 18,
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>    "ceph version 16.2.13 (7b695f68eb2f1b5e8e2c9a1d4f6g7h8i9j0k1l2m) pacific": 2
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>  },
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>  "rgw": {
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>    "ceph version 16.2.14 (3fa80b905f538541846fb43e8db18cf3e9e1d054) pacific": 4
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>  }
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>}
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies. See: https://docs.ceph.com/en/latest/rados/operations/monitoring/
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8204,7 +8134,7 @@ Ceph support escalation: Red Hat Ceph Storage support case process, community re
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 23, 2026 11:06:56 UTC"><span class="timeago" datetime="2026-11-23T11:06:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 23, 2026 11:06:56 UTC">2026-11-23</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 11:10:51 UTC"><span class="timeago" datetime="2026-11-29T11:10:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 11:10:51 UTC">2026-11-29</span>
   </span>
 
     
