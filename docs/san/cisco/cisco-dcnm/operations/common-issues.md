@@ -103,48 +103,7 @@ dcnm# appmgr start all
 
 
 ```text title="Expected output"
-dcnm# appmgr status all
-Application                 Status      Version         
-elasticsearch               running     7.10.2          
-postgres                    running     12.8            
-dcnm-server                 running     12.1.2.1234     
-dcnm-ui                     running     12.1.2.1234     
-kafka                       running     2.8.0           
-zookeeper                   running     3.4.14          
-
-Filesystem     Size  Used Avail Use% Mounted on
-/dev/sda1       50G   38G   12G  76% /
-
-Filesystem     Size  Used Avail Use% Mounted on
-/dev/sda2      100G   87G   13G  87% /var
-
-dcnm# appmgr show container-logs elasticsearch 100
-[2024-01-15T09:42:18.234Z][INFO ] [elasticsearch] Node started successfully
-[2024-01-15T09:42:19.567Z][INFO ] [elasticsearch] Cluster health: GREEN
-[2024-01-15T09:42:20.891Z][INFO ] [elasticsearch] Active shards: 24/24
-[2024-01-15T09:42:21.123Z][WARN ] [elasticsearch] Heap usage at 78%
-
-dcnm# appmgr show container-logs postgres 100
-[2024-01-15T09:43:05.456Z][INFO ] [postgres] Database started
-[2024-01-15T09:43:06.789Z][INFO ] [postgres] Connections: 42/100
-[2024-01-15T09:43:07.012Z][INFO ] [postgres] Cache hit ratio: 98.5%
-
-dcnm# appmgr stop all
-Stopping elasticsearch... done
-Stopping postgres... done
-Stopping dcnm-server... done
-Stopping dcnm-ui... done
-Stopping kafka... done
-Stopping zookeeper... done
-
-dcnm# appmgr start all
-Starting zookeeper... done
-Starting kafka... done
-Starting postgres... done
-Starting elasticsearch... done
-Starting dcnm-server... done
-Starting dcnm-ui... done
-All services started successfully in 45 seconds
+Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/managing_applications_after_dcnm_deployment.html
 ```
 
 !!! warning "Common errors"

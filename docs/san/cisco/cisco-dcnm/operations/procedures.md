@@ -340,57 +340,21 @@ Managed Switches: 847
 
 ---
 
-```bash
-# CSV format: alias_name,wwn
-# esxi01-hba0,500010000abcdef0
-# esxi01-hba1,500010000abcdef1
+Add aliases on one switch. Check every WWN first, and make sure nobody else has device alias changes open. `commit` can change **every switch that shares the device aliases**.
 
-# REST API bulk import
-curl -sk -b dcnm-cookie.txt -X POST \
-  "${DCNM}/rest/san/devicealias?fabricName=DC1-FABRIC-A" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "aliases": [
-      {"aliasName": "esxi01-hba0", "pwwn": "50:00:10:00:00:ab:cd:ef"},
-      {"aliasName": "purestor01-ct0-fc0", "pwwn": "52:4a:93:70:ab:cd:ef:00"}
-    ]
-  }' | python3 -m json.tool
+```text
+show device-alias database
+show device-alias status
+configure terminal
+device-alias database
+device-alias name <alias> pwwn <pwwn>
+exit
+show device-alias database pending-diff
+device-alias commit
 ```
 
+Check the pending changes before you commit. To cancel them, use `device-alias abort`. See Cisco's [Fabric Configuration Guide](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/fabric/cisco-mds-9000-nx-os-fabric-configuration-guide-9x.html).
 
-```text title="Expected output"
-{
-  "status": "success",
-  "statusCode": 200,
-  "message": "Device aliases imported successfully",
-  "data": {
-    "fabricName": "DC1-FABRIC-A",
-    "aliasesCreated": 2,
-    "aliasesUpdated": 0,
-    "aliasFailed": 0,
-    "details": [
-      {
-        "aliasName": "esxi01-hba0",
-        "pwwn": "50:00:10:00:00:ab:cd:ef",
-        "status": "created"
-      },
-      {
-        "aliasName": "purestor01-ct0-fc0",
-        "pwwn": "52:4a:93:70:ab:cd:ef:00",
-        "status": "created"
-      }
-    ]
-  },
-  "requestId": "req-8f3c-4a92-b1e2-7d9c5e1f2a3b"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag (already present) or import the DCNM CA certificate into your system trust store. |
-    | `error: 401 Unauthorized` | Ensure the dcnm-cookie.txt file is valid and not expired; re-authenticate with `curl -sk -c dcnm-cookie.txt -u admin:password https://${DCNM}/rest/login`. |
-    | `error: 400 Bad Request - Invalid PWWN format` | Verify PWWN values use colon-separated format (50:00:10:00:00:ab:cd:ef) and are exactly 16 hex characters. |
 ---
 
 ## Verify

@@ -8,43 +8,31 @@ tags:
 *Applies to: Cisco MDS / NX-OS*
 ![Cisco DCNM — Backup and Restore](../../../../assets/san-cisco-cisco-dcnm-operations-backup-restore.svg)
 
+!!! danger "DCNM is no longer supported"
+    Cisco support ended on **April 30, 2026** for DCNM [11.5(1)-11.5(4)](https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html), and on
+    **October 31, 2025** for [11.0-11.4](https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-manager-11-0x-11-4x-eol.html). Cisco names Nexus Dashboard Fabric
+    Controller (NDFC) as the replacement. Plan your move, and use these pages only to run
+    DCNM until then.
+
+**Back up (DCNM 11.x appliance):** use Cisco's `appmgr backup`, not `pg_dumpall`. For the steps, see [Disaster Recovery](https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/disaster_recovery.html).
+
 ```bash
-ssh root@dcnm-dc1.corp.example.com
+# Run on the appliance. In a cluster, run it on every node (active, standby and compute).
+appmgr backup
 
-# Full database dump (all DCNM databases)
-pg_dumpall -U postgres -f /var/backup/dcnm/dcnm-db-$(date +%Y%m%d-%H%M).sql
-
-# Compress the dump
-gzip /var/backup/dcnm/dcnm-db-$(date +%Y%m%d-%H%M).sql
-
-# Transfer to remote backup server
-scp /var/backup/dcnm/dcnm-db-$(date +%Y%m%d-%H%M).sql.gz \
-    bkp@backup-server.corp.example.com:/backups/dcnm/db/
-
-# List backups
-ls -lh /var/backup/dcnm/
+# Or schedule it, and send each backup to another server (11.4(1) and later)
+appmgr backup schedule <hh>:<mm> destination <user>@<host>:<dir>
 ```
-
 
 ```text title="Expected output"
-root@dcnm-dc1:~# pg_dumpall -U postgres -f /var/backup/dcnm/dcnm-db-20240115-1430.sql
-root@dcnm-dc1:~# gzip /var/backup/dcnm/dcnm-db-20240115-1430.sql
-root@dcnm-dc1:~# scp /var/backup/dcnm/dcnm-db-20240115-1430.sql.gz \
->     bkp@backup-server.corp.example.com:/backups/dcnm/db/
-dcnm-db-20240115-1430.sql.gz                100%  2847MB   45.2MB/s   01:03
-root@dcnm-dc1:~# ls -lh /var/backup/dcnm/
-total 5.6G
--rw-r--r-- 1 postgres postgres 2.8G Jan 15 14:30 dcnm-db-20240115-1430.sql.gz
--rw-r--r-- 1 postgres postgres 3.2G Jan 14 09:15 dcnm-db-20240114-0915.sql.gz
--rw-r--r-- 1 postgres postgres 2.9G Jan 13 22:45 dcnm-db-20240113-2245.sql.gz
+Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/disaster_recovery.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `pg_dumpall: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: No such file or directory` | Verify PostgreSQL is running with `systemctl status postgresql` and start it if needed. |
-    | `scp: /var/backup/dcnm/dcnm-db-20240115-1430.sql.gz: No such file or directory` | Ensure the gzip command completed successfully and the backup directory exists with `mkdir -p /var/backup/dcnm/`. |
-    | `Permission denied (publickey,password).` | Verify SSH key is configured for the `bkp` user on backup-server or add password authentication to the scp command. |
+- Copy each backup to another server, and check that the copy has the same checksum.
+- Keep a record of the DCNM version, the deployment type and each node's name.
+- **SAN Insights:** Cisco's upgrade steps say not to run `appmgr backup` if you use it. Read [Upgrading DCNM](https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/upgrading_cisco_dcnm.html) first.
+- **Windows and RHEL installs** are different. Follow Cisco's guide for your install type.
+
 ```bash
 # Key configuration directories
 tar -czf /var/backup/dcnm/dcnm-config-$(date +%Y%m%d).tar.gz \
@@ -73,93 +61,34 @@ dcnm-config-20240115.tar.gz                    100%  245MB   18.2MB/s   00:13
     | `tar: /usr/local/cisco/dcm/dcnm/conf/: Cannot open: No such file or directory` | Verify the DCNM installation path matches your environment with `ls -d /usr/local/cisco/dcm/dcnm/conf/` before running the backup. |
     | `scp: /backups/dcnm/config/: No such file or directory` | Create the destination directory on the backup server with `ssh bkp@backup-server.corp.example.com mkdir -p /backups/dcnm/config/` first. |
     | `Permission denied (publickey,password).` | Ensure SSH key-based authentication is configured for the `bkp` user or provide the correct password when prompted. |
+**Zoning:** save this from the switches too, so you don't need DCNM to recover it. On one switch in each fabric, for every VSAN:
+
+```text
+show zoneset active vsan <vsan-id>
+show zoneset vsan <vsan-id>
+show device-alias database
+show running-config
+```
+
+Save the output on another server, and check that it's complete. `show running-config` can include sensitive information. See Cisco's [Fabric Configuration Guide](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/fabric/cisco-mds-9000-nx-os-fabric-configuration-guide-9x.html).
+
+!!! danger "Don't delete the DCNM databases to restore them"
+    Our old steps ran `DROP DATABASE` before checking the backup. If the backup was bad,
+    the data was lost. Use Cisco's steps, and keep the old system until you've checked
+    the new one. Never run both with the same IP address.
+
+**One server:** install a **new** appliance, and choose the backup file in the web installer. Then check the services:
+
 ```bash
-# Get auth cookie
-curl -sk -c dcnm-cookie.txt -X POST \
-  https://dcnm-dc1.corp.example.com/rest/logon \
-  -H "Content-Type: application/json" \
-  -d '{"expirationTime": 3600}' \
-  -u "svc-automation:<password>"
-
-# Export zone configuration for a fabric
-curl -sk -b dcnm-cookie.txt \
-  "https://dcnm-dc1.corp.example.com/rest/san/zoning?fabricName=DC1-FABRIC-A" \
-  -o DC1-FABRIC-A-zones-$(date +%Y%m%d).json
-
-curl -sk -b dcnm-cookie.txt -X POST \
-  https://dcnm-dc1.corp.example.com/rest/logout
+appmgr status all
 ```
 
 ```text title="Expected output"
-{"StatusCode":200,"StatusMessage":"Authentication successful","Reason":"User svc-automation authenticated"}
-  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
-100  2847  100  2847    0     0   8234      0 --:--:-- --:--:-- --:--:-- --:--:-- 100%
-{"StatusCode":200,"StatusMessage":"Logout successful","Reason":"Session terminated"}
+Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/disaster_recovery.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present; if error persists, verify DCNM hostname resolves correctly). |
-    | `{"StatusCode":401,"StatusMessage":"Authentication failed"}` | Verify the svc-automation service account credentials and that the account has SAN zoning API permissions in DCNM. |
-    | `curl: (7) Failed to connect to dcnm-dc1.corp.example.com port 443: Connection refused` | Confirm DCNM appliance is running and accessible on the network; check firewall rules and DNS resolution of the hostname. |
-```bash
-ssh root@dcnm-dc1.corp.example.com
+**Clusters:** install new nodes with the **same hostnames**, then restore each one from **its own backup** in Cisco's order: active, standby, then compute. Follow all of Cisco's [cluster steps](https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/disaster_recovery.html). They use a special restore setting, and telemetry must be stopped first. Check each file name, because Cisco's example for the third compute node uses the standby node's backup. DCNM isn't supported any more, so **practice the restore first**.
 
-# Stop DCNM services first
-/usr/local/cisco/dcm/dcnm/sbin/dcnm-server stop
-
-# Drop and recreate databases
-psql -U postgres -c "DROP DATABASE IF EXISTS sane;"
-psql -U postgres -c "CREATE DATABASE sane;"
-psql -U postgres -c "DROP DATABASE IF EXISTS pmdb;"
-psql -U postgres -c "CREATE DATABASE pmdb;"
-
-# Restore from full dump
-gunzip -c /var/backup/dcnm/dcnm-db-20260506-0200.sql.gz | psql -U postgres
-
-# Start DCNM services
-/usr/local/cisco/dcm/dcnm/sbin/dcnm-server start
-
-# Monitor startup
-tail -f /var/log/dcnm/server.log
-```
-
-
-```text title="Expected output"
-root@dcnm-dc1.corp.example.com's password: 
-Stopping DCNM services...
-DCNM Server stopped successfully.
-DROP DATABASE
-CREATE DATABASE
-DROP DATABASE
-CREATE DATABASE
-SET
-SET
-CREATE SCHEMA
-CREATE TABLE
-CREATE TABLE
-CREATE INDEX
-CREATE INDEX
-...
-ALTER TABLE
-(1247 rows affected)
-Starting DCNM services...
-DCNM Server started successfully. PID: 8742
-2026-05-06 02:15:33 [INFO] DCNM Server initialization started
-2026-05-06 02:15:45 [INFO] Loading fabric inventory from database
-2026-05-06 02:15:52 [INFO] Initializing policy engine
-2026-05-06 02:16:08 [INFO] DCNM Server ready to accept connections on port 8443
-2026-05-06 02:16:12 [INFO] All services online
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `psql: error: connection to server at "localhost" (127.0.0.1), port 5432 failed: FATAL: Ident authentication failed for user "postgres"` | Run psql commands as the postgres system user or configure pg_hba.conf to allow password authentication. |
-    | `gunzip: /var/backup/dcnm/dcnm-db-20260506-0200.sql.gz: No such file or directory` | Verify the backup file path and date match an existing dump in /var/backup/dcnm/ using `ls -lh /var/backup/dcnm/`. |
-    | `ERROR: database "sane" is being accessed by other users` | Ensure all DCNM services and client connections are fully stopped before dropping databases, or use `SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='sane';` first. |
 ## Before you begin
 
 - **Access:** Storage admin credentials (cluster admin or equivalent)

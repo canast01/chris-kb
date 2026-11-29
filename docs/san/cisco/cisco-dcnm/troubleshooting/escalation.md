@@ -62,8 +62,7 @@ Run these before opening the case.
 | Check | Command | Expected result |
 |---|---|---|
 | DCNM version | `cat /var/dcnm/version` | Note full version (e.g., 11.5.4.0) |
-| Service state | `appmgr status` | All services Running |
-| Database state | `appmgr database-status` | Database running; no errors |
+| Service state | `appmgr status all` | All services Running |
 | Disk space | `df -h` | DCNM data volumes below 80% used |
 | Memory | `free -h` | Sufficient free memory; no OOM in `dmesg` |
 | Java heap | Run: see Step 3 | GC utilization below 95% |
@@ -83,7 +82,7 @@ Run these before opening the case.
 cat /var/dcnm/version
 
 # For Native HA: check which node is primary
-appmgr ha-status
+appmgr show ha-role
 
 # DCNM deployment mode
 appmgr show-deployment-mode
@@ -91,17 +90,7 @@ appmgr show-deployment-mode
 
 
 ```text title="Expected output"
-DCNM Version: 12.1.2.0 (Build 12.1.2.0.20231015)
-
-Primary Node: dcnm-node-01.example.com (192.168.1.100)
-Secondary Node: dcnm-node-02.example.com (192.168.1.101)
-HA Status: HEALTHY
-Sync Status: IN_SYNC
-Last Sync Time: 2024-01-15 14:32:18 UTC
-
-Deployment Mode: Native HA
-Active Controller: dcnm-node-01
-Standby Controller: dcnm-node-02
+Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/managing_applications_after_dcnm_deployment.html
 ```
 
 !!! warning "Common errors"
@@ -151,10 +140,7 @@ root@dcnm-vm:/tmp/dcnm-support-202501151430.tar.gz                100% 847MB   1
 
 ```bash
 # All DCNM service states
-appmgr status > /tmp/dcnm-services-$(date +%Y%m%d).txt
-
-# Database health
-appmgr database-status >> /tmp/dcnm-services-$(date +%Y%m%d).txt
+appmgr status all > /tmp/dcnm-services-$(date +%Y%m%d).txt
 
 # OS resources (disk, memory, CPU)
 df -h >> /tmp/dcnm-services-$(date +%Y%m%d).txt
@@ -343,7 +329,7 @@ Blast radius: All DCNM fabric management unavailable; no zone changes can be pus
 
 7. In the **Description** field, paste:
    - DCNM version and deployment type (Step 1)
-   - `appmgr status` output (Step 3)
+   - `appmgr status all` output (Step 3)
    - Key log errors from the DCNM log (Step 3)
    - Database size findings if relevant (Step 4)
    - The timeline from Step 7
@@ -387,47 +373,18 @@ Blast radius: All DCNM fabric management unavailable; no zone changes can be pus
 # SSH to DCNM VM — paste into every case update
 
 # DCNM service states
-appmgr status
+appmgr status all
 
 # Disk utilization (watch for /var/lib/pgsql filling up)
 df -h
 
 # DCNM service log tail (last 100 lines)
 tail -100 /var/log/dcnm/dcnm.log 2>/dev/null || journalctl -u dcnm --since "30 min ago"
-
-# Database running check
-appmgr database-status
 ```
 
 
 ```text title="Expected output"
-[dcnm@dcnm-prod-01 ~]$ appmgr status
-dcnm-web: running
-dcnm-backend: running
-dcnm-database: running
-dcnm-scheduler: running
-dcnm-messaging: running
-
-[dcnm@dcnm-prod-01 ~]$ df -h
-Filesystem      Size  Used Avail Use% Mounted on
-/dev/sda1        50G   32G   15G  68% /
-/dev/sda2       100G   87G   10G  89% /var/lib/pgsql
-/dev/sda3       200G  145G   48G  74% /opt/dcnm
-tmpfs            16G     0   16G   0% /dev/shm
-
-[dcnm@dcnm-prod-01 ~]$ tail -100 /var/log/dcnm/dcnm.log 2>/dev/null || journalctl -u dcnm --since "30 min ago"
-2024-01-15 14:32:18 [INFO] DCNM backend initialized successfully
-2024-01-15 14:32:45 [INFO] Database connection pool established: 25 connections
-2024-01-15 14:33:02 [INFO] Scheduler started: 12 jobs queued
-2024-01-15 14:35:17 [WARN] Fabric sync delayed for fabric-prod-dc1 (retry 2/5)
-2024-01-15 14:36:01 [INFO] Fabric sync completed for fabric-prod-dc1 in 2847ms
-
-[dcnm@dcnm-prod-01 ~]$ appmgr database-status
-Database Status: HEALTHY
-PostgreSQL Version: 12.8
-Active Connections: 18/25
-Replication Status: STREAMING
-Last Backup: 2024-01-15 02:00:15 UTC
+Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/managing_applications_after_dcnm_deployment.html
 ```
 
 !!! warning "Common errors"
@@ -459,9 +416,9 @@ Last Backup: 2024-01-15 02:00:15 UTC
 
 ## Verify resolution
 
-- Run `appmgr status` and confirm all DCNM services are Running
+- Run `appmgr status all` and confirm all DCNM services are Running
 - Verify the DCNM UI is accessible and all managed MDS switches show Manageable state in the fabric view
 - Run a test zone push to a non-production VSAN to confirm zone distribution is working
 - Check DCNM UI → Fabrics and confirm all fabrics are in normal sync state
 - Run `df -h` and confirm disk utilization is below 80% on all DCNM volumes
-- Monitor `appmgr status` over 15 minutes to confirm no services cycle back to a stopped state
+- Monitor `appmgr status all` over 15 minutes to confirm no services cycle back to a stopped state

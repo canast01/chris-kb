@@ -19,9 +19,9 @@ Cisco DCNM (Data Center Network Manager) diagnostic commands: check all service 
 direction: right
 
 B: "B" {shape: rectangle}
-C: "appmgr status\nGET /rest/health" {shape: rectangle}
+C: "appmgr status all" {shape: rectangle}
 D: "grep switch-IP /var/log/dcnm/discovery.log\nTest SSH and SNMP to switch" {shape: rectangle}
-E: "appmgr db-status\nCheck pmdb size and retention" {shape: rectangle}
+E: "appmgr status all\nCheck free disk space" {shape: rectangle}
 F: "Measure REST API response time\nCheck PostgreSQL slow queries" {shape: rectangle}
 G: "dcnm-ha-status.sh\nCheck replication lag on standby" {shape: rectangle}
 H: "curl localhost:9200/_cluster/health\nCheck Elasticsearch shard state" {shape: rectangle}
@@ -31,7 +31,7 @@ K: "pg_isready -U postgres\njournalctl -u postgresql -n 50" {shape: rectangle}
 L: "curl localhost:9200/_cluster/health\nCheck if disk is full" {shape: rectangle}
 M: "ssh -v dcnm_mgmt@switch-ip show version\nsnmpget -v3 switch-ip sysDescr.0" {shape: rectangle}
 N: "psql -U postgres pmdb\nSELECT count FROM pmdata; check retention" {shape: rectangle}
-O: "time curl REST /rest/inventory/switches\nSELECT pid,duration,query FROM pg_stat_activity\nWHERE state != idle" {shape: rectangle}
+O: "SELECT pid,duration,query FROM pg_stat_activity\nWHERE state != idle" {shape: rectangle}
 P: "psql -U postgres\nSELECT now(" {shape: rectangle}
 Q: "curl localhost:9200/_cluster/health?pretty\nCheck status=red or yellow unassigned shards" {shape: rectangle}
 R: "Collect DCNM support bundle\ncollect-support-bundle.sh" {shape: rectangle}
@@ -104,21 +104,13 @@ step_6_check_ha_replication_status -> resolution
 ssh root@dcnm-dc1.corp.example.com
 
 # Check all DCNM application services
-appmgr status
+appmgr status all
 # Expected: all services showing "running" state
 # Problem: any service in "stopped" or "restarting" state
 
 # Check disk space (Elasticsearch fills disk causing cascading failures)
 df -h
 # Expected: all mounts < 80% used; /data often fills first
-
-# Check DCNM REST API health (no auth required)
-curl -sk https://localhost/rest/health | python3 -m json.tool
-# Expected: all components healthy
-
-# Check DCNM database status
-appmgr db-status
-# Expected: all databases connected
 
 # Check ports are listening
 netstat -tlnp | grep -E "443|5432|9200"
@@ -127,105 +119,21 @@ netstat -tlnp | grep -E "443|5432|9200"
 
 
 ```text title="Expected output"
-root@dcnm-dc1:~# appmgr status
-Service                    Status      PID
-dcnm-server               running     4821
-dcnm-web                  running     4923
-dcnm-db                   running     5104
-elasticsearch             running     5287
-kafka                     running     5401
-root@dcnm-dc1:~# df -h
-Filesystem      Size  Used Avail Use% Mounted on
-/dev/sda1        50G   12G   38G  24% /
-/dev/sda2       200G  168G   32G  84% /data
-/dev/sda3       100G   45G   55G  45% /var
-root@dcnm-dc1:~# curl -sk https://localhost/rest/health | python3 -m json.tool
-{
-  "status": "UP",
-  "components": {
-    "db": "UP",
-    "elasticsearch": "UP",
-    "kafka": "UP"
-  },
-  "timestamp": "2024-01-15T14:32:18Z"
-}
-root@dcnm-dc1:~# appmgr db-status
-PostgreSQL: connected (v12.8)
-Elasticsearch: connected (v7.10.2)
-root@dcnm-dc1:~# netstat -tlnp | grep -E "443|5432|9200"
-tcp        0      0 0.0.0.0:443             0.0.0.0:*               LISTEN      4923/dcnm-web
-tcp        0      0 127.0.0.1:5432         0.0.0.0:*               LISTEN      5104/postgres
-tcp        0      0 0.0.0.0:9200            0.0.0.0:*               LISTEN      5287/java
+Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/managing_applications_after_dcnm_deployment.html
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `appmgr: command not found` | SSH as root and source the DCNM environment with `source /opt/dcnm/bin/env.sh` or verify DCNM is installed in `/opt/dcnm`. |
-    | `curl: (7) Failed to connect to localhost port 443: Connection refused` | Restart the DCNM web service with `appmgr restart dcnm-web` and wait 30 seconds for the API to become available. |
-    | `Filesystem /data is 95% full` | Delete old DCNM logs and snapshots with `appmgr cleanup-logs --older-than 30d` or expand the `/data` partition immediately to prevent database corruption. |
 ---
 
 ## Step 2 — Authenticate and check REST API
 
-```bash
-# Get DCNM API session cookie
-DCNM_HOST="https://dcnm-dc1.corp.example.com"
-curl -sk -c dcnm-cookie.txt -X POST "$DCNM_HOST/rest/logon" \
-  -H "Content-Type: application/json" \
-  -d '{"expirationTime":600000}' \
-  -u admin:<password> | python3 -m json.tool
-# Expected: token in response body; cookie saved to dcnm-cookie.txt
+The old examples here weren't reliable. Their login check passed **even when the login failed**, and they turned off certificate checks. Cisco's [REST guide for DCNM 10.3(1)](https://developer.cisco.com/docs/data-center-network-manager/10-3-1/) uses a `DCNM-Token` header, not cookies. If you still need the API, check the API docs for your version. Otherwise, use the new API when you move to NDFC.
 
-# Get inventory of all switches
-curl -sk -b dcnm-cookie.txt "$DCNM_HOST/rest/inventory/switches" \
-  | python3 -c "
-import json,sys
-for sw in json.load(sys.stdin):
-    print(sw.get('ipAddress',''), '|', sw.get('logicalName',''), '|', sw.get('managementState',''))
-"
-# Expected: managementState = manageable or managed for all switches
+To find a switch again, use the discovery pages in the DCNM web interface.
 
-# Measure REST API response time (baseline < 3 seconds for < 200 switches)
-time curl -sk -b dcnm-cookie.txt "$DCNM_HOST/rest/inventory/switches" > /dev/null
-
-# Trigger manual rediscovery for a specific switch
-curl -sk -b dcnm-cookie.txt -X POST \
-  "$DCNM_HOST/rest/san/fabric/rediscover" \
-  -H "Content-Type: application/json" \
-  -d '{"fabricName": "DC1-FABRIC-A", "rediscoverAll": false,
-       "switchSerialNumbers": ["<serialNumber>"]}'
-```
-
-
-```text title="Expected output"
-{
-  "Dcnm-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImlhdCI6MTcwOTMwMTIwMH0.abc123xyz",
-  "status": "success"
-}
-10.48.12.45 | leaf-dc1-01 | managed
-10.48.12.46 | leaf-dc1-02 | managed
-10.48.12.50 | spine-dc1-01 | manageable
-10.48.12.51 | spine-dc1-02 | managed
-...
-
-real	0m2.347s
-user	0m0.156s
-sys	0m0.089s
-
-{
-  "status": "success",
-  "message": "Rediscovery initiated for fabric DC1-FABRIC-A",
-  "jobId": "JOB-2024-03-01-00847"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification (already present in example; verify DCNM_HOST URL is correct). |
-    | `jq: parse error: Invalid JSON text at line 1` | Ensure the logon endpoint returns valid JSON; check DCNM credentials and that the API service is responding with `curl -sk -v` to inspect headers. |
-    | `error: 401 Unauthorized` | Verify dcnm-cookie.txt exists and contains valid session cookie by checking `cat dcnm-cookie.txt` immediately after logon step. |
 ---
 
 ## Step 3 — Check PostgreSQL database health
@@ -342,7 +250,7 @@ pmdb=> \q
 
 ```bash
 # Test SSH from DCNM to a managed switch
-ssh -v -o ConnectTimeout=10 -o StrictHostKeyChecking=no \
+ssh -v -o ConnectTimeout=10 -o StrictHostKeyChecking=yes \
   dcnm_mgmt@<switch-ip> 'show version brief' 2>&1
 # Expected: MDS or NX-OS version string; failure = SSH auth or connectivity issue
 
@@ -584,8 +492,6 @@ show-tech-mds-fab1-sw01-20240315.txt                  100%  156MB   5.1MB/s   02
 
 ## Verify resolution
 
-- `appmgr status` shows all services running
-- `curl -sk https://localhost/rest/health` returns all components healthy
+- `appmgr status all` shows every service running
 - `grep <switch-ip> /var/log/dcnm/discovery.log | tail -5` shows successful discovery
-- `time curl -sk -b dcnm-cookie.txt $DCNM_HOST/rest/inventory/switches` completes in < 5 seconds
 - `curl localhost:9200/_cluster/health` returns `"status":"green"` for Elasticsearch

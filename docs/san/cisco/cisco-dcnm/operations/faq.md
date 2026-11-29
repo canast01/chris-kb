@@ -17,7 +17,7 @@ Common questions about Cisco DCNM operations, configuration, and troubleshooting
 ## General
 
 **Q: What DCNM version is recommended?**
-A: Cisco DCNM 11.5(x) is the last release before NDFC (Nexus Dashboard Fabric Controller). New deployments should use NDFC 12.x. Check DCNM version via Web UI → Settings → About.
+A: None. Cisco support for DCNM 11.5 [ended on April 30, 2026](https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html). Plan a move to Nexus Dashboard Fabric Controller (NDFC). Check which versions work with your switches first.
 
 **Q: How do I check the current Cisco DCNM version?**
 A: `show version  # on DCNM CLI`

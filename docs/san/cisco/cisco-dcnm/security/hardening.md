@@ -26,7 +26,7 @@ usermod -L dcnm   # lock (disable password login)
 ```text title="Expected output"
 root@dcnm-dc1.corp.example.com's password: 
 Last login: Wed Mar 13 14:22:18 2024 from 10.45.12.89
-Welcome to Cisco DCNM 12.1.3
+Welcome to Cisco DCNM
 dcnm-dc1:~# passwd root
 Changing password for user root.
 New password: 

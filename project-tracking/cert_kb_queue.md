@@ -7234,7 +7234,17 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     was not tested**. Follow-up: "Applies to" labels (23 say FOS 9.x); log paths and
     service names; keytool/cacerts steps in security/authentication; other web
     interface menu names; ports and architecture (Podman); sample output; SVG text.
-- [ ] san/cisco/cisco-dcnm
+- [x] san/cisco/cisco-dcnm
+  - B1 (2026-11-29): targeted review. Added end-of-support warnings (11.5: 2026-04-30;
+    11.0-11.4: 2025-10-31) on 5 pages and corrected "DCNM 12" (it is NDFC, released in
+    2021). Replaced a restore that dropped databases before checking the backup, pg_dumpall
+    backups that could hide failures, the zone export that deleted good files, the
+    login check that always passed, the text-based firmware check, and API examples
+    with no certificate checks. Uses appmgr backup and switch commands instead. Encryption
+    steps tested with fakes; **nothing run on a real DCNM server or switch**.
+    Follow-up: end-of-support warnings on the other pages; "Applies to" labels;
+    dcnm-server and keystore steps; database queries, log paths and ports; other
+    sample output; move NDFC content to san/cisco/nexus-dashboard; SVG text.
 - [ ] san/cisco/mds
 - [ ] san/cisco/nexus-dashboard
 - [ ] security/certificates

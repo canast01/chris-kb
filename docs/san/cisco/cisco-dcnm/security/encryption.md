@@ -91,40 +91,27 @@ notAfter=Dec 15 09:47:32 2026 GMT
     | `unable to load certificate` | Verify the dcnm.crt file path is correct and the certificate was successfully returned from the CA before running the pkcs12 command. |
     | `Keystore was tampered with, or password was incorrect` | Ensure the deststorepass value matches the actual DCNM keystore password and that the keystore file has not been corrupted. |
     | `Connection refused` | Wait 30-60 seconds after the restart command completes for DCNM to fully initialize before running the verification command. |
+Make the backup with Cisco's `appmgr backup` first. Then encrypt the finished file:
+
 ```bash
-# Encrypt backup with GPG
-pg_dumpall -U postgres | gzip | \
-  gpg --batch --yes --passphrase-file /root/.dcnm-backup-pass \
-  --symmetric --cipher-algo AES256 \
-  -o /var/backup/dcnm/dcnm-db-$(date +%Y%m%d).sql.gz.gpg
-
-# Transfer encrypted backup
-scp /var/backup/dcnm/dcnm-db-$(date +%Y%m%d).sql.gz.gpg \
-    bkp@backup-server.corp.example.com:/backups/dcnm/
-
-# Decrypt (on restore)
-gpg --batch --passphrase-file /root/.dcnm-backup-pass \
-  --decrypt dcnm-db-20260506.sql.gz.gpg | gunzip | psql -U postgres
+( set -euo pipefail
+BACKUP="<backup-file>"
+RECIPIENT="<backup-key-id>"    # keep the private key on another system
+[ -s "$BACKUP" ]
+[ ! -e "$BACKUP.gpg" ]
+sha256sum "$BACKUP" > "$BACKUP.sha256"
+gpg --encrypt --recipient "$RECIPIENT" --output "$BACKUP.gpg" "$BACKUP"
+[ -s "$BACKUP.gpg" ]
+echo "Encrypted: $BACKUP.gpg"
+)
 ```
 
 ```text title="Expected output"
-pg_dumpall: connecting to database "postgres" on "localhost" via the default socket
-pg_dumpall: dumping database "postgres"
-pg_dumpall: dumping database "dcnm"
-pg_dumpall: dumping database "template1"
-dcnm-db-20260506.sql.gz.gpg                                    100%  2847MB   45.2MB/s   01:03
-dcnm-db-20260506.sql.gz.gpg                                    100%  2847MB   45.2MB/s   01:03
-gpg: AES256 encrypted data
-gpg: encrypted with 1 passphrase
-psql: connecting to database "postgres" on "localhost" via the default socket
+Output varies. See: https://www.gnupg.org/documentation/manuals/gnupg/Operational-GPG-Commands.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `gpg: error reading passphrase from file '/root/.dcnm-backup-pass': No such file or directory` | Create the passphrase file with `echo "your-passphrase" > /root/.dcnm-backup-pass && chmod 600 /root/.dcnm-backup-pass`. |
-    | `Permission denied (publickey,password).` | Verify SSH key authentication is configured for the bkp user or add password authentication with `ssh-keyscan backup-server.corp.example.com >> ~/.ssh/known_hosts`. |
-    | `psql: error: FATAL: Ident authentication failed for user "postgres"` | Ensure the postgres user can authenticate locally by checking `/var/lib/pgsql/data/pg_hba.conf` allows local connections with md5 or trust authentication. |
+Copy both new files to another server. On the system that has the private key, decrypt a copy and compare its checksum. Don't delete the original until that works. Don't pipe a backup straight into `gzip` or `gpg` without `pipefail`: a failed backup can look like it worked.
+
 ```bash
 # Check DCNM certificate expiry
 openssl s_client -connect dcnm-dc1.corp.example.com:443 \

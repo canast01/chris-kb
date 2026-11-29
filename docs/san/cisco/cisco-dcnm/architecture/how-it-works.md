@@ -41,7 +41,7 @@ DCNM -> ADM: Zone membership update
 
 ## Overview
 
-Cisco Data Center Network Manager (DCNM) is Cisco's SAN and LAN management platform for Cisco MDS 9000 Fibre Channel switches. DCNM 11.x is the last standalone appliance release. Starting with version 12.0 (2022), DCNM was renamed **Nexus Dashboard Fabric Controller (NDFC)** and runs as an application on the Cisco Nexus Dashboard platform.
+Cisco Data Center Network Manager (DCNM) is Cisco's SAN and LAN management platform for Cisco MDS 9000 Fibre Channel switches. DCNM 11.x is the last standalone appliance release. Starting with version 12 (2021), DCNM was renamed **Nexus Dashboard Fabric Controller (NDFC)** and runs as an application on the Cisco Nexus Dashboard platform.
 
 ## Deployment Models
 
@@ -93,7 +93,7 @@ Multiple DCNM instances managing separate fabrics, federated under a single logi
 | OVA or ISO deployment | ND cluster + NDFC app install |
 | Standalone HA (2-node) | 3 or 5-node ND cluster |
 | Limited multi-site | Native multi-site via ND |
-| EoL announced | Active development |
+| **Support ended 2026-04-30** | Check Cisco for supported releases |
 
 Migration from DCNM 11.x to NDFC requires re-deploying ND and re-discovering managed switches. Zone databases and device aliases can be exported and re-imported into NDFC.
 
