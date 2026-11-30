@@ -9626,7 +9626,7 @@ your version.</p>
 </table>
 </div>
 <h2 id="perform-a-planned-failover-failover">Perform a Planned Failover (Failover)<a class="headerlink" href="#perform-a-planned-failover-failover" title="Permanent link">&para;</a></h2>
-<p><code>symrdf -sid &lt;sid&gt; -rdfg &lt;group&gt; failover</code> — suspends writes to R1, finalizes R2, makes R2 read-write. Used for planned maintenance.</p>
+<p><strong>Failover might not block R1 if its array isn't working.</strong> There's no command to copy here. Follow the <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a>.</p>
 <div class="admonition danger">
 <p class="admonition-title">SRDF command removed</p>
 <p>It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
@@ -9640,14 +9640,14 @@ your version.</p>
 <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for your version</strong> instead.</p>
 </div>
 <h2 id="fail-back-after-recovery">Fail Back After Recovery<a class="headerlink" href="#fail-back-after-recovery" title="Permanent link">&para;</a></h2>
-<p><code>symrdf -sid &lt;sid&gt; -rdfg &lt;group&gt; failback</code> — re-synchronizes from R2 back to R1 and resumes normal synchronous replication.</p>
+<p><strong>The wrong copy direction can destroy the newest data.</strong> There's no command to copy here. Follow the <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a>.</p>
 <div class="admonition danger">
 <p class="admonition-title">SRDF command removed</p>
 <p>It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
 <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for your version</strong> instead.</p>
 </div>
 <h2 id="suspend-replication-planned-maintenance">Suspend Replication (Planned Maintenance)<a class="headerlink" href="#suspend-replication-planned-maintenance" title="Permanent link">&para;</a></h2>
-<p><code>symrdf -sid &lt;sid&gt; -rdfg &lt;group&gt; suspend</code> — temporarily halts replication while keeping pairs intact. Resume with <code>symrdf resume</code>.</p>
+<p>While replication is suspended, <strong>R2 falls further behind if R1 keeps changing</strong>. There's no command to copy here. Follow the <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a>.</p>
 <div class="admonition danger">
 <p class="admonition-title">SRDF command removed</p>
 <p>It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
@@ -9693,14 +9693,14 @@ your version.</p>
 </table>
 </div>
 <h2 id="add-devices-to-an-existing-srdfs-group">Add Devices to an Existing SRDF/S Group<a class="headerlink" href="#add-devices-to-an-existing-srdfs-group" title="Permanent link">&para;</a></h2>
-<p><code>symrdf addpair -sid &lt;source-sid&gt; -rdfg &lt;group&gt; -dev &lt;new-R1-devices&gt; -remote_dev &lt;new-R2-devices&gt;</code> then <code>symrdf establish</code> for the new pairs.</p>
+<p>A new pair's first copy can <strong>erase its target</strong>. <code>addpair</code> isn't in Dell's 10.4 SRDF guide. Follow the <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a>.</p>
 <div class="admonition danger">
 <p class="admonition-title">SRDF command removed</p>
 <p>It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
 <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for your version</strong> instead.</p>
 </div>
 <h2 id="remove-devices-from-srdfs-group">Remove Devices from SRDF/S Group<a class="headerlink" href="#remove-devices-from-srdfs-group" title="Permanent link">&para;</a></h2>
-<p><code>symrdf deletepair -sid &lt;sid&gt; -rdfg &lt;group&gt; -dev &lt;devices&gt;</code> — removes pair relationship. Data on R2 becomes independent.</p>
+<p>This <strong>stops protecting those devices</strong>, and doesn't show which copy has the right data. Get the app owners' approval, then follow the <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a>.</p>
 <div class="admonition danger">
 <p class="admonition-title">SRDF command removed</p>
 <p>It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
@@ -9776,7 +9776,7 @@ your version.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 08:12:54 UTC"><span class="timeago" datetime="2026-11-30T08:12:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 08:12:54 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 09:27:39 UTC"><span class="timeago" datetime="2026-11-30T09:27:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 09:27:39 UTC">2026-11-30</span>
   </span>
 
     

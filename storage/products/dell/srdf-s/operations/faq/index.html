@@ -9114,22 +9114,22 @@ A: <code>symrdf -g &lt;rdf_group&gt; query</code></p>
 <p><strong>Q: What is the maximum recommended RTT for SRDF/S and when should SRDF/A be used instead?</strong>
 A: SRDF/S requires RTT &lt; 10ms for acceptable host I/O latency (every write waits for R2 acknowledgement). For RTT &gt; 10ms, use SRDF/A (asynchronous) instead. Use <code>ping -c 100 &lt;R2-ip&gt;</code> to measure RTT.</p>
 <p><strong>Q: How do I enable SRDF/S Adaptive Copy mode for planned maintenance?</strong>
-A: Switch to Adaptive Copy: <code>symrdf -g &lt;rdf_group&gt; set mode adaptivecopy</code>. This allows R2 to fall slightly behind R1 during heavy write activity. Switch back to Synchronous: <code>symrdf -g &lt;rdf_group&gt; set mode sync</code> when complete.</p>
+A: <strong>Don't use it just to avoid a delay.</strong> Dell says adaptive copy disk mode can't fully protect against data loss, and R2 might not have a dependent-write consistent copy. Dell recommends it for the bulk of a copy, then switching to synchronous mode. Get help from Dell Support.</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
 <p><strong>Q: How do I suspend SRDF/S for array maintenance without data loss?</strong>
-A: Switch to SRDF/A mode temporarily: <code>symrdf -g &lt;rdf_group&gt; set mode async</code>. Perform maintenance. Switch back: <code>symrdf -g &lt;rdf_group&gt; set mode sync</code>. Verify synchronisation before switching back.</p>
+A: <strong>Switching to async doesn't prevent data loss.</strong> R2 is then normally behind R1. Suspending also leaves R2 behind if R1 keeps changing. Agree the risk with the app owners, and follow Dell's steps for your exact change.</p>
 <p><strong>Q: What is the correct procedure to add new volumes to an SRDF/S group?</strong>
-A: Create the R2 device on the target array. Add pair to the RDF group: <code>symrdf -g &lt;rdf_group&gt; addpair -dev &lt;devid&gt; -rdfg &lt;rdf_group&gt; -type sync</code>. Monitor initial copy with <code>symrdf -g &lt;rdf_group&gt; query</code>.</p>
+A: A new pair's first copy can <strong>erase its target</strong>. Prove that R2 has no data you need, then follow the <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide. <code>addpair</code> isn't in Dell's 10.4 SRDF guide.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <p><strong>Q: SRDF/S shows 'R2 Not Ready'. What does it mean?</strong>
-A: The R2 volume is not accepting host I/O (expected in normal operation — R2 is write-protected). If this appears during a failover scenario, run <code>symrdf -g &lt;rdf_group&gt; failover</code> to make R2 read/write. Do not force-write to R2 without failing over.</p>
+A: <strong>Don't fail over because of this status alone.</strong> Check both arrays, the full pair state, the hosts and which copy has the right data. Then follow the <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a>.</p>
 <p><strong>Q: SRDF/S is adding significant write latency — where do I start?</strong>
 A: Measure RTT to the R2 array (<code>ping</code>). SRDF/S adds approximately 2x RTT to every write. If RTT is &gt;5ms, consider switching to SRDF/A. Check RDF port utilisation — congested ports increase latency. Review WAN QoS configuration.</p>
 <h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
 <p><strong>Q: How often should I back up SRDF/S RDF group configuration?</strong>
-A: Weekly SYMCLI export. The R2 array itself serves as a synchronous copy — it is both the DR target and effectively a real-time backup for recent changes. Supplement with application-consistent snapshots on R2.</p>
+A: Keep a protected record of the setup, and update it after each change. <strong>R2 isn't a backup.</strong> It can copy deleted or damaged data. Keep a separate, tested backup.</p>
 <p><strong>Q: How do I perform a planned failover to the SRDF/S replica site?</strong>
-A: 1) Quiesce applications. 2) <code>symrdf -g &lt;rdf_group&gt; failover</code>. 3) Mount R2 volumes on target hosts. 4) Start applications on target site. For failback: <code>symrdf -g &lt;rdf_group&gt; failback</code> after re-synchronisation.</p>
+A: Follow the <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for your setup. Failover <strong>might not block R1</strong> if its array isn't working, and a failback in the <strong>wrong direction can destroy the newest data</strong>.</p>
 <h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../">Dell SRDF/S (Synchronous Replication) Operations</a></li>
@@ -9157,7 +9157,7 @@ A: 1) Quiesce applications. 2) <code>symrdf -g &lt;rdf_group&gt; failover</code>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 08:12:54 UTC"><span class="timeago" datetime="2026-11-30T08:12:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 08:12:54 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 09:27:39 UTC"><span class="timeago" datetime="2026-11-30T09:27:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 09:27:39 UTC">2026-11-30</span>
   </span>
 
     
