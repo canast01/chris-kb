@@ -319,8 +319,8 @@ Symmetrix ID: 000296802152
     | Error | Fix |
     |---|---|
     | `RDFG 10 not found` | Verify the RDFG number exists with `symrdf list` and confirm it matches your configuration. |
-    | `RDF Link: RF-1A (Offline)` | Check physical RDF cable connections and run `symrdf -g 10 check` to diagnose link failures. |
-    | `Pair State: Out-of-Sync` | Resume replication with `symrdf -g 10 resume` after verifying no data corruption occurred. |
+    | `RDF Link: RF-1A (Offline)` | Check every path and both arrays, and contact Dell Support. **Don't resume or resync to test the link.** |
+    | `Pair State: Out-of-Sync` | **Don't resume or resync yet.** Check both arrays, which copy has the right data and the copy direction. Protect R2, then follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change). |
 ---
 
 ## Health Check Summary Table
@@ -544,7 +544,7 @@ OLPAIRS Consistency: Maintained
 
 - **Validation script shows false positives during scheduled snapshots**: TimeFinder/SnapVX operations on R1 devices can briefly increase track counts. Schedule validation runs outside snapshot windows.
 - **Device count mismatch between arrays**: If R1 and R2 show different device counts, the RDFG was likely modified on one array without the corresponding change on the other. Open a Dell support case immediately — do not attempt manual corrections.
-- **SRDF mode shows "Adaptive Copy" instead of "Synchronous"**: This indicates the array temporarily switched to adaptive copy mode due to link congestion. Review link utilization history and correct mode with `symrdf -g <rdfg> -type S set mode synchronous`.
+- **SRDF mode shows "Adaptive Copy" instead of "Synchronous"**: find out who or what changed it. Dell says adaptive copy disk mode can't fully protect against data loss. **Don't change the mode until you've checked both arrays** and have an approved plan.
 - **Pairs are suspended after a disaster recovery test**: **don't resume them yet.** Check both arrays, the test cleanup, which copy has the right data and the copy direction. Then follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change).
 
 ---

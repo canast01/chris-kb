@@ -53,15 +53,15 @@ FC zoning between R1 SRDF ports and R2 SRDF ports — each director port on sour
 
 ## Create the SRDF/S Group
 
-`symrdf createpair -sid <source-sid> -rdfg <group-num> -rdfgtype synchronous -remote_sid <target-sid>`
+**This step can affect data, so there's no command to copy here.** Check every source, target and copy direction. Then follow Dell's guide and the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change).
 
 ## Add Devices
 
-`symrdf addpair -sid <source-sid> -rdfg <group-num> -dev <R1-devices> -remote_dev <R2-devices>`
+**Don't use `addpair` from old pages.** It isn't in Dell's 10.4 SRDF guide. Check every device's array, ID, size, WWN and host.
 
 ## Establish Synchronous Replication
 
-`symrdf -sid <source-sid> -rdfg <group-num> establish` — full initial copy; all writes to R1 must be acknowledged by R2 before returning to host.
+**A full establish copies R1 over R2.** First, prove that R2 has no data you need. Then get approval, and follow Dell's guide and the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change).
 
 ## Verify Synchronization
 

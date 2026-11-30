@@ -132,8 +132,8 @@ Device  R1_State  R2_State        Pair_State    Link_State  Mode
     | `Error: Invalid RDFG number <rdfg-number>` | Confirm the RDFG exists by running `symrdf -sid <SID> list -rdfg all` first. |
 **Decision flow:**
 - `Synchronized / Consistent` but hosts see high latency → measure RTT (Step 2)
-- `Partitioned` → network link between sites was interrupted; fix network first, then `symrdf establish` to re-sync
-- `Suspended` → check who suspended and why; resume only after confirming data is consistent
+- `Partitioned` → Solutions Enabler can't reach the remote array on that path, or there's a half pair or duplicate pair. **Don't run `establish`, resume or resync.** Check both arrays and protect every copy. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change), and contact Dell Support
+- `Suspended` → **don't resume it yet.** Find out why. R2 falls behind if R1 keeps changing, so protect a consistent R2 copy before any resync. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change)
 - `Not Synchronized` → RF port or link issue; proceed to Step 4
 
 ---

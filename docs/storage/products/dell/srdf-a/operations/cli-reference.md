@@ -57,7 +57,10 @@ healthy.
 
 ## Check a Pair's Status
 
-- For a device group, `verify -synchronized` checks whether **any** device is synchronized.
+- With **one** state, `verify` says `All devices`, `Not All devices` or `None of the devices`.
+  Only **`All devices`** means every device **in that group** is in that state.
+- With **several** states, **each device can be in any of them**. If you include
+  `-suspended`, it can say `All devices` when every device is suspended.
 - `verify -consistent` can miss changes that R1 still needs from R2.
 - `verify -consistent -noinvalids` also checks for invalid tracks on R1 and R2.
 

@@ -50,14 +50,14 @@ failover -> resolution
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
 | Production I/O latency elevated during peak load | PowerMax | WAN latency spike above 5ms RTT causes SRDF/S write to delay production commit | Check WAN RTT: `symrdf -g <dg> query` for estimated link latency; contact WAN provider | N/A |
-| SRDF/S pair `Suspended` | PowerMax | WAN link lost; PowerMax suspended replication to protect production | Restore WAN link; resume: `symrdf -g <dg> resume` | N/A |
+| SRDF/S pair `Suspended` | PowerMax | Someone may have suspended it, or there may be a link or array problem | **Don't resume it just because the link works again.** Check both arrays and protect R2, then follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) | N/A |
 
 ## Failover
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
 | Planned failover fails: `R1 devices still accessible` | PowerMax | Source site not fenced; both sites trying to own devices | Confirm source site is fenced from SAN fabric before issuing failover | N/A |
-| Post-failover applications report read errors | PowerMax | Residual writes in flight at failover moment | Investigate with application team; SRDF/S guarantees consistency — I/O errors are application layer | N/A |
+| Post-failover applications report read errors | PowerMax | There are several possible causes. **SRDF/S doesn't prove that the app's data is good** | Stop and protect every copy. Check the hosts, paths, arrays and app. Contact Dell Support | N/A |
 
 ## See also
 

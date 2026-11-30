@@ -34,20 +34,20 @@ A: `symrdf -g <rdf_group> query`
 A: SRDF/S requires RTT < 10ms for acceptable host I/O latency (every write waits for R2 acknowledgement). For RTT > 10ms, use SRDF/A (asynchronous) instead. Use `ping -c 100 <R2-ip>` to measure RTT.
 
 **Q: How do I enable SRDF/S Adaptive Copy mode for planned maintenance?**
-A: Switch to Adaptive Copy: `symrdf -g <rdf_group> set mode adaptivecopy`. This allows R2 to fall slightly behind R1 during heavy write activity. Switch back to Synchronous: `symrdf -g <rdf_group> set mode sync` when complete.
+A: **Don't use it just to avoid a delay.** Dell says adaptive copy disk mode can't fully protect against data loss, and R2 might not have a dependent-write consistent copy. Dell recommends it for the bulk of a copy, then switching to synchronous mode. Get help from Dell Support.
 
 ## Operations
 
 **Q: How do I suspend SRDF/S for array maintenance without data loss?**
-A: Switch to SRDF/A mode temporarily: `symrdf -g <rdf_group> set mode async`. Perform maintenance. Switch back: `symrdf -g <rdf_group> set mode sync`. Verify synchronisation before switching back.
+A: **Switching to async doesn't prevent data loss.** R2 is then normally behind R1. Suspending also leaves R2 behind if R1 keeps changing. Agree the risk with the app owners, and follow Dell's steps for your exact change.
 
 **Q: What is the correct procedure to add new volumes to an SRDF/S group?**
-A: Create the R2 device on the target array. Add pair to the RDF group: `symrdf -g <rdf_group> addpair -dev <devid> -rdfg <rdf_group> -type sync`. Monitor initial copy with `symrdf -g <rdf_group> query`.
+A: A new pair's first copy can **erase its target**. Prove that R2 has no data you need, then follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide. `addpair` isn't in Dell's 10.4 SRDF guide.
 
 ## Troubleshooting
 
 **Q: SRDF/S shows 'R2 Not Ready'. What does it mean?**
-A: The R2 volume is not accepting host I/O (expected in normal operation — R2 is write-protected). If this appears during a failover scenario, run `symrdf -g <rdf_group> failover` to make R2 read/write. Do not force-write to R2 without failing over.
+A: **Don't fail over because of this status alone.** Check both arrays, the full pair state, the hosts and which copy has the right data. Then follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change).
 
 **Q: SRDF/S is adding significant write latency — where do I start?**
 A: Measure RTT to the R2 array (`ping`). SRDF/S adds approximately 2x RTT to every write. If RTT is >5ms, consider switching to SRDF/A. Check RDF port utilisation — congested ports increase latency. Review WAN QoS configuration.
@@ -55,10 +55,10 @@ A: Measure RTT to the R2 array (`ping`). SRDF/S adds approximately 2x RTT to eve
 ## Backup and Recovery
 
 **Q: How often should I back up SRDF/S RDF group configuration?**
-A: Weekly SYMCLI export. The R2 array itself serves as a synchronous copy — it is both the DR target and effectively a real-time backup for recent changes. Supplement with application-consistent snapshots on R2.
+A: Keep a protected record of the setup, and update it after each change. **R2 isn't a backup.** It can copy deleted or damaged data. Keep a separate, tested backup.
 
 **Q: How do I perform a planned failover to the SRDF/S replica site?**
-A: 1) Quiesce applications. 2) `symrdf -g <rdf_group> failover`. 3) Mount R2 volumes on target hosts. 4) Start applications on target site. For failback: `symrdf -g <rdf_group> failback` after re-synchronisation.
+A: Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your setup. Failover **might not block R1** if its array isn't working, and a failback in the **wrong direction can destroy the newest data**.
 
 ## See Also
 

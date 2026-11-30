@@ -94,12 +94,15 @@ guide. The script's logic was tested with a fake `symrdf` command, **not on real
 
 | Check | What Dell's guide says |
 |---|---|
-| `verify -synchronized` for a device group | Checks whether **any** device is synchronized |
+| `verify` with **one** state | Says `All devices`, `Not All devices` or `None of the devices`. Only **`All devices`** means every device **in that group** is in that state |
+| `verify` with **several** states | **Each device can be in any of them.** If you include `-suspended`, it can say `All devices` when every device is suspended |
 | `verify -consistent` | Can miss changes R1 still needs from R2 |
 | `verify -consistent -noinvalids` | Also checks for invalid tracks on R1 and R2 |
 
-Use the full command and its result rules from Dell's guide. **Don't use one result as proof
-for every pair**, or as approval for a change.
+**Check one state at a time, and read the whole message.** `All devices` doesn't cover missing
+pairs or other groups, and doesn't show which copy has the right data. Compare every pair
+with your approved list. **Don't use it as approval for a change.** Get the full command and
+return codes from Dell's guides.
 
 ## If You Find a Problem
 

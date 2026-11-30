@@ -51,8 +51,10 @@ safety advice.
 3. **Don't rely on `Consistent` alone.** It can miss changes that R1 still needs from R2.
    Check invalid tracks on **both sides** too. Dell's check for this uses `verify` with
    `-consistent -noinvalids`. Use the full command in Dell's guide.
-4. **Don't treat a group check as proof for every pair.** For device groups, Dell says
-   `verify -synchronized` checks whether **any** device is synchronized.
+4. With `verify`, **check one state at a time and read the whole message**. Only
+   `All devices` means every device **in that group** is in that state. It doesn't cover
+   missing pairs or other groups. With several states, **each device can be in any of
+   them**.
 5. Check which hosts can write to each copy, and have the app owners check their data.
 6. Before any change, follow the [SRDF safety steps](procedures.md#before-any-srdf-change).
    **A clean check doesn't prove that a failover, restore or failback is safe.**

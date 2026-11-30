@@ -395,7 +395,7 @@ Verification completed successfully.
     | `RDF Link Status: FAILED` | Check physical network connectivity between directors, verify SRDF licensing is active, and confirm the remote array is reachable with `symrdf -sid <sid> -rdfg <group> query`. |
 ## Perform a Planned Failover (Failover)
 
-`symrdf -sid <sid> -rdfg <group> failover` — suspends writes to R1, finalizes R2, makes R2 read-write. Used for planned maintenance.
+**Failover might not block R1 if its array isn't working.** There's no command to copy here. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change).
 
 !!! danger "SRDF command removed"
     It could overwrite the newest data, let both sites write, or stop replication. **Use the
@@ -411,7 +411,7 @@ Verification completed successfully.
 
 ## Fail Back After Recovery
 
-`symrdf -sid <sid> -rdfg <group> failback` — re-synchronizes from R2 back to R1 and resumes normal synchronous replication.
+**The wrong copy direction can destroy the newest data.** There's no command to copy here. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change).
 
 !!! danger "SRDF command removed"
     It could overwrite the newest data, let both sites write, or stop replication. **Use the
@@ -419,7 +419,7 @@ Verification completed successfully.
 
 ## Suspend Replication (Planned Maintenance)
 
-`symrdf -sid <sid> -rdfg <group> suspend` — temporarily halts replication while keeping pairs intact. Resume with `symrdf resume`.
+While replication is suspended, **R2 falls further behind if R1 keeps changing**. There's no command to copy here. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change).
 
 !!! danger "SRDF command removed"
     It could overwrite the newest data, let both sites write, or stop replication. **Use the
@@ -454,7 +454,7 @@ Bias State: Active
     | `RDF Group <group> not found` | Confirm the RDF group number exists on the array; list valid groups with `symrdf -sid <sid> list`. |
 ## Add Devices to an Existing SRDF/S Group
 
-`symrdf addpair -sid <source-sid> -rdfg <group> -dev <new-R1-devices> -remote_dev <new-R2-devices>` then `symrdf establish` for the new pairs.
+A new pair's first copy can **erase its target**. `addpair` isn't in Dell's 10.4 SRDF guide. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change).
 
 !!! danger "SRDF command removed"
     It could overwrite the newest data, let both sites write, or stop replication. **Use the
@@ -462,7 +462,7 @@ Bias State: Active
 
 ## Remove Devices from SRDF/S Group
 
-`symrdf deletepair -sid <sid> -rdfg <group> -dev <devices>` — removes pair relationship. Data on R2 becomes independent.
+This **stops protecting those devices**, and doesn't show which copy has the right data. Get the app owners' approval, then follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change).
 
 !!! danger "SRDF command removed"
     It could overwrite the newest data, let both sites write, or stop replication. **Use the

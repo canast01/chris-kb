@@ -53,11 +53,11 @@ Steps for planned maintenance on a PowerMax array — applies to firmware upgrad
 
 1. Notify application owners and confirm the maintenance window; record the start and end time
 2. Take a full SnapVX snapshot of all production storage groups: `symsnap -sid XXXX create -sg <sg-name> -name maint-pre-$(date +%Y%m%d)`
-3. If the maintenance involves SRDF, confirm the current SRDF state with `symrdf list -sid XXXX` and suspend replication if directed by the change procedure: `symrdf -sid XXXX -rdfg <group> suspend`
+3. If the change affects SRDF, check **every pair on both arrays** and follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change). **Don't suspend replication unless Dell's steps and your approved plan need it**
 4. Quiesce or drain host I/O if the change requires a storage group or masking view modification — coordinate with the application team for a clean I/O halt
 5. Perform the change per the approved runbook (firmware upgrade, configuration change, or hardware swap)
 6. After the change, run `symcfg -sid XXXX show` to confirm all directors and ports returned to a healthy state
-7. If SRDF was suspended, resume and monitor resync: `symrdf -sid XXXX -rdfg <group> resume` then `symrdf list -sid XXXX` until all pairs return to `Synchronized` or `Consistent`
+7. If SRDF was suspended, **don't resume it yet**. Check both arrays, which copy has the right data and the copy direction. Protect a consistent R2 copy before any resync. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change)
 8. Validate host I/O has resumed and confirm application health with application owners before closing the window
 
 ## Post-Change Validation

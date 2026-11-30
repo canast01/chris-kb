@@ -62,8 +62,8 @@ solutions_enabler -> resolution
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| SRDF/S pair shows `Not Ready` | PowerMax | WAN link interruption; SRDF suspended itself | Resume SRDF: `symrdf -g <dev-group> resume`; verify RTT ≤5ms | N/A |
-| SRDF/A journal overflow | PowerMax | Delta changes exceed journal capacity during WAN outage | Expand journal LUN; reduce SRDF/A cycle time; ensure WAN recovery before journal fills | N/A |
+| SRDF/S pair shows `Not Ready` | PowerMax | There are several possible causes | **Don't resume it just because the link works again.** Check both arrays and protect R2, then follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) | N/A |
+| SRDF/A is falling behind | PowerMax | There are several possible causes, including a slow link, more writes, or a cache or DSE problem | Follow the [SRDF/A common issues](../../srdf-a/troubleshooting/common-issues.md#srdfa-is-falling-behind). Dell's SRDF guide doesn't mention an SRDF/A journal | N/A |
 
 ## Unisphere
 
