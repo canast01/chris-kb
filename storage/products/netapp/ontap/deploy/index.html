@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Deploy", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "This guide covers the end-to-end deployment of a NetApp ONTAP cluster — from physical rack-and-stack through cluster initialisation, network...", "dateModified": "2026-11-26", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Deploy", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "This guide covers the end-to-end deployment of a NetApp ONTAP cluster — from physical rack-and-stack through cluster initialisation, network...", "dateModified": "2026-11-30", "datePublished": "2026-06-21"}</script>
   
 
   
@@ -8733,6 +8733,15 @@ This guide covers the end-to-end deployment of a NetApp ONTAP cluster — from p
 <a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>network ping -lif cluster_mgmt -destination 10.10.1.53
 </code></pre></div>
 <h3 id="lun-connectivity-test">LUN Connectivity Test<a class="headerlink" href="#lun-connectivity-test" title="Permanent link">&para;</a></h3>
+<div class="admonition danger">
+<p class="admonition-title">Don't write to a disk to test it</p>
+<p><code>dd</code> can overwrite live data, including the partition table and file system. Don't use
+the old write test. It named <strong><code>/dev/sdb</code></strong>, which may be a disk you already use.</p>
+</div>
+<p>Match the disk's <strong>WWN and size</strong> with the array. Check that <strong>every expected path</strong> works,
+then check the host and array logs. Only test performance on an approved test volume <strong>with
+no data you need</strong>. If the old test was run, <strong>stop using that disk</strong>, don't repair or
+format it, and contact its owner and Support.</p>
 <p>From a Linux host that has been logged into the iSCSI LUN:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="c1"># Discover iSCSI targets:</span>
 <a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>discovery<span class="w"> </span>-t<span class="w"> </span>sendtargets<span class="w"> </span>-p<span class="w"> </span><span class="m">10</span>.10.20.10
@@ -8742,9 +8751,6 @@ This guide covers the end-to-end deployment of a NetApp ONTAP cluster — from p
 <a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a>
 <a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a><span class="c1"># Verify block device appears:</span>
 <a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a>lsblk<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>sd
-<a id="__codelineno-27-9" name="__codelineno-27-9" href="#__codelineno-27-9"></a>
-<a id="__codelineno-27-10" name="__codelineno-27-10" href="#__codelineno-27-10"></a><span class="c1"># Run a basic write test:</span>
-<a id="__codelineno-27-11" name="__codelineno-27-11" href="#__codelineno-27-11"></a>dd<span class="w"> </span><span class="k">if</span><span class="o">=</span>/dev/zero<span class="w"> </span><span class="nv">of</span><span class="o">=</span>/dev/sdb<span class="w"> </span><span class="nv">bs</span><span class="o">=</span>1M<span class="w"> </span><span class="nv">count</span><span class="o">=</span><span class="m">100</span><span class="w"> </span><span class="nv">oflag</span><span class="o">=</span>direct
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>10.10.20.20:3260,1 iqn.1992-08.com.netapp:sn.a1b2c3d4e5f6
 <a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>10.10.20.21:3260,1 iqn.1992-08.com.netapp:sn.a1b2c3d4e5f6
@@ -8753,9 +8759,6 @@ This guide covers the end-to-end deployment of a NetApp ONTAP cluster — from p
 <a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>sda                 8:0    0 100G  0 disk 
 <a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a>sdb                 8:16   0 500G  0 disk 
 <a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a>sdc                 8:32   0 500G  0 disk 
-<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a>100+0 records in
-<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a>100+0 records out
-<a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a>104857600 bytes (105 MB, 100 MiB) copied, 2.847 s, 36.8 MB/s
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8774,10 +8777,6 @@ This guide covers the end-to-end deployment of a NetApp ONTAP cluster — from p
 <tr>
 <td><code>iscsiadm: Cannot login to portal</code></td>
 <td>Check network connectivity to the target portal and ensure iSCSI initiator name is registered on the NetApp array.</td>
-</tr>
-<tr>
-<td><code>dd: failed to open '/dev/sdb': No such file or device</code></td>
-<td>Confirm the iSCSI login succeeded and the block device appeared with <code>lsblk</code> before attempting the write test.</td>
 </tr>
 </tbody>
 </table>
@@ -8897,7 +8896,7 @@ This guide covers the end-to-end deployment of a NetApp ONTAP cluster — from p
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 26, 2026 04:50:39 UTC"><span class="timeago" datetime="2026-11-26T04:50:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 26, 2026 04:50:39 UTC">2026-11-26</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 07:16:39 UTC"><span class="timeago" datetime="2026-11-30T07:16:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 07:16:39 UTC">2026-11-30</span>
   </span>
 
     

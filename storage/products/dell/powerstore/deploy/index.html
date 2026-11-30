@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/storage/products/dell/powerstore/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-07-13", "datePublished": "2026-06-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/storage/products/dell/powerstore/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-30", "datePublished": "2026-06-06"}</script>
   
 
   
@@ -9081,39 +9081,15 @@
 </table>
 </div>
 <ol>
-<li>Run a quick I/O test to confirm no errors:</li>
+<li>Check the disk without writing to it:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>dd<span class="w"> </span><span class="k">if</span><span class="o">=</span>/dev/zero<span class="w"> </span><span class="nv">of</span><span class="o">=</span>/dev/mapper/&lt;mpath_dev&gt;<span class="w"> </span><span class="nv">bs</span><span class="o">=</span>1M<span class="w"> </span><span class="nv">count</span><span class="o">=</span><span class="m">512</span><span class="w"> </span><span class="nv">oflag</span><span class="o">=</span>direct
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>512+0 records in
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>512+0 records out
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>536870912 bytes (537 MB, 512 MiB) copied, 2.847 s, 189 MB/s
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>dd: opening '/dev/mapper/&lt;mpath_dev&gt;': No such file or block device</code></td>
-<td>Verify the multipath device exists with <code>multipath -ll</code> and substitute the actual device name (e.g., <code>mpatha</code>).</td>
-</tr>
-<tr>
-<td><code>dd: writing to '/dev/mapper/&lt;mpath_dev&gt;': Read-only file system</code></td>
-<td>Ensure the device is not write-protected; check with <code>blockdev --getro /dev/mapper/&lt;mpath_dev&gt;</code> and disable read-only mode if needed.</td>
-</tr>
-<tr>
-<td><code>dd: opening '/dev/mapper/&lt;mpath_dev&gt;': Permission denied</code></td>
-<td>Run the command with <code>sudo</code> or as root user.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>!!! danger "Don't write to a disk to test it"
+       <code>dd</code> can overwrite live data, including the partition table and file system. Don't
+       use the old write test.</p>
+<p>Match the disk's <strong>WWN and size</strong> with the array. Check that <strong>every expected path</strong>
+   works, then check the host and array logs. Only test performance on an approved test
+   volume <strong>with no data you need</strong>. If the old test was run, <strong>stop using that disk</strong>,
+   don't repair or format it, and contact its owner and Support.</p>
 <ol>
 <li>Check PowerStore Manager <strong>Monitoring &gt; Performance</strong> — latency should be sub-millisecond for NVMe-based appliances at low queue depth.</li>
 <li>Confirm no active alerts under <strong>Monitoring &gt; Alerts</strong>.</li>
@@ -9154,7 +9130,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 07:16:39 UTC"><span class="timeago" datetime="2026-11-30T07:16:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 07:16:39 UTC">2026-11-30</span>
   </span>
 
     
