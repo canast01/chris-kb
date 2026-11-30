@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Encryption", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Encryption", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -2318,6 +2318,28 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#replace-a-certificate-safely" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Replace a Certificate Safely
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#encrypt-a-backup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Encrypt a Backup
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#before-you-begin" class="md-nav__link">
@@ -7567,140 +7589,67 @@
 <h1 id="cisco-dcnm-encryption">Cisco DCNM — Encryption<a class="headerlink" href="#cisco-dcnm-encryption" title="Permanent link">&para;</a></h1>
 <p><em>Applies to: Cisco MDS / NX-OS</em>
 <img alt="Cisco DCNM — Encryption" src="../../../../../assets/san-cisco-cisco-dcnm-security-encryption.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ssh<span class="w"> </span>root@dcnm-dc1.corp.example.com
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Generate private key and CSR</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>openssl<span class="w"> </span>req<span class="w"> </span>-new<span class="w"> </span>-newkey<span class="w"> </span>rsa:4096<span class="w"> </span>-nodes<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>-keyout<span class="w"> </span>/tmp/dcnm.key<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>-out<span class="w"> </span>/tmp/dcnm.csr<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>-subj<span class="w"> </span><span class="s2">"/CN=dcnm-dc1.corp.example.com/O=Corp/C=AU"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>-addext<span class="w"> </span><span class="s2">"subjectAltName=DNS:dcnm-dc1.corp.example.com"</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># After CA returns signed certificate:</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Create PKCS12 bundle</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>openssl<span class="w"> </span>pkcs12<span class="w"> </span>-export<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span>-in<span class="w"> </span>dcnm.crt<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>-inkey<span class="w"> </span>/tmp/dcnm.key<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>-certfile<span class="w"> </span>intermediate-ca.crt<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>-name<span class="w"> </span><span class="s2">"dcnm"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>-out<span class="w"> </span>/tmp/dcnm.p12<span class="w"> </span>-passout<span class="w"> </span>pass:keystorepass
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Import into DCNM Java keystore</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="nv">KEYSTORE</span><span class="o">=</span><span class="s2">"/usr/local/cisco/dcm/dcnm/conf/.dcnmkeystore"</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>keytool<span class="w"> </span>-importkeystore<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">  </span>-srckeystore<span class="w"> </span>/tmp/dcnm.p12<span class="w"> </span>-srcstoretype<span class="w"> </span>pkcs12<span class="w"> </span>-srcstorepass<span class="w"> </span>keystorepass<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">  </span>-destkeystore<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">KEYSTORE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-deststoretype<span class="w"> </span>jks<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">  </span>-deststorepass<span class="w"> </span>&lt;keystore-password&gt;<span class="w"> </span>-alias<span class="w"> </span>dcnm<span class="w"> </span>-noprompt
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="c1"># Restart DCNM</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>/usr/local/cisco/dcm/dcnm/sbin/dcnm-server<span class="w"> </span>restart
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="c1"># Verify certificate</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>dcnm-dc1.corp.example.com:443<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="w">  </span>-servername<span class="w"> </span>dcnm-dc1.corp.example.com<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer<span class="w"> </span>-enddate
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>root@dcnm-dc1:~# openssl req -new -newkey rsa:4096 -nodes \
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>&gt;   -keyout /tmp/dcnm.key \
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>&gt;   -out /tmp/dcnm.csr \
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>&gt;   -subj "/CN=dcnm-dc1.corp.example.com/O=Corp/C=AU" \
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>&gt;   -addext "subjectAltName=DNS:dcnm-dc1.corp.example.com"
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Generating a RSA private key
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>.....................................................................++++
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>.....................................................................++++
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>writing new private key to '/tmp/dcnm.key'
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>-----
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>root@dcnm-dc1:~# openssl pkcs12 -export \
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>&gt;   -in dcnm.crt \
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>&gt;   -inkey /tmp/dcnm.key \
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>&gt;   -certfile intermediate-ca.crt \
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>&gt;   -name "dcnm" \
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>&gt;   -out /tmp/dcnm.p12 -passout pass:keystorepass
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>(no output — command completes silently)
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>root@dcnm-dc1:~# keytool -importkeystore \
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>&gt;   -srckeystore /tmp/dcnm.p12 -srcstoretype pkcs12 -srcstorepass keystorepass \
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>&gt;   -destkeystore "/usr/local/cisco/dcm/dcnm/conf/.dcnmkeystore" -deststoretype jks \
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>&gt;   -deststorepass &lt;keystore-password&gt; -alias dcnm -noprompt
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>Importing keystore /tmp/dcnm.p12 to /usr/local/cisco/dcm/dcnm/conf/.dcnmkeystore...
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>The srcKeystore /tmp/dcnm.p12 is imported successfully.
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>root@dcnm-dc1:~# /usr/local/cisco/dcm/dcnm/sbin/dcnm-server restart
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>Stopping DCNM...
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>DCNM stopped successfully
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>Starting DCNM...
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>DCNM started successfully
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>root@dcnm-dc1:~# openssl s_client -connect dcnm-dc1.corp.example.com:443 \
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>&gt;   -servername dcnm-dc1.corp.example.com &lt;/dev/null 2&gt;/dev/null \
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>&gt;   | openssl x509 -noout -subject -issuer -enddate
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>subject=CN = dcnm-dc1.corp.example.com, O = Corp, C = AU
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>issuer=C = AU, O = Corp, CN = Corp Intermediate CA
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>notAfter=Dec 15 09:47:32 2026 GMT
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>unable to load certificate</code></td>
-<td>Verify the dcnm.crt file path is correct and the certificate was successfully returned from the CA before running the pkcs12 command.</td>
-</tr>
-<tr>
-<td><code>Keystore was tampered with, or password was incorrect</code></td>
-<td>Ensure the deststorepass value matches the actual DCNM keystore password and that the keystore file has not been corrupted.</td>
-</tr>
-<tr>
-<td><code>Connection refused</code></td>
-<td>Wait 30-60 seconds after the restart command completes for DCNM to fully initialize before running the verification command.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<h2 id="replace-a-certificate-safely">Replace a Certificate Safely<a class="headerlink" href="#replace-a-certificate-safely" title="Permanent link">&para;</a></h2>
+<p><strong>Don't use the old certificate example.</strong> It saved an unencrypted private key in <code>/tmp</code>. It also put keystore passwords in commands, then restarted DCNM with no plan to undo the change.</p>
+<ol>
+<li>Use Cisco's guide for your <strong>exact version</strong>. If it can create the key and request
+   itself, use that so the key doesn't need to be copied.</li>
+<li>If you have to create the key elsewhere, use your security team's approved tool. Keep the
+   key in a <strong>protected place that only approved people can open</strong>. Don't put it in <code>/tmp</code>,
+   email, chat or a ticket.</li>
+<li><strong>Don't put key or keystore passwords in commands, scripts or logs.</strong></li>
+<li>Check that the key and certificate match. Check every name people and tools use to
+   connect, the whole certificate chain and the dates. <strong>Don't turn off certificate
+   checks.</strong></li>
+<li>Back up the current setup safely, <strong>including its key</strong>. Plan how to undo the change if
+   the new certificate doesn't work. Find out which monitoring, backup and recovery tools
+   connect.</li>
+<li>Get approval for a maintenance window, because the service may need to restart. Keep
+   another way to sign in, and follow the product's steps.</li>
+<li>Afterwards, check the certificate and every tool that connects. Remove any extra copies
+   of the key safely, using your security team's rules.</li>
+</ol>
+<p>If you used the old example with a real key or password, <strong>tell your security team</strong>. They
+can decide whether to replace the certificate and key, and how to do it without stopping
+other tools.</p>
+<h2 id="encrypt-a-backup">Encrypt a Backup<a class="headerlink" href="#encrypt-a-backup" title="Permanent link">&para;</a></h2>
 <p>Make the backup with Cisco's <code>appmgr backup</code> first. Then encrypt the finished file:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="o">(</span><span class="w"> </span><span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">BACKUP</span><span class="o">=</span><span class="s2">"&lt;backup-file&gt;"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nv">RECIPIENT</span><span class="o">=</span><span class="s2">"&lt;backup-key-id&gt;"</span><span class="w">    </span><span class="c1"># keep the private key on another system</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="o">[</span><span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="o">[</span><span class="w"> </span>!<span class="w"> </span>-e<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">.gpg"</span><span class="w"> </span><span class="o">]</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>sha256sum<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">.sha256"</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>gpg<span class="w"> </span>--encrypt<span class="w"> </span>--recipient<span class="w"> </span><span class="s2">"</span><span class="nv">$RECIPIENT</span><span class="s2">"</span><span class="w"> </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">.gpg"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">"</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="o">[</span><span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">.gpg"</span><span class="w"> </span><span class="o">]</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Encrypted: </span><span class="nv">$BACKUP</span><span class="s2">.gpg"</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="o">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="o">(</span><span class="w"> </span><span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">BACKUP</span><span class="o">=</span><span class="s2">"&lt;backup-file&gt;"</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nv">RECIPIENT</span><span class="o">=</span><span class="s2">"&lt;backup-key-id&gt;"</span><span class="w">    </span><span class="c1"># keep the private key on another system</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="o">[</span><span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="o">[</span><span class="w"> </span>!<span class="w"> </span>-e<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">.gpg"</span><span class="w"> </span><span class="o">]</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>sha256sum<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">.sha256"</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>gpg<span class="w"> </span>--encrypt<span class="w"> </span>--recipient<span class="w"> </span><span class="s2">"</span><span class="nv">$RECIPIENT</span><span class="s2">"</span><span class="w"> </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">.gpg"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">"</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="o">[</span><span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">.gpg"</span><span class="w"> </span><span class="o">]</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Encrypted: </span><span class="nv">$BACKUP</span><span class="s2">.gpg"</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="o">)</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://www.gnupg.org/documentation/manuals/gnupg/Operational-GPG-Commands.html
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://www.gnupg.org/documentation/manuals/gnupg/Operational-GPG-Commands.html
 </code></pre></div>
 <p>Copy both new files to another server. On the system that has the private key, decrypt a copy and compare its checksum. Don't delete the original until that works. Don't pipe a backup straight into <code>gzip</code> or <code>gpg</code> without <code>pipefail</code>: a failed backup can look like it worked.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check DCNM certificate expiry</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>dcnm-dc1.corp.example.com:443<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>-servername<span class="w"> </span>dcnm-dc1.corp.example.com<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-enddate
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Days until expiry</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="s2">from datetime import datetime</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="s2">import subprocess</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="s2">out = subprocess.run(['openssl','s_client','-connect',</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="s2">  'dcnm-dc1.corp.example.com:443','-servername','dcnm-dc1.corp.example.com'],</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="s2">  capture_output=True, input=b'')</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="s2">cert = subprocess.run(['openssl','x509','-noout','-enddate'],</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="s2">  input=out.stdout, capture_output=True).stdout.decode()</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="s2">import re</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="s2">d = re.search(r'notAfter=(.*)', cert).group(1).strip()</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="s2">exp = datetime.strptime(d, '%b %d %H:%M:%S %Y %Z')</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="s2">print(f'Expires in {(exp-datetime.utcnow()).days} days: {exp.date()}')</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="s2">"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check DCNM certificate expiry</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>dcnm-dc1.corp.example.com:443<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>-servername<span class="w"> </span>dcnm-dc1.corp.example.com<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-enddate
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Days until expiry</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="s2">from datetime import datetime</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="s2">import subprocess</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="s2">out = subprocess.run(['openssl','s_client','-connect',</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="s2">  'dcnm-dc1.corp.example.com:443','-servername','dcnm-dc1.corp.example.com'],</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="s2">  capture_output=True, input=b'')</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="s2">cert = subprocess.run(['openssl','x509','-noout','-enddate'],</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="s2">  input=out.stdout, capture_output=True).stdout.decode()</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="s2">import re</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="s2">d = re.search(r'notAfter=(.*)', cert).group(1).strip()</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="s2">exp = datetime.strptime(d, '%b %d %H:%M:%S %Y %Z')</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="s2">print(f'Expires in {(exp-datetime.utcnow()).days} days: {exp.date()}')</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="s2">"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>notAfter=Dec 15 23:59:59 2025 GMT
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Expires in 287 days: 2025-12-15
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>notAfter=Dec 15 23:59:59 2025 GMT
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Expires in 287 days: 2025-12-15
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7760,7 +7709,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 08:59:21 UTC"><span class="timeago" datetime="2026-11-29T08:59:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 08:59:21 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 11:13:08 UTC"><span class="timeago" datetime="2026-11-30T11:13:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 11:13:08 UTC">2026-11-30</span>
   </span>
 
     

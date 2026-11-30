@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerMax — Authentication", "url": "https://chrisanastasiadis.com/storage/products/dell/powermax/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication reference covering Overview, Unisphere Local Accounts, Active Directory / LDAP Integration, Role Mapping, Multi-Factor Authentication (MFA)...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerMax — Authentication", "url": "https://chrisanastasiadis.com/storage/products/dell/powermax/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication reference covering Overview, Unisphere Local Accounts, Active Directory / LDAP Integration, Role Mapping, Multi-Factor Authentication (MFA)...", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -9860,58 +9860,28 @@ Authentication reference covering Overview, Unisphere Local Accounts, Active Dir
 </table>
 </div>
 <h2 id="certificate-management">Certificate Management<a class="headerlink" href="#certificate-management" title="Permanent link">&para;</a></h2>
-<p>Unisphere uses TLS certificates for HTTPS. Replacing the default self-signed certificate with a CA-signed certificate is required for production environments.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Generate a CSR from the Unisphere host (Linux vApp)</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>openssl<span class="w"> </span>req<span class="w"> </span>-new<span class="w"> </span>-newkey<span class="w"> </span>rsa:4096<span class="w"> </span>-nodes<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">  </span>-keyout<span class="w"> </span>/tmp/unisphere.key<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">  </span>-out<span class="w"> </span>/tmp/unisphere.csr<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="w">  </span>-subj<span class="w"> </span><span class="s2">"/C=GB/O=Example Corp/CN=unisphere.corp.example.com"</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Submit CSR to internal CA; receive signed certificate (unisphere.crt)</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="c1"># Import certificate into Unisphere:</span>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="c1"># Unisphere → Settings → Security → Certificates → Import Certificate</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="c1"># Upload: unisphere.crt (signed cert) + unisphere.key (private key)</span>
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="c1"># Unisphere service restarts automatically after import</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Generating a 4096 bit RSA private key
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>.....................................................................++
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>.....................................................................++
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>writing new certificate request to /tmp/unisphere.csr
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>-----BEGIN CERTIFICATE REQUEST-----
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>MIIEnjCCAoUCAQAwXjELMAkGA1UEBhMCR0IxFjAUBgNVBAoTDUV4YW1wbGUgQ29y
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>cDElMCMGA1UEAxMcdW5pc3BoZXJlLmNvcnAuZXhhbXBsZS5jb20wggIiMA0GCSqG
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>...
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>-----END CERTIFICATE REQUEST-----
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>Certificate request successfully created at /tmp/unisphere.csr
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>Private key successfully created at /tmp/unisphere.key
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>unable to load Private Key</code></td>
-<td>Verify the private key file exists at <code>/tmp/unisphere.key</code> and has read permissions (chmod 600 /tmp/unisphere.key).</td>
-</tr>
-<tr>
-<td><code>error on line 1 of /tmp/unisphere.csr</code></td>
-<td>Ensure the CSR file was generated successfully and is not corrupted; regenerate if necessary using the same openssl command.</td>
-</tr>
-<tr>
-<td><code>[Unisphere UI] Certificate import failed: Key and certificate do not match</code></td>
-<td>Confirm that the unisphere.crt and unisphere.key files were generated as a matched pair from the same CSR.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p><strong>Don't use the old certificate example.</strong> It saved an unencrypted private key in <code>/tmp</code>.</p>
+<ol>
+<li>Use Dell's guide for your <strong>exact version</strong>. If it can create the key and request
+   itself, use that so the key doesn't need to be copied.</li>
+<li>If you have to create the key elsewhere, use your security team's approved tool. Keep the
+   key in a <strong>protected place that only approved people can open</strong>. Don't put it in <code>/tmp</code>,
+   email, chat or a ticket.</li>
+<li><strong>Don't put key or keystore passwords in commands, scripts or logs.</strong></li>
+<li>Check that the key and certificate match. Check every name people and tools use to
+   connect, the whole certificate chain and the dates. <strong>Don't turn off certificate
+   checks.</strong></li>
+<li>Back up the current setup safely, <strong>including its key</strong>. Plan how to undo the change if
+   the new certificate doesn't work. Find out which monitoring, backup and recovery tools
+   connect.</li>
+<li>Get approval for a maintenance window, because the service may need to restart. Keep
+   another way to sign in, and follow the product's steps.</li>
+<li>Afterwards, check the certificate and every tool that connects. Remove any extra copies
+   of the key safely, using your security team's rules.</li>
+</ol>
+<p>If you used the old example with a real key or password, <strong>tell your security team</strong>. They
+can decide whether to replace the certificate and key, and how to do it without stopping
+other tools.</p>
 <table>
 <thead>
 <tr>
@@ -9938,21 +9908,21 @@ Authentication reference covering Overview, Unisphere Local Accounts, Active Dir
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Check Unisphere certificate expiry from a management host</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;unisphere-host&gt;:8443<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="c1"># Monitor certificate expiry (cron-friendly; exits non-zero if &lt;30 days remain)</span>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="nv">expiry</span><span class="o">=</span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;unisphere-host&gt;:8443<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-enddate<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="o">=</span><span class="w"> </span>-f2<span class="k">)</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="nv">days</span><span class="o">=</span><span class="k">$((</span><span class="w"> </span><span class="o">(</span><span class="w"> </span><span class="k">$(</span>date<span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$expiry</span><span class="s2">"</span><span class="w"> </span>+%s<span class="k">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="k">$(</span>date<span class="w"> </span>+%s<span class="k">)</span><span class="w"> </span><span class="o">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="m">86400</span><span class="w"> </span><span class="k">))</span>
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Certificate expires in </span><span class="nv">$days</span><span class="s2"> days"</span>
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="o">[[</span><span class="w"> </span><span class="nv">$days</span><span class="w"> </span>-lt<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="o">]]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"WARNING: Certificate renewal required"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a><span class="nb">exit</span><span class="w"> </span><span class="m">0</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Check Unisphere certificate expiry from a management host</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;unisphere-host&gt;:8443<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="c1"># Monitor certificate expiry (cron-friendly; exits non-zero if &lt;30 days remain)</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="nv">expiry</span><span class="o">=</span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;unisphere-host&gt;:8443<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-enddate<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="o">=</span><span class="w"> </span>-f2<span class="k">)</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="nv">days</span><span class="o">=</span><span class="k">$((</span><span class="w"> </span><span class="o">(</span><span class="w"> </span><span class="k">$(</span>date<span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$expiry</span><span class="s2">"</span><span class="w"> </span>+%s<span class="k">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="k">$(</span>date<span class="w"> </span>+%s<span class="k">)</span><span class="w"> </span><span class="o">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="m">86400</span><span class="w"> </span><span class="k">))</span>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Certificate expires in </span><span class="nv">$days</span><span class="s2"> days"</span>
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="o">[[</span><span class="w"> </span><span class="nv">$days</span><span class="w"> </span>-lt<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="o">]]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"WARNING: Certificate renewal required"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="nb">exit</span><span class="w"> </span><span class="m">0</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>notBefore=Jan 15 10:22:33 2023 GMT
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>notAfter=Jan 15 10:22:33 2025 GMT
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>Certificate expires in 187 days
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>notBefore=Jan 15 10:22:33 2023 GMT
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>notAfter=Jan 15 10:22:33 2025 GMT
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>Certificate expires in 187 days
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10014,7 +9984,7 @@ Authentication reference covering Overview, Unisphere Local Accounts, Active Dir
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 11:13:08 UTC"><span class="timeago" datetime="2026-11-30T11:13:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 11:13:08 UTC">2026-11-30</span>
   </span>
 
     

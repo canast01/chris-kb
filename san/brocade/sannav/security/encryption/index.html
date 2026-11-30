@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade SANnav — Encryption", "url": "https://chrisanastasiadis.com/san/brocade/sannav/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade SANnav — Encryption", "url": "https://chrisanastasiadis.com/san/brocade/sannav/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -2326,6 +2326,17 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#replace-a-certificate-safely" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Replace a Certificate Safely
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#before-you-begin" class="md-nav__link">
@@ -7493,67 +7504,29 @@
 <h1 id="brocade-sannav-encryption">Brocade SANnav — Encryption<a class="headerlink" href="#brocade-sannav-encryption" title="Permanent link">&para;</a></h1>
 <p><em>Applies to: Brocade FOS 9.x</em>
 <img alt="Brocade SANnav — Encryption" src="../../../../../assets/san-brocade-sannav-security-encryption.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ssh<span class="w"> </span>admin@sannav-dc1.corp.example.com
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Generate a 4096-bit RSA key and CSR</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>openssl<span class="w"> </span>req<span class="w"> </span>-new<span class="w"> </span>-newkey<span class="w"> </span>rsa:4096<span class="w"> </span>-nodes<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>-keyout<span class="w"> </span>/tmp/sannav.key<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>-out<span class="w"> </span>/tmp/sannav.csr<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>-subj<span class="w"> </span><span class="s2">"/CN=sannav-dc1.corp.example.com/OU=Infrastructure/O=Corp/C=AU"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>-addext<span class="w"> </span><span class="s2">"subjectAltName=DNS:sannav-dc1.corp.example.com,IP:10.10.5.20"</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Submit /tmp/sannav.csr to your CA</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># After receiving sannav.crt (and any intermediate certs):</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>cat<span class="w"> </span>sannav.crt<span class="w"> </span>intermediate-ca.crt<span class="w"> </span>&gt;<span class="w"> </span>/tmp/sannav-bundle.crt
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>sudo<span class="w"> </span>install<span class="w"> </span>-m<span class="w"> </span><span class="m">640</span><span class="w"> </span>/tmp/sannav.key<span class="w">    </span>/opt/sannav/conf/ssl/server.key
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>sudo<span class="w"> </span>install<span class="w"> </span>-m<span class="w"> </span><span class="m">644</span><span class="w"> </span>/tmp/sannav-bundle.crt<span class="w"> </span>/opt/sannav/conf/ssl/server.crt
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># Reload NGINX without service interruption</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>reload<span class="w"> </span>nginx
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c1"># Verify the new certificate is served</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>sannav-dc1.corp.example.com:443<span class="w"> </span>-servername<span class="w"> </span>sannav-dc1.corp.example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">  </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer<span class="w"> </span>-dates
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>admin@sannav-dc1.corp.example.com's password: 
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Generating a 4096 bit RSA private key
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>.....................................................................++
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>.....................................................................++
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>writing new request to /tmp/sannav.csr
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>subject=C = AU, O = Corp, OU = Infrastructure, CN = sannav-dc1.corp.example.com
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>subject=C = AU, O = Corp, OU = Infrastructure, CN = sannav-dc1.corp.example.com
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>issuer=C = AU, O = Corp, CN = Corp Intermediate CA
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>notBefore=Jan 15 10:23:45 2025 GMT
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>notAfter=Jan 15 10:23:45 2026 GMT
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>sudo: no tty present and no askpass program specified</code></td>
-<td>Run <code>ssh -t admin@sannav-dc1.corp.example.com</code> to allocate a pseudo-terminal for sudo commands.</td>
-</tr>
-<tr>
-<td><code>cat: sannav.crt: No such file or directory</code></td>
-<td>Ensure the CA-signed certificate file is in the current working directory or provide the full path to the certificate.</td>
-</tr>
-<tr>
-<td><code>openssl s_client: connect: Connection refused</code></td>
-<td>Verify NGINX reloaded successfully with <code>sudo systemctl status nginx</code> and confirm port 443 is listening with <code>sudo netstat -tlnp | grep 443</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<h2 id="replace-a-certificate-safely">Replace a Certificate Safely<a class="headerlink" href="#replace-a-certificate-safely" title="Permanent link">&para;</a></h2>
+<p><strong>Don't use the old certificate example.</strong> It saved an unencrypted private key in <code>/tmp</code>. It also said that the reload wouldn't interrupt the service, but <strong>that wasn't checked</strong>.</p>
+<ol>
+<li>Use Broadcom's guide for your <strong>exact version</strong>. If it can create the key and request
+   itself, use that so the key doesn't need to be copied.</li>
+<li>If you have to create the key elsewhere, use your security team's approved tool. Keep the
+   key in a <strong>protected place that only approved people can open</strong>. Don't put it in <code>/tmp</code>,
+   email, chat or a ticket.</li>
+<li><strong>Don't put key or keystore passwords in commands, scripts or logs.</strong></li>
+<li>Check that the key and certificate match. Check every name people and tools use to
+   connect, the whole certificate chain and the dates. <strong>Don't turn off certificate
+   checks.</strong></li>
+<li>Back up the current setup safely, <strong>including its key</strong>. Plan how to undo the change if
+   the new certificate doesn't work. Find out which monitoring, backup and recovery tools
+   connect.</li>
+<li>Get approval for a maintenance window, because the service may need to restart. Keep
+   another way to sign in, and follow the product's steps.</li>
+<li>Afterwards, check the certificate and every tool that connects. Remove any extra copies
+   of the key safely, using your security team's rules.</li>
+</ol>
+<p>If you used the old example with a real key or password, <strong>tell your security team</strong>. They
+can decide whether to replace the certificate and key, and how to do it without stopping
+other tools.</p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
@@ -7591,7 +7564,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 11:13:08 UTC"><span class="timeago" datetime="2026-11-30T11:13:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 11:13:08 UTC">2026-11-30</span>
   </span>
 
     
