@@ -7384,7 +7384,17 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     check was tested with a fake symrdf. **Nothing was run on real arrays.** Follow-up:
     link ports, encryption and role details (need the array and security guides),
     TimeFinder steps (with powermax), verify result rules, and other SRDF setups.
-- [ ] storage/products/dell/srdf-s
+- [x] storage/products/dell/srdf-s
+  - B1 (2026-11-30): read (code and diagrams condensed) and replaced all 27 pages using
+    the Solutions Enabler 10.4 SRDF Family CLI guide (April 2026, Rev. 01, the user's PDF;
+    the parts used) and general safety advice. Dell pages were NOT fetched. Worst
+    problems: establish for a Partitioned pair; resume because the link works again;
+    failover for R2 Not Ready; async to avoid data loss; R2 as a backup; checks that pass
+    when a query fails; Metro bias on SRDF/S. Added autolink recovery (the array can act
+    by itself when links return), domino, link limbo and skew, and an autolink warning in
+    the shared SRDF safety steps. The query check was tested with a fake symrdf.
+    **Nothing was run on real arrays.** Follow-up: link ports and limits, encryption and
+    roles (need other Dell guides), TimeFinder steps (with powermax), and Metro.
 - [ ] storage/products/dell/unity
 - [ ] storage/products/dell/vplex
 - [ ] storage/products/netapp/insightiq

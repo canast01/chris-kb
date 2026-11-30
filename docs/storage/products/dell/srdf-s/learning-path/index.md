@@ -9,88 +9,82 @@ description: "Recommended reading order for Dell SRDF/S. Follow these stages in 
 <div class="kb-summary">
 Recommended reading order for Dell SRDF/S. Follow these stages in order to build a complete mental model before working with it in production.
 
-*Applies to: SRDF/S*
+*Applies to: SRDF/S with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
 
-!!! danger "Don't use SRDF commands from this page"
-    **This page still needs a full safety review.** Commands in its text or tables could
-    overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
-    your version.
-
 ```d2
-direction: right
+direction: down
 
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
+s1: "Learn how writes and links work" {shape: rectangle}
+s2: "Deploy without erasing data" {shape: rectangle}
+s3: "Check and protect every copy" {shape: rectangle}
+s4: "Limit who can make changes" {shape: rectangle}
+s5: "Troubleshoot safely" {shape: rectangle}
 
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
 ```
 
-## Stage 1 — Architecture
-**Goal**: Understand how SRDF/S holds host I/O until the remote PowerMax acknowledges the write, the latency impact this creates, and the trade-offs versus SRDF/A.
+## Stage 1: Architecture
 
-**Read in this order**:
-- [How It Works](../architecture/how-it-works/) — Synchronous write acknowledgement flow: R1 write held until R2 confirms persistence; RDF director path; SRDF/S vs SRDF/A trade-off (zero RPO vs write latency addition); bias setting for split-brain resolution; and triangular SRDF multi-site topology.
-- [Design Standards](../architecture/design-standards/) — Maximum viable distance (RTT budget), write I/O size sensitivity, SRDF/S consistency group sizing, bias configuration for automated site preference, and co-existence with SRDF/A in three-site designs.
-- [Integrations](../architecture/integrations/) — Unisphere for PowerMax synchronous replication dashboard, SYMCLI for scripted operations, VPLEX Metro combined with SRDF/S for zero-RPO active-active metro, and vSphere Site Recovery Manager integration.
+**Goal:** explain how SRDF/S protects writes, and what can happen when a link fails.
 
-**Why first**: SRDF/S adds write latency proportional to round-trip time between arrays. Architects who skip this end up with unexplained host application timeouts at distance.
+1. [How It Works](../architecture/how-it-works.md): states, consistency and link settings
+2. [Design Standards](../architecture/design-standards.md): delays and failure choices
+3. [Ports](../architecture/ports.md) and [Integrations](../architecture/integrations.md): safe connections, and how Metro is different
 
----
-
-## Stage 2 — Deployment
-**Goal**: Establish a synchronous RDF pair, validate zero data loss under load, and configure bias before production cutover.
-
-**Read**:
-- [Deploy](../deploy/) — RDF group creation for synchronous mode, volume pairing with symrdf establish -rdftype S, bias configuration, first-sync completion validation, and host application write latency baseline measurement.
-- [Install & Upgrade](../operations/install-upgrade/) — HYPERMAX OS upgrade sequence across a live SRDF/S pair, temporary mode change to async during upgrade window, and post-upgrade validation.
-
-**Why second**: Bias must be set before the first production failover. A default bias setting in a split-brain scenario causes the wrong site to win I/O ownership.
+**Check yourself:** why can domino mode stop an app?
 
 ---
 
-## Stage 3 — Operations
-**Goal**: Monitor synchronisation state, execute planned suspend/resume cycles, manage triangular SRDF across three sites, and recover from link outages.
+## Stage 2: Deploy
 
-**Read in this order**:
-- [Health Checks](../operations/health-checks/) — run the routine first on every shift; covers SRDF/S pair state (Synchronized, SyncInProg), RDF link latency, WAN error rate, and bias setting confirmation.
-- [CLI Reference](../operations/cli-reference/) — SYMCLI: symrdf query, symrdf suspend, symrdf resume, symrdf failover, symrdf establish; and Unisphere REST API equivalents for automation.
-- [Procedures](../operations/procedures/) — Planned suspend for array maintenance, resume and re-sync after link restoration, SRDF/S to SRDF/A mode conversion for distance expansion, triangular SRDF failover sequence, and application-consistent failover with VMware SRM.
-- [Backup & Restore](../operations/backup-restore/) — TimeFinder SnapVX on R2 volumes for backup copies without impacting synchronous replication, and snap scheduling aligned to array maintenance windows.
-- [Scripts](../operations/scripts/) — Automation: sync state monitoring with alert on Suspended or SyncInProg duration, automated suspend/resume around maintenance scripts, and triangular SRDF topology health reports.
+**Goal:** set up pairs without erasing the wrong data.
 
-**Why third**: SRDF/S failures impact host write I/O immediately. Operators must know the suspend procedure and the bias behaviour before a link outage forces a decision.
+1. [Deploy](../deploy/index.md): prove that R2 has no data you need
+2. [Install and Upgrade](../operations/install-upgrade.md): check the whole path
+
+**Check yourself:** why isn't adaptive copy full protection?
 
 ---
 
-## Stage 4 — Security
-**Goal**: Restrict SRDF failover operations and protect the synchronous replication channel.
+## Stage 3: Operations
 
-**Read**:
-- [Access Control](../security/access-control/) — RBAC control of symrdf failover commands, Unisphere role assignments for synchronous replication operations, and separation of duty between storage admin and DR runbook executor.
-- [Authentication](../security/authentication/) — SYMAPI user authentication, Solutions Enabler daemon security, and Unisphere certificate management.
-- [Encryption](../security/encryption/) — RDF link encryption for SRDF/S (latency impact assessment at encryption overhead), KMIP key management, and encrypted volume configuration on both R1 and R2.
-- [Hardening](../security/hardening/) — Audit trail for all SRDF state changes, change management gate for bias modification, and RDF group access restriction via SYMAPI ACLs.
+**Goal:** check every pair and protect the right copy.
 
-**Why fourth**: SRDF/S failover is a zero-RPO operation with immediate host impact. Access controls are critical before the platform reaches production readiness.
+1. [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change): learn these first
+2. [Health Checks](../operations/health-checks.md): check modes and states separately
+3. [Procedures](../operations/procedures.md) and [Backup and Restore](../operations/backup-restore.md): plan repairs and recovery
+4. [CLI Reference](../operations/cli-reference.md) and [Scripts](../operations/scripts.md): avoid false passes
+
+**Check yourself:** what must you check before someone repairs a failed link?
 
 ---
 
-## Stage 5 — Troubleshooting
-**Goal**: Diagnose SRDF/S link faults that pause host I/O, split-brain conditions, and re-sync slowness after link restoration.
+## Stage 4: Security
 
-**Read**:
-- [Common Issues](../troubleshooting/common-issues/) — Host I/O paused (SRDF/S link down, no bias configured), split-brain after simultaneous site failure, re-sync taking longer than maintenance window allows, and triangular SRDF third leg degradation.
-- [Diagnostics](../troubleshooting/diagnostics/) — symrdf query -v state analysis, RDF director error counts, Unisphere event log for link events, and SYMCLI performance data for re-sync throughput.
-- [Escalation](../troubleshooting/escalation/) — When to engage Dell support for RDF director hardware, required SYMAPI and EMC grab bundles, and escalation for triangular SRDF topology issues.
+**Goal:** limit risky changes without losing emergency access.
 
-**Why last**: Troubleshooting makes most sense once you know the normal operating state.
+1. [Access Control](../security/access-control.md) and [Authentication](../security/authentication.md)
+2. [Encryption](../security/encryption.md) and [Hardening](../security/hardening.md)
+
+**Check yourself:** why isn't `ready r1` a read-only check?
+
+---
+
+## Stage 5: Troubleshoot
+
+**Goal:** protect every copy while you find the problem.
+
+1. [Common Issues](../troubleshooting/common-issues.md) and [Known Issues](../troubleshooting/known-issues.md)
+2. [Diagnostics](../troubleshooting/diagnostics.md) and [Escalation](../troubleshooting/escalation.md)
+
+**Check yourself:** why doesn't `Partitioned` show which copy is right?
+
+This path builds working knowledge. **It doesn't cover every exam topic.** Use Dell's
+official exam guide and hands-on practice too.
 
 ---
 

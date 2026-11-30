@@ -60,7 +60,8 @@ concurrent setups can work differently.**
 
 1. Find out **who or what suspended it, and why**. Check both arrays and host writes.
 2. Check R2's age, every pair, consistency, and invalid tracks on **both sides**.
-3. **Don't resume it just because the link works again.** Protect a consistent R2 copy, and
+3. If a link is down, check **automatic recovery** and protect every copy **before the
+   repair**. **Don't resume replication just because the link works again.** Protect a consistent R2 copy, and
    check the copy direction first.
 4. Get approval for one action, using the [SRDF safety
    steps](../operations/procedures.md#before-any-srdf-change).

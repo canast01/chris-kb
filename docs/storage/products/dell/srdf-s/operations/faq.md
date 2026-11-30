@@ -3,62 +3,103 @@ tags:
   - dell-srdf-s
   - faq
   - operations
-description: "Common questions about Dell SRDF/S (Synchronous Replication) operations, configuration, and troubleshooting. For step-by-step procedures, see the..."
+description: "Answers to common SRDF/S questions about data loss, modes, links and failover."
 ---
 # Dell SRDF/S (Synchronous Replication) — Frequently Asked Questions
 
-*Applies to: Dell EMC Storage*
-
 <div class="kb-summary">
-Common questions about Dell SRDF/S (Synchronous Replication) operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Answers to common SRDF/S questions about data loss, modes, links and failover.
+
+*Applies to: SRDF/S with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
 
-!!! danger "Don't use SRDF commands from this page"
-    **This page still needs a full safety review.** Commands in its text or tables could
-    overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
-    your version.
+```d2
+direction: down
 
-![Dell SRDF/S (Synchronous Replication) — Frequently Asked Questions](../../../../../assets/storage-dell-srdf-s-operations-faq.svg)
+s1: "Find your question" {shape: rectangle}
+s2: "Check your exact version and setup" {shape: rectangle}
+s3: "Follow the safety steps" {shape: rectangle}
+s4: "Get help before a change" {shape: rectangle}
+
+s1 -> s2
+s2 -> s3
+s3 -> s4
+```
+
+## Before you begin
+
+SRDF details come from Dell's **Solutions Enabler 10.4 SRDF CLI guide (April 2026)**. Get the
+guides for your version from the [PowerMax Info Hub](https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos). The rest is general safety
+advice. Nothing here was run on real arrays. **SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.**
 
 ## General
 
-**Q: How do I verify SRDF/S replication is synchronised?**
-A: Via Unisphere: Storage → SRDF → SRDF Groups → check pair state is 'Synchronized'. Via SYMCLI: `symrdf -g <rdf_group> query` — R1 and R2 should show '==' (synchronized). Any other state indicates a problem.
+**Q: Does SRDF/S guarantee that I'll never lose data?**
 
-**Q: How do I check the current Dell SRDF/S (Synchronous Replication) version?**
-A: `symrdf -g <rdf_group> query`
+A: **No.** A host's write is confirmed after the array with R2 has received and checked it.
+But R2 can fall behind if replication is suspended or the mode changes. SRDF/S also copies
+deleted or damaged data.
+
+**Q: Is `Consistent` a healthy state for SRDF/S?**
+
+A: It's the normal state for **asynchronous** pairs. For SRDF/S, check that every pair is in
+**synchronous mode and `Synchronized`**.
 
 ## Configuration
 
-**Q: What is the maximum recommended RTT for SRDF/S and when should SRDF/A be used instead?**
-A: SRDF/S requires RTT < 10ms for acceptable host I/O latency (every write waits for R2 acknowledgement). For RTT > 10ms, use SRDF/A (asynchronous) instead. Use `ping -c 100 <R2-ip>` to measure RTT.
+**Q: How far apart can the sites be?**
 
-**Q: How do I enable SRDF/S Adaptive Copy mode for planned maintenance?**
-A: **Don't use it just to avoid a delay.** Dell says adaptive copy disk mode can't fully protect against data loss, and R2 might not have a dependent-write consistent copy. Dell recommends it for the bulk of a copy, then switching to synchronous mode. Get help from Dell Support.
+A: Get the supported limits for your exact setup from Dell, then test **your app's writes at
+busy times**. Don't use one distance or `ping` limit for every setup.
+
+**Q: Does SRDF/S use bias?**
+
+A: Bias is part of **SRDF/Metro**. Don't use Metro steps on a normal SRDF/S pair.
+
+**Q: Should I use adaptive copy to speed up maintenance?**
+
+A: **Not just for speed.** Dell says adaptive copy disk mode can't fully protect against data
+loss. R2 might not have a dependent-write consistent copy. Follow Dell's steps for your exact
+change.
 
 ## Operations
 
-**Q: How do I suspend SRDF/S for array maintenance without data loss?**
-A: **Switching to async doesn't prevent data loss.** R2 is then normally behind R1. Suspending also leaves R2 behind if R1 keeps changing. Agree the risk with the app owners, and follow Dell's steps for your exact change.
+**Q: Will switching to async prevent data loss during maintenance?**
 
-**Q: What is the correct procedure to add new volumes to an SRDF/S group?**
-A: A new pair's first copy can **erase its target**. Prove that R2 has no data you need, then follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide. `addpair` isn't in Dell's 10.4 SRDF guide.
+A: **No.** R2 is then normally behind R1. Agree the risk with the app owners, and follow
+Dell's steps for your exact maintenance.
+
+**Q: Can I check one state for a whole group?**
+
+A: Yes, but **read the whole message**. Only `All devices` covers every device **in that
+group**. If you check several states, each device can be in any of them.
 
 ## Troubleshooting
 
-**Q: SRDF/S shows 'R2 Not Ready'. What does it mean?**
-A: **Don't fail over because of this status alone.** Check both arrays, the full pair state, the hosts and which copy has the right data. Then follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change).
+**Q: R2 says `Not Ready`. Should I fail over?**
 
-**Q: SRDF/S is adding significant write latency — where do I start?**
-A: Measure RTT to the R2 array (`ping`). SRDF/S adds approximately 2x RTT to every write. If RTT is >5ms, consider switching to SRDF/A. Check RDF port utilisation — congested ports increase latency. Review WAN QoS configuration.
+A: **Not because of that alone.** Check both arrays, the full pair state, host access and
+which copy is right. Then use the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change).
+
+**Q: The link has been repaired. Should I resume?**
+
+A: **Not yet.** If autolink recovery is on, the array **might already be acting by itself**.
+Check both arrays and tell Dell Support. Next time, check this setting and protect R2
+**before the repair**.
+
+**Q: Why did the app stop when the links failed?**
+
+A: There could be several causes. One is **domino mode**, which can stop host writes to
+protect data. Contact Dell Support, and **don't make R1 ready just to restart the app**.
 
 ## Backup and Recovery
 
-**Q: How often should I back up SRDF/S RDF group configuration?**
-A: Keep a protected record of the setup, and update it after each change. **R2 isn't a backup.** It can copy deleted or damaged data. Keep a separate, tested backup.
+**Q: Is R2 a backup?**
 
-**Q: How do I perform a planned failover to the SRDF/S replica site?**
-A: Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your setup. Failover **might not block R1** if its array isn't working, and a failback in the **wrong direction can destroy the newest data**.
+A: **No.** Keep a separate, protected backup, and test restoring the whole app.
+
+---
 
 ## See Also
 

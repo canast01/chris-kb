@@ -14,9 +14,9 @@ Generated: 2026-11-30
 |---|---:|
 | Total markdown pages | 2,851 |
 | Sections | 11 |
-| Pages with kb-summary | 2,588 |
+| Pages with kb-summary | 2,592 |
 | Pages with full-width ASCII diagram | 127 |
-| Pages with SVG diagrams | 1,351 |
+| Pages with SVG diagrams | 1,332 |
 | Pages with Mermaid diagrams | 42 |
 | Pages with tags | 2,819 |
 | Audit score | 54 / 55 |

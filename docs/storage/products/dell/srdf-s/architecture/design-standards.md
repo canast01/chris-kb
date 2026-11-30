@@ -2,112 +2,71 @@
 tags:
   - architecture
   - dell
-description: "SRDF/S design standards: maximum distance and latency requirements for synchronous SRDF, RDF group sizing, and SRDF/S coexistence with Concurrent SRDF/A."
+description: "How to plan SRDF/S for speed, link failures, consistency and safe recovery."
 ---
-# SRDF/S — Standards
+# SRDF/S — Design Standards
 
 <div class="kb-summary">
-SRDF/S design standards: maximum distance and latency requirements for synchronous SRDF, RDF group sizing, and SRDF/S coexistence with Concurrent SRDF/A.
+How to plan SRDF/S for speed, link failures, consistency and safe recovery.
 
-*Applies to: SRDF/S*
+*Applies to: SRDF/S with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
-![SRDF/S — Standards](../../../../../assets/storage-dell-srdf-s-architecture-design-standards.svg)
 
----
+```d2
+direction: down
 
-## RTT and Latency Budget
+s1: "Check both arrays" {shape: rectangle}
+s2: "Find the copy with the right data" {shape: rectangle}
+s3: "Check which hosts can write" {shape: rectangle}
+s4: "Get approval before a change" {shape: rectangle}
+s5: "Check every pair and the app" {shape: rectangle}
 
-SRDF/S commits every host write synchronously across the replication link. The host write RTT equals local storage latency + 2× WAN latency. Document and enforce maximum RTT before production enablement.
-
-| Site Distance | Typical RTT | Max Acceptable | Why | Notes |
-|---|---|---|---|---|
-| Campus / same campus | < 1ms | 2ms | Negligible WAN penalty on host write latency | Ideal for SRDF/S |
-| Metro (≤ 100km dark fibre) | 1–5ms | 5ms | RTT within application tolerance for most workloads | Within spec |
-| Metro (> 100km) | 5–10ms | ≤ 10ms | Latency penalty becomes noticeable on high-IOPS workloads | Borderline — test under peak load |
-| WAN (> 200km) | > 10ms | Not recommended | Synchronous commit would add > 20ms to every write — use SRDF/A | Use SRDF/A instead |
-
-![RTT and Latency Budget](../../../../../assets/storage-dell-srdf-s-architecture-design-standards-mermaid-svg.svg)
-
-Where 1.25 = 25% headroom for burst absorption.
-
-Measure peak write throughput:
-```bash
-symstat -sid <SID> -type rdf -i 5 -c 12   # 5-second samples, 12 cycles = 1 minute
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
 ```
 
+## Before you begin
 
-```text title="Expected output"
-Symmetrix ID: 000123456789012
-                                    RA Group Statistics
-                                    
-Time         Read_Reqs  Write_Reqs  Read_MB/s  Write_MB/s  Queue_Depth  Util%
-12:34:56           1247        3891       156.2       287.4           8     72
-12:35:01           1156        3654       148.9       271.3           6     68
-12:35:06           1289        4012       162.1       298.7          11     78
-12:35:11           1198        3745       151.4       279.2           7     71
-12:35:16           1334        4156       168.5       309.1          13     82
-12:35:21           1267        3923       159.8       292.4           9     75
-12:35:26           1211        3812       152.3       284.6           8     73
-12:35:31           1345        4089       169.2       304.8          12     80
-12:35:36           1289        3967       162.7       296.1          10     76
-12:35:41           1223        3834       154.1       286.3           7     72
-12:35:46           1298        4124       163.9       307.2          14     81
-12:35:51           1276        3901       160.5       290.7           9     74
-```
+SRDF details come from Dell's **Solutions Enabler 10.4 SRDF CLI guide (April 2026)**. Get the
+guides for your version from the [PowerMax Info Hub](https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos). The rest is general safety
+advice. Nothing here was run on real arrays. **SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.**
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `symstat: Error: Invalid SID <SID>` | Replace `<SID>` with an actual Symmetrix ID (e.g., `000123456789012`). |
-    | `symstat: Error: RDF group not found or not configured` | Verify the array has SRDF/S configured and the RDF group is online using `symcfg list -rdf`. |
-Sizing must be validated at peak (end-of-month batch, backup window) — not average load.
+## Test the Delay
 
----
+Each write waits for the array with R2. **Don't use distance, delay or formula limits from
+old pages.** They weren't checked.
 
-## Target Volume Standards
+1. Get the supported limits for your **exact arrays and links** from Dell.
+2. Agree the most delay each app can handle. Test its **real writes at the busiest times**,
+   including when a path fails.
+3. Use Dell's sizing tools to plan for growth, lost paths and a resync. A `ping` result
+   **doesn't prove that the storage will be fast enough**.
 
-- R2 volumes must be identical in size to R1 — no thin over-subscription on R2
-- R2 emulation and track format must match R1 exactly
-- R2 volumes should not be presented to hosts except during planned failover or DR test
+## Decide What Happens When a Link Fails
 
-Verify before establishing:
-```bash
-symdev show -sid <target_SID> <dev_id> | grep -E "Size|Emulation|Track"
-```
+Agree these with the app owners and Dell:
 
+- Which matters more: keeping the app running, or stopping writes to protect the data?
+- Should **domino mode** be used? It can stop the app's writes.
+- Should **autolink recovery** be on? It can act before anyone has checked the copies.
+- Is **link limbo** safe for your apps? Dell warns against **more than 10 seconds** when SRDF
+  restarts in synchronous mode.
+- How will you **block one site** when you can't reach it?
 
-```text title="Expected output"
-Device Name           : 000FA
-        Size          : 1048576 tracks
-        Emulation     : FBA
-        Track Size    : 128 KB
-```
+Don't change these settings on a live system to test them.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `symdev: Command not found` | Install the EMC Solutions Enabler package or ensure the Symmetrix management tools are in your PATH. |
-    | `symdev: Cannot connect to the Symmetrix array <target_SID>` | Verify the target SID is correct and the Symmetrix engine is accessible via the management network. |
----
+## Plan Consistency and Recovery
 
-## Test Frequency
-
-| Test Type | Minimum Frequency | Why |
-|---|---|---|
-| Non-disruptive pair state verification | Monthly | Confirms Synchronized state and zero invalid tracks without impacting production |
-| SRM recovery plan test (non-production) | Quarterly | Validates SRA discovery, protection group integrity, and recovery plan steps |
-| Full failover test (maintenance window) | Annually | Confirms end-to-end RTO including host masking, VM startup, and application validation |
-| RTT re-validation after WAN changes | After every network change affecting SRDF links | WAN routing changes can silently increase RTT beyond the SRDF/S tolerance |
-
----
-
-## Recovery Time Standards
-
-| RTO Category | Target | Notes |
-|---|---|---|
-| Planned failover (SRM automated) | < 15 minutes | Per recovery plan |
-| Unplanned failover (manual) | < 30 minutes | DR runbook execution |
-| Post-failover data validation | < 60 minutes | Application-level check |
+1. Put **every device the app uses** in the right consistency group, including its logs. Check
+   the whole group's protection.
+2. Plan how to protect a consistent R2 copy **before any resync**. This is also needed
+   **before a link repair**, because copying might start automatically.
+3. Keep a separate, tested backup. **SRDF/S can copy deleted or damaged data.**
+4. Write down every pair, host, role and copy direction. Roles can change.
+5. Agree recovery times from **your own tests**. Never use a real failover as a test.
 
 ---
 
@@ -116,3 +75,9 @@ Device Name           : 000FA
 - [Srdf S — How It Works](../how-it-works/)
 - [Srdf S — Integrations](../integrations/)
 - [Srdf S — Deploy](../../deploy/)
+
+## Verify
+
+- **Every pair** was checked on both arrays, and no check failed or left anything out
+- Each host can only write to the right copy
+- The app owners have checked their data, and recovery copies are protected

@@ -1,32 +1,29 @@
 ---
 tags:
   - dell
-description: "Version history and release notes for Dell SRDF/S."
+description: "Where to find the right release notes for your SRDF/S setup."
 ---
 # Dell SRDF/S — Release Notes
 
-*Applies to: Dell EMC Storage*
+*Applies to: SRDF/S with Solutions Enabler 10.4. Check the guides for your version and setup.*
 
 <div class="kb-summary">
-Version history and release notes for Dell SRDF/S.
+Where to find the right release notes for your SRDF/S setup.
 </div>
 
 ![Release Notes](../../../../assets/srdf-s-release-notes.svg)
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+SRDF/S is part of PowerMax and Solutions Enabler. **Don't rely on separate SRDF/S versions
+from old pages.** Their dates and features weren't verified, so they've been removed.
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 10.1 | 2024-Q3 | SRDF/S 10.1 — 1 ms synchronous replication target | Not yet verified |
-| 10.0 | 2023-Q3 | SRDF/S 10.0 — PowerMax 350F GA | Not yet verified |
-| 9.2 | 2022-Q3 | SRDF/S 9.2 — Metro witness improvements | Not yet verified |
-| 9.1 | 2021-Q4 | SRDF/S 9.1 — Active/Active Metro enhancements | Not yet verified |
-| 9.0 | 2021-Q1 | SRDF/S 9.0 — HYPERMAX OS 9.0 alignment | Not yet verified |
+Check Dell's [PowerMax Info Hub](https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos) for the release notes for **both arrays**, Solutions
+Enabler, Unisphere, and your hosts and recovery tools. **Make sure the whole setup works
+together** before an upgrade.
+
+These pages use the **Solutions Enabler 10.4 SRDF CLI guide (April 2026)**. That doesn't mean
+10.4 is the right version for you.
 
 ## Key Terminology
 

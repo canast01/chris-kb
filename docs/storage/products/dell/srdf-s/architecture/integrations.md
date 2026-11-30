@@ -2,56 +2,63 @@
 tags:
   - architecture
   - dell
-description: "SRDF/S integrations: SRDF/Star three-site topology, Microsoft Cluster Services with SRDF/S, Oracle RAC extended cluster, and VMware Metro Storage Cluster."
+description: "How to use recovery, cluster, snapshot and monitoring tools safely with SRDF/S."
 ---
 # SRDF/S — Integrations
 
 <div class="kb-summary">
-SRDF/S integrations: SRDF/Star three-site topology, Microsoft Cluster Services with SRDF/S, Oracle RAC extended cluster, and VMware Metro Storage Cluster.
+How to use recovery, cluster, snapshot and monitoring tools safely with SRDF/S.
 
-*Applies to: SRDF/S*
+*Applies to: SRDF/S with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
-![SRDF/S — Integrations](../../../../../assets/storage-dell-srdf-s-architecture-integrations.svg)
 
----
+```d2
+direction: down
 
-## vMSC and SRM Integration Topology
+s1: "Check both arrays" {shape: rectangle}
+s2: "Find the copy with the right data" {shape: rectangle}
+s3: "Check which hosts can write" {shape: rectangle}
+s4: "Get approval before a change" {shape: rectangle}
+s5: "Check every pair and the app" {shape: rectangle}
 
-![vMSC and SRM Integration Topology](../../../../../assets/storage-dell-srdf-s-architecture-integrations-mermaid-svg.svg)
-
----
-
-## Backup from R2
-
-To offload backup I/O from production (R1), take SnapVX snapshots on the R2 side:
-
-```bash
-symsnap -sid <target_SID> -sg <sg_name> create -name BACKUP_$(date +%Y%m%d) -ttl 3
-# Mount the linked copy to a backup proxy server
-symsnap -sid <target_SID> -sg <sg_name> link -name BACKUP_$(date +%Y%m%d) -lnsg <proxy_sg>
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
 ```
 
+## Before you begin
 
-```text title="Expected output"
-Creating snapshot BACKUP_20240315...
-Snapshot BACKUP_20240315 created successfully on SID 000123456789
-TTL set to 3 days
-Snapshot state: Established
+SRDF details come from Dell's **Solutions Enabler 10.4 SRDF CLI guide (April 2026)**. Get the
+guides for your version from the [PowerMax Info Hub](https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos). The rest is general safety
+advice. Nothing here was run on real arrays. **SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.**
 
-Linking snapshot BACKUP_20240315 to proxy storage group...
-Link operation initiated for storage group PROXY_SG_001
-Synchronization in progress: 45%
-Link completed successfully
-Linked copy now available on proxy host: backup-proxy-01.corp.local
-```
+## SRDF/S Isn't SRDF/Metro
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMAPI Error (18) : Could not open the Symmetrix` | Verify the target SID is correct and the Symmetrix is reachable; check `symcfg list` to confirm SID availability. |
-    | `Error: Storage Group <sg_name> not found` | Confirm the storage group name matches exactly (case-sensitive) using `symsg list -sid <target_SID>`. |
-    | `Error: Insufficient space in target device group` | Ensure the proxy storage group has adequate free capacity; check available space with `symcapacity -sid <target_SID> -sg <proxy_sg>`. |
-Note: always snapshot the R2 while it is in `Synchronized` state to ensure consistency.
+In a normal SRDF/S pair, R1 can be written to and R2 is protected from host writes.
+**SRDF/Metro is different.** It lets hosts use both sides, and uses a witness or bias.
+
+Don't use Metro's bias steps, or a two-site cluster design, with a normal SRDF/S pair. Check
+that the whole design is supported **before any host can use both sites**.
+
+## Recovery Tools
+
+Find out every SRDF action a tool can run, **including during tests and cleanup**. Check that
+all the versions work together. For VMware, use the [safe test
+steps](../../../../../virtualization/vmware/products/srm/operations/procedures.md#safe-recovery-test).
+A tool must report failed or missing data as **unknown**. See the [general integration
+checks](../../srdf-a/architecture/integrations.md).
+
+## Copies and Backups
+
+A pair that's `Synchronized` when you make a copy **doesn't prove that the app can use the
+copy**. Plan one for **every device the app uses, at the same point in time**, and test
+restoring it. Follow Dell's TimeFinder guide for your SRDF setup.
+
+!!! danger "A copy action can overwrite data"
+    Check the source, target, copy direction and hosts. **Never link or restore to a target
+    that has data you need.** There are no copy commands to use here.
 
 ---
 
@@ -59,3 +66,9 @@ Note: always snapshot the R2 while it is in `Synchronized` state to ensure consi
 
 - [Srdf S — How It Works](../how-it-works/)
 - [Srdf S — Design Standards](../design-standards/)
+
+## Verify
+
+- **Every pair** was checked on both arrays, and no check failed or left anything out
+- Each host can only write to the right copy
+- The app owners have checked their data, and recovery copies are protected

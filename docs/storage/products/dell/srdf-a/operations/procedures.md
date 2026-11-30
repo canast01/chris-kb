@@ -38,6 +38,13 @@ concurrent setups can work differently.**
 
 ## Before Any SRDF Change
 
+!!! danger "Check automatic link recovery before you repair a link"
+    If **autolink recovery** is on and all the links failed, the array can **restore its
+    saved SRDF states by itself** when they return. It's off by default, but **check it, and
+    protect every copy, before the repair**. If you can't check it, ask Dell how to repair
+    the link safely. SRDF/A also has separate **auto-recovery** and **autostart** settings,
+    so check those too. Auto-recovery is on by default in supported versions.
+
 !!! danger "The wrong action can overwrite your newest data"
     **After a failover, R2 may have the newest data.** A device called R1 may not have the
     right data, and the names can change after a swap. Never run several actions together,

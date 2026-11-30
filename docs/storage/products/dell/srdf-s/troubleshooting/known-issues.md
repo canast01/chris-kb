@@ -4,60 +4,56 @@ tags:
   - srdf
   - dell
   - known-issues
-description: "Catalog of known SRDF/S (Synchronous) bugs, error codes, and workarounds. SRDF/S is zero-RPO synchronous replication — issues typically manifest as..."
+description: "SRDF/S behavior that can mislead people, and where to check for real bugs."
 ---
 # Dell SRDF/S — Known Issues and Error Codes
 
 <div class="kb-summary">
-Catalog of known SRDF/S (Synchronous) bugs, error codes, and workarounds. SRDF/S is zero-RPO synchronous replication — issues typically manifest as production I/O latency when the WAN link degrades.
+SRDF/S behavior that can mislead people, and where to check for real bugs.
 
-*Applies to: PowerMax SRDF/S*
+*Applies to: SRDF/S with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
-
-!!! danger "Don't use SRDF commands from this page"
-    **This page still needs a full safety review.** Commands in its text or tables could
-    overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
-    your version.
-
-![Dell SRDF/S — Known Issues and Error Codes](../../../../../assets/storage-dell-srdf-s-troubleshooting-known-issues.svg)
-
-
-
-
 
 ```d2
 direction: down
 
-symptom: Identify Symptom {shape: diamond}
-link_and_latency: "Link and Latency" {shape: rectangle}
-failover: "Failover" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+s1: "Check both arrays" {shape: rectangle}
+s2: "Find the copy with the right data" {shape: rectangle}
+s3: "Check which hosts can write" {shape: rectangle}
+s4: "Get approval before a change" {shape: rectangle}
+s5: "Check every pair and the app" {shape: rectangle}
 
-symptom -> link_and_latency: investigate
-symptom -> failover: investigate
-link_and_latency -> resolution
-failover -> resolution
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
 ```
 
 ## Before you begin
 
-- SRDF/S requires consistent ≤5ms RTT between sites — latency above this directly increases production host I/O response time.
-- `symrdf -g <dev-group> query` for pair state; `symrdf -g <dev-group> verify` for integrity check.
-- A WAN outage will cause SRDF/S to pause (R-state `Suspended`) — production continues on R1 in Read/Write mode.
+SRDF details come from Dell's **Solutions Enabler 10.4 SRDF CLI guide (April 2026)**. Get the
+guides for your version from the [PowerMax Info Hub](https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos). The rest is general safety
+advice. Nothing here was run on real arrays. **SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.**
 
-## Link and Latency
+This isn't a bug list. It covers **how SRDF/S works** in Dell's 10.4 guide, and what to do
+safely. For bugs and fixes, check the release notes for your **exact versions**, or ask Dell
+Support. Don't use the old error list.
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
+## SRDF/S Behavior
+
+| Issue | Affected Versions | What it can mean | What to do | Fixed In |
 |---|---|---|---|---|
-| Production I/O latency elevated during peak load | PowerMax | WAN latency spike above 5ms RTT causes SRDF/S write to delay production commit | Check WAN RTT: `symrdf -g <dg> query` for estimated link latency; contact WAN provider | N/A |
-| SRDF/S pair `Suspended` | PowerMax | Someone may have suspended it, or there may be a link or array problem | **Don't resume it just because the link works again.** Check both arrays and protect R2, then follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) | N/A |
+| An app stops when links fail | See the 10.4 guide | There are several possible causes. Domino mode can make SRDF devices **not ready to hosts** | Contact Dell Support. **Don't make R1 ready just to restart the app** | Not always a bug |
+| Copying starts after a link repair | See the 10.4 guide | Autolink recovery may have **restored the saved states** | Tell Dell Support now. Check both arrays and protect every copy. **Don't reverse or stop it by guesswork** | Not always a bug |
+| An app fails when SRDF restarts in synchronous mode | See the 10.4 guide | One possible cause is link limbo set to **more than 10 seconds** | Contact Dell Support and the app owner. Don't change the timer as a quick fix | Not always a bug |
+| The mode keeps changing | See the 10.4 guide | An adaptive copy device may be going above and below its **skew limit** | Check its history and R2. Don't assume it's always been synchronous | Not always a bug |
+| A whole group stops copying | See the 10.4 guide | Consistency protection stops the group if **any R1 device** can't send its data | Find the cause. Protect R2 **before the cause is fixed, if you can**. Don't turn protection off to restart it | Not always a bug |
+| A pair is `Partitioned` | See the 10.4 guide | The remote array can't be reached on that path, or there's a half or duplicate pair | Contact Dell Support. **Don't run a resync** | Not always a bug |
 
-## Failover
+For any problem, use the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change).
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Planned failover fails: `R1 devices still accessible` | PowerMax | Source site not fenced; both sites trying to own devices | Confirm source site is fenced from SAN fabric before issuing failover | N/A |
-| Post-failover applications report read errors | PowerMax | There are several possible causes. **SRDF/S doesn't prove that the app's data is good** | Stop and protect every copy. Check the hosts, paths, arrays and app. Contact Dell Support | N/A |
+---
 
 ## See also
 

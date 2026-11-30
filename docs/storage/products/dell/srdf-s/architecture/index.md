@@ -2,31 +2,38 @@
 tags:
   - architecture
   - dell
-description: "Dell PowerMax SRDF/S synchronous replication — every host write is committed to both R1 and R2 before acknowledgement, guaranteeing RPO = 0; requires..."
+description: "How SRDF/S works, how to plan it, and what its pair states can miss."
 ---
 # SRDF/S — Architecture
 
 <div class="kb-summary">
-Dell PowerMax SRDF/S synchronous replication — every host write is committed to both R1 and R2 before acknowledgement, guaranteeing RPO = 0; requires ≤10ms inter-site RTT.
+How SRDF/S works, how to plan it, and what its pair states can miss.
 
-*Applies to: SRDF/S*
+*Applies to: SRDF/S with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
 
-![SRDF/S — Architecture — Diagram](../../../../../assets/storage-dell-srdf-s-architecture-diagram.svg)
+```d2
+direction: down
 
+s1: "Host writes to R1" {shape: rectangle}
+s2: "R2 receives and checks the data" {shape: rectangle}
+s3: "The host gets its confirmation" {shape: rectangle}
+s4: "Plan for link failures" {shape: rectangle}
 
-![SRDF/S Architecture](../../../../../assets/srdf-s-architecture-overview.svg)
+s1 -> s2
+s2 -> s3
+s3 -> s4
+```
 
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Synchronous write commit model, pair states, RTT requirements, SYMCLI commands, and RTO targets.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>SRM automated failover, Solutions Enabler, and SRDF/Metro active-active variant.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>RTT thresholds, SRDF group naming, consistency group design, and failover runbook.</span></a>
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Writes, states, consistency and link failures.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Safe use of recovery and copy tools, and how Metro is different.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Test delays, and decide what happens when a link fails.</span></a>
 </div>
 
-| Pair State | Description | Host Write Impact |
-|---|---|---|
-| Synchronized | R1 and R2 identical; writes committed to both | Full protection, RPO = 0 |
-| SyncInProg | Initial or resync copy in progress | R1 writable; R2 not consistent |
-| Suspended | Replication paused | R1 writable; R2 stale |
-| Failed Over | R1 unavailable; R2 writable | R2 takes production I/O |
+## Pair States
+
+A state doesn't show **which copy has the right data**. `Synchronized` is the normal state for
+SRDF/S, but it can still include deleted or damaged data. See the [full list of
+states](how-it-works.md#pair-states).
 

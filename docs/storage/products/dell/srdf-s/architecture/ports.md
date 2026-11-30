@@ -8,82 +8,74 @@ tags:
   - firewall
   - ports
   - replication
-description: "Firewall port reference for Dell SRDF/S (Symmetrix Remote Data Facility / Synchronous). SRDF/S provides zero-RPO synchronous replication between PowerMax..."
+description: "How to plan and check SRDF/S links without relying on unchecked port or delay limits."
 ---
 # Dell SRDF/S — Ports and Network Requirements
 
 <div class="kb-summary">
-Firewall port reference for Dell SRDF/S (Symmetrix Remote Data Facility / Synchronous). SRDF/S provides zero-RPO synchronous replication between PowerMax arrays. Port requirements are identical to SRDF/A — the protocol and timing differ, not the network ports.
+How to plan and check SRDF/S links without relying on unchecked port or delay limits.
 
-*Applies to: PowerMax SRDF/S with FC or GigE links*
+*Applies to: SRDF/S with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
-![Dell SRDF/S — Ports and Network Requirements](../../../../../assets/storage-dell-srdf-s-architecture-ports.svg)
 
-## SRDF Data Path — FC (No IP Rules Needed)
+```d2
+direction: down
 
-FC-based SRDF/S (most deployments) uses Fibre Channel ISL links — no IP firewall rules required.
+s1: "Find your exact hardware and version" {shape: rectangle}
+s2: "Get the official ports and limits" {shape: rectangle}
+s3: "Check the automatic link settings" {shape: rectangle}
+s4: "Protect R2 before a repair" {shape: rectangle}
+s5: "Check every path, pair and app" {shape: rectangle}
 
-## SRDF Data Path — IP (GigE Links)
-
-For SRDF/S over IP links (less common — synchronous replication is latency-sensitive; low-latency WAN required):
-
-| Port | Protocol | Between | Purpose |
-|---|---|---|---|
-| 3260 | TCP | Source PowerMax GigE port ↔ Target PowerMax GigE port | SRDF/S synchronous replication over IP |
-
-Maximum tolerable latency for SRDF/S: typically ≤5 ms RTT. Higher latency causes I/O queue stall on the host.
-
-## Unisphere Management
-
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 8443 | TCP | Admin workstations | Unisphere for PowerMax — SRDF/S configuration and monitoring |
-
-## Firewall Zone Summary
-
-| From | To | Ports | Notes |
-|---|---|---|---|
-| PowerMax GigE port (source) | PowerMax GigE port (target) | 3260 | IP-based SRDF/S only; ≤5 ms RTT required |
-| Admin clients | PowerMax mgmt | 8443 | SRDF group management |
-
-## Verify
-
-```bash
-# Check SRDF/S pair state
-symrdf -g <rdfg-number> query | grep -E "State|Mode|Status"
-
-# Verify link latency is within tolerance
-# From PowerMax management system:
-symcfg list -rdfg all -detail | grep -i latency
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
 ```
 
+## Before you begin
 
-```text title="Expected output"
-State                                    Synchronized
-Mode                                     Synchronous
-Status                                   Ready
-RDF Link State                            OK
-RDF Link Latency                          2.3 ms
-RDF Link Health                           Optimal
-Pair State                                Consistent
-Remote Symmetrix ID                       000297900111
-Local Symmetrix ID                        000297900110
-SRDF Group Number                         4
-Replication Direction                     Local-to-Remote
-Average Link Latency                      2.1 ms
-Maximum Link Latency                      3.8 ms
-Configured Latency Threshold              5.0 ms
-Current Latency Status                    Within Tolerance
-```
+SRDF details come from Dell's **Solutions Enabler 10.4 SRDF CLI guide (April 2026)**. Get the
+guides for your version from the [PowerMax Info Hub](https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos). The rest is general safety
+advice. Nothing here was run on real arrays. **SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.**
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `symrdf: Command not found` | Ensure the PowerMax management tools are installed and the `$PATH` includes the Symmetrix CLI bin directory (typically `/opt/emc/SYMCLI/bin`). |
-    | `SRDF group <rdfg-number> not found` | Verify the RDF group number is correct by running `symrdf list` to display all configured SRDF groups. |
-    | `RDF Link Latency: 12.4 ms — exceeds threshold of 5.0 ms` | Check network connectivity and WAN link utilization between the local and remote PowerMax arrays; consider increasing the latency threshold if the link is intentionally long-distance. |
+!!! warning "Don't use port or delay limits from old pages"
+    They weren't checked for your setup. Find out what uses a firewall rule **before you
+    remove it**.
+
+## Plan Each Connection
+
+| Connection | What to check |
+|---|---|
+| **SRDF over Fibre Channel** | Every director port, zone and path, and any IP links between the sites |
+| **SRDF over IP** | Every source, target and direction, packet size, loss, delay, bandwidth and firewall rule |
+| **Management** | Each approved Solutions Enabler or Unisphere system, and the array it manages |
+
+Get the official ports and limits for your **exact hardware and version** from Dell. Don't
+assume that a private link is encrypted. A `ping` might take a different path, so **don't use
+it to approve SRDF/S**.
+
+## Before You Repair or Change a Link
+
+1. Check **autolink recovery, domino mode and link limbo**. The array might act by itself
+   when the link returns.
+2. Check both arrays, every pair, and which copy has the right data. Protect R2. Follow the
+   [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change).
+3. Find out what else uses the link. Get approval at both sites, and agree when you'll stop.
+4. Change one thing at a time. Watch **both arrays and the apps**. If anything unexpected
+   happens, stop and contact Dell Support.
+
+---
+
 ## See also
 
 - [Dell SRDF/S — Architecture](../how-it-works/)
 - [Dell SRDF/A — Ports](../../srdf-a/architecture/ports.md)
 - [Dell PowerMax — Ports](../../powermax/architecture/ports.md)
+
+## Verify
+
+- **Every pair** was checked on both arrays, and no check failed or left anything out
+- Each host can only write to the right copy
+- The app owners have checked their data, and recovery copies are protected

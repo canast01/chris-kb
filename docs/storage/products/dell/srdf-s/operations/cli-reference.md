@@ -2,46 +2,24 @@
 tags:
   - dell
   - operations
-description: "SRDF/S CLI reference: symrdf establish, symrdf query -synchronous, symrdf suspend, symrdf resume, symrdf failover -establish, and link status commands."
+description: "Read-only SRDF/S queries, what they can miss, and where to find steps for changes."
 ---
 # SRDF/S — CLI Reference
 
 <div class="kb-summary">
-SRDF/S CLI reference: `symrdf establish`, `symrdf query -synchronous`, `symrdf suspend`, `symrdf resume`, `symrdf failover -establish`, and link status commands.
+Read-only SRDF/S queries, what they can miss, and where to find steps for changes.
 
-*Applies to: SRDF/S*
+*Applies to: SRDF/S with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
-
-!!! danger "Don't use SRDF commands from this page"
-    **This page still needs a full safety review.** Commands in its text or tables could
-    overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
-    your version.
-
-![SRDF/S — CLI Reference](../../../../../assets/storage-dell-srdf-s-operations-cli-reference.svg)
-
-> Part of the [SRDF/S Operations](index.md) reference.
-
-All SRDF/S management is performed via SYMCLI (Solutions Enabler). Commands require appropriate RBAC permissions and must be run from a Solutions Enabler host with connectivity to the array. Always specify `-g <group>` to scope operations to the correct SRDF group and `-sid <sid>` to target the correct array.
-
-## Before you begin
-
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
-
-## SRDF/S Operation Decision Map
 
 ```d2
 direction: down
 
-s1: "Stop and check both arrays" {shape: rectangle}
-s2: "Find the copy with the right data" {shape: rectangle}
-s3: "Block writes to the other copy" {shape: rectangle}
-s4: "Check the copy direction" {shape: rectangle}
-s5: "Get approval and expert help" {shape: rectangle}
+s1: "Choose a read-only query" {shape: rectangle}
+s2: "Check the exact group" {shape: rectangle}
+s3: "Read every pair on both arrays" {shape: rectangle}
+s4: "Check for missing results" {shape: rectangle}
+s5: "Use the safety steps for changes" {shape: rectangle}
 
 s1 -> s2
 s2 -> s3
@@ -49,81 +27,51 @@ s3 -> s4
 s4 -> s5
 ```
 
----
+## Before you begin
 
-## Failover & Failback
+SRDF details come from Dell's **Solutions Enabler 10.4 SRDF CLI guide (April 2026)**. Get the
+guides for your version from the [PowerMax Info Hub](https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos). The rest is general safety
+advice. Nothing here was run on real arrays. **SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.**
 
-Failover makes R2 the new production side. Always run in a maintenance window except during a real DR event.
+!!! danger "Don't use commands from old versions of this page"
+    Some weren't in Dell's 10.4 SRDF guide, such as `verifylink` and `addpair`. Others could
+    overwrite data or let both sites write.
 
-!!! danger "SRDF command removed"
-    It could overwrite the newest data, let both sites write, or stop replication. **Use the
-    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
+## Read-Only Queries
 
----
+These formats are in Dell's 10.4 guide. Replace `DgName` or `CgName` with the **exact
+approved group**. Check that they work with your version and setup.
 
-## Swap & Metro Operations
-
-For SRDF/Metro or swap operations on bidirectional configurations.
-
-!!! danger "SRDF command removed"
-    It could overwrite the newest data, let both sites write, or stop replication. **Use the
-    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
-
----
-
-## Common Health Check Sequence
-
-```bash
-# Full SRDF/S pre-change health check
-symcfg -sid <sid> list -rdfg
-symrdf -sid <sid> -g <group> query
-symrdf -sid <sid> list -v
-symdg show <group_name>
+```text
+symrdf -g DgName query
+symrdf -g DgName query -summary
+symrdf -cg CgName query
 ```
 
+A summary can hide the details of one pair. **Read every pair on both arrays.** An error,
+empty result or missing pair doesn't mean it's healthy. Don't hide any pairs with filters.
 
-```text title="Expected output"
-Symmetrix ID: 000123456789012
-                                SRDF/S Group Information
-Group Name         Group #  Type  Priority  Domino  Witness  State
-PROD_RDF_GRP_01    1        RDF   1         No      Yes      Ready
-PROD_RDF_GRP_02    2        RDF   2         No      Yes      Ready
+## Check Modes and States
 
-Symmetrix ID: 000123456789012
-                           SRDF/S Pair Information
-PairName           Dev#  Type  TDEV  SDEV  State  Link  %Cpy  Domino
-PROD_RDF_GRP_01    0001  RDF   Yes   Yes   Syncd  OK    100   No
-PROD_RDF_GRP_01    0002  RDF   Yes   Yes   Syncd  OK    100   No
+Use the [health checks](health-checks.md#understand-verify) and Dell's full `verify`
+command. **Check one mode or state at a time.** If you include several, each device can be in
+any of them, so `All devices` **doesn't prove that every pair is synchronous and
+`Synchronized`**.
 
-Symmetrix ID: 000123456789012
-                    SRDF/S Link Information
-Link ID  Local IP      Remote IP     State  Latency(ms)  Bandwidth(Mbps)
-1        192.168.1.10  192.168.2.10  Ready  2.3          1000
-2        192.168.1.11  192.168.2.11  Ready  2.1          1000
+## Don't Treat These as Checks
 
-Symmetrix ID: 000123456789012
-                    Device Group: PROD_RDF_GRP_01
-Group Type: RDF/S
-Symmetrix ID: 000123456789012
-Number of Devices: 2
-Device Name    Capacity(GB)  Type    Status
-PROD_VOL_001   500           TDEV    Ready
-PROD_VOL_002   250           TDEV    Ready
-```
+| Action or option | Risk |
+|---|---|
+| `ready r1` | Makes R1 ready to its hosts. **It isn't a read-only check** |
+| A mode change | Can change how well data is protected, and the app's speed |
+| Enabling or disabling consistency | Changes protection for part or all of a group |
+| `-force`, `-symforce` or `-noprompt` | Can allow risky actions or skip a final check. Dell says `-symforce` could cause **data loss or corruption**, and isn't recommended except in an emergency |
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMCFG-00001: Cannot find Symmetrix with ID <sid>` | Verify the correct Symmetrix ID with `symcfg list` and ensure the array is accessible. |
-    | `SYMRDF-00456: RDF group <group> does not exist` | Confirm the RDF group name exists using `symrdf -sid <sid> list` before querying. |
-    | `SYMDG-00789: Device group <group_name> not found` | Check the exact device group name spelling with `symdg list` and retry. |
----
+## Make Changes
 
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+There are **no commands for changes here**. Use the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change), Dell's guide and an approved plan
+for your exact setup.
 
 ---
 
@@ -132,3 +80,9 @@ PROD_VOL_002   250           TDEV    Ready
 - [Srdf S — Procedures](../procedures/)
 - [Srdf S — Scripts](../scripts/)
 - [Srdf S — Health Checks](../health-checks/)
+
+## Verify
+
+- **Every pair** was checked on both arrays, and no check failed or left anything out
+- Each host can only write to the right copy
+- The app owners have checked their data, and recovery copies are protected

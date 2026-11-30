@@ -2,71 +2,88 @@
 tags:
   - architecture
   - dell
-description: "How It Works reference covering Overview, Write Commit Model, RTT Requirements, Recovery Time Standards."
+description: "How SRDF/S protects writes, and what can change when a link fails."
 ---
 # SRDF/S — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Overview, Write Commit Model, RTT Requirements, Recovery Time Standards.
+How SRDF/S protects writes, and what can change when a link fails.
 
-*Applies to: SRDF/S*
+*Applies to: SRDF/S with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
-![SRDF/S — How It Works](../../../../../assets/storage-dell-srdf-s-architecture-how-it-works.svg)
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-participant "Host" as HOST
-participant "R1 Volume\n(source)" as R1
-participant "RDF Link\n(FC / IP)" as RDF
-participant "R2 Volume\n(target)" as R2
-
-HOST -> R1: Write I/O
-R1 -> RDF: Synchronous mirror write
-RDF -> R2: Write to remote
-R2 --> RDF: Write hardened ACK
-RDF --> R1: Remote confirmed
-R1 --> HOST: I/O complete (zero RPO)
-
-note over R1,R2: Both sites must acknowledge\nbefore host I/O completes.\nDistance limit: ~200 km (latency).
-@enduml
-```
-
-## Overview
-
-SRDF/S (Synchronous) provides zero-data-loss replication between two PowerMax arrays. Every host write is committed to both the source (R1) and target (R2) before an acknowledgement is returned to the host. This guarantees RPO = 0 at the cost of write latency, which is directly proportional to inter-site round-trip time (RTT). Use case: financial transaction systems, active-active cluster workloads, and DR configurations where RPO = 0 is contractually required.
-
-## Write Commit Model
 
 ```d2
-direction: right
+direction: down
 
-PM_A: "PowerMax Primary\nSite A — R1" {shape: rectangle}
-PM_B: "PowerMax Secondary\nSite B — R2" {shape: rectangle}
-HA: "Production Hosts\nSite A" {shape: rectangle}
+s1: "The host writes to R1" {shape: rectangle}
+s2: "R1 sends the data to R2" {shape: rectangle}
+s3: "R2 receives and checks it" {shape: rectangle}
+s4: "The host gets its confirmation" {shape: rectangle}
 
-PM_A -> PM_B
-PM_A -> HA
+s1 -> s2
+s2 -> s3
+s3 -> s4
 ```
 
-## RTT Requirements
+## Before you begin
 
-| Site Distance | Typical RTT | Max Acceptable | Notes |
-|---|---|---|---|
-| Campus / same campus | < 1ms | 2ms | Ideal for SRDF/S |
-| Metro (≤ 100km dark fibre) | 1–5ms | 5ms | Within spec |
-| Metro (> 100km) | 5–10ms | ≤ 10ms | Borderline — test under peak load |
-| WAN (> 200km) | > 10ms | Not recommended | Use SRDF/A instead |
+SRDF details come from Dell's **Solutions Enabler 10.4 SRDF CLI guide (April 2026)**. Get the
+guides for your version from the [PowerMax Info Hub](https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos). The rest is general safety
+advice. Nothing here was run on real arrays. **SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.**
 
-## Recovery Time Standards
+## How a Write Works
 
-| RTO Category | Target |
+In synchronous mode, the array confirms a host's write only after the array with R2 says it
+has **received and checked the data**. The links and R2's array can therefore affect how long
+each write takes.
+
+`Synchronized` means that R1 and R2 have the **same content**, with no invalid tracks. It
+only describes that pair **at that time**. **Don't promise that no data could ever be
+lost.** If replication is suspended while R1 is ready, new writes build up as invalid
+tracks, and **R2 falls behind**.
+
+## Pair States
+
+| State | What Dell's guide says | Remember |
+|---|---|---|
+| `Synchronized` | Same content, with no invalid tracks | It can still include deleted or damaged data |
+| `SyncInProg` | A sync is running, and there are invalid tracks | **R2 might not be consistent** |
+| `Suspended` | The links are suspended. If R1 is ready, writes build up for R2 | **Don't resume it just because the link works** |
+| `Split` | Both sides are ready to their hosts | **Both copies may have changed** |
+| `Failed Over` | Operations have moved to R2 | Check that the old hosts **can't write** |
+| `Partitioned` | The remote array can't be reached on that path, or there's a half or duplicate pair | It doesn't show **which copy is right** |
+| `Invalid` | No other state applies. There could be a problem at the disk director level | Contact Dell Support |
+
+`Consistent` is the normal state for **asynchronous** pairs. If you see it in an SRDF/S
+group, check the mode. This table doesn't list every state.
+
+## Consistency Groups
+
+With SRDF/S consistency protection (**RDF-ECA**), the SRDF daemon watches for problems. If
+**any R1 device** can't send its data, it stops data going to R2 for **the whole group**.
+This keeps R2 consistent. Check that protection is on, the daemon works, and the group
+includes **every device the app uses**.
+
+## When Links Fail
+
+| Setting | What can happen |
 |---|---|
-| Planned failover (SRM automated) | < 15 minutes |
-| Unplanned failover (manual) | < 30 minutes |
-| Post-failover data validation | < 60 minutes |
+| **Domino mode** | If host writes can't be sent, SRDF devices can become not ready to hosts. This can protect data, but **the app can stop** |
+| **Autolink recovery** | It's off by default. If it's on and all links fail, the array can **restore the saved SRDF states by itself** when the links return |
+| **Link limbo** | How long the array waits before updating a failed link's status. The default is 10 seconds. With **more than 10 seconds**, restarting SRDF in synchronous mode may make an app, database or host fail |
+
+**Before you repair a link**, check these settings and protect R2. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change).
+
+## Adaptive Copy Isn't Full Protection
+
+Adaptive copy disk mode lets R1 move ahead of R2. Dell says it **can't fully protect against
+data loss**, and doesn't guarantee a dependent-write consistent R2. Use it for the bulk of a
+copy, then switch to synchronous mode with Dell's steps.
+
+Above its **skew limit**, a device switches to synchronous mode. It goes back to adaptive
+copy once it's below the limit. **Its mode right now doesn't show how it was protected
+earlier.**
 
 ---
 
