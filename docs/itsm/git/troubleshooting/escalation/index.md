@@ -319,7 +319,7 @@ ok: run: sidekiq: (pid 2851) 1s
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `fatal: destination path '/var/opt/gitlab/git-data/repositories/group/project-recovered.git' already exists and is not an empty directory` | Remove or rename the existing directory before cloning, or use a different destination path. |
+    | `fatal: destination path '/var/opt/gitlab/git-data/repositories/group/project-recovered.git' already exists and is not an empty directory` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `rsync: change_dir "/backup/git/project.git/objects" failed: No such file or directory (2)` | Verify the mirror backup path exists and is accessible by running `ls -la "$MIRROR"`. |
     | `error: could not lock config file /var/opt/gitlab/git-data/repositories/group/project.git/config: Permission denied` | Ensure the git user owns the repository directory by running `sudo chown -R git:git "$DEST"` before fsck. |
 ### Step 4 — Recover a Deleted Branch (No Corruption)

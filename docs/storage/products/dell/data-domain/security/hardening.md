@@ -201,7 +201,7 @@ Audit Log (last 20 entries):
     |---|---|
     | `Error: Invalid IP address format` | Verify the syslog server IP is in valid dotted-decimal notation (e.g., 192.168.100.50). |
     | `Error: Connection refused on port 514` | Confirm the syslog server is running and listening on the specified port, and that network connectivity exists between Data Domain and the syslog server. |
-    | `Error: Log host already exists` | Remove the duplicate entry using `log host remove <syslog-server-ip>` before re-adding it with different parameters. |
+    | `Error: Log host already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ### Audit Log Content
 
 The DDOS audit log captures:

@@ -328,7 +328,7 @@ Masking View: <hostname>_FABRIC_A_MV
     |---|---|
     | `SYMAPI_C_ARRAY_NOT_FOUND (M20101401401)` | Verify the SID is correct and the array is online with `symcfg list`. |
     | `SYMAPI_C_INVALID_INPUT (M20101400001)` | Ensure WWN format is correct (10:00:xx:xx:xx:xx:xx:xx) and the HBA port exists on the host. |
-    | `SYMAPI_C_OBJECT_ALREADY_EXISTS (M20101401409)` | Check if the initiator group or masking view already exists with `symaccess show view -sid <SID>` and use a unique name or delete the existing object first. |
+    | `SYMAPI_C_OBJECT_ALREADY_EXISTS (M20101401409)` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ### Cluster Access (Cascaded Initiator Groups)
 
 ```bash

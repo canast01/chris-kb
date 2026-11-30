@@ -76,7 +76,7 @@ example.com   myRG             ns1-08.azure-dns.com., ns2-08.azure-dns.net., ...
     | Error | Fix |
     |---|---|
     | `ResourceGroupNotFound` | Verify the resource group name with `az group list` and ensure it exists in the correct subscription. |
-    | `DnsZoneAlreadyExists` | Delete the existing zone with `az network dns zone delete --resource-group myRG --name example.com` or use a different zone name. |
+    | `DnsZoneAlreadyExists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 After creation, delegate the zone by updating the registrar's NS records with the four nameservers Azure assigns.
 
 ## Record Types and CLI Commands

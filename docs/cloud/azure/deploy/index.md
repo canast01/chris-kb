@@ -165,7 +165,7 @@ az account management-group create \
     |---|---|
     | `Management group 'root-mg' not found` | Ensure the root management group exists or use your tenant root group ID (typically your tenant name) as the parent. |
     | `Insufficient privileges to create management groups` | Verify your account has the Management Group Contributor role assigned at the tenant root scope. |
-    | `Management group 'platform' already exists` | Use `az account management-group show --name platform` to verify existing groups, then skip or delete duplicates before recreating. |
+    | `Management group 'platform' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 **Move subscriptions under the correct MG:**
 
 ```bash

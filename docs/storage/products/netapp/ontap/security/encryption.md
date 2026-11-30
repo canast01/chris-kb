@@ -780,7 +780,7 @@ There are no entries matching your query.
     | Error | Fix |
     |---|---|
     | `Error: "cert-alerts" already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `Error: "cert-filter" already exists.` | Verify the filter name is unique with `event filter show` or use `event filter delete -filter-name cert-filter` before recreating it. |
+    | `Error: "cert-filter" already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ---
 
 ## See also

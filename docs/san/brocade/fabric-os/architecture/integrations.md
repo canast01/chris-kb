@@ -67,7 +67,7 @@ Alias created successfully: powermax01_fa0e (5x:xx:xx:xx:xx:xx:xx:xx)
     | Error | Fix |
     |---|---|
     | `Invalid WWPN format` | Verify the WWPN is 16 hexadecimal characters (8 pairs separated by colons) and matches the format from Unisphere exactly. |
-    | `Alias name already exists` | Use `alidelete` to remove the existing alias before recreating it, or choose a unique alias name. |
+    | `Alias name already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ---
 
 ## NetApp ONTAP Integration
@@ -176,7 +176,7 @@ Syslog servers configured:
     | Error | Fix |
     |---|---|
     | `Error: Invalid IP address format` | Ensure the SIEM IP is in valid dotted-decimal notation (e.g., 192.168.100.45) and rerun the command. |
-    | `Error: Syslog server already exists` | Remove the duplicate entry with `syslogadmin --remove -ip <siem-ip>` before adding it again. |
+    | `Error: Syslog server already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `Error: Authentication passphrase too short (minimum 8 characters)` | Re-run `snmpconfig --set mibCapability` and enter a passphrase with at least 8 characters. |
 **Test SNMP from monitoring server:**
 

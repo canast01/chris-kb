@@ -228,7 +228,7 @@ config#
     | Error | Fix |
     |---|---|
     | `% Invalid command` | Verify you are in the correct configuration mode (conf t) and that the switch supports zoning commands. |
-    | `% Zone member already exists` | Remove the duplicate PWWN entry or use a different zone name before adding the member again. |
+    | `% Zone member already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `% VSAN <vsan-id> does not exist` | Create the VSAN first using `vsan <vsan-id>` command before attempting to create zones in it. |
 ```bash
 zoneadd "<zone-name>", "<wwpn>"

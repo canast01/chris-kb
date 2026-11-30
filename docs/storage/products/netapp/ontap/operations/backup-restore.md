@@ -231,7 +231,7 @@ https://docs.netapp.com/us-en/ontap-cli/volume-delete.html
     |---|---|
     | `Error: command failed: Snapshot "snap_name" does not exist on volume "source_vol"` | Verify the snapshot exists on the parent volume using `volume snapshot show -vserver <svm> -volume <source_vol>`. |
     | `Error: command failed: Volume "clone_name" already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `Error: command failed: Junction path "/<clone_name>" is already in use` | Specify a different junction path or remove the existing mount point before creating the clone. |
+    | `Error: command failed: Junction path "/<clone_name>" is already in use` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ---
 
 ## SnapMirror Relationship Types
@@ -319,7 +319,7 @@ Volume cluster2_svm:prod_vol_dr mounted at junction path /prod_vol_dr
     |---|---|
     | `Error: command failed: relationship does not exist` | Verify the destination path syntax matches exactly (SVM:volume format) and the relationship exists with `snapmirror show`. |
     | `Error: command failed: destination volume is not in a SnapMirror relationship` | Confirm the SnapMirror relationship is initialized and healthy before attempting to break it. |
-    | `Error: command failed: junction path already exists` | Use a different junction path or remove the existing mount point before mounting the destination volume. |
+    | `Error: command failed: junction path already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ### Resync After Primary Recovery
 
 !!! danger "Resync can delete newer data"

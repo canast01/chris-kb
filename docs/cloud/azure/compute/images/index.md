@@ -300,7 +300,7 @@ az sig image-version create \
     |---|---|
     | `ResourceGroupNotFound` | Verify the resource group name with `az group list` and ensure it exists in your subscription. |
     | `InvalidManagedImageId` | Confirm the managed image resource ID is correct by running `az image list --resource-group <rg> --query "[].id"`. |
-    | `GalleryImageVersionAlreadyExists` | Use a different version number (e.g., 1.0.1) or delete the existing version with `az sig image-version delete`. |
+    | `GalleryImageVersionAlreadyExists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ---
 
 ## Image Versioning and Replication

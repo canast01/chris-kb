@@ -338,7 +338,7 @@ az role assignment create \
     |---|---|
     | `Operation failed with status: 'Bad Request'. Details: Code: Authorization_RequestDenied` | Ensure your Azure account has sufficient permissions (Owner or User Access Administrator role) on the subscription. |
     | `Operation failed with status: 'Not Found'. Details: Code: ResourceNotFound` | Verify the app-id exists by running `az ad app list --filter "appId eq '<app-id>'"` and use the correct application ID. |
-    | `The role assignment already exists.` | Remove the existing role assignment with `az role assignment delete --assignee <app-id> --role Contributor --scope <scope>` before reassigning. |
+    | `The role assignment already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ## Common App Registration Patterns
 
 | Pattern | Description |

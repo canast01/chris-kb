@@ -147,7 +147,7 @@ tls-siem-6514           tls://siem:6514         Connected   2024-01-15T09:42:28Z
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Syslog destination already exists` | Remove the duplicate destination with `purearray syslog remove --name udp-siem-514` before re-adding it. |
+    | `Error: Syslog destination already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `Error: Connection failed to siem:514 - Name or service not known` | Verify the SIEM hostname resolves and is reachable from the array with `nslookup siem` and `ping siem`. |
     | `Error: TLS certificate validation failed for tls://siem:6514` | Import the SIEM's CA certificate to the array using `purearray certificate import --file ca.pem --type syslog-ca`. |
 Ensure logs are forwarded off-array. An attacker with array admin access could not modify forwarded syslog entries, but could clear the local audit log. Off-array log retention is essential for forensic integrity.

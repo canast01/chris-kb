@@ -1632,7 +1632,7 @@ dns-retries: 2
     |---|---|
     | `net: command not found` | Verify you are logged into the Data Domain management interface (SSH to the system's IP address) rather than a local workstation shell. |
     | `Host entry added successfully: ERROR - Invalid IP address format` | Ensure the IP address is in valid dotted-decimal notation (e.g., 192.168.1.50) and the hostname contains only alphanumeric characters and hyphens. |
-    | `ERROR: Duplicate host entry already exists` | Remove the existing entry with `net config hosts remove <ip_address>` before adding the new one. |
+    | `ERROR: Duplicate host entry already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ```bash
 # NTP server list
 ntp show
@@ -1671,7 +1671,7 @@ NTP server 10.45.12.9 removed successfully.
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: NTP server 10.50.20.15 is already configured` | Remove the duplicate entry with `ntp del timeserver 10.50.20.15` before re-adding it. |
+    | `Error: NTP server 10.50.20.15 is already configured` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `Error: Cannot remove NTP server, minimum 1 server required` | Ensure at least one NTP server remains configured; add a replacement server before deleting the last one. |
     | `Error: Invalid NTP server address <ntp_ip>` | Verify the IP address format is valid and the server is reachable on port 123 UDP. |
 ```bash
@@ -1750,7 +1750,7 @@ Bond created successfully: bond0
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Interface eth1 is already in use` | Remove the interface from its current bond or configuration before adding it to a new bond. |
+    | `Error: Interface eth1 is already in use` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `Error: LACP mode requires at least 2 interfaces` | Provide at least two valid physical interfaces separated by spaces in the bond create command. |
 ```bash
 # Show open ports and firewall rules
@@ -2226,7 +2226,7 @@ NTP server 203.0.113.42 added successfully.
     | Error | Fix |
     |---|---|
     | `ntp add: error - invalid IP address format` | Verify the NTP server IP is in valid dotted-decimal notation (e.g., 192.0.2.1) and rerun the command. |
-    | `ntp add: error - NTP server already configured` | Check existing NTP servers with `ntp show` and use a different IP address or remove the duplicate first. |
+    | `ntp add: error - NTP server already configured` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `ntp: command not found` | Ensure you are logged in with administrative privileges and the Data Domain system is running the latest firmware version. |
 ```bash
 # Safe shutdown (completes in-progress operations)

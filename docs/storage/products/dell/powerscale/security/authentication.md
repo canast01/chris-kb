@@ -499,7 +499,7 @@ Deleted NIS provider 'nis-prod'
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: NIS provider 'nis-prod' already exists` | Use `isi auth nis delete nis-prod --zone ProdZone` first, or choose a different provider name. |
+    | `Error: NIS provider 'nis-prod' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `Error: Server 'nis.example.com' is not reachable` | Verify network connectivity to the NIS server and ensure the hostname resolves correctly with `nslookup nis.example.com`. |
     | `Error: Zone 'ProdZone' does not exist` | Confirm the zone name with `isi zone list` and use the correct zone identifier in the `--zone` parameter. |
 NIS is not recommended for new deployments. Use LDAP or Active Directory instead; maintain NIS only if existing Unix clients rely on it.

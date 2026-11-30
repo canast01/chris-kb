@@ -247,7 +247,7 @@ az vm disk attach \
     |---|---|
     | `ResourceNotFound: The Resource 'Microsoft.Compute/virtualMachines/<vm-name>' under resource group '<rg-name>' was not found.` | Verify the VM name and resource group name are correct using `az vm list --resource-group <rg-name>`. |
     | `InvalidParameter: The VM '<vm-name>' is in a failed provisioning state and cannot be resized.` | Deallocate the VM first with `az vm deallocate --resource-group <rg-name> --name <vm-name>`, then retry the resize. |
-    | `ManagedDiskAlreadyAttached: Managed disk '<disk-name>' is already attached to another VM.` | Detach the disk from its current VM using `az vm disk detach --resource-group <rg-name> --vm-name <current-vm> --name <disk-name>` before attaching it elsewhere. |
+    | `ManagedDiskAlreadyAttached: Managed disk '<disk-name>' is already attached to another VM.` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 #### Step 3 — Restart and verify
 
 ```bash

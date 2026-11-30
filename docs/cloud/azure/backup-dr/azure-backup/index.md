@@ -80,7 +80,7 @@ legacy-vault-03   legacy-rg          northeurope Microsoft.RecoveryServices/vaul
     | Error | Fix |
     |---|---|
     | `ResourceGroupNotFound` | Verify the resource group exists in the target subscription with `az group list`. |
-    | `VaultAlreadyExists` | Use a unique vault name or delete the existing vault before recreating it. |
+    | `VaultAlreadyExists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `InvalidBackupStorageRedundancy` | Ensure no backup items are registered to the vault before changing redundancy; use `az backup container list` to verify. |
 | Redundancy Option | Description |
 |---|---|

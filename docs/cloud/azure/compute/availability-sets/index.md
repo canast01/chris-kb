@@ -113,7 +113,7 @@ app-avset-03   prod-rg          eastus      2                            5
     | Error | Fix |
     |---|---|
     | `ResourceGroupNotFound` | Verify the resource group name with `az group list` and ensure you have access to the subscription. |
-    | `AvailabilitySetAlreadyExists` | Use a unique name for the availability set or delete the existing one with `az vm availability-set delete --resource-group <rg> --name <avset-name>`. |
+    | `AvailabilitySetAlreadyExists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `InvalidParameterValue: platformFaultDomainCount must be between 1 and 3` | Reduce the `--platform-fault-domain-count` value to a maximum of 3 for your region. |
 ---
 

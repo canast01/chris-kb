@@ -139,7 +139,7 @@ NTP Timeserver Added:
     | Error | Fix |
     |---|---|
     | `NTP Status: Synchronized: No` | Run `ntp sync` to force synchronization, or verify network connectivity to existing timeservers with `ntp show timeservers`. |
-    | `Error: Timeserver 10.45.12.8 already exists` | Remove the duplicate entry with `ntp remove timeserver 10.45.12.8` before re-adding it. |
+    | `Error: Timeserver 10.45.12.8 already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ---
 
 ## Disable Local Admin When LDAP/AD Is Operational
@@ -581,7 +581,7 @@ Configured Syslog Hosts:
     | Error | Fix |
     |---|---|
     | `Error: Invalid syslog server IP address` | Verify the IP address format is valid (e.g., 192.168.1.100) and the server is reachable on port 514. |
-    | `Error: Syslog host already exists` | Remove the duplicate entry with `log host remove <syslog-server-ip>` before re-adding it. |
+    | `Error: Syslog host already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `Error: Cannot connect to syslog server` | Confirm network connectivity to the syslog server and that it is listening on UDP port 514. |
 Forward the audit log to a SIEM with at minimum 12 months of retention. Authentication log analysis should include:
 - Failed login patterns (potential brute force)

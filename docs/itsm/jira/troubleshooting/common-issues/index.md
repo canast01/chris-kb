@@ -138,7 +138,7 @@ keytool -importcert \
     |---|---|
     | `keytool error: java.lang.Exception: Input not an X.509 certificate` | Verify the certificate file is in PEM or DER format and not corrupted by running `openssl x509 -in /tmp/ldap-server.crt -text -noout`. |
     | `keytool error: java.io.FileNotFoundException: /usr/lib/jvm/java-11-openjdk-amd64/lib/security/cacerts (No such file or directory)` | Confirm `$JAVA_HOME` is set correctly with `echo $JAVA_HOME` and points to a valid JDK installation. |
-    | `Certificate already exists with alias <ldap-server>` | Remove the existing certificate first with `keytool -delete -alias ldap-server -keystore "${JAVA_HOME}/lib/security/cacerts" -storepass changeit`, or use a different alias name. |
+    | `Certificate already exists with alias <ldap-server>` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ```bash
 # Check workflow for issue type
 curl -s -u "${JIRA_USER}:${JIRA_TOKEN}" \

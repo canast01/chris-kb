@@ -193,7 +193,7 @@ Output saved to: /tmp/cod-install-2024-01-15.txt
     | Error | Fix |
     |---|---|
     | `SYMAPI_C_INVALID_LICENSE: License key file is invalid or serial number mismatch` | Verify the license file path is correct and the serial number in the key matches your array's SN using `symlicense -sid <SID> query`. |
-    | `SYMAPI_C_LICENSE_CONFLICT: A conflicting license is already active on this array` | Remove the existing license with `symlicense -sid <SID> remove -id <LICENSE_ID>` before installing the new key. |
+    | `SYMAPI_C_LICENSE_CONFLICT: A conflicting license is already active on this array` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `SYMAPI_C_NO_LICENSE: Feature requires additional license entitlement` | Confirm your CoD key file includes the required feature codes and contact Dell EMC support if the key is incomplete. |
 ### 4. Collect Unisphere events and SYMAPI logs
 

@@ -659,7 +659,7 @@ Message ID: msg-7f3a9c2e-b14d-4a8f-91e2-5d6c8b1a4f9e
     | Error | Fix |
     |---|---|
     | `Error: Connection refused to smtp.example.com:587` | Verify the relay host is reachable and the port is open; test with `telnet smtp.example.com 587` from the FlashBlade management network. |
-    | `Error: Alert watcher 'storage-team' already exists` | Remove the existing watcher with `purefb alert-watcher delete storage-team` before recreating it. |
+    | `Error: Alert watcher 'storage-team' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `Error: Invalid email format for oncall@example.com` | Ensure the email address is properly formatted and the domain is valid; check DNS MX records with `nslookup -type=MX example.com`. |
 ---
 

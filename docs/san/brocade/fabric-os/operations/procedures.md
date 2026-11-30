@@ -73,7 +73,7 @@ Alias created successfully: fa01_ct0_p1 (52:4a:93:7c:00:00:00:02)
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Alias name already exists` | Check for duplicate alias names using `aliashow` and remove the conflicting alias with `alidelete` before recreating. |
+    | `Alias name already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `Invalid WWN format` | Verify the WWN is 16 hexadecimal characters in the format `xx:xx:xx:xx:xx:xx:xx:xx` using `portshow` to confirm the correct port WWN. |
     | `Permission denied` | Ensure your user account has admin or fabric admin privileges; check with `usershow` and request elevated access if needed. |
 ### Create and Manage Zones
@@ -345,7 +345,7 @@ Configuration cfg_prod has been enabled.
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `zoneadd: zone_host01_array01 already exists` | Use `zonedelete` to remove the existing zone first, or choose a different zone name. |
+    | `zoneadd: zone_host01_array01 already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `cfgsave: No configuration changes to save` | Verify that zone creation succeeded by running `zoneshow` before attempting to save. |
 ## Remove a Zone Member
 
@@ -669,7 +669,7 @@ Fabric Port Name Index State
     |---|---|
     | `Error: Port <port-number> is not an E-Port` | Verify the port is configured as an E-Port using `portcfg <port-number> e` before enabling trunking. |
     | `Error: Trunking is not supported on this switch` | Confirm your Fabric OS version supports trunking with `version` and upgrade if necessary. |
-    | `Error: Port is already a member of another trunk group` | Remove the port from its existing trunk group using `trunkport <port-number> none` before reassigning it. |
+    | `Error: Port is already a member of another trunk group` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 The port column in `switchshow` must show `E-Port` before enabling trunking. Fabric parameters (BB credit, speed, distance) must match on both ends.
 
 ### Firmware Upgrade

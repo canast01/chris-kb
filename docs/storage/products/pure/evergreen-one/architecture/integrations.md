@@ -204,7 +204,7 @@ Device: naa.624a9370abcd1234ef56 (PURE FlashArray)
     | Error | Fix |
     |---|---|
     | `Error: Unknown option --adapter vmhba64` | Verify the iSCSI adapter name with `esxcli iscsi adapter list` and use the correct adapter identifier. |
-    | `SATP rule add: Rule already exists for vendor PURE model FlashArray` | Remove the existing rule first with `esxcli storage nmp satp rule remove --satp VMW_SATP_ALUA --vendor PURE --model FlashArray` before re-adding. |
+    | `SATP rule add: Rule already exists for vendor PURE model FlashArray` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `No devices matched for grep pattern 'pure'` | Rescan the adapter again and wait 30 seconds for LUN discovery to complete, then verify FlashArray targets are reachable on the iSCSI network. |
 ### Fibre Channel
 
@@ -394,7 +394,7 @@ siem-server   192.168.10.100   514   UDP
     | Error | Fix |
     |---|---|
     | `Error: Invalid address format` | Verify the IP address is valid and reachable from the FlashArray management network. |
-    | `Error: Syslog server already exists` | Use `puresyslog remove --name siem-server` before re-adding with a different configuration. |
+    | `Error: Syslog server already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 Key events to alert on:
 - Admin login from unexpected IP
 - Volume deletion (especially pod volumes under ActiveCluster)

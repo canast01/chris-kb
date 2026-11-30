@@ -99,7 +99,7 @@ Temperature Sensor 2: 31°C (OK)
     | Error | Fix |
     |---|---|
     | `Error: command not found: cluster show` | Ensure you are connected to the ONTAP cluster management interface (SSH to cluster IP, not node IP). |
-    | `Error: NTP server 192.168.1.50 is already configured` | Delete the existing NTP server entry first with `cluster time-service ntp server delete -server 192.168.1.50` before creating a new one. |
+    | `Error: NTP server 192.168.1.50 is already configured` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `Error: node-01: command not found: sysconfig` | Verify the node name is correct and the node is in a healthy state; use `system node show` to confirm node availability. |
 ---
 

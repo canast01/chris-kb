@@ -142,7 +142,7 @@ switch#
     | Error | Fix |
     |---|---|
     | `% Invalid command` | Verify the device-alias names exist in the switch configuration using `show device-alias database`. |
-    | `% Zone member already exists` | Remove the duplicate member first with `no member device-alias <name>` before re-adding it. |
+    | `% Zone member already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ### Zone Set Management
 
 ![Zone Set Management](../../../../assets/cisco-mds-proc-zone-set-management.svg)

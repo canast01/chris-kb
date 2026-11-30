@@ -121,7 +121,7 @@ terraform force-unlock asks "Do you really want to force-unlock?" unless -force 
     |---|---|
     | `Error: resource resource_type.name not found in state` | Verify the resource exists in state with `terraform state list` and use the exact name including module paths. |
     | `Error: Error acquiring the state lock: ConflictException: Resource of type 'LockID' with identifier '<lock_id>' does not exist` | Confirm the lock ID is correct by checking the error message in your logs or cloud provider console before attempting force-unlock. |
-    | `Error: resource_type.name: resource already exists in state` | Use `terraform state rm` to remove the conflicting resource from state before importing, or choose a different resource address. |
+    | `Error: resource_type.name: resource already exists in state` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ---
 
 ## Workspaces

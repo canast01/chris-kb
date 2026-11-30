@@ -499,7 +499,7 @@ siem-udp      udp://siem.example.com:514       all       local0
     | Error | Fix |
     |---|---|
     | `Error: Connection refused to siem.example.com:6514` | Verify the SIEM server hostname/IP is reachable and the syslog service is listening on the specified port. |
-    | `Error: Syslog destination 'siem-tls' already exists` | Remove the existing destination with `purefb syslog delete siem-tls` before recreating it. |
+    | `Error: Syslog destination 'siem-tls' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `Error: Invalid URI scheme 'tls'. Valid schemes are: udp, tcp` | Confirm your FlashBlade firmware supports TLS syslog (requires Purity 3.0+); use `tcp://` as an alternative if TLS is unavailable. |
 Configure SIEM alerts for the following audit events:
 - Multiple failed login attempts from the same source IP (brute force indicator)

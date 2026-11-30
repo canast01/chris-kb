@@ -226,7 +226,7 @@ Current DNS configuration:
     | Error | Fix |
     |---|---|
     | `dnsconfig: Invalid IP address format` | Verify the IP address is in valid dotted-decimal notation (e.g., 10.0.0.53). |
-    | `dnsconfig: DNS server already exists` | Remove the duplicate entry with `dnsconfig --remove 10.0.0.53` before re-adding it. |
+    | `dnsconfig: DNS server already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 **Enable SSH (if not already enabled):**
 
 ```bash

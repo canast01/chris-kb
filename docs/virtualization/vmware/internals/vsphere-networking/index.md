@@ -351,7 +351,7 @@ vxlan           active  false
     | Error | Fix |
     |---|---|
     | `Error: The object or item referenced could not be found.` | Verify the portgroup name exists with `esxcli network vswitch standard portgroup list` and use the exact name. |
-    | `Error: The specified virtual NIC is already bound to a netstack.` | Remove the interface from its current stack first using `esxcli network ip interface remove --interface-name vmk2`. |
+    | `Error: The specified virtual NIC is already bound to a netstack.` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 **Why they exist:** Without separate stacks, vMotion and the management interface share the same routing table. If management is on 192.168.1.0/24 and vMotion is on 10.10.10.0/24, you need a route for both — but only one default gateway. Separate stacks eliminate this routing conflict by giving vMotion its own gateway.
 
 ---

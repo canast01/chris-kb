@@ -320,7 +320,7 @@ Joined: true
     |---|---|
     | `Error: Authentication failed for user 'Administrator'` | Verify the password is correct and the user account has sufficient privileges to join the domain. |
     | `Error: Cannot resolve domain 'CORP.EXAMPLE.COM'` | Ensure DNS is configured correctly on the PowerScale cluster and can resolve the Active Directory domain name. |
-    | `Error: Active Directory provider 'CORP.EXAMPLE.COM' already exists` | Remove the existing provider with `isi auth ads delete --name CORP.EXAMPLE.COM` before creating a new one. |
+    | `Error: Active Directory provider 'CORP.EXAMPLE.COM' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 2. Verify AD join:
 
 ```bash

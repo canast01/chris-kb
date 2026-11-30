@@ -249,7 +249,7 @@ Resolving deltas: 100% (1644/1644), done.
     | Error | Fix |
     |---|---|
     | `fatal: 'https://github.com/org/new-repo.git' does not appear to be a 'git' repository` | Verify the target repository URL is correct and the repository exists on GitHub with proper access permissions. |
-    | `fatal: destination path '/root/restored-repo' already exists and is not an empty directory` | Remove or rename the existing directory before cloning, or use `git clone /backup/repo.git ~/restored-repo-v2` with a different target path. |
+    | `fatal: destination path '/root/restored-repo' already exists and is not an empty directory` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ```bash
 # 1. Ensure GitLab version matches the backup version
 sudo gitlab-rake gitlab:env:info | grep "GitLab information"

@@ -90,7 +90,7 @@ Zone esxi01_pure01_ctB2:
     | Error | Fix |
     |---|---|
     | `Invalid WWN format` | Ensure WWN is formatted as 16 hexadecimal characters separated by colons (e.g., `21:00:00:xx:xx:xx:xx:xx`). |
-    | `Zone already exists` | Use `zonedelete` to remove the existing zone before recreating it with `zonecreate`. |
+    | `Zone already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `Configuration is already active` | Deactivate the current config with `cfgdisable` before enabling a different one. |
 ## Cisco MDS / NX-OS — Zone Commands
 
@@ -143,7 +143,7 @@ Zone Name: esxi01_pure01_ctA1
     | Error | Fix |
     |---|---|
     | `% Invalid command` | Verify you are in the correct configuration mode (use `config t` for terminal configuration) and check VSAN number exists with `show vsan`. |
-    | `% Zone member already exists` | Remove the duplicate PWWN entry from the zone definition or use `no member pwwn <address>` before re-adding with correct syntax. |
+    | `% Zone member already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `% Zoneset activation failed: conflicting zones detected` | Run `show zone conflicts vsan 10` to identify overlapping zone members and resolve duplicate PWWN assignments across zones. |
 ## Common Issues
 

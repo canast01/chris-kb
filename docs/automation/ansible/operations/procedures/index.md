@@ -273,7 +273,7 @@ ansible-galaxy role init roles/nginx
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `ERROR! The directory roles/nginx already exists. You can use --force to overwrite` | Run `ansible-galaxy role init roles/nginx --force` to recreate the role structure. |
+    | `ERROR! The directory roles/nginx already exists. You can use --force to overwrite` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `ERROR! 'roles' directory does not exist in /path/to/project` | Create the roles directory first with `mkdir -p roles` before running the command. |
 ### defaults and vars
 

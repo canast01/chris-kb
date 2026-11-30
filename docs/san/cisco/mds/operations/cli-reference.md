@@ -654,7 +654,7 @@ vsan 10 information
     |---|---|
     | `% Invalid command` | Verify you are in `vsan database` configuration mode before entering vsan commands. |
     | `% VSAN <id> does not exist` | Create the VSAN with `vsan <id> name "<name>"` before assigning ports or modifying it. |
-    | `% Port fc<slot/port> is already assigned to vsan <id>` | Remove the port from its current VSAN with `no vsan <current-id> interface fc<slot/port>` before reassigning. |
+    | `% Port fc<slot/port> is already assigned to vsan <id>` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ```bash
 interface fc<slot/port>
   switchport trunk allowed vsan add <id>

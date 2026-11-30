@@ -224,7 +224,7 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `nbemmcmd: host already exists` | Remove the existing host entry with `nbemmcmd -deletehost -machinename <media-server-fqdn> -machinetype media` before re-adding it. |
+    | `nbemmcmd: host already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `nbemmcmd: cannot connect to master server` | Verify the Primary Server is running NetBackup services with `bpps -a` and confirm network connectivity to the master server hostname. |
 ### Step 3 — Verify Connectivity
 

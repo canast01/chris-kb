@@ -1100,7 +1100,7 @@ The operation completed successfully.
     | Error | Fix |
     |---|---|
     | `Error: Invalid host ID '<host_id>'` | Verify the host exists with `uemcli -d <ip> -u admin /remote/host show` and use the correct Host ID value. |
-    | `Error: Initiator UID already registered to host '<host_id>'` | Check for duplicate initiator registration with `uemcli -d <ip> -u admin /remote/initiator show -detail` and delete the duplicate before re-registering. |
+    | `Error: Initiator UID already registered to host '<host_id>'` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `Error: Invalid initiator ID '<initiator_id>'` | Confirm the initiator ID exists by listing all initiators and ensure you are using the correct identifier format. |
 ### End-to-End LUN Presentation
 

@@ -200,7 +200,7 @@ Subscription 12a34b5c-d6e7-8f9a-0b1c-2d3e4f5a6b7c moved to management group mg-p
     | Error | Fix |
     |---|---|
     | `Policy definition 'e56962a6-4747-49cd-b67b-bf8b01975c4f' not found.` | Verify the policy definition ID exists in your subscription or use `az policy definition list` to find the correct ID. |
-    | `The subscription is already assigned to a management group.` | Remove the subscription from its current management group first using `az account management-group subscription remove`. |
+    | `The subscription is already assigned to a management group.` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `Invalid scope format. Scope must be in the format /subscriptions/{subscriptionId}.` | Ensure the subscription ID is correctly formatted and wrapped in the full scope path without angle brackets. |
 ## Subscription Limits
 

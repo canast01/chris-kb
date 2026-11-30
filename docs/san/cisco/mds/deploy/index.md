@@ -271,7 +271,7 @@ Topology for VSAN 10:
     | Error | Fix |
     |---|---|
     | `% Invalid command` | Verify the exact syntax for your MDS firmware version; `switchport mode E` may need to be `switchport mode fport` or configured differently depending on the context. |
-    | `% Port fc1/33 is already bound to a channel group` | Remove the port from any existing channel group with `no channel-group` before assigning it to port-channel 1. |
+    | `% Port fc1/33 is already bound to a channel group` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `% VSAN 10 does not exist` | Create the VSAN first using `vsan 10` in configuration mode before assigning it to the trunk. |
 ---
 

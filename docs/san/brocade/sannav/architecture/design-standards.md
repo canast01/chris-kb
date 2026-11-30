@@ -59,7 +59,7 @@ Index 1: 192.168.100.45:162 (sannav_mgmt)
     | Error | Fix |
     |---|---|
     | `Error: Invalid password length for MD5 authentication` | Ensure auth-pass is at least 8 characters and priv-pass is at least 8 characters for AES128. |
-    | `Error: Trap destination already exists at index 1` | Use a different index value or remove the existing entry with `snmpconfig --delete trapdest -index 1` first. |
+    | `Error: Trap destination already exists at index 1` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `Error: SNMPv3 user sannav_mgmt does not exist` | Create the SNMPv3 user before configuring it as a trap recipient, or verify the username spelling matches exactly. |
 ---
 

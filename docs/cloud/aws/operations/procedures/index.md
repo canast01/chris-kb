@@ -498,7 +498,7 @@ aws ec2 describe-security-groups \
     | Error | Fix |
     |---|---|
     | `An error occurred (InvalidGroupId.NotFound) when calling the AuthorizeSecurityGroupIngress operation: The security group 'sg-0abc1234' does not exist` | Verify the security group ID exists in the correct AWS region using `aws ec2 describe-security-groups --region <region>`. |
-    | `An error occurred (InvalidPermission.Duplicate) when calling the AuthorizeSecurityGroupIngress operation: The specified rule already exists` | Remove the duplicate rule first with `revoke-security-group-ingress` or check existing rules with `describe-security-groups`. |
+    | `An error occurred (InvalidPermission.Duplicate) when calling the AuthorizeSecurityGroupIngress operation: The specified rule already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `An error occurred (UnauthorizedOperation) when calling the AuthorizeSecurityGroupIngress operation: You are not authorized to perform this operation` | Ensure your IAM user/role has `ec2:AuthorizeSecurityGroupIngress` and `ec2:AuthorizeSecurityGroupEgress` permissions. |
 Rule parameters:
 

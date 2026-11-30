@@ -102,7 +102,7 @@ aws iam put-role-policy --role-name EVS-ReadOnly \
     | Error | Fix |
     |---|---|
     | `AccessDeniedException` from ListEnvironments | Grant `evs:ListEnvironments` (for example with the EVSReadOnly policy above); AWS publishes no `AmazonEVSFullAccess`/`AmazonEVSReadOnlyAccess` managed policy ([AWS managed policies for Amazon EVS](https://docs.aws.amazon.com/evs/latest/userguide/security-iam-awsmanpol.html)). |
-    | `An error occurred (EntityAlreadyExists) when calling the CreateRole operation: Role with name EVS-ReadOnly already exists` | Use `aws iam delete-role --role-name EVS-ReadOnly` first, or choose a different role name. |
+    | `An error occurred (EntityAlreadyExists) when calling the CreateRole operation: Role with name EVS-ReadOnly already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `An error occurred (MalformedPolicyDocument) when calling the CreateRole operation: Invalid principal in AssumeRolePolicyDocument` | Replace the hardcoded account ID `123456789012` with your actual AWS account ID from `aws sts get-caller-identity`. |
 ## IAM Policy Design
 

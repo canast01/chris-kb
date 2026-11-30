@@ -50,7 +50,7 @@ Last Sync Time: 2024-01-15 14:32:18
     |---|---|
     | `Error: Connection refused to Prism Central IP 10.45.67.89:9440` | Verify Prism Central is running and accessible on the network, and confirm the IP address is correct. |
     | `Error: Authentication failed for user 'admin'` | Ensure the Prism Central admin password is correct and the user account has cluster registration permissions. |
-    | `Error: Cluster already registered to multicluster UUID 00051234-5678-9abc-def0-123456789abc` | Unregister the cluster first using `ncli multicluster remove-from-multicluster` before re-registering. |
+    | `Error: Cluster already registered to multicluster UUID 00051234-5678-9abc-def0-123456789abc` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 **Verify registration:**
 
 ```bash

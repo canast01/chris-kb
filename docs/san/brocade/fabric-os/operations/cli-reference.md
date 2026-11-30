@@ -1180,7 +1180,7 @@ Fabric ID Assignment: Complete
     |---|---|
     | `Invalid slot/port specification` | Verify the slot and port numbers exist on your switch using `switchshow` and use the correct format (e.g., `3/5` not `3-5`). |
     | `FID <fid> does not exist` | Create the logical fabric first with `fabriccreate` or confirm the FID is already configured using `lsfabric`. |
-    | `Port is already assigned to another FID` | Remove the port from its current fabric assignment using `portcfgdefault <slot/port>` before reassigning it. |
+    | `Port is already assigned to another FID` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ## Before you begin
 
 - **Access:** Storage admin credentials (cluster admin or equivalent)

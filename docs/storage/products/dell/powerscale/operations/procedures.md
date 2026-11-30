@@ -410,7 +410,7 @@ Share modified successfully.
     | Error | Fix |
     |---|---|
     | `Error: Unable to resolve user 'CORP\jsmith': User not found` | Verify the username exists in Active Directory and use the correct domain\username format with proper escaping. |
-    | `Error: Permission entry already exists for user:CORP\jsmith:allow:read` | Remove the duplicate entry first using `--remove-permissions` before re-adding with different permissions. |
+    | `Error: Permission entry already exists for user:CORP\jsmith:allow:read` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `Error: Access denied: Insufficient privileges to modify share permissions` | Run the command as root or a user with administrative privileges on the PowerScale cluster. |
 ### SMB Sessions and Open Files
 

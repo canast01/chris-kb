@@ -113,7 +113,7 @@ Syslog server 192.168.1.100:514 added
     |---|---|
     | `Error: Invalid address format` | Verify the syslog server IP address is valid and reachable from the array management network. |
     | `Error: Connection refused on <syslog-ip>:514` | Ensure the syslog daemon is running on the target server and the firewall permits UDP/TCP port 514 from the array. |
-    | `Error: Duplicate syslog server entry` | Remove the existing syslog server configuration before adding it again using `puresyslog remove --address <syslog-ip>`. |
+    | `Error: Duplicate syslog server entry` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ### Webhooks (FlashArray 6.3+)
 
 ```text

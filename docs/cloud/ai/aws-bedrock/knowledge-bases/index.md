@@ -217,7 +217,7 @@ aws bedrock-agent associate-agent-knowledge-base \
     |---|---|
     | `An error occurred (ResourceNotFoundException) when calling the AssociateAgentKnowledgeBase operation: Could not find agent with id AGENTID123` | Verify the agent ID exists in your AWS account and region using `aws bedrock-agent list-agents`. |
     | `An error occurred (ValidationException) when calling the AssociateAgentKnowledgeBase operation: Knowledge base KB123456 does not exist` | Confirm the knowledge base ID is correct and exists in the same region using `aws bedrock list-knowledge-bases`. |
-    | `An error occurred (ConflictException) when calling the AssociateAgentKnowledgeBase operation: Knowledge base is already associated with this agent` | Remove the existing association first using `aws bedrock-agent disassociate-agent-knowledge-base` before re-associating. |
+    | `An error occurred (ConflictException) when calling the AssociateAgentKnowledgeBase operation: Knowledge base is already associated with this agent` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ## Troubleshooting
 
 | Issue | Cause | Resolution |

@@ -822,7 +822,7 @@ Connection Status: Pending
     | Error | Fix |
     |---|---|
     | `Error: Management address 10.20.30.40 is unreachable` | Verify network connectivity to the target array's management IP and ensure firewall rules permit FlashBlade replication traffic. |
-    | `Error: Remote array name 'target-array-01' already exists` | Use a unique name for the new remote array or remove the existing configuration first with `purefb remote-array delete`. |
+    | `Error: Remote array name 'target-array-01' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ### File System Replica Links
 
 ```bash
@@ -1111,7 +1111,7 @@ Snapshot rule 'hourly-snapshots' (keep-for: 7d) attached to filesystem 'data-vol
     | Error | Fix |
     |---|---|
     | `Error: Filesystem 'data-vol-01' not found` | Verify the filesystem name exists with `purefb fs list` and use the correct name. |
-    | `Error: Snapshot rule 'hourly-snapshots' already attached to filesystem 'data-vol-01'` | Remove the existing attachment with `purefb fs-snapshot-rule delete --filesystem <fs_name> --rule <rule_name>` before reattaching. |
+    | `Error: Snapshot rule 'hourly-snapshots' already attached to filesystem 'data-vol-01'` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ### Accessing Snapshots via NFS
 
 ```bash

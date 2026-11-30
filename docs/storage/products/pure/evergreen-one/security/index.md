@@ -129,7 +129,7 @@ tls-siem-6514        tls://siem:6514        connected   2024-01-15T09:42:28Z
     |---|---|
     | `Error: Failed to add syslog destination: Connection refused` | Verify the syslog server hostname/IP is reachable and the port is open using `ping siem` and `telnet siem 514`. |
     | `Error: TLS certificate verification failed for tls://siem:6514` | Import the syslog server's CA certificate to the array using `purearray certificate import --file ca.pem --type syslog`. |
-    | `Error: Syslog destination already exists` | Remove the duplicate destination first with `purearray syslog remove --uri udp://siem:514` before re-adding. |
+    | `Error: Syslog destination already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 Because Pure Support engineers access the arrays as part of the managed service, off-array audit log retention is especially important for Evergreen//One — it provides the customer with an independent record of all operations performed on customer data, including by Pure staff.
 
 ## Subscription Security — Pure-Managed Responsibilities

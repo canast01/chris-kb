@@ -227,7 +227,7 @@ Snapshot snap_12345678 successfully detached from host esx-prod-01
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Snapshot snap_12345678 is already attached to host esx-prod-01` | Detach the snapshot from the host first using the detach command before attempting to re-attach it. |
+    | `Error: Snapshot snap_12345678 is already attached to host esx-prod-01` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `Error: Host esx-prod-01 not found or not configured` | Verify the host ID exists in the Unity array and is properly registered using `uemcli -d <ip> -u admin /host list`. |
     | `Error: Access denied for user admin on array 192.168.1.100` | Confirm the admin credentials are correct and the user has sufficient permissions to manage snapshots on the array. |
 **File system snapshot — recover individual files:**

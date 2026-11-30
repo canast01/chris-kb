@@ -293,7 +293,7 @@ gh api --method DELETE /repos/{org}/{repo}/keys/{key_id}
     |---|---|
     | `gh: Repository not found` | Verify the org and repo names are correct and you have access to the repository. |
     | `Error: Key file not found or permission denied while opening 'deploy_key.pub'` | Ensure the deploy key file exists in the current directory and is readable with `ls -la deploy_key.pub`. |
-    | `HTTP 422: Validation Failed - Key is already in use` | Remove the duplicate key first or generate a new SSH key pair before adding it. |
+    | `HTTP 422: Validation Failed - Key is already in use` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 **Controls:**
 - One deploy key per pipeline/environment — never share keys across repos.
 - Grant read-only unless the pipeline explicitly needs to push.

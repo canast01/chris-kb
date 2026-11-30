@@ -139,7 +139,7 @@ Output varies; see https://docs.github.com/en/actions/how-tos/manage-runners/sel
     |---|---|
     | `HTTP 404: Not Found` | Verify the organization and repository names; creating a registration token requires admin access to the repository (https://docs.github.com/en/rest/actions/self-hosted-runners). |
     | `sudo: ./svc.sh: command not found` | Ensure you are in the `/home/github-runner/actions-runner` directory before running the service commands, or use the full path `sudo /home/github-runner/actions-runner/svc.sh`. |
-    | `Error: Runner already exists with name 'prod-runner-01'` | Remove the existing runner from GitHub's UI (Settings > Actions > Runners) or use a unique `--name` value before re-registering. |
+    | `Error: Runner already exists with name 'prod-runner-01'` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ```bash
 # Export org-level secrets (names only)
 gh secret list --org ORG > org-secret-names.txt

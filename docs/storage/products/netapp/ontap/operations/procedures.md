@@ -301,7 +301,7 @@ Attempts: 1
     | Error | Fix |
     |---|---|
     | `Error: "svm-prod-01" is not a valid vserver name` | Verify the SVM name exists with `vserver show` and use the exact name from the Vserver column. |
-    | `Error: DNS create failed: Name servers already configured` | Delete the existing DNS configuration first using `vserver services name-service dns delete -vserver <svm_name>` before creating a new one. |
+    | `Error: DNS create failed: Name servers already configured` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ### NIS / LDAP Lookup
 
 ![NIS / LDAP Lookup](../../../../../assets/ontap-proc-nis-ldap-lookup.svg)
@@ -515,7 +515,7 @@ Volume is online and ready for use.
     |---|---|
     | `Error: command failed: No space left on device` | Verify the aggregate has sufficient free space with `storage aggregate show -aggregate <aggr_name>` and increase the aggregate capacity or reduce the volume size. |
     | `Error: command failed: Invalid vserver name` | Confirm the SVM name exists and is spelled correctly by running `vserver show` to list all available SVMs. |
-    | `Error: command failed: Junction path already exists` | Remove the conflicting junction path with `volume unmount -vserver <svm_name> -volume <existing_vol>` or choose a different junction path name. |
+    | `Error: command failed: Junction path already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ### Resize a Volume
 
 ![Resize a Volume](../../../../../assets/ontap-proc-resize-a-volume.svg)

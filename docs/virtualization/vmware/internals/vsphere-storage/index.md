@@ -273,7 +273,7 @@ vmhba65:C1:T1:L0 State:enabled Adapter:vmhba65 Channel:1 Target:1 LUN:0 Plugin:N
     |---|---|
     | `Error: The object reference is not valid.` | Verify the adapter name is correct with `esxcli iscsi adapter list` and ensure the adapter exists before binding ports. |
     | `Error: The specified portgroup does not exist.` | Confirm the VMkernel port (vmk1, vmk2) exists on the vSwitch using `esxcli network ip interface list`. |
-    | `Error: Network portal already bound to adapter.` | Remove the existing binding with `esxcli iscsi networkportal remove --adapter vmhba65 --nic vmk1` before re-adding it. |
+    | `Error: Network portal already bound to adapter.` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ALUA (Asymmetric Logical Unit Access) arrays expose preferred/non-preferred path states. ESXi selects paths accordingly via the SATP.
 
 ---

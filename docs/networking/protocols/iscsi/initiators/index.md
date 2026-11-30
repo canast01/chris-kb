@@ -130,7 +130,7 @@ Rescan of adapter vmhba65 completed successfully.
     | Error | Fix |
     |---|---|
     | `Error: Unknown option --enabled=true` | Use `--enabled true` (space-separated, not equals sign) in older ESXi versions. |
-    | `Error: Discovery address already exists` | Remove the duplicate target portal first with `esxcli iscsi adapter discovery sendtarget remove --adapter vmhba65 --address <target-ip>`. |
+    | `Error: Discovery address already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `Error: Could not find adapter vmhba65` | Verify the adapter name with `esxcli iscsi adapter list` and use the correct vmhba identifier. |
 ## Initiator Standards
 

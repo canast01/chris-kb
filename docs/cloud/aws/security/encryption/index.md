@@ -306,7 +306,7 @@ aws acm import-certificate \
     | Error | Fix |
     |---|---|
     | `An error occurred (ValidationException) when calling the RequestCertificate operation: Domain name is invalid or does not exist` | Verify the domain name is correctly spelled and publicly resolvable via DNS. |
-    | `An error occurred (CertificateAlreadyExists) when calling the ImportCertificate operation: Certificate with the same domain name already exists` | Delete or retire the existing certificate in ACM before importing a replacement. |
+    | `An error occurred (CertificateAlreadyExists) when calling the ImportCertificate operation: Certificate with the same domain name already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `An error occurred (InvalidParameterException) when calling the DescribeCertificate operation: Invalid ARN` | Replace the placeholder `<account>` and `<id>` with actual AWS account ID and certificate ID from the request-certificate output. |
 ```bash
 # S3 buckets without default encryption

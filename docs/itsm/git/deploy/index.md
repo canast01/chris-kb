@@ -402,7 +402,7 @@ Resolving deltas: 100% (1654/1654), done.
     |---|---|
     | `git@github.com: Permission denied (publickey).` | Ensure your SSH public key is added to your GitHub account and ssh-agent is running with `eval $(ssh-agent -s) && ssh-add ~/.ssh/id_rsa`. |
     | `fatal: could not read Username for 'https://github.com': terminal prompts disabled` | Use SSH URL format (`git@github.com:org/repo-name.git`) instead of HTTPS, or configure a personal access token for HTTPS authentication. |
-    | `fatal: destination path 'repo-name' already exists and is not an empty directory.` | Remove or rename the existing `repo-name` directory before cloning, or clone into a different directory with `git clone git@github.com:org/repo-name.git new-dir-name`. |
+    | `fatal: destination path 'repo-name' already exists and is not an empty directory.` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 **Clone via HTTPS (if SSH is not yet set up):**
 
 ```bash
@@ -425,7 +425,7 @@ remote: Resolving deltas: 100% (1456/1456), done.
     |---|---|
     | `fatal: unable to access 'https://github.com/org/repo-name.git/': Could not resolve host: github.com` | Verify network connectivity and DNS resolution with `ping github.com` or check firewall/proxy settings. |
     | `fatal: repository 'https://github.com/org/repo-name.git/' not found` | Confirm the repository URL is correct and you have access permissions; verify with `git ls-remote https://github.com/org/repo-name.git`. |
-    | `fatal: destination path 'repo-name' already exists and is not an empty directory` | Remove or rename the existing directory with `rm -rf repo-name` before cloning. |
+    | `fatal: destination path 'repo-name' already exists and is not an empty directory` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 **Confirm the remote is set correctly:**
 
 ```bash

@@ -381,7 +381,7 @@ az vmss update \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Extension with name ApplicationHealthLinux already exists` | Remove the existing extension with `az vmss extension delete` before re-running the set command. |
+    | `Extension with name ApplicationHealthLinux already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `The resource group '<rg>' could not be found` | Verify the resource group name with `az group list` and ensure you are using the correct subscription. |
     | `Invalid requestPath: must start with /` | Ensure the health check path in the settings JSON begins with a forward slash (e.g., `"/health"` not `"health"`). |
 ---

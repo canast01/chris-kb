@@ -168,7 +168,7 @@ az policy assignment create \
     |---|---|
     | `The policy definition '96670d01-0a4d-4649-9c89-2d3abc0a5025' could not be found.` | Verify the policy definition ID exists in your subscription or use `az policy definition list` to find the correct ID. |
     | `Invalid scope: /subscriptions/<subscription-id>. Scope must be a valid Azure resource ID.` | Replace `<subscription-id>` with your actual subscription ID from `az account show --query id`. |
-    | `The policy assignment 'inherit-environment-tag' already exists at scope '/subscriptions/...'.` | Use `--force` flag to overwrite the existing assignment or choose a different assignment name. |
+    | `The policy assignment 'inherit-environment-tag' already exists at scope '/subscriptions/...'.` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ## Reporting on Tag Coverage
 
 ```bash

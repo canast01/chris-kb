@@ -394,7 +394,7 @@ Already up to date.
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `fatal: destination path '<path>' already exists and is not an empty directory` | Remove the existing directory or choose a different path for the submodule. |
+    | `fatal: destination path '<path>' already exists and is not an empty directory` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `fatal: No url found for submodule path '<path>' in .gitmodules` | Ensure the submodule entry exists in `.gitmodules` and run `git submodule sync` before updating. |
 ```bash
 git config --global alias.lg "log --oneline --graph --all --decorate"

@@ -241,7 +241,7 @@ Configuration saved to flash memory
     | Error | Fix |
     |---|---|
     | `error: invalid FID <fid> -- FID does not exist` | Verify the FID exists with `lscfg --show` and use a valid numeric FID value. |
-    | `error: port <slot/port> already assigned to FID <fid>` | Remove the port from its current FID using `lscfg --config <current_fid> -port <slot/port> -remove` before reassigning it. |
+    | `error: port <slot/port> already assigned to FID <fid>` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
     | `error: insufficient privileges to modify fabric configuration` | Ensure your user account has admin or fabric-admin role; check with `userconfig --show`. |
 ## MAPS — Monitoring and Alerting Policy Suite
 
