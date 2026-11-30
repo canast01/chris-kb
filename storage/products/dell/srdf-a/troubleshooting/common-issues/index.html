@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/A — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-a/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SRDF/A troubleshooting: DSE overflow, cycle time violations, SRDF/A suspended due to link fault, SYMAPI errors, and escalation to Dell SRDF Engineering.", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/A — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-a/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SRDF/A troubleshooting: DSE overflow, cycle time violations, SRDF/A suspended due to link fault, SYMAPI errors, and escalation to Dell SRDF Engineering.", "dateModified": "2026-11-30", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -9029,6 +9029,13 @@ SRDF/A troubleshooting: DSE overflow, cycle time violations, SRDF/A suspended du
 
 *Applies to: SRDF/A*
 </div>
+
+<div class="admonition danger">
+<p class="admonition-title">Don't use SRDF commands from this page</p>
+<p><strong>This page still needs a full safety review.</strong> Commands in its text or tables could
+overwrite the newest data. Follow the <a href="../../operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for
+your version.</p>
+</div>
 <p><img alt="SRDF/A — Common Issues" src="../../../../../../assets/storage-dell-srdf-a-troubleshooting-common-issues.svg" /></p>
 <blockquote>
 <p>Part of the <a href="../../">SRDF/A</a> reference.</p>
@@ -9048,7 +9055,7 @@ SRDF/A troubleshooting: DSE overflow, cycle time violations, SRDF/A suspended du
 </ul>
 <hr />
 <h2 id="lag-alert-triage-decision-tree">Lag Alert Triage Decision Tree<a class="headerlink" href="#lag-alert-triage-decision-tree" title="Permanent link">&para;</a></h2>
-<p><img alt="Lag Alert Triage Decision Tree diagram: Lag Alert Fires (RPO threshold breached), Check Pair State symrdf -g grp -sid sid query, pairState" src="kroki-generated-f8564310-eccc-3df2-999e-fcc4949a158e.svg" /></p>
+<p><img alt="Lag Alert Triage Decision Tree diagram: Stop and check both arrays, Find the copy with the right data, Block writes to the other copy, Check the copy direction" src="kroki-generated-85f34d7b-e9d0-3037-93ad-ccf08e1d382f.svg" /></p>
 <p><strong>Root causes:</strong></p>
 <table>
 <thead>
@@ -9149,67 +9156,28 @@ SRDF/A troubleshooting: DSE overflow, cycle time violations, SRDF/A suspended du
 <li>Identify and resolve the cause (WAN congestion, write storm) before resuming.</li>
 <li>If the cause is resolved, resume and monitor cycle time closely:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>symrdf<span class="w"> </span>-g<span class="w"> </span>&lt;dgname&gt;<span class="w"> </span>-sid<span class="w"> </span>&lt;r1_sid&gt;<span class="w"> </span>resume<span class="w"> </span>-noprompt
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>symrdf<span class="w"> </span>-g<span class="w"> </span>&lt;dgname&gt;<span class="w"> </span>-sid<span class="w"> </span>&lt;r1_sid&gt;<span class="w"> </span>query
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Watch for immediate re-suspension — if it re-suspends, the root cause is not resolved</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Resuming Replication for group &lt;dgname&gt; on array &lt;r1_sid&gt;...
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Resume completed successfully.
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Group Name:           &lt;dgname&gt;
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>R1 SID:               &lt;r1_sid&gt;
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>R2 SID:               &lt;r2_sid&gt;
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Replication State:    Synchronized
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Link State:           OK
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>Last Update:          2024-01-15 14:32:18
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>RDF Mode:             Synchronous
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>Pairs:                12
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>Synchronized Pairs:   12
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>Suspended Pairs:      0
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>Failed Pairs:         0
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>SYMRDF ERROR: Group &lt;dgname&gt; not found on array &lt;r1_sid&gt;</code></td>
-<td>Verify the device group name and R1 array SID are correct with <code>symcfg list -g</code>.</td>
-</tr>
-<tr>
-<td><code>SYMRDF ERROR: Group &lt;dgname&gt; is already in the Synchronized state</code></td>
-<td>The group is already active; check if it re-suspended immediately by running <code>symrdf -g &lt;dgname&gt; -sid &lt;r1_sid&gt; query</code> again within 30 seconds.</td>
-</tr>
-<tr>
-<td><code>SYMRDF ERROR: Cannot resume group — link state is FAILED</code></td>
-<td>Verify network connectivity between R1 and R2 arrays and check <code>symrdf -g &lt;dgname&gt; -sid &lt;r1_sid&gt; query</code> for link errors before retrying.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">SRDF command removed</p>
+<p>It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
+<a href="../../operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for your version</strong> instead.</p>
 </div>
 <hr />
 <h2 id="target-volume-capacity-mismatch-thin-pool-exhaustion">Target Volume Capacity Mismatch / Thin Pool Exhaustion<a class="headerlink" href="#target-volume-capacity-mismatch-thin-pool-exhaustion" title="Permanent link">&para;</a></h2>
 <p><strong>Symptom:</strong> Replication fails with errors related to target volume space or thin pool.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check target array thin pool utilisation</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>symcfg<span class="w"> </span>-sid<span class="w"> </span>&lt;r2_sid&gt;<span class="w"> </span>list<span class="w"> </span>-pool<span class="w"> </span>-thin<span class="w"> </span>-v<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Pool|Used|Free"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Check individual device capacity on R2</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>symdev<span class="w"> </span>-sid<span class="w"> </span>&lt;r2_sid&gt;<span class="w"> </span>show<span class="w"> </span>&lt;dev_id&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Emulation|Capacity|Pool"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check target array thin pool utilisation</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>symcfg<span class="w"> </span>-sid<span class="w"> </span>&lt;r2_sid&gt;<span class="w"> </span>list<span class="w"> </span>-pool<span class="w"> </span>-thin<span class="w"> </span>-v<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Pool|Used|Free"</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Check individual device capacity on R2</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>symdev<span class="w"> </span>-sid<span class="w"> </span>&lt;r2_sid&gt;<span class="w"> </span>show<span class="w"> </span>&lt;dev_id&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Emulation|Capacity|Pool"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Pool Name                                    Used (MB)        Free (MB)       Percent Used
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>SRDF_POOL_01                                 524288           1048576        33.33%
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>SRDF_POOL_02                                 786432           262144         75.00%
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>SRDF_POOL_03                                 131072           1917968        6.41%
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>Emulation                                    FBA
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>Capacity (MB)                                2097152
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>Pool                                         SRDF_POOL_02
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Pool Name                                    Used (MB)        Free (MB)       Percent Used
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>SRDF_POOL_01                                 524288           1048576        33.33%
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>SRDF_POOL_02                                 786432           262144         75.00%
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>SRDF_POOL_03                                 131072           1917968        6.41%
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Emulation                                    FBA
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Capacity (MB)                                2097152
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Pool                                         SRDF_POOL_02
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9245,51 +9213,10 @@ SRDF/A troubleshooting: DSE overflow, cycle time violations, SRDF/A suspended du
 <h2 id="invalid-pair-state"><code>Invalid</code> Pair State<a class="headerlink" href="#invalid-pair-state" title="Permanent link">&para;</a></h2>
 <p><strong>Symptom:</strong> <code>symrdf query</code> shows one or more pairs in <code>Invalid</code> state.</p>
 <p>This typically follows an unclean failover, a host that wrote to both R1 and R2 simultaneously (split scenario), or a prior <code>symrdf split</code> that was not properly resolved.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Identify which pairs are in Invalid state</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>symrdf<span class="w"> </span>-g<span class="w"> </span>&lt;dgname&gt;<span class="w"> </span>-sid<span class="w"> </span>&lt;r1_sid&gt;<span class="w"> </span>query<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>Invalid
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Check which side has the authoritative data</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># If R1 is authoritative (normal scenario — no actual failover occurred)</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>symrdf<span class="w"> </span>-g<span class="w"> </span>&lt;dgname&gt;<span class="w"> </span>-sid<span class="w"> </span>&lt;r1_sid&gt;<span class="w"> </span>resync<span class="w"> </span>-noprompt
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># This pushes R1 data to R2 and re-establishes replication</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># If R2 has the latest data (after a real failover — confirm with the application team)</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>symrdf<span class="w"> </span>-g<span class="w"> </span>&lt;dgname&gt;<span class="w"> </span>-sid<span class="w"> </span>&lt;r2_sid&gt;<span class="w"> </span>failback<span class="w"> </span>-noprompt
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Pair Name                               R1 State    R2 State    RDF Mode    Consistency
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>PAIR_001                               Invalid     Ready       Synchronous Consistent
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>PAIR_002                               Invalid     Ready       Synchronous Consistent
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>PAIR_003                               Ready       Ready       Synchronous Consistent
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>Resynchronizing SRDF pair PAIR_001...
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>Resynchronizing SRDF pair PAIR_002...
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>Resynchronizing SRDF pair PAIR_003...
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>Resync completed successfully for group DG_PROD_01
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>SYMRDF Error (0): The specified device group &lt;dgname&gt; does not exist</code></td>
-<td>Verify the device group name matches exactly with <code>symcfg list -g</code> output and confirm you are on the correct Symmetrix.</td>
-</tr>
-<tr>
-<td><code>SYMRDF Error (1): Not authorized to perform this operation</code></td>
-<td>Ensure your user account has SRDF administrator privileges and the Symmetrix is not in a locked state; check with <code>symacl show -user &lt;username&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>SYMRDF Error (2): Cannot resync — pair is in a transitional state</code></td>
-<td>Wait 30–60 seconds for the pair state to stabilize, then retry the resync command.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">SRDF command removed</p>
+<p>It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
+<a href="../../operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for your version</strong> instead.</p>
 </div>
 <p><strong>Do not run <code>resync</code> or <code>restore</code> without confirming which side has the correct data.</strong> An incorrect resync will overwrite valid data on the target side.</p>
 <hr />
@@ -9328,7 +9255,7 @@ SRDF/A troubleshooting: DSE overflow, cycle time violations, SRDF/A suspended du
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 08:12:54 UTC"><span class="timeago" datetime="2026-11-30T08:12:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 08:12:54 UTC">2026-11-30</span>
   </span>
 
     

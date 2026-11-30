@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerMax — Procedures", "url": "https://chrisanastasiadis.com/storage/products/dell/powermax/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Procedures reference covering Change Readiness, Maintenance Window, Post-Change Validation, Masking Views, Provisioning.", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerMax — Procedures", "url": "https://chrisanastasiadis.com/storage/products/dell/powermax/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Procedures reference covering Change Readiness, Maintenance Window, Post-Change Validation, Masking Views, Provisioning.", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -9335,6 +9335,12 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 *Applies to: PowerMax 2500 / 8500*
 </div>
 
+<div class="admonition danger">
+<p class="admonition-title">Don't use SRDF commands from this page</p>
+<p><strong>This page still needs a full safety review.</strong> Commands in its text or tables could
+overwrite the newest data. Follow the <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for
+your version.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
@@ -10388,82 +10394,10 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 <p>The target SG must already exist. Linked snapshots can be used for data validation, test/dev access, or backup offload. Unlink when no longer needed: <code>symsnap -sid &lt;sid&gt; -sg &lt;sg-name&gt; unlink -name &lt;snap-name&gt; -lnsg &lt;target-sg&gt;</code>.</p>
 <h2 id="perform-srdf-failover-and-failback">Perform SRDF Failover and Failback<a class="headerlink" href="#perform-srdf-failover-and-failback" title="Permanent link">&para;</a></h2>
 <p>SRDF failover moves production access from the source (R1) site to the target (R2) site. Use for DR testing or an actual site failure. Always confirm SRDF state before and after each step.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="c1"># Confirm SRDF pair state before failover</span>
-<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>symrdf<span class="w"> </span>query<span class="w"> </span>-sid<span class="w"> </span>&lt;sid&gt;<span class="w"> </span>-rdfg<span class="w"> </span>&lt;group&gt;
-<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a><span class="c1"># Expected: Synchronized (SRDF/S) or Consistent (SRDF/A)</span>
-<a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a>
-<a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a><span class="c1"># Step 1 — Perform failover (R2 devices become read/write)</span>
-<a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a>symrdf<span class="w"> </span>-sid<span class="w"> </span>&lt;sid&gt;<span class="w"> </span>-rdfg<span class="w"> </span>&lt;group&gt;<span class="w"> </span>failover
-<a id="__codelineno-36-7" name="__codelineno-36-7" href="#__codelineno-36-7"></a>
-<a id="__codelineno-36-8" name="__codelineno-36-8" href="#__codelineno-36-8"></a><span class="c1"># Verify R2 is now active</span>
-<a id="__codelineno-36-9" name="__codelineno-36-9" href="#__codelineno-36-9"></a>symrdf<span class="w"> </span>query<span class="w"> </span>-sid<span class="w"> </span>&lt;sid&gt;<span class="w"> </span>-rdfg<span class="w"> </span>&lt;group&gt;
-<a id="__codelineno-36-10" name="__codelineno-36-10" href="#__codelineno-36-10"></a><span class="c1"># Expected: Partitioned or Failed Over — R2 devices active</span>
-<a id="__codelineno-36-11" name="__codelineno-36-11" href="#__codelineno-36-11"></a>
-<a id="__codelineno-36-12" name="__codelineno-36-12" href="#__codelineno-36-12"></a><span class="c1"># Step 2 — When ready to return to production, perform failback</span>
-<a id="__codelineno-36-13" name="__codelineno-36-13" href="#__codelineno-36-13"></a>symrdf<span class="w"> </span>-sid<span class="w"> </span>&lt;sid&gt;<span class="w"> </span>-rdfg<span class="w"> </span>&lt;group&gt;<span class="w"> </span>failback
-<a id="__codelineno-36-14" name="__codelineno-36-14" href="#__codelineno-36-14"></a>
-<a id="__codelineno-36-15" name="__codelineno-36-15" href="#__codelineno-36-15"></a><span class="c1"># Verify the pair has returned to synchronized state</span>
-<a id="__codelineno-36-16" name="__codelineno-36-16" href="#__codelineno-36-16"></a>symrdf<span class="w"> </span>query<span class="w"> </span>-sid<span class="w"> </span>&lt;sid&gt;<span class="w"> </span>-rdfg<span class="w"> </span>&lt;group&gt;
-<a id="__codelineno-36-17" name="__codelineno-36-17" href="#__codelineno-36-17"></a><span class="c1"># Expected: Synchronized or Consistent</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>RDF Pair Information
-<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>====================
-<a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a>Symmetrix ID: 000297900001
-<a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a>RDF Group: 001
-<a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a>Local (R1) Device: 0001
-<a id="__codelineno-37-6" name="__codelineno-37-6" href="#__codelineno-37-6"></a>Remote (R2) Device: 0001
-<a id="__codelineno-37-7" name="__codelineno-37-7" href="#__codelineno-37-7"></a>RDF Mode: SRDF/S
-<a id="__codelineno-37-8" name="__codelineno-37-8" href="#__codelineno-37-8"></a>State: Synchronized
-<a id="__codelineno-37-9" name="__codelineno-37-9" href="#__codelineno-37-9"></a>Link State: OK
-<a id="__codelineno-37-10" name="__codelineno-37-10" href="#__codelineno-37-10"></a>Last Update: 2024-01-15 14:32:18
-<a id="__codelineno-37-11" name="__codelineno-37-11" href="#__codelineno-37-11"></a>
-<a id="__codelineno-37-12" name="__codelineno-37-12" href="#__codelineno-37-12"></a>Performing failover on RDF group 001...
-<a id="__codelineno-37-13" name="__codelineno-37-13" href="#__codelineno-37-13"></a>Failover completed successfully.
-<a id="__codelineno-37-14" name="__codelineno-37-14" href="#__codelineno-37-14"></a>RDF Pair Information
-<a id="__codelineno-37-15" name="__codelineno-37-15" href="#__codelineno-37-15"></a>====================
-<a id="__codelineno-37-16" name="__codelineno-37-16" href="#__codelineno-37-16"></a>Symmetrix ID: 000297900001
-<a id="__codelineno-37-17" name="__codelineno-37-17" href="#__codelineno-37-17"></a>RDF Group: 001
-<a id="__codelineno-37-18" name="__codelineno-37-18" href="#__codelineno-37-18"></a>Local (R1) Device: 0001
-<a id="__codelineno-37-19" name="__codelineno-37-19" href="#__codelineno-37-19"></a>Remote (R2) Device: 0001
-<a id="__codelineno-37-20" name="__codelineno-37-20" href="#__codelineno-37-20"></a>RDF Mode: SRDF/S
-<a id="__codelineno-37-21" name="__codelineno-37-21" href="#__codelineno-37-21"></a>State: Failed Over
-<a id="__codelineno-37-22" name="__codelineno-37-22" href="#__codelineno-37-22"></a>Link State: OK
-<a id="__codelineno-37-23" name="__codelineno-37-23" href="#__codelineno-37-23"></a>R2 Devices: Active (Read/Write)
-<a id="__codelineno-37-24" name="__codelineno-37-24" href="#__codelineno-37-24"></a>
-<a id="__codelineno-37-25" name="__codelineno-37-25" href="#__codelineno-37-25"></a>Performing failback on RDF group 001...
-<a id="__codelineno-37-26" name="__codelineno-37-26" href="#__codelineno-37-26"></a>Failback completed successfully.
-<a id="__codelineno-37-27" name="__codelineno-37-27" href="#__codelineno-37-27"></a>RDF Pair Information
-<a id="__codelineno-37-28" name="__codelineno-37-28" href="#__codelineno-37-28"></a>====================
-<a id="__codelineno-37-29" name="__codelineno-37-29" href="#__codelineno-37-29"></a>Symmetrix ID: 000297900001
-<a id="__codelineno-37-30" name="__codelineno-37-30" href="#__codelineno-37-30"></a>RDF Group: 001
-<a id="__codelineno-37-31" name="__codelineno-37-31" href="#__codelineno-37-31"></a>State: Synchronized
-<a id="__codelineno-37-32" name="__codelineno-37-32" href="#__codelineno-37-32"></a>Link State: OK
-<a id="__codelineno-37-33" name="__codelineno-37-33" href="#__codelineno-37-33"></a>Last Update: 2024-01-15 14:35:42
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>SRDF pair is not in Synchronized or Consistent state</code></td>
-<td>Verify link connectivity and wait for synchronization to complete before attempting failover using <code>symrdf query</code>.</td>
-</tr>
-<tr>
-<td><code>Failover failed: RDF link down</code></td>
-<td>Check network connectivity between R1 and R2 arrays and confirm the SRDF link status with <code>symrdf query -sid &lt;sid&gt; -rdfg &lt;group&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>Cannot perform failback: pair not in Failed Over state</code></td>
-<td>Ensure the previous failover completed successfully and the pair is in the correct state before retrying failback.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">SRDF command removed</p>
+<p>It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
+<a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for your version</strong> instead.</p>
 </div>
 <p>For SRDF/A (asynchronous), allow time after failback for the delta to resync before confirming the pair as fully consistent. Monitor resync progress with <code>symrdf list -sid &lt;sid&gt; -rdfg &lt;group&gt;</code>.</p>
 <hr />
@@ -10502,7 +10436,7 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 08:12:54 UTC"><span class="timeago" datetime="2026-11-30T08:12:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 08:12:54 UTC">2026-11-30</span>
   </span>
 
     
