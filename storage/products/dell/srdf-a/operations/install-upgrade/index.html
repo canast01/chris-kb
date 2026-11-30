@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="What to check before you upgrade arrays, Solutions Enabler or networks that use SRDF/A.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/A — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-a/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-30", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/A — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-a/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What to check before you upgrade arrays, Solutions Enabler or networks that use SRDF/A.", "dateModified": "2026-11-30", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SRDF/A — Install &amp; Upgrade - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="What to check before you upgrade arrays, Solutions Enabler or networks that use SRDF/A." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-a/operations/install-upgrade.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/srdf-a/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SRDF/A — Install &amp; Upgrade - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="What to check before you upgrade arrays, Solutions Enabler or networks that use SRDF/A." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-a/operations/install-upgrade.png" />
 </head>
   
@@ -3044,10 +3044,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#verify" class="md-nav__link">
+  <a href="#prepare" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Verify
+        Prepare
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#upgrade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrade
       
     </span>
   </a>
@@ -3059,6 +3070,17 @@
     <span class="md-ellipsis">
       
         See also
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -9053,40 +9075,53 @@
 
 
 <h1 id="srdfa-install-upgrade">SRDF/A — Install &amp; Upgrade<a class="headerlink" href="#srdfa-install-upgrade" title="Permanent link">&para;</a></h1>
-<div class="admonition danger">
-<p class="admonition-title">Don't use SRDF commands from this page</p>
-<p><strong>This page still needs a full safety review.</strong> Commands in its text or tables could
-overwrite the newest data. Follow the <a href="../procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for
-your version.</p>
+<div class="kb-summary">
+What to check before you upgrade arrays, Solutions Enabler or networks that use SRDF/A.
+
+*Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
-<p><em>Applies to: Dell EMC Storage</em>
-<img alt="SRDF/A — Install &amp; Upgrade" src="../../../../../../assets/storage-dell-srdf-a-operations-install-upgrade.svg" /></p>
-<div class="admonition danger">
-<p class="admonition-title">SRDF command removed</p>
-<p>It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
-<a href="../procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for your version</strong> instead.</p>
-</div>
+
+<p><img alt="SRDF/A — Install &amp; Upgrade diagram: Check the whole upgrade path, Check every pair and host path, Protect recovery copies, Get approval and follow one step" src="kroki-generated-04f2ba08-4163-306d-ac55-9d1a019fc7c8.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> safe to run during business hours unless a step is marked ⚠ (causes interruption)</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
-</ul>
-<hr />
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
-</ul>
+<p>SRDF details come from Dell's <strong>Solutions Enabler 10.4 SRDF CLI guide (April 2026)</strong>. Get the
+guides for your version from the <a href="https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos">PowerMax Info Hub</a>. The rest is general safety
+advice. Nothing here was run on real arrays. <strong>SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.</strong></p>
+<p>For a new setup, use the <a href="../../deploy/">deploy page</a>.</p>
+<div class="admonition danger">
+<p class="admonition-title">Don't suspend replication just because an upgrade is planned</p>
+<p>Suspending it means R2 gets further behind. Some changes don't need it, and others need
+special steps. Follow Dell's guide for your <strong>exact upgrade path</strong>.</p>
+</div>
+<h2 id="prepare">Prepare<a class="headerlink" href="#prepare" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Check that <strong>every version works together at each step</strong>, including both arrays,
+   Solutions Enabler, Unisphere, hosts and recovery tools.</li>
+<li>Check <strong>every pair</strong>, invalid tracks on both sides, links, cache, DSE and alerts.</li>
+<li>Check every host's paths to its storage. Plan for a lost path or site.</li>
+<li>Protect recovery copies and backups. Ask Dell if you need a protected R2 copy <strong>before
+   the upgrade</strong>.</li>
+<li>Get approval. Agree when you'll stop, how you'll recover, and who decides which copy is
+   right.</li>
+</ol>
+<h2 id="upgrade">Upgrade<a class="headerlink" href="#upgrade" title="Permanent link">&para;</a></h2>
+<p>Follow Dell's order <strong>one step at a time</strong>. Check both arrays before you go on. If a pair,
+path or check fails, stop and contact Dell Support. <strong>Don't resume, resync, split, swap or
+fail over to fix it.</strong> If Dell's steps need a resync, protect R2 and check the copy direction
+first.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../procedures/">Srdf A — Procedures</a></li>
 <li><a href="../health-checks/">Srdf A — Health Checks</a></li>
 <li><a href="../../deploy/">Srdf A — Deploy</a></li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Every pair</strong> was checked on both arrays, and no check failed or left anything out</li>
+<li>Each host can only write to the right copy</li>
+<li>Invalid tracks were checked on <strong>both sides</strong></li>
+<li>The app owners have checked their data</li>
 </ul>
 
 
@@ -9110,7 +9145,7 @@ your version.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 08:12:54 UTC"><span class="timeago" datetime="2026-11-30T08:12:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 08:12:54 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 09:07:22 UTC"><span class="timeago" datetime="2026-11-30T09:07:22+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 09:07:22 UTC">2026-11-30</span>
   </span>
 
     

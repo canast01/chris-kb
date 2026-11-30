@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Hardening reference covering Network Port Requirements, Audit Logging.">
+        <meta name="description" content="How to protect SRDF/A management and spot risky changes quickly.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/A — Hardening", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-a/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Hardening reference covering Network Port Requirements, Audit Logging.", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/A — Hardening", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-a/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to protect SRDF/A management and spot risky changes quickly.", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SRDF/A — Hardening - Chris KB" />
-<meta property="og:description" content="Hardening reference covering Network Port Requirements, Audit Logging." />
+<meta property="og:description" content="How to protect SRDF/A management and spot risky changes quickly." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-a/security/hardening.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/srdf-a/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SRDF/A — Hardening - Chris KB" />
-<meta property="twitter:description" content="Hardening reference covering Network Port Requirements, Audit Logging." />
+<meta property="twitter:description" content="How to protect SRDF/A management and spot risky changes quickly." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-a/security/hardening.png" />
 </head>
   
@@ -3084,10 +3084,43 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#protect-management-systems" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Protect Management Systems
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#watch-for-risky-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Watch for Risky Changes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
         See also
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -8959,28 +8992,48 @@
 
 <h1 id="srdfa-hardening">SRDF/A — Hardening<a class="headerlink" href="#srdfa-hardening" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Hardening reference covering Network Port Requirements, Audit Logging.
+How to protect SRDF/A management and spot risky changes quickly.
 
-*Applies to: SRDF/A*
+*Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
-<p><img alt="SRDF/A — Hardening" src="../../../../../../assets/storage-dell-srdf-a-security-hardening.svg" /></p>
-<p>Forward to SIEM via syslog:
-- Configure Unisphere: Settings → Notifications → Syslog → add SIEM IP, port 514 (UDP) or 6514 (TLS)
-- Alert on event types: <code>SRDF Split</code>, <code>SRDF Failover</code>, <code>SRDF Suspend</code>, <code>SRDF Establish</code></p>
+
+<p><img alt="SRDF/A — Hardening diagram: Check both arrays, Find the copy with the right data, Check which hosts can write, Get approval before a change" src="kroki-generated-808b622e-62d6-3772-bf82-606244a953af.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>SRDF details come from Dell's <strong>Solutions Enabler 10.4 SRDF CLI guide (April 2026)</strong>. Get the
+guides for your version from the <a href="https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos">PowerMax Info Hub</a>. The rest is general safety
+advice. Nothing here was run on real arrays. <strong>SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.</strong></p>
+<h2 id="protect-management-systems">Protect Management Systems<a class="headerlink" href="#protect-management-systems" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Limit access to Solutions Enabler and Unisphere servers. Keep them updated, using Dell's
+   compatibility and upgrade guides.</li>
+<li>Only allow the network connections you need. Find out what uses an old rule <strong>before you
+   remove it</strong>.</li>
+<li>Use separate read and change access. Follow the <a href="../access-control/">access rules</a>.</li>
+<li>Review every script and scheduled job that can run SRDF actions. Remove options that skip
+   prompts or use force, but first <strong>check what the job does and plan a safe replacement</strong>.</li>
+<li>Protect recovery copies. Make sure one stolen account <strong>can't delete them all</strong>.</li>
+</ol>
+<h2 id="watch-for-risky-changes">Watch for Risky Changes<a class="headerlink" href="#watch-for-risky-changes" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li>Send logs to a separate, protected system. Set the clocks correctly on every system.</li>
+<li>Alert on changes to SRDF actions, pairs, roles, access, consistency and host masking.</li>
+<li>Also alert on <strong>failed checks, missing pairs and logs that stop arriving</strong>.</li>
+<li>Use a safe test event to check that alerts reach the right people. <strong>Don't change
+  replication to test an alert.</strong></li>
 </ul>
-<hr />
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../authentication/">Srdf A — Authentication</a></li>
 <li><a href="../access-control/">Srdf A — Access Control</a></li>
 <li><a href="../encryption/">Srdf A — Encryption</a></li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Only approved people and tools can make changes</li>
+<li>Alerts for risky changes <strong>and missing data</strong> reach the right people</li>
+<li>Recovery copies and emergency access are protected</li>
 </ul>
 
 
@@ -9004,7 +9057,7 @@ Hardening reference covering Network Port Requirements, Audit Logging.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 09:07:22 UTC"><span class="timeago" datetime="2026-11-30T09:07:22+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 09:07:22 UTC">2026-11-30</span>
   </span>
 
     

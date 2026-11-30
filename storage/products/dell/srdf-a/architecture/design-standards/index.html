@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="How to plan SRDF/A for busy times, outages, consistency and safe recovery.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/A — Design Standards", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-a/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/A — Design Standards", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-a/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to plan SRDF/A for busy times, outages, consistency and safe recovery.", "dateModified": "2026-11-30", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SRDF/A — Design Standards - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="How to plan SRDF/A for busy times, outages, consistency and safe recovery." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-a/architecture/design-standards.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/srdf-a/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SRDF/A — Design Standards - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="How to plan SRDF/A for busy times, outages, consistency and safe recovery." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-a/architecture/design-standards.png" />
 </head>
   
@@ -2727,10 +2727,76 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#before-you-begin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Before you begin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#agree-the-targets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Agree the Targets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#plan-the-link-and-cache" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plan the Link and Cache
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#plan-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plan Recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#use-clear-names" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Use Clear Names
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
         See also
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -8947,76 +9013,62 @@
 
 
 <h1 id="srdfa-design-standards">SRDF/A — Design Standards<a class="headerlink" href="#srdfa-design-standards" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Dell EMC Storage</em>
-<img alt="SRDF/A — Design Standards" src="../../../../../../assets/storage-dell-srdf-a-architecture-design-standards.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>symrdf<span class="w"> </span>-g<span class="w"> </span>&lt;rdfg&gt;<span class="w"> </span>query<span class="w"> </span>-v<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"Minimum Cycle Time"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Minimum Cycle Time (ms): 3
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Minimum Cycle Time (ms): 3
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Minimum Cycle Time (ms): 3
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>symrdf: Command not found</code></td>
-<td>Ensure the EMC Solutions Enabler package is installed and the symcli binaries are in your PATH.</td>
-</tr>
-<tr>
-<td><code>Error: RDF group &lt;rdfg&gt; not found</code></td>
-<td>Replace <code>&lt;rdfg&gt;</code> with a valid RDF group name; verify with <code>symrdf list</code>.</td>
-</tr>
-</tbody>
-</table>
+<div class="kb-summary">
+How to plan SRDF/A for busy times, outages, consistency and safe recovery.
+
+*Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>symrdf<span class="w"> </span>-g<span class="w"> </span>&lt;rdfg&gt;<span class="w"> </span>query<span class="w"> </span>-v<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"MBs Written"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>MBs Written:                                    1048576
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>MBs Written:                                    2097152
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>MBs Written:                                    524288
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>MBs Written:                                    3145728
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>symrdf: Command not found</code></td>
-<td>Ensure the EMC Solutions Enabler package is installed and the symrdf binary is in your PATH, or use the full path <code>/opt/emc/SYMCLI/bin/symrdf</code>.</td>
-</tr>
-<tr>
-<td><code>SYMAPI Error: Could not connect to the Symmetrix</code></td>
-<td>Verify the Symmetrix array is reachable, check network connectivity to the array, and confirm the SYMAPI server is running with <code>symcfg list</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid RDF group &lt;rdfg&gt;</code></td>
-<td>Replace <code>&lt;rdfg&gt;</code> with a valid RDF group number (e.g., <code>0</code>, <code>1</code>) and verify it exists with <code>symrdf list</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>symdev<span class="w"> </span>show<span class="w"> </span>-sid<span class="w"> </span>&lt;target_SID&gt;<span class="w"> </span>&lt;dev_id&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Size|Track"</span>
-</code></pre></div>
-<img alt="SRDF/A — Design Standards diagram: Calculate Required Bandwidth peakrate x 1.20 headroom, Compare Against Current SRDF Link Capacity, sufficient" src="kroki-generated-03e5e0c6-603d-312c-923d-4e3f6df0b1cd.svg" /></p>
+
+<p><img alt="SRDF/A — Design Standards diagram: Check both arrays, Find the copy with the right data, Check which hosts can write, Get approval before a change" src="kroki-generated-808b622e-62d6-3772-bf82-606244a953af.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>SRDF details come from Dell's <strong>Solutions Enabler 10.4 SRDF CLI guide (April 2026)</strong>. Get the
+guides for your version from the <a href="https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos">PowerMax Info Hub</a>. The rest is general safety
+advice. Nothing here was run on real arrays. <strong>SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.</strong></p>
+<h2 id="agree-the-targets">Agree the Targets<a class="headerlink" href="#agree-the-targets" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Ask each app owner how much data they can afford to lose, and how long the app can be
+   down. <strong>Don't promise that the cycle time is the most you could lose.</strong></li>
+<li>List <strong>every device</strong> each app uses, including logs and other systems it needs. Protect
+   them together.</li>
+<li>Agree who decides which copy is right, and who can approve a failover.</li>
+</ol>
+<h2 id="plan-the-link-and-cache">Plan the Link and Cache<a class="headerlink" href="#plan-the-link-and-cache" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Measure writes over time, <strong>including the busiest periods</strong>. Don't use fixed bandwidth
+  formulas or lag limits from old pages.</li>
+<li>Plan for a slow or failed link, catching up, a resync, and growth. Test it with Dell's
+  sizing tools.</li>
+<li>Choose cycle, priority, pacing, cache, DSE and pool settings with Dell's guide. <strong>Changing
+  one can affect other groups or host performance.</strong></li>
+<li>Watch R1, R2, the links, cache, and DSE pools. Set alerts that leave time to act.</li>
+</ul>
+<h2 id="plan-recovery">Plan Recovery<a class="headerlink" href="#plan-recovery" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Keep a separate, protected backup. <strong>Replication can copy deleted or damaged data.</strong></li>
+<li>Plan how you'll protect a <strong>consistent R2 copy before a resync</strong>. Make sure there's space,
+   and that people know what it's for.</li>
+<li>Plan how to <strong>block one site</strong> when you can't reach it.</li>
+<li>Write down every pair, role, host and copy direction. Roles can change after a swap.</li>
+<li>Practice away from production, then use an approved test plan. <strong>Don't use a real
+   failover as a test.</strong></li>
+</ol>
+<h2 id="use-clear-names">Use Clear Names<a class="headerlink" href="#use-clear-names" title="Permanent link">&para;</a></h2>
+<p>Include the site, app and group in names. <strong>A name doesn't prove which copy is right</strong>, so
+always check the array IDs, devices, roles and hosts.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../how-it-works/">Srdf A — How It Works</a></li>
 <li><a href="../integrations/">Srdf A — Integrations</a></li>
 <li><a href="../../deploy/">Srdf A — Deploy</a></li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Every pair</strong> was checked on both arrays, and no check failed or left anything out</li>
+<li>Each host can only write to the right copy</li>
+<li>Invalid tracks were checked on <strong>both sides</strong></li>
+<li>The app owners have checked their data</li>
 </ul>
 
 
@@ -9040,7 +9092,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 09:07:22 UTC"><span class="timeago" datetime="2026-11-30T09:07:22+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 09:07:22 UTC">2026-11-30</span>
   </span>
 
     

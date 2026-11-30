@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SRDF/A troubleshooting: DSE overflow, cycle time violations, SRDF/A suspended due to link fault, SYMAPI errors, and escalation to Dell SRDF Engineering.">
+        <meta name="description" content="What to check first when SRDF/A is slow, suspended or inconsistent.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/A — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-a/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SRDF/A troubleshooting: DSE overflow, cycle time violations, SRDF/A suspended due to link fault, SYMAPI errors, and escalation to Dell SRDF Engineering.", "dateModified": "2026-11-30", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/A — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-a/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What to check first when SRDF/A is slow, suspended or inconsistent.", "dateModified": "2026-11-30", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SRDF/A — Common Issues - Chris KB" />
-<meta property="og:description" content="SRDF/A troubleshooting: DSE overflow, cycle time violations, SRDF/A suspended due to link fault, SYMAPI errors, and escalation to Dell SRDF Engineering." />
+<meta property="og:description" content="What to check first when SRDF/A is slow, suspended or inconsistent." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-a/troubleshooting/common-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/srdf-a/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SRDF/A — Common Issues - Chris KB" />
-<meta property="twitter:description" content="SRDF/A troubleshooting: DSE overflow, cycle time violations, SRDF/A suspended due to link fault, SYMAPI errors, and escalation to Dell SRDF Engineering." />
+<meta property="twitter:description" content="What to check first when SRDF/A is slow, suspended or inconsistent." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-a/troubleshooting/common-issues.png" />
 </head>
   
@@ -3057,17 +3057,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#diagnostic-flow" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnostic Flow
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3079,10 +3068,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#lag-alert-triage-decision-tree" class="md-nav__link">
+  <a href="#srdfa-is-falling-behind" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Lag Alert Triage Decision Tree
+        SRDF/A Is Falling Behind
       
     </span>
   </a>
@@ -3090,10 +3079,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#consistency-group-suspended-automatically" class="md-nav__link">
+  <a href="#a-group-is-suspended" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Consistency Group Suspended Automatically
+        A Group Is Suspended
       
     </span>
   </a>
@@ -3101,10 +3090,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#target-volume-capacity-mismatch-thin-pool-exhaustion" class="md-nav__link">
+  <a href="#pairs-are-split-partitioned-or-invalid" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Target Volume Capacity Mismatch / Thin Pool Exhaustion
+        Pairs Are Split, Partitioned or Invalid
       
     </span>
   </a>
@@ -3112,21 +3101,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#invalid-pair-state" class="md-nav__link">
+  <a href="#r2-is-short-of-space" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Invalid Pair State
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#verify-resolution" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify resolution
+        R2 Is Short of Space
       
     </span>
   </a>
@@ -3138,6 +3116,17 @@
     <span class="md-ellipsis">
       
         See also
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -9025,213 +9014,76 @@
 
 <h1 id="srdfa-common-issues">SRDF/A — Common Issues<a class="headerlink" href="#srdfa-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SRDF/A troubleshooting: DSE overflow, cycle time violations, SRDF/A suspended due to link fault, SYMAPI errors, and escalation to Dell SRDF Engineering.
+What to check first when SRDF/A is slow, suspended or inconsistent.
 
-*Applies to: SRDF/A*
+*Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
 
-<div class="admonition danger">
-<p class="admonition-title">Don't use SRDF commands from this page</p>
-<p><strong>This page still needs a full safety review.</strong> Commands in its text or tables could
-overwrite the newest data. Follow the <a href="../../operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for
-your version.</p>
-</div>
-<p><img alt="SRDF/A — Common Issues" src="../../../../../../assets/storage-dell-srdf-a-troubleshooting-common-issues.svg" /></p>
-<blockquote>
-<p>Part of the <a href="../../">SRDF/A</a> reference.</p>
-</blockquote>
-<p>Common SRDF/A issues: link failures, increasing cycle times, suspended consistency groups, and volume capacity mismatches. Always collect <code>symrdf query -g &lt;group&gt; -v</code> and array event logs before engaging Dell support. Correlate with network monitoring timestamps to distinguish storage-side from WAN-side causes.</p>
-<p><img alt="SRDF/A — Common Issues diagram: Diagnostic Flow, Lag Alert Triage Decision Tree, Consistency Group Suspended Automatically" src="kroki-generated-b9b7c777-54df-3054-8254-f8c09dd900fe.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Diagnostic Flow diagram: See Lag Alert Triage — Check suspend reason then resume, See Lag Alert Triage — Throttle R1 write I/O" src="kroki-generated-7b0e383b-cf3a-3322-98dc-5da1ed029374.svg" /></p>
-<hr />
+<p><img alt="SRDF/A — Common Issues diagram: Check both arrays, Find the copy with the right data, Check which hosts can write, Get approval before a change" src="kroki-generated-808b622e-62d6-3772-bf82-606244a953af.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
-</ul>
-<hr />
-<h2 id="lag-alert-triage-decision-tree">Lag Alert Triage Decision Tree<a class="headerlink" href="#lag-alert-triage-decision-tree" title="Permanent link">&para;</a></h2>
-<p><img alt="Lag Alert Triage Decision Tree diagram: Stop and check both arrays, Find the copy with the right data, Block writes to the other copy, Check the copy direction" src="kroki-generated-85f34d7b-e9d0-3037-93ad-ccf08e1d382f.svg" /></p>
-<p><strong>Root causes:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Cause</th>
-<th>Indicator</th>
-<th>Why it happens</th>
-<th>Remediation</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>WAN bandwidth saturation</td>
-<td>Delta set queue growing; utilisation at 100%</td>
-<td>Write rate exceeds provisioned FCIP bandwidth</td>
-<td>Contact network team to increase WAN bandwidth or implement QoS</td>
-</tr>
-<tr>
-<td>Write I/O spike</td>
-<td>Delta set size abnormally large</td>
-<td>Batch jobs or backups generating burst writes</td>
-<td>Identify the high-write workload; schedule heavy batch jobs for off-peak</td>
-</tr>
-<tr>
-<td>Array backend congestion</td>
-<td>R1 or R2 performance counters showing latency</td>
-<td>Backend storage pool or disk group under pressure</td>
-<td>Check array Unisphere performance; review storage pool or disk group health</td>
-</tr>
-<tr>
-<td>FCIP GRE overhead miscalculation</td>
-<td>MTU issues causing fragmentation</td>
-<td>FCIP MTU not accounting for GRE/IPsec encapsulation overhead</td>
-<td>Verify FCIP MTU settings on switches; test with <code>ping -M do -s 1400</code></td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="consistency-group-suspended-automatically">Consistency Group Suspended Automatically<a class="headerlink" href="#consistency-group-suspended-automatically" title="Permanent link">&para;</a></h2>
-<p><strong>Symptom:</strong> SRDF/A pair automatically suspends; state moves to <code>Suspended</code> without manual intervention.</p>
-<p>This occurs when the delta set grows beyond the array's ability to manage it — the array protects itself by suspending to prevent memory exhaustion.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Confirm the suspension and check reason</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>symrdf<span class="w"> </span>-g<span class="w"> </span>&lt;dgname&gt;<span class="w"> </span>-sid<span class="w"> </span>&lt;r1_sid&gt;<span class="w"> </span>query
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>symcfg<span class="w"> </span>-sid<span class="w"> </span>&lt;r1_sid&gt;<span class="w"> </span>list<span class="w"> </span>-rdfg<span class="w"> </span>&lt;group_num&gt;<span class="w"> </span>-v
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Review array events for the suspension trigger</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>symevent<span class="w"> </span>-sid<span class="w"> </span>&lt;r1_sid&gt;<span class="w"> </span>list<span class="w"> </span>-last<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"SRDF\|suspend"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>RDF Group Information
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Group Number: 0
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Local RA: 0
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Remote RA: 1
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>RDF Mode: Synchronous
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Link Status: Down
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Pair State: Suspended
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Suspension Reason: Remote array not responding
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Last State Change: 2024-01-15 14:32:18
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Symmetrix ID: 000123456789
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>RDF Group: 0
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>SRDF Status: Suspended
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>Remote Symmetrix: 000987654321
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>Replication Mode: Sync
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>...
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>Event ID: 12847 | Timestamp: 2024-01-15 14:32:15 | SRDF Link Down | RA 0 to RA 1
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>Event ID: 12846 | Timestamp: 2024-01-15 14:32:10 | SRDF Suspend Initiated | Group 0
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>Event ID: 12845 | Timestamp: 2024-01-15 14:31:55 | Remote Array Timeout | RDF Link
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>Event ID: 12844 | Timestamp: 2024-01-15 14:31:42 | Heartbeat Lost | Remote Symmetrix
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>SYMCFG-00001: Could not connect to the Symmetrix array</code></td>
-<td>Verify the Symmetrix ID is correct and the local array is accessible via <code>symcfg list -v</code>.</td>
-</tr>
-<tr>
-<td><code>SYMRDF-00456: RDF group &lt;group_num&gt; does not exist</code></td>
-<td>Confirm the RDF group number with <code>symrdf -g &lt;dgname&gt; list</code> before querying.</td>
-</tr>
-<tr>
-<td><code>SYMEVENT-00234: No events found matching criteria</code></td>
-<td>Extend the time range with <code>-last 60</code> or <code>-last 100</code> to capture older suspension events.</td>
-</tr>
-</tbody>
-</table>
+<p>SRDF details come from Dell's <strong>Solutions Enabler 10.4 SRDF CLI guide (April 2026)</strong>. Get the
+guides for your version from the <a href="https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos">PowerMax Info Hub</a>. The rest is general safety
+advice. Nothing here was run on real arrays. <strong>SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.</strong></p>
+<div class="admonition danger">
+<p class="admonition-title">Don't resync or restore until you know which copy is right</p>
+<p>The wrong direction can overwrite good data. <strong>Protect every copy first.</strong></p>
 </div>
-<p><strong>Resolution:</strong></p>
 <ol>
-<li>Identify and resolve the cause (WAN congestion, write storm) before resuming.</li>
-<li>If the cause is resolved, resume and monitor cycle time closely:</li>
+<li>Check which apps are affected. Save the exact error and time, and any recent changes.</li>
+<li>Run the <a href="../../operations/health-checks/">health checks</a> at both sites. <strong>A failed, empty
+   or partial check means unknown.</strong></li>
+<li>If apps are down or data may be wrong, tell the incident lead and contact Dell Support
+   now.</li>
 </ol>
-<div class="admonition danger">
-<p class="admonition-title">SRDF command removed</p>
-<p>It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
-<a href="../../operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for your version</strong> instead.</p>
-</div>
-<hr />
-<h2 id="target-volume-capacity-mismatch-thin-pool-exhaustion">Target Volume Capacity Mismatch / Thin Pool Exhaustion<a class="headerlink" href="#target-volume-capacity-mismatch-thin-pool-exhaustion" title="Permanent link">&para;</a></h2>
-<p><strong>Symptom:</strong> Replication fails with errors related to target volume space or thin pool.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check target array thin pool utilisation</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>symcfg<span class="w"> </span>-sid<span class="w"> </span>&lt;r2_sid&gt;<span class="w"> </span>list<span class="w"> </span>-pool<span class="w"> </span>-thin<span class="w"> </span>-v<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Pool|Used|Free"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Check individual device capacity on R2</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>symdev<span class="w"> </span>-sid<span class="w"> </span>&lt;r2_sid&gt;<span class="w"> </span>show<span class="w"> </span>&lt;dev_id&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Emulation|Capacity|Pool"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Pool Name                                    Used (MB)        Free (MB)       Percent Used
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>SRDF_POOL_01                                 524288           1048576        33.33%
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>SRDF_POOL_02                                 786432           262144         75.00%
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>SRDF_POOL_03                                 131072           1917968        6.41%
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Emulation                                    FBA
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Capacity (MB)                                2097152
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Pool                                         SRDF_POOL_02
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Invalid SID &lt;r2_sid&gt;</code></td>
-<td>Replace <code>&lt;r2_sid&gt;</code> with the actual R2 array SID (e.g., <code>symcfg -sid 000123456789 list -pool -thin -v</code>).</td>
-</tr>
-<tr>
-<td><code>Error: Device &lt;dev_id&gt; not found</code></td>
-<td>Verify the device ID exists on the target array using <code>symdev -sid &lt;r2_sid&gt; list</code> to confirm the correct device identifier.</td>
-</tr>
-<tr>
-<td><code>Error: SYMCLI server is not running</code></td>
-<td>Start the SYMCLI daemon with <code>symcli -start</code> or ensure the Symmetrix management console is accessible.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Remediation:</strong></p>
-<ul>
-<li>Expand the thin pool on the R2 array (add more capacity devices via Unisphere).</li>
-<li>If the R2 thin pool is shared with other workloads, review which volumes are consuming the most space.</li>
-</ul>
-<hr />
-<h2 id="invalid-pair-state"><code>Invalid</code> Pair State<a class="headerlink" href="#invalid-pair-state" title="Permanent link">&para;</a></h2>
-<p><strong>Symptom:</strong> <code>symrdf query</code> shows one or more pairs in <code>Invalid</code> state.</p>
-<p>This typically follows an unclean failover, a host that wrote to both R1 and R2 simultaneously (split scenario), or a prior <code>symrdf split</code> that was not properly resolved.</p>
-<div class="admonition danger">
-<p class="admonition-title">SRDF command removed</p>
-<p>It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
-<a href="../../operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for your version</strong> instead.</p>
-</div>
-<p><strong>Do not run <code>resync</code> or <code>restore</code> without confirming which side has the correct data.</strong> An incorrect resync will overwrite valid data on the target side.</p>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
-</ul>
+<h2 id="srdfa-is-falling-behind">SRDF/A Is Falling Behind<a class="headerlink" href="#srdfa-is-falling-behind" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Check how old R2's data is and how much hasn't reached it. Is it getting worse?</li>
+<li>Compare host writes, <strong>every link</strong>, cache, DSE and its pool, and both arrays over the
+   same period.</li>
+<li>Check for unusual jobs, failed paths and other systems that share the link.</li>
+<li>With the app owners, reduce new writes safely if you need to. <strong>Don't stop a backup or
+   other group without checking the risk.</strong></li>
+<li>Don't change cycle, pacing, priority or DSE settings without Dell's guide and an approved
+   plan. They can affect other groups or host performance.</li>
+</ol>
+<h2 id="a-group-is-suspended">A Group Is Suspended<a class="headerlink" href="#a-group-is-suspended" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Find out <strong>who or what suspended it, and why</strong>. Check both arrays and host writes.</li>
+<li>Check R2's age, every pair, consistency, and invalid tracks on <strong>both sides</strong>.</li>
+<li><strong>Don't resume it just because the link works again.</strong> Protect a consistent R2 copy, and
+   check the copy direction first.</li>
+<li>Get approval for one action, using the <a href="../../operations/procedures/#before-any-srdf-change">SRDF safety
+   steps</a>.</li>
+</ol>
+<h2 id="pairs-are-split-partitioned-or-invalid">Pairs Are Split, Partitioned or Invalid<a class="headerlink" href="#pairs-are-split-partitioned-or-invalid" title="Permanent link">&para;</a></h2>
+<p><strong>Both sides may have changed, or you may not be able to check one side.</strong> Block host writes
+safely, protect every copy, and compare the data with the app owners. Contact Dell Support.
+Don't choose a side by its R1 or R2 name.</p>
+<h2 id="r2-is-short-of-space">R2 Is Short of Space<a class="headerlink" href="#r2-is-short-of-space" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Contact Dell Support early. Check <strong>which pool and devices are affected</strong>, and whether R2
+   still has usable data.</li>
+<li>Protect a usable recovery copy <strong>if there's a safe place with enough space</strong>. A new copy
+   could also use up space in the full pool.</li>
+<li>Plan more space with Dell. Check what else uses the pool, and don't delete anything
+   without its owner's approval.</li>
+<li>Before you restart replication, check every pair and the copy direction. <strong>More space
+   doesn't repair the data.</strong></li>
+</ol>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../diagnostics/">Srdf A — Diagnostics</a></li>
 <li><a href="../escalation/">Srdf A — Escalation</a></li>
 <li><a href="../../operations/health-checks/">Srdf A — Health Checks</a></li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Every pair</strong> was checked on both arrays, and no check failed or left anything out</li>
+<li>Each host can only write to the right copy</li>
+<li>Invalid tracks were checked on <strong>both sides</strong></li>
+<li>The app owners have checked their data</li>
 </ul>
 
 
@@ -9255,7 +9107,7 @@ your version.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 08:12:54 UTC"><span class="timeago" datetime="2026-11-30T08:12:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 08:12:54 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 09:07:22 UTC"><span class="timeago" datetime="2026-11-30T09:07:22+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 09:07:22 UTC">2026-11-30</span>
   </span>
 
     

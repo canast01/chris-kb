@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for Dell SRDF/A (Symmetrix Remote Data Facility / Asynchronous). SRDF replicates data between PowerMax/VMAX arrays. FC-based SRDF...">
+        <meta name="description" content="How to plan and check SRDF/A networks without relying on unchecked port lists.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell SRDF/A — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-a/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Dell SRDF/A (Symmetrix Remote Data Facility / Asynchronous). SRDF replicates data between PowerMax/VMAX arrays. FC-based SRDF...", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell SRDF/A — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-a/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to plan and check SRDF/A networks without relying on unchecked port lists.", "dateModified": "2026-11-30", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell SRDF/A — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for Dell SRDF/A (Symmetrix Remote Data Facility / Asynchronous). SRDF replicates data between PowerMax/VMAX arrays. FC-based SRDF..." />
+<meta property="og:description" content="How to plan and check SRDF/A networks without relying on unchecked port lists." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-a/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/srdf-a/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell SRDF/A — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for Dell SRDF/A (Symmetrix Remote Data Facility / Asynchronous). SRDF replicates data between PowerMax/VMAX arrays. FC-based SRDF..." />
+<meta property="twitter:description" content="How to plan and check SRDF/A networks without relying on unchecked port lists." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-a/architecture/ports.png" />
 </head>
   
@@ -2811,10 +2811,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#srdf-data-path-fc-no-ip-rules-needed" class="md-nav__link">
+  <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SRDF Data Path — FC (No IP Rules Needed)
+        Before you begin
       
     </span>
   </a>
@@ -2822,10 +2822,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#srdf-data-path-ip-gige-iscsi-links" class="md-nav__link">
+  <a href="#plan-each-connection" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SRDF Data Path — IP (GigE / iSCSI Links)
+        Plan Each Connection
       
     </span>
   </a>
@@ -2833,32 +2833,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#unisphere-management" class="md-nav__link">
+  <a href="#change-a-network-safely" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Unisphere Management
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#verify" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify
+        Change a Network Safely
       
     </span>
   </a>
@@ -2870,6 +2848,17 @@
     <span class="md-ellipsis">
       
         See also
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -8969,7 +8958,7 @@
 
     
     <a href="../../deploy/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Index</span>
+      <span class="kb-topnav__title">SRDF/A — Initial Deployment</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9045,123 +9034,73 @@
 
 <h1 id="dell-srdfa-ports-and-network-requirements">Dell SRDF/A — Ports and Network Requirements<a class="headerlink" href="#dell-srdfa-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Firewall port reference for Dell SRDF/A (Symmetrix Remote Data Facility / Asynchronous). SRDF replicates data between PowerMax/VMAX arrays. FC-based SRDF uses the FC fabric (no IP ports). IP-based SRDF/A uses iSCSI or GigE ports on the array.
+How to plan and check SRDF/A networks without relying on unchecked port lists.
 
-*Applies to: PowerMax SRDF/A with GigE / iSCSI links*
+*Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
-<p><img alt="Dell SRDF/A — Ports and Network Requirements" src="../../../../../../assets/storage-dell-srdf-a-architecture-ports.svg" /></p>
-<h2 id="srdf-data-path-fc-no-ip-rules-needed">SRDF Data Path — FC (No IP Rules Needed)<a class="headerlink" href="#srdf-data-path-fc-no-ip-rules-needed" title="Permanent link">&para;</a></h2>
-<p>When SRDF uses Fibre Channel ISL links between arrays (most common), no IP firewall rules are required. FC traffic flows through the FC fabric zoning.</p>
-<h2 id="srdf-data-path-ip-gige-iscsi-links">SRDF Data Path — IP (GigE / iSCSI Links)<a class="headerlink" href="#srdf-data-path-ip-gige-iscsi-links" title="Permanent link">&para;</a></h2>
-<p>For SRDF/A configured over IP links between PowerMax arrays:</p>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>3260</td>
-<td>TCP</td>
-<td>Source PowerMax GigE port ↔ Target PowerMax GigE port</td>
-<td>SRDF/A asynchronous replication over iSCSI/IP</td>
-</tr>
-</tbody>
-</table>
-<p>The specific port may vary depending on the GigE director configuration on the array — confirm with <code>symcfg list -rdfg all</code> output.</p>
-<h2 id="unisphere-management">Unisphere Management<a class="headerlink" href="#unisphere-management" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>8443</td>
-<td>TCP</td>
-<td>Admin workstations</td>
-<td>Unisphere for PowerMax — SRDF configuration and monitoring</td>
-</tr>
-</tbody>
-</table>
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>From</th>
-<th>To</th>
-<th>Ports</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>PowerMax GigE port (source)</td>
-<td>PowerMax GigE port (target)</td>
-<td>3260</td>
-<td>IP-based SRDF only; FC-based needs no IP rules</td>
-</tr>
-<tr>
-<td>Admin clients</td>
-<td>PowerMax mgmt</td>
-<td>8443</td>
-<td>SRDF group management</td>
-</tr>
-</tbody>
-</table>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From admin workstation — test Unisphere</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://&lt;powermax-ip&gt;:8443/univmax/restapi/version
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Check SRDF group replication status via symcli</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>symrdf<span class="w"> </span>-g<span class="w"> </span>&lt;rdfg-number&gt;<span class="w"> </span>query
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>200
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Symmetrix ID: 000296802151
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>RDF Group Number: 4
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Local Director: 4e
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Remote Director: 5e
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>SRDF Mode: Synchronous
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>RDF Link Status: Ready
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Local RA Port: 4e.0
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Remote RA Port: 5e.0
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Replication Status: Synchronized
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Write Pending (tracks): 0
-</code></pre></div>
+
+<p><img alt="Dell SRDF/A — Ports and Network Requirements diagram: Find your exact hardware and version, Get the official port list, Check every source and target" src="kroki-generated-01f96f2a-8b83-34f6-b461-06770e622722.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>SRDF details come from Dell's <strong>Solutions Enabler 10.4 SRDF CLI guide (April 2026)</strong>. Get the
+guides for your version from the <a href="https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos">PowerMax Info Hub</a>. The rest is general safety
+advice. Nothing here was run on real arrays. <strong>SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.</strong></p>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p class="admonition-title">Don't use port numbers from old pages</p>
+<p>They weren't checked for your setup, and the old test turned off certificate checks.
+Find out what uses a rule <strong>before you remove it</strong>.</p>
+</div>
+<h2 id="plan-each-connection">Plan Each Connection<a class="headerlink" href="#plan-each-connection" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Connection</th>
+<th>What to check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add the <code>-k</code> flag to skip certificate verification, or import the PowerMax certificate into your system's CA bundle.</td>
+<td><strong>SRDF over Fibre Channel</strong></td>
+<td>Director ports, zoning and <strong>every path</strong>. Any link that uses IP between the sites also needs network checks</td>
 </tr>
 <tr>
-<td><code>symcli error: (0x00000001) SYMAPI_C_PROC_FAILURE - Could not connect to the Symmetrix</code></td>
-<td>Verify the Symmetrix ID is correct, the SYMAPI daemon is running on the admin workstation, and network connectivity exists to the PowerMax management interface.</td>
+<td><strong>SRDF over IP</strong></td>
+<td>Source, target, direction, packet size, loss, bandwidth and firewall rules, using the guide for your hardware</td>
+</tr>
+<tr>
+<td><strong>Management</strong></td>
+<td>Each approved Solutions Enabler or Unisphere system, and the array it connects to</td>
+</tr>
+<tr>
+<td><strong>Other systems</strong></td>
+<td>DNS, time, logs, alerts and sign-in, if you use them</td>
 </tr>
 </tbody>
 </table>
-</div>
+<p>Get the official ports from the guides for your <strong>exact hardware and version</strong>. If one isn't
+clear, ask Dell Support. Don't assume that a link is encrypted just because it's private.</p>
+<h2 id="change-a-network-safely">Change a Network Safely<a class="headerlink" href="#change-a-network-safely" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Check both arrays, <strong>every pair</strong>, and the copy with the right data. Follow the <a href="../../operations/procedures/#before-any-srdf-change">SRDF
+   safety steps</a>.</li>
+<li>Find out what else uses the same links. Plan for lost paths, and for what happens when
+   they come back.</li>
+<li>Save the current settings. Get approval at both sites, and agree when you'll stop.</li>
+<li>Change one thing at a time. If anything unexpected happens, <strong>stop</strong>. Don't resume or
+   resync replication to see if it helps.</li>
+</ol>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../how-it-works/">Dell SRDF/A — Architecture</a></li>
 <li><a href="../../../srdf-s/architecture/ports/">Dell SRDF/S — Ports</a></li>
 <li><a href="../../../powermax/architecture/ports/">Dell PowerMax — Ports</a></li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Every planned path works <strong>in the right direction</strong>, and other systems can't connect</li>
+<li><strong>Every pair</strong> was checked on both arrays. An open port doesn't prove replication works</li>
+<li>Alerts are sent for failed paths and missing data</li>
 </ul>
 
 
@@ -9185,7 +9124,7 @@ Firewall port reference for Dell SRDF/A (Symmetrix Remote Data Facility / Asynch
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 09:07:22 UTC"><span class="timeago" datetime="2026-11-30T09:07:22+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 09:07:22 UTC">2026-11-30</span>
   </span>
 
     
@@ -9233,7 +9172,7 @@ Firewall port reference for Dell SRDF/A (Symmetrix Remote Data Facility / Asynch
 
     
     <a href="../../deploy/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Index</span>
+      <span class="kb-topnav__title">SRDF/A — Initial Deployment</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9252,7 +9191,7 @@ Firewall port reference for Dell SRDF/A (Symmetrix Remote Data Facility / Asynch
     </a>
 
     
-    <a href="../../deploy/" class="kb-mobile-nav__btn" title="Next: Index">
+    <a href="../../deploy/" class="kb-mobile-nav__btn" title="Next: SRDF/A — Initial Deployment">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -9297,13 +9236,13 @@ Firewall port reference for Dell SRDF/A (Symmetrix Remote Data Facility / Asynch
         
         
           
-          <a href="../../deploy/" class="md-footer__link md-footer__link--next" aria-label="Next: Index">
+          <a href="../../deploy/" class="md-footer__link md-footer__link--next" aria-label="Next: SRDF/A — Initial Deployment">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Index
+                SRDF/A — Initial Deployment
               </div>
             </div>
             <div class="md-footer__button md-icon">

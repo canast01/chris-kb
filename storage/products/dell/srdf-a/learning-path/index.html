@@ -8728,7 +8728,7 @@
     
     <a href="../deploy/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Index</span>
+      <span class="kb-topnav__title">SRDF/A — Initial Deployment</span>
     </a>
     
 
@@ -8775,57 +8775,54 @@
 <div class="kb-summary">
 Recommended reading order for Dell SRDF/A. Follow these stages in order to build a complete mental model before working with it in production.
 
-*Applies to: SRDF/A*
+*Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
 
-<div class="admonition danger">
-<p class="admonition-title">Don't use SRDF commands from this page</p>
-<p><strong>This page still needs a full safety review.</strong> Commands in its text or tables could
-overwrite the newest data. Follow the <a href="../operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for
-your version.</p>
-</div>
 <p><img alt="Dell SRDF/A (Asynchronous) — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-3070ed01-b8fb-39d5-add4-fc104417d747.svg" /></p>
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand how SRDF/A buffers writes into delta sets, transmits them on a configurable cycle, and maintains consistency across RDF groups.</p>
-<p><strong>Read in this order</strong>:
-- <a href="../architecture/how-it-works/">How It Works</a> — Delta set mechanism: writes accumulate in one delta set while the previous delta set transmits asynchronously; cycle time configuration; adaptive copy write mode for WAN congestion; and how RDF groups pair source and target volumes on separate PowerMax arrays.
-- <a href="../architecture/design-standards/">Design Standards</a> — Cycle time tuning (RPO trade-off), delta set buffer sizing, WAN bandwidth requirements, consistency group membership rules, SRDF witness placement for automated failover, and multi-hop SRDF topologies.
-- <a href="../architecture/integrations/">Integrations</a> — Unisphere for PowerMax replication dashboard, Solutions Enabler (SYMCLI) for scripted failover, SRDF/A and RecoverPoint co-existence, and integration with VPLEX for metro+async three-site designs.</p>
-<p><strong>Why first</strong>: SRDF/A's delta set model is the key to understanding both its RPO characteristics and its failure modes. Without it, cycle time decisions and witness configuration are guesswork.</p>
+<h2 id="stage-1-architecture">Stage 1: Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> explain how SRDF/A copies data, and what its status can miss.</p>
+<ol>
+<li><a href="../architecture/how-it-works/">How It Works</a>: cycles, consistency and DSE</li>
+<li><a href="../architecture/design-standards/">Design Standards</a>: recovery and growth</li>
+<li><a href="../architecture/ports/">Ports</a> and <a href="../architecture/integrations/">Integrations</a>: safe connections</li>
+</ol>
+<p><strong>Check yourself:</strong> what can <code>Consistent</code> miss?</p>
 <hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Create RDF groups, pair volumes, and validate asynchronous replication is tracking before handing to operations.</p>
-<p><strong>Read</strong>:
-- <a href="../deploy/">Deploy</a> — RDF group creation (director port pairs, RDF type selection), volume pairing (symrdf establish), cycle time configuration, witness host configuration, and first-sync validation.
-- <a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — HYPERMAX OS upgrades across an active SRDF/A pair (non-disruptive sequence), director firmware updates, and post-upgrade SRDF pair re-validation.</p>
-<p><strong>Why second</strong>: RDF group director port selection determines available bandwidth and path redundancy. Changing this post-production requires suspending replication.</p>
+<h2 id="stage-2-deploy">Stage 2: Deploy<a class="headerlink" href="#stage-2-deploy" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> set up pairs without erasing the wrong data.</p>
+<ol>
+<li><a href="../deploy/">Deploy</a>: check every source and target</li>
+<li><a href="../operations/install-upgrade/">Install and Upgrade</a>: check the whole path</li>
+</ol>
+<p><strong>Check yourself:</strong> what must you prove about R2 before its first copy?</p>
 <hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Monitor delta set lag, manage planned failovers, and recover from link failures without data loss beyond agreed RPO.</p>
-<p><strong>Read in this order</strong>:
-- <a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift; covers SRDF pair state (Synchronized, SyncInProg, Suspended), cycle time achieved vs configured, delta set transmit queue depth, and WAN link error rate.
-- <a href="../operations/cli-reference/">CLI Reference</a> — SYMCLI commands: symrdf query, symrdf failover, symrdf restore, symrdf resume, and Unisphere REST API equivalents for automation.
-- <a href="../operations/procedures/">Procedures</a> — Planned failover (symrdf failover -establish), failback, SRDF/A suspend and resume during planned maintenance, adding volumes to an existing consistency group, and adaptive copy write enable/disable.
-- <a href="../operations/backup-restore/">Backup &amp; Restore</a> — TimeFinder SnapVX on the SRDF/A target (R2) for non-invasive backup copies, and coordinating snapshot timing with delta set cycle completion.
-- <a href="../operations/scripts/">Scripts</a> — Automation: SRDF pair state health polling, cycle time alerting, and automated failover scripting with pre/post application quiesce hooks.</p>
-<p><strong>Why third</strong>: SRDF/A failover is not instantaneous — the transmitting delta set must complete. Operators who do not monitor cycle state can initiate failover with data still in transit.</p>
+<h2 id="stage-3-operations">Stage 3: Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> check replication and protect the right copy.</p>
+<ol>
+<li><a href="../operations/health-checks/">Health Checks</a>: check every pair</li>
+<li><a href="../operations/procedures/">Procedures</a>: learn the safety steps first</li>
+<li><a href="../operations/backup-restore/">Backup and Restore</a>: protect R2 before a resync</li>
+<li><a href="../operations/cli-reference/">CLI Reference</a> and <a href="../operations/scripts/">Scripts</a>: avoid false passes</li>
+</ol>
+<p><strong>Check yourself:</strong> why can failover leave R1 writable in a disaster?</p>
 <hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Restrict SRDF operations to authorised personnel and secure the RDF replication channel.</p>
-<p><strong>Read</strong>:
-- <a href="../security/access-control/">Access Control</a> — Solutions Enabler gatekeeper LUN permissions, Unisphere for PowerMax RBAC roles for replication operations, and lockdown of SRDF failover commands to senior operators only.
-- <a href="../security/authentication/">Authentication</a> — SYMAPI authentication, Unisphere user account management, and certificate management for REST API clients.
-- <a href="../security/encryption/">Encryption</a> — RDF link encryption (requires compatible director ports), key exchange process, and performance impact assessment of link encryption at high cycle rates.
-- <a href="../security/hardening/">Hardening</a> — Audit logging for all SRDF state-change operations, SYMCLI command audit trail, and change control gate for RDF group modifications.</p>
-<p><strong>Why fourth</strong>: SRDF failover is a high-impact operation. Access controls must be in place before the platform is operationally mature.</p>
+<h2 id="stage-4-security">Stage 4: Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> limit who can change SRDF without losing emergency access.</p>
+<ol>
+<li><a href="../security/access-control/">Access Control</a> and <a href="../security/authentication/">Authentication</a></li>
+<li><a href="../security/encryption/">Encryption</a> and <a href="../security/hardening/">Hardening</a></li>
+</ol>
+<p><strong>Check yourself:</strong> why isn't access to all of <code>symrdf</code> read-only?</p>
 <hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose suspended SRDF/A pairs, delta set overflow, WAN link saturation, and witness connectivity failures.</p>
-<p><strong>Read</strong>:
-- <a href="../troubleshooting/common-issues/">Common Issues</a> — SRDF/A pair in Suspended state, delta set overflow causing RPO breach, WAN bandwidth insufficient for configured cycle time, and witness host unreachable blocking auto-failover.
-- <a href="../troubleshooting/diagnostics/">Diagnostics</a> — symrdf query -v output analysis, Solutions Enabler log review, Unisphere performance data for RDF group throughput, and WAN path diagnostics.
-- <a href="../troubleshooting/escalation/">Escalation</a> — When to engage Dell support, required SYMAPI log bundles, and escalation path for director port or RDF group hardware issues.</p>
-<p><strong>Why last</strong>: Troubleshooting makes most sense once you know the normal operating state.</p>
+<h2 id="stage-5-troubleshoot">Stage 5: Troubleshoot<a class="headerlink" href="#stage-5-troubleshoot" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> protect every copy while you find the problem.</p>
+<ol>
+<li><a href="../troubleshooting/common-issues/">Common Issues</a> and <a href="../troubleshooting/known-issues/">Known Issues</a></li>
+<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> and <a href="../troubleshooting/escalation/">Escalation</a></li>
+</ol>
+<p><strong>Check yourself:</strong> the link works again. What must you check before you resume?</p>
+<p>This path builds working knowledge. <strong>It doesn't cover every exam topic.</strong> Use Dell's
+official exam guide and hands-on practice too.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8855,7 +8852,7 @@ your version.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 08:12:54 UTC"><span class="timeago" datetime="2026-11-30T08:12:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 08:12:54 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 09:07:22 UTC"><span class="timeago" datetime="2026-11-30T09:07:22+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 09:07:22 UTC">2026-11-30</span>
   </span>
 
     
@@ -8892,7 +8889,7 @@ your version.</p>
     
     <a href="../deploy/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Index</span>
+      <span class="kb-topnav__title">SRDF/A — Initial Deployment</span>
     </a>
     
 
@@ -8912,7 +8909,7 @@ your version.</p>
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../deploy/" class="kb-mobile-nav__btn" title="Previous: Index">
+    <a href="../deploy/" class="kb-mobile-nav__btn" title="Previous: SRDF/A — Initial Deployment">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8950,7 +8947,7 @@ your version.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../deploy/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Index">
+          <a href="../deploy/" class="md-footer__link md-footer__link--prev" aria-label="Previous: SRDF/A — Initial Deployment">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8960,7 +8957,7 @@ your version.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Index
+                SRDF/A — Initial Deployment
               </div>
             </div>
           </a>

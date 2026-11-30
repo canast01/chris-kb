@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SRDF/A encryption: in-flight data encryption over FCIP using GigE Encryption Module (GEM), certificate management, and encryption status verification...">
+        <meta name="description" content="How to check SRDF/A encryption and plan key or link changes safely.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/A — Encryption", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-a/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SRDF/A encryption: in-flight data encryption over FCIP using GigE Encryption Module (GEM), certificate management, and encryption status verification...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/A — Encryption", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-a/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to check SRDF/A encryption and plan key or link changes safely.", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SRDF/A — Encryption - Chris KB" />
-<meta property="og:description" content="SRDF/A encryption: in-flight data encryption over FCIP using GigE Encryption Module (GEM), certificate management, and encryption status verification..." />
+<meta property="og:description" content="How to check SRDF/A encryption and plan key or link changes safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-a/security/encryption.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/srdf-a/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SRDF/A — Encryption - Chris KB" />
-<meta property="twitter:description" content="SRDF/A encryption: in-flight data encryption over FCIP using GigE Encryption Module (GEM), certificate management, and encryption status verification..." />
+<meta property="twitter:description" content="How to check SRDF/A encryption and plan key or link changes safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-a/security/encryption.png" />
 </head>
   
@@ -3056,10 +3056,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#notes" class="md-nav__link">
+  <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Notes
+        See also
       
     </span>
   </a>
@@ -3067,10 +3067,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        Verify
       
     </span>
   </a>
@@ -8970,32 +8970,47 @@
 
 <h1 id="srdfa-encryption">SRDF/A — Encryption<a class="headerlink" href="#srdfa-encryption" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SRDF/A encryption: in-flight data encryption over FCIP using GigE Encryption Module (GEM), certificate management, and encryption status verification commands.
+How to check SRDF/A encryption and plan key or link changes safely.
 
-*Applies to: SRDF/A*
+*Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
-<p><img alt="SRDF/A — Encryption" src="../../../../../../assets/storage-dell-srdf-a-security-encryption.svg" /></p>
-<hr />
+
+<p><img alt="SRDF/A — Encryption diagram: Check both arrays, Find the copy with the right data, Check which hosts can write, Get approval before a change" src="kroki-generated-808b622e-62d6-3772-bf82-606244a953af.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
-</ul>
-<hr />
-<h2 id="notes">Notes<a class="headerlink" href="#notes" title="Permanent link">&para;</a></h2>
-<ul>
-<li>SRDF/E applies to data transmitted over FCIP links; dark fibre (native FC) does not traverse the WAN and does not require SRDF/E, though physical security of the fibre path should be assured.</li>
-<li>Enabling encryption on a live SRDF group requires no downtime but may briefly increase CPU overhead on the SRDF directors.</li>
-<li>Verify encryption status after any firmware upgrade or RDF group reconfiguration.</li>
-</ul>
+<p>SRDF details come from Dell's <strong>Solutions Enabler 10.4 SRDF CLI guide (April 2026)</strong>. Get the
+guides for your version from the <a href="https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos">PowerMax Info Hub</a>. The rest is general safety
+advice. Nothing here was run on real arrays. <strong>SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.</strong></p>
+<div class="admonition warning">
+<p class="admonition-title">A private link isn't always encrypted</p>
+<p>Dark fibre, Fibre Channel, a VLAN or a private network <strong>doesn't prove that data is
+encrypted</strong>. Ask your security team what you need.</p>
+</div>
+<ol>
+<li>Check which parts of the path are encrypted: the arrays, SRDF link, network equipment and
+   stored data. <strong>One doesn't cover the others.</strong></li>
+<li>Check the support, setup and status for your <strong>exact hardware and version</strong> in Dell's
+   guides. Don't use encryption names or commands from old pages.</li>
+<li>Find out who manages the keys and certificates, when they expire, and how to recover them
+   if a site is down.</li>
+<li>Ask Dell how a change could affect links, performance and replication. <strong>Don't assume
+   there won't be downtime.</strong></li>
+<li>Before a change, check both arrays and <strong>protect recovery copies</strong>. Follow the <a href="../../operations/procedures/#before-any-srdf-change">SRDF
+   safety steps</a>.</li>
+<li>Afterwards, check encryption on the <strong>whole path</strong>, every pair, alerts and recovery.</li>
+</ol>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../hardening/">Srdf A — Hardening</a></li>
 <li><a href="../authentication/">Srdf A — Authentication</a></li>
 <li><a href="../access-control/">Srdf A — Access Control</a></li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Each part of the path meets your security rules</li>
+<li>Keys and certificates can be recovered, and expiry alerts have an owner</li>
+<li><strong>Every pair</strong> and path was checked after the change</li>
 </ul>
 
 
@@ -9019,7 +9034,7 @@ SRDF/A encryption: in-flight data encryption over FCIP using GigE Encryption Mod
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 09:07:22 UTC"><span class="timeago" datetime="2026-11-30T09:07:22+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 09:07:22 UTC">2026-11-30</span>
   </span>
 
     

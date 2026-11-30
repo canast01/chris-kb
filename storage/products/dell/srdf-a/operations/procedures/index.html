@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SRDF/A procedures: establishing SRDF/A groups, cycle time tuning, DSE (Delta Set Extension) management, failover and failback, and link fault recovery.">
+        <meta name="description" content="How to plan SRDF/A changes, failover, failback and resync without overwriting the right copy.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/A — Procedures", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-a/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SRDF/A procedures: establishing SRDF/A groups, cycle time tuning, DSE (Delta Set Extension) management, failover and failback, and link fault recovery.", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/A — Procedures", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-a/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to plan SRDF/A changes, failover, failback and resync without overwriting the right copy.", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SRDF/A — Procedures - Chris KB" />
-<meta property="og:description" content="SRDF/A procedures: establishing SRDF/A groups, cycle time tuning, DSE (Delta Set Extension) management, failover and failback, and link fault recovery." />
+<meta property="og:description" content="How to plan SRDF/A changes, failover, failback and resync without overwriting the right copy." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-a/operations/procedures.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/srdf-a/operations/procedures/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SRDF/A — Procedures - Chris KB" />
-<meta property="twitter:description" content="SRDF/A procedures: establishing SRDF/A groups, cycle time tuning, DSE (Delta Set Extension) management, failover and failback, and link fault recovery." />
+<meta property="twitter:description" content="How to plan SRDF/A changes, failover, failback and resync without overwriting the right copy." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-a/operations/procedures.png" />
 </head>
   
@@ -3083,10 +3083,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-readiness" class="md-nav__link">
+  <a href="#plan-a-suspend-or-resume" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Change Readiness
+        Plan a Suspend or Resume
       
     </span>
   </a>
@@ -3094,10 +3094,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#maintenance-window" class="md-nav__link">
+  <a href="#plan-a-failover" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Maintenance Window
+        Plan a Failover
       
     </span>
   </a>
@@ -3105,93 +3105,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#failover-procedure" class="md-nav__link">
+  <a href="#plan-a-failback-or-resync" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Failover Procedure
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Failover Procedure">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#overview" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Overview
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#failover-decision-flow" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Failover Decision Flow
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#post-failover-steps" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Post-Failover Steps
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#failback-and-replication-restoration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Failback and Replication Restoration
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#planned-failover-via-symcli" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Planned Failover via SYMCLI
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#known-issues-failover" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Known Issues — Failover
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#incident-triage" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Incident Triage
+        Plan a Failback or Resync
       
     </span>
   </a>
@@ -3199,10 +3116,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#query-srdfa-group-status" class="md-nav__link">
+  <a href="#add-or-remove-pairs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Query SRDF/A Group Status
+        Add or Remove Pairs
       
     </span>
   </a>
@@ -3210,54 +3127,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#suspend-and-resume-replication" class="md-nav__link">
+  <a href="#respond-to-a-problem" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Suspend and Resume Replication
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#perform-a-planned-failover" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Perform a Planned Failover
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#fail-back-after-recovery" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Fail Back After Recovery
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#add-devices-to-an-existing-srdfa-group" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Add Devices to an Existing SRDF/A Group
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#verify" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify
+        Respond to a Problem
       
     </span>
   </a>
@@ -3269,6 +3142,17 @@
     <span class="md-ellipsis">
       
         See also
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -9236,26 +9120,17 @@
 
 <h1 id="srdfa-procedures">SRDF/A — Procedures<a class="headerlink" href="#srdfa-procedures" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SRDF/A procedures: establishing SRDF/A groups, cycle time tuning, DSE (Delta Set Extension) management, failover and failback, and link fault recovery.
+How to plan SRDF/A changes, failover, failback and resync without overwriting the right copy.
 
-*Applies to: SRDF/A*
+*Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
 
-<div class="admonition danger">
-<p class="admonition-title">Don't use SRDF commands from this page</p>
-<p><strong>This page still needs a full safety review.</strong> Commands in its text or tables could
-overwrite the newest data. Follow the <a href="#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for
-your version.</p>
-</div>
-<hr />
+<p><img alt="SRDF/A — Procedures diagram: Check both arrays, Find and protect the right copy, Block writes to the other copy, Check the direction for every pair" src="kroki-generated-01734ef5-9e36-3800-b0aa-971a723ae7d2.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> safe to run during business hours unless a step is marked ⚠ (causes interruption)</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
-</ul>
-<hr />
+<p>SRDF details come from Dell's <strong>Solutions Enabler 10.4 SRDF CLI guide (April 2026)</strong>. Get the
+guides for your version from the <a href="https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos">PowerMax Info Hub</a>. The rest is general safety
+advice. Nothing here was run on real arrays. <strong>SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.</strong></p>
 <h2 id="before-any-srdf-change">Before Any SRDF Change<a class="headerlink" href="#before-any-srdf-change" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
 <p class="admonition-title">The wrong action can overwrite your newest data</p>
@@ -9313,7 +9188,9 @@ actions have their own risks, so check each one in the guide.</p>
    data</strong>, and how much data loss they accept.</li>
 <li><strong>Block writes to the other copy in a way you can check.</strong> Don't rely only on an SRDF
    action to block a site you can't reach.</li>
-<li>Protect the right copy, and any snapshots or separate backups. Stop automatic jobs that
+<li><strong>Before any resync, protect a consistent copy of R2</strong> using a method Dell supports. R2
+   might not be consistent until the resync finishes. Also protect the right copy, and any
+   snapshots or separate backups. Stop automatic jobs that
    could delete, expire or overwrite them. Check this with Dell Support first.</li>
 <li>Use the guide for your <strong>exact version and SRDF setup</strong>. Write down the source, target
    and copy direction for <strong>every device pair</strong>. Have a second person check them.</li>
@@ -9325,389 +9202,97 @@ actions have their own risks, so check each one in the guide.</p>
 <p>If SRDF commands from an old page have been run, <strong>don't run anything else to undo them</strong>.
 Save the results, protect every copy, and contact Dell Support.</p>
 <hr />
-<h2 id="change-readiness">Change Readiness<a class="headerlink" href="#change-readiness" title="Permanent link">&para;</a></h2>
-<ul>
-<li>[ ] All SRDF/A pairs are in Consistent state before beginning any storage changes on R1 or R2 devices</li>
-<li>[ ] SRDF/A link bandwidth headroom has been confirmed — check current utilization is not at saturation</li>
-<li>[ ] SYMCLI host access to both R1 and R2 arrays is confirmed and credentials are available</li>
-<li>[ ] RDF group configuration is documented (RDF group number, R1 SID, R2 SID, cycle time)</li>
-<li>[ ] DR site personnel are available and contactable during the maintenance window</li>
-<li>[ ] If the change involves R2 devices, confirm that activating R2 (failover) is not required during the window</li>
-</ul>
-<table>
-<thead>
-<tr>
-<th>Item</th>
-<th>Status</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>All SRDF/A pairs in Consistent state</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>SRDF link bandwidth headroom confirmed</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>SYMCLI access to R1 and R2 confirmed</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>RDF group number and SIDs documented</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>DR site personnel available</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>R2 activation not required during window</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="maintenance-window">Maintenance Window<a class="headerlink" href="#maintenance-window" title="Permanent link">&para;</a></h2>
-<p><strong>Safe suspend procedure for SRDF/A (e.g., before a storage upgrade affecting R1 or R2):</strong></p>
+<h2 id="plan-a-suspend-or-resume">Plan a Suspend or Resume<a class="headerlink" href="#plan-a-suspend-or-resume" title="Permanent link">&para;</a></h2>
+<p>Suspending replication leaves R2 further behind. By default, Dell says a suspend waits for
+the current cycle, which <strong>can take a long time</strong>. It fails if a device is in domino mode.</p>
 <ol>
-<li>Confirm all pairs are in Consistent state</li>
-<li>Suspend SRDF/A replication for the RDF group:</li>
-</ol>
-<p>!!! danger "SRDF command removed"
-       It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
-       <a href="#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for your version</strong> instead.</p>
-<ol>
-<li>Confirm pairs are now in the Suspended state:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>symrdf<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;r1_sid&gt;<span class="w"> </span>-rdfg<span class="w"> </span>&lt;rdf_group_number&gt;
-</code></pre></div></li>
-<li>Perform the planned maintenance on R1 or R2 devices</li>
-<li>Resume SRDF/A replication after maintenance:</li>
-</ol>
-<p>!!! danger "SRDF command removed"
-       It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
-       <a href="#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for your version</strong> instead.</p>
-<ol>
-<li>Monitor resync — delta marks should decrease; pairs should return to Consistent state</li>
+<li>Find out whether you <strong>really need</strong> to suspend it. Check every app, pair and recovery
+   target.</li>
+<li>Agree how long it can be suspended, and what happens if R1 fails during that time.</li>
+<li>Follow the safety steps and Dell's guide. <strong>Don't use <code>-immediate</code> just because it's
+   taking a long time.</strong></li>
+<li>Before you resume, check both arrays, host writes, invalid tracks and the copy direction.
+   <strong>Protect a consistent R2 copy before any resync.</strong></li>
+<li>Afterwards, check <strong>every pair</strong>, the links, the age of R2 and the app.</li>
 </ol>
 <hr />
-<h2 id="failover-procedure">Failover Procedure<a class="headerlink" href="#failover-procedure" title="Permanent link">&para;</a></h2>
-<h3 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h3>
-<p><img alt="Overview" src="../../../../../../assets/srdf-a-proc-overview.svg" /></p>
-<p>SRDF/A failover promotes R2 volumes to read/write. Because SRDF/A is asynchronous, R2 is consistent to the last <strong>completed cycle</strong> rather than the last write, so there is an inherent RPO equal to the lag at the moment of failure. Before failing over, always check the cycle state and lag to understand the data exposure window.</p>
-<p>Planned failover (site still accessible) uses <code>-establish</code> to immediately reverse replication after the split. Unplanned failover (primary site down) uses the standard <code>failover</code> command and requires a separate restore+establish sequence to recover replication.</p>
-<h3 id="failover-decision-flow">Failover Decision Flow<a class="headerlink" href="#failover-decision-flow" title="Permanent link">&para;</a></h3>
-<p><img alt="Failover Decision Flow" src="../../../../../../assets/srdf-a-proc-failover-decision-flow.svg" /></p>
-<p><img alt="Failover Decision Flow diagram: Stop and check both arrays, Find the copy with the right data, Block writes to the other copy, Check the copy direction" src="kroki-generated-85f34d7b-e9d0-3037-93ad-ccf08e1d382f.svg" /></p>
-<table>
-<thead>
-<tr>
-<th>RPO Factor</th>
-<th>How to Check</th>
-<th>Acceptable Threshold</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Cycle lag at failover</td>
-<td><code>query -detail</code> Lag field</td>
-<td>Depends on SLA; typical &lt; 30 s</td>
-</tr>
-<tr>
-<td>Cycles lost (in-flight)</td>
-<td>Transmitting state at failover</td>
-<td>0-1 cycles</td>
-</tr>
-<tr>
-<td>DSE overflow data</td>
-<td>DSE utilization at failover</td>
-<td>Ideally 0%</td>
-</tr>
-<tr>
-<td>Time since last Consistent</td>
-<td>Last Consistent timestamp</td>
-<td>Per business RPO agreement</td>
-</tr>
-</tbody>
-</table>
-<h3 id="post-failover-steps">Post-Failover Steps<a class="headerlink" href="#post-failover-steps" title="Permanent link">&para;</a></h3>
-<p><img alt="Post-Failover Steps" src="../../../../../../assets/srdf-a-proc-post-failover-steps.svg" /></p>
+<h2 id="plan-a-failover">Plan a Failover<a class="headerlink" href="#plan-a-failover" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
-<p class="admonition-title">Don't write to a disk to test it</p>
-<p><code>dd</code> can overwrite live data, including the partition table and file system. Don't use
-the old write test. After a failover, <strong>R2 may be your only good copy</strong>.</p>
+<p class="admonition-title">Failover might not block R1 in a disaster</p>
+<p>Failover only blocks writes to R1 <strong>if R1 is working</strong>. <strong>If you can't reach that site,
+its hosts could still be writing.</strong> Block them in a way you can check.</p>
 </div>
-<p>Match the disk's <strong>WWN and size</strong> with the array. Check that <strong>every expected path</strong> works,
-then check the host and array logs. Only test performance on an approved test volume <strong>with
-no data you need</strong>. If the old test was run, <strong>stop using that disk</strong>, don't repair or
-format it, and contact its owner and Support.</p>
-<p>Check that hosts <strong>can't write to R1</strong>. Use Dell's guide to check R2's state, then have the
-app owners check their data using the app's normal checks.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Verify R2 devices are Failed Over and accessible</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>symrdf<span class="w"> </span>-g<span class="w"> </span><span class="m">20</span><span class="w"> </span>-type<span class="w"> </span>A<span class="w"> </span>query
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Confirm no unexpected devices still in Consistent/Transmitting</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>symrdf<span class="w"> </span>-g<span class="w"> </span><span class="m">20</span><span class="w"> </span>-type<span class="w"> </span>A<span class="w"> </span>query<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"Failed Over"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>R2 Devices Status:
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  Device Name       R1 Status        R2 Status        Link Status
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  SymDev_001       Write Disabled   Failed Over      OK
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  SymDev_002       Write Disabled   Failed Over      OK
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  SymDev_003       Write Disabled   Failed Over      OK
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  SymDev_004       Write Disabled   Failed Over      OK
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>  SymDev_005       Write Disabled   Failed Over      OK
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>R2 Devices Status:
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>  Device Name       R1 Status        R2 Status        Link Status
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>  (no devices in Consistent or Transmitting state)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>SYMAPI_C_DEVICE_NOT_FOUND: Device group 20 not found</code></td>
-<td>Verify the device group number with <code>symcfg list -g</code> and use the correct group ID in the <code>-g</code> parameter.</td>
-</tr>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Run the commands with <code>sudo</code> or ensure the user has appropriate Symmetrix administrator privileges via <code>symacl</code> configuration.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="failback-and-replication-restoration">Failback and Replication Restoration<a class="headerlink" href="#failback-and-replication-restoration" title="Permanent link">&para;</a></h3>
-<p><img alt="Failback and Replication Restoration" src="../../../../../../assets/srdf-a-proc-failback-and-replication-restoration.svg" /></p>
-<p><img alt="Failback and Replication Restoration diagram: Stop and check both arrays, Find the copy with the right data, Block writes to the other copy" src="kroki-generated-85f34d7b-e9d0-3037-93ad-ccf08e1d382f.svg" /></p>
-<div class="admonition danger">
-<p class="admonition-title">SRDF command removed</p>
-<p>It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
-<a href="#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for your version</strong> instead.</p>
-</div>
-<h3 id="planned-failover-via-symcli">Planned Failover via SYMCLI<a class="headerlink" href="#planned-failover-via-symcli" title="Permanent link">&para;</a></h3>
-<p><img alt="Planned Failover via SYMCLI" src="../../../../../../assets/srdf-a-proc-planned-failover-via-symcli.svg" /></p>
-<div class="admonition danger">
-<p class="admonition-title">SRDF command removed</p>
-<p>It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
-<a href="#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for your version</strong> instead.</p>
-</div>
-<h3 id="known-issues-failover">Known Issues — Failover<a class="headerlink" href="#known-issues-failover" title="Permanent link">&para;</a></h3>
-<p><img alt="Known Issues — Failover" src="../../../../../../assets/srdf-a-proc-known-issues-failover.svg" /></p>
-<ul>
-<li><strong>Failover refused when DSE is 100% full</strong>: The array may block the failover operation if DSE is completely full and data has not been transmitted. Suspend the group first to stop accumulating writes, then failover.</li>
-<li><strong>R2 shows stale data at failover</strong>: This is expected with SRDF/A — check the last completed cycle timestamp to determine the actual recovery point and communicate it to application owners.</li>
-<li><strong>Establish after failback fails with "Invalid device state"</strong>: Ensure the restore has fully completed (pair state returns to Synchronized) before issuing the establish. Attempting establish while restore is in progress will fail.</li>
-<li><strong>Lag counter does not reset after planned failover with -establish</strong>: After a planned failover that reverses replication, the new R1 (former R2) will show a brief lag as the first cycles are established. This is normal and should clear within 1-2 cycle periods.</li>
-</ul>
+<ol>
+<li>Follow <strong>every</strong> safety step. Include <strong>everything the app uses</strong>, not just some of its
+   devices.</li>
+<li><strong>Planned:</strong> stop the app and check that it's stopped. Use Dell's steps for your setup to
+   get the latest data to R2. <strong>Don't assume that all of it has arrived.</strong></li>
+<li><strong>Unplanned:</strong> contact Dell Support. Check the age of R2's data, and get the owner's
+   approval for any loss.</li>
+<li>Get approval for <strong>one action</strong> in Dell's guide. Don't skip prompts, or use <code>-force</code> or
+   <code>-immediate</code> to clear an error.</li>
+<li>Check that hosts <strong>can't write to the old copy</strong>. Match each disk's WWN and size, and
+   check every path. <strong>Never write to a disk to test it.</strong></li>
+<li>Have the app owners check their data before users return. Protect the new data before
+   you plan failback.</li>
+</ol>
 <hr />
-<h2 id="incident-triage">Incident Triage<a class="headerlink" href="#incident-triage" title="Permanent link">&para;</a></h2>
-<p><strong>On alert or issue:</strong>
-1. Run <code>symrdf list -sid &lt;r1_sid&gt; -rdfg &lt;rdf_group_number&gt;</code> to identify the current pair states
-2. Run <code>symrdf queryall -sid &lt;r1_sid&gt; -rdfg &lt;rdf_group_number&gt;</code> to get delta mark count, cycle time, and link state detail
-3. Check SRDF/A link utilization and bandwidth — if the link is saturated, Transmit Idle is expected
-4. Check the network/dark fibre/WAN path between R1 and R2 sites for outages or congestion
-5. If pairs have entered Mixed state, identify which devices are inconsistent and do not activate R2 until consistency is restored or a failover decision is made
-6. Escalate to DR site team if link restoration is not possible within the RPO SLA</p>
-<table>
-<thead>
-<tr>
-<th>Symptom</th>
-<th>Likely Cause</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Pair in Transmit Idle</td>
-<td>Link saturation — write bandwidth exceeds SRDF/A link capacity</td>
-<td>Check link utilization, reduce R1 write I/O during peak, or increase SRDF link bandwidth; run <code>symrdf queryall</code> to monitor delta marks</td>
-</tr>
-<tr>
-<td>Delta mark count growing without bound</td>
-<td>Link consistently under-provisioned for current write rate</td>
-<td>Increase SRDF bandwidth, adjust cycle time, or implement write throttling on R1</td>
-</tr>
-<tr>
-<td>Pair in Mixed state</td>
-<td>Partial consistency group inconsistency</td>
-<td>Do NOT activate R2 — run <code>symrdf queryall</code>, identify inconsistent devices, check for link errors, attempt re-establish: <code>symrdf establish -sid &lt;r1_sid&gt; -rdfg &lt;rdf_group_number&gt; -type RDF/A</code></td>
-</tr>
-<tr>
-<td>Pair in Split state (unexpected)</td>
-<td>Network interruption between R1 and R2</td>
-<td>Check inter-site network, restore connectivity, then re-establish: <code>symrdf resume -sid &lt;r1_sid&gt; -rdfg &lt;rdf_group_number&gt;</code></td>
-</tr>
-<tr>
-<td>R2 activation required (DR failover)</td>
-<td>Production site failure</td>
-<td>Follow DR failover runbook; activate R2: <code>symrdf failover -sid &lt;r1_sid&gt; -rdfg &lt;rdf_group_number&gt;</code></td>
-</tr>
-<tr>
-<td>Cycle time exceeding configured value</td>
-<td>Write burst or link latency increase</td>
-<td>Monitor cycle time via <code>symrdf queryall</code>, check inter-site latency with <code>ping</code> and <code>traceroute</code></td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="query-srdfa-group-status">Query SRDF/A Group Status<a class="headerlink" href="#query-srdfa-group-status" title="Permanent link">&para;</a></h2>
-<p>Check the current state of all device pairs in an SRDF/A RDF group:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>symrdf<span class="w"> </span>-sid<span class="w"> </span>&lt;sid&gt;<span class="w"> </span>-rdfg<span class="w"> </span>&lt;group&gt;<span class="w"> </span>query
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Symmetrix ID: 000297123456789
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>RDF Group: 001
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>Local Device: 000AB
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>Remote Device: 000AB
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>Remote Symmetrix ID: 000297987654321
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>RDF Mode: Synchronous
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>Link Status: Ready
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>Pair State: Synchronized
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>Last Sync Time: 2024-01-15 14:32:18
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>Replication Rate: 2.5 MB/sec
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>Pending Writes: 0
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>symrdf: Error: Invalid Symmetrix ID &lt;sid&gt;</code></td>
-<td>Verify the Symmetrix ID with <code>symcfg list</code> and ensure it matches your target array.</td>
-</tr>
-<tr>
-<td><code>symrdf: Error: RDF group &lt;group&gt; not found</code></td>
-<td>Confirm the RDF group number exists on the array using <code>symrdf -sid &lt;sid&gt; list</code> to enumerate all configured groups.</td>
-</tr>
-<tr>
-<td><code>symrdf: Error: Symmetrix not responding</code></td>
-<td>Check network connectivity to the array and verify the Symmetrix Management Console (SMC) service is running on the management station.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>The output shows each device pair, the RDF state (Synchronized, Consistent, Transmitting, Suspended), and the delta track count. Review the state column to confirm all pairs are in <strong>Consistent</strong> state under normal operations. High delta track counts indicate replication is falling behind.</p>
-<hr />
-<h2 id="suspend-and-resume-replication">Suspend and Resume Replication<a class="headerlink" href="#suspend-and-resume-replication" title="Permanent link">&para;</a></h2>
-<p>Use suspend and resume during planned maintenance to prevent delta accumulation while work is in progress.</p>
-<p><strong>Suspend replication:</strong></p>
+<h2 id="plan-a-failback-or-resync">Plan a Failback or Resync<a class="headerlink" href="#plan-a-failback-or-resync" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
-<p class="admonition-title">SRDF command removed</p>
-<p>It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
-<a href="#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for your version</strong> instead.</p>
+<p class="admonition-title">After a failover, R2 may have the newest data</p>
+<p>Copying the <strong>wrong way</strong> can destroy it. <strong>Don't run a restore and then an establish as
+one set of steps.</strong> R2 also might not be consistent until a resync finishes.</p>
 </div>
-<p><strong>Resume replication after maintenance:</strong></p>
-<div class="admonition danger">
-<p class="admonition-title">SRDF command removed</p>
-<p>It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
-<a href="#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for your version</strong> instead.</p>
-</div>
-<p>After resuming, monitor the delta track count — it should decrease as R2 catches up. Confirm pairs return to <strong>Consistent</strong> state before closing the maintenance window.</p>
+<ol>
+<li>Compare the data and changes on <strong>both sides</strong>. If both have changed, stop and ask the
+   app owners and Dell Support what to keep.</li>
+<li><strong>Protect a consistent R2 copy</strong>, then follow the <a href="../backup-restore/#protect-r2-before-a-resync">backup
+   checks</a>.</li>
+<li>Write down the source, target and copy direction for <strong>every pair</strong>. Have a second person
+   check them, because roles can change.</li>
+<li>Stop the app, and block writes as Dell's guide says. Get approval for <strong>one action</strong>.</li>
+<li>Check every pair and invalid tracks on <strong>both sides</strong>. Check the app's data before you
+   choose the next step. <strong>If it isn't what you expected, stop.</strong></li>
+<li>Don't restart normal replication until the direction has been <strong>checked again</strong>. Keep the
+   protected copy until the resync is complete and the app has been checked.</li>
+</ol>
 <hr />
-<h2 id="perform-a-planned-failover">Perform a Planned Failover<a class="headerlink" href="#perform-a-planned-failover" title="Permanent link">&para;</a></h2>
-<p>Initiate a planned failover when the production site is available and a controlled switchover is required:</p>
-<div class="admonition danger">
-<p class="admonition-title">SRDF command removed</p>
-<p>It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
-<a href="#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for your version</strong> instead.</p>
-</div>
-<p>R2 becomes read/write; R1 I/O is suspended and hosts at the production site lose access to the devices. Confirm the failover completed successfully:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>symrdf<span class="w"> </span>-sid<span class="w"> </span>&lt;sid&gt;<span class="w"> </span>-rdfg<span class="w"> </span>&lt;group&gt;<span class="w"> </span>query
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Symmetrix ID: 000123456789012
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>RDF Group: 001
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>Local Device: 000_000_00A
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>Remote Device: 000_000_00A
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>Remote Symmetrix ID: 000987654321098
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>RDF Mode: Synchronous
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>Link Status: Ready
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>Pair State: Synchronized
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>Last Sync Time: 2024-01-15 14:32:18
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>Bytes Written: 1,234,567,890
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>Replication Lag: 0 ms
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>symrdf: ERROR - Invalid SID &lt;sid&gt;</code></td>
-<td>Replace <code>&lt;sid&gt;</code> with a valid Symmetrix ID (e.g., <code>000123456789012</code>).</td>
-</tr>
-<tr>
-<td><code>symrdf: ERROR - RDF group &lt;group&gt; not found</code></td>
-<td>Verify the RDF group number exists on the array using <code>symrdf -sid &lt;sid&gt; list</code>.</td>
-</tr>
-<tr>
-<td><code>symrdf: ERROR - Symmetrix not responding</code></td>
-<td>Ensure the Symmetrix array is reachable and the Solutions Enabler daemon is running with <code>symcfg list</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Verify all pairs show <strong>Failed Over</strong> state before presenting R2 volumes to DR hosts.</p>
+<h2 id="add-or-remove-pairs">Add or Remove Pairs<a class="headerlink" href="#add-or-remove-pairs" title="Permanent link">&para;</a></h2>
+<p>This can affect data, consistency and an active SRDF/A session. A new pair's first copy can
+<strong>erase its target</strong>.</p>
+<ol>
+<li>Check every source, target, size, WWN, host and owner. <strong>Prove that the target has no
+   data you need.</strong></li>
+<li>Check the app's consistency, space, links and cache.</li>
+<li>Use Dell's steps for an <strong>active SRDF/A session</strong> and your exact setup. Don't use
+   <code>addpair</code> from old pages. It isn't in Dell's 10.4 guide.</li>
+<li>Get approval for one step, then check <strong>every pair in the group</strong>, not just the new ones.</li>
+</ol>
 <hr />
-<h2 id="fail-back-after-recovery">Fail Back After Recovery<a class="headerlink" href="#fail-back-after-recovery" title="Permanent link">&para;</a></h2>
-<p>After the production site is restored and the DR workload is ready to move back, re-establish normal R1→R2 async replication:</p>
-<div class="admonition danger">
-<p class="admonition-title">SRDF command removed</p>
-<p>It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
-<a href="#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for your version</strong> instead.</p>
-</div>
-<p>This operation resynchronises R1 from R2 and restores the original replication direction. Monitor until all pairs return to <strong>Consistent</strong> state and confirm production applications resume normally on R1.</p>
-<hr />
-<h2 id="add-devices-to-an-existing-srdfa-group">Add Devices to an Existing SRDF/A Group<a class="headerlink" href="#add-devices-to-an-existing-srdfa-group" title="Permanent link">&para;</a></h2>
-<p>Add new R1/R2 device pairs to an established SRDF/A group:</p>
-<div class="admonition danger">
-<p class="admonition-title">SRDF command removed</p>
-<p>It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
-<a href="#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for your version</strong> instead.</p>
-</div>
-<p>After adding the pairs, establish replication for the new devices:</p>
-<div class="admonition danger">
-<p class="admonition-title">SRDF command removed</p>
-<p>It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
-<a href="#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for your version</strong> instead.</p>
-</div>
-<p>Monitor the establish operation until the new pairs reach <strong>Consistent</strong> state alongside the existing group members.</p>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
-</ul>
+<h2 id="respond-to-a-problem">Respond to a Problem<a class="headerlink" href="#respond-to-a-problem" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Tell the incident lead and contact Dell Support. Check whether apps can still work.</li>
+<li>Save the results from <strong>both arrays</strong>, if you can reach them. Record recent changes and
+   host access.</li>
+<li>Protect every copy. Stop jobs that could change replication or delete recovery copies,
+   and check this with Dell Support first.</li>
+<li><strong>Don't resume, resync, split, swap, fail over or fail back to see if it helps.</strong> Use the
+   <a href="../../troubleshooting/common-issues/">common issues</a> and <a href="../../troubleshooting/escalation/">escalation
+   steps</a>.</li>
+</ol>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../health-checks/">Srdf A — Health Checks</a></li>
 <li><a href="../cli-reference/">Srdf A — CLI Reference</a></li>
 <li><a href="../../troubleshooting/common-issues/">Srdf A — Common Issues</a></li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Every pair</strong> was checked on both arrays, and no check failed or left anything out</li>
+<li>Each host can only write to the right copy</li>
+<li>Invalid tracks were checked on <strong>both sides</strong></li>
+<li>The app owners have checked their data</li>
 </ul>
 
 
@@ -9731,7 +9316,7 @@ app owners check their data using the app's normal checks.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 08:12:54 UTC"><span class="timeago" datetime="2026-11-30T08:12:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 08:12:54 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 09:07:22 UTC"><span class="timeago" datetime="2026-11-30T09:07:22+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 09:07:22 UTC">2026-11-30</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common questions about Dell SRDF/A (Asynchronous Replication) operations, configuration, and troubleshooting. For step-by-step procedures, see the...">
+        <meta name="description" content="Answers to common SRDF/A questions about status, failover, resync and data loss.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell SRDF/A (Asynchronous Replication) — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-a/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Dell SRDF/A (Asynchronous Replication) operations, configuration, and troubleshooting. For step-by-step procedures, see the...", "dateModified": "2026-11-30", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell SRDF/A (Asynchronous Replication) — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-a/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Answers to common SRDF/A questions about status, failover, resync and data loss.", "dateModified": "2026-11-30", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell SRDF/A (Asynchronous Replication) — Frequently Asked Questions - Chris KB" />
-<meta property="og:description" content="Common questions about Dell SRDF/A (Asynchronous Replication) operations, configuration, and troubleshooting. For step-by-step procedures, see the..." />
+<meta property="og:description" content="Answers to common SRDF/A questions about status, failover, resync and data loss." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-a/operations/faq.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/srdf-a/operations/faq/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell SRDF/A (Asynchronous Replication) — Frequently Asked Questions - Chris KB" />
-<meta property="twitter:description" content="Common questions about Dell SRDF/A (Asynchronous Replication) operations, configuration, and troubleshooting. For step-by-step procedures, see the..." />
+<meta property="twitter:description" content="Answers to common SRDF/A questions about status, failover, resync and data loss." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-a/operations/faq.png" />
 </head>
   
@@ -2975,6 +2975,17 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#before-you-begin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Before you begin
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#general" class="md-nav__link">
@@ -9093,43 +9104,56 @@
 
 
 <h1 id="dell-srdfa-asynchronous-replication-frequently-asked-questions">Dell SRDF/A (Asynchronous Replication) — Frequently Asked Questions<a class="headerlink" href="#dell-srdfa-asynchronous-replication-frequently-asked-questions" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Dell EMC Storage</em></p>
 <div class="kb-summary">
-Common questions about Dell SRDF/A (Asynchronous Replication) operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Answers to common SRDF/A questions about status, failover, resync and data loss.
+
+*Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
 
-<div class="admonition danger">
-<p class="admonition-title">Don't use SRDF commands from this page</p>
-<p><strong>This page still needs a full safety review.</strong> Commands in its text or tables could
-overwrite the newest data. Follow the <a href="../procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for
-your version.</p>
-</div>
-<p><img alt="Dell SRDF/A (Asynchronous Replication) — Frequently Asked Questions" src="../../../../../../assets/storage-dell-srdf-a-operations-faq.svg" /></p>
+<p><img alt="Dell SRDF/A (Asynchronous Replication) — Frequently Asked Questions diagram: Find your question, Check your exact version and setup, Follow the safety steps" src="kroki-generated-f42f619e-de81-3684-a420-817dcd327f46.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>SRDF details come from Dell's <strong>Solutions Enabler 10.4 SRDF CLI guide (April 2026)</strong>. Get the
+guides for your version from the <a href="https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos">PowerMax Info Hub</a>. The rest is general safety
+advice. Nothing here was run on real arrays. <strong>SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.</strong></p>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I check the SRDF/A replication status on PowerMax?</strong>
-A: Via Unisphere: Storage → SRDF → SRDF Groups. Check pair state (Synchronized, SyncInProg, Suspended). Via SYMCLI: <code>symrdf -g &lt;rdf_group&gt; query</code>. Current lag is shown as RPO in seconds.</p>
-<p><strong>Q: How do I check the current Dell SRDF/A (Asynchronous Replication) version?</strong>
-A: <code>symrdf -g &lt;rdf_group&gt; query</code></p>
+<p><strong>Q: Does <code>Consistent</code> mean that both sides match?</strong></p>
+<p>A: <strong>No.</strong> R2 is normally behind R1. It can also miss changes that R1 still needs from R2.
+Check invalid tracks on <strong>both sides</strong>.</p>
+<p><strong>Q: Does the cycle time tell me how much data I could lose?</strong></p>
+<p>A: <strong>No.</strong> Several cycles can be waiting. Check how much hasn't reached R2, when it was last
+up to date, and what the app needs.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What is the default SRDF/A cycle time and when should it change?</strong>
-A: Default cycle time is 30 seconds (minimum). Increase to 60-300 seconds for WAN links with limited bandwidth — longer cycles allow more compression before transmission. Shorter cycles reduce RPO but increase bandwidth consumption.</p>
-<p><strong>Q: How do I enable SRDF/A STAR (Three-Site Replication)?</strong>
-A: Configure a three-hop SRDF group (SRDF/S from site A to site B, SRDF/A from site B to site C). Requires SRDF STAR licence. Configure via Unisphere or SYMCLI. All three arrays must be registered in Unisphere.</p>
+<p><strong>Q: What does DSE mean?</strong></p>
+<p>A: <strong>Delta Set Extension.</strong> It moves some SRDF/A cycle data from cache to pool storage. It
+doesn't fix a link that's always too slow.</p>
+<p><strong>Q: Does SRDF/A use a journal?</strong></p>
+<p>A: Dell's 10.4 guide doesn't mention one. Check <strong>cache, DSE and its pool</strong>, using the guide
+for your version.</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I suspend and resume SRDF/A replication during array maintenance?</strong>
-A: Suspend: <code>symrdf -g &lt;rdf_group&gt; suspend</code>. Perform maintenance. Resume: <code>symrdf -g &lt;rdf_group&gt; resume</code>. During suspension, the journal accumulates changes. Monitor journal capacity — if full during suspend, a full copy is needed on resume.</p>
-<p><strong>Q: What is the correct procedure to add a new volume to an existing SRDF/A group?</strong>
-A: Add volume to the storage group. In SYMCLI: <code>symrdf -g &lt;rdf_group&gt; addpair -dev &lt;devid&gt; -rdfg &lt;rdf_group&gt; -type async</code>. Initial copy begins automatically. Monitor with <code>symrdf -g &lt;rdf_group&gt; query</code>.</p>
+<p><strong>Q: Can I fail over just some of an app's devices?</strong></p>
+<p>A: <strong>Don't.</strong> Its data could come from different points in time. Use a plan that protects
+<strong>everything the app needs</strong> together, and get help from Dell Support.</p>
+<p><strong>Q: Can I use <code>-immediate</code> if an action seems stuck?</strong></p>
+<p>A: <strong>Don't use it just to save time.</strong> It drops the SRDF/A session without waiting for the
+current cycle, and can leave invalid tracks on <strong>both sides</strong>. Contact Dell Support first.</p>
+<p><strong>Q: Does a split permanently break replication?</strong></p>
+<p>A: Not by itself. It suspends the links and lets hosts write to R2. <strong>Both sides can then
+change</strong>, so choosing the wrong resync direction can destroy data.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Q: SRDF/A shows 'R2 out of sync'. What does it mean?</strong>
-A: The replica (R2) is not receiving updates from the source (R1). Check WAN connectivity and SRDF port health with <code>symrdf -g &lt;rdf_group&gt; verify</code>. If the link is restored, SRDF/A will automatically re-sync within the journal window.</p>
-<p><strong>Q: SRDF/A RPO is consistently above target — where do I start?</strong>
-A: Check WAN bandwidth utilisation. Enable SRDF/A compression if not already enabled. Increase cycle time to reduce overhead. Review which volumes are generating the most delta using <code>symrdf -g &lt;rdf_group&gt; list -v</code>.</p>
+<p><strong>Q: The link is working again. Should I resume replication?</strong></p>
+<p>A: <strong>Not yet.</strong> Find out why it stopped. Check both arrays, which copy is right, invalid
+tracks and the copy direction. <strong>Protect R2 first.</strong></p>
+<p><strong>Q: A check returned nothing. Is everything OK?</strong></p>
+<p>A: <strong>No.</strong> It may have failed. <strong>That side's state is unknown.</strong></p>
 <h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How often should I back up SRDF/A configuration?</strong>
-A: Weekly SYMCLI export of RDF group configuration. Back up before any microcode upgrade or RDF group modification. Configuration restore requires both source and target arrays to be available.</p>
-<p><strong>Q: Can I perform a partial failover of selected volumes in an SRDF/A group?</strong>
-A: Yes — use consistent failover per device: <code>symrdf -g &lt;rdf_group&gt; -dev &lt;devlist&gt; failover</code>. However, for transactionally consistent recovery, fail over the entire consistency group rather than individual volumes.</p>
+<p><strong>Q: Does SRDF/A replace a backup?</strong></p>
+<p>A: <strong>No.</strong> It can copy deleted or damaged data. Keep a separate, protected backup and test
+restoring the whole app.</p>
+<p><strong>Q: Why protect R2 before a resync?</strong></p>
+<p>A: R2 might not be consistent until the resync finishes. If R1 fails before then, the
+<strong>protected copy may be your only good one</strong>.</p>
+<hr />
 <h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../">Dell SRDF/A (Asynchronous Replication) Operations</a></li>
@@ -9157,7 +9181,7 @@ A: Yes — use consistent failover per device: <code>symrdf -g &lt;rdf_group&gt;
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 08:12:54 UTC"><span class="timeago" datetime="2026-11-30T08:12:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 08:12:54 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 09:07:22 UTC"><span class="timeago" datetime="2026-11-30T09:07:22+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 09:07:22 UTC">2026-11-30</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Access Control reference covering Solutions Enabler RBAC, Preventing Accidental Resync.">
+        <meta name="description" content="How to limit who can change SRDF/A, and keep emergency access working.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/A — Access Control", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-a/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Access Control reference covering Solutions Enabler RBAC, Preventing Accidental Resync.", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/A — Access Control", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-a/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to limit who can change SRDF/A, and keep emergency access working.", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SRDF/A — Access Control - Chris KB" />
-<meta property="og:description" content="Access Control reference covering Solutions Enabler RBAC, Preventing Accidental Resync." />
+<meta property="og:description" content="How to limit who can change SRDF/A, and keep emergency access working." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-a/security/access-control.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/srdf-a/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SRDF/A — Access Control - Chris KB" />
-<meta property="twitter:description" content="Access Control reference covering Solutions Enabler RBAC, Preventing Accidental Resync." />
+<meta property="twitter:description" content="How to limit who can change SRDF/A, and keep emergency access working." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-a/security/access-control.png" />
 </head>
   
@@ -3000,10 +3000,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#preventing-accidental-resync" class="md-nav__link">
+  <a href="#separate-reading-from-changing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Preventing Accidental Resync
+        Separate Reading from Changing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prevent-the-wrong-copy-direction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prevent the Wrong Copy Direction
       
     </span>
   </a>
@@ -3015,6 +3026,17 @@
     <span class="md-ellipsis">
       
         See also
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -8970,40 +8992,48 @@
 
 <h1 id="srdfa-access-control">SRDF/A — Access Control<a class="headerlink" href="#srdfa-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Access Control reference covering Solutions Enabler RBAC, Preventing Accidental Resync.
+How to limit who can change SRDF/A, and keep emergency access working.
 
-*Applies to: SRDF/A*
+*Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
 
-<div class="admonition danger">
-<p class="admonition-title">Don't use SRDF commands from this page</p>
-<p><strong>This page still needs a full safety review.</strong> Commands in its text or tables could
-overwrite the newest data. Follow the <a href="../../operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for
-your version.</p>
-</div>
-<p><img alt="SRDF/A — Access Control" src="../../../../../../assets/storage-dell-srdf-a-security-access-control.svg" /></p>
-<hr />
+<p><img alt="SRDF/A — Access Control diagram: Check both arrays, Find the copy with the right data, Check which hosts can write, Get approval before a change" src="kroki-generated-808b622e-62d6-3772-bf82-606244a953af.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
-</ul>
-<hr />
-<h2 id="preventing-accidental-resync">Preventing Accidental Resync<a class="headerlink" href="#preventing-accidental-resync" title="Permanent link">&para;</a></h2>
-<p>For async operations, accidentally re-syncing from target to source (after a failover test) destroys production data. Guard against this:</p>
-<ul>
-<li>Set SYMCLI session to confirm mode for destructive operations: <code>SYMCLI_CONFIRM=prompt</code></li>
-<li>Restrict <code>symrdf restore</code> and <code>symrdf establish -full</code> to a separate break-glass account</li>
-<li>Implement a peer-review process for any SRDF failover in production</li>
-</ul>
+<p>SRDF details come from Dell's <strong>Solutions Enabler 10.4 SRDF CLI guide (April 2026)</strong>. Get the
+guides for your version from the <a href="https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos">PowerMax Info Hub</a>. The rest is general safety
+advice. Nothing here was run on real arrays. <strong>SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.</strong></p>
+<h2 id="separate-reading-from-changing">Separate Reading from Changing<a class="headerlink" href="#separate-reading-from-changing" title="Permanent link">&para;</a></h2>
+<ol>
+<li>List who needs to <strong>view</strong> SRDF and who needs to <strong>change</strong> it. Give each person their
+   own account with the least access.</li>
+<li>Don't give people access to all of <code>symrdf</code> and call it read-only. <strong>It can both read and
+   change data.</strong> Don't rely on blocking a few actions.</li>
+<li>Use the array and Solutions Enabler controls in Dell's security guide. On a separate test
+   system, prove that a read-only user <strong>can't make any changes</strong>.</li>
+<li>Limit high-risk access to approved people, and record every use. Review access regularly.</li>
+<li>Keep emergency access that works if a site, network or directory is down. Agree who can
+   approve it.</li>
+</ol>
+<h2 id="prevent-the-wrong-copy-direction">Prevent the Wrong Copy Direction<a class="headerlink" href="#prevent-the-wrong-copy-direction" title="Permanent link">&para;</a></h2>
+<p>Prompts help, but <strong>don't rely on one setting or variable</strong>. A script can skip them. Before
+each action, have a second person check the source, target, direction and <strong>every pair</strong>. Use
+the <a href="../../operations/procedures/#before-any-srdf-change">SRDF safety steps</a>.</p>
+<p>If someone may have misused an account, <strong>contact your security team straight away</strong>. Save
+the logs. Before anyone removes its access, check what uses it and that emergency access
+still works.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../authentication/">Srdf A — Authentication</a></li>
 <li><a href="../hardening/">Srdf A — Hardening</a></li>
 <li><a href="../encryption/">Srdf A — Encryption</a></li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Read-only users <strong>can't make any changes</strong>, and this was tested away from production</li>
+<li>Each high-risk action needs approval and is logged</li>
+<li>Emergency access works, and unused access has been removed safely</li>
 </ul>
 
 
@@ -9027,7 +9057,7 @@ your version.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 08:12:54 UTC"><span class="timeago" datetime="2026-11-30T08:12:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 08:12:54 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 09:07:22 UTC"><span class="timeago" datetime="2026-11-30T09:07:22+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 09:07:22 UTC">2026-11-30</span>
   </span>
 
     

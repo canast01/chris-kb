@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Read-only SRDF/A checks that help you find failed queries, missing pairs and hidden risks.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/A — Health Checks", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-a/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/A — Health Checks", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-a/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Read-only SRDF/A checks that help you find failed queries, missing pairs and hidden risks.", "dateModified": "2026-11-30", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SRDF/A — Health Checks - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Read-only SRDF/A checks that help you find failed queries, missing pairs and hidden risks." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-a/operations/health-checks.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/srdf-a/operations/health-checks/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SRDF/A — Health Checks - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Read-only SRDF/A checks that help you find failed queries, missing pairs and hidden risks." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-a/operations/health-checks.png" />
 </head>
   
@@ -3027,10 +3027,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#verify" class="md-nav__link">
+  <a href="#query-an-srdfa-group" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Verify
+        Query an SRDF/A Group
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#understand-verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Understand verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#if-you-find-a-problem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If You Find a Problem
       
     </span>
   </a>
@@ -3042,6 +3064,17 @@
     <span class="md-ellipsis">
       
         See also
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -9064,106 +9097,125 @@
 
 
 <h1 id="srdfa-health-checks">SRDF/A — Health Checks<a class="headerlink" href="#srdfa-health-checks" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Dell EMC Storage</em></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Show cycle state and lag for all devices in group 20</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>symrdf<span class="w"> </span>-g<span class="w"> </span><span class="m">20</span><span class="w"> </span>-type<span class="w"> </span>A<span class="w"> </span>query<span class="w"> </span>-detail
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Quick summary — look for Consistent state on all devices</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>symrdf<span class="w"> </span>-g<span class="w"> </span><span class="m">20</span><span class="w"> </span>-type<span class="w"> </span>A<span class="w"> </span>query
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Check lag value specifically</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>symrdf<span class="w"> </span>-g<span class="w"> </span><span class="m">20</span><span class="w"> </span>-type<span class="w"> </span>A<span class="w"> </span>query<span class="w"> </span>-detail<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Lag|Cycle Age"</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Compare lag against SLA threshold (example: alert if &gt; 60 seconds)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nv">LAG</span><span class="o">=</span><span class="k">$(</span>symrdf<span class="w"> </span>-g<span class="w"> </span><span class="m">20</span><span class="w"> </span>-type<span class="w"> </span>A<span class="w"> </span>query<span class="w"> </span>-detail<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"Lag"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $NF}'</span><span class="k">)</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Current lag: </span><span class="si">${</span><span class="nv">LAG</span><span class="si">}</span><span class="s2"> seconds"</span>
+<div class="kb-summary">
+Read-only SRDF/A checks that help you find failed queries, missing pairs and hidden risks.
+
+*Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
+</div>
+
+<p><img alt="SRDF/A — Health Checks diagram: Query both sites, Compare every pair, Check invalid tracks on both sides, Check hosts, links and recovery copies" src="kroki-generated-d6cd7d10-2014-3e27-9195-ff26070b6801.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>SRDF details come from Dell's <strong>Solutions Enabler 10.4 SRDF CLI guide (April 2026)</strong>. Get the
+guides for your version from the <a href="https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos">PowerMax Info Hub</a>. The rest is general safety
+advice. Nothing here was run on real arrays. <strong>SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.</strong></p>
+<div class="admonition danger">
+<p class="admonition-title">No errors doesn't mean healthy</p>
+<p>A query can fail, leave pairs out, or report just one good pair. <strong>Read every pair on
+both arrays.</strong> If you can't check one side, its state is unknown.</p>
+</div>
+<h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Check the array IDs, SRDF group, device group and setup on <strong>both sides</strong>.</li>
+<li>Run the query below at each site. <strong>If it says <code>CHECK FAILED</code>, find out why.</strong> Don't
+   change replication to fix the check.</li>
+<li>Compare <strong>every pair</strong> with your approved list. Check its role, mode, state and links,
+   and investigate any missing or extra pair.</li>
+<li>Check the tracks that haven't reached R2 and the invalid tracks on <strong>both sides</strong>. Use
+   the guide for your version. <code>Consistent</code> <strong>isn't enough on its own</strong>.</li>
+<li>Check whether consistency protection is on, and covers <strong>every device the app uses</strong>.
+   Don't turn it on or off during a check.</li>
+<li>Check the cycles, links, cache, DSE and its pool against your normal levels. <strong>Don't use
+   lag limits from old pages.</strong></li>
+<li>Check which hosts can write to each copy, and all their storage paths.</li>
+<li>Check that R2 can be protected before a resync. Make sure there's a recent, tested backup
+   on another system.</li>
+<li>Check that alerts are sent for <strong>failed queries, missing pairs and old data</strong>. Record
+   each problem, who owns it, and when it's due.</li>
+</ol>
+<h2 id="query-an-srdfa-group">Query an SRDF/A Group<a class="headerlink" href="#query-an-srdfa-group" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Read-only. Use the approved device group name, and run this at each site.</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">group</span><span class="o">=</span><span class="s2">"REPLACE_WITH_APPROVED_GROUP"</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$group</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"REPLACE_WITH_APPROVED_GROUP"</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"CHECK FAILED: set the approved group name first"</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">elif</span><span class="w"> </span>!<span class="w"> </span><span class="nv">result</span><span class="o">=</span><span class="k">$(</span>symrdf<span class="w"> </span>-g<span class="w"> </span><span class="s2">"</span><span class="nv">$group</span><span class="s2">"</span><span class="w"> </span>query<span class="w"> </span>-rdfa<span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"CHECK FAILED: the query didn't work. This side's state is unknown."</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">elif</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>-z<span class="w"> </span><span class="s2">"</span><span class="nv">$result</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"CHECK FAILED: the query returned nothing. This side's state is unknown."</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">else</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$result</span><span class="s2">"</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Query worked. Read every pair and compare it with the approved list."</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"This doesn't prove that a change or failover is safe."</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="k">fi</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Symmetrix ID: 000123456789012
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Group Number: 20
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>SRDF/A Pair Information
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>===============================================
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Dev  Sym ID         State           Lag(ms)  Cycle Age(s)
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>---  -------        -----           -------  -----------
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>000  000123456789   Consistent      45       120
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>001  000123456789   Consistent      42       120
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>002  000123456789   Consistent      48       120
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>003  000123456789   Consistent      46       120
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>...
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>Current lag: 48 seconds
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Example of the last lines. Your pair details appear above them:
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Query worked. Read every pair and compare it with the approved list.
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>This doesn't prove that a change or failover is safe.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Result</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>symrdf: Command not found</code></td>
-<td>Ensure the Symmetrix management tools are installed and the PATH includes the bin directory (typically <code>/opt/emc/SYMCLI/bin</code>).</td>
+<td><code>Query worked</code></td>
+<td><strong>Read every pair.</strong> This isn't a health result</td>
 </tr>
 <tr>
-<td><code>SRDF group 20 not found</code></td>
-<td>Verify the group number exists with <code>symrdf list</code> and confirm the local Symmetrix is the source array for that group.</td>
-</tr>
-<tr>
-<td><code>Lag: N/A</code></td>
-<td>The SRDF pair may be in a non-replicating state (Paused, Failed, or Idle); check full state with <code>symrdf -g 20 -type A query -detail</code> and resume replication if needed.</td>
+<td><code>CHECK FAILED</code></td>
+<td>Find out why. <strong>That side's state is unknown</strong></td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> safe to run during business hours unless a step is marked ⚠ (causes interruption)</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
-</ul>
-<hr />
-<h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
-<ol>
-<li><strong>SRDF group state:</strong> <code>symrdf -g &lt;group&gt; query</code> — all pairs should show RDF State: Synchronized or Consistent</li>
-<li><strong>Cycle time:</strong> <code>symrdf -g &lt;group&gt; query -detail | grep -i cycle</code> — verify within RPO target</li>
-<li><strong>Delta sets:</strong> <code>symrdf -g &lt;group&gt; dset show</code> — check no delta set is accumulating unexpectedly</li>
-<li><strong>Link health:</strong> <code>symrdf -g &lt;group&gt; verifylink</code> — verify physical paths are all healthy</li>
-<li><strong>DSE (Dynamic Synchronization Enabler) status:</strong> <code>symrdf -g &lt;group&gt; dse query</code> — check DSE mode active if configured</li>
-<li><strong>WAN latency impact:</strong> <code>symrdf -g &lt;group&gt; perf</code> — check cycle time trend vs WAN latency</li>
-<li><strong>SRDF director health:</strong> <code>symmaskdb -sid &lt;array-sid&gt; list -dir</code> — all RDF directors should show Status: Online</li>
-<li><strong>Emulation (if synchronous fallback configured):</strong> <code>symrdf -g &lt;group&gt; query | grep -i mode</code> — note current mode</li>
-<li><strong>Consistency protection:</strong> <code>symrdf -g &lt;group&gt; query | grep -i protect</code> — verify consistency protection active</li>
-<li><strong>Open replication tracks:</strong> <code>symrdf -g &lt;group&gt; query | grep -i tracks</code> — should approach 0 for healthy async</li>
-</ol>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Full health check — save output with timestamp</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>symrdf<span class="w"> </span>-g<span class="w"> </span><span class="m">20</span><span class="w"> </span>-type<span class="w"> </span>A<span class="w"> </span>query<span class="w"> </span>-detail<span class="w"> </span>&gt;<span class="w"> </span>/tmp/srdf_a_health_<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d_%H%M%S<span class="k">)</span>.txt
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Check for any non-Consistent devices</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>symrdf<span class="w"> </span>-g<span class="w"> </span><span class="m">20</span><span class="w"> </span>-type<span class="w"> </span>A<span class="w"> </span>query<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iv<span class="w"> </span><span class="s2">"consistent\|transmitting\|await"</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Check cycle completion statistics across all type-A groups</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="k">for</span><span class="w"> </span>rdfg<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="m">21</span><span class="w"> </span><span class="m">22</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== RDFG </span><span class="si">${</span><span class="nv">rdfg</span><span class="si">}</span><span class="s2"> ==="</span><span class="w"> </span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>symrdf<span class="w"> </span>-g<span class="w"> </span><span class="si">${</span><span class="nv">rdfg</span><span class="si">}</span><span class="w"> </span>-type<span class="w"> </span>A<span class="w"> </span>query<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-5
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="k">done</span>
-</code></pre></div>
-<img alt="Run This Routine diagram: Daily Health Check Start, Check Pair States symrdf -g 20 -type A query, allConsistent" src="kroki-generated-94c13637-810b-39a3-a632-3a619b8a4b0a.svg" /></p>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
-</ul>
+<p>This query only covers one device group. <strong>Check that it includes every pair</strong>, then check
+any other groups. If you use another type of group, get its read-only query from Dell's
+guide. The script's logic was tested with a fake <code>symrdf</code> command, <strong>not on real arrays</strong>.</p>
+<h2 id="understand-verify">Understand <code>verify</code><a class="headerlink" href="#understand-verify" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>What Dell's guide says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>verify -synchronized</code> for a device group</td>
+<td>Checks whether <strong>any</strong> device is synchronized</td>
+</tr>
+<tr>
+<td><code>verify -consistent</code></td>
+<td>Can miss changes R1 still needs from R2</td>
+</tr>
+<tr>
+<td><code>verify -consistent -noinvalids</code></td>
+<td>Also checks for invalid tracks on R1 and R2</td>
+</tr>
+</tbody>
+</table>
+<p>Use the full command and its result rules from Dell's guide. <strong>Don't use one result as proof
+for every pair</strong>, or as approval for a change.</p>
+<h2 id="if-you-find-a-problem">If You Find a Problem<a class="headerlink" href="#if-you-find-a-problem" title="Permanent link">&para;</a></h2>
+<p>Save the results from both arrays, if you can reach them. Protect every copy, then contact
+the incident lead and Dell Support. <strong>Don't resume, resync, split, swap, fail over or fail
+back to see if it helps.</strong> Use the <a href="../procedures/#before-any-srdf-change">SRDF safety
+steps</a>.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../procedures/">Srdf A — Procedures</a></li>
 <li><a href="../cli-reference/">Srdf A — CLI Reference</a></li>
 <li><a href="../../troubleshooting/common-issues/">Srdf A — Common Issues</a></li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Every pair</strong> was checked on both arrays, and no check failed or left anything out</li>
+<li>Each host can only write to the right copy</li>
+<li>Invalid tracks were checked on <strong>both sides</strong></li>
+<li>The app owners have checked their data</li>
 </ul>
 
 
@@ -9187,7 +9239,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 09:07:22 UTC"><span class="timeago" datetime="2026-11-30T09:07:22+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 09:07:22 UTC">2026-11-30</span>
   </span>
 
     
