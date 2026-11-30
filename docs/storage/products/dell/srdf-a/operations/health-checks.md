@@ -47,8 +47,10 @@ concurrent setups can work differently.**
    and investigate any missing or extra pair.
 4. Check the tracks that haven't reached R2 and the invalid tracks on **both sides**. Use
    the guide for your version. `Consistent` **isn't enough on its own**.
-5. Check whether consistency protection is on, and covers **every device the app uses**.
-   Don't turn it on or off during a check.
+5. Check whether consistency protection is on, and covers **every device the app uses**. If
+   it uses `storrdfd`, check **each host that needs it**. Make sure `storrdfd` and `storapid`
+   work, and the group's list of devices is up to date. Don't restart a daemon, or turn
+   protection on or off, during a check.
 6. Check the cycles, links, cache, DSE and its pool against your normal levels. **Don't use
    lag limits from old pages.**
 7. Check which hosts can write to each copy, and all their storage paths.

@@ -52,6 +52,24 @@ in the group** becomes not ready on the links. With it **off**, only the devices
 problem stop, and **the rest carry on**. An app's data on R2 could then come from different
 points in time. Check that **every device the app uses** is protected together.
 
+Some consistency groups also depend on the SRDF daemon, **`storrdfd`**. Dell says:
+
+- It's **off by default**, and must be turned on. The group must be created for SRDF
+  consistency and **enabled** too.
+- Each host that runs it must also run the base daemon, **`storapid`**.
+- It runs on **each host where SRDF consistency is required**.
+- Without Group Naming Services (GNS), you have to recreate an updated group on **each of
+  those hosts**.
+
+If a host is missed, it could have an **old list of devices**, so compare the group on every
+host.
+
+**Don't restart these daemons just to clear an error.** First, find out which groups and
+hosts rely on them. Contact Dell Support if you aren't sure.
+
+For SRDF/A groups that use **Multi-Session Consistency (MSC)**, `storrdfd` also switches
+cycles and manages when data is committed to R2. **Check that it's working as planned.**
+
 !!! danger "`Consistent` doesn't mean both sides are up to date"
     It can miss changes that **R1 still needs from R2**. Check invalid tracks on **both
     sides**, and check the data with the app owners. Follow the

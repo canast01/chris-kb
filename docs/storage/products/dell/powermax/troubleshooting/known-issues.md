@@ -69,14 +69,14 @@ solutions_enabler -> resolution
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| Unisphere UI shows `Array unavailable` | Unisphere 10.x | SYMAPI server not running on Unisphere host | Restart: `symapid stop; symapid start` | N/A |
+| Unisphere UI shows `Array unavailable` | Check your version | There are several possible causes | **Don't restart services to see if it helps.** Other tools, including SRDF protection, could use them. Save the logs. Check each array another way, and contact Dell Support. | Ask Dell |
 | Performance dashboard shows `No data` | Unisphere 10.x | Performance data collection not enabled | Enable: Unisphere → System → Manage → Performance Collection | N/A |
 
 ## Solutions Enabler
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| `stordaemon` not running — all SE commands fail | SE 10.x | `stordaemon` service crashed | Restart: `stordaemon restart all` | N/A |
+| Solutions Enabler daemons have stopped or commands fail | Check your version | There are several possible causes. `stordaemon` manages several daemons | **Don't restart every daemon.** That could affect `storrdfd`, which protects SRDF consistency groups, or `storapid`, which it needs. Check which daemons this host runs and what uses them. Check protection at each site, then contact Dell Support. Use the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) before any change. | Ask Dell |
 | `Error 40: No devices discovered` | SE 10.x | SYMAPI server not connected to PowerMax | Check SYMAPI config: `cat /opt/emc/SYMCLI/bin/symapi/config/options` | N/A |
 
 ## See also

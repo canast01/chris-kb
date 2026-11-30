@@ -65,6 +65,21 @@ With SRDF/S consistency protection (**RDF-ECA**), the SRDF daemon watches for pr
 This keeps R2 consistent. Check that protection is on, the daemon works, and the group
 includes **every device the app uses**.
 
+Some consistency groups also depend on the SRDF daemon, **`storrdfd`**. Dell says:
+
+- It's **off by default**, and must be turned on. The group must be created for SRDF
+  consistency and **enabled** too.
+- Each host that runs it must also run the base daemon, **`storapid`**.
+- It runs on **each host where SRDF consistency is required**.
+- Without Group Naming Services (GNS), you have to recreate an updated group on **each of
+  those hosts**.
+
+If a host is missed, it could have an **old list of devices**, so compare the group on every
+host.
+
+**Don't restart these daemons just to clear an error.** First, find out which groups and
+hosts rely on them. Contact Dell Support if you aren't sure.
+
 ## When Links Fail
 
 | Setting | What can happen |

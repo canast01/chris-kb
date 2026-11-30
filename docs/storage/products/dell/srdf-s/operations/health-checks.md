@@ -47,8 +47,10 @@ concurrent setups can work differently.**
    invalid tracks. Investigate any missing or extra pair.
 4. Check that every SRDF/S pair is in **synchronous mode** and `Synchronized`. `Consistent`
    is normal for asynchronous pairs, so it's **not an SRDF/S pass**.
-5. Check that consistency protection covers **every device the app uses**, and the daemon
-   works. Don't turn it on or off during a check.
+5. Check that consistency protection is on, and covers **every device the app uses**. On
+   **each host that needs them**, check that `storrdfd` and `storapid` work, and the group's
+   list of devices is up to date. Don't restart a daemon, or turn protection on or off,
+   during a check.
 6. Check **domino mode, autolink recovery and link limbo** against your approved design.
 7. Compare write delays and every link with **your own tested limits**. Don't use fixed
    limits from old pages.
