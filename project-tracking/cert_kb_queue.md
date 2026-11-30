@@ -7423,7 +7423,23 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
 - [ ] storage/products/pure/flasharray
 - [ ] storage/products/pure/flashblade
 - [ ] storage/products/pure/pure1
-- [ ] virtualization/openshift
+- [x] virtualization/openshift
+  - B1 (2026-11-29): read all 27 pages and rewrote or corrected them against Red Hat's
+    4.22 guides (66 chapters downloaded; the sections used were read, not every chapter in
+    full). 5.0 is mentioned but wasn't checked. Replaced a reversed update check, health
+    scripts that missed degraded operators or passed when oc failed, a drain script that
+    reported success when oc failed, unchecked bulk CSR approval, a web server that shared
+    the admin kubeconfig and kubeadmin password, unsafe etcd restore, member, compaction
+    and defrag steps, kubeadmin removal without a tested admin, sign-in examples that could
+    remove other providers, NetworkPolicy rules that could block routes, and unsourced
+    sizing, support and lifecycle claims. ICSP is deprecated but still supported. Red Hat
+    documents approving all pending CSRs after a review, and UPI needs automatic approval
+    that verifies each serving CSR. Its reboot steps also use drain --force. Deleted 7
+    diagrams. New read-only openshift_health.py: 180 tests with a fake oc (Python 3.9 and
+    3.14). **Nothing was run on a real cluster.** Follow-up: which workers can use RHEL in
+    4.22 (release notes and the bare-metal guide differ), a tested serving-CSR approver,
+    GitOps, ACM and ODF guides (not read), support severity levels, OVN-Kubernetes pod
+    names, and checks against 5.0. Unsafe sequences that span lines have no rule.
 - [ ] virtualization/vmware/products/aria-automation
 - [ ] virtualization/vmware/products/aria-operations
 - [ ] virtualization/vmware/products/aria-operations-for-logs

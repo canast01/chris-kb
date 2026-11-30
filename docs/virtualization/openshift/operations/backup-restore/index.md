@@ -1,482 +1,176 @@
 ---
 tags:
   - operations
-description: "etcd backup and restore procedure, OADP (OpenShift API for Data Protection) for application workloads, PV snapshot backup, and recovery from common..."
+description: "How to back up etcd and apps, and choose the right Red Hat recovery guide."
 ---
 # OpenShift — Backup & Restore
 
 <div class="kb-summary">
-etcd backup and restore procedure, OADP (OpenShift API for Data Protection) for application workloads, PV snapshot backup, and recovery from common failure scenarios.
+How to back up etcd and apps, and choose the right Red Hat recovery guide.
 
-*Applies to: OpenShift 4.x*
+*Applies to: OpenShift Container Platform 4.22*
 </div>
 
 ```d2
-direction: right
+direction: down
 
-E: "etcd Backup · (daily" {shape: rectangle}
-R: "Restore etcd · cluster-restore.sh" {shape: rectangle}
-P: "PV Snapshots · (app-level, CSI" {shape: rectangle}
-RP: "Restore PVs · PVC from snapshot" {shape: rectangle}
-M: "Manifest Export · (git / oc get -o yaml" {shape: rectangle}
-RA: "Redeploy Apps · oc apply -f" {shape: rectangle}
-H: "Healthy · Control Plane" {shape: rectangle}
+check_the_cluster: "Check the cluster" {shape: rectangle}
+back_up_one_control_plane_host: "Back up one control plane host" {shape: rectangle}
+check_both_files: "Check both files" {shape: rectangle}
+store_them_off_the_cluster: "Store them off the cluster" {shape: rectangle}
+test_your_recovery_plan: "Test your recovery plan" {shape: rectangle}
 
-E -> R
-P -> RP
-M -> RA
-R -> H
-RP -> H
-RA -> H
-```
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-participant "Source\n(OpenShift)" as SRC
-participant "Backup Engine" as ENG
-participant "Target / Vault" as TGT
-
-SRC -> ENG: What etcd Backup Covers
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: Backup Methods Comparison
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: etcd Backup Procedure
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: Automate etcd Backup with CronJob
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: etcd Restore Procedure (Full DR  Quorum Lost)
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: Replace Single etcd Member
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-
-@enduml
+check_the_cluster -> back_up_one_control_plane_host
+back_up_one_control_plane_host -> check_both_files
+check_both_files -> store_them_off_the_cluster
+store_them_off_the_cluster -> test_your_recovery_plan
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Version:** these steps were checked against the **4.22** docs. OpenShift 5.0 is also
+  available, so use the guide for your version
+- **Access:** use your own account, with only the access you need
+- **Cluster:** run `oc whoami --show-server` first, to check that you're on the right cluster
+- **Changes:** get approval, and save the current settings before you change anything
+- **Testing:** these steps follow Red Hat's docs, but **weren't run on a real cluster**
 
 ---
 
 ## What etcd Backup Covers
 
-| Covered | NOT Covered |
+| What | In an etcd backup? |
 |---|---|
-| All Kubernetes resources (Deployments, ConfigMaps, Secrets, CRDs) | Persistent volume data |
-| RBAC policies, ServiceAccounts | Container images in registry |
-| Custom Resource instances (MachineConfigs, ClusterOperators) | Node OS state (RHCOS filesystem) |
-| etcd cluster membership state | Application-level databases inside PVs |
-| Static pod manifests | External secrets (Vault, AWS SSM) |
+| Cluster objects, such as deployments and secrets | Yes |
+| Static pod resources | Yes, in the `static_kuberesources` file |
+| **Data in persistent volumes** | **No.** Back it up separately |
+| Images in a registry | No |
 
 ## Backup Methods Comparison
 
-| Method | Scope | RPO | RTO | Tooling |
-|---|---|---|---|---|
-| etcd snapshot | Cluster state (all K8s objects) | Daily / pre-change | 1–2 hours | cluster-backup.sh |
-| OADP / Velero | Namespaces, PVCs, resources | Hourly (scheduled) | 30–60 min | OADP operator |
-| PV CSI snapshot | Persistent volume data | Per schedule | Minutes | VolumeSnapshot CR |
-| GitOps manifest export | Resource definitions only | Continuous | Redeploy time | oc get -o yaml / git |
+| Method | Use it for |
+|---|---|
+| `cluster-backup.sh` | The cluster's state |
+| [OADP](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/backup_and_restore/oadp-application-backup-and-restore) | Apps and their data. It's **not** for etcd, OpenShift Operators or full cluster recovery |
+| [CSI snapshots](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/storage/using-container-storage-interface-csi) | Copies of volumes. A snapshot on the same storage isn't a separate backup |
 
 ## etcd Backup Procedure
 
-Full numbered procedure. Run before every upgrade and weekly at minimum.
+- Don't back up etcd in the **first 24 hours** after installation, before the first
+  certificate rotation finishes
+- If you're turning on etcd encryption, wait until
+  [all three checks finish](../../security/encryption/index.md#enable-etcd-encryption-at-rest)
+- Use **one** control plane host. Don't take a backup from each one
+- Take a backup **before every update**. To restore, you need a backup from the **same
+  z-stream release**, such as 4.22.1
 
 ```bash
-# 1. SSH to a master node
-ssh core@<master-node-ip>
-
-# 2. Become root
-sudo -i
-
-# 3. Run the backup script (included with OCP, ships on every master)
-/usr/local/bin/cluster-backup.sh /home/core/assets/backup
-
-# Output produced:
-#   /home/core/assets/backup/snapshot_<timestamp>.db            (etcd snapshot)
-#   /home/core/assets/backup/static_kuberesources_<timestamp>.tar.gz  (static pod manifests)
-
-# 4. Verify the snapshot was created and is non-trivially sized
-ls -lh /home/core/assets/backup/
-# snapshot file should be several hundred MB on a healthy cluster
-
-# 5. Copy off-node to durable storage (run from your workstation)
-scp core@<master-ip>:/home/core/assets/backup/snapshot_*.db /backup/etcd/
-scp core@<master-ip>:/home/core/assets/backup/static_kuberesources_*.tar.gz /backup/etcd/
-
-# Alternative: oc rsync (if oc debug was used to run the backup)
-oc rsync <master-pod>:/home/core/assets/backup/ ./etcd-backup-$(date +%F)/
+oc get clusterversion
+oc get proxy cluster -o yaml
+oc debug --as-root node/<control-plane-node>
 ```
-
 
 ```text title="Expected output"
-core@master-0.example.com:~$ sudo -i
-root@master-0.example.com:~# /usr/local/bin/cluster-backup.sh /home/core/assets/backup
-Backing up etcd data...
-Backup complete. Files written to /home/core/assets/backup
-root@master-0.example.com:~# ls -lh /home/core/assets/backup/
-total 892M
--rw-r--r-- 1 core core 847M Nov 14 10:23 snapshot_2024-11-14_102345.db
--rw-r--r-- 1 core core  12M Nov 14 10:23 static_kuberesources_2024-11-14_102345.tar.gz
-root@master-0.example.com:~# exit
-logout
-$ scp core@192.168.1.45:/home/core/assets/backup/snapshot_*.db /backup/etcd/
-snapshot_2024-11-14_102345.db                    100%  847MB   18.2MB/s   00:47
-$ scp core@192.168.1.45:/home/core/assets/backup/static_kuberesources_*.tar.gz /backup/etcd/
-static_kuberesources_2024-11-14_102345.tar.gz    100%   12MB    8.4MB/s   00:01
+Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/etcd/backing-up-and-restoring-etcd-data
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `/usr/local/bin/cluster-backup.sh: No such file or directory` | Verify the OCP version includes the backup script; on older versions use `oc debug node/<master-node>` to access the script or manually back up etcd using `etcdctl`. |
-    | `scp: /backup/etcd/: No such file or directory` | Create the destination directory on your workstation with `mkdir -p /backup/etcd/` before running the scp command. |
-    | `Permission denied (publickey,gssapi-keyexchange)` | Ensure your SSH key is added to the ssh-agent (`ssh-add ~/.ssh/id_rsa`) and the core user's authorized_keys includes your public key. |
-## Automate etcd Backup with CronJob
+In the debug session, run the commands below. If the cluster uses a proxy, set
+`HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` first:
 
-```yaml
-apiVersion: batch/v1
-kind: CronJob
-metadata:
-  name: etcd-backup
-  namespace: openshift-etcd
-spec:
-  schedule: "0 2 * * *"
-  jobTemplate:
-    spec:
-      template:
-        spec:
-          hostPID: true
-          hostNetwork: true
-          serviceAccountName: etcd-backup
-          restartPolicy: OnFailure
-          containers:
-          - name: etcd-backup
-            image: registry.redhat.io/openshift4/ose-cli:latest
-            command:
-            - /bin/bash
-            - -c
-            - |
-              oc debug node/$(oc get nodes -l node-role.kubernetes.io/master \
-                -o name | head -1 | cut -d/ -f2) -- \
-                chroot /host /usr/local/bin/cluster-backup.sh /home/core/backup
+```bash
+chroot /host
+/usr/local/bin/cluster-backup.sh /home/core/assets/backup
+ls -l /home/core/assets/backup
 ```
+
+```text title="Expected output"
+Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/etcd/backing-up-and-restoring-etcd-data
+```
+
+Check that the script succeeded, and that there are **two new files with the same
+timestamp**:
+
+- `snapshot_<timestamp>.db`
+- `static_kuberesources_<timestamp>.tar.gz`
+
+Copy both to secure storage **outside the cluster** using your company's approved method.
+Compare their checksums with the originals. Keep SSH host key checks on. Both files
+contain sensitive data. If etcd is encrypted, the second file has the keys, so **store it
+separately, but keep both**.
+
+## Automated etcd backups
+
+In 4.22, the built-in automatic backups are a **Technology Preview**. Turning on
+`TechPreviewNoUpgrade` **can't be undone** and blocks minor updates, so don't use it in
+production. If you use your own tool, make sure it copies both files off the cluster,
+checks them, and alerts you if it fails.
 
 ## etcd Restore Procedure (Full DR — Quorum Lost)
 
-**Warning:** Only use when etcd quorum is lost and the cluster API is inaccessible. This procedure is destructive — all three masters are involved.
+!!! danger "Contact Red Hat Support first"
+    Don't start by restoring a backup. Restoring is a **destructive last resort**, and it
+    **isn't a way to roll back an update**. If you skip a step, you can make the damage
+    worse.
 
-```bash
-# 1. Stop the static API server pods on ALL masters
-#    SSH to each master and move the manifests out of the static pod directory
-ssh core@master-0
-sudo mv /etc/kubernetes/manifests/kube-apiserver.yaml /tmp/
-sudo mv /etc/kubernetes/manifests/kube-controller-manager.yaml /tmp/
-sudo mv /etc/kubernetes/manifests/kube-scheduler.yaml /tmp/
+| Situation | Where to start |
+|---|---|
+| One member is unhealthy, but etcd still has quorum | [Replace Single etcd Member](#replace-single-etcd-member) |
+| Quorum is lost on a highly available cluster | [Restoring etcd quorum](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/backup_and_restore/control-plane-backup-and-restore). `quorum-restore.sh` **doesn't need a backup**, but you may lose data if the recovery host isn't up to date |
+| Every control plane host is lost | Contact Red Hat Support. Red Hat's recovery steps need **at least one healthy control plane host** |
+| Control plane certificates have expired | [Expired certificates](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/backup_and_restore/control-plane-backup-and-restore) |
+| You have to go back to an earlier state | Contact Red Hat Support, then use [the restore guide](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/backup_and_restore/control-plane-backup-and-restore) for your type of cluster |
 
-# Repeat on master-1 and master-2
+Single-node clusters, Two-Node with Fencing and control plane machine sets have different
+steps. During recovery:
 
-# 2. On the recovery master (master-0), place the backup files
-sudo mkdir -p /home/core/assets/backup
-sudo cp /backup/etcd/snapshot_*.db /home/core/assets/backup/
-sudo cp /backup/etcd/static_kuberesources_*.tar.gz /home/core/assets/backup/
+- **Never delete the recovery host's machine**
+- For a restore on multiple nodes, connect to **every** control plane host with SSH
+  **before** you start, because the API will stop responding
+- Use both files from **the same backup**
+- Check each certificate request. Don't approve them all in one go
+- Afterwards, check your apps' data, volume attachments and storage credentials. Apps
+  might connect to **the wrong data**, because the volumes weren't restored with etcd
 
-# 3. Run the restore script on the recovery master only
-sudo /usr/local/bin/cluster-restore.sh /home/core/assets/backup
-
-# 4. Restore static pod manifests on the recovery master
-sudo mv /tmp/kube-apiserver.yaml /etc/kubernetes/manifests/
-sudo mv /tmp/kube-controller-manager.yaml /etc/kubernetes/manifests/
-sudo mv /tmp/kube-scheduler.yaml /etc/kubernetes/manifests/
-
-# 5. Wait for API server to come up on master-0
-until oc get nodes; do sleep 10; done
-
-# 6. Restart remaining masters — move manifests back on master-1 and master-2
-# They will rejoin the restored etcd automatically
-
-# 7. Delete stale etcd pods to force re-sync
-oc delete pod -n openshift-etcd --selector=app=etcd
-
-# 8. Approve CSRs for any nodes that need re-joining
-oc get csr | grep Pending
-oc get csr -o name | xargs oc adm certificate approve
-
-# 9. Verify cluster health
-oc get nodes
-oc get co
-```
-
-
-```text title="Expected output"
-core@master-0:~$ sudo mv /etc/kubernetes/manifests/kube-apiserver.yaml /tmp/
-core@master-0:~$ sudo mv /etc/kubernetes/manifests/kube-controller-manager.yaml /tmp/
-core@master-0:~$ sudo mv /etc/kubernetes/manifests/kube-scheduler.yaml /tmp/
-core@master-0:~$ sudo mkdir -p /home/core/assets/backup
-core@master-0:~$ sudo cp /backup/etcd/snapshot_*.db /home/core/assets/backup/
-core@master-0:~$ sudo cp /backup/etcd/static_kuberesources_*.tar.gz /home/core/assets/backup/
-core@master-0:~$ sudo /usr/local/bin/cluster-restore.sh /home/core/assets/backup
-Restoring etcd snapshot from /home/core/assets/backup/snapshot_20240115-143022.db
-Restoring static resources from /home/core/assets/backup/static_kuberesources_20240115-143022.tar.gz
-Restore completed successfully
-core@master-0:~$ sudo mv /tmp/kube-apiserver.yaml /etc/kubernetes/manifests/
-core@master-0:~$ sudo mv /tmp/kube-controller-manager.yaml /etc/kubernetes/manifests/
-core@master-0:~$ sudo mv /tmp/kube-scheduler.yaml /etc/kubernetes/manifests/
-core@master-0:~$ until oc get nodes; do sleep 10; done
-NAME       STATUS   ROLES    AGE    VERSION
-master-0   Ready    master   45d    v1.27.8
-master-1   Ready    master   45d    v1.27.8
-master-2   Ready    master   45d    v1.27.8
-worker-0   Ready    worker   42d    v1.27.8
-worker-1   Ready    worker   42d    v1.27.8
-core@master-0:~$ oc delete pod -n openshift-etcd --selector=app=etcd
-pod "etcd-master-0" deleted
-pod "etcd-master-1" deleted
-pod "etcd-master-2" deleted
-core@master-0:~$ oc get csr | grep Pending
-node-bootstrapper-csr-abc123def456   47m   kubernetes.io/kubelet-serving   system:serviceaccount:openshift-machine-config-operator:node-bootstrapper   Pending
-core@master-0:~$ oc get csr -o name | xargs oc adm certificate approve
-certificatesigningrequest.certificates.k8s.io/node-bootstrapper-csr-abc123def456 approved
-core@master-0:~$ oc get nodes
-NAME       STATUS   ROLES    AGE    VERSION
-master-0   Ready    master   45d    v1.27.8
-master-1   Ready    master   45d    v1.27.8
-master-2   Ready    master   45d    v1.27.8
-worker-0   Ready    worker   42d    v1.27.8
-worker-1   Ready    worker   42d    v1.27.8
-core@master-0:~$ oc get co
-NAME                                       READY
-```
 ## Replace Single etcd Member
 
-```bash
-# For: one master node failed, other two are healthy (quorum maintained)
-
-# 1. Remove failed member from etcd
-oc rsh -n openshift-etcd etcd-<healthy-master> \
-  etcdctl member list
-oc rsh -n openshift-etcd etcd-<healthy-master> \
-  etcdctl member remove <member-id>
-
-# 2. Delete the failed Machine object
-oc get machine -n openshift-machine-api | grep <failed-node>
-oc delete machine <machine-name> -n openshift-machine-api
-
-# 3. Scale MachineSet or add new machine — new master joins via ignition
-# 4. Approve CSR for new master
-oc get csr | grep Pending
-oc adm certificate approve <csr>
-
-# 5. Verify etcd member joined
-oc rsh -n openshift-etcd etcd-<master> etcdctl member list
-```
-
-
-```text title="Expected output"
-member 2891874932c66141: name=etcd-master-0 peerURLs=http://10.0.1.45:2380 clientURLs=http://10.0.1.45:2379
-member 6a4c8b1f9e2d5c73: name=etcd-master-1 peerURLs=http://10.0.1.46:2380 clientURLs=http://10.0.1.46:2379
-member 8f3d2e9c1a7b4f56: name=etcd-master-2 peerURLs=http://10.0.1.47:2380 clientURLs=http://10.0.1.47:2379
-Member 8f3d2e9c1a7b4f56 removed
-NAME                                    STATE     TYPE    REPLICAS   UPDATED   READY   AVAILABLE   AGE
-master-us-east-1a                       Running   Master  3          3         2       2           45d
-master-us-east-1b                       Running   Master  3          3         3       3           45d
-master-us-east-1c                       Unhealthy Master  3          3         2       2           12m
-machine-master-us-east-1c-xyz9q deleted
-NAME                                      PENDING   CERTIFICATE REQUEST AGE
-system:serviceaccount:openshift-machine-config-operator:default  5s
-csr-8x9kl approved
-member 2891874932c66141: name=etcd-master-0 peerURLs=http://10.0.1.45:2380 clientURLs=http://10.0.1.45:2379
-member 6a4c8b1f9e2d5c73: name=etcd-master-1 peerURLs=http://10.0.1.46:2380 clientURLs=http://10.0.1.46:2379
-member 9c2f5e8a3d1b7g64: name=etcd-master-2 peerURLs=http://10.0.1.48:2380 clientURLs=http://10.0.1.48:2379
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error: unable to connect to etcd: context deadline exceeded` | Verify the healthy master pod is running with `oc get pod -n openshift-etcd` and use the correct pod name in the rsh command. |
-    | `Error from server (NotFound): machines.machine.openshift.io "<machine-name>" not found` | Confirm the exact machine name with `oc get machine -n openshift-machine-api -o wide` before deletion. |
-    | `error: certificate request csr-xxxx is not pending` | Wait for the CSR to appear in Pending state (may take 1-2 minutes after machine creation) before attempting approval. |
-## OADP Application Backup
+Take a backup first. If the machine or node **may recover soon, don't replace the
+member**. The etcd Operator syncs it automatically when it's healthy again.
 
 ```bash
-# 1. Install OADP operator from OperatorHub
-
-# 2. Create BackupStorageLocation
-cat <<EOF | oc apply -f -
-apiVersion: velero.io/v1
-kind: BackupStorageLocation
-metadata:
-  name: s3-backup
-  namespace: openshift-adp
-spec:
-  provider: aws
-  objectStorage:
-    bucket: ocp-backups
-    prefix: velero
-  config:
-    region: us-east-1
-    s3ForcePathStyle: "false"
-  credential:
-    name: cloud-credentials
-    key: cloud
-EOF
-
-# 3. Create on-demand backup
-oc create -f - <<EOF
-apiVersion: velero.io/v1
-kind: Backup
-metadata:
-  name: my-app-backup
-  namespace: openshift-adp
-spec:
-  includedNamespaces:
-  - my-app
-  storageLocation: s3-backup
-  ttl: 720h
-EOF
-
-# 4. Schedule automatic backups
-cat <<EOF | oc apply -f -
-apiVersion: velero.io/v1
-kind: Schedule
-metadata:
-  name: daily-backup
-  namespace: openshift-adp
-spec:
-  schedule: "0 2 * * *"
-  template:
-    includedNamespaces: ["*"]
-    excludedNamespaces: ["openshift-*","kube-*"]
-    storageLocation: s3-backup
-EOF
-
-# 5. Restore from backup
-oc create -f - <<EOF
-apiVersion: velero.io/v1
-kind: Restore
-metadata:
-  name: my-app-restore
-  namespace: openshift-adp
-spec:
-  backupName: my-app-backup
-  includedNamespaces:
-  - my-app
-EOF
-
-# Monitor backup and restore status
-oc get backup -n openshift-adp
-oc get restore -n openshift-adp
-velero backup logs my-app-backup -n openshift-adp
+oc get etcd -o=jsonpath='{range .items[0].status.conditions[?(@.type=="EtcdMembersAvailable")]}{.message}{"\n"}{end}'
+oc get nodes -l node-role.kubernetes.io/master
+oc -n openshift-etcd get pods -l k8s-app=etcd -o wide
 ```
-
 
 ```text title="Expected output"
-backupstoragelocation.velero.io/s3-backup created
-backup.velero.io/my-app-backup created
-schedule.velero.io/daily-backup created
-restore.velero.io/my-app-restore created
-NAME              STATUS      ERRORS   WARNINGS   CREATED                         EXPIRES   STORAGE LOCATION   SELECTOR
-my-app-backup     Completed   0        2          2024-01-15T14:32:18Z            29d       s3-backup          <none>
-daily-backup-20240115-020001  Completed   0        0          2024-01-15T02:00:15Z            29d       s3-backup          <none>
-
-NAME               STATUS      ERRORS   WARNINGS   CREATED                         SELECTOR
-my-app-restore     Completed   0        1          2024-01-15T14:35:42Z            <none>
-
-time="2024-01-15T14:32:18Z" level=info msg="Starting backup" backup=openshift-adp/my-app-backup
-time="2024-01-15T14:32:22Z" level=info msg="Backing up resource" logSource="pkg/backup/backup.go:431" resource=deployments.apps
-time="2024-01-15T14:32:25Z" level=info msg="Backup completed successfully" backup=openshift-adp/my-app-backup duration=7.234s
+Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/etcd/backing-up-and-restoring-etcd-data
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error: unable to recognize "STDIN": no matches for kind "BackupStorageLocation" in version "velero.io/v1"` | Verify the OADP operator is fully installed and the velero.io API is registered with `oc api-resources | grep velero`. |
-    | `error validating data: data[spec.credential.name]: Invalid value: "cloud-credentials": secret not found` | Create the AWS credentials secret in the openshift-adp namespace using `oc create secret generic cloud-credentials --from-file=cloud=<path-to-aws-creds> -n openshift-adp`. |
-    | `backup.velero.io "my-app-backup" is invalid: spec.storageLocation: Invalid value: "s3-backup": BackupStorageLocation not found` | Ensure the BackupStorageLocation resource is created and in Completed phase before creating backups with `oc get bsl -n openshift-adp`. |
+The right steps depend on whether the machine is stopped, the node is `NotReady`, the pod
+keeps crashing, or it's a bare-metal host. Use the matching steps in
+[Red Hat's etcd guide](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/etcd/backing-up-and-restoring-etcd-data). There isn't one set of steps that's safe for
+all of these, so don't remove a member or delete its pod as a quick fix.
+
+## Application Backup (OADP)
+
+Use the [OADP guide](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/backup_and_restore/oadp-application-backup-and-restore) that
+matches your OpenShift and OADP versions. Test a restore in a **separate** project or
+cluster. Check the app and its data, not just that the job finished.
+
 ## PV Snapshot Backup (CSI)
 
-CSI-based snapshots are independent of OADP and operate at the storage driver level. Use alongside OADP for complete application protection.
+Check that your storage supports snapshots, and follow
+[the CSI guide](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/storage/using-container-storage-interface-csi). Find out how to
+take an app-consistent snapshot, and keep another copy on separate storage.
 
-```bash
-# 1. Create a VolumeSnapshotClass for your CSI driver
-cat <<EOF | oc apply -f -
-apiVersion: snapshot.storage.k8s.io/v1
-kind: VolumeSnapshotClass
-metadata:
-  name: csi-snapclass
-driver: ebs.csi.aws.com        # replace with your CSI driver
-deletionPolicy: Retain
-EOF
+## Verify
 
-# 2. Take a snapshot of a PVC
-cat <<EOF | oc apply -f -
-apiVersion: snapshot.storage.k8s.io/v1
-kind: VolumeSnapshot
-metadata:
-  name: myapp-data-snap-$(date +%F)
-  namespace: my-app
-spec:
-  volumeSnapshotClassName: csi-snapclass
-  source:
-    persistentVolumeClaimName: myapp-data
-EOF
+- Both etcd files are from the same run and stored outside the cluster, and the checksums match
+- Any encryption key file is stored separately, and the right people can get to it
+- You know which OpenShift version each backup came from
+- You've tested restoring your apps and their data
+- Your team knows which recovery guide applies, and how to contact Red Hat
 
-# 3. Verify snapshot is ready
-oc get volumesnapshot -n my-app
-
-# 4. Restore: create PVC from snapshot
-cat <<EOF | oc apply -f -
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: myapp-data-restored
-  namespace: my-app
-spec:
-  storageClassName: gp3-csi
-  dataSource:
-    name: myapp-data-snap-<date>
-    kind: VolumeSnapshot
-    apiGroup: snapshot.storage.k8s.io
-  accessModes:
-  - ReadWriteOnce
-  resources:
-    requests:
-      storage: 50Gi
-EOF
-```
-
-
-```text title="Expected output"
-volumesnapshotclass.snapshot.storage.k8s.io/csi-snapclass created
-volumesnapshot.snapshot.storage.k8s.io/myapp-data-snap-2024-01-15 created
-NAME                          READYTOUSE   SOURCEPVC      SOURCESNAPSHOTCONTENT   RESTORESIZE   SNAPSHOTCLASS   SNAPSHOTCONTENT                              CREATIONTIME   AGE
-myapp-data-snap-2024-01-15    true         myapp-data     <unset>                 50Gi          csi-snapclass   snapshotcontent-a7f2c9e1-4b8d-11ee-9c2a   2024-01-15T14:32:18Z   45s
-persistentvolumeclaim/myapp-data-restored created
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error: resource mapping not found for "snapshot.storage.k8s.io/v1/VolumeSnapshot"` | Install the snapshot controller with `oc apply -f https://raw.githubusercontent.com/kubernetes-csi/external-snapshotter/master/deploy/kubernetes/snapshot-controller/setup-snapshot-controller.yaml`. |
-    | `VolumeSnapshot "myapp-data-snap-2024-01-15" is not ready for use` | Wait for the snapshot to reach `READYTOUSE: true` status before attempting restore, or check CSI driver logs with `oc logs -n openshift-cluster-csi-drivers -l app=ebs-csi-controller`. |
-    | `error: PersistentVolumeClaim in version "v1" cannot be handled as a PersistentVolumeClaim: no kind "PersistentVolumeClaim" is registered for version "snapshot.storage.k8s.io/v1"` | Replace `<date>` placeholder with actual snapshot name (e.g., `myapp-data-snap-2024-01-15`) in the restore PVC manifest. |
 ---
 
 ## See also
@@ -484,9 +178,3 @@ persistentvolumeclaim/myapp-data-restored created
 - [OpenShift — Procedures](../procedures/)
 - [OpenShift — Common Issues](../../troubleshooting/common-issues/)
 - [OpenShift — Health Checks](../health-checks/)
-
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record

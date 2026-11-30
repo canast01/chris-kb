@@ -1,17 +1,31 @@
 ---
 tags:
   - operations
-description: "Day-2 operations: oc CLI, health checks, node management, upgrade procedures, etcd backup, and runnable health-check routines."
+description: "How to check, maintain, update and back up an OpenShift cluster."
 ---
 # OpenShift — Operations
 
 <div class="kb-summary">
-Day-2 operations: oc CLI, health checks, node management, upgrade procedures, etcd backup, and runnable health-check routines.
+How to check, maintain, update and back up an OpenShift cluster.
 
-*Applies to: OpenShift 4.x*
+*Applies to: OpenShift Container Platform 4.22*
 </div>
 
-![OpenShift — Operations — Diagram](../../../assets/virtualization-openshift-operations-diagram.svg)
+```d2
+direction: down
+
+check_health: "Check health" {shape: rectangle}
+back_up: "Back up" {shape: rectangle}
+make_approved_changes: "Make approved changes" {shape: rectangle}
+update: "Update" {shape: rectangle}
+check_again: "Check again" {shape: rectangle}
+
+check_health -> back_up
+back_up -> make_approved_changes
+make_approved_changes -> update
+update -> check_again
+```
+
 <div class="kb-grid">
   <a class="kb-card" href="cli-reference/">
     <span class="kb-card-title">CLI Reference</span>
@@ -19,23 +33,23 @@ Day-2 operations: oc CLI, health checks, node management, upgrade procedures, et
   </a>
   <a class="kb-card" href="health-checks/">
     <span class="kb-card-title">Health Checks</span>
-    <span class="kb-card-desc">Run This Routine — cluster operators, nodes, etcd, and monitoring</span>
+    <span class="kb-card-desc">Read-only checks for operators, nodes, pools, etcd and CSRs</span>
   </a>
   <a class="kb-card" href="procedures/">
     <span class="kb-card-title">Procedures</span>
-    <span class="kb-card-desc">Scale nodes, drain, add MachineSet, rotate certs, label nodes</span>
+    <span class="kb-card-desc">Node maintenance, scaling, certificate requests and pull secrets</span>
   </a>
   <a class="kb-card" href="scripts/">
     <span class="kb-card-title">Scripts</span>
-    <span class="kb-card-desc">Health snapshot, node drain, etcd backup, CSR auto-approve</span>
+    <span class="kb-card-desc">A tested, read-only health check and safe alternatives</span>
   </a>
   <a class="kb-card" href="install-upgrade/">
     <span class="kb-card-title">Install & Upgrade</span>
-    <span class="kb-card-desc">EUS upgrade path, channel selection, and OCP version lifecycle</span>
+    <span class="kb-card-desc">Update risks, channels, steps, and what to do if an update fails</span>
   </a>
   <a class="kb-card" href="backup-restore/">
     <span class="kb-card-title">Backup & Restore</span>
-    <span class="kb-card-desc">etcd backup/restore, OADP for application workloads</span>
+    <span class="kb-card-desc">etcd and app backups, and choosing a recovery guide</span>
   </a>
   <a class="kb-card" href="faq/">
     <span class="kb-card-title">FAQ</span>

@@ -1,17 +1,31 @@
 ---
 tags:
   - security
-description: "OpenShift security: RBAC, OAuth identity providers, etcd encryption, pod security admission, SCC, and CIS hardening. Enterprise security controls built..."
+description: "How to manage OpenShift access, sign-in, encryption, workload security and audit logs."
 ---
 # OpenShift — Security
 
 <div class="kb-summary">
-OpenShift security: RBAC, OAuth identity providers, etcd encryption, pod security admission, SCC, and CIS hardening. Enterprise security controls built into the platform.
+How to manage OpenShift access, sign-in, encryption, workload security and audit logs.
 
-*Applies to: OpenShift 4.x*
+*Applies to: OpenShift Container Platform 4.22*
 </div>
 
-![OpenShift — Security — Diagram](../../../assets/virtualization-openshift-security-diagram.svg)
+```d2
+direction: down
+
+access: "Access" {shape: rectangle}
+sign_in: "Sign-in" {shape: rectangle}
+encryption: "Encryption" {shape: rectangle}
+workloads_and_nodes: "Workloads and nodes" {shape: rectangle}
+audit_and_review: "Audit and review" {shape: rectangle}
+
+access -> sign_in
+sign_in -> encryption
+encryption -> workloads_and_nodes
+workloads_and_nodes -> audit_and_review
+```
+
 <div class="kb-grid">
   <a class="kb-card" href="access-control/">
     <span class="kb-card-title">Access Control</span>
@@ -23,11 +37,11 @@ OpenShift security: RBAC, OAuth identity providers, etcd encryption, pod securit
   </a>
   <a class="kb-card" href="encryption/">
     <span class="kb-card-title">Encryption</span>
-    <span class="kb-card-desc">etcd encryption at rest, secret management, and TLS certificate rotation</span>
+    <span class="kb-card-desc">etcd encryption, certificates, private CAs and image signatures</span>
   </a>
   <a class="kb-card" href="hardening/">
     <span class="kb-card-title">Hardening</span>
-    <span class="kb-card-desc">SCC, pod security admission, CIS benchmark, and audit logging</span>
+    <span class="kb-card-desc">SCCs, pod security, network rules, compliance scans and audit logs</span>
   </a>
 </div>
 

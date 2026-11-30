@@ -1,14 +1,14 @@
 ---
 tags:
   - learning-path
-description: "Recommended reading order for OpenShift Container Platform. Follow these stages in order to build a complete mental model before working with it in..."
+description: "A suggested order for learning OpenShift, from architecture to troubleshooting."
 ---
 # Red Hat OpenShift Container Platform — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for OpenShift Container Platform. Follow these stages in order to build a complete mental model before working with it in production.
+A suggested order for learning OpenShift, from architecture to troubleshooting.
 
-*Applies to: OpenShift 4.x*
+*Applies to: OpenShift Container Platform 4.22*
 </div>
 
 ```d2
@@ -32,9 +32,9 @@ S4 -> S5
 
 **Read in this order**:
 
-- [How It Works](../architecture/how-it-works/) — control plane internals (kube-apiserver, etcd, scheduler), RHCOS immutable OS model, MachineConfig/MCO lifecycle, and OVN-Kubernetes CNI overlay
-- [Design Standards](../architecture/design-standards/) — cluster sizing decisions, node roles (master/worker/infra), topology constraints, and etcd quorum requirements
-- [Integrations](../architecture/integrations/) — how OCP connects to identity providers, external registries, storage backends (ODF/CSI), and monitoring stacks
+- [How It Works](../architecture/how-it-works/) — control plane internals (kube-apiserver, etcd, scheduler), how node settings change, and how pod traffic moves between nodes
+- [Design Standards](../architecture/design-standards/) — cluster sizing decisions, tested limits, infrastructure nodes, etcd disks and networks
+- [Integrations](../architecture/integrations/) — how to connect vSphere, sign-in, registries, GitOps and storage safely
 
 **Why first**: The control plane and operator model are unlike traditional VM infrastructure. Without understanding CVO, cluster operators, and MachineConfig, every operational action feels arbitrary.
 
@@ -46,8 +46,8 @@ S4 -> S5
 
 **Read**:
 
-- [Deploy](../deploy/) — IPI vs UPI decision matrix, install-config.yaml structure, bootstrap node lifecycle, and post-install validation checklist
-- [Install & Upgrade](../operations/install-upgrade/) — cluster version operator (CVO) upgrade channels (stable/fast/eus), upgrade prerequisites, and how to pause MachineConfigPools during rolling upgrades
+- [Deploy](../deploy/) — install methods, DNS, protecting the install files, and the final checks
+- [Install & Upgrade](../operations/install-upgrade/) — channels, update risks and checks, and what to do if an update fails
 
 **Why second**: IPI automation hides many steps that break silently on UPI. Understanding the bootstrap sequence prevents install failures from becoming multi-hour mysteries.
 
@@ -59,13 +59,13 @@ S4 -> S5
 
 **Read in this order**:
 
-- [Health Checks](../operations/health-checks/) — run the routine first on every shift; covers `oc get co`, node status, pending MachineConfigs, and etcd member health
-- [CLI Reference](../operations/cli-reference/) — `oc` commands covering project/namespace management, pod debugging, resource editing, and must-gather invocation
-- [Procedures](../operations/procedures/) — node drain/cordon, MachineConfigPool pause/resume, certificate rotation, and image pruning
-- [Backup & Restore](../operations/backup-restore/) — etcd snapshot backup, restore procedure for control plane failure, and velero-based workload backup
-- [Scripts](../operations/scripts/) — automation helpers for certificate expiry checks, node readiness loops, and etcd snapshot scheduling
+- [Health Checks](../operations/health-checks/) — a read-only check that reports UNKNOWN if it can't get the data
+- [CLI Reference](../operations/cli-reference/) — common commands, with the ones that change the cluster marked
+- [Procedures](../operations/procedures/) — safe node maintenance, scaling, certificate requests and pull secrets
+- [Backup & Restore](../operations/backup-restore/) — etcd backups, choosing a Red Hat recovery guide, and app backups
+- [Scripts](../operations/scripts/) — the tested, read-only health check script
 
-**Why third**: Operators need CLI and health-check fluency before touching node configuration. A misapplied MachineConfig can render an entire MachineConfigPool unschedulable.
+**Why third**: Operators need CLI and health-check fluency before touching node configuration. A machine config change can reboot every node in a pool.
 
 ---
 
@@ -76,11 +76,11 @@ S4 -> S5
 **Read**:
 
 - [Access Control](../security/access-control/) — ClusterRole/Role bindings, service account scoping, and least-privilege project isolation
-- [Authentication](../security/authentication/) — identity provider configuration (LDAP/OIDC), OAuth server, kubeadmin removal, and token lifetimes
-- [Encryption](../security/encryption/) — etcd encryption at rest, TLS certificate authorities (internal CA, custom ingress certs), and secrets encryption key rotation
-- [Hardening](../security/hardening/) — SCC policy (restricted-v2 default), pod security admission, network policies, and audit log configuration
+- [Authentication](../security/authentication/) — adding sign-in providers, token lifetimes and safely removing `kubeadmin`
+- [Encryption](../security/encryption/) — etcd encryption at rest, certificates, private CAs and image signatures
+- [Hardening](../security/hardening/) — workload and network security, compliance scans and audit logs
 
-**Why fourth**: Security context constraints are OCP-specific and enforced at admission time — workloads break silently if SCCs are misconfigured. Understand RBAC first so SCC assignments make sense.
+**Why fourth**: Security context constraints are OCP-specific and enforced at admission time — pods may not start if they don't meet the SCC rules. Understand RBAC first so SCC assignments make sense.
 
 ---
 
@@ -90,9 +90,9 @@ S4 -> S5
 
 **Read**:
 
-- [Common Issues](../troubleshooting/common-issues/) — degraded cluster operators, stuck MachineConfigs, image pull failures, and DNS/CNI connectivity problems
-- [Diagnostics](../troubleshooting/diagnostics/) — must-gather collection, `oc adm inspect`, etcd leader election checks, and OVN-Kubernetes flow tracing
-- [Escalation](../troubleshooting/escalation/) — what to collect before opening a Red Hat support case, sosreport vs must-gather, and severity definitions
+- [Common Issues](../troubleshooting/common-issues/) — pod, node, etcd, DNS and operator problems
+- [Diagnostics](../troubleshooting/diagnostics/) — must-gather, `oc adm inspect`, metrics, logs and packet captures
+- [Escalation](../troubleshooting/escalation/) — what to collect, what not to send, and when to contact Red Hat
 
 **Why last**: Troubleshooting makes most sense once you know the normal operating state and can recognise deviations in operator status, node conditions, and network flows.
 

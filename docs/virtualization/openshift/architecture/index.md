@@ -1,61 +1,29 @@
 ---
 tags:
   - architecture
-description: "OpenShift control plane, node types, networking model, and storage integration. Covers how etcd, API server, scheduler, and operators interact to manage..."
+description: "How OpenShift works, how to plan a cluster, and how it connects to other systems."
 ---
 # OpenShift — Architecture
 
 <div class="kb-summary">
-OpenShift control plane, node types, networking model, and storage integration. Covers how etcd, API server, scheduler, and operators interact to manage cluster state.
+How OpenShift works, how to plan a cluster, and how it connects to other systems.
 
-*Applies to: OpenShift 4.x*
+*Applies to: OpenShift Container Platform 4.22*
 </div>
 
-![OpenShift — Architecture — Diagram](../../../assets/virtualization-openshift-architecture-diagram.svg)
-
-![OpenShift Architecture Overview](../../../assets/openshift-architecture-overview.svg)
-
 ```d2
-direction: right
+direction: down
 
-A: "OpenShift Architecture" {shape: rectangle}
-B: "How It Works" {shape: rectangle}
-C: "Design Standards" {shape: rectangle}
-D: "Integrations" {shape: rectangle}
-B1: "API Request Flow" {shape: rectangle}
-B2: "etcd Raft Quorum" {shape: rectangle}
-B3: "Operator Pattern" {shape: rectangle}
-B4: "OVN-Kubernetes CNI" {shape: rectangle}
-B5: "MachineConfig MCO" {shape: rectangle}
-C1: "Cluster Sizing Tiers" {shape: rectangle}
-C2: "Node Sizing Table" {shape: rectangle}
-C3: "Network CIDR Planning" {shape: rectangle}
-C4: "StorageClass Standards" {shape: rectangle}
-C5: "Infra Node Placement" {shape: rectangle}
-D1: "vSphere CCM / CSI" {shape: rectangle}
-D2: "LDAP / AD Identity" {shape: rectangle}
-D3: "Harbor / Quay Registry" {shape: rectangle}
-D4: "cert-manager / Vault" {shape: rectangle}
-D5: "ArgoCD / GitOps" {shape: rectangle}
+control_plane: "Control plane" {shape: rectangle}
+nodes: "Nodes" {shape: rectangle}
+network: "Network" {shape: rectangle}
+storage: "Storage" {shape: rectangle}
+integrations: "Integrations" {shape: rectangle}
 
-A -> B
-A -> C
-A -> D
-B -> B1
-B -> B2
-B -> B3
-B -> B4
-B -> B5
-C -> C1
-C -> C2
-C -> C3
-C -> C4
-C -> C5
-D -> D1
-D -> D2
-D -> D3
-D -> D4
-D -> D5
+control_plane -> nodes
+nodes -> network
+network -> storage
+storage -> integrations
 ```
 
 <div class="kb-grid">

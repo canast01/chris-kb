@@ -3,58 +3,80 @@ tags:
   - openshift
   - faq
   - operations
-description: "Common questions about Red Hat OpenShift operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Answers to common questions about OpenShift versions, updates, nodes, backups and recovery."
 ---
 # Red Hat OpenShift — Frequently Asked Questions
 
-*Applies to: OpenShift 4.x*
-
 <div class="kb-summary">
-Common questions about Red Hat OpenShift operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Answers to common questions about OpenShift versions, updates, nodes, backups and recovery.
+
+*Applies to: OpenShift Container Platform 4.22*
 </div>
 ![Red Hat OpenShift — Frequently Asked Questions](../../../assets/virtualization-openshift-operations-faq.svg)
 
 ## General
 
-**Q: What OpenShift version is recommended for new deployments?**
-A: OpenShift 4.15.x or the latest EUS (Extended Update Support) release. Check: `oc version`. Red Hat supports N and N-1 minor versions. Plan upgrades to stay within the support window.
+**Q: Which version should I use for a new cluster?**
+A: Choose a supported version that works with your apps, Operators and platform. These
+pages were checked against **4.22**, but OpenShift 5.0 is also available. Check the
+[lifecycle page](https://access.redhat.com/support/policy/updates/openshift) before you
+choose.
 
-**Q: How do I check the current Red Hat OpenShift version?**
-A: `oc version`
+**Q: How do I check the version?**
+A: Run `oc get clusterversion`. `oc version` also shows the version of the `oc` command.
 
 ## Configuration
 
-**Q: What is the default node autoscaling configuration?**
-A: Autoscaling is disabled by default. Enable with a MachineAutoscaler: `oc apply -f machine-autoscaler.yaml`. Set `minReplicas` and `maxReplicas` per MachineSet. ClusterAutoscaler must also be enabled.
+**Q: Does OpenShift add or remove nodes automatically?**
+A: Only if you set up both a `ClusterAutoscaler` and a `MachineAutoscaler`, on a platform
+that supports them. See [autoscaling](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/machine_management/applying-autoscaling).
 
-**Q: How do I enable OpenShift GitOps (ArgoCD) for application delivery?**
-A: Install the OpenShift GitOps operator from OperatorHub. After installation, ArgoCD is deployed in the `openshift-gitops` namespace. Access the ArgoCD UI via the Route: `oc get route -n openshift-gitops`.
+**Q: How do I set up GitOps?**
+A: Use the Red Hat OpenShift GitOps Operator and its guide for your version. Limit which
+repositories, projects and object types it can use. Test before you turn on automatic
+pruning, because it can **delete objects**.
 
 ## Operations
 
-**Q: How do I upgrade OpenShift without disrupting workloads?**
-A: Upgrades are rolling and managed by the Cluster Version Operator (CVO). Initiate via `oc adm upgrade --to=<version>`. Control plane upgrades first, then worker nodes one at a time. Monitor: `oc get clusterversion`.
+**Q: How can I reduce disruption during an update?**
+A: Run several replicas, keep spare capacity and test your disruption budgets. Nodes can
+still reboot, and an update can affect apps. See
+[the update steps](install-upgrade/index.md#standard-upgrade-procedure).
 
-**Q: What is the correct procedure to add a new worker node?**
-A: Scale the MachineSet: `oc scale machineset <name> -n openshift-machine-api --replicas=<n>`. For bare-metal, use the Assisted Installer or add the host manually via the BMC/IPMI and approve the CSR: `oc get csr | grep Pending`.
+**Q: How do I add a worker node?**
+A: If your cluster uses machine sets, scale one up. Other clusters need their platform's
+steps. Check each [certificate request](procedures/index.md#approve-certificate-requests).
 
 ## Troubleshooting
 
-**Q: OpenShift shows 'ClusterOperator degraded'. What does it mean?**
-A: A core cluster operator is not healthy. Check: `oc get co` and `oc describe co <name>` for the degraded operator. Common causes: network connectivity issues, etcd quorum loss, or resource exhaustion. Address immediately.
+**Q: What does it mean if an operator is degraded?**
+A: It hasn't matched its required state for a while. Run `oc describe clusteroperator <name>`
+to find out why. **This alone doesn't mean there's an outage**, but `Available=False`
+needs action.
 
-**Q: Pod scheduling latency is high — where do I start?**
-A: Check scheduler logs: `oc logs -n openshift-kube-scheduler`. Review node resource pressure: `oc describe nodes | grep -A5 Conditions`. Check for pending PVCs blocking pod start. Review resource quotas and limit ranges.
+**Q: A pod is stuck in Pending. Where do I start?**
+A: Run `oc describe pod <pod> -n <project>` and read the events. Then check capacity, node
+rules, quotas and storage. Don't delete other pods to make room.
 
 ## Backup and Recovery
 
-**Q: How often should I back up OpenShift etcd?**
-A: Daily etcd snapshots via the OpenShift etcd backup procedure: `oc exec -n openshift-etcd etcd-<master> -- /usr/local/bin/cluster-backup.sh /home/core/`. Backup includes all cluster state. Test restore quarterly.
+**Q: How often should I back up etcd?**
+A: Set a schedule that meets your recovery target, and also take a backup **before every
+update**. Use `cluster-backup.sh` on **one** control plane host, and copy both files
+somewhere secure outside the cluster. See
+[etcd backup](backup-restore/index.md#etcd-backup-procedure).
 
-**Q: Can I restore a single namespace from an etcd backup?**
-A: Not directly — etcd restores are full cluster restores. For namespace-level recovery, use Velero (OADP operator) which supports namespace-scoped backup and restore. Always test Velero restores before incidents occur.
+**Q: Can I use an etcd backup to restore one project?**
+A: No. Restoring etcd affects the **whole cluster** and is a last resort. Use a tested app
+backup, such as OADP, and back up the data too.
 
-## See Also
+**Q: Can I roll back an update?**
+A: **No. Rolling back isn't supported**, and an etcd restore isn't a rollback option. Contact
+Red Hat Support.
 
-- [Red Hat OpenShift Operations](index.md)
-- [Red Hat OpenShift Troubleshooting](../../troubleshooting//)
+---
+
+## See also
+
+- [OpenShift Operations](index.md)
+- [OpenShift Troubleshooting](../troubleshooting/index.md)

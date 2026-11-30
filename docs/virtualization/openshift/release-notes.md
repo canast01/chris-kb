@@ -1,47 +1,49 @@
 ---
 tags:
   - openshift
-description: "Version history and release notes for OpenShift."
+description: "Where to find official OpenShift release notes, lifecycle dates and update guidance."
 ---
 # OpenShift — Release Notes
 
-*Applies to: OpenShift 4.x*
-
 <div class="kb-summary">
-Version history and release notes for OpenShift.
-</div>
+Where to find official OpenShift release notes, lifecycle dates and update guidance.
 
+*Applies to: OpenShift Container Platform 4.22*
+</div>
 ![Release Notes](../../assets/openshift-release-notes.svg)
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+| Version | What to know | Source |
+|---|---|---|
+| 5.0 | Also available. These pages weren't checked against it | [Red Hat docs](https://docs.redhat.com/en/documentation/openshift_container_platform/) |
+| 4.22 | Uses Kubernetes 1.35. These pages were checked against this version | [4.22 release notes](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/release_notes/ocp-4-22-release-notes) |
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 4.16 | 2024-Q2 | OpenShift 4.16 — Kubernetes 1.29, tech preview updates | Not yet verified |
-| 4.15 | 2024-Q1 | OpenShift 4.15 — RHCOS improvements, ACM 2.10 | Not yet verified |
-| 4.14 | 2023-Q4 | OpenShift 4.14 — LTS, HyperShift GA | Not yet verified |
-| 4.13 | 2023-Q2 | OpenShift 4.13 — hosted control planes preview | Not yet verified |
-| 4.12 | 2022-Q4 | OpenShift 4.12 — LVM operator GA, Tekton 1.9 | Not yet verified |
+The old table had unconfirmed dates and features for 4.12 to 4.16, so it was removed. For
+other versions, use the version menu in Red Hat's docs.
 
 ## Key Terminology
 
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
+**Minor version**
+: A version such as 4.22. You must update **one minor version at a time**.
 
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
+**Patch (z-stream) release**
+: A release such as 4.22.1. Some patch numbers may never be available.
 
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
+**Extended Update Support (EUS)**
+: Extra support for even-numbered **4.x** versions. OpenShift 5 has a different lifecycle,
+  so check your version's dates and subscription.
 
 ## Upgrade Path
 
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+Check the [lifecycle page](https://access.redhat.com/support/policy/updates/openshift) for
+support dates, then follow
+[the update steps](operations/install-upgrade/index.md#standard-upgrade-procedure). **You
+can't roll back an OpenShift update**, and a VM snapshot isn't a way to undo one.
+
+---
+
+## See also
+
+- [OpenShift — Install & Upgrade](operations/install-upgrade/index.md)
+- [OpenShift — Backup & Restore](operations/backup-restore/index.md)

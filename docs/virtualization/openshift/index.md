@@ -1,12 +1,25 @@
 # OpenShift
 
 <div class="kb-summary">
-Red Hat OpenShift Container Platform — Kubernetes-based container orchestration with enterprise security, multi-tenancy, and integrated CI/CD. Runs on vSphere (IPI/UPI), bare metal, AWS, and Azure.
+How to plan, install, run, secure and troubleshoot Red Hat OpenShift Container Platform.
 
-*Applies to: OpenShift 4.x*
+*Applies to: OpenShift Container Platform 4.22*
 </div>
 
-![OpenShift — Diagram](../../assets/virtualization-openshift-diagram.svg)
+```d2
+direction: down
+
+plan: "Plan" {shape: rectangle}
+install: "Install" {shape: rectangle}
+operate: "Operate" {shape: rectangle}
+secure: "Secure" {shape: rectangle}
+troubleshoot: "Troubleshoot" {shape: rectangle}
+
+plan -> install
+install -> operate
+operate -> secure
+secure -> troubleshoot
+```
 
 <div class="kb-grid">
   <a class="kb-card" href="architecture/">
