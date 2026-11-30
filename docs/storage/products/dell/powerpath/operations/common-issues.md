@@ -24,41 +24,10 @@ Known Issues reference covering Incident Triage, Dead Paths After Reboot, Paths 
 
 ## Incident Triage
 
-```d2
-direction: right
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
-A: "Host I/O error or path loss" {shape: rectangle}
-B: "powermt display dev=all\nIdentify dead paths" {shape: rectangle}
-C: "Policy = CLAROpt?" {shape: rectangle}
-D: "powermt set policy=CLAROpt class=all\npowermt save" {shape: rectangle}
-E: "powermt restore\nRetry dead paths" {shape: rectangle}
-F: "Dead paths\nrecovered?" {shape: rectangle}
-G: "Monitor — issue resolved" {shape: rectangle}
-H: "HBA port\nin dead state?" {shape: rectangle}
-I: "Check fabric switch port\nCheck cable / SFP" {shape: rectangle}
-J: "paths unlic?" {shape: rectangle}
-K: "powermt check_registration\nRe-apply license key" {shape: rectangle}
-L: "Verify array LUN masking\nCheck fabric zoning" {shape: rectangle}
-M: "Escalate to SAN/Storage/Dell support" {shape: rectangle}
-
-A -> B
-B -> C
-C -> D
-C -> E
-D -> E
-E -> F
-F -> G
-F -> H
-H -> I
-H -> J
-J -> K
-J -> L
-I -> K
-K -> L
-L -> M
-```
-
-When a host reports I/O errors, elevated latency, or a block device is inaccessible, work through this sequence first.
+When a host reports I/O errors, elevated latency, or a block device is inaccessible, contact your incident lead and Dell Support first. Don't delay that call to work through the checks below.
 
 - [ ] Run `powermt display dev=all` on the affected host immediately — identify which pseudo devices have dead paths and how many paths remain alive for each
 - [ ] Check the PowerPath policy: `powermt display options` — if policy shows `BasicFailover` instead of `CLAROpt`, load balancing is degraded; investigate license and run `powermt config`

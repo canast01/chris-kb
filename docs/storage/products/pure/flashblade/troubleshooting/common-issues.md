@@ -38,44 +38,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-S: "What is the symptom?" {shape: rectangle}
-A: "Blade hardware fault" {shape: rectangle}
-B: "NFS or S3 bucket inaccessible" {shape: rectangle}
-C: "Replication policy error" {shape: rectangle}
-D: "Capacity alarm triggered" {shape: rectangle}
-E: "Performance degraded after blade failure" {shape: rectangle}
-A1: "A1" {shape: rectangle}
-A2: "Open Pure Support case immediately — see Common Issues" {shape: rectangle}
-A3: "Normal post-add state; monitor with purefb blade list" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "Check VIP reachability and export policy — see\nCommon Issues" {shape: rectangle}
-B3: "Regenerate access key with purefb objectstoreuser\n— see Common Issues" {shape: rectangle}
-C1: "C1" {shape: rectangle}
-C2: "Restore network path between sites — see Common Issues" {shape: rectangle}
-C3: "Check replication policy configuration and RPO lag" {shape: rectangle}
-D1: "D1" {shape: rectangle}
-D2: "Expand with purefb filesystem update --provisioned\n— see Common Issues" {shape: rectangle}
-D3: "Review snapshot retention and backup tool write rate" {shape: rectangle}
-E1: "Confirm blade replacement underway; monitor\nrebalancing — see Common Issues" {shape: rectangle}
-
-S -> A
-S -> B
-S -> C
-S -> D
-S -> E
-A1 -> A2
-A1 -> A3
-B1 -> B2
-B1 -> B3
-C1 -> C2
-C1 -> C3
-D1 -> D2
-D1 -> D3
-E -> E1
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

@@ -49,21 +49,8 @@ SUP --> ENG: Case / resolution path
 
 ## Escalation Matrix
 
-```d2
-direction: right
-
-INC: "Incident Reported" {shape: rectangle}
-L1: "L1 — Platform Operations\nOn-call / helpdesk\nResponse: 15 min" {shape: rectangle}
-L2: "L2 — Git Platform Engineering\nSenior infra / platform team\nResponse: 30 min" {shape: rectangle}
-L3: "L3 — Vendor Support / SRE\nGitHub/GitLab Premier Support\nResponse: per SLA" {shape: rectangle}
-EMERG: "Emergency Recovery\nRepo rescue / forensics" {shape: rectangle}
-
-INC -> L1
-L1 -> L2
-L2 -> L3
-L2 -> EMERG
-L3 -> EMERG
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 
@@ -481,37 +468,8 @@ Updating application settings...
     | `ActiveRecord::RecordNotFound: Couldn't find Gitlab::Setting` | Verify GitLab is fully initialized by running `sudo gitlab-rake gitlab:check` before attempting to disable maintenance mode. |
 ### Recovery Decision Tree
 
-```d2
-direction: right
-
-SCOPE: "SCOPE" {shape: rectangle}
-REFLOG: "Check git reflog\nRecreate branch via API" {shape: rectangle}
-OBJECTS: "OBJECTS" {shape: rectangle}
-RSYNC: "Rsync objects from mirror\nRe-verify with fsck" {shape: rectangle}
-RESTORE: "gitlab-backup restore\nFull instance restore" {shape: rectangle}
-PARTIAL: "Attempt partial recovery\nEscalate to vendor immediately" {shape: rectangle}
-FULL: "FULL" {shape: rectangle}
-RECLONE: "Clone --mirror from backup\nSwap repository path" {shape: rectangle}
-LOST: "Data may be unrecoverable\nEscalate to vendor\nNotify stakeholders" {shape: rectangle}
-VALIDATE: "Validate: git fsck\ngit log\nTest clone" {shape: rectangle}
-POSTMORTEM: "Write incident report\nSchedule postmortem" {shape: rectangle}
-ESCALATE: "Escalate to L3 vendor support" {shape: rectangle}
-CORRUPT: "Corruption / Data Loss Confirmed" {shape: rectangle}
-
-SCOPE -> REFLOG
-OBJECTS -> RSYNC
-OBJECTS -> RESTORE
-OBJECTS -> PARTIAL
-FULL -> RECLONE
-FULL -> LOST
-REFLOG -> VALIDATE
-RSYNC -> VALIDATE
-RESTORE -> VALIDATE
-RECLONE -> VALIDATE
-PARTIAL -> VALIDATE
-VALIDATE -> POSTMORTEM
-VALIDATE -> ESCALATE
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

@@ -39,36 +39,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-D1: "D1" {shape: rectangle}
-R1: "Common Error Reference\n— set AWS_/ARM_ env vars" {shape: rectangle}
-R2: "Terraform Troubleshooting Decision Flow\n— terraform init -upgrade" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "Common Error Reference\n— terraform force-unlock LOCK_ID" {shape: rectangle}
-R4: "Workspace Issues\n— wait for concurrent run to finish" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R5: "Common Error Reference\n— terraform state rm then import" {shape: rectangle}
-R6: "Terraform Troubleshooting Decision Flow\n— terraform import resource.type.name id" {shape: rectangle}
-B4: "B4" {shape: rectangle}
-R7: "Workspace Issues\n— check provider timeout settings" {shape: rectangle}
-B5: "B5" {shape: rectangle}
-R8: "Common Error Reference\n— terraform graph to visualise cycle" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "B2" {shape: rectangle}
-B3: "B3" {shape: rectangle}
-
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-D3 -> R5
-D3 -> R6
-B4 -> R7
-B5 -> R8
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 
@@ -84,34 +56,8 @@ B5 -> R8
 
 ## Terraform Troubleshooting Decision Flow
 
-```d2
-direction: right
-
-failure: "Terraform Error\nor Unexpected Behaviour" {shape: rectangle}
-errType: "Error category?" {shape: rectangle}
-checkCreds: "Check cloud credentials\naws sts get-caller-identity" {shape: rectangle}
-fixCreds: "Set AWS_ / ARM_\nenvironment variables" {shape: rectangle}
-checkLock: "Identify lock holder\n(error message shows lock ID" {shape: rectangle}
-forceUnlock: "terraform force-unlock\n<LOCK_ID>" {shape: rectangle}
-rmImport: "terraform state rm\nthen terraform import" {shape: rectangle}
-initUpgrade: "terraform init -upgrade\nupdate lock file" {shape: rectangle}
-graphCmd: "terraform graph | dot\nvisualise dependency tree" {shape: rectangle}
-refreshOnly: "terraform apply\n-refresh-only" {shape: rectangle}
-enableDebug: "TF_LOG=DEBUG\nTF_LOG_PATH=debug.log" {shape: rectangle}
-reviewLog: "Review provider\nAPI call trace" {shape: rectangle}
-
-failure -> errType
-errType -> checkCreds
-checkCreds -> fixCreds
-errType -> checkLock
-checkLock -> forceUnlock
-errType -> rmImport
-errType -> initUpgrade
-errType -> graphCmd
-errType -> refreshOnly
-errType -> enableDebug
-enableDebug -> reviewLog
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ## Workspace Issues
 

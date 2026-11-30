@@ -15,37 +15,8 @@ Dell Flex on Demand diagnostic commands: inspect the FoD license key file, verif
 </div>
 ![FOD — Diagnostics](../../../../../assets/storage-dell-fod-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-A: "FoD Key Issue" {shape: rectangle}
-B: "symlicense -sid SID list\nCheck current licenses" {shape: rectangle}
-C: "C" {shape: rectangle}
-D: "grep VENDOR_SN fod-key.lic\nCompare to array SN" {shape: rectangle}
-E: "symlicense preview\nDry-run install check" {shape: rectangle}
-F: "Check ExpiryDate in .lic\nCheck term renewal status" {shape: rectangle}
-G: "G" {shape: rectangle}
-H: "Contact Dell Licensing\nRequest key re-issue" {shape: rectangle}
-I: "Check firmware version\nsymcfg list -v grep firmware" {shape: rectangle}
-J: "J" {shape: rectangle}
-K: "Check firmware minimum\nand feature flag state" {shape: rectangle}
-L: "Contact Dell TAC\nwith symlicense output" {shape: rectangle}
-M: "Renew via Dell portal\nlicensing.dell.com" {shape: rectangle}
-N: "Open Dell SR\nsupport.dell.com — route to Licensing" {shape: rectangle}
-
-A -> B
-C -> D
-C -> E
-C -> F
-G -> H
-G -> I
-J -> K
-J -> L
-F -> M
-I -> L
-K -> L
-H -> N
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

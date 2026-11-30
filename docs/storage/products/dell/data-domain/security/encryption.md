@@ -56,9 +56,11 @@ Encryption Status:
     | Error | Fix |
     |---|---|
     | `encryption: command not found` | Verify you are logged into the Data Domain CLI (not the host shell) by running `sysconfig show` first. |
-    | `Error: Encryption cannot be enabled while replication is active` | Disable active replication jobs with `replication disable-all` before enabling encryption. |
+    | `Error: Encryption cannot be enabled while replication is active` | Stop and contact Dell Support. Don't turn off replication to clear this error. |
     | `Error: Encryption already enabled on this system` | Run `encryption status` to confirm the current state; re-enabling is not necessary. |
-**Critical:** Enabling encryption on a Data Domain that already contains data requires a full filesystem rebuild (`filesys destroy` followed by `filesys create`), which deletes all existing backup data. Always enable D@RE during initial setup before any data is written.
+
+!!! danger "Never destroy the file system to turn on encryption"
+    This page used to say that systems with existing data had to have their file system destroyed. **That would delete all the backups on the system.** Don't follow that advice. Before turning on encryption, ask Dell Support how it affects existing data on your exact DD OS version, and make sure the keys are backed up and can be recovered. This is a general safety rule, not a Dell procedure.
 
 ### Encryption Algorithm
 

@@ -434,82 +434,19 @@ Configuration restore replaces the current DD configuration with the saved snaps
 
 In a DR scenario where the primary DD is unavailable, backup data can be restored directly from the DR (destination) DD.
 
-### Failover Procedure
+### Before a Failover or Failback
 
-```bash
-# Step 1 — on the destination DD, break the replication context
-# This makes the destination MTree writable
-replication failover <context-id>
+!!! danger "Failback can overwrite backups made after the failover"
+    Once backups are written to the DR system, the original system no longer has the newest data. Replicating in the original direction can overwrite those newer backups. **Don't resync until they're protected and Dell Support has confirmed the direction.** Zero lag doesn't prove that the right copy was kept.
 
-# Step 2 — verify the MTree is accessible on the destination DD
-mtree list | grep <mtree-name>
-filesys status
+1. Contact your incident lead, backup team and Dell Support. Agree on who can approve the failover or failback.
+2. Make sure the original system can't accept new backups while the DR system is in use.
+3. List the backups that exist on only one system, and protect them before any replication change.
+4. Follow the Dell and backup software guides for your exact versions. Plan how to undo each step.
+5. Before relying on either copy, run a test restore. A successful sign-in or a connected client doesn't prove that the data can be restored.
 
-# Step 3 — redirect backup software to the destination DD
-# (update repository/storage unit configuration in backup application)
+*This is a general safety rule, not a Dell procedure. We don't have the Dell guide for this section yet, so follow the Dell guide for your exact DD OS version.*
 
-# Step 4 — validate backup software can read data
-ddboost show clients  # verify backup server connects successfully
-```
-
-
-```text title="Expected output"
-Replication context 'ctx-prod-mtree-01' failover initiated.
-Context state transitioned to STANDALONE.
-Replication link severed successfully.
-
-MTree Name                Status      Capacity      Used
-prod-mtree-01             Available   50.0 TB       32.5 TB
-
-Filesystem              Status      Used           Available
-/data/col1/mtree        mounted     32.5 TB        17.5 TB
-/data/col1/mtree/.meta  mounted     256 GB         244 GB
-
-Client Name             IP Address        Status      Last Connected
-backup-server-01       192.168.10.45     connected   2024-01-15 14:32:18
-backup-server-02       192.168.10.46     connected   2024-01-15 14:31:55
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Replication context 'ctx-prod-mtree-01' not found` | Verify the context ID exists with `replication show` and use the correct context identifier. |
-    | `Error: MTree 'prod-mtree-01' is still in replication mode and cannot be accessed` | Ensure the failover command completed successfully and check replication status with `replication show <context-id>`. |
-    | `Error: No clients connected to DDBoost` | Verify the backup server's network connectivity to the destination DD and confirm DDBoost credentials are configured correctly in the backup application. |
-### Failback After Primary Recovery
-
-```bash
-# Step 1 — re-establish replication in the original direction
-replication resync <context-id>
-
-# Step 2 — wait for resync to complete (lag = 0)
-replication show stats | grep lag
-replication status
-
-# Step 3 — redirect backup software back to the primary DD
-# Step 4 — confirm backup jobs succeed on the primary
-```
-
-
-```text title="Expected output"
-Replication resync initiated for context 1234567890abcdef
-Resync in progress...
-
-lag: 0 bytes
-status: IDLE
-replication_direction: primary -> secondary
-last_sync: 2024-01-15 14:32:18 UTC
-bytes_replicated: 2.847 TB
-replication_lag_time: 0 seconds
-connection_status: CONNECTED
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `replication resync: invalid context-id` | Verify the context ID with `replication show contexts` and use the correct hexadecimal identifier. |
-    | `replication show stats: command not found` | Confirm you are logged into the Data Domain management interface; use `ssh admin@<dd-ip>` and authenticate first. |
-    | `Replication lag is 1.2 GB and not decreasing` | Check network connectivity between primary and secondary with `network ping <secondary-ip>` and verify replication bandwidth limits are not throttled. |
 ---
 
 ## FastCopy — Efficient Intra-DD Data Movement

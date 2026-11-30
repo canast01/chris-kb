@@ -36,29 +36,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-D1: "D1" {shape: rectangle}
-R1: "EC2 Issues — SG and NACL check" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R2: "IAM Issues — bucket policy and BPA" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R3: "Storage Issues — RDS connectivity" {shape: rectangle}
-D4: "D4" {shape: rectangle}
-R4: "IAM Issues — execution role and concurrency" {shape: rectangle}
-D5: "D5" {shape: rectangle}
-R5: "Networking Issues — resource quota or policy" {shape: rectangle}
-R6: "Verify resolution" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-
-D1 -> R1
-D2 -> R2
-D3 -> R3
-D4 -> R4
-D5 -> R5
-R1 -> R6
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

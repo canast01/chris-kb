@@ -98,42 +98,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-D1: "D1" {shape: rectangle}
-R1: "See Symptom Table —\nCG suspended: expand journal volume" {shape: rectangle}
-R2: "See Symptom Table —\nSplitter offline: re-register splitter" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "See Symptom Table —\nHigh lag: check RPA performance and WAN" {shape: rectangle}
-R4: "See Physical Infrastructure —\nRPA virtual appliance: check ESXi host" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R5: "See Symptom Table —\nImage stuck: force release image access" {shape: rectangle}
-R6: "See Symptom Table —\nExpand journal volume before resuming" {shape: rectangle}
-D4: "D4" {shape: rectangle}
-R7: "See Commands —\nEnable image access via boxmgmt" {shape: rectangle}
-R8: "See Symptom Table —\nCG suspended: resolve before testing" {shape: rectangle}
-D5: "D5" {shape: rectangle}
-R9: "See Symptom Table —\nHigh lag: throttle or upgrade WAN link" {shape: rectangle}
-R10: "See Commands —\nGet compression stats and enable compression" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "B2" {shape: rectangle}
-B3: "B3" {shape: rectangle}
-B4: "B4" {shape: rectangle}
-B5: "B5" {shape: rectangle}
-
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-D3 -> R5
-D3 -> R6
-D4 -> R7
-D4 -> R8
-D5 -> R9
-D5 -> R10
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

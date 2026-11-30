@@ -192,40 +192,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-A1: "A1" {shape: rectangle}
-A2: "Fix network / firewall\nVerify management VLAN" {shape: rectangle}
-A3: "Check SNMP v3 creds\nRe-add switch in SANnav" {shape: rectangle}
-A4: "Switch Connectivity Issues" {shape: rectangle}
-B: "B" {shape: rectangle}
-B1: "Check SNMP poll schedule\nVerify SNMPv3 credentials match\nCheck event-engine.log" {shape: rectangle}
-B2: "Switch Connectivity Issues" {shape: rectangle}
-C: "C" {shape: rectangle}
-C1: "Check alert policy rule thresholds\nVerify SNMP trap destination\ntcpdump UDP 162" {shape: rectangle}
-C2: "Performance and UI Issues" {shape: rectangle}
-D: "D" {shape: rectangle}
-D1: "journalctl -u sannav\nCheck disk: df -h\nRestart SANnav service" {shape: rectangle}
-D2: "Performance and UI Issues" {shape: rectangle}
-E: "E" {shape: rectangle}
-E1: "ldapsearch bind test\nopenssl s_client LDAPS 636\nVerify service account not expired" {shape: rectangle}
-E2: "Auth and Login Issues" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-A: "A" {shape: rectangle}
-
-A1 -> A2
-A1 -> A3
-A3 -> A4
-B -> B1
-B1 -> B2
-C -> C1
-C1 -> C2
-D -> D1
-D1 -> D2
-E -> E1
-E1 -> E2
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

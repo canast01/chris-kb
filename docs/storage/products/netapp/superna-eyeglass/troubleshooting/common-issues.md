@@ -42,44 +42,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-S: "What is the symptom?" {shape: rectangle}
-A: "Configuration replication lag" {shape: rectangle}
-B: "SVM DR failover test failed" {shape: rectangle}
-C: "Audit event not captured" {shape: rectangle}
-D: "Eyeglass appliance unreachable" {shape: rectangle}
-E: "License expiry warning" {shape: rectangle}
-A1: "A1" {shape: rectangle}
-A2: "Re-register cluster credentials in Eyeglass — see\nCommon Issues Reference" {shape: rectangle}
-A3: "Check SyncIQ job status and network bandwidth\nbetween sites" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "Fix pre-check error; re-run DR runbook — see\nCommon Issues Reference" {shape: rectangle}
-B3: "Review Eyeglass task log and OneFS audit log for\nstep-level error" {shape: rectangle}
-C1: "C1" {shape: rectangle}
-C2: "Restart RAPA service on Eyeglass appliance" {shape: rectangle}
-C3: "Verify audit log connector configuration and OneFS\naudit settings" {shape: rectangle}
-D1: "D1" {shape: rectangle}
-D2: "Power on Eyeglass VM in vCenter — see Common\nIssues Reference" {shape: rectangle}
-D3: "Check management network and Eyeglass service\nstatus via console" {shape: rectangle}
-E1: "Log in to Superna portal and renew license; apply\nkey in Eyeglass UI" {shape: rectangle}
-
-S -> A
-S -> B
-S -> C
-S -> D
-S -> E
-A1 -> A2
-A1 -> A3
-B1 -> B2
-B1 -> B3
-C1 -> C2
-C1 -> C3
-D1 -> D2
-D1 -> D3
-E -> E1
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

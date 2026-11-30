@@ -45,47 +45,8 @@ activecluster_pod_out_of_sync_paused -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-S: "What is the symptom?" {shape: rectangle}
-A: "Host volume not visible" {shape: rectangle}
-B: "Drive failure / RAID rebuilding" {shape: rectangle}
-C: "Replication session behind" {shape: rectangle}
-D: "Alert storm from phone-home" {shape: rectangle}
-E: "Purity upgrade failed or hung" {shape: rectangle}
-A1: "A1" {shape: rectangle}
-A2: "Connect volume to host group — see Volume Not\nVisible on Host After Provisioning" {shape: rectangle}
-A3: "Check initiator registration and rescan HBA on host" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "P1 case immediately — do not pull drives — see\nDrive Failure and Rebuild" {shape: rectangle}
-B3: "Single drive — open P2 case; monitor rebuild with\npuredrive list" {shape: rectangle}
-C1: "C1" {shape: rectangle}
-C2: "Restore network path; pod resyncs automatically —\nsee ActiveCluster Pod Out of Sync" {shape: rectangle}
-C3: "Check mediator reachability and bandwidth saturation" {shape: rectangle}
-D1: "D1" {shape: rectangle}
-D2: "Address hardware or capacity alerts — see Array\nReporting High Latency" {shape: rectangle}
-D3: "Check Pure1 cloud connectivity and phone-home\nproxy settings" {shape: rectangle}
-E1: "E1" {shape: rectangle}
-E2: "Run purearray upgrade --check and resolve blockers\n— see Purity Upgrade Hangs or Fails" {shape: rectangle}
-E3: "Contact Pure Support if no progress after 30 minutes" {shape: rectangle}
-
-S -> A
-S -> B
-S -> C
-S -> D
-S -> E
-A1 -> A2
-A1 -> A3
-B1 -> B2
-B1 -> B3
-C1 -> C2
-C1 -> C3
-D1 -> D2
-D1 -> D3
-E1 -> E2
-E1 -> E3
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 
@@ -105,34 +66,8 @@ E1 -> E3
 - `purealert list` shows a drive failure alert with severity `error`
 - `puredrive list` shows a drive in `failed`, `recovering`, or `unhealthy` state
 
-```d2
-direction: right
-
-A: "purealert list shows\ndrive error alert" {shape: rectangle}
-B: "puredrive list\n(identify bay and state" {shape: rectangle}
-C: "Drive state?" {shape: rectangle}
-D: "Automatic rebuild in progress\nDo NOT pull the drive\nMonitor: puredrive list --progress" {shape: rectangle}
-E: "Second drive\nalso failed?" {shape: rectangle}
-F: "P1 case immediately\nDo NOT pull any drive\nAwait Pure Support guidance" {shape: rectangle}
-G: "Open P2 case\nSchedule drive replacement\nArray degraded but protected" {shape: rectangle}
-H: "Open P2 case — drive may fail soon\nMonitor closely\nPurity may proactively evict" {shape: rectangle}
-I: "Check physical seating\nOpen support case if drive present\nbut not detected" {shape: rectangle}
-J: "Rebuild complete\n(state = healthy" {shape: rectangle}
-K: "Array back to full redundancy\nOpen case to schedule physical replacement" {shape: rectangle}
-L: "Open support case\nDo not manually intervene" {shape: rectangle}
-
-A -> B
-B -> C
-C -> D
-C -> E
-E -> F
-E -> G
-C -> H
-C -> I
-D -> J
-J -> K
-J -> L
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ### Diagnosis
 
@@ -481,34 +416,8 @@ oracle-pod                    UNAVAILABLE        203.0.113.42        5f8c9e2a-b4
 - `purealert list` shows replication error alert
 - Hosts at one site may be serving I/O on stale data
 
-```d2
-direction: right
-
-A: "purepod list shows\npod paused / unhealthy" {shape: rectangle}
-B: "Check inter-array\nreplication link\npurenetwork list" {shape: rectangle}
-C: "Replication\nlink up?" {shape: rectangle}
-D: "Restore network path\n(routing / VLAN / firewall" {shape: rectangle}
-E: "Check mediator\npurepod list --mediator" {shape: rectangle}
-F: "Mediator\nreachable?" {shape: rectangle}
-G: "Verify HTTPS outbound port 443\nto mediator IP from both arrays\nCheck proxy: purearray list --proxy" {shape: rectangle}
-H: "Note: replication continues\nwithout mediator if inter-array\nlink is healthy" {shape: rectangle}
-I: "Pod paused\non both arrays?" {shape: rectangle}
-J: "Do NOT force-promote\nwithout Pure Support\nContact Pure Support P1" {shape: rectangle}
-K: "Check replica-link state\npurepod replica-link list" {shape: rectangle}
-L: "Resume if manually paused\npurepod replica-link resume\n--remote array --remote-pod pod" {shape: rectangle}
-
-A -> B
-B -> C
-C -> D
-C -> E
-E -> F
-F -> G
-G -> H
-F -> I
-I -> J
-I -> K
-K -> L
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ### Diagnosis
 

@@ -14,40 +14,8 @@ CyberArk PAM diagnostic commands: check Vault, PVWA, CPM, and PSM Windows servic
 *Applies to: CyberArk PAM (Privilege Access Manager) — Vault, PVWA, CPM, PSM*
 </div>
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "Check PVWA IIS app pool\nGet-WebApplication PasswordVault" {shape: rectangle}
-D: "Check CPM service\nGet-Service CyberArk Central Policy Manager" {shape: rectangle}
-E: "Check PSM service\nGet-Service Cyber-Ark Privileged Session Manager" {shape: rectangle}
-F: "Test LDAPS port 636\nTest RADIUS port 1812" {shape: rectangle}
-G: "Test-NetConnection vault01 -Port 1858\nVault reachable?" {shape: rectangle}
-H: "Review pm.log\nFind rotation error code" {shape: rectangle}
-I: "Review PSMConsole.log\nFind session launch error" {shape: rectangle}
-J: "Check PVWA auth config\nAuth Methods in PVWA Admin" {shape: rectangle}
-K: "K" {shape: rectangle}
-L: "Check firewall rules\nbetween component and Vault" {shape: rectangle}
-M: "Collect component logs\nfor CyberArk support" {shape: rectangle}
-N: "Open CyberArk SR\nmy.cyberark.com" {shape: rectangle}
-A: "CyberArk issue reported" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-C -> G
-D -> H
-E -> I
-F -> J
-K -> L
-K -> M
-H -> M
-I -> M
-J -> M
-L -> M
-M -> N
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

@@ -40,43 +40,8 @@ known_issues -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-A1: "A1" {shape: rectangle}
-A2: "P1 incident: 1-hour SLA\nEmergency renewal via CA" {shape: rectangle}
-A3: "certutil -verify\nRenew via ADCS or ACME" {shape: rectangle}
-A4: "Expired Certificate Response" {shape: rectangle}
-B: "B" {shape: rectangle}
-B1: "openssl s_client check chain\nAdd intermediate cert to TLS config\nDistribute root CA via GPO" {shape: rectangle}
-B2: "Certificate Issue Triage Flow" {shape: rectangle}
-C1: "C1" {shape: rectangle}
-C2: "Check DNS/HTTP challenge\nVerify ACME client logs\nConfirm port 80/443 reachable" {shape: rectangle}
-C3: "certutil -pulse\nCheck CA service and CRL\nVerify template permissions" {shape: rectangle}
-C4: "Common ADCS Issues" {shape: rectangle}
-D: "D" {shape: rectangle}
-D1: "openssl x509 -text -in cert.pem\nCompare SAN list to hostname\nRequest new cert with correct SANs" {shape: rectangle}
-D2: "Certificate Issue Triage Flow" {shape: rectangle}
-E: "E" {shape: rectangle}
-E1: "openssl verify cert against key\nIf mismatch: re-issue cert\nor restore correct private key" {shape: rectangle}
-E2: "Expired Certificate Response" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-A: "A" {shape: rectangle}
-C: "C" {shape: rectangle}
-
-A1 -> A2
-A1 -> A3
-A3 -> A4
-B -> B1
-B1 -> B2
-C1 -> C2
-C1 -> C3
-C3 -> C4
-D -> D1
-D1 -> D2
-E -> E1
-E1 -> E2
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 
@@ -92,34 +57,8 @@ E1 -> E2
 
 ## Certificate Issue Triage Flow
 
-```d2
-direction: right
-
-issue: "Certificate error reported\n(TLS failure / untrusted / expired" {shape: rectangle}
-checkExpiry: "Is the certificate\nexpired?" {shape: rectangle}
-expiredPath: "Emergency renewal\n(P1 if external — 1 hour SLA" {shape: rectangle}
-checkChain: "Chain validation\nfails?" {shape: rectangle}
-chainFix: "Intermediate not sent by server\nAdd intermediate to TLS config\nopenssl verify to confirm" {shape: rectangle}
-checkTrust: "Root CA trusted\nby client?" {shape: rectangle}
-addRoot: "Distribute root CA cert\nvia GPO / system trust store" {shape: rectangle}
-checkRevoke: "Certificate\nrevoked?" {shape: rectangle}
-replaceRevoked: "Replace with new cert\nIssue on clean host" {shape: rectangle}
-checkSAN: "CN / SAN matches\nhostname?" {shape: rectangle}
-newCert: "Request new cert with\ncorrect CN and SANs" {shape: rectangle}
-deepDiag: "Further diagnostics:\nopenssl s_client full output\ncertutil -verify -urlfetch" {shape: rectangle}
-
-issue -> checkExpiry
-checkExpiry -> expiredPath
-checkExpiry -> checkChain
-checkChain -> chainFix
-checkChain -> checkTrust
-checkTrust -> addRoot
-checkTrust -> checkRevoke
-checkRevoke -> replaceRevoked
-checkRevoke -> checkSAN
-checkSAN -> newCert
-checkSAN -> deepDiag
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ## Common checks
 

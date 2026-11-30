@@ -44,45 +44,8 @@ ldap_ad_login_failure -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-S: "What is the symptom?" {shape: rectangle}
-B1: "Data source red / collection failed" {shape: rectangle}
-B2: "No flows in Flow Map" {shape: rectangle}
-B3: "Path analysis shows no path" {shape: rectangle}
-B4: "Physical device not discovered" {shape: rectangle}
-B5: "Collector offline in UI" {shape: rectangle}
-B6: "LDAP login failure" {shape: rectangle}
-D1: "D1" {shape: rectangle}
-R1: "Fix API Connectivity · Update Credentials · Re-\naccept Cert" {shape: rectangle}
-R2: "Check Service Account Lock · Run Test Connection" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "Set IPFIX Target to Collector IP · Enable on vDS" {shape: rectangle}
-R4: "Check UDP 2055 Firewall · Review proxy.log" {shape: rectangle}
-R5: "Verify All Source Devices Discovered · Check NSX\nData Source" {shape: rectangle}
-R6: "Add Device via SNMP · Verify Credentials · Check\nCollector Reachability" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R7: "Power on Collector VM" {shape: rectangle}
-R8: "Restart ni-collector service · Re-register in UI" {shape: rectangle}
-R9: "Test LDAP Bind DN · Check LDAPS Cert · Use LDAP\nBrowser Tool" {shape: rectangle}
-
-S -> B1
-S -> B2
-S -> B3
-S -> B4
-S -> B5
-S -> B6
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-B3 -> R5
-B4 -> R6
-D3 -> R7
-D3 -> R8
-B6 -> R9
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

@@ -45,40 +45,8 @@ principal_switch_changed_unexpectedl -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-A: "A" {shape: rectangle}
-A1: "Check fabricshow · islshow\nVerify domain ID conflict\nCheck SFP and cable" {shape: rectangle}
-A2: "Fabric Segmentation" {shape: rectangle}
-B: "B" {shape: rectangle}
-B1: "porttest suspect port\nCheck sfpshow Rx/Tx power\nRe-seat SFP and cable" {shape: rectangle}
-B2: "Port Flapping / High Error Counts" {shape: rectangle}
-C1: "C1" {shape: rectangle}
-C2: "Check HBA login · portlogshow\nVerify cable and SFP" {shape: rectangle}
-C3: "zoneshow · cfgshow\nVerify zone and alias WWPN" {shape: rectangle}
-C4: "Host Cannot See Storage" {shape: rectangle}
-D: "D" {shape: rectangle}
-D1: "mapsdb --show\nIdentify rule: CRC · ITW · BB zero" {shape: rectangle}
-D2: "MAPS Alert Firing" {shape: rectangle}
-E: "E" {shape: rectangle}
-E1: "bottleneckmon --show\nporterrshow disc_c3\nIdentify slow-drain port" {shape: rectangle}
-E2: "Slow Drain Device Detection" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-C: "C" {shape: rectangle}
-
-A -> A1
-A1 -> A2
-B -> B1
-B1 -> B2
-C1 -> C2
-C1 -> C3
-C3 -> C4
-D -> D1
-D1 -> D2
-E -> E1
-E1 -> E2
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 
@@ -94,44 +62,8 @@ E1 -> E2
 
 ## Incident Triage Decision Tree
 
-```d2
-direction: right
-
-incident: "Incident Reported" {shape: rectangle}
-baseline: "Fast baseline:\nswitchstatusshow · switchshow\nfabricshow · islshow · porterrshow" {shape: rectangle}
-healthy: "switchstatusshow\nHEALTHY?" {shape: rectangle}
-hwCheck: "sensorshow · fanshow · psshow\nEnvironmental failure?" {shape: rectangle}
-hwAction: "Replace fan / PSU\nEscalate to Broadcom TAC" {shape: rectangle}
-portFaulty: "porttest suspect port\nHW fault?" {shape: rectangle}
-hostSee: "Host sees storage?" {shape: rectangle}
-nsCheck: "nsshow — HBA in name server?" {shape: rectangle}
-flogiCheck: "portlogshow — FLOGI events?\nCheck cable · SFP · HBA driver" {shape: rectangle}
-zoneCheck: "zoneshow — WWPN in active zone?" {shape: rectangle}
-addZone: "Create/fix zone\ncfgenable · cfgsave" {shape: rectangle}
-arrayMask: "Check array-side LUN masking\n(Pure / PowerMax / ONTAP" {shape: rectangle}
-errCheck: "porterrshow\nHigh error counters?" {shape: rectangle}
-sfpCheck: "sfpshow — SFP optical levels\nReplace SFP first" {shape: rectangle}
-maps: "mapsdb --show\nActive MAPS alerts?" {shape: rectangle}
-slowDrain: "bottleneckmon --show\nDisable slow drain port" {shape: rectangle}
-islAdd: "Add ISL capacity\ncheck trunk group" {shape: rectangle}
-
-incident -> baseline
-baseline -> healthy
-healthy -> hwCheck
-hwCheck -> hwAction
-hwCheck -> portFaulty
-healthy -> hostSee
-hostSee -> nsCheck
-nsCheck -> flogiCheck
-nsCheck -> zoneCheck
-zoneCheck -> addZone
-zoneCheck -> arrayMask
-hostSee -> errCheck
-errCheck -> sfpCheck
-errCheck -> maps
-maps -> slowDrain
-maps -> islAdd
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 **Resolution steps:**
 

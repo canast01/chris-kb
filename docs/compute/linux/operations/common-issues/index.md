@@ -59,23 +59,8 @@ disk_full_emergency -> resolution
 4. **What is the resource state?** — CPU, memory, disk, network
 5. **Which services/processes are involved?** — systemctl, ps, journalctl
 
-```d2
-direction: right
-
-alert: "Alert / Issue Reported" {shape: rectangle}
-reachable: "reachable" {shape: rectangle}
-changed: "changed" {shape: rectangle}
-resources: "resources" {shape: rectangle}
-services: "services" {shape: rectangle}
-resolve: "Identify root cause\nand resolve" {shape: rectangle}
-escalate: "Escalate to\nvendor / L3" {shape: rectangle}
-hardware: "hardware" {shape: rectangle}
-
-alert -> reachable
-changed -> resources
-resources -> services
-services -> resolve
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ## High Disk I/O or Latency
 

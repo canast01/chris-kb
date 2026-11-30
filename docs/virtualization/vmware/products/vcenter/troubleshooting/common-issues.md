@@ -80,42 +80,8 @@ Output varies by environment and build; see https://knowledge.broadcom.com/exter
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-S: "What is the symptom?" {shape: rectangle}
-A: "Can" {shape: rectangle}
-B: "ESXi host disconnected" {shape: rectangle}
-C: "Certificate or SSO error" {shape: rectangle}
-D: "Service crashed / alarm" {shape: rectangle}
-E: "Upgrade failed" {shape: rectangle}
-A2: "A2" {shape: rectangle}
-A3: "Power on VCSA — check host it runs on" {shape: rectangle}
-A4: "→ Services Not Starting section" {shape: rectangle}
-A5: "A5" {shape: rectangle}
-A6: "→ Certificate Errors section" {shape: rectangle}
-A7: "→ SSO / Auth Failures section" {shape: rectangle}
-A8: "→ VAMI Inaccessible section" {shape: rectangle}
-B1: "→ ESXi Host Disconnected section" {shape: rectangle}
-D1: "→ Alarms and Events section" {shape: rectangle}
-E1: "→ vCenter Upgrade Failures section" {shape: rectangle}
-A1: "A1" {shape: rectangle}
-
-S -> A
-S -> B
-S -> C
-S -> D
-S -> E
-A2 -> A3
-A2 -> A4
-A5 -> A6
-A5 -> A7
-A5 -> A8
-B -> B1
-C -> A6
-D -> D1
-E -> E1
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

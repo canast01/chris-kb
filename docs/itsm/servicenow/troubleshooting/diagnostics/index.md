@@ -14,50 +14,8 @@ ServiceNow diagnostic tools: check instance health and thread state via stats.do
 *Applies to: ServiceNow Washington / Xanadu*
 </div>
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "stats.do — check thread count and queue depth\nthread_monitor.do — look for blocked threads" {shape: rectangle}
-D: "DB Activity Monitor for live queries\nSlow Queries log for historical > 10 sec" {shape: rectangle}
-E: "ECC Queue in UI for error state messages\nMID server: tail agent0.log.0" {shape: rectangle}
-F: "System Logs > All — filter by source and time\nSession Debug for per-session BR trace" {shape: rectangle}
-G: "System Diagnostics for self-test suite\nCheck failed scheduler jobs: sysauto table" {shape: rectangle}
-H: "Background Script diagnostic snapshot\nSystem Diagnostics > Diagnostics self-test" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "Identify blocking transaction and table\nDisable offending Business Rule if causing lock" {shape: rectangle}
-K: "Scale check: contact ServiceNow support for node\ncapacity\nIdentify runaway scheduled job or report" {shape: rectangle}
-L: "Identify slow query table and condition\nRequest index via HI portal for cloud instances" {shape: rectangle}
-M: "Check MID server connectivity to instance\nVerify MID server credentials: test connection in UI" {shape: rectangle}
-N: "Session Debug: enable SQL and BR trace\nReproduce issue and check session debug log" {shape: rectangle}
-O: "Sysauto table: filter state=error\nWorkflow Contexts for stuck workflows" {shape: rectangle}
-P: "Run Background Script snapshot\nCapture stats.do output and attach to ticket" {shape: rectangle}
-Q: "Collect stats.do screenshot + thread_monitor + log\nexcerpt\nOpen ServiceNow HI support ticket" {shape: rectangle}
-R: "Provide: instance name, version, affected node\nRepro steps, log excerpts, stats.do screenshot" {shape: rectangle}
-A: "ServiceNow Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-B -> H
-I -> J
-I -> K
-D -> L
-E -> M
-F -> N
-G -> O
-H -> P
-J -> Q
-K -> Q
-L -> Q
-M -> Q
-N -> Q
-O -> Q
-P -> Q
-Q -> R
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

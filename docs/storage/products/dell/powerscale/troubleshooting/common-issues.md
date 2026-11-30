@@ -37,42 +37,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-D1: "D1" {shape: rectangle}
-R1: "See Incident Triage —\nSMARTFAIL: do not remove manually" {shape: rectangle}
-R2: "See Quick Reference —\nHigh per-node CPU or latency spike" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "See Quick Reference —\nSMB access denied despite correct perms" {shape: rectangle}
-R4: "See Quick Reference —\nSMB access denied: time skew issue" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R5: "See Quick Reference —\nNFS stale file handle or permission denied" {shape: rectangle}
-R6: "See Incident Triage —\nCheck isi auth and share ACL" {shape: rectangle}
-D4: "D4" {shape: rectangle}
-R7: "See Quick Reference —\nWrite failure on quota directory" {shape: rectangle}
-R8: "See Quick Reference —\nCluster capacity unexpectedly full" {shape: rectangle}
-D5: "D5" {shape: rectangle}
-R9: "See Quick Reference —\nSyncIQ policy stuck in running or failed" {shape: rectangle}
-R10: "See Incident Triage —\nCheck target cluster quota and capacity" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "B2" {shape: rectangle}
-B3: "B3" {shape: rectangle}
-B4: "B4" {shape: rectangle}
-B5: "B5" {shape: rectangle}
-
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-D3 -> R5
-D3 -> R6
-D4 -> R7
-D4 -> R8
-D5 -> R9
-D5 -> R10
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 
@@ -101,45 +67,10 @@ D5 -> R10
 
 ## Incident Triage
 
-```d2
-direction: right
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
-A: "Client reports NFS/SMB error\nor node unreachable" {shape: rectangle}
-B: "isi status\nisi event list --limit 20" {shape: rectangle}
-C: "SMARTFAIL\nor DOWN node?" {shape: rectangle}
-D: "Monitor Restripe\nDo NOT manually remove\nOpen Dell support case" {shape: rectangle}
-E: "Write failure\non quota directory?" {shape: rectangle}
-F: "isi quota quotas list\nRaise hard limit or free space" {shape: rectangle}
-G: "SmartConnect DNS\nnot resolving?" {shape: rectangle}
-H: "Verify NS delegation\nisi network pools list\nnslookup SmartConnect zone" {shape: rectangle}
-I: "NFS stale file\nhandle?" {shape: rectangle}
-J: "Remount from client\nUse SmartConnect DNS name\nnot a node IP" {shape: rectangle}
-K: "SMB access denied\ndespite correct perms?" {shape: rectangle}
-L: "isi auth users view\nCheck AD provider join\nReview share + dir ACL" {shape: rectangle}
-M: "isi statistics query current\nisi job list\nCapacity or performance path" {shape: rectangle}
-Z: "Escalate if unresolved" {shape: rectangle}
-
-A -> B
-B -> C
-C -> D
-C -> E
-E -> F
-E -> G
-G -> H
-G -> I
-I -> J
-I -> K
-K -> L
-K -> M
-D -> F
-F -> H
-H -> J
-J -> L
-L -> M
-M -> Z
-```
-
-When clients report NFS/SMB errors, SyncIQ failures, or a node is unreachable, work through this sequence first.
+When clients report NFS/SMB errors, SyncIQ failures, or a node is unreachable, contact your incident lead and Dell Support first. Don't delay that call to work through the checks below.
 
 - [ ] Run `isi status` immediately — confirm which nodes and drives are in a fault state; note SMARTFAIL nodes, DOWN nodes, and drive error counts
 - [ ] Run `isi event list --limit 20` — find CRITICAL or ERROR events timestamped near the start of the incident; note the event code and description

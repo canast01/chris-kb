@@ -245,44 +245,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-S: "What is the symptom?" {shape: rectangle}
-A: "VM cannot reach\nanother VM" {shape: rectangle}
-B: "North-south broken\n/ BGP down" {shape: rectangle}
-C: "Transport node\nconfig failed" {shape: rectangle}
-D: "NSX Manager\nunreachable" {shape: rectangle}
-A1: "Run Traceflow in NSX UI\nbetween source and dest" {shape: rectangle}
-A2: "A2" {shape: rectangle}
-A3: "→ DFW Rules section\ncheck applied policy" {shape: rectangle}
-A4: "→ Segment Config section\ncheck port binding" {shape: rectangle}
-A5: "→ Routing section\ncheck route tables" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "→ Edge Failure section\ncheck HA and BFD" {shape: rectangle}
-B3: "B3" {shape: rectangle}
-B4: "→ BGP section\ncheck AS, timers, upstream" {shape: rectangle}
-B5: "Check T0 static routes\nand route redistribution" {shape: rectangle}
-C1: "→ Transport Node section\ncheck VIBs and TEP IP" {shape: rectangle}
-D1: "D1" {shape: rectangle}
-D2: "→ Manager Cluster section" {shape: rectangle}
-D3: "Check API gateway\nand LB VIP" {shape: rectangle}
-
-S -> A
-S -> B
-S -> C
-S -> D
-A -> A1
-A2 -> A3
-A2 -> A4
-A2 -> A5
-B1 -> B2
-B3 -> B4
-B3 -> B5
-C -> C1
-D1 -> D2
-D1 -> D3
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

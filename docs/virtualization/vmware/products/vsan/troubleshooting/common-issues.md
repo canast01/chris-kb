@@ -51,42 +51,14 @@ Host 3 ──── data copy 3
 esxcli vsan debug resync summary get
 # Wait until bytesToSync = 0
 ```
-```d2
-direction: right
 
-alert: "Object degraded or absent\n(vSAN health alarm" {shape: rectangle}
-checkHost: "checkHost" {shape: rectangle}
-restoreHost: "Restore host connectivity\nor power on host" {shape: rectangle}
-waitResync: "Wait for vSAN resync\n(clomRepairDelay = 60 min default" {shape: rectangle}
-checkDisk: "checkDisk" {shape: rectangle}
-diskReplace: "Proceed to disk replacement\n(Procedures → Disk Groups" {shape: rectangle}
-checkNet: "checkNet" {shape: rectangle}
-fixNet: "Fix network:\nMTU, VLAN, NIC, switch port" {shape: rectangle}
-monResync: "Monitor:\nesxcli vsan debug resync summary get" {shape: rectangle}
-checkResync: "checkResync" {shape: rectangle}
-resolved: "Objects healthy" {shape: rectangle}
-checkCap: "checkCap" {shape: rectangle}
-freeCap: "Free capacity:\nremove snapshots,\nlower FTT temporarily" {shape: rectangle}
-escalate: "Escalate to VMware Support\nwith state capture bundle" {shape: rectangle}
-
-alert -> checkHost
-checkHost -> restoreHost
-restoreHost -> waitResync
-checkHost -> checkDisk
-checkDisk -> diskReplace
-diskReplace -> waitResync
-checkDisk -> checkNet
-checkNet -> fixNet
-fixNet -> waitResync
-checkNet -> waitResync
-waitResync -> monResync
-monResync -> checkResync
-checkResync -> resolved
-checkResync -> checkCap
-checkCap -> freeCap
-freeCap -> monResync
-checkCap -> escalate
+```text
+Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 ```
+
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
+
 ```bash
 # Find degraded/absent objects
 esxcli vsan debug object list | grep -v "Healthy"
@@ -178,40 +150,14 @@ esxcli software vib list | grep -i <controller-vendor>
 # VMkernel log — disk errors
 grep -i "scsi\|disk\|naa" /var/log/vmkernel.log | grep -i "error\|fail" | tail -30
 ```
-```d2
-direction: right
 
-highLat: "High vSAN latency detected\n(> 10 ms read / > 20 ms write" {shape: rectangle}
-checkNet: "checkNet" {shape: rectangle}
-fixMTU: "Fix MTU end-to-end\n(switch, vDS, vmk adapter = 9000" {shape: rectangle}
-resolved: "Latency normal" {shape: rectangle}
-checkResync: "checkResync" {shape: rectangle}
-throttle: "Throttle resync during\nbusiness hours:\nesxcli vsan resync\nthrottle set --level 500" {shape: rectangle}
-checkCap: "checkCap" {shape: rectangle}
-freeCap: "Free capacity:\ndelete snapshots,\nexpand cluster" {shape: rectangle}
-checkDisk: "checkDisk" {shape: rectangle}
-replaceDisk: "Replace failed\nhardware" {shape: rectangle}
-checkCPU: "checkCPU" {shape: rectangle}
-vMotion: "vMotion high-IOPS\nVMs to less-loaded hosts" {shape: rectangle}
-openCase: "Escalate to VMware\nSupport" {shape: rectangle}
-
-highLat -> checkNet
-checkNet -> fixMTU
-fixMTU -> resolved
-checkNet -> checkResync
-checkResync -> throttle
-throttle -> resolved
-checkResync -> checkCap
-checkCap -> freeCap
-freeCap -> resolved
-checkCap -> checkDisk
-checkDisk -> replaceDisk
-replaceDisk -> resolved
-checkDisk -> checkCPU
-checkCPU -> vMotion
-vMotion -> resolved
-checkCPU -> openCase
+```text
+Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 ```
+
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
+
 ```bash
 # Per-disk vSAN detail (health, congestion); per-disk IOPS/latency come from
 # the vSAN performance service (vSphere Client or PowerCLI Get-VsanStat)
@@ -319,41 +265,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-S: "What triggered the alert?" {shape: rectangle}
-A: "Object DEGRADED\nor ABSENT" {shape: rectangle}
-B: "Capacity alarm\n≥ 70 / 80%" {shape: rectangle}
-C: "Skyline Health\ncheck failing" {shape: rectangle}
-D: "Resync stuck\nor very slow" {shape: rectangle}
-E: "VM storage\npolicy non-compliant" {shape: rectangle}
-A1: "A1" {shape: rectangle}
-A2: "Restore host first\n— wait for rebuild\n→ Object Health section" {shape: rectangle}
-A3: "A3" {shape: rectangle}
-A4: "Replace disk\n→ Disk Group Failure section" {shape: rectangle}
-A5: "Check network\npartition / witness" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "Clean snapshots\ncheck dedup savings\n→ Capacity section" {shape: rectangle}
-B3: "Escalate immediately\nStorage vMotion or\nadd capacity" {shape: rectangle}
-C1: "Identify specific\nfailing check\n→ Health Checks section" {shape: rectangle}
-D1: "Check resync throttle\nand available bandwidth\n→ Resync section" {shape: rectangle}
-E1: "Run policy compliance\ncheck + remediate\n→ Policy Compliance section" {shape: rectangle}
-
-S -> A
-S -> B
-S -> C
-S -> D
-S -> E
-A1 -> A2
-A3 -> A4
-A3 -> A5
-B1 -> B2
-B1 -> B3
-C -> C1
-D -> D1
-E -> E1
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

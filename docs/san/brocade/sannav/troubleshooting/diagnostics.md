@@ -15,53 +15,8 @@ SANnav diagnostic commands: check service health with sannavcc and journalctl, t
 </div>
 ![Brocade SANnav — Diagnostics](../../../../assets/san-brocade-sannav-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "Check services\nin sannavcc" {shape: rectangle}
-D: "grep switch-ip /opt/sannav/logs/discovery.log\nnc -zv switch-ip 443" {shape: rectangle}
-E: "Check services in sannavcc\nand free disk space" {shape: rectangle}
-F: "tcpdump -i eth0 udp port 162\nCheck SNMP trap reception" {shape: rectangle}
-G: "Check services\nin sannavcc" {shape: rectangle}
-H: "H" {shape: rectangle}
-I: "journalctl -u sannav --since 1h\nFind failing service" {shape: rectangle}
-J: "top + free -h\nCheck CPU and RAM" {shape: rectangle}
-K: "Test HTTPS port\nnc -zv switch-ip 443" {shape: rectangle}
-L: "L" {shape: rectangle}
-M: "Check switch credentials\nin SANnav Discover menu" {shape: rectangle}
-N: "Check network and firewall\nto switch management IP on HTTPS" {shape: rectangle}
-O: "df -h /opt/sannav/data\ndu -sh influxdb/ vs total" {shape: rectangle}
-P: "Reduce retention policy\nAdmin → System → Data Retention" {shape: rectangle}
-Q: "Q" {shape: rectangle}
-R: "Check switch SNMP config\nsnmpconfig --show snmpv3" {shape: rectangle}
-S: "Check trap source IP\nmust match discovered switch IP" {shape: rectangle}
-T: "Collect support bundle\nSANnav GUI → Admin → Export Logs" {shape: rectangle}
-A: "SANnav Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-H -> I
-H -> J
-D -> K
-L -> M
-L -> N
-E -> O
-O -> P
-Q -> R
-Q -> S
-G -> I
-I -> T
-J -> T
-M -> T
-N -> T
-P -> T
-R -> T
-S -> T
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

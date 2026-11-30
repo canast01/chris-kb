@@ -43,29 +43,8 @@ kerberos_failures -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-D1: "D1" {shape: rectangle}
-R1: "Replication Errors" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R2: "Kerberos Failures" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R3: "Time Sync Issues" {shape: rectangle}
-D4: "D4" {shape: rectangle}
-R4: "Dcdiag Tests" {shape: rectangle}
-D5: "D5" {shape: rectangle}
-R5: "Event Log References" {shape: rectangle}
-R6: "Common Replication Error Codes" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-
-D1 -> R1
-D2 -> R2
-D3 -> R3
-D4 -> R4
-D5 -> R5
-R1 -> R6
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 
@@ -81,36 +60,8 @@ R1 -> R6
 
 ## AD Failure Triage Flowchart
 
-```d2
-direction: right
-
-symptom: "AD / authentication failure reported" {shape: rectangle}
-dnsCheck: "DNS resolving\nDC names correctly?" {shape: rectangle}
-fixDNS: "Fix DNS:\nnltest /dsregdns\nipconfig /flushdns\ndcdiag /test:dns" {shape: rectangle}
-timeCheck: "Time skew > 5 min\nbetween client and DC?" {shape: rectangle}
-fixTime: "Fix time:\nw32tm /resync /force\nCheck PDC Emulator NTP source" {shape: rectangle}
-kerbCheck: "Kerberos errors\n4768 / 4769 / 4771?" {shape: rectangle}
-kerbTriage: "Check SPNs: setspn -X -F\nPurge tickets: klist purge\nVerify Kerberos enc policy" {shape: rectangle}
-replCheck: "Replication errors\nin dcdiag / repadmin?" {shape: rectangle}
-replTriage: "repadmin /showrepl\nrepadmin /replsummary\nSee replication error codes" {shape: rectangle}
-servicesCheck: "Check DC services:\nNTDS / Netlogon / DNS / W32Time" {shape: rectangle}
-validate: "Validate — retest authentication" {shape: rectangle}
-
-symptom -> dnsCheck
-dnsCheck -> fixDNS
-dnsCheck -> timeCheck
-timeCheck -> fixTime
-timeCheck -> kerbCheck
-kerbCheck -> kerbTriage
-kerbCheck -> replCheck
-replCheck -> replTriage
-replCheck -> servicesCheck
-fixDNS -> validate
-fixTime -> validate
-kerbTriage -> validate
-replTriage -> validate
-servicesCheck -> validate
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ## Replication Errors
 

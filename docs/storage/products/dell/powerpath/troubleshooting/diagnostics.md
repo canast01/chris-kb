@@ -15,42 +15,8 @@ PowerPath diagnostic commands: check path state and count with <code>powermt dis
 </div>
 ![PowerPath — Diagnostics](../../../../../assets/storage-dell-powerpath-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-A: "PowerPath issue or path loss" {shape: rectangle}
-B: "powermt display dev=all\nCount dead vs alive paths" {shape: rectangle}
-C: "C" {shape: rectangle}
-D: "powermt check_registration\nConfirm license valid and current" {shape: rectangle}
-E: "powermt display ports class=all\nIdentify HBA ports with dead paths" {shape: rectangle}
-F: "F" {shape: rectangle}
-G: "lsmod  grep emcpower: kern log\nSystemctl status PowerPath: service" {shape: rectangle}
-H: "Check fabric layer\nBrocade nsshow: initiator visible?\nCisco: show fcns database" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "Reinstall or reload emcp module\nCheck kernel version compatibility\nmodinfo emcp | grep version" {shape: rectangle}
-K: "/sys/class/fc_host: port state\nCheck link_failure_count value" {shape: rectangle}
-L: "L" {shape: rectangle}
-M: "Check FC zone configuration\nZone must contain initiator WWN\nCheck portlogshow for FLOGI events" {shape: rectangle}
-N: "Check array side\nConfirm FA port is Online\nConfirm host WWN is registered" {shape: rectangle}
-O: "powermt restore\nVerify: powermt display dev=all" {shape: rectangle}
-P: "Collect support bundle\nSee Step 6 for collection script\nOpen Dell support case" {shape: rectangle}
-
-A -> B
-C -> D
-C -> E
-F -> G
-F -> H
-I -> J
-I -> K
-L -> M
-L -> N
-J -> O
-K -> O
-M -> O
-N -> O
-D -> O
-O -> P
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

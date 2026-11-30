@@ -14,58 +14,8 @@ AWS diagnostic commands: confirm account and role identity with aws sts, query C
 *Applies to: AWS CLI v2 · all regions*
 </div>
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "CloudTrail lookup-events --lookup-attributes\nFilter by resource type or time window" {shape: rectangle}
-D: "VPC Reachability Analyzer\nCheck SG rules and NACL for REJECT" {shape: rectangle}
-E: "aws iam simulate-principal-policy\nFind which policy statement denies the action" {shape: rectangle}
-F: "aws ec2 describe-instance-status\nCheck system and instance status checks" {shape: rectangle}
-G: "CloudWatch metrics: CPUUtilization / DBConnections\nCheck enhanced monitoring and slow query log" {shape: rectangle}
-H: "aws logs tail /aws/lambda/function\nCheck throttling CloudWatch metric" {shape: rectangle}
-I: "kubectl get nodes -o wide\nkubectl get pods -A --field-\nselector=status.phase!=Running" {shape: rectangle}
-J: "aws cloudformation describe-stack-events\nRead ResourceStatusReason column" {shape: rectangle}
-K: "aws cloudtrail lookup-events --max-items 50\nFilter for ErrorCode or specific resource" {shape: rectangle}
-L: "L" {shape: rectangle}
-M: "Identify SG rule or NACL blocking port\nCheck SG for source IP / CIDR" {shape: rectangle}
-N: "Check route table: aws ec2 describe-route-tables\nCheck internet gateway and NAT gateway" {shape: rectangle}
-O: "simulate-principal-policy output: implicitDeny or\nexplicitDeny\nImplicit = no allow; Explicit = Deny statement present" {shape: rectangle}
-P: "aws ec2 get-console-output to read serial console\nConnect via SSM Session Manager if SSH fails" {shape: rectangle}
-Q: "Enable Performance Insights\nCheck slow query log /aws/rds/instance/id/slowquery" {shape: rectangle}
-R: "Check ReservedConcurrentExecutions limit\nReview function timeout vs actual execution time" {shape: rectangle}
-S: "kubectl describe node node-name\naws eks describe-nodegroup for health.issues" {shape: rectangle}
-T: "Review ROLLBACK events\nFix the specific resource that caused\nROLLBACK_IN_PROGRESS" {shape: rectangle}
-U: "Collect diagnostics for AWS Support\naws support create-case" {shape: rectangle}
-A: "AWS Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-B -> H
-B -> I
-B -> J
-C -> K
-L -> M
-L -> N
-E -> O
-F -> P
-G -> Q
-H -> R
-I -> S
-J -> T
-K -> U
-M -> U
-N -> U
-O -> U
-P -> U
-Q -> U
-R -> U
-S -> U
-T -> U
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

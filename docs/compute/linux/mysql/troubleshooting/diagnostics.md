@@ -15,52 +15,8 @@ MySQL diagnostic commands: read the error log, inspect active sessions with SHOW
 </div>
 ![MySQL / MariaDB — Diagnostics](../../../../assets/compute-linux-mysql-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "Check error log\ntail /var/log/mysqld.log" {shape: rectangle}
-D: "SHOW FULL PROCESSLIST\nFind State = waiting for lock" {shape: rectangle}
-E: "SHOW ENGINE INNODB STATUS\nCheck buffer pool hit rate" {shape: rectangle}
-F: "SHOW REPLICA STATUS\nCheck Last_IO_Error / Last_SQL_Error" {shape: rectangle}
-G: "Check binary log size\nls -lh /var/lib/mysql/mysql-bin.*" {shape: rectangle}
-H: "H" {shape: rectangle}
-I: "df -h and\ncheck binary log accumulation" {shape: rectangle}
-J: "innodb_force_recovery\nCheck MySQL recovery guide" {shape: rectangle}
-K: "ss -tulnp grep 3306\nKill or fix conflict" {shape: rectangle}
-L: "Information_schema.innodb_lock_waits\nFind blocking thread" {shape: rectangle}
-M: "KILL QUERY blocking_thread_id" {shape: rectangle}
-N: "N" {shape: rectangle}
-O: "Increase innodb_buffer_pool_size\nCheck for table scans" {shape: rectangle}
-P: "Enable slow query log\nRun pt-query-digest" {shape: rectangle}
-Q: "Q" {shape: rectangle}
-R: "SHOW REPLICA STATUS\nCheck error and fix position" {shape: rectangle}
-S: "Check replica host load\nand network bandwidth" {shape: rectangle}
-T: "Collect diag bundle\nfor escalation" {shape: rectangle}
-A: "MySQL Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-H -> I
-H -> J
-H -> K
-D -> L
-L -> M
-N -> O
-N -> P
-Q -> R
-Q -> S
-I -> T
-J -> T
-M -> T
-O -> T
-P -> T
-R -> T
-S -> T
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

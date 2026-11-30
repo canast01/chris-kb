@@ -16,50 +16,8 @@ EVS diagnostic commands: check AWS host and ENI state, inspect CloudTrail for AP
 </div>
 ![Amazon EVS — Diagnostics](../../../../assets/cloud-aws-evs-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "aws evs list-environment-hosts\naws ec2 describe-instance-status" {shape: rectangle}
-D: "aws ec2 describe-route-tables\nVPC Flow Logs for REJECT entries" {shape: rectangle}
-E: "NSX-T Traceflow for DFW path\nvSphere client ping / traceroute from VM" {shape: rectangle}
-F: "aws cloudtrail lookup-events\nEventSource=evs.amazonaws.com\nFilter for errorCode field" {shape: rectangle}
-G: "vCenter: vmon-cli -l / vpxd.log\nvSAN: vSphere UI Health plugin" {shape: rectangle}
-H: "HCX Manager UI: Interconnect status\nHCX Support > Download Log Bundle" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "aws ec2 describe-instances for i4i host IDs\nCheck ENI attachment: aws ec2 describe-network-\ninterfaces" {shape: rectangle}
-K: "Check VPC route tables and security groups\nVerify management ENI connectivity" {shape: rectangle}
-L: "aws logs start-query on evs-flow-logs group\nFilter REJECT entries by srcAddr and dstPort" {shape: rectangle}
-M: "NSX-T: nsxcli get alarms\nTraceflow in NSX UI: Plan > Traceflow" {shape: rectangle}
-N: "Parse CloudTrailEvent.errorCode from lookup-events\nCheck IAM policy for missing evs: permission" {shape: rectangle}
-O: "vc-support.sh for vCenter bundle\nPowerCLI: Get-VsanView for vSAN health" {shape: rectangle}
-P: "Check HCX Interconnect tunnel state in HCX UI\nSSH to HCX Manager: /opt/vmware/log/ for errors" {shape: rectangle}
-Q: "Collect all layer bundles\nOpen AWS and/or VMware SR" {shape: rectangle}
-R: "AWS case: account ID, environment ID, host IDs,\nCloudTrail event IDs\nVMware case: vSphere bundle, NSX-T bundle, SDDC\nManager bundle" {shape: rectangle}
-A: "EVS Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-B -> H
-I -> J
-I -> K
-D -> L
-E -> M
-F -> N
-G -> O
-H -> P
-J -> Q
-K -> Q
-L -> Q
-M -> Q
-N -> Q
-O -> Q
-P -> Q
-Q -> R
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

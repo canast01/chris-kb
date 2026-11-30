@@ -16,50 +16,8 @@ Aria Operations (vROps) diagnostic commands: check cluster service health with c
 </div>
 ![Aria Operations — Diagnostics](../../../../../assets/virtualization-vmware-aria-operations-troubleshooting-diagno.svg)
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "GET /suite-api/api/health\ncluster-mgmt-cli status" {shape: rectangle}
-D: "grep adapter-name /var/log/vmware/vcops/collector.log\nTest adapter from vROps UI → Administration → Adapters" {shape: rectangle}
-E: "GET /api/resources?page=0\nCompare count before and after last collection" {shape: rectangle}
-F: "GET /api/alerts?pageSize=10\nCheck analytics.log for alert engine errors" {shape: rectangle}
-G: "cluster-mgmt-cli status\nVAMI → Administration → Cluster Management" {shape: rectangle}
-H: "df -h /storage/db\nCheck analytics partition usage" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "journalctl -u vmware-vcops -n 100\nCheck disk space: df -h /storage/db" {shape: rectangle}
-K: "cluster-mgmt-cli status\nCheck replica node heartbeat" {shape: rectangle}
-L: "grep ERROR collector.log | tail -50\nCheck adapter credential or TLS error" {shape: rectangle}
-M: "Check adapter last collection time in vROps UI\nAdministration → Solutions → Adapter Instances" {shape: rectangle}
-N: "grep ERROR analytics.log | tail -50\nCheck for OOM: grep OutOfMemory analytics.log" {shape: rectangle}
-O: "Check NTP sync on all nodes\ntimedatectl; chronyc tracking" {shape: rectangle}
-P: "Check /storage/db partition\nVAMI → Administration → Disk Usage" {shape: rectangle}
-Q: "Collect vcops-support bundle\nvcops-support gen" {shape: rectangle}
-R: "Open VMware SR\nmysupport.vmware.com" {shape: rectangle}
-A: "Aria Operations Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-B -> H
-I -> J
-I -> K
-D -> L
-E -> M
-F -> N
-G -> O
-H -> P
-J -> Q
-K -> Q
-L -> Q
-M -> Q
-N -> Q
-O -> Q
-P -> Q
-Q -> R
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

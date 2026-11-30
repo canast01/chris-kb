@@ -14,52 +14,8 @@ Confluence diagnostic commands: check instance health via the /status endpoint, 
 *Applies to: Confluence Data Center / Cloud*
 </div>
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "Check JVM heap and GC logs\njstat gcutil + jmap histo" {shape: rectangle}
-D: "Capture heap dump\njmap dump and analyse with MAT" {shape: rectangle}
-E: "Capture thread dumps x3 10s apart\njstack -l CONF_PID" {shape: rectangle}
-F: "Check DB query log\npg_stat_activity for long-running queries" {shape: rectangle}
-G: "Check app log for exceptions\ngrep Exception atlassian-confluence.log" {shape: rectangle}
-H: "H" {shape: rectangle}
-I: "Tune G1GC, increase heap in setenv.sh\nReview cache size settings" {shape: rectangle}
-J: "Check DB query latency and slow macros\nEXPLAIN ANALYZE suspicious query" {shape: rectangle}
-K: "Identify top memory consumers in MAT\nLeak Suspects Report" {shape: rectangle}
-M: "Analyse thread states: BLOCKED count\nIdentify deadlock in jstack output" {shape: rectangle}
-N: "Identify blocking thread and lock owner\nDisable offending plugin or restart node" {shape: rectangle}
-O: "O" {shape: rectangle}
-P: "pg_cancel_backend or pg_terminate_backend\nAdd missing index via EXPLAIN ANALYZE" {shape: rectangle}
-Q: "Scale DB connection pool in confluence.cfg.xml\nCheck for connection leaks in app log" {shape: rectangle}
-R: "Match exception type to known issues\nor disable plugin and retest" {shape: rectangle}
-S: "Collect support.zip + thread dump + heap dump\nOpen Atlassian HI ticket" {shape: rectangle}
-L: "L" {shape: rectangle}
-T: "Provide: instance name, version, node, repro steps\nLog excerpts and support.zip attachment" {shape: rectangle}
-A: "Issue Reported" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-H -> I
-H -> J
-D -> K
-E -> M
-M -> N
-O -> P
-O -> Q
-G -> R
-I -> S
-J -> S
-L -> S
-N -> S
-P -> S
-Q -> S
-R -> S
-S -> T
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

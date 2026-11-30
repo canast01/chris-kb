@@ -48,42 +48,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-D1: "D1" {shape: rectangle}
-R1: "See Common Issues —\nDirector port I/O errors" {shape: rectangle}
-R2: "See Common Issues —\nHost cannot see LUN" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "See Common Issues —\nSRDF pair in Suspended state" {shape: rectangle}
-R4: "See Incident Triage —\nSRDF link check" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R5: "See Common Issues —\nSnapVX session count at 256" {shape: rectangle}
-R6: "See Incident Triage —\nEscalate to Dell TAC" {shape: rectangle}
-D4: "D4" {shape: rectangle}
-R7: "See Common Issues —\nPerformance SLO violations" {shape: rectangle}
-R8: "See Incident Triage —\nPerformance path" {shape: rectangle}
-D5: "D5" {shape: rectangle}
-R9: "See Common Issues —\nHost cannot see LUN after MV creation" {shape: rectangle}
-R10: "See Incident Triage —\nFabric zone check" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "B2" {shape: rectangle}
-B3: "B3" {shape: rectangle}
-B4: "B4" {shape: rectangle}
-B5: "B5" {shape: rectangle}
-
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-D3 -> R5
-D3 -> R6
-D4 -> R7
-D4 -> R8
-D5 -> R9
-D5 -> R10
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 
@@ -112,45 +78,10 @@ D5 -> R10
 
 ## Incident Triage
 
-When a host reports I/O errors, latency, or a LUN is inaccessible, work through this sequence before escalating.
+When a host reports I/O errors, latency, or a LUN is inaccessible, contact your incident lead and Dell Support first. Don't delay that call to work through the checks below.
 
-```d2
-direction: right
-
-SYMPTOM: "Host reports I/O error\nor LUN inaccessible" {shape: rectangle}
-UNI_ALERT: "Unisphere alerts\nin last 30 min?" {shape: rectangle}
-TRIAGE_ALERT: "Note component and severity\nProceed to relevant check below" {shape: rectangle}
-DIR_CHK: "symcfg show\nAll directors healthy?" {shape: rectangle}
-RAISE_P1: "Raise P1 Dell case\nCapture symcfg show\nCheck hardware LEDs" {shape: rectangle}
-SRDF_CHK: "symrdf list\nSRDF state normal?" {shape: rectangle}
-SRDF_FIX: "Check WAN link\nResume SRDF if safe\nMonitor resync" {shape: rectangle}
-DRIVE_CHK: "sympd list -failed\nFailed drive?" {shape: rectangle}
-DRIVE_FIX: "Check RAID parity\nCapture drive state\nRaise Dell hardware case" {shape: rectangle}
-PATH_CHK: "powermt display dev=all\nDead paths on host?" {shape: rectangle}
-PATH_FIX: "Check SAN fabric port\nCheck HBA / cable\nCheck port group config" {shape: rectangle}
-PERF_CHK: "symstat -type r2\nLatency spike?" {shape: rectangle}
-PERF_FIX: "Check cache WP%\nIdentify hot SGs\nReview FAST VP tier" {shape: rectangle}
-MASK_CHK: "symmask list logins\nHost sees LUN in MV?" {shape: rectangle}
-MASK_FIX: "Verify masking view\nCheck initiator WWN\nCheck fabric zone active" {shape: rectangle}
-ESCALATE: "Collect diagnostics bundle\nOpen Dell TAC case\nP1 if production impacted" {shape: rectangle}
-
-SYMPTOM -> UNI_ALERT
-UNI_ALERT -> TRIAGE_ALERT
-UNI_ALERT -> DIR_CHK
-TRIAGE_ALERT -> DIR_CHK
-DIR_CHK -> RAISE_P1
-DIR_CHK -> SRDF_CHK
-SRDF_CHK -> SRDF_FIX
-SRDF_CHK -> DRIVE_CHK
-DRIVE_CHK -> DRIVE_FIX
-DRIVE_CHK -> PATH_CHK
-PATH_CHK -> PATH_FIX
-PATH_CHK -> PERF_CHK
-PERF_CHK -> PERF_FIX
-PERF_CHK -> MASK_CHK
-MASK_CHK -> MASK_FIX
-MASK_CHK -> ESCALATE
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 - [ ] Check Unisphere Dashboard immediately for any active alerts flagged in the last 30 minutes — note alert severity and affected component
 - [ ] Run `symcfg -sid XXXX show` to confirm array directors and ports are all healthy; look for any director in a degraded or faulted state

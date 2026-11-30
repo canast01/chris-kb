@@ -1719,6 +1719,18 @@ for _p in all_md():
     if _m and '</div>' not in _m.group(1):
         warn(issues, f'{os.path.relpath(_p, DOCS)}: kb-summary box is never closed before the next heading -> add </div>')
 
+# Found 2026-11-30: a mass Mermaid-to-d2 update dropped labels, so flowchart questions
+# showed only their code ("B" or "checkDisk") while risky steps stayed. This can't see
+# missing arrows. Only problem-solving pages are checked until the others are repaired.
+_CODE_BOX = re.compile(r'^\s*([A-Z]\d?|[a-z]+[A-Z]\w*)\s*:\s*"?\1"?\s*(?:\{|$)', re.M)
+for _p in all_md():
+    _rel = os.path.relpath(_p, DOCS)
+    if not re.search(r'troubleshooting|common-issues|diagnostics|escalation|runbook|scenario', _rel):
+        continue
+    for _m in re.finditer(r'^[ ]*```d2[^\n]*\n(.*?)^[ ]*```', open(_p, encoding='utf-8').read(), re.M | re.S):
+        if _CODE_BOX.search(_m.group(1)):
+            warn(issues, f'{_rel}: d2 diagram box shows only its code -> the label was lost; remove or fix the diagram')
+
 
 # ── Check 72: stale public TLS certificate lifetime ──────────────────────────
 # Found 2026-11-25: pages stated the 397/398-day public TLS maximum as current.

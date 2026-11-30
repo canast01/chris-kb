@@ -46,29 +46,8 @@ ssh_access_denied -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-D1: "D1" {shape: rectangle}
-R1: "SSH Access Denied" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R2: "Disk Full — Emergency" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R3: "Service Not Starting" {shape: rectangle}
-D4: "D4" {shape: rectangle}
-R4: "High Disk I/O or Latency" {shape: rectangle}
-D5: "D5" {shape: rectangle}
-R5: "Network Connectivity Issues" {shape: rectangle}
-R6: "System Crash / Reboot Analysis" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-
-D1 -> R1
-D2 -> R2
-D3 -> R3
-D4 -> R4
-D5 -> R5
-R1 -> R6
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 
@@ -84,21 +63,8 @@ R1 -> R6
 
 ## Network Connectivity Triage
 
-```d2
-direction: right
-
-start: "Connectivity issue reported" {shape: oval}
-linkUp: "linkUp" {shape: rectangle}
-fwBlock: "fwBlock" {shape: rectangle}
-resolved: "Issue identified\nand resolved" {shape: rectangle}
-hasIP: "hasIP" {shape: rectangle}
-gwReach: "gwReach" {shape: rectangle}
-dnsOk: "dnsOk" {shape: rectangle}
-portOpen: "portOpen" {shape: rectangle}
-
-start -> linkUp
-fwBlock -> resolved
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ## High Disk I/O or Latency
 
@@ -334,20 +300,8 @@ type=AVC msg=audit(1705594816.445:8922): avc:  denied  { read } for  pid=2848 co
 ```
 ## SELinux / AppArmor MAC Flow
 
-```d2
-direction: right
-
-subject: "Subject\nProcess (e.g. httpd" {shape: rectangle}
-policyCheck: "Policy Check\nauditd · SELinux policy DB" {shape: rectangle}
-allow: "Allow\nAccess granted" {shape: rectangle}
-object: "Object\nFile · Socket · Port" {shape: rectangle}
-deny: "Deny\nAVC denial logged\n/var/log/audit/audit.log" {shape: rectangle}
-
-subject -> policyCheck
-policyCheck -> allow
-allow -> object
-policyCheck -> deny
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ## Disk Full — Emergency
 

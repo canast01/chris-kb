@@ -14,40 +14,8 @@ Commvault diagnostic commands: identify job failures with qlist, test client rea
 *Applies to: Commvault 11.44 LTS / 11.46 Innovation / Commvault Cloud*
 </div>
 
-```d2
-direction: right
-
-A: "Job Failure Alert" {shape: rectangle}
-B: "qlist job -j <id> -co r\nGet failure reason" {shape: rectangle}
-C: "C" {shape: rectangle}
-D: "qoperation checkready -c\nTest client readiness" {shape: rectangle}
-E: "Deduplication Engines view\nCheck DDB health + space" {shape: rectangle}
-F: "Check client credentials\nSubclient properties" {shape: rectangle}
-G: "Send Log Files\nCollect logs for support" {shape: rectangle}
-H: "H" {shape: rectangle}
-I: "Check firewall TCP 8400/8403\nCheck GxFWD service on client" {shape: rectangle}
-J: "Read clBackup.log\nOn client machine" {shape: rectangle}
-K: "K" {shape: rectangle}
-L: "Run Data Verification\non the DDB" {shape: rectangle}
-M: "Check MA disk space\ndf -h or Get-PSDrive" {shape: rectangle}
-N: "Open Commvault case\nsupport.commvault.com" {shape: rectangle}
-
-A -> B
-C -> D
-C -> E
-C -> F
-C -> G
-H -> I
-H -> J
-K -> L
-K -> M
-F -> G
-I -> G
-J -> G
-L -> G
-M -> G
-G -> N
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

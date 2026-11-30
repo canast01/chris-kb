@@ -83,42 +83,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-S: "What is the symptom?" {shape: rectangle}
-B1: "Upgrade task failed or stuck" {shape: rectangle}
-B2: "SOS pre-check failure" {shape: rectangle}
-B3: "Workload domain deploy error" {shape: rectangle}
-B4: "Certificate sync failure" {shape: rectangle}
-B5: "LCM task stuck" {shape: rectangle}
-B6: "SDDC Manager unreachable" {shape: rectangle}
-D1: "D1" {shape: rectangle}
-R1: "Resolve Pre-check Failures\n→ Upgrade and Compatibility Notes" {shape: rectangle}
-R2: "Retry Failed Step in SDDC Mgr\n→ Troubleshooting Workflow" {shape: rectangle}
-R3: "Check DNS · NTP · Credentials\n→ Common Failure Points" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R4: "Fix DNS A+PTR · Check HCL\n→ Common Failure Points" {shape: rectangle}
-R5: "Review SDDC Mgr Tasks\n→ Troubleshooting Workflow" {shape: rectangle}
-R6: "Renew Cert via SDDC Mgr UI\n→ Best Practices" {shape: rectangle}
-R7: "Check Task View · Restart Services\n→ Troubleshooting Workflow" {shape: rectangle}
-R8: "Check Postgres · Disk Space · Logs\n→ Troubleshooting Workflow" {shape: rectangle}
-
-S -> B1
-S -> B2
-S -> B3
-S -> B4
-S -> B5
-S -> B6
-D1 -> R1
-D1 -> R2
-B2 -> R3
-D2 -> R4
-D2 -> R5
-B4 -> R6
-B5 -> R7
-B6 -> R8
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

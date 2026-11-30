@@ -14,59 +14,8 @@ Certificate diagnostic commands: check expiry and SANs with openssl s_client, ve
 *Applies to: Linux (RHEL/Ubuntu) · Windows Server · OpenSSL 3.x · ADCS*
 </div>
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "openssl s_client -connect host:443 -showcerts\nRead: handshake failure, error code, chain presented" {shape: rectangle}
-D: "echo  openssl x509 -noout -dates\nCheck notAfter date" {shape: rectangle}
-E: "openssl x509 -in cert.pem -noout -text | grep -A5" {shape: rectangle}
-F: "openssl s_client -connect host:443 -showcerts\nCount BEGIN CERTIFICATE blocks in output" {shape: rectangle}
-G: "Get-ChildItem Cert:\LocalMachine\My\nTest-Certificate; certutil -verify" {shape: rectangle}
-H: "certutil -ping\nsc query certsvc" {shape: rectangle}
-I: "openssl s_client -connect host:443 -status\ngrep OCSP Response" {shape: rectangle}
-J: "J" {shape: rectangle}
-K: "Check if HTTPS app is actually serving plain HTTP\nTry: curl -v http://host:443" {shape: rectangle}
-L: "Check chain and root CA trust\nopenssl verify -CAfile ca-bundle.pem cert.pem" {shape: rectangle}
-M: "M" {shape: rectangle}
-N: "Replace certificate immediately\nRenew from CA; update on all servers" {shape: rectangle}
-O: "Plan rotation now\nSet calendar reminder" {shape: rectangle}
-P: "P" {shape: rectangle}
-Q: "Server not sending intermediate\nAdd intermediate to server TLS config" {shape: rectangle}
-R: "Check root CA in client trust store\nopenssl verify -CAfile root.pem -untrusted int.pem\ncert.pem" {shape: rectangle}
-S: "certutil -verify cert.cer\nCheck chain and revocation in output" {shape: rectangle}
-T: "Check ADCS event log\nEvent Viewer → Application → CertificationAuthority" {shape: rectangle}
-U: "Check CRL freshness\nopenssl crl -in IssuingCA.crl -inform DER -noout\n-text | grep Next Update" {shape: rectangle}
-V: "V" {shape: rectangle}
-A: "Certificate Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-B -> H
-B -> I
-J -> K
-J -> L
-J -> E
-M -> N
-M -> O
-P -> Q
-P -> R
-G -> S
-H -> T
-I -> U
-K -> V
-L -> V
-N -> V
-O -> V
-Q -> V
-R -> V
-S -> V
-T -> V
-U -> V
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

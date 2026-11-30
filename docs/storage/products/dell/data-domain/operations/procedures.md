@@ -466,43 +466,8 @@ System Statistics:
 
 ## Add a Replication Context (DD Boost)
 
-```bash
-# Add a DD Boost replication context from source MTree to target Data Domain
-replication add source ddboost://<source-dd>/data/col1/<source-mtree> \
-  destination ddboost://target-dd.example.com/data/col1/<target-mtree>
-
-# Initialise the context — seeds the initial copy to the DR system
-replication initialize ddboost://<source-dd>/data/col1/<source-mtree>
-
-# Monitor initialisation progress
-replication status
-```
-
-
-```text title="Expected output"
-Adding replication context...
-Source: ddboost://source-dd.example.com/data/col1/prod-mtree
-Destination: ddboost://target-dd.example.com/data/col1/prod-mtree
-Context added successfully. Context ID: ctx-7f2a9e1b
-
-Initializing replication context...
-Initialization started at 2024-01-15 14:32:18 UTC
-Estimated time to completion: 4h 22m
-Initial copy size: 2.3 TB
-
-Replication Status:
-Context ID          Source MTree              Status        Progress    Throughput
-ctx-7f2a9e1b       prod-mtree                INITIALIZING  34%         185 MB/s
-ctx-5d8c3f4a       backup-mtree              REPLICATING   100%        —
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid source path 'ddboost://<source-dd>/data/col1/<source-mtree>'` | Replace `<source-dd>`, `<source-mtree>`, and `<target-mtree>` with actual hostnames and MTree names (e.g., `ddboost://dd-prod-01.example.com/data/col1/mtree01`). |
-    | `Error: Connection refused to target-dd.example.com:3009` | Verify network connectivity and that DD Boost is enabled on the target Data Domain with `ddboost client show`. |
-    | `Error: Authentication failed for ddboost context` | Ensure DD Boost credentials are configured on the source system using `ddboost client config` with valid username and password. |
-Monitor with `replication show all` until the context reports `Normal` state. Initial seeding time depends on dataset size and WAN bandwidth.
+!!! warning "Steps removed: we couldn't verify these commands"
+    Choosing the wrong source, destination or direction can put existing backups at risk. Before you set up replication, confirm both systems, the direction, that nothing uses the destination, and that there's enough space. Then follow the Dell guide for your exact DD OS version. This is a general safety rule, not a Dell procedure.
 
 ## Configure NFS Export
 

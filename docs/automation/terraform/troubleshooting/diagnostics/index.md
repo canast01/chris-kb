@@ -14,42 +14,8 @@ Terraform diagnostic commands: enable TF_LOG trace logging, inspect plan output 
 *Applies to: Terraform CLI 1.x (checked against 1.17.2) / OpenTofu 1.x*
 </div>
 
-```d2
-direction: right
-
-A: "Terraform Error" {shape: rectangle}
-B: "terraform validate\nSyntax check" {shape: rectangle}
-C: "C" {shape: rectangle}
-D: "Fix HCL syntax\nterraform fmt -recursive" {shape: rectangle}
-E: "TF_LOG=DEBUG tf plan\nCapture full trace" {shape: rectangle}
-F: "F" {shape: rectangle}
-G: "Check env vars\nterraform providers" {shape: rectangle}
-H: "terraform state list\nInspect state" {shape: rectangle}
-I: "terraform init -reconfigure\nRe-init backend" {shape: rectangle}
-J: "terraform apply -refresh-only\nResync state to reality" {shape: rectangle}
-K: "K" {shape: rectangle}
-L: "Check: AWS_ACCESS_KEY_ID\nAZURE_CLIENT_SECRET etc" {shape: rectangle}
-M: "Check: ~/.aws/credentials\nor tf login status" {shape: rectangle}
-N: "terraform state show\ncompare to cloud console" {shape: rectangle}
-O: "Re-run terraform plan" {shape: rectangle}
-
-A -> B
-C -> D
-C -> E
-F -> G
-F -> H
-F -> I
-F -> J
-K -> L
-K -> M
-H -> N
-D -> O
-I -> O
-J -> O
-L -> O
-M -> O
-N -> O
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

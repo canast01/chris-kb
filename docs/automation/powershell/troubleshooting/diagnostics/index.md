@@ -14,41 +14,8 @@ PowerShell diagnostic techniques: inspect the $Error automatic variable for exce
 *Applies to: PowerShell 7.6 (LTS) and 7.7 · Windows PowerShell 5.1*
 </div>
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "Inspect \$Error[0" {shape: rectangle}
-D: "Enable transcript logging\nStart-Transcript -Path C:\Logs\trace.txt" {shape: rectangle}
-E: "E" {shape: rectangle}
-F: "Check module install, PATH, and execution policy\nImport-Module -Verbose to see search paths" {shape: rectangle}
-G: "Test-WSMan -ComputerName srv\nwinrm get winrm/config" {shape: rectangle}
-H: "Check permissions and credential delegation\nVerify CredSSP or Kerberos config" {shape: rectangle}
-I: "Set-PSDebug -Trace 2\nor Trace-Command for targeted subsystem" {shape: rectangle}
-J: "Resolve and retest" {shape: rectangle}
-K: "Analyse trace output for failing line" {shape: rectangle}
-L: "Reproduce with transcript active\nReview transcript for silent errors" {shape: rectangle}
-M: "M" {shape: rectangle}
-N: "Document root cause" {shape: rectangle}
-O: "Collect Get-PSEnvironmentDiagnostics output\nEscalate with transcript attached" {shape: rectangle}
-A: "Script or automation fails" {shape: rectangle}
-
-B -> C
-B -> D
-E -> F
-E -> G
-E -> H
-E -> I
-F -> J
-G -> J
-H -> J
-I -> K
-K -> J
-D -> L
-L -> C
-M -> N
-M -> O
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

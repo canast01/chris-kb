@@ -355,39 +355,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-D1: "D1" {shape: rectangle}
-R1: "Workflow stuck\n— check conditions in Project Workflows" {shape: rectangle}
-R2: "Workflow stuck\n— fix required fields or disable validator" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "Project permission\n— add user to project role in settings" {shape: rectangle}
-R4: "Project permission\n— check permission scheme for action" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R5: "Search stale\n— trigger full reindex from Admin Indexing" {shape: rectangle}
-R6: "JQL query\n— verify JQL syntax and field names" {shape: rectangle}
-D4: "D4" {shape: rectangle}
-R7: "Attachments 404\n— remount NFS JIRA_HOME" {shape: rectangle}
-R8: "Attachments 404\n— check attachment size limit in config" {shape: rectangle}
-B5: "B5" {shape: rectangle}
-R9: "Plugin issues\n— disable suspect plugin via REST API" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "B2" {shape: rectangle}
-B3: "B3" {shape: rectangle}
-B4: "B4" {shape: rectangle}
-
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-D3 -> R5
-D3 -> R6
-D4 -> R7
-D4 -> R8
-B5 -> R9
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

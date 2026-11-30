@@ -16,42 +16,8 @@ Aria Operations for Logs (vRLI) diagnostic commands: inspect runtime.log and ing
 </div>
 ![Aria Operations for Logs — Diagnostics](../../../../../assets/virtualization-vmware-aria-operations-for-logs-troubleshooti.svg)
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "Check liagentd on agent host\nsystemctl status liagentd" {shape: rectangle}
-D: "tail -f /var/log/loginsight/runtime.log\nLook for Java exceptions" {shape: rectangle}
-E: "nodetool compactionstats\nCheck Cassandra compaction" {shape: rectangle}
-F: "Check /var/log/loginsight/alerts.log\nCheck notification config" {shape: rectangle}
-G: "G" {shape: rectangle}
-H: "systemctl start liagentd\nCheck liagent.log for error" {shape: rectangle}
-I: "nc -zv vRLI-IP 9543\nTest port reachability" {shape: rectangle}
-J: "GET /api/v1/cluster/nodes\nCheck cluster node state" {shape: rectangle}
-K: "K" {shape: rectangle}
-L: "Wait for completion\n15-30 min; monitor nodetool" {shape: rectangle}
-M: "nodetool info | grep Heap\nHeap > 90% = problem" {shape: rectangle}
-N: "Check ingestion.log\nfor parse failures or drops" {shape: rectangle}
-O: "Collect VAMI support bundle\nUpload to VMware SR" {shape: rectangle}
-A: "vRLI Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-G -> H
-G -> I
-D -> J
-K -> L
-K -> M
-I -> N
-J -> N
-F -> N
-H -> N
-L -> N
-M -> N
-N -> O
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

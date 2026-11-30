@@ -138,45 +138,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-S: "What is the symptom?" {shape: rectangle}
-B1: "Blueprint deployment failed" {shape: rectangle}
-B2: "Cloud account unreachable" {shape: rectangle}
-B3: "IPAM allocation error" {shape: rectangle}
-B4: "Approval workflow stuck" {shape: rectangle}
-B5: "Catalog item not visible" {shape: rectangle}
-B6: "ABX action timeout" {shape: rectangle}
-D1: "D1" {shape: rectangle}
-R1: "Check NSX Segment Creation · Verify NSX Account Perms\n→ Provisioning Failures" {shape: rectangle}
-R2: "Check Storage Policy Match · Datastore Capacity\n→ Provisioning Failures" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "Trigger Manual Data Sync · Check Cloud Acct Log\n→ Integration Failures" {shape: rectangle}
-R4: "Check vIDM SSO Cert · Re-import in VAMI\n→ Integration Failures" {shape: rectangle}
-R5: "Check IPAM Endpoint Connectivity · Verify IP Pool\nCapacity\n→ Provisioning Failures" {shape: rectangle}
-R6: "Check Approval Policy · Notify Approver · Check\nOrchestrator Endpoint\n→ Integration Failures" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R7: "Check Project and Catalog Sharing Settings\n→ Diagnostic Steps" {shape: rectangle}
-R8: "Run Blueprint Validator · Fix Syntax Errors\n→ Diagnostic Steps" {shape: rectangle}
-R9: "Increase ABX Action Timeout · Review Action\nExecution Logs\n→ Integration Failures" {shape: rectangle}
-
-S -> B1
-S -> B2
-S -> B3
-S -> B4
-S -> B5
-S -> B6
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-B3 -> R5
-B4 -> R6
-D3 -> R7
-D3 -> R8
-B6 -> R9
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

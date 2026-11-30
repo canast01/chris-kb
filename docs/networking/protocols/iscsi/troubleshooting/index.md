@@ -52,29 +52,8 @@ kernel_messages_linux -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "Check firewall, VLAN, routing" {shape: rectangle}
-D: "D" {shape: rectangle}
-E: "Run SendTargets discovery, check target IP" {shape: rectangle}
-F: "F" {shape: rectangle}
-G: "Check CHAP, initiator IQN, target config" {shape: rectangle}
-H: "H" {shape: rectangle}
-I: "Check host group / initiator group mapping on array" {shape: rectangle}
-J: "J" {shape: rectangle}
-K: "Check second path — NIC, VLAN, session" {shape: rectangle}
-L: "Check filesystem / volume manager layer" {shape: rectangle}
-A: "Host cannot see iSCSI LUN" {shape: rectangle}
-
-B -> C
-D -> E
-F -> G
-H -> I
-J -> K
-J -> L
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ## Quick Diagnostics
 

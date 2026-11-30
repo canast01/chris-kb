@@ -15,59 +15,8 @@ Brocade FabricOS diagnostic commands: check hardware sensors and MAPS alerts wit
 </div>
 ![FabricOS — Diagnostics](../../../../assets/san-brocade-fabric-os-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "sensorshow: temp fan PSU status\nswitchstatusshow: overall health" {shape: rectangle}
-D: "mapsdashboard --show\nmapsdb --show for threshold breach detail" {shape: rectangle}
-E: "portshow slot/port: state speed credits\nsfpshow slot/port: Rx Tx power levels" {shape: rectangle}
-F: "nsallshow: confirm WWN in name server\ncfgshow + zoneshow: verify zone membership" {shape: rectangle}
-G: "fabricshow: domain IDs and principal switch\ntopologyshow: ISL topology" {shape: rectangle}
-H: "portstatsshow slot/port: error counters\nportlogshow slot/port: FLOGI FLOGO RESET events" {shape: rectangle}
-I: "portbufshow: BB credit zero count\nbottleneckmon --show: slow drain detection" {shape: rectangle}
-J: "J" {shape: rectangle}
-K: "Check hardware: fan replacement PSU swap\nEscalate to Broadcom TAC for blade" {shape: rectangle}
-L: "Continue to errshow for software root cause" {shape: rectangle}
-M: "Review MAPS category: PORT ISL SWITCH FABRIC\nIdentify threshold breach and affected resource" {shape: rectangle}
-N: "N" {shape: rectangle}
-O: "Replace SFP or check cable loss budget\nTest with sfpshow on remote port" {shape: rectangle}
-P: "porttest loopback: disable port first\nPorttest PASS = HBA or cable issue" {shape: rectangle}
-Q: "portloginshow: confirm FLOGI for this HBA WWN\nalishow: confirm alias includes correct WWN" {shape: rectangle}
-R: "errshow for E_Port segmentation messages\nCheck domain ID conflict: switchshow on each switch" {shape: rectangle}
-S: "portstatsreset to baseline, recheck after 5 min\nHigh CRC = cable or SFP; high Link Reset = HBA driver" {shape: rectangle}
-T: "Identify zero-credit port: portbufshow on suspect ports\nIsolate slow-drain HBA: portdisable then monitor" {shape: rectangle}
-U: "Collect supportsave before and after replacement\nOpen Broadcom TAC case" {shape: rectangle}
-V: "supportsave -h scp-server -u user -d /backups/\nRun on both switches in HA pair" {shape: rectangle}
-A: "FabricOS Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-B -> H
-B -> I
-J -> K
-J -> L
-D -> M
-N -> O
-N -> P
-F -> Q
-G -> R
-H -> S
-I -> T
-K -> U
-L -> U
-M -> U
-O -> U
-P -> U
-Q -> U
-R -> U
-S -> U
-T -> U
-U -> V
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

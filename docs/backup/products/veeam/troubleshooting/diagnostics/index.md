@@ -14,34 +14,8 @@ Veeam diagnostic commands: check job status and session history with PowerShell,
 *Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
-```d2
-direction: right
-
-A: "Veeam Issue" {shape: rectangle}
-B: "Check Dashboard\nFailed jobs list" {shape: rectangle}
-C: "C" {shape: rectangle}
-D: "Get-VBRBackupSession\nLast 20 sessions" {shape: rectangle}
-E: "Check infra health\nProxy / Repo status" {shape: rectangle}
-F: "F" {shape: rectangle}
-G: "Reset CBT\nVMware VADP API" {shape: rectangle}
-H: "Test-NetConnection\nProxy port 6162" {shape: rectangle}
-I: "Get-VBRBackupRepository\nCheck free space" {shape: rectangle}
-J: "J" {shape: rectangle}
-K: "Collect support bundle\nVBR Console → Help" {shape: rectangle}
-L: "Open Veeam SR\nmy.veeam.com" {shape: rectangle}
-
-A -> B
-C -> D
-C -> E
-F -> G
-F -> H
-F -> I
-J -> H
-G -> K
-H -> K
-I -> K
-K -> L
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

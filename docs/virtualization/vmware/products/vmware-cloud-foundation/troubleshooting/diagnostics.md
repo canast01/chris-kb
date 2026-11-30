@@ -16,55 +16,8 @@ VMware Cloud Foundation diagnostic commands: check SDDC Manager services and hea
 </div>
 ![VCF — Diagnostics](../../../../../assets/virtualization-vmware-vmware-cloud-foundation-troubleshootin.svg)
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "systemctl status vmware-vcf-operationsmanager\ntail operationsmanager.log" {shape: rectangle}
-D: "grep precheck lcm-debug.log\nGET /v1/tasks?status=FAILED" {shape: rectangle}
-E: "NSX CLI: get cluster status\nget transport-nodes status" {shape: rectangle}
-F: "vCenter: service-control --status --all\ntail vpxd.log" {shape: rectangle}
-G: "PowerCLI: VsanQueryVcClusterHealthSummary\nesxcli vsan debug on ESXi" {shape: rectangle}
-H: "GET /v1/system/health-summary\nsudo sos --health-check" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "systemctl restart vmware-vcf-operationsmanager\nCheck disk: df -h on SDDC Manager" {shape: rectangle}
-K: "GET /v1/tasks?status=IN_PROGRESS for stuck task IDs\ngrep task-uuid operationsmanager.log" {shape: rectangle}
-L: "L" {shape: rectangle}
-M: "curl -v https://depot.vmware.com to test depot\nconnectivity\nCheck proxy: domain-manager.properties" {shape: rectangle}
-N: "grep precheck FAIL lcm-debug.log for check name\nRemediate flagged item and retry" {shape: rectangle}
-O: "grep UPGRADE_STAGE lcm-debug.log\nCheck last stage entry for timeout" {shape: rectangle}
-P: "ESXi: vmkping -I vmk10 -d -s 1572 remote-tep-ip for MTU\nNSX: get bgp neighbor summary on Edge" {shape: rectangle}
-Q: "service-control --restart vpxd if vpxd stopped\nCheck /storage partitions: df -h" {shape: rectangle}
-R: "Get-VsanDiskGroup to check disk group state\nesxcli vsan debug object list on ESXi host" {shape: rectangle}
-S: "Collect SOS bundle\nsudo sos --collect-all-logs" {shape: rectangle}
-T: "Open VMware SR\nUpload SOS bundle + component logs" {shape: rectangle}
-A: "VCF Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-B -> H
-I -> J
-I -> K
-L -> M
-L -> N
-L -> O
-E -> P
-F -> Q
-G -> R
-H -> S
-J -> S
-K -> S
-M -> S
-N -> S
-O -> S
-P -> S
-Q -> S
-R -> S
-S -> T
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

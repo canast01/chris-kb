@@ -15,47 +15,8 @@ ONTAP diagnostic commands: check cluster and HA health with <code>cluster show</
 </div>
 ![ONTAP — Diagnostics](../../../../../assets/storage-netapp-ontap-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-A: "ONTAP Issue" {shape: rectangle}
-B: "cluster show: node health\nsystem health status show\nstorage failover show: HA state" {shape: rectangle}
-C: "C" {shape: rectangle}
-D: "system node show: state and uptime\ncluster ring show: cluster services\nsystem ha interconnect status show" {shape: rectangle}
-E: "storage aggregate show -state !online\nstorage disk show -broken\nstorage aggregate show-status" {shape: rectangle}
-F: "volume show -state !online\nvolume show percent-used > 90%\nvolume efficiency show: dedup" {shape: rectangle}
-G: "network interface show -status-oper down\nnetwork interface show -is-home false\ncluster ping-cluster: ICL health" {shape: rectangle}
-H: "H" {shape: rectangle}
-I: "vserver nfs connected-clients show\nvserver export-policy check-access\nstatistics start -object nfsv3" {shape: rectangle}
-J: "vserver cifs domain discovered-servers show\nvserver cifs session show\nstatistics start -object smb2" {shape: rectangle}
-K: "vserver iscsi session show\nlun mapping show\nlun igroup show" {shape: rectangle}
-L: "network fcp adapter show\nvserver fcp initiator show\nnetwork fcp topology show" {shape: rectangle}
-M: "snapmirror show -healthy false\nsnapmirror show -fields lag-time\nnetwork interface show -role intercluster" {shape: rectangle}
-N: "statistics start -object volume\nqos statistics performance show\nsystem node run -node <node> -command sysstat" {shape: rectangle}
-O: "system node autosupport invoke: all nodes\nOpen NetApp support case" {shape: rectangle}
-
-A -> B
-C -> D
-C -> E
-C -> F
-C -> G
-H -> I
-H -> J
-H -> K
-H -> L
-C -> M
-C -> N
-D -> O
-E -> O
-F -> O
-G -> O
-I -> O
-J -> O
-K -> O
-L -> O
-M -> O
-N -> O
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

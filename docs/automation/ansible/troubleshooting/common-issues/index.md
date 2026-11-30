@@ -41,36 +41,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-D1: "D1" {shape: rectangle}
-R1: "SSH Connection Issues\n— start sshd / open port 22" {shape: rectangle}
-R2: "Inventory and Vault Issues\n— check ansible_host / firewall" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "Common Module Errors\n— ansible-galaxy collection install" {shape: rectangle}
-R4: "Common Module Errors\n— rebuild EE image for AWX" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R5: "SSH and Become Issues\n— add NOPASSWD or --ask-become-pass" {shape: rectangle}
-R6: "Fact Gathering Issues\n— verify become_user" {shape: rectangle}
-B4: "B4" {shape: rectangle}
-R7: "Common Module Errors\n— use -vvv and register debug" {shape: rectangle}
-B5: "B5" {shape: rectangle}
-R8: "Common Module Errors\n— ansible-playbook --check --diff" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "B2" {shape: rectangle}
-B3: "B3" {shape: rectangle}
-
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-D3 -> R5
-D3 -> R6
-B4 -> R7
-B5 -> R8
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 
@@ -86,34 +58,8 @@ B5 -> R8
 
 ## Ansible Troubleshooting Decision Flow
 
-```d2
-direction: right
-
-failure: "Playbook Failure\nor Unexpected Result" {shape: rectangle}
-checkSSH: "Can you SSH manually\nto the target host?" {shape: rectangle}
-fixSSH: "Fix SSH: key, user,\nport, firewall" {shape: rectangle}
-checkBecome: "Does become/sudo\nwork on target?" {shape: rectangle}
-fixSudo: "Add NOPASSWD to sudoers\nor use --ask-become-pass" {shape: rectangle}
-addVerbose: "Re-run with -vvv\nfor connection details" {shape: rectangle}
-checkInventory: "Is the host listed\nin the inventory?" {shape: rectangle}
-fixInventory: "Add host to inventory\nor fix dynamic source" {shape: rectangle}
-checkVault: "Are Vault secrets\ndecryptable?" {shape: rectangle}
-fixVault: "Provide correct vault\npassword / file" {shape: rectangle}
-checkModule: "Is the required\ncollection installed?" {shape: rectangle}
-installCol: "ansible-galaxy collection install\n<namespace.collection>" {shape: rectangle}
-
-failure -> checkSSH
-checkSSH -> fixSSH
-checkSSH -> checkBecome
-checkBecome -> fixSudo
-checkBecome -> addVerbose
-addVerbose -> checkInventory
-checkInventory -> fixInventory
-checkInventory -> checkVault
-checkVault -> fixVault
-checkVault -> checkModule
-checkModule -> installCol
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ## Common Module Errors
 

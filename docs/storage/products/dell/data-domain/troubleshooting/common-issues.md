@@ -10,11 +10,6 @@ search:
 *Applies to: Dell EMC Storage*
 ![Dell Data Domain Common Issues](../../../../../assets/storage-dell-data-domain-troubleshooting-common-issues.svg)
 
-```bash
-replication disable <context>
-replication enable <context>
-```
-
 ```d2
 direction: down
 
@@ -31,42 +26,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-D1: "D1" {shape: rectangle}
-R1: "See Space Issues —\nData type incompatible with dedup: review policy" {shape: rectangle}
-R2: "See Space Issues —\nFS above 80%: expire backups then clean" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "See Space Issues —\nMTree quota hit or FS full" {shape: rectangle}
-R4: "See Backup/Restore —\nCIFS/NFS mount auth or credential issue" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R5: "See Replication Issues —\nContext broken: resync context" {shape: rectangle}
-R6: "See Replication Issues —\nLag over 4 hours: check WAN bandwidth" {shape: rectangle}
-D4: "D4" {shape: rectangle}
-R7: "See Space Issues —\nCleaning not run: restart cleaning job" {shape: rectangle}
-R8: "See Space Issues —\nNo space for replication: expire and clean" {shape: rectangle}
-D5: "D5" {shape: rectangle}
-R9: "See Problem Table —\nDisk fault: check disks and open Dell case" {shape: rectangle}
-R10: "See Backup/Restore —\nRestore slow: check disk and NVRAM health" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "B2" {shape: rectangle}
-B3: "B3" {shape: rectangle}
-B4: "B4" {shape: rectangle}
-B5: "B5" {shape: rectangle}
-
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-D3 -> R5
-D3 -> R6
-D4 -> R7
-D4 -> R8
-D5 -> R9
-D5 -> R10
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

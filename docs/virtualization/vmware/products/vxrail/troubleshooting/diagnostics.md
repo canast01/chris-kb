@@ -16,54 +16,8 @@ VxRail diagnostic commands: tail VxRail Manager mystic.log and lcm.log, grep ESX
 </div>
 ![VxRail — Diagnostics](../../../../../assets/virtualization-vmware-vxrail-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "SSH mystic@vxrail-manager\nsudo tail -f /var/log/mystic/mystic.log" {shape: rectangle}
-D: "sudo tail lcm.log grep error\nCheck upgrade phase: PRECHECK DOWNLOAD STAGING UPGRADE" {shape: rectangle}
-E: "vmkernel.log grep LSOM DOM on ESXi\nvSAN Health UI in vCenter" {shape: rectangle}
-F: "vmkernel.log grep APD PDL NMP on ESXi\nesxcli storage core path list" {shape: rectangle}
-G: "racadm getsel filter critical warning\nracadm getsysinfo filter fault" {shape: rectangle}
-H: "hostd.log grep vpxd connect fail\nPing vCenter FQDN from ESXi" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "Verify VxRail Manager can reach vCenter: ping\nvcenter-fqdn\nCheck VxRail Manager service: systemctl status mystic" {shape: rectangle}
-K: "Re-register VxRail plugin in vCenter\nCheck VxRail Manager vCenter credentials" {shape: rectangle}
-L: "L" {shape: rectangle}
-M: "Check failing check name in lcm.log\nResolve pre-check issue and retry LCM" {shape: rectangle}
-N: "Check TIMEOUT entries in lcm.log\nVerify iDRAC and ESXi host reachability" {shape: rectangle}
-O: "esxcli vsan debug object list on ESXi\nCheck which node hosts the absent component" {shape: rectangle}
-P: "esxcli storage core path list for APD paths\nCheck vmnic link status: esxcli network nic list" {shape: rectangle}
-Q: "racadm getsel tail 50 for SEL history\nracadm storage get pdisks for disk health" {shape: rectangle}
-R: "grep connect refuse /var/log/hostd.log\nCheck management vmk0 IP and gateway" {shape: rectangle}
-S: "Generate Dell VxRail support bundle\nOpen Dell support case" {shape: rectangle}
-T: "VxRail plugin: Support > Generate Support Bundle\nor REST API: POST /rest/vxm/v1/support/bundle" {shape: rectangle}
-A: "VxRail Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-B -> H
-I -> J
-I -> K
-L -> M
-L -> N
-E -> O
-F -> P
-G -> Q
-H -> R
-J -> S
-K -> S
-M -> S
-N -> S
-O -> S
-P -> S
-Q -> S
-R -> S
-S -> T
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

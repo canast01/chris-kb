@@ -15,33 +15,8 @@ Unity XT diagnostic commands: check system-wide health with <code>uemcli /env/he
 </div>
 ![Unity — Diagnostics](../../../../../assets/storage-dell-unity-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-SP: "SP" {shape: rectangle}
-SPCK: "uemcli /env/sp show -detail\nWait 60 sec — SP may be recovering" {shape: rectangle}
-SPSTILL: "SPSTILL" {shape: rectangle}
-P1: "Open Dell P1 case immediately" {shape: rectangle}
-POOL: "POOL" {shape: rectangle}
-DRIVE: "uemcli /stor/config/disk show\nReplace drive and monitor rebuild\nNo pool changes during rebuild" {shape: rectangle}
-ACL: "ACL" {shape: rectangle}
-ADDACL: "Add host access\nuemcli /stor/config/lunacl create" {shape: rectangle}
-NIC: "NIC" {shape: rectangle}
-NICFIX: "uemcli /net/port/fc show\nRestore port or recheck LIF" {shape: rectangle}
-ALT: "ALT" {shape: rectangle}
-ALINV: "uemcli /prac/alert show -detail\nInvestigate alert root cause" {shape: rectangle}
-BUNDLE: "uemcli /sys/serviceinfo collect\nOpen Dell support case" {shape: rectangle}
-START: "Host reports I/O errors" {shape: rectangle}
-
-SP -> SPCK
-SPSTILL -> P1
-SPSTILL -> POOL
-POOL -> DRIVE
-ACL -> ADDACL
-NIC -> NICFIX
-ALT -> ALINV
-ALT -> BUNDLE
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

@@ -93,47 +93,13 @@ fc1/4 is Ethernet, SFP 8Gfc
     |---|---|
     | `% Invalid command` | Verify you are in the correct mode (enable mode required); use `enable` command first. |
     | `% Ambiguous command: "show interface fc1/4 | include err"` | Use pipe syntax correctly with `show interface fc1/4 | include "err-disabled"` or remove the pipe and use `show interface fc1/4` to view full details. |
-```bash
-# After resolving the root cause:
-interface fc1/4
-  shutdown
-  no shutdown
 
-# Confirm port comes up
-show interface fc1/4
-```
-```d2
-direction: right
+!!! danger "Don't turn a port off and on just to clear an error"
+    If the port is a link between switches, or a host's only working path, this can cut off storage. Find out what uses the port, why it was disabled, and whether every affected host has another working path. Then get your SAN team's approval, and use Cisco's steps for your exact switch model and NX-OS version. This is a general safety rule, not a Cisco procedure.
 
-A: "Host cannot see storage" {shape: rectangle}
-B: "show flogi database vsan 10\n| grep host-pwwn" {shape: rectangle}
-C: "Host in\nFLOGI?" {shape: rectangle}
-D: "Check port state\nCheck VSAN assignment\nCheck cable and SFP" {shape: rectangle}
-E: "show flogi database vsan 10\n| grep storage-pwwn" {shape: rectangle}
-F: "Storage in\nFLOGI?" {shape: rectangle}
-G: "Check array port state\nCheck VSAN membership on array port" {shape: rectangle}
-H: "show zone member pwwn\nhost-pwwn vsan 10" {shape: rectangle}
-I: "Zone with both\ndevices exists?" {shape: rectangle}
-J: "Create zone with initiator\nand target device aliases\nActivate zone set" {shape: rectangle}
-K: "show zoneset active vsan 10\n| grep zone-name" {shape: rectangle}
-L: "Zone set\nactive?" {shape: rectangle}
-M: "zoneset activate name\nzoneset-name vsan 10" {shape: rectangle}
-N: "Verify WWPNs in zone match\nFLOGI pWWN exactly\nCheck for alias typos" {shape: rectangle}
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
-A -> B
-B -> C
-C -> D
-C -> E
-E -> F
-F -> G
-F -> H
-H -> I
-I -> J
-I -> K
-K -> L
-L -> M
-L -> N
-```
 ```bash
 # Step 1 — Is the host HBA logged into the fabric?
 show flogi database vsan 10 | grep <host-pwwn>

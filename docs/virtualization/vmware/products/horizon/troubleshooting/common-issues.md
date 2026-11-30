@@ -45,43 +45,8 @@ app_volumes_appstack_fails_to_mount -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-S: "What is the symptom?" {shape: rectangle}
-B1: "No desktop sources available" {shape: rectangle}
-B2: "Black screen after login" {shape: rectangle}
-B3: "Slow login" {shape: rectangle}
-B4: "UAG disconnected from Connection Server" {shape: rectangle}
-B5: "AppStack fails to mount" {shape: rectangle}
-D1: "D1" {shape: rectangle}
-R1: "Increase Pool Size or Add Headroom\n→ No Desktop Sources Available" {shape: rectangle}
-R2: "Add AD Group to Pool Entitlements\n→ No Desktop Sources Available" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "Reset Desktop · Restart Agent\n→ Black Screen After Login" {shape: rectangle}
-R4: "Check Blast/PCoIP Port · vGPU Driver\n→ Black Screen After Login" {shape: rectangle}
-R5: "Check DEM Profile · App Volumes · AV Exclusions\n→ Slow Login" {shape: rectangle}
-D4: "D4" {shape: rectangle}
-R6: "Update Thumbprint in UAG Config\n→ UAG Shows Disconnected" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R7: "Check Firewall TCP 443 UAG to CS\n→ UAG Shows Disconnected" {shape: rectangle}
-R8: "Check App Volumes Manager Reachability\n→ App Volumes AppStack Fails to Mount" {shape: rectangle}
-
-S -> B1
-S -> B2
-S -> B3
-S -> B4
-S -> B5
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-B3 -> R5
-D4 -> R6
-D3 -> R7
-D3 -> R6
-B5 -> R8
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

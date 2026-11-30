@@ -18,24 +18,18 @@ unnecessary data rebuilds while the witness is being restored.
 *Applies to: vSphere 7.x / 8.x*
 </div>
 
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
+
 ```d2
 direction: right
 
-D1: "D1" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-W: "W" {shape: rectangle}
-LOST: "Witness partition detected · vSAN health: red" {shape: rectangle}
-RISK: "Risk window: if one data node fails · quorum lost\n— objects inaccessible" {shape: rectangle}
-ACTION: "Restore witness connectivity · or restart witness\nVM/host" {shape: rectangle}
-HEAL: "vSAN self-heals on reconnect · o manual rebuild needed" {shape: rectangle}
+stop: "Stop: don't change anything yet" {shape: rectangle}
+record: "Record the exact errors and what's affected" {shape: rectangle}
+help: "Contact your incident lead and Broadcom support" {shape: rectangle}
+plan: "Agree on a safe plan and how to undo it" {shape: rectangle}
 
-D1 -> D2
-D1 -> W
-D2 -> W
-W -> LOST
-LOST -> RISK
-LOST -> ACTION
-ACTION -> HEAL
+stop -> record -> help -> plan
 ```
 
 ## Symptoms

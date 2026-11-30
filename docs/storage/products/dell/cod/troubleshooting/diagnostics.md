@@ -15,35 +15,8 @@ Dell Capacity on Demand diagnostic commands: verify COD license state with symli
 </div>
 ![Dell COD — Diagnostics](../../../../../assets/storage-dell-cod-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-A: "COD Activation Issue" {shape: rectangle}
-B: "symlicense -sid SID list\nCheck COD license state" {shape: rectangle}
-C: "C" {shape: rectangle}
-D: "symlicense preview\nValidate key file" {shape: rectangle}
-E: "symcfg -sid SID list -capacity\nCheck raw capacity" {shape: rectangle}
-F: "F" {shape: rectangle}
-G: "symlicense install -file\nInstall the key" {shape: rectangle}
-H: "Contact Dell Licensing\nRequest key re-issue" {shape: rectangle}
-I: "sympd list -sid SID\nCheck Reserved drives" {shape: rectangle}
-J: "J" {shape: rectangle}
-K: "symcfg discover\nTrigger device scan" {shape: rectangle}
-L: "symcfg -pool -dp list\nCheck pool capacity" {shape: rectangle}
-M: "Add drives to pool\nUnisphere → Storage Pools" {shape: rectangle}
-
-A -> B
-C -> D
-C -> E
-F -> G
-F -> H
-E -> I
-J -> K
-J -> L
-K -> L
-G -> E
-L -> M
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

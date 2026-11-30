@@ -56,45 +56,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-S: "What is the symptom?" {shape: rectangle}
-B1: "Supervisor cluster not ready" {shape: rectangle}
-B2: "TKG cluster create fails" {shape: rectangle}
-B3: "Pod stuck in Pending" {shape: rectangle}
-B4: "ImagePullBackOff error" {shape: rectangle}
-B5: "Service LoadBalancer pending" {shape: rectangle}
-B6: "Namespace provisioning stuck" {shape: rectangle}
-D1: "D1" {shape: rectangle}
-R1: "Check LB VIP · Content Library Sync\n→ TKG Cluster Create Fails" {shape: rectangle}
-R2: "Check Control Plane VM NTP · vCenter Creds\n→ TKG Cluster Create Fails" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "Check Harbor Cert · Pull Secret Credentials\n→ ImagePullBackOff" {shape: rectangle}
-R4: "Check Namespace CPU/Memory Limit\n→ TKG Cluster Create Fails" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R5: "Scale Nodes · kubectl top nodes\n→ Pod Stuck in Pending" {shape: rectangle}
-R6: "Check CSI Driver Pods · Storage Provisioner\n→ Pod Stuck in Pending" {shape: rectangle}
-R7: "Trust Harbor CA · Refresh imagePullSecret\n→ ImagePullBackOff" {shape: rectangle}
-R8: "Check NSX-T IP Pool Capacity · AVI SE Group\n→ Service Type LoadBalancer Pending" {shape: rectangle}
-R9: "Check vCenter Creds · Namespace Resource Usage\n→ TKG Cluster Create Fails" {shape: rectangle}
-
-S -> B1
-S -> B2
-S -> B3
-S -> B4
-S -> B5
-S -> B6
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-D3 -> R5
-D3 -> R6
-B4 -> R7
-B5 -> R8
-B6 -> R9
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

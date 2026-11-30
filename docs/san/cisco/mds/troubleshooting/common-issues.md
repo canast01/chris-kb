@@ -163,32 +163,14 @@ show zoneset active vsan 10
 show vsan membership interface fc<host-port>
 show vsan membership interface fc<storage-port>
 ```
-```d2
-direction: right
 
-A: "Host cannot see storage" {shape: rectangle}
-B: "Host pWWN in\nshow flogi database?" {shape: rectangle}
-B1: "Check port state\nCheck VSAN assignment\nCheck cable / SFP" {shape: rectangle}
-C: "Storage pWWN in\nshow flogi database?" {shape: rectangle}
-C1: "Check array port and\nVSAN membership" {shape: rectangle}
-D: "Zone containing\nboth devices exists?" {shape: rectangle}
-D1: "Create zone with aliases\nAdd to zone set\nActivate zone set" {shape: rectangle}
-E: "Zone set\nactive?" {shape: rectangle}
-E1: "zoneset activate name\nzoneset-name vsan N" {shape: rectangle}
-F: "Still failing?" {shape: rectangle}
-F1: "Verify WWPNs match\nFLOGI pWWN exactly\nCheck enhanced zoning mode\nCheck IVR if different VSANs" {shape: rectangle}
-
-A -> B
-B -> B1
-B -> C
-C -> C1
-C -> D
-D -> D1
-D -> E
-E -> E1
-E -> F
-F -> F1
+```text
+Output varies by NX-OS release and fabric.
 ```
+
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
+
 ```text
 # These commands only show information
 show zone status vsan 10
@@ -417,40 +399,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-A: "A" {shape: rectangle}
-A1: "show port-channel summary\nVerify member port states\nCheck SFP and cable" {shape: rectangle}
-A2: "ISL / E_Port Issues" {shape: rectangle}
-B: "B" {shape: rectangle}
-B1: "show vsan membership\nshow trunk\nAlign VSAN list on both ends" {shape: rectangle}
-B2: "ISL / E_Port Issues" {shape: rectangle}
-C: "C" {shape: rectangle}
-C1: "show interface counters\nIdentify slow-drain device\nEnable slow-drain detection" {shape: rectangle}
-C2: "Performance Issues" {shape: rectangle}
-D1: "D1" {shape: rectangle}
-D2: "Check port VSAN · SFP · cable" {shape: rectangle}
-D3: "show zone active\nVerify both WWPNs zoned\nCommit pending changes" {shape: rectangle}
-D4: "Zoning Issues" {shape: rectangle}
-E: "E" {shape: rectangle}
-E1: "show interface fc\nCheck NPV/NPIV config\nVerify FLOGI on parent port" {shape: rectangle}
-E2: "Login Failures" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-D: "D" {shape: rectangle}
-
-A -> A1
-A1 -> A2
-B -> B1
-B1 -> B2
-C -> C1
-C1 -> C2
-D1 -> D2
-D1 -> D3
-D3 -> D4
-E -> E1
-E1 -> E2
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

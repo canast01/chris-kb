@@ -17,50 +17,8 @@ vSAN diagnostic commands: check all vSAN health checks from the Skyline Health U
 </div>
 ![vSAN — Diagnostics](../../../../../assets/virtualization-vmware-vsan-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "vSphere Client: Cluster → Monitor → vSAN → Skyline\nHealth\nCheck failed health checks and recommended actions" {shape: rectangle}
-D: "esxcli vsan debug object list on ESXi\nFilter: grep -v Healthy to find problem objects" {shape: rectangle}
-E: "vSphere Client: Monitor → vSAN → Performance\nCheck cluster read/write latency and congestion" {shape: rectangle}
-F: "esxcli vsan cluster unicastagent list\nvmkping -I vmk2 -d -s 8972 peer-vmk-ip" {shape: rectangle}
-G: "esxcli vsan storage list\nesxcli storage core device smart get -d naa\ngrep LSOM vmkernel.log" {shape: rectangle}
-H: "esxcli vsan debug resync summary get\nCheck slack space and bandwidth cap settings" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "Follow recommended action in Skyline Health UI\nRe-run health check to confirm fix" {shape: rectangle}
-K: "Step 2: object-level diagnostics\nesxcli vsan debug object list" {shape: rectangle}
-L: "esxcli vsan debug object list -u uuid\nCheck component locations and health state" {shape: rectangle}
-M: "esxcli vsan perf get\nIdentify noisy VM: PowerCLI Get-Stat disk.write.average" {shape: rectangle}
-N: "esxcli vsan network list\nesxcli network nic stats get -n vmnic2" {shape: rectangle}
-O: "Check SMART: Reallocated Pending Uncorrectable sectors\ngrep naa.device vmkernel.log for errors" {shape: rectangle}
-P: "Check slack space: esxcli vsan storage list\nReview resync bandwidth: vSAN config" {shape: rectangle}
-Q: "Collect vCenter and ESXi support bundle\nOpen VMware SR" {shape: rectangle}
-R: "vc-support.sh from VCSA + vm-support --vsan on\neach ESXi host\nAttach to VMware Support Request" {shape: rectangle}
-A: "vSAN Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-B -> H
-I -> J
-I -> K
-D -> L
-E -> M
-F -> N
-G -> O
-H -> P
-J -> Q
-K -> Q
-L -> Q
-M -> Q
-N -> Q
-O -> Q
-P -> Q
-Q -> R
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

@@ -44,43 +44,8 @@ backup_copy_job_never_completes -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-S: "What is the symptom?" {shape: rectangle}
-A: "Backup job failed — cannot connect to guest" {shape: rectangle}
-B: "Repository full" {shape: rectangle}
-C: "Restore fails — no valid restore point" {shape: rectangle}
-D: "Tape job error" {shape: rectangle}
-A1: "A1" {shape: rectangle}
-A2: "Check data mover TCP 6162/2500-3300 and VMware\nTools — see Triage Decision Tree" {shape: rectangle}
-A3: "Check VSS writer state and quiesce settings on guest" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "Trigger capacity tier offload manually — see\nRepository Out of Space" {shape: rectangle}
-B3: "Reduce retention or delete orphaned backup files" {shape: rectangle}
-C1: "C1" {shape: rectangle}
-C2: "Check retention policy and catalog — restore point\nmay be expired" {shape: rectangle}
-C3: "Check vPower NFS service and mount server access —\nsee Instant VM Recovery" {shape: rectangle}
-D1: "D1" {shape: rectangle}
-D2: "Check media manager and tape library connectivity" {shape: rectangle}
-D3: "Check media expiry and tape slot inventory" {shape: rectangle}
-E: "E" {shape: rectangle}
-E1: "Restart VBR service and check Windows Event Log —\nsee VBR Service Crash / Instability" {shape: rectangle}
-
-S -> A
-S -> B
-S -> C
-S -> D
-A1 -> A2
-A1 -> A3
-B1 -> B2
-B1 -> B3
-C1 -> C2
-C1 -> C3
-D1 -> D2
-D1 -> D3
-E -> E1
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 
@@ -96,33 +61,8 @@ E -> E1
 
 ## Triage Decision Tree
 
-```d2
-direction: right
-
-fail: "Job failure or warning\ndetected" {shape: rectangle}
-openStats: "Open Job Statistics\nExpand failed task\nRead Reason field" {shape: rectangle}
-q1: "q1" {shape: rectangle}
-snapQ: "Creating or\ncommitting?" {shape: rectangle}
-netQ: "Proxy Timeout\n/ Network Error" {shape: rectangle}
-spaceQ: "Repository\nOut of Space" {shape: rectangle}
-ivrQ: "Instant VM Recovery\nVM Not Starting" {shape: rectangle}
-svcQ: "VBR Service\nCrash / Instability" {shape: rectangle}
-copyQ: "Backup Copy Job\nNever Completes" {shape: rectangle}
-sbQ: "SureBackup Fails" {shape: rectangle}
-snapCreate: "Check VMware Tools\nDisable app-aware\nto isolate quiesce issue" {shape: rectangle}
-snapCommit: "Check vCenter for\nstuck snapshot\nVerify datastore space" {shape: rectangle}
-
-fail -> openStats
-q1 -> snapQ
-q1 -> netQ
-q1 -> spaceQ
-q1 -> ivrQ
-q1 -> svcQ
-q1 -> copyQ
-q1 -> sbQ
-snapQ -> snapCreate
-snapQ -> snapCommit
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 Veeam Data Mover uses TCP 6162, with 2500–3300 as failover, between the backup server, proxies, and repositories ([Ports](https://helpcenter.veeam.com/docs/vbr/userguide/used_ports.html)).
 

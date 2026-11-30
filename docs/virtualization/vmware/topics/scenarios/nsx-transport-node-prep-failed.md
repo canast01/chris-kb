@@ -18,30 +18,18 @@ host cluster.
 *Applies to: vSphere 7.x / 8.x*
 </div>
 
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
+
 ```d2
 direction: right
 
-MGR: "MGR" {shape: rectangle}
-VC: "VC" {shape: rectangle}
-ESX: "ESX" {shape: rectangle}
-CONFLICT: "CONFLICT" {shape: rectangle}
-VIBFAIL: "VIB installation fails · status: Not Configured" {shape: rectangle}
-PORTFAIL: "Messaging bus unreachable · status: Failure" {shape: rectangle}
-SUCCESS: "VIBs installed · Geneve tunnel up · status: Success" {shape: rectangle}
-CLEANUP: "Remove conflicting VIBs · esxcli software vib remove" {shape: rectangle}
-FIREWALL: "Open port 443 and 1235 · host → NSX Manager VIPs" {shape: rectangle}
-RETRY: "Force Sync in NSX Manager" {shape: rectangle}
+stop: "Stop: don't change anything yet" {shape: rectangle}
+record: "Record the exact errors and what's affected" {shape: rectangle}
+help: "Contact your incident lead and Broadcom support" {shape: rectangle}
+plan: "Agree on a safe plan and how to undo it" {shape: rectangle}
 
-MGR -> VC
-VC -> ESX
-CONFLICT -> VIBFAIL
-CONFLICT -> PORTFAIL
-CONFLICT -> SUCCESS
-VIBFAIL -> CLEANUP
-PORTFAIL -> FIREWALL
-CLEANUP -> RETRY
-FIREWALL -> RETRY
-RETRY -> SUCCESS
+stop -> record -> help -> plan
 ```
 
 ## Symptoms

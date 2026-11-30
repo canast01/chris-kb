@@ -46,29 +46,8 @@ service_not_starting -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-D1: "D1" {shape: rectangle}
-R1: "System Crash / Reboot Analysis" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R2: "RDP / Remote Access Issues" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R3: "Service Not Starting" {shape: rectangle}
-D4: "D4" {shape: rectangle}
-R4: "High Memory" {shape: rectangle}
-D5: "D5" {shape: rectangle}
-R5: "Disk Full or High Latency" {shape: rectangle}
-R6: "Network Connectivity Issues" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-
-D1 -> R1
-D2 -> R2
-D3 -> R3
-D4 -> R4
-D5 -> R5
-R2 -> R6
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 
@@ -84,20 +63,8 @@ R2 -> R6
 
 ## RDP Connectivity Triage
 
-```d2
-direction: right
-
-rdpFail: "RDP Connection Fails" {shape: rectangle}
-pingOk: "pingOk" {shape: rectangle}
-sessionLimit: "sessionLimit" {shape: rectangle}
-resolved: "Connected\nsuccessfully" {shape: rectangle}
-termSvc: "termSvc" {shape: rectangle}
-fwAllow: "fwAllow" {shape: rectangle}
-authOk: "authOk" {shape: rectangle}
-
-rdpFail -> pingOk
-sessionLimit -> resolved
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ## High Memory
 

@@ -14,54 +14,8 @@ Azure diagnostic commands: check account and subscription context with az cli, d
 *Applies to: Microsoft Azure — all core IaaS services*
 </div>
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "az vm get-instance-view\nCheck power state and agent health" {shape: rectangle}
-D: "az network nic list-effective-nsg\nFind deny rule" {shape: rectangle}
-E: "az monitor activity-log list\nFind the change event" {shape: rectangle}
-F: "az vm boot-diagnostics get-boot-log\nRead serial console output" {shape: rectangle}
-G: "Log Analytics KQL\nHeartbeat or custom table" {shape: rectangle}
-H: "az keyvault show\nCheck access policies and firewall" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "az vm start --name vm -g rg\nVerify billing and quota" {shape: rectangle}
-K: "az vm run-command invoke\nRun ipconfig or hostname" {shape: rectangle}
-L: "L" {shape: rectangle}
-M: "az network nsg rule update\nor add allow rule with lower priority" {shape: rectangle}
-N: "az network nic show-effective-route-table\nBlackhole route?" {shape: rectangle}
-O: "Review change: who, what, when\nRoll back if recent deployment" {shape: rectangle}
-P: "Boot error in serial log\nCheck disk, kernel panic, fstab" {shape: rectangle}
-Q: "KQL: Heartbeat | where TimeGenerated > ago 1h\nCount by Computer" {shape: rectangle}
-R: "Check RBAC vs access policies\nCheck network ACLs on Key Vault" {shape: rectangle}
-S: "Collect resource diag\naz vm boot-diagnostics get-boot-log" {shape: rectangle}
-T: "Open Azure support request\nportal.azure.com → Help + support" {shape: rectangle}
-A: "Azure Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-B -> H
-I -> J
-I -> K
-L -> M
-L -> N
-E -> O
-F -> P
-G -> Q
-H -> R
-J -> S
-K -> S
-M -> S
-N -> S
-O -> S
-P -> S
-Q -> S
-R -> S
-S -> T
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

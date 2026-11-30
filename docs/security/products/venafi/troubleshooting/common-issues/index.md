@@ -41,40 +41,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-A: "A" {shape: rectangle}
-A1: "Check Edge Proxy registration\nVerify scan range and port list\nCheck firewall from Edge to targets" {shape: rectangle}
-A2: "Known Issues" {shape: rectangle}
-B: "B" {shape: rectangle}
-B1: "Review policy folder in TPP\nIdentify violated rule: CN · SAN · key size\nAdjust CSR or update policy" {shape: rectangle}
-B2: "Known Issues" {shape: rectangle}
-C1: "C1" {shape: rectangle}
-C2: "Verify DCOM/RPC to CA\nCheck CA template permissions\nReview VdcLogFile for error" {shape: rectangle}
-C3: "Check CA API endpoint reachable\nVerify credential / API key\nCheck TPP CA connector config" {shape: rectangle}
-C4: "Known Issues" {shape: rectangle}
-D: "D" {shape: rectangle}
-D1: "Check workflow approver mailbox\nVerify workflow policy config\nManually advance or escalate" {shape: rectangle}
-D2: "Known Issues" {shape: rectangle}
-E: "E" {shape: rectangle}
-E1: "Verify IIS app pool running\nCheck SQL connectivity\nReview VdcLogFile for exception" {shape: rectangle}
-E2: "Known Issues" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-C: "C" {shape: rectangle}
-
-A -> A1
-A1 -> A2
-B -> B1
-B1 -> B2
-C1 -> C2
-C1 -> C3
-C3 -> C4
-D -> D1
-D1 -> D2
-E -> E1
-E1 -> E2
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

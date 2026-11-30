@@ -15,36 +15,8 @@ ECS diagnostic commands: authenticate to the Management REST API and check clust
 </div>
 ![Dell ECS — Diagnostics](../../../../../assets/storage-dell-ecs-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-A: "ECS Issue Reported" {shape: rectangle}
-B: "GET /vdc/nodes: cluster health\nGET /vdc/alerts: active alerts" {shape: rectangle}
-C: "C" {shape: rectangle}
-D: "SSH to affected node\nsystemctl status storageos caspian" {shape: rectangle}
-E: "E" {shape: rectangle}
-F: "journalctl -u storageos: logs\ndf -h /data/ — disk full?\nRestart only if logs confirm safe" {shape: rectangle}
-G: "nodetool status: Cassandra ring\necho srvr | nc 2181: ZK mode\nlsblk: check for disk errors" {shape: rectangle}
-H: "H" {shape: rectangle}
-I: "aws s3api head-bucket: auth check\nCheck IAM user + bucket policy\nVerify addr style and namespace" {shape: rectangle}
-J: "J" {shape: rectangle}
-K: "nc -zv remote-node 9100: WAN port\nGET /vdc/nodes: remote VDC health\nMonitor WAN bandwidth" {shape: rectangle}
-L: "Tail ECS logs for transient errors\ntail /var/log/ecs/*.log | grep ERR" {shape: rectangle}
-M: "Collect support bundle\nPOST /vdc/support-bundle or Portal\nOpen Dell support case" {shape: rectangle}
-
-A -> B
-C -> D
-E -> F
-E -> G
-H -> I
-J -> K
-J -> L
-F -> M
-G -> M
-I -> M
-K -> M
-L -> M
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

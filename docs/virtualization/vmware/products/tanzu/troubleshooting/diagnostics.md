@@ -16,53 +16,8 @@ VMware Tanzu diagnostic commands: collect the tanzu diagnostics bundle, access S
 </div>
 ![Tanzu — Diagnostics](../../../../../assets/virtualization-vmware-tanzu-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "kubectl get events -A --sort-by lastTimestamp\nkubectl describe pod -n namespace pod-name" {shape: rectangle}
-D: "kubectl get pods -n vmware-system-csi\nkubectl logs CSI controller pod" {shape: rectangle}
-E: "tanzu diagnostics collect --management-cluster\nTANZU_LOG_LEVEL=debug tanzu cluster create" {shape: rectangle}
-F: "SSH to supervisor control plane VM\njournalctl -u kube-apiserver -n 100" {shape: rectangle}
-G: "kubectl logs -n pinniped-supervisor\ncheck tanzu cluster kubeconfig get" {shape: rectangle}
-H: "kubectl logs -n harbor harbor-core pod\ndocker-compose logs core registry nginx" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "kubectl get nodes; check taints and resource requests\nDescribe node for allocatable CPU and memory" {shape: rectangle}
-K: "Check image registry URL and imagePullSecrets\nTest pull from node: crictl pull image-url" {shape: rectangle}
-L: "kubectl logs pod-name --previous\nCheck exit code and stderr" {shape: rectangle}
-M: "kubectl get pvc -n namespace\nkubectl describe pvc pvc-name for binding error" {shape: rectangle}
-N: "kubectl cluster-info dump --all-namespaces\ntar czf cluster-dump.tar.gz /tmp/cluster-dump" {shape: rectangle}
-O: "journalctl -u etcd -n 100\nkubectl get pods -n kube-system" {shape: rectangle}
-P: "kubectl get pods -n pinniped-concierge\nCheck OIDC identity provider in Tanzu config" {shape: rectangle}
-Q: "curl -sk https://harbor-fqdn/api/v2.0/health\nCheck Harbor certificate if SSL error" {shape: rectangle}
-R: "Collect full diagnostics bundle\ntanzu diagnostics collect" {shape: rectangle}
-S: "Open VMware SR\nAttach diagnostics bundle" {shape: rectangle}
-A: "Tanzu Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-B -> H
-I -> J
-I -> K
-I -> L
-D -> M
-E -> N
-F -> O
-G -> P
-H -> Q
-J -> R
-K -> R
-L -> R
-M -> R
-N -> R
-O -> R
-P -> R
-Q -> R
-R -> S
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

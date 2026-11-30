@@ -17,54 +17,8 @@ ESXi diagnostic commands: read vmkernel.log and hostd.log for errors, use esxcli
 </div>
 ![ESXi — Diagnostics](../../../../../assets/virtualization-vmware-esxi-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "Check vpxa.log on host\nping vCenter from ESXi" {shape: rectangle}
-D: "Check vmkernel.log\nCheck hostd.log for VM task error" {shape: rectangle}
-E: "esxcli storage core path list\nesxtop -b DAVG check" {shape: rectangle}
-F: "esxcli network ip interface list\nesxcli network vm list" {shape: rectangle}
-G: "esxtop interactive mode\nCheck CPU ready and balloon" {shape: rectangle}
-H: "Check fdm.log\nCheck cluster events in vCenter" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "Check vCenter connectivity\nping vcenter-ip from ESXi" {shape: rectangle}
-K: "Restart management agents\n/etc/init.d/hostd restart\n/etc/init.d/vpxa restart" {shape: rectangle}
-L: "tail /var/log/vmkernel.log  grep ERROR" {shape: rectangle}
-M: "M" {shape: rectangle}
-N: "esxcli storage core path list | grep dead\nCheck storage network and switch zoning" {shape: rectangle}
-O: "Check storage array; check esxtop DAVG vs KAVG\nKAVG high = queue depth issue on host" {shape: rectangle}
-P: "esxcli network vm list\nCheck vmkping to test VMkernel adapters" {shape: rectangle}
-Q: "esxtop batch: esxtop -b -d 2 -n 30\nFilter CSV for %RDY > 10 or MCTLSZ > 0" {shape: rectangle}
-R: "tail /var/log/fdm.log | grep -i error\nCheck HA heartbeat datastores" {shape: rectangle}
-S: "Collect vm-support bundle\nvm-support -n -w /tmp/" {shape: rectangle}
-T: "Open VMware SR\nAttach bundle" {shape: rectangle}
-A: "ESXi Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-B -> H
-I -> J
-I -> K
-D -> L
-M -> N
-M -> O
-F -> P
-G -> Q
-H -> R
-J -> S
-K -> S
-L -> S
-N -> S
-O -> S
-P -> S
-Q -> S
-R -> S
-S -> T
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

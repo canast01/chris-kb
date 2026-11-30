@@ -35,39 +35,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-D1: "D1" {shape: rectangle}
-R1: "Common Failures\n— adjust on.branches or on.paths filter" {shape: rectangle}
-R2: "Common Failures\n— merge workflow file to default branch" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "Common Failures\n— check repo vs env vs org secret scope" {shape: rectangle}
-R4: "Common Failures\n— verify step can access secrets context" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R5: "Common Failures\n— add working-directory: or cd in step" {shape: rectangle}
-R6: "Common Failures\n— check artifact path glob matches files" {shape: rectangle}
-D4: "D4" {shape: rectangle}
-R7: "Common Failures\n— fix runs-on label or register runner" {shape: rectangle}
-R8: "Common Failures\n— restart runner service on host" {shape: rectangle}
-B5: "B5" {shape: rectangle}
-R9: "Common Failures\n— add permissions: block with required scopes" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "B2" {shape: rectangle}
-B3: "B3" {shape: rectangle}
-B4: "B4" {shape: rectangle}
-
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-D3 -> R5
-D3 -> R6
-D4 -> R7
-D4 -> R8
-B5 -> R9
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 
@@ -83,28 +52,8 @@ B5 -> R9
 
 ## Common Failures
 
-```d2
-direction: right
-
-failure: "Workflow failure\nor unexpected behaviour" {shape: rectangle}
-noTrigger: "noTrigger" {shape: rectangle}
-checkPaths: "Check on.paths filter\nDoes it match the changed files?" {shape: rectangle}
-stepFail: "stepFail" {shape: rectangle}
-permErr: "Resource not accessible\n→ Add permissions: block to job" {shape: rectangle}
-ctxErr: "Context access invalid\n→ Fix \${{ }} expression syntax" {shape: rectangle}
-exitErr: "Exit code 1\n→ Check step output in logs" {shape: rectangle}
-secretErr: "Secret is empty\n→ Check repo vs env vs org scope" {shape: rectangle}
-wdErr: "No such file\n→ Add working-directory: or cd" {shape: rectangle}
-
-failure -> noTrigger
-noTrigger -> checkPaths
-noTrigger -> stepFail
-stepFail -> permErr
-stepFail -> ctxErr
-stepFail -> exitErr
-stepFail -> secretErr
-stepFail -> wdErr
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

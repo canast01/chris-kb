@@ -17,54 +17,8 @@ NSX diagnostic commands: check cluster and transport node health with nsxcli, in
 </div>
 ![NSX — Diagnostics](../../../../../assets/virtualization-vmware-nsx-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "nsxcli: get cluster status\nget managers" {shape: rectangle}
-D: "NSX UI: Traceflow — inject packet\nCheck for rule drop or routing gap" {shape: rectangle}
-E: "Edge CLI: vrf then get bgp neighbor summary\nCheck underlay MTU with vmkping -d -s 1572" {shape: rectangle}
-F: "summarize-dvfilter on ESXi host\nvsipioctl getrules -f filter-name" {shape: rectangle}
-G: "get transport-nodes status\nCheck TEP vmkernel IP and route" {shape: rectangle}
-H: "Open alarms via API\nGET /api/v1/alarms?status=OPEN severity=CRITICAL" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "Collect manager.log from failed node\nCheck cluster quorum: get cluster status" {shape: rectangle}
-K: "get services\nCheck disk and memory on the Manager VM" {shape: rectangle}
-L: "L" {shape: rectangle}
-M: "vsipioctl getrules -f filter-name on ESXi\nIdentify rule ID and section in NSX policy" {shape: rectangle}
-N: "Edge: vrf then get route\nCheck T0/T1 route redistribution" {shape: rectangle}
-O: "Check Edge port counters: get physical-port\nfp-eth0 stats\nVerify BGP peers: get bgp neighbor summary" {shape: rectangle}
-P: "vsipioctl getstats -f filter-name to see rule hit\ncounts\nvsipioctl getaddrsets for security group members" {shape: rectangle}
-Q: "ESXi: vmkping -I vmk2 remote-tep-ip\nesxcli network ip interface ipv4 get to verify TEP IP" {shape: rectangle}
-R: "Review alarm source and recommended action\nCheck realisation: GET /policy/api/v1/infra/segments" {shape: rectangle}
-S: "Collect NSX support bundle\nOpen VMware SR" {shape: rectangle}
-T: "UI: System > Support Bundle\nAPI: POST /api/v1/administration/\nsupport-bundles?action=collect" {shape: rectangle}
-A: "NSX Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-B -> H
-I -> J
-I -> K
-L -> M
-L -> N
-E -> O
-F -> P
-G -> Q
-H -> R
-J -> S
-K -> S
-M -> S
-N -> S
-O -> S
-P -> S
-Q -> S
-R -> S
-S -> T
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

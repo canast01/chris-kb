@@ -14,50 +14,8 @@ Ansible diagnostic commands: progressively increase verbosity with -v to -vvvv, 
 *Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "--syntax-check first\nThen ansible host -m ping -vvv" {shape: rectangle}
-D: "Add debug var=varname task\nRun with -v to see task result" {shape: rectangle}
-E: "ansible-playbook --list-hosts\nCheck inventory and -l limit" {shape: rectangle}
-F: "ansible-inventory --list\nCheck group_vars and host_vars" {shape: rectangle}
-G: "GET /api/v2/jobs/ID/stdout\nCheck event log for task result" {shape: rectangle}
-H: "ANSIBLE_DEBUG=1 playbook\nProfile with callback_plugins" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "ssh -vvv to confirm key loaded\ndeploy public key if missing" {shape: rectangle}
-K: "Test TCP 22 with nc -zv\nCheck firewall and sshd service" {shape: rectangle}
-L: "ansible -m raw -a which python3\nInstall Python on target" {shape: rectangle}
-M: "Check NOPASSWD sudoers\nVerify ansible_become_password" {shape: rectangle}
-N: "ansible-playbook --check --diff\nSee what would change without applying" {shape: rectangle}
-O: "Check -i inventory path and ansible.cfg\nVerify host/group name spelling" {shape: rectangle}
-P: "ansible web01 -m setup -a filter=ansible_network*\nInspect all host facts" {shape: rectangle}
-Q: "kubectl logs -n awx -l app.kubernetes.io/name=awx-task\nCheck AWX task pod errors" {shape: rectangle}
-R: "R" {shape: rectangle}
-A: "Ansible Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-B -> H
-I -> J
-I -> K
-I -> L
-I -> M
-D -> N
-E -> O
-F -> P
-G -> Q
-K -> R
-L -> R
-M -> R
-N -> R
-O -> R
-P -> R
-Q -> R
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

@@ -16,51 +16,8 @@ Horizon diagnostic commands: read Connection Server debug-*.log and vlsi-*.log l
 </div>
 ![Horizon — Diagnostics](../../../../../assets/virtualization-vmware-horizon-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "Horizon Admin UI → Events\nFilter by ERROR and user account" {shape: rectangle}
-D: "Check Horizon Agent in desktop VM\ndebug-*.log and wsnm_*.log" {shape: rectangle}
-E: "Horizon Admin UI → Pools → hover red error\nCheck vlsi-*.log for vCenter API errors" {shape: rectangle}
-F: "curl https://uag:9443/rest/healthcheck\nCheck UAG esmanager.log" {shape: rectangle}
-G: "Blast session: Ctrl+Alt+Shift+P\nCheck client → UAG → desktop network latency" {shape: rectangle}
-H: "Get-WinEvent VMware Application events\nCheck CS debug-*.log" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "Check AD connectivity on CS\nTest-NetConnection ad.domain.local -Port 389" {shape: rectangle}
-K: "Verify user is entitled to pool\nvdmadmin -A -d pool -list" {shape: rectangle}
-L: "Check CS certificate in MMC\nCheck UAG certificate via curl" {shape: rectangle}
-M: "Check Horizon Agent service status\nGet-Service VMwareHorizonViewAgent" {shape: rectangle}
-N: "Check vCenter credentials in Horizon\nAdmins → vCenter → Edit → Test Connection" {shape: rectangle}
-O: "SSH to UAG; check gateway.log\ntail /opt/vmware/gateway/logs/gateway.log" {shape: rectangle}
-P: "Test Blast port from client\nnc -vz uag.example.com 8443" {shape: rectangle}
-Q: "Collect Connection Server support bundle\nHorizon Admin → Support → Generate Bundle" {shape: rectangle}
-R: "Open VMware SR\nmysupport.vmware.com" {shape: rectangle}
-A: "Horizon Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-B -> H
-I -> J
-I -> K
-I -> L
-D -> M
-E -> N
-F -> O
-G -> P
-H -> Q
-J -> Q
-K -> Q
-L -> Q
-M -> Q
-N -> Q
-O -> Q
-P -> Q
-Q -> R
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

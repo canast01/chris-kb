@@ -14,66 +14,8 @@ Git diagnostic techniques: enable GIT_TRACE environment variables for protocol-l
 *Applies to: Git 2.x*
 </div>
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-D: "Check network:\ngit ls-remote origin\nping github.com" {shape: rectangle}
-E: "Run git fsck --full" {shape: rectangle}
-F: "git config --list --show-origin" {shape: rectangle}
-C: "C" {shape: rectangle}
-G: "GIT_TRACE_CURL=1 git fetch\nCheck HTTP status code" {shape: rectangle}
-H: "ssh -vvvT git@host\nCheck key offered: ssh-add -l" {shape: rectangle}
-I: "Token expired or wrong scope\nRotate PAT or re-authenticate" {shape: rectangle}
-J: "Check repo permissions\nCheck org SSO enforcement" {shape: rectangle}
-K: "Set git config http.proxy\nor http_proxy env var" {shape: rectangle}
-L: "git config http.sslVerify\nVerify CA bundle: git config http.sslCAInfo" {shape: rectangle}
-M: "M" {shape: rectangle}
-N: "ssh-add ~/.ssh/id_ed25519" {shape: rectangle}
-O: "Key not registered on platform\nAdd public key to account" {shape: rectangle}
-P: "Server key changed or MITM\nVerify fingerprint out-of-band\nssh-keyscan to update known_hosts" {shape: rectangle}
-Q: "Firewall blocking port 22 or 443\nTry SSH over HTTPS: ssh -p 443 git@ssh.github.com" {shape: rectangle}
-R: "Check /etc/resolv.conf\nnslookup github.com" {shape: rectangle}
-S: "CORRUPTION — restore from mirror backup\nContact platform support" {shape: rectangle}
-T: "Normal — safe to prune\ngit prune --expire=2.weeks.ago" {shape: rectangle}
-U: "git remote set-url origin correct-url" {shape: rectangle}
-V: "git mergetool" {shape: rectangle}
-W: "Resolved" {shape: rectangle}
-X: "Escalate to platform support" {shape: rectangle}
-A: "Git command fails" {shape: rectangle}
-
-B -> D
-B -> E
-B -> F
-C -> G
-C -> H
-G -> I
-G -> J
-G -> K
-G -> L
-M -> N
-M -> O
-H -> P
-D -> Q
-D -> R
-E -> S
-E -> T
-F -> U
-F -> V
-I -> W
-J -> W
-K -> W
-L -> W
-N -> W
-O -> W
-P -> W
-Q -> W
-R -> W
-S -> X
-T -> W
-U -> W
-V -> W
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

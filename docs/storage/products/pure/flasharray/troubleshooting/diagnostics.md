@@ -15,52 +15,8 @@ FlashArray diagnostic commands: run the first-response sequence (<code>purealert
 </div>
 ![FlashArray — Diagnostics](../../../../../assets/storage-pure-flasharray-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-A: "FlashArray Issue" {shape: rectangle}
-B: "purealert list: find failure domain\npurearray list --controller: CTs" {shape: rectangle}
-C: "C" {shape: rectangle}
-D: "purearray list --controller: state\npurehw list --type ct: component" {shape: rectangle}
-E: "puredrive list: drive states\npuredrive list --progress: rebuild" {shape: rectangle}
-F: "purehost list --connection: paths\npureport list --type fc: port state" {shape: rectangle}
-G: "purearray monitor: latency\npurevol monitor --latency: volumes" {shape: rectangle}
-H: "purepod list: pod status + mediator\npurepgroup list --replication" {shape: rectangle}
-I: "purearray list --space: capacity\npuresnap list --space: consumers" {shape: rectangle}
-J: "J" {shape: rectangle}
-K: "Open P1 case immediately\nHold: wait for Pure Support auth" {shape: rectangle}
-L: "Monitor for recovery\nVerify host I/O on surviving CT" {shape: rectangle}
-M: "M" {shape: rectangle}
-N: "Open support case\nHold: wait for Pure Support auth" {shape: rectangle}
-O: "Monitor puredrive list --progress\nDo not interrupt rebuild" {shape: rectangle}
-P: "pureport list --initiator: visible?\nVerify FC zone: correct WWN pair" {shape: rectangle}
-Q: "purevol monitor: noisy neighbour\npurearray list --space: above 90%" {shape: rectangle}
-R: "Check reachability to remote array\npurepod list --mediator: connect" {shape: rectangle}
-S: "purediag --send or --output .tgz\nOpen Pure Support case with bundle" {shape: rectangle}
-
-A -> B
-C -> D
-C -> E
-C -> F
-C -> G
-C -> H
-C -> I
-J -> K
-J -> L
-M -> N
-M -> O
-F -> P
-G -> Q
-H -> R
-K -> S
-L -> S
-N -> S
-O -> S
-P -> S
-Q -> S
-R -> S
-I -> S
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

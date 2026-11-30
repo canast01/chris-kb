@@ -14,49 +14,8 @@ NetBackup diagnostic commands: query failed jobs with bpdbjobs, check storage un
 *Applies to: NetBackup 11.x on Linux primary/media servers (commands checked against the 11.2 Commands Reference Guide)*
 </div>
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "bpdbjobs -report -jobid id\nRead exit code and error text" {shape: rectangle}
-D: "bpstulist -U\nnbdevquery -listdp -stype PureDisk" {shape: rectangle}
-E: "Check policy client list\nbppllist policyname -L" {shape: rectangle}
-F: "bpdbm -consistency 0\nCheck catalog database on primary" {shape: rectangle}
-G: "bplist -C client -t 0 -l\nVerify image exists and not expired" {shape: rectangle}
-H: "H" {shape: rectangle}
-I: "ping media-server\nnetstat -an | grep 1556" {shape: rectangle}
-J: "Check media server status\nnbemmcmd -listhosts -verbose" {shape: rectangle}
-K: "Check bpcd on client\nTest client-server connectivity" {shape: rectangle}
-L: "vxlogview -o 117 -t 24:00:00\nCheck nbjm log for detail" {shape: rectangle}
-M: "Check MSDP usage\ncrcontrol --dsstat" {shape: rectangle}
-N: "bpplsched policyname -L\nVerify schedule and backup window" {shape: rectangle}
-O: "Check master disk and PostgreSQL\ndu -sh /usr/openv/netbackup/db" {shape: rectangle}
-P: "Adjust retention or rerun\nbpexpdate to extend if needed" {shape: rectangle}
-Q: "Collect nbsu bundle\nfor Cohesity support case" {shape: rectangle}
-A: "NetBackup Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-H -> I
-H -> J
-H -> K
-H -> L
-D -> M
-E -> N
-F -> O
-G -> P
-I -> Q
-J -> Q
-K -> Q
-L -> Q
-M -> Q
-N -> Q
-O -> Q
-P -> Q
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

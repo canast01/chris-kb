@@ -53,42 +53,8 @@ checking_request_history -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-S: "What is the symptom?" {shape: rectangle}
-B1: "Product upgrade failed mid-way" {shape: rectangle}
-B2: "Certificate sync error" {shape: rectangle}
-B3: "Environment health check red" {shape: rectangle}
-B4: "Locker credential or cert import fails" {shape: rectangle}
-B5: "NFS mount lost during operation" {shape: rectangle}
-B6: "vIDM authentication failure" {shape: rectangle}
-D1: "D1" {shape: rectangle}
-R1: "Open Broadcom SR with LCM Log Bundle\n→ Product Shows Red Health in LCM Dashboard" {shape: rectangle}
-R2: "Review installer.log · Use Retry if Offered\n→ Product Shows Red Health in LCM Dashboard" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "Re-import Correct Cert · Run Replace Cert Action in LCM\n→ Locker Certificate Import Fails" {shape: rectangle}
-R4: "Check Product Cert Trust Chain · Verify openssl verify\n→ Locker Certificate Import Fails" {shape: rectangle}
-R5: "Click Red Card · Check Service Status · Run Health\nCheck\n→ Product Shows Red Health in LCM Dashboard" {shape: rectangle}
-R6: "Verify Key Matches Cert · Confirm No Passphrase on Key\n→ Locker Certificate Import Fails" {shape: rectangle}
-R7: "Remount NFS · Verify Write Access · Remap Binary\nMapping\n→ NFS Mount Lost During Operation" {shape: rectangle}
-R8: "Re-register vIDM in LCM Settings · Update Credentials\n→ VIDM Authentication Failure After Password Change" {shape: rectangle}
-
-S -> B1
-S -> B2
-S -> B3
-S -> B4
-S -> B5
-S -> B6
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-B3 -> R5
-B4 -> R6
-B5 -> R7
-B6 -> R8
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

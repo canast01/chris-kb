@@ -288,40 +288,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-A1: "A1" {shape: rectangle}
-A2: "Fix network / firewall\nVerify mgmt IP and creds" {shape: rectangle}
-A3: "Re-add switch\nCheck SNMP v3 auth settings" {shape: rectangle}
-A4: "Fabric and Switch Issues" {shape: rectangle}
-B: "B" {shape: rectangle}
-B1: "grep discovery.log\nVerify SSH and SNMP v3 creds\nCheck domain ID conflicts" {shape: rectangle}
-B2: "Fabric and Switch Issues" {shape: rectangle}
-C: "C" {shape: rectangle}
-C1: "systemctl status dcnm-pm\nCheck SNMP poll manually\nRestart PM service" {shape: rectangle}
-C2: "Performance Issues" {shape: rectangle}
-D: "D" {shape: rectangle}
-D1: "Check Elasticsearch disk: df -h\nPrune old performance data\nRestart DCNM if Java heap full" {shape: rectangle}
-D2: "Performance Issues" {shape: rectangle}
-E: "E" {shape: rectangle}
-E1: "journalctl DCNM errors\nCheck DB connections\nReview install.log for migration fail" {shape: rectangle}
-E2: "Auth and Platform Issues" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-A: "A" {shape: rectangle}
-
-A1 -> A2
-A1 -> A3
-A3 -> A4
-B -> B1
-B1 -> B2
-C -> C1
-C1 -> C2
-D -> D1
-D1 -> D2
-E -> E1
-E1 -> E2
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

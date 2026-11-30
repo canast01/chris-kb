@@ -17,52 +17,8 @@ vCenter Server diagnostic commands: check disk partitions and service health wit
 </div>
 ![vCenter — Diagnostics](../../../../../assets/virtualization-vmware-vcenter-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "vmon-cli -s <service> to check service state\ndf -h for /storage/db and /storage/log" {shape: rectangle}
-D: "tail ssoAdminServer.log\nCheck NTP: chronyc tracking" {shape: rectangle}
-E: "nslookup vcenter-fqdn from ESXi\nnc -zv vcenter 443 to test port" {shape: rectangle}
-F: "vecs-cli entry list store MACHINE_SSL_CERT\nopenssl s_client -connect vcenter:443 for expiry" {shape: rectangle}
-G: "vpxd.log for task errors\nPostgres: select pg_stat_activity to check stuck\nqueries" {shape: rectangle}
-H: "curl -sk REST API session acquire\nCheck vpxd.log for API error codes" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "journalctl -u vmware-vpxd -n 100\nservice-control --start vmware-vpxd" {shape: rectangle}
-K: "df -h /storage/db — check if >80%\nps aux to check vpxd CPU" {shape: rectangle}
-L: "L" {shape: rectangle}
-M: "chronyc makestep to force sync\nCheck timedatectl for AD time source" {shape: rectangle}
-N: "ldapsearch -H ldaps://DC:636 to test AD connectivity\nCheck ssoAdminServer.log for bind error" {shape: rectangle}
-O: "ping vcenter-fqdn from ESXi\nCheck management vmk0 vlan and routing" {shape: rectangle}
-P: "vecs-cli entry list store MACHINE_SSL_CERT for expiry\nRenew via VAMI: Certificate Management" {shape: rectangle}
-Q: "grep -i error vpxd.log or tail -200\nCheck /storage/db partition usage" {shape: rectangle}
-R: "Collect vc-support.sh bundle\nOpen Broadcom VMware SR" {shape: rectangle}
-S: "VAMI: Support → Create Support Bundle\nUpload to mysupport.broadcom.com" {shape: rectangle}
-A: "vCenter Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-B -> H
-I -> J
-I -> K
-L -> M
-L -> N
-E -> O
-F -> P
-G -> Q
-H -> R
-J -> R
-K -> R
-M -> R
-N -> R
-O -> R
-P -> R
-Q -> R
-R -> S
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

@@ -55,7 +55,7 @@ S4 -> S5
 **Read in this order**:
 - [Health Checks](../operations/health-checks/) — run the routine first on every shift; covers filesystem capacity and dedup savings, active stream count, replication lag per MTree, and hardware component alerts.
 - [CLI Reference](../operations/cli-reference/) — DD OS CLI commands: filesys show, mtree list, replication show, ddboost show, and system health commands.
-- [Procedures](../operations/procedures/) — MTree creation and quota assignment, replication pair setup (collection/directory/MTree), replication resync, retention lock configuration, and DD Boost user management.
+- [Procedures](../operations/procedures/) — MTree creation and quota assignment, replication pair setup (collection/directory/MTree), retention lock configuration, and DD Boost user management.
 - [Backup & Restore](../operations/backup-restore/) — Snapshot schedules on MTrees, replication failover for DR recovery, NDMP restore procedures, and DD Boost optimised restore from backup software.
 - [Scripts](../operations/scripts/) — Automation: dedup savings reporting, replication status polling, MTree capacity alerts, and DD OS log export.
 

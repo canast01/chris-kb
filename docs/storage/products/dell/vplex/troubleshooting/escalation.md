@@ -111,37 +111,8 @@ Attach these before or immediately after case creation. Dell Support will ask fo
 
 Use this path when a case is not progressing at the expected pace.
 
-```d2
-direction: right
-
-issue: "VPLEX issue\ncannot self-resolve" {shape: rectangle}
-collectData: "Collect diagnostic data\ncollect-support-log\nhealth-check --full\nhost path output" {shape: rectangle}
-openCase: "Open Dell Support case\ndell.com/support\nAttach support bundle\nSet severity level" {shape: rectangle}
-sev1: "sev1" {shape: rectangle}
-missCall: "Call Mission Critical line\n(ProSupport Mission Critical" {shape: rectangle}
-progressing: "progressing" {shape: rectangle}
-sev2Wait: "Await Tier 1 response\nSev 2: 2h SLA" {shape: rectangle}
-resolved: "Issue resolved\nClose case" {shape: rectangle}
-escalateComment: "Request escalation\nin case comments" {shape: rectangle}
-accountMgr: "Contact Dell TAM\n/ account manager" {shape: rectangle}
-exec: "exec" {shape: rectangle}
-execEsc: "Executive escalation\nDell EMC Services management" {shape: rectangle}
-
-issue -> collectData
-collectData -> openCase
-openCase -> sev1
-sev1 -> missCall
-missCall -> progressing
-sev1 -> sev2Wait
-sev2Wait -> progressing
-progressing -> resolved
-progressing -> escalateComment
-escalateComment -> accountMgr
-accountMgr -> exec
-exec -> execEsc
-execEsc -> resolved
-exec -> resolved
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ### Step 1 — Case Update Request
 

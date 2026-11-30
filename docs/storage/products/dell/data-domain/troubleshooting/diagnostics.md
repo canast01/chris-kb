@@ -15,36 +15,8 @@ Data Domain diagnostic commands: check filesystem state with <code>filesys statu
 </div>
 ![Data Domain — Diagnostics](../../../../../assets/storage-dell-data-domain-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-A: "Data Domain Issue" {shape: rectangle}
-B: "alerts show current\nfilesys status\nfilesys show space" {shape: rectangle}
-C: "C" {shape: rectangle}
-D: "disk show state: failed or unknown\nenclosure show hardware: fans PSUs\nOpen Dell support case" {shape: rectangle}
-E: "E" {shape: rectangle}
-F: "filesys enable\nMonitor filesys status till Running\nCheck space: filesys show space" {shape: rectangle}
-G: "G" {shape: rectangle}
-H: "replication show errors: detail\nnet ping <dst-dd>: connectivity\nreplication disable then re-enable" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "ddboost user list: user exists?\nddboost show clients: connected?\nlog view audit | grep ddboost" {shape: rectangle}
-K: "K" {shape: rectangle}
-L: "filesys clean start\nreplication show stats: consumers\nExpire old backups via backup app" {shape: rectangle}
-M: "support bundle generate\nOpen Dell support case" {shape: rectangle}
-
-A -> B
-C -> D
-E -> F
-G -> H
-I -> J
-K -> L
-K -> M
-D -> M
-F -> M
-H -> M
-J -> M
-L -> M
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

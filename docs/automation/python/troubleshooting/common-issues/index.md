@@ -39,36 +39,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-D1: "D1" {shape: rectangle}
-R1: "Python Error Triage Flow\n— source venv/bin/activate" {shape: rectangle}
-R2: "Python Error Triage Flow\n— pip install package in active venv" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "Common Errors Reference\n— set REQUESTS_CA_BUNDLE to corp CA" {shape: rectangle}
-R4: "Common Errors Reference\n— pass verify= with cert bundle path" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R5: "API and Network Timeouts\n— fix firewall or proxy settings" {shape: rectangle}
-R6: "API and Network Timeouts\n— set timeout= in requests.get call" {shape: rectangle}
-B4: "B4" {shape: rectangle}
-R7: "Common Errors Reference\n— chmod or chown output directory" {shape: rectangle}
-B5: "B5" {shape: rectangle}
-R8: "Common Errors Reference\n— print resp.text before resp.json" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "B2" {shape: rectangle}
-B3: "B3" {shape: rectangle}
-
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-D3 -> R5
-D3 -> R6
-B4 -> R7
-B5 -> R8
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 
@@ -84,36 +56,8 @@ B5 -> R8
 
 ## Python Error Triage Flow
 
-```d2
-direction: right
-
-error: "Script Error / Failure" {shape: rectangle}
-errType: "Error type?" {shape: rectangle}
-checkVenv: "Is correct venv\nactivated?" {shape: rectangle}
-activateVenv: "source venv/bin/activate\nthen pip install" {shape: rectangle}
-reinstall: "pip install <package>\nin active venv" {shape: rectangle}
-checkToken: "API token\nexpired or revoked?" {shape: rectangle}
-rotateToken: "Regenerate token\nin target system" {shape: rectangle}
-checkNetwork: "curl -v <api_url>\nfrom automation host" {shape: rectangle}
-fixFW: "Fix firewall /\nproxy settings" {shape: rectangle}
-checkResp: "print(resp.text" {shape: rectangle}
-updateParsing: "Update parsing logic\nto match new schema" {shape: rectangle}
-checkPath: "ls -la on output\ndirectory" {shape: rectangle}
-fixPerms: "chmod / chown\noutput directory" {shape: rectangle}
-
-error -> errType
-errType -> checkVenv
-checkVenv -> activateVenv
-checkVenv -> reinstall
-errType -> checkToken
-checkToken -> rotateToken
-errType -> checkNetwork
-checkNetwork -> fixFW
-errType -> checkResp
-checkResp -> updateParsing
-errType -> checkPath
-checkPath -> fixPerms
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ## API and Network Timeouts
 

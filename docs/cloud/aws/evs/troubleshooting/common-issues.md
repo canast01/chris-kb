@@ -56,29 +56,8 @@ aws_evs_api_errors -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-D1: "D1" {shape: rectangle}
-R1: "AWS EVS API Errors" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R2: "Host Stuck or FAILED State" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R3: "vSAN Degraded Health" {shape: rectangle}
-D4: "D4" {shape: rectangle}
-R4: "NSX-T Routing Failure" {shape: rectangle}
-D5: "D5" {shape: rectangle}
-R5: "HCX Service Mesh Down" {shape: rectangle}
-R6: "vSAN Degraded Health" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-
-D1 -> R1
-D2 -> R2
-D3 -> R3
-D4 -> R4
-D5 -> R5
-R2 -> R6
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

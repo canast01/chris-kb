@@ -15,61 +15,8 @@ VPLEX diagnostic commands: run health-check --full and ll /clusters/*/health-ind
 </div>
 ![Dell VPLEX — Diagnostics](../../../../../assets/storage-dell-vplex-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "health-check --full\nll /clusters/*/health-indications/" {shape: rectangle}
-D: "ll /clusters/*/exports/storage-views/\nll /virtual-volumes/ device name" {shape: rectangle}
-E: "ll /distributed-storage/distributed-\ndevices/*/health-indications/\nCheck rebuild-progress attribute" {shape: rectangle}
-F: "ll /engines/*/directors/*/hardware/\nCheck director health state" {shape: rectangle}
-G: "ll /clusters/*/cluster-witness/\nping cluster-2-mgmt-IP from VMS" {shape: rectangle}
-H: "ll /distributed-storage/consistency-groups/\nCheck CG state and suspension reason" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "Drill to affected cluster\nll /clusters/cluster-N/health-indications/" {shape: rectangle}
-K: "Check distributed device sync state\nll /distributed-storage/distributed-devices/*/" {shape: rectangle}
-L: "L" {shape: rectangle}
-M: "Confirm HBA WWN: ll /clusters/*/exports/initiator-\nports/\nAdd missing initiator or VV to view" {shape: rectangle}
-N: "Host: multipath -ll or powermt display dev=all\nESXi: esxcli storage core adapter rescan --all" {shape: rectangle}
-O: "O" {shape: rectangle}
-P: "Monitor rebuild-progress until 100%\nDo not interrupt rebuild" {shape: rectangle}
-Q: "Check ICL: ll /clusters/*/communication/inter-\ncluster-links/\nCheck director health on affected cluster" {shape: rectangle}
-R: "DANGER: confirm active leg with Dell Support\nbefore device resume command" {shape: rectangle}
-S: "Check director pair health state\nminor-failure or major-failure needs TAC" {shape: rectangle}
-T: "Restore ICL if interrupted\nVerify Witness reachable from both clusters" {shape: rectangle}
-U: "Do not resume CG without understanding cause\nCheck ICL and Witness first" {shape: rectangle}
-V: "Collect support bundle and open Dell case" {shape: rectangle}
-W: "collect-support-log -f /var/log/support_bundle.tar.gz\nscp bundle to jump host and attach to Dell GSS SR" {shape: rectangle}
-A: "VPLEX Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-B -> H
-I -> J
-I -> K
-L -> M
-L -> N
-O -> P
-O -> Q
-O -> R
-F -> S
-G -> T
-H -> U
-J -> V
-K -> V
-M -> V
-N -> V
-P -> V
-Q -> V
-R -> V
-S -> V
-T -> V
-U -> V
-V -> W
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

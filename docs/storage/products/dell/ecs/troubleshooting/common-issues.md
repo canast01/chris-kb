@@ -37,42 +37,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-D1: "D1" {shape: rectangle}
-R1: "See Incident Triage —\nCheck portal for FAILED or SUSPECT disks" {shape: rectangle}
-R2: "See Symptoms and Resolutions —\nSSH to node: check storageos service" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "See Incident Triage —\nCheck IAM user namespace and bucket policy" {shape: rectangle}
-R4: "See Symptoms and Resolutions —\n503: data service process down on nodes" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R5: "See Symptoms and Resolutions —\nS3 AccessDenied: fix IAM or bucket policy" {shape: rectangle}
-R6: "See Symptoms and Resolutions —\nWORM object deletion blocked by retention" {shape: rectangle}
-D4: "D4" {shape: rectangle}
-R7: "See Incident Triage —\nCheck WAN port 9100 and replication throttle" {shape: rectangle}
-R8: "See Symptoms and Resolutions —\nObject 404: wait for geo-replication" {shape: rectangle}
-D5: "D5" {shape: rectangle}
-R9: "See Symptoms and Resolutions —\nECS Portal login fails: renew certificate" {shape: rectangle}
-R10: "See Symptoms and Resolutions —\nBucket quota exceeded: increase or expire objects" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "B2" {shape: rectangle}
-B3: "B3" {shape: rectangle}
-B4: "B4" {shape: rectangle}
-B5: "B5" {shape: rectangle}
-
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-D3 -> R5
-D3 -> R6
-D4 -> R7
-D4 -> R8
-D5 -> R9
-D5 -> R10
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 
@@ -88,34 +54,10 @@ D5 -> R10
 
 ## Incident Triage
 
-When S3 writes fail, geo-replication falls behind, or a node goes offline, work through this sequence first.
+When S3 writes fail, geo-replication falls behind, or a node goes offline, contact your incident lead and Dell Support first. Don't delay that call to work through the checks below.
 
-```d2
-direction: right
-
-NODE: "NODE" {shape: rectangle}
-DISK_CHK: "Check Portal → Hardware → Disks\nFAILED or SUSPECT disks?" {shape: rectangle}
-DISK_REPL: "Initiate disk replacement\nMonitor rebuild" {shape: rectangle}
-S3TEST: "S3 API\nresponding?" {shape: rectangle}
-SVC: "SSH to node\nsystemctl status storageos\nReview /var/log/ecs/" {shape: rectangle}
-AUTH_ERR: "AUTH_ERR" {shape: rectangle}
-IAM: "Check: IAM user namespace\nBucket policy · addressing style\necscli bucket get --namespace ..." {shape: rectangle}
-GEOREP: "GEOREP" {shape: rectangle}
-WAN: "Check WAN link :9100\nRemote VDC health\nReplication throttle" {shape: rectangle}
-CAP: "CAP" {shape: rectangle}
-QUOTA: "Increase quota in portal\nor expire old objects" {shape: rectangle}
-BUNDLE: "Collect support bundle\nOpen Dell case" {shape: rectangle}
-REPORT: "Incident reported" {shape: rectangle}
-
-NODE -> DISK_CHK
-DISK_CHK -> DISK_REPL
-NODE -> S3TEST
-S3TEST -> SVC
-AUTH_ERR -> IAM
-GEOREP -> WAN
-CAP -> QUOTA
-CAP -> BUNDLE
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 - [ ] Check ECS Portal → Hardware → Nodes immediately — identify any node that has moved to `DEGRADED` or offline state; note when the state change occurred
 - [ ] Query `GET /vdc/alerts` — retrieve the active alert list and identify alerts timestamped near the start of the incident

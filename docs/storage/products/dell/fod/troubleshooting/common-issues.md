@@ -42,30 +42,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-D1: "D1" {shape: rectangle}
-R1: "See Issue Reference —\nKey rejected: verify SN then re-download" {shape: rectangle}
-R2: "See Issue Reference —\nKey duplicate: harmless; check event log" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "See Issue Reference —\nFW too old: upgrade firmware first" {shape: rectangle}
-R4: "See Issue Reference —\nFeature hidden: check Settings > Features" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R5: "See Issue Reference —\nAccount link: link SN to support account" {shape: rectangle}
-R6: "See Issue Reference —\nWrong feature: verify key description before buy" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "B2" {shape: rectangle}
-B3: "B3" {shape: rectangle}
-
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-D3 -> R5
-D3 -> R6
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

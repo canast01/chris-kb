@@ -45,38 +45,8 @@ vm_cannot_connect_to_network -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-S: "Alert or symptom" {shape: rectangle}
-A: "Run NCC: ncc --health_checks run_all" {shape: rectangle}
-B: "B" {shape: rectangle}
-C: "Identify failing check\nread check description" {shape: rectangle}
-D: "Check service health\ngenesis status · nodetool status" {shape: rectangle}
-C1: "C1" {shape: rectangle}
-E1: "CVM Down: restart via virsh / genesis restart" {shape: rectangle}
-E2: "Storage Degraded: check disk, RF, rebuild status" {shape: rectangle}
-E3: "PD Replication: check remote site, ncli remote-site" {shape: rectangle}
-E4: "No network: OVS bridge check, AHV host ping" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-F1: "genesis restart on CVM · nodetool repair if Cassandra" {shape: rectangle}
-F2: "Read relevant log\nstargate.ERROR · curator.INFO" {shape: rectangle}
-G: "G" {shape: rectangle}
-H: "Apply fix · verify with NCC" {shape: rectangle}
-I: "Collect support bundle\nlogbay collect · open GSS case" {shape: rectangle}
-
-S -> A
-B -> C
-B -> D
-C1 -> E1
-C1 -> E2
-C1 -> E3
-C1 -> E4
-D2 -> F1
-D2 -> F2
-G -> H
-G -> I
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

@@ -14,55 +14,8 @@ Linux diagnostic commands: query journald for service errors, read dmesg for har
 *Applies to: RHEL 8/9 · Ubuntu 22.04/24.04 LTS*
 </div>
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "journalctl -u service --since today\nCheck exit code and error message" {shape: rectangle}
-D: "dmesg -T | grep -i error\nCheck for OOM or SCSI errors" {shape: rectangle}
-E: "ausearch -m avc --start recent\navc: denied = SELinux blocking the action" {shape: rectangle}
-F: "journalctl _SYSTEMD_UNIT=sshd.service\nausearch -m USER_AUTH --success no" {shape: rectangle}
-G: "vmstat 1 5 / sar -u 1 10\nperf top to find hot function" {shape: rectangle}
-H: "dmesg -T | grep -i scsi\niostat -x 1 5 to find saturated device" {shape: rectangle}
-I: "strace -p PID\nlsof -p PID | wc -l for fd leak" {shape: rectangle}
-J: "J" {shape: rectangle}
-K: "lsof -p PID at startup\nCheck paths in unit file" {shape: rectangle}
-L: "journalctl -b -1 -p err | grep coreclr\nCheck dmesg for OOM kill" {shape: rectangle}
-M: "Check DIMM errors\ndmesg memory\|MCE" {shape: rectangle}
-N: "sesearch -A -s process_type -t file_type\nAudit2allow to create policy or relabel" {shape: rectangle}
-O: "grep Failed /var/log/secure\nCheck faillock lockout" {shape: rectangle}
-P: "perf top --sort comm\nCheck WCHAN for blocked threads: ps -eo pid,wchan\n| grep D" {shape: rectangle}
-Q: "iostat -x 1 sda: await > 20ms = issue\nCheck dmesg for SCSI timeouts" {shape: rectangle}
-R: "Check /proc/PID/fd count vs ulimit -n\nstrace -c -p PID for syscall summary" {shape: rectangle}
-S: "Collect sosreport or gather-tech-support bundle" {shape: rectangle}
-A: "Linux Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-B -> H
-B -> I
-J -> E
-J -> K
-J -> L
-D -> M
-E -> N
-F -> O
-G -> P
-H -> Q
-I -> R
-J -> S
-K -> S
-L -> S
-M -> S
-N -> S
-O -> S
-P -> S
-Q -> S
-R -> S
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

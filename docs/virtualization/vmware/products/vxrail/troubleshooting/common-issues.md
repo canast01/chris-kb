@@ -46,45 +46,8 @@ vsan_degraded_and_absent_objects -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-S: "What is the symptom?" {shape: rectangle}
-B1: "VxRail plugin unavailable in vCenter" {shape: rectangle}
-B2: "LCM pre-check failure" {shape: rectangle}
-B3: "LCM upgrade stuck or failed" {shape: rectangle}
-B4: "vSAN health check failure" {shape: rectangle}
-B5: "Node offline in VxRail plugin" {shape: rectangle}
-B6: "Hardware alarm on node" {shape: rectangle}
-D1: "D1" {shape: rectangle}
-R1: "Restart Mystic Service\n→ VxRail Plugin Unavailable in vCenter" {shape: rectangle}
-R2: "Re-register Plugin via API\n→ VxRail Plugin Unavailable in vCenter" {shape: rectangle}
-R3: "Resolve Failing Check\n→ LCM Pre-Check Failures" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R4: "Fix Root Cause · Resume LCM\n→ LCM Upgrade Stuck or Failed" {shape: rectangle}
-R5: "Open Dell Support Case\n→ LCM Upgrade Stuck or Failed" {shape: rectangle}
-R6: "Match Health Check to Resolution Table\n→ vSAN Health Check Failures" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R7: "Check OOB Network · Power State\n→ Node Offline in VxRail Plugin" {shape: rectangle}
-R8: "Check ESXi mgmt · VxRail API\n→ Node Offline in VxRail Plugin" {shape: rectangle}
-R9: "Read iDRAC SEL · Check vCenter HW View\n→ Node Hardware Alarm" {shape: rectangle}
-
-S -> B1
-S -> B2
-S -> B3
-S -> B4
-S -> B5
-S -> B6
-D1 -> R1
-D1 -> R2
-B2 -> R3
-D2 -> R4
-D2 -> R5
-B4 -> R6
-D3 -> R7
-D3 -> R8
-B6 -> R9
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

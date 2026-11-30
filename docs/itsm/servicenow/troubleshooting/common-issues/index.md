@@ -52,39 +52,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-D1: "D1" {shape: rectangle}
-R1: "Login and Access\n— review ACL conditions in sys_security_acl" {shape: rectangle}
-R2: "Login and Access\n— add required role to user or group" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "Workflow and ITSM\n— manually reassign stuck approval" {shape: rectangle}
-R4: "Workflow and ITSM\n— check SLA timezone and schedule config" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R5: "Integration\n— assign rest_api_explorer or specific role" {shape: rectangle}
-R6: "Integration\n— check ECC queue for error state messages" {shape: rectangle}
-D4: "D4" {shape: rectangle}
-R7: "Integration\n— restart MID server service" {shape: rectangle}
-R8: "Workflow and ITSM\n— check scheduled job log in sys_job" {shape: rectangle}
-B5: "B5" {shape: rectangle}
-R9: "Integration\n— check transform map field mappings" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "B2" {shape: rectangle}
-B3: "B3" {shape: rectangle}
-B4: "B4" {shape: rectangle}
-
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-D3 -> R5
-D3 -> R6
-D4 -> R7
-D4 -> R8
-B5 -> R9
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

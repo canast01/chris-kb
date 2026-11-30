@@ -16,50 +16,8 @@ Aria Automation diagnostic commands: query failed deployments and requests via R
 </div>
 ![Aria Automation — Diagnostics](../../../../../assets/virtualization-vmware-aria-automation-troubleshooting-diagno.svg)
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "GET /deployment/api/deployments\nFilter by status=FAILED" {shape: rectangle}
-D: "GET /catalog/api/requests\nFilter by requestState=FAILED" {shape: rectangle}
-E: "vRA UI → Extensibility → Action Runs\nCheck stderr and error code" {shape: rectangle}
-F: "kubectl logs -n prelude\nLook for Java exceptions" {shape: rectangle}
-G: "Check vIDM connectivity\nGET /csp/gateway/am/api/login" {shape: rectangle}
-H: "GET /deployment/api/deployments/id/events\nRead FAILED event message" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "Check vCenter Cloud Account\nvRA → Infrastructure → Cloud Accounts" {shape: rectangle}
-K: "Validate blueprint YAML\nCheck resource property types" {shape: rectangle}
-L: "Check IP range in vRA\nvRA → Infrastructure → Networks" {shape: rectangle}
-M: "GET /catalog/api/requests/id/events\nRead error detail" {shape: rectangle}
-N: "Check ABX action code\nVerify inputs and environment vars" {shape: rectangle}
-O: "kubectl logs -n prelude pod-name --tail=200\nFilter for ERROR and Exception" {shape: rectangle}
-P: "curl -sk vIDM-URL/SAAS/API/1.0/auth/token\nTest vIDM API" {shape: rectangle}
-Q: "Collect support bundle\nLCM logscraper or VAMI bundle" {shape: rectangle}
-R: "Open VMware SR\nmysupport.vmware.com" {shape: rectangle}
-A: "Aria Automation Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-C -> H
-I -> J
-I -> K
-I -> L
-D -> M
-E -> N
-F -> O
-G -> P
-J -> Q
-K -> Q
-L -> Q
-M -> Q
-N -> Q
-O -> Q
-P -> Q
-Q -> R
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

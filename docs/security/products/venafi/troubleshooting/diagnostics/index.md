@@ -14,48 +14,8 @@ Venafi TLS Protect diagnostic commands: check Windows service status, test SQL S
 *Applies to: Venafi TLS Protect (TPP) on Windows Server*
 </div>
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "Check certificate object in TPP\nTPP UI → certificate → Error field" {shape: rectangle}
-D: "Get-Service Venafi*\nCheck all services running" {shape: rectangle}
-E: "TPP → Config → CAs\nTest Connection on the CA" {shape: rectangle}
-F: "Check VedWebSDK service\nTest REST API endpoint" {shape: rectangle}
-G: "G" {shape: rectangle}
-H: "Check policy folder settings\nTPP → Policy → Certificate" {shape: rectangle}
-I: "Check VenafiEngine log\nfor queue and renewal state" {shape: rectangle}
-J: "Check SQL connectivity\nTest-SqlConnection + Open" {shape: rectangle}
-K: "Check IIS status\nand the event log" {shape: rectangle}
-L: "L" {shape: rectangle}
-M: "Test-NetConnection to CA endpoint\nCheck ADCS CES URL or API URL" {shape: rectangle}
-N: "Check CA template credentials\nService account or API key" {shape: rectangle}
-O: "GET /vedsdk/certificates\nwith Authorization: Bearer token" {shape: rectangle}
-P: "Collect VdcLogFile logs\nfor Venafi support" {shape: rectangle}
-Q: "Open Venafi SR\nmy.venafi.com" {shape: rectangle}
-A: "Venafi issue reported" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-G -> E
-G -> H
-G -> I
-D -> J
-D -> K
-L -> M
-L -> N
-F -> O
-J -> P
-K -> P
-H -> P
-I -> P
-M -> P
-N -> P
-O -> P
-P -> Q
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

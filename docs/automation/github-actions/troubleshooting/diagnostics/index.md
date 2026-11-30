@@ -14,40 +14,8 @@ GitHub Actions diagnostic commands: enable step-level debug logging, inspect run
 *Applies to: GitHub Actions (Cloud and self-hosted runners)*
 </div>
 
-```d2
-direction: right
-
-A: "Workflow Failure" {shape: rectangle}
-B: "gh run view RUN_ID\nFind failing step" {shape: rectangle}
-C: "C" {shape: rectangle}
-D: "Enable debug secrets\nACTIONS_STEP_DEBUG=true" {shape: rectangle}
-E: "Re-run failed jobs\nwith debug enabled" {shape: rectangle}
-F: "F" {shape: rectangle}
-G: "Check runner status\nSettings → Actions → Runners" {shape: rectangle}
-H: "Add diagnostic step\nPrint caller identity" {shape: rectangle}
-I: "Check secret scope\nrepo vs env vs org" {shape: rectangle}
-J: "Self-hosted: test network\ncurl https://github.com" {shape: rectangle}
-K: "Read _diag/ logs\non runner host" {shape: rectangle}
-L: "Check workflow\npermissions: id-token: write" {shape: rectangle}
-M: "gh secret list\nVerify secret exists" {shape: rectangle}
-N: "Open GitHub SR\nsupport.github.com" {shape: rectangle}
-
-A -> B
-C -> D
-D -> E
-F -> G
-F -> H
-F -> I
-F -> J
-G -> K
-H -> L
-I -> M
-K -> N
-E -> N
-L -> N
-M -> N
-J -> N
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

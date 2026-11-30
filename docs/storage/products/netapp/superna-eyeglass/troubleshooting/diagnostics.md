@@ -15,36 +15,8 @@ Superna Eyeglass diagnostic commands: check service health with igls adm status,
 </div>
 ![Superna Eyeglass — Diagnostics](../../../../../assets/storage-netapp-superna-eyeglass-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-A: "Eyeglass Alert" {shape: rectangle}
-B: "igls adm status\nAll services running?" {shape: rectangle}
-C: "C" {shape: rectangle}
-D: "Check appliance resources\ndf -h; free -m" {shape: rectangle}
-E: "igls dr readiness\nCheck score" {shape: rectangle}
-F: "F" {shape: rectangle}
-G: "igls synciq status\nFind failing policy" {shape: rectangle}
-H: "igls config replication status\nCheck share/quota sync" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "isi sync jobs list\non PowerScale cluster" {shape: rectangle}
-K: "Check OneFS API\ncurl https://cluster:8080/" {shape: rectangle}
-L: "Read sync.log\n/var/log/eyeglass/" {shape: rectangle}
-M: "Collect support bundle\nAdmin UI → Support Bundle" {shape: rectangle}
-
-A -> B
-C -> D
-C -> E
-F -> G
-F -> H
-I -> J
-I -> K
-H -> L
-D -> L
-J -> L
-K -> L
-L -> M
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

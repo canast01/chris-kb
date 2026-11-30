@@ -16,54 +16,8 @@ Aria Suite Lifecycle (vRSLCM) diagnostic commands: check service health, inspect
 </div>
 ![Aria Suite Lifecycle — Diagnostics](../../../../../assets/virtualization-vmware-aria-suite-lifecycle-troubleshooting-d.svg)
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "systemctl status vmware-vrlcm\njournalctl -u vmware-vrlcm -n 100" {shape: rectangle}
-D: "grep request-ID /var/log/vmware/vrlcm/vlcm.log\nRead installer.log for failed step" {shape: rectangle}
-E: "GET /lcm/api/v1/certificates\nCheck notAfter date per product" {shape: rectangle}
-F: "df -h; du -sh /data/vmware/vrlcm/*\nClean old logs and bundles" {shape: rectangle}
-G: "chronyc tracking\ntimedatectl status" {shape: rectangle}
-H: "GET /lcm/api/v1/environments\nCheck environment health JSON" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "systemctl start vmware-vrlcm\nCheck disk space first" {shape: rectangle}
-K: "Check disk /data for fullness\nCheck DB size du -sh /data/vmware/vrlcm/db" {shape: rectangle}
-L: "grep ERROR vlcm.log | tail -50\nRead install step and failed component" {shape: rectangle}
-M: "M" {shape: rectangle}
-N: "LCM UI → Lifecycle → Certificate Management\nTrigger rotation" {shape: rectangle}
-O: "Rotate immediately\nStop all operations first" {shape: rectangle}
-P: "find /var/log/vmware/vrlcm -name *.log.* -mtime\n+30 -delete\nRemove old snapshots and content library cache" {shape: rectangle}
-Q: "chronyc makestep\nVerify offset < 5 seconds" {shape: rectangle}
-R: "Check all required ports to product VMs\nnc -zv product-vm 443" {shape: rectangle}
-S: "Collect logscraper bundle\nLCM UI → Support → Logscraper" {shape: rectangle}
-T: "Open VMware SR\nAttach logscraper ZIP" {shape: rectangle}
-A: "LCM Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-B -> H
-I -> J
-I -> K
-D -> L
-M -> N
-M -> O
-F -> P
-G -> Q
-H -> R
-J -> S
-K -> S
-L -> S
-N -> S
-O -> S
-P -> S
-Q -> S
-R -> S
-S -> T
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

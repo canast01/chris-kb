@@ -278,45 +278,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-S: "What is the symptom?" {shape: rectangle}
-B1: "Adapter not collecting data" {shape: rectangle}
-B2: "Dashboard blank or no data" {shape: rectangle}
-B3: "Alert storm" {shape: rectangle}
-B4: "Capacity calculation wrong" {shape: rectangle}
-B5: "vSAN management pack missing metrics" {shape: rectangle}
-B6: "Node offline or cluster issue" {shape: rectangle}
-D1: "D1" {shape: rectangle}
-R1: "Re-test Adapter Connection · Unlock Service Account\n→ Adapter Disconnected" {shape: rectangle}
-R2: "Verify Source Reachability · Check Collector Log\n→ Adapter Disconnected" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "Resolve Adapter Issue First\n→ Adapter Disconnected" {shape: rectangle}
-R4: "Check Widget Scope · Widen Time Range\n→ No Data in Dashboards" {shape: rectangle}
-R5: "Raise Alert Threshold · Add Wait Cycles · Suppress\nDuring Maintenance\n→ Alert Storm" {shape: rectangle}
-R6: "Force Capacity Recalculation via API\n→ Capacity Calculation Wrong" {shape: rectangle}
-R7: "Verify vSAN Management Pack Installed · Check\nAdapter Log\n→ vSAN Management Pack Missing Metrics" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R8: "Power On Node · Check Inter-node Network\n→ Node Offline / Cluster Issue" {shape: rectangle}
-R9: "Restart vmware-vcops Service · Check VAMI Cluster\nStatus\n→ Node Offline / Cluster Issue" {shape: rectangle}
-
-S -> B1
-S -> B2
-S -> B3
-S -> B4
-S -> B5
-S -> B6
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-B3 -> R5
-B4 -> R6
-B5 -> R7
-D3 -> R8
-D3 -> R9
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

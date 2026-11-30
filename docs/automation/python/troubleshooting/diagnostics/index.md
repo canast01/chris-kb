@@ -14,40 +14,8 @@ Python diagnostic commands: read the full traceback, trace imports with python3 
 *Applies to: Python 3.x*
 </div>
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "Read last frame of traceback\nIdentify file and line number" {shape: rectangle}
-D: "python3 -v script.py\nTrace import search" {shape: rectangle}
-E: "Add breakpoint or\nlogging.debug statements" {shape: rectangle}
-F: "py-spy top --pid pid\nIdentify hot function" {shape: rectangle}
-G: "G" {shape: rectangle}
-H: "python3 -m pdb script.py\nStep through to error line" {shape: rectangle}
-I: "Fix and test" {shape: rectangle}
-J: "python3 -c 'import sys; print(sys.path)'\nCheck venv activation" {shape: rectangle}
-K: "K" {shape: rectangle}
-L: "pip install package\nor activate correct venv" {shape: rectangle}
-M: "pip install package==version" {shape: rectangle}
-N: "Check if blocking on I/O\nor CPU-bound tight loop" {shape: rectangle}
-A: "Python Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-G -> H
-G -> I
-D -> J
-K -> L
-K -> M
-E -> H
-F -> N
-H -> I
-L -> I
-M -> I
-N -> I
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

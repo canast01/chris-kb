@@ -242,45 +242,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-S: "What is the symptom?" {shape: rectangle}
-B1: "Agent not sending logs" {shape: rectangle}
-B2: "Ingestion rate dropped" {shape: rectangle}
-B3: "Syslog source not appearing" {shape: rectangle}
-B4: "Alert not firing" {shape: rectangle}
-B5: "Disk usage over 80 percent" {shape: rectangle}
-B6: "Worker node disconnected" {shape: rectangle}
-D1: "D1" {shape: rectangle}
-R1: "Restart VMware Log Insight Agent Service\n→ Ingestion Issues" {shape: rectangle}
-R2: "Check Agent Config · Firewall Port 514 or 9543\n→ Ingestion Issues" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "Archive and Purge Old Data · Reduce Retention\n→ Disk Usage Over 80 Percent" {shape: rectangle}
-R4: "Check Worker Node Load · Add Worker VM\n→ Ingestion Issues" {shape: rectangle}
-R5: "Check syslog.global.logHost on ESXi · Test logger\nCommand\n→ Ingestion Issues" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R6: "Re-enable Alert · Test Notification Channel\n→ Alert and Cluster Issues" {shape: rectangle}
-R7: "Check Webhook URL · SMTP Connectivity\n→ Alert and Cluster Issues" {shape: rectangle}
-R8: "Reduce Hot Retention · Archive to NFS · Add Worker Disk\n→ Disk Usage Over 80 Percent" {shape: rectangle}
-R9: "Check NTP Skew · Verify Port 16520 · Restart\nloginsight Service\n→ Alert and Cluster Issues" {shape: rectangle}
-
-S -> B1
-S -> B2
-S -> B3
-S -> B4
-S -> B5
-S -> B6
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-B3 -> R5
-D3 -> R6
-D3 -> R7
-B5 -> R8
-B6 -> R9
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

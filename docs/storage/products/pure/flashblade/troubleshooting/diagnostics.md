@@ -15,51 +15,8 @@ FlashBlade diagnostic commands: check array health and active alerts with purefb
 </div>
 ![FlashBlade — Diagnostics](../../../../../assets/storage-pure-flashblade-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "purefb alert list\npurefb blade list" {shape: rectangle}
-D: "purefb network interface list\nCheck VIP state" {shape: rectangle}
-E: "purefb array list\npurefb fs list --performance" {shape: rectangle}
-F: "purefb replication list\npurefb replication arrayconnection list" {shape: rectangle}
-G: "purefb array --performance\npurefb fs list --performance" {shape: rectangle}
-H: "H" {shape: rectangle}
-I: "Open Pure SR immediately\nDo not attempt hardware repair" {shape: rectangle}
-J: "purefb hardware list\nCheck component state" {shape: rectangle}
-K: "Check VIP addresses\nTest NFS mount from client" {shape: rectangle}
-L: "L" {shape: rectangle}
-M: "purefb network subnet list\nCheck switch port and VLAN" {shape: rectangle}
-N: "Check NFS export policy\npurefb policy list" {shape: rectangle}
-O: "Check used vs provisioned\nCheck thin provisioning ratio" {shape: rectangle}
-P: "Check link latency and throughput\npurefb replication arrayconnection list -verbose" {shape: rectangle}
-Q: "Rank filesystems by throughput\npurefb fs list --performance sort by\nwrite_bytes_per_sec" {shape: rectangle}
-R: "Collect diagnostic bundle\npurefb support diag" {shape: rectangle}
-S: "Open Pure Support case\nsupport.purestorage.com" {shape: rectangle}
-A: "FlashBlade Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-H -> I
-H -> J
-D -> K
-L -> M
-L -> N
-E -> O
-F -> P
-G -> Q
-I -> R
-J -> R
-M -> R
-N -> R
-O -> R
-P -> R
-Q -> R
-R -> S
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

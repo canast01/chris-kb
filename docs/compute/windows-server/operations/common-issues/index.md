@@ -59,22 +59,8 @@ rdp_remote_access_issues -> resolution
 4. **What is the resource state?** — CPU, memory, disk, network
 5. **Which service or application is affected?** — Event logs, Get-Service
 
-```d2
-direction: right
-
-incident: "Incident / Alert" {shape: rectangle}
-reachable: "reachable" {shape: rectangle}
-changed: "changed" {shape: rectangle}
-resolve: "Root cause found\nResolve and document" {shape: rectangle}
-svcOk: "svcOk" {shape: rectangle}
-escalate: "Escalate\nL3 / Microsoft Support" {shape: rectangle}
-rebooted: "rebooted" {shape: rectangle}
-resourceOk: "resourceOk" {shape: rectangle}
-
-incident -> reachable
-changed -> resolve
-svcOk -> resolve
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ## High Memory
 

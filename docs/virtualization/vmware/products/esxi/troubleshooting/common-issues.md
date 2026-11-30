@@ -129,45 +129,8 @@ vmfs_datastore_inaccessible -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-S: "What is the symptom?" {shape: rectangle}
-A: "Host shows PSOD" {shape: rectangle}
-B: "Host disconnected in vCenter" {shape: rectangle}
-C: "VM slow / high latency" {shape: rectangle}
-D: "Storage inaccessible / APD" {shape: rectangle}
-E: "Auth / certificate failure" {shape: rectangle}
-A1: "Collect vmkernel.log + crash dump\nfrom DCUI or iDRAC" {shape: rectangle}
-A2: "A2" {shape: rectangle}
-A3: "Update driver or firmware\n→ PSOD section" {shape: rectangle}
-A4: "Escalate to VMware GSS\nwith vm-support bundle" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "Restart management agents\n→ Host Disconnected section" {shape: rectangle}
-B3: "Check network / DNS / NTP\n→ Host Disconnected section" {shape: rectangle}
-C1: "C1" {shape: rectangle}
-C2: "→ High CPU Ready section" {shape: rectangle}
-C3: "→ Memory Ballooning section" {shape: rectangle}
-C4: "→ VMFS Inaccessible section" {shape: rectangle}
-D1: "→ All Paths Down section" {shape: rectangle}
-E1: "→ Certificate Thumbprint section" {shape: rectangle}
-
-S -> A
-S -> B
-S -> C
-S -> D
-S -> E
-A -> A1
-A2 -> A3
-A2 -> A4
-B1 -> B2
-B1 -> B3
-C1 -> C2
-C1 -> C3
-C1 -> C4
-D -> D1
-E -> E1
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

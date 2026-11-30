@@ -59,47 +59,8 @@ clock_skew -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-S: "What is the symptom?" {shape: rectangle}
-A: "OSD down / cluster degraded" {shape: rectangle}
-B: "PG stuck — active+undersized" {shape: rectangle}
-C: "RADOS object not found" {shape: rectangle}
-D: "Monitor quorum lost" {shape: rectangle}
-E: "Slow requests / high latency" {shape: rectangle}
-A1: "A1" {shape: rectangle}
-A2: "Replace OSD disk — see OSD Down" {shape: rectangle}
-A3: "Restart OSD daemon and check OOM or network issue" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "Bring OSD back up or replace it — see PG\nDegraded / Undersized / Stuck" {shape: rectangle}
-B3: "Find the cause before any repair — see Procedures" {shape: rectangle}
-C1: "C1" {shape: rectangle}
-C2: "Check PG state — may be inactive; resolve OSD\nfirst — see OSD Down" {shape: rectangle}
-C3: "Run rados stat on object and check for deletion or\nnaming mismatch" {shape: rectangle}
-D1: "D1" {shape: rectangle}
-D2: "Restart ceph-mon service — see MON Quorum Lost" {shape: rectangle}
-D3: "Check clock skew with ceph time-sync-status — see\nClock Skew" {shape: rectangle}
-E1: "E1" {shape: rectangle}
-E2: "Check iostat await; disable scrub temporarily —\nsee Slow Ops / High Latency" {shape: rectangle}
-E3: "Run iperf3 between nodes; check cluster network path" {shape: rectangle}
-
-S -> A
-S -> B
-S -> C
-S -> D
-S -> E
-A1 -> A2
-A1 -> A3
-B1 -> B2
-B1 -> B3
-C1 -> C2
-C1 -> C3
-D1 -> D2
-D1 -> D3
-E1 -> E2
-E1 -> E3
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

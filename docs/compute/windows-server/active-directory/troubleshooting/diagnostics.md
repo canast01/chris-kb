@@ -16,54 +16,8 @@ Active Directory diagnostic commands: run dcdiag tests on domain controllers, ch
 </div>
 ![Active Directory — Diagnostics](../../../../assets/compute-windows-server-active-directory-troubleshooting-diag.svg)
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "nltest /sc_query domain\nTest-ComputerSecureChannel -Server DC" {shape: rectangle}
-D: "repadmin /replsummary\nrepadmin /showrepl" {shape: rectangle}
-E: "dcdiag /c /v /s:dc-fqdn\ndcdiag /test:dns" {shape: rectangle}
-F: "klist on client\nEvent ID 4771 in Security log on DC" {shape: rectangle}
-G: "gpresult /h gp.html\nDFSR replication state for SYSVOL" {shape: rectangle}
-H: "nslookup _ldap._tcp.dc._msdcs.domain\nnltest /dsregdns to re-register" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "Test-ComputerSecureChannel -Repair\nnetdom resetpwd /s:DC /ud:domain\admin /pd:*" {shape: rectangle}
-K: "Event 4625 in Security log on DC\nGet-ADUser to check lockout or disabled" {shape: rectangle}
-L: "L" {shape: rectangle}
-M: "repadmin /failcache\nrepadmin /syncall /Ade to force sync" {shape: rectangle}
-N: "Check tombstone lifetime\nrepadmin /showvector /latency" {shape: rectangle}
-O: "Review FAILED lines in dcdiag output\nFocus on: replications, services, netlogons, dns" {shape: rectangle}
-P: "Check KDC on DCs: Get-Service kdc\nVerify DC time sync: w32tm /query /status" {shape: rectangle}
-Q: "gpresult /scope computer /v\nCheck SYSVOL: dfsrdiag ReplicationState" {shape: rectangle}
-R: "Verify SRV records exist and resolve\nRun ipconfig /registerdns on the DC" {shape: rectangle}
-S: "Collect netlogon.log + dcdiag + repadmin output\nOpen Microsoft support case" {shape: rectangle}
-T: "Provide: dcdiag output, repadmin /replsummary\nDirectory Services event log, netlogon.log" {shape: rectangle}
-A: "AD Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-B -> H
-I -> J
-I -> K
-L -> M
-L -> N
-E -> O
-F -> P
-G -> Q
-H -> R
-J -> S
-K -> S
-M -> S
-N -> S
-O -> S
-P -> S
-Q -> S
-R -> S
-S -> T
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

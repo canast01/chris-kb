@@ -15,38 +15,8 @@ CloudIQ diagnostic commands: check SCG service health, test outbound connectivit
 </div>
 ![CloudIQ — Diagnostics](../../../../../assets/storage-dell-cloudiq-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-A: "CloudIQ Issue" {shape: rectangle}
-B: "scg status\nSCG service running?" {shape: rectangle}
-C: "C" {shape: rectangle}
-D: "systemctl status dsagw\nCheck service errors" {shape: rectangle}
-E: "scg connectivity --test\nOutbound HTTPS reachable?" {shape: rectangle}
-F: "F" {shape: rectangle}
-G: "Check proxy settings\nSCG UI → Settings → Proxy" {shape: rectangle}
-H: "scg device list\nIdentify unreporting device" {shape: rectangle}
-I: "scg device test --id\nTest specific device" {shape: rectangle}
-J: "J" {shape: rectangle}
-K: "Update device credentials\nSCG UI → Devices → Edit" {shape: rectangle}
-L: "curl https://array-mgmt-ip\nVerify array reachable from SCG" {shape: rectangle}
-M: "scg log collect\nCollect diagnostic bundle" {shape: rectangle}
-N: "Open Dell SR\nsupport.dell.com" {shape: rectangle}
-
-A -> B
-C -> D
-C -> E
-F -> G
-F -> H
-H -> I
-J -> K
-J -> L
-D -> M
-G -> M
-K -> M
-L -> M
-M -> N
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

@@ -16,29 +16,8 @@ is frequently misread as a CPU bottleneck.
 *Applies to: vSphere 7.x / 8.x*
 </div>
 
-```d2
-direction: right
-
-PRESS: "PRESS" {shape: rectangle}
-BALLOON: "VMkernel inflates balloon driver · inside guest OS" {shape: rectangle}
-BRELIEF: "Memory returned to host pool · moderate\nperformance impact" {shape: rectangle}
-SWAP: "Host swaps VM pages to .vswp file · severe\nperformance impact" {shape: rectangle}
-PRESS2: "PRESS2" {shape: rectangle}
-READY: "VMs queue in CPU ready state · %RDY rises > 5% per vCPU" {shape: rectangle}
-ACTION: "Identify top balloon/swap VMs · esxtop → m view →\nMCTLSZ / SWPRD" {shape: rectangle}
-ACTION2: "Identify top CPU ready VMs · esxtop → v view →\n%RDY column" {shape: rectangle}
-RESOLVE: "vMotion to less-loaded host · or reduce vRAM allocation" {shape: rectangle}
-RESOLVE2: "Reduce vCPU count · or migrate VM" {shape: rectangle}
-
-PRESS -> BALLOON
-BALLOON -> BRELIEF
-BALLOON -> SWAP
-PRESS2 -> READY
-SWAP -> ACTION
-READY -> ACTION2
-ACTION -> RESOLVE
-ACTION2 -> RESOLVE2
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```vegalite
 {

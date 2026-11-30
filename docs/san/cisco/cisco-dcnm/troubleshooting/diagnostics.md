@@ -15,53 +15,8 @@ Cisco DCNM (Data Center Network Manager) diagnostic commands: check all service 
 </div>
 ![Cisco DCNM — Diagnostics](../../../../assets/san-cisco-cisco-dcnm-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "appmgr status all" {shape: rectangle}
-D: "grep switch-IP /var/log/dcnm/discovery.log\nTest SSH and SNMP to switch" {shape: rectangle}
-E: "appmgr status all\nCheck free disk space" {shape: rectangle}
-F: "Measure REST API response time\nCheck PostgreSQL slow queries" {shape: rectangle}
-G: "dcnm-ha-status.sh\nCheck replication lag on standby" {shape: rectangle}
-H: "curl localhost:9200/_cluster/health\nCheck Elasticsearch shard state" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "journalctl -u dcnm -n 100\nCheck disk space: df -h" {shape: rectangle}
-K: "pg_isready -U postgres\njournalctl -u postgresql -n 50" {shape: rectangle}
-L: "curl localhost:9200/_cluster/health\nCheck if disk is full" {shape: rectangle}
-M: "ssh -v dcnm_mgmt@switch-ip show version\nsnmpget -v3 switch-ip sysDescr.0" {shape: rectangle}
-N: "psql -U postgres pmdb\nSELECT count FROM pmdata; check retention" {shape: rectangle}
-O: "SELECT pid,duration,query FROM pg_stat_activity\nWHERE state != idle" {shape: rectangle}
-P: "psql -U postgres\nSELECT now(" {shape: rectangle}
-Q: "curl localhost:9200/_cluster/health?pretty\nCheck status=red or yellow unassigned shards" {shape: rectangle}
-R: "Collect DCNM support bundle\ncollect-support-bundle.sh" {shape: rectangle}
-S: "Open Cisco TAC case\nAttach bundle and switch show tech-support" {shape: rectangle}
-A: "DCNM Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-B -> H
-I -> J
-I -> K
-I -> L
-D -> M
-E -> N
-F -> O
-G -> P
-H -> Q
-J -> R
-K -> R
-L -> R
-M -> R
-N -> R
-O -> R
-P -> R
-Q -> R
-R -> S
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

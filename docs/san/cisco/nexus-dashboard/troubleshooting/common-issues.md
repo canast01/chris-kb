@@ -102,40 +102,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-A: "A" {shape: rectangle}
-A1: "acs health\nkubectl get pods -A\nCollect support data" {shape: rectangle}
-A2: "Site and App Issues" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "Check node NIC · NTP drift\nInvestigate quorum loss" {shape: rectangle}
-B3: "Verify site credentials\nRe-register site in ND" {shape: rectangle}
-B4: "Site and App Issues" {shape: rectangle}
-C: "C" {shape: rectangle}
-C1: "acs health\nkubectl get pods -A\nNever delete indices" {shape: rectangle}
-C2: "Cluster Problems" {shape: rectangle}
-D: "D" {shape: rectangle}
-D1: "Renew ND TLS certificate\nVerify NTP synced\nacs ntp show" {shape: rectangle}
-D2: "Cluster Problems" {shape: rectangle}
-E: "E" {shape: rectangle}
-E1: "Confirm site fabric connected\nCheck ND app version compatibility\nCollect support data, contact TAC" {shape: rectangle}
-E2: "Site and App Issues" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-B: "B" {shape: rectangle}
-
-A -> A1
-A1 -> A2
-B1 -> B2
-B1 -> B3
-B3 -> B4
-C -> C1
-C1 -> C2
-D -> D1
-D1 -> D2
-E -> E1
-E1 -> E2
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

@@ -15,52 +15,8 @@ Dell PowerScale (Isilon) diagnostic commands: check cluster node and drive healt
 </div>
 ![PowerScale — Diagnostics](../../../../../assets/storage-dell-powerscale-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "isi status\nisi event list --severity critical" {shape: rectangle}
-D: "isi sync policies list\nisi sync reports list" {shape: rectangle}
-E: "isi quota quotas list\nCheck hard limit and current usage" {shape: rectangle}
-F: "isi network subnets list\nnslookup SmartConnect zone" {shape: rectangle}
-G: "isi storagepool list\nisi statistics query current" {shape: rectangle}
-H: "isi statistics query current --keys CPU,BYTES_OUT\nesxtop or sar from client side" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "Monitor restripe job\nisi job list; isi job status Restripe" {shape: rectangle}
-K: "isi devices node list -n node-id\nCheck drive bay in isi status" {shape: rectangle}
-L: "L" {shape: rectangle}
-M: "isi sync reports view --id report-id\nCheck network path to target: ping target-ip" {shape: rectangle}
-N: "Check replication interface: isi sync policies view\nVerify dedicated replication IP pool" {shape: rectangle}
-O: "isi quota quotas list --type directory\nIdentify which path is over quota" {shape: rectangle}
-P: "isi network interfaces list\nnslookup <smartconnect-zone> to confirm round-robin" {shape: rectangle}
-Q: "isi storagepool nodepools list -v\ndu -sh /ifs/* to find top consumers" {shape: rectangle}
-R: "isi statistics query current --keys\nCPU,BYTES_OUT,BYTES_IN,LATENCY --nodes all\nCompare latency across nodes" {shape: rectangle}
-S: "Collect isi_gather_info bundle\nOpen Dell Support case" {shape: rectangle}
-A: "PowerScale Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-B -> H
-I -> J
-I -> K
-L -> M
-L -> N
-E -> O
-F -> P
-G -> Q
-H -> R
-J -> S
-K -> S
-M -> S
-N -> S
-O -> S
-P -> S
-Q -> S
-R -> S
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

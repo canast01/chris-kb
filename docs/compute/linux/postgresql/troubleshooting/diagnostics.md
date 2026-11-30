@@ -15,46 +15,8 @@ PostgreSQL diagnostic commands: read the error log, query pg_stat_activity for b
 </div>
 ![PostgreSQL — Diagnostics](../../../../assets/compute-linux-postgresql-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "Check pg_stat_activity\nWhere state != idle" {shape: rectangle}
-D: "Check pg_stat_statements\nTop queries by total_exec_time" {shape: rectangle}
-E: "Check pg_stat_replication\nlag_bytes on primary" {shape: rectangle}
-F: "Check pg_stat_user_tables\nn_dead_tup per table" {shape: rectangle}
-G: "Check error log\ntail /var/log/postgresql/..." {shape: rectangle}
-H: "H" {shape: rectangle}
-I: "pg_blocking_pids pid\nFind blocking session" {shape: rectangle}
-J: "pg_cancel_backend or\npg_terminate_backend" {shape: rectangle}
-K: "EXPLAIN query\nCheck index usage" {shape: rectangle}
-L: "L" {shape: rectangle}
-M: "Check network\nand WAL send rate" {shape: rectangle}
-N: "Monitor; may be acceptable" {shape: rectangle}
-O: "VACUUM ANALYZE table\nMonitor n_dead_tup" {shape: rectangle}
-P: "Check for OOM or\ndisk full in log" {shape: rectangle}
-Q: "Collect pg_dump diag\nfor escalation" {shape: rectangle}
-A: "PostgreSQL Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-H -> I
-H -> D
-I -> J
-D -> K
-L -> M
-L -> N
-F -> O
-G -> P
-J -> Q
-K -> Q
-M -> Q
-O -> Q
-P -> Q
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

@@ -41,36 +41,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-D1: "D1" {shape: rectangle}
-R1: "Common Error Reference\n— Set-ExecutionPolicy RemoteSigned -Scope CurrentUser" {shape: rectangle}
-R2: "Common Error Reference\n— Set-ExecutionPolicy -Scope Process for bypass" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "Common Error Reference\n— add module dir to PSModulePath" {shape: rectangle}
-R4: "Common Error Reference\n— Install-Module -Force -AllowClobber" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R5: "Debugging Scripts\n— Get-Credential again or Import-Clixml" {shape: rectangle}
-R6: "Debugging Scripts\n— inspect \$Error[0" {shape: rectangle}
-B4: "B4" {shape: rectangle}
-R7: "Common Error Reference\n— Enable-PSRemoting -Force on target" {shape: rectangle}
-B5: "B5" {shape: rectangle}
-R8: "Common Error Reference\n— Set-ExecutionPolicy RemoteSigned" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "B2" {shape: rectangle}
-B3: "B3" {shape: rectangle}
-
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-D3 -> R5
-D3 -> R6
-B4 -> R7
-B5 -> R8
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

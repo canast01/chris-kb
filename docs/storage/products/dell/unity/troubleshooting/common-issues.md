@@ -40,42 +40,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-D1: "D1" {shape: rectangle}
-R1: "See Storage Processors —\nOne SP offline: open Dell case" {shape: rectangle}
-R2: "See Storage Processors —\nBoth SPs offline: P1 case" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "See Block Storage —\nLUN not visible to FC host" {shape: rectangle}
-R4: "See Block Storage —\nLUN not visible to iSCSI host" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R5: "See Pool and Capacity —\nPool capacity alert at 80%" {shape: rectangle}
-R6: "See Replication —\nReplication session in Error state" {shape: rectangle}
-D4: "D4" {shape: rectangle}
-R7: "See NAS / File Storage —\nNAS server not responding after SP failover" {shape: rectangle}
-R8: "See NAS / File Storage —\nSMB share inaccessible" {shape: rectangle}
-D5: "D5" {shape: rectangle}
-R9: "See Pool and Capacity —\nPool health Degraded" {shape: rectangle}
-R10: "See Pool and Capacity —\nPool over-subscribed warning" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "B2" {shape: rectangle}
-B3: "B3" {shape: rectangle}
-B4: "B4" {shape: rectangle}
-B5: "B5" {shape: rectangle}
-
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-D3 -> R5
-D3 -> R6
-D4 -> R7
-D4 -> R8
-D5 -> R9
-D5 -> R10
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 
@@ -157,35 +123,8 @@ D5 -> R10
 
 When a host reports I/O errors or a LUN is inaccessible, work through this sequence:
 
-```d2
-direction: right
-
-SP: "SP" {shape: rectangle}
-SPWAIT: "Wait 60 sec for\nmultipath re-path\nIf SP stays offline → P1 case" {shape: rectangle}
-POOL: "POOL" {shape: rectangle}
-DRIVE: "Identify faulted drive\nInitiate replacement\nMonitor RAID rebuild" {shape: rectangle}
-ACL: "ACL" {shape: rectangle}
-ADDACL: "uemcli /stor/config/lunacl create\n-lun -host" {shape: rectangle}
-PROTO: "PROTO" {shape: rectangle}
-FCCHECK: "Verify FC zone:\nhost HBA WWN + Unity port WWN\nboth present" {shape: rectangle}
-ISCSICHECK: "Verify host IQN registered\nCheck CHAP credentials\nPing iSCSI portal IP" {shape: rectangle}
-NIC: "NIC" {shape: rectangle}
-NICFIX: "Check SP port; restore interface\nuemcli /net/port/fc show" {shape: rectangle}
-ALERTS: "ALERTS" {shape: rectangle}
-ALINV: "Investigate alert details\nin Unisphere event log" {shape: rectangle}
-BUNDLE: "Collect support bundle\nOpen Dell case" {shape: rectangle}
-START: "Host reports I/O errors\nor LUN inaccessible" {shape: rectangle}
-
-SP -> SPWAIT
-POOL -> DRIVE
-ACL -> ADDACL
-PROTO -> FCCHECK
-PROTO -> ISCSICHECK
-FCCHECK -> ISCSICHECK
-NIC -> NICFIX
-ALERTS -> ALINV
-ALERTS -> BUNDLE
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```bash
 # Step 1 — determine if the array is healthy

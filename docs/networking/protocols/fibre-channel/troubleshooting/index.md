@@ -50,29 +50,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "Check SFP, cable, port state" {shape: rectangle}
-D: "D" {shape: rectangle}
-E: "HBA not logged in — driver, speed, SFP" {shape: rectangle}
-F: "F" {shape: rectangle}
-G: "Fix zone — add missing WWPN, activate" {shape: rectangle}
-H: "H" {shape: rectangle}
-I: "Add host to storage host group" {shape: rectangle}
-J: "J" {shape: rectangle}
-K: "Rescan HBAs, reload multipath" {shape: rectangle}
-L: "Check OS disk/filesystem layer" {shape: rectangle}
-A: "Host cannot see LUN" {shape: rectangle}
-
-B -> C
-D -> E
-F -> G
-H -> I
-J -> K
-J -> L
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ## Quick Diagnostics
 

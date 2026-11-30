@@ -149,36 +149,8 @@ Include all of the following in the initial SR submission:
 
 ## Escalation Decision Flow
 
-```d2
-direction: right
-
-issue: "Venafi issue detected" {shape: rectangle}
-severity: "Severity\nassessment" {shape: rectangle}
-sev1: "Sev 1 — Critical" {shape: rectangle}
-sev2: "Sev 2 — High" {shape: rectangle}
-sev3: "Sev 3 — Medium" {shape: rectangle}
-preCollect: "Run pre-collection\nchecklist (TPP version, logs, CA diag" {shape: rectangle}
-openPortal: "Open portal ticket\nsupport.venafi.com" {shape: rectangle}
-callHotline: "Call Venafi support hotline\nsimultaneously" {shape: rectangle}
-slaCheck: "Response within SLA?" {shape: rectangle}
-escalateSSE: "Request escalation to\nSenior Support Engineer" {shape: rectangle}
-tamEscalate: "Contact TAM / CSM\nfor business-critical escalation" {shape: rectangle}
-workWithSupport: "Work with support engineer\nto resolution" {shape: rectangle}
-
-issue -> severity
-severity -> sev1
-severity -> sev2
-severity -> sev3
-sev1 -> preCollect
-sev2 -> preCollect
-sev3 -> openPortal
-preCollect -> openPortal
-openPortal -> callHotline
-callHotline -> slaCheck
-slaCheck -> escalateSSE
-escalateSSE -> tamEscalate
-slaCheck -> workWithSupport
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

@@ -15,34 +15,8 @@ RecoverPoint diagnostic commands: RPA health, consistency group state, journal u
 </div>
 ![RecoverPoint — Diagnostics](../../../../../assets/storage-dell-recoverpoint-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-A: "Issue Reported" {shape: rectangle}
-B: "SSH to RPA\nget system status" {shape: rectangle}
-C: "C" {shape: rectangle}
-D: "Check alerts\nget alerts" {shape: rectangle}
-E: "Check CG states\nget cg list" {shape: rectangle}
-F: "F" {shape: rectangle}
-G: "get cg detailed_state\nIdentify affected CG" {shape: rectangle}
-H: "Monitor sync progress\nget journal stats" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "Check link bandwidth\nget link stats" {shape: rectangle}
-K: "Collect support bundle\nsupport collect bundle" {shape: rectangle}
-L: "Open Dell SR\nAttach bundle" {shape: rectangle}
-
-A -> B
-C -> D
-C -> E
-F -> G
-F -> H
-H -> I
-I -> J
-I -> K
-J -> K
-D -> K
-K -> L
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

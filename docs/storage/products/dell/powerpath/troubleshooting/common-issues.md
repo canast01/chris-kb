@@ -43,42 +43,8 @@ incorrect_path_count -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-D1: "D1" {shape: rectangle}
-R1: "See Device Not Visible —\nVerify LUN masking and host group" {shape: rectangle}
-R2: "See PowerPath Not Starting —\nCheck kernel module and DKMS" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "See Dead Paths —\nCheck HBA port state and fabric switch" {shape: rectangle}
-R4: "See All Paths Dead —\nVerify masking and issue LIP on HBA" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R5: "See Incorrect Path Count —\nTrace missing path from HBA to array" {shape: rectangle}
-R6: "See Path Flapping —\nReplace marginal SFP or cable" {shape: rectangle}
-D4: "D4" {shape: rectangle}
-R7: "See Wrong Load Balance Policy —\nSet CLAROpt and powermt save" {shape: rectangle}
-R8: "See DM-Multipath Conflict —\nBlacklist Dell devices in multipath.conf" {shape: rectangle}
-D5: "D5" {shape: rectangle}
-R9: "See PowerPath Not Starting —\nmodprobe emcp and start service" {shape: rectangle}
-R10: "See Configuration Not Persisting —\nRun powermt save after every change" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "B2" {shape: rectangle}
-B3: "B3" {shape: rectangle}
-B4: "B4" {shape: rectangle}
-B5: "B5" {shape: rectangle}
-
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-D3 -> R5
-D3 -> R6
-D4 -> R7
-D4 -> R8
-D5 -> R9
-D5 -> R10
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 
@@ -94,38 +60,8 @@ D5 -> R10
 
 ## Dead Path Triage Flow
 
-```d2
-direction: right
-
-A: "Dead path detected" {shape: rectangle}
-B: "powermt restore\nForce immediate path retry" {shape: rectangle}
-C: "Paths recovered?" {shape: rectangle}
-D: "powermt save\nMonitor for flapping" {shape: rectangle}
-E: "HBA port\nOnline?" {shape: rectangle}
-F: "Check cable / SFP\nCheck HBA driver" {shape: rectangle}
-G: "Fabric switch port\nOnline?" {shape: rectangle}
-H: "portshow / show interface\nCheck SFP, cable, BBCR" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "Restore zoning\nCheck array port state" {shape: rectangle}
-K: "Verify LUN masking\nCheck host group on array" {shape: rectangle}
-L: "Open support case if\npath does not recover" {shape: rectangle}
-Z: "Resolved" {shape: rectangle}
-
-A -> B
-B -> C
-C -> D
-C -> E
-E -> F
-E -> G
-G -> H
-I -> J
-I -> K
-F -> H
-H -> J
-J -> K
-K -> L
-D -> Z
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ## Dead Paths
 

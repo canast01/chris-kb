@@ -142,7 +142,7 @@ F: "Capacity\n> 80%?" {shape: rectangle}
 G: "filesys clean start\nPlan capacity expansion" {shape: rectangle}
 H: "replication show\nAll contexts Normal?" {shape: rectangle}
 I: "Context in Error\nor high lag?" {shape: rectangle}
-J: "replication show errors\nCheck network\nreplication disable + enable" {shape: rectangle}
+J: "Record the error\nDon't change replication\nContact Dell Support" {shape: rectangle}
 K: "ddboost show clients\nAll backup servers connected?" {shape: rectangle}
 L: "Client\ndisconnected?" {shape: rectangle}
 M: "ddboost status\nReset credentials if needed" {shape: rectangle}

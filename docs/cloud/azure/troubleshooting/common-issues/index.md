@@ -48,29 +48,8 @@ azure_storage_access_denied -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-D1: "D1" {shape: rectangle}
-R1: "VM Connectivity Issues" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R2: "Azure Storage Access Denied" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R3: "AKS Pod Not Starting" {shape: rectangle}
-D4: "D4" {shape: rectangle}
-R4: "NSG Troubleshooting" {shape: rectangle}
-D5: "D5" {shape: rectangle}
-R5: "App Service 502/503" {shape: rectangle}
-R6: "Azure AD Authentication Errors" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-
-D1 -> R1
-D2 -> R2
-D3 -> R3
-D4 -> R4
-D5 -> R5
-R1 -> R6
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 
@@ -86,20 +65,8 @@ R1 -> R6
 
 ## Azure Connectivity Triage
 
-```d2
-direction: right
-
-connFail: "VM / Resource connectivity failure" {shape: rectangle}
-vmState: "vmState" {shape: rectangle}
-dnsCheck: "dnsCheck" {shape: rectangle}
-resolved: "Issue identified\nand resolved" {shape: rectangle}
-nsgCheck: "nsgCheck" {shape: rectangle}
-routeCheck: "routeCheck" {shape: rectangle}
-fwCheck: "fwCheck" {shape: rectangle}
-
-connFail -> vmState
-dnsCheck -> resolved
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ## VM Connectivity Issues
 

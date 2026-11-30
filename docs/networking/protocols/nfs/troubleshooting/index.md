@@ -50,30 +50,8 @@ stale_file_handle_recovery -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-C: "C" {shape: rectangle}
-D: "Firewall / routing issue" {shape: rectangle}
-E: "E" {shape: rectangle}
-F: "Check export on server: showmount / exportfs" {shape: rectangle}
-G: "Check permissions: /etc/exports, auth type" {shape: rectangle}
-H: "H" {shape: rectangle}
-I: "Check rsize/wsize, MTU, server load" {shape: rectangle}
-J: "Check UID/GID mapping, export permissions" {shape: rectangle}
-K: "Remount — export path changed on server" {shape: rectangle}
-L: "Check server health, network, hard/soft mount" {shape: rectangle}
-A: "NFS issue reported" {shape: rectangle}
-B: "B" {shape: rectangle}
-
-C -> D
-E -> F
-E -> G
-H -> I
-H -> J
-H -> K
-H -> L
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ## Quick Diagnostics
 

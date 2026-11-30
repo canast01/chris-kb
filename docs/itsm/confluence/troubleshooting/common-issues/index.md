@@ -676,39 +676,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-D1: "D1" {shape: rectangle}
-R1: "Plugin issues\n— disable suspect plugin via REST API" {shape: rectangle}
-R2: "Plugin issues\n— check ac:name in page source" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "Search missing pages\n— trigger full reindex from Admin Content Indexing" {shape: rectangle}
-R4: "Search missing pages\n— check space permissions for search user" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R5: "Attachment issues\n— increase limit in Admin Further Configuration" {shape: rectangle}
-R6: "Attachment issues\n— fix nginx client_max_body_size setting" {shape: rectangle}
-D4: "D4" {shape: rectangle}
-R7: "Auth and LDAP\n— trigger manual LDAP sync in User Directories" {shape: rectangle}
-R8: "Auth and LDAP\n— check IdP cert expiry in SAML config" {shape: rectangle}
-B5: "B5" {shape: rectangle}
-R9: "Plugin issues\n— check PDF export plugin version compatibility" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "B2" {shape: rectangle}
-B3: "B3" {shape: rectangle}
-B4: "B4" {shape: rectangle}
-
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-D3 -> R5
-D3 -> R6
-D4 -> R7
-D4 -> R8
-B5 -> R9
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

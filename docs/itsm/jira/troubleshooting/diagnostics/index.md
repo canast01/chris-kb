@@ -14,59 +14,8 @@ Jira diagnostic commands: check instance health via the /status endpoint and RES
 *Applies to: Jira 9.x / Data Center*
 </div>
 
-```d2
-direction: right
-
-A: "Issue Reported" {shape: rectangle}
-B: "Collect basic info: version, error message,\naffected users" {shape: rectangle}
-C: "curl status endpoint + grep catalina.out for ERROR\nOOM Exception" {shape: rectangle}
-D: "D" {shape: rectangle}
-F: "Check HTTP response times: load a Jira project board" {shape: rectangle}
-E: "E" {shape: rectangle}
-G: "JVM Heap Analysis:\njmap histo and jcmd GC.heap_info" {shape: rectangle}
-H: "Thread Dump Capture:\njcmd Thread.print x3 10s apart" {shape: rectangle}
-I: "Database: pg_stat_activity\nand pg_stat_statements slow queries" {shape: rectangle}
-J: "Plugin: disable plugin in Admin\nand clear index cache" {shape: rectangle}
-K: "K" {shape: rectangle}
-L: "DB slow query log + JVM profiling with jstat" {shape: rectangle}
-M: "Data Center: check Hazelcast cluster\nand node heartbeat in Admin > Cluster Nodes" {shape: rectangle}
-N: "Analyse heap dump with Eclipse MAT\nIdentify retained object class" {shape: rectangle}
-O: "O" {shape: rectangle}
-P: "Restart affected node\nCapture support.zip before restart" {shape: rectangle}
-Q: "Check thread pool: count BLOCKED threads\nIdentify lock holder in dump" {shape: rectangle}
-R: "Cancel or terminate long queries\nRequest missing index via DBA" {shape: rectangle}
-S: "Update or remove offending plugin\nClear plugin cache and restart node" {shape: rectangle}
-T: "Add indexes, optimise JQL\nIncrease JVM heap or node count" {shape: rectangle}
-U: "Investigate management network\nRestart affected cluster node" {shape: rectangle}
-V: "V" {shape: rectangle}
-W: "Collect support.zip\nEscalate to Atlassian Support" {shape: rectangle}
-X: "Resolved — document RCA" {shape: rectangle}
-
-A -> B
-B -> C
-D -> F
-E -> G
-E -> H
-E -> I
-E -> J
-K -> L
-K -> M
-G -> N
-O -> P
-O -> Q
-I -> R
-J -> S
-L -> T
-M -> U
-P -> V
-Q -> V
-R -> V
-S -> V
-T -> V
-U -> V
-V -> W
-V -> X
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

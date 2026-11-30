@@ -703,39 +703,8 @@ verify_resolution -> resolution
 
 ## Diagnostic Flow
 
-```d2
-direction: right
-
-D1: "D1" {shape: rectangle}
-R1: "Push rejected\n— git pull --rebase then push" {shape: rectangle}
-R2: "Push rejected\n— git push --force-with-lease" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "Merge conflict\n— git mergetool for interactive resolution" {shape: rectangle}
-R4: "Merge conflict\n— edit conflict markers then git add" {shape: rectangle}
-D3: "D3" {shape: rectangle}
-R5: "Detached HEAD\n— git switch -c new-branch to save work" {shape: rectangle}
-R6: "Detached HEAD\n— git switch main to return to branch" {shape: rectangle}
-D4: "D4" {shape: rectangle}
-R7: "SSH auth\n— ssh-add key then verify with ssh -T" {shape: rectangle}
-R8: "SSH auth\n— check public key added to remote host" {shape: rectangle}
-B5: "B5" {shape: rectangle}
-R9: "Submodule issues\n— git submodule update --init --recursive" {shape: rectangle}
-S: "What is the symptom?" {shape: rectangle}
-B1: "B1" {shape: rectangle}
-B2: "B2" {shape: rectangle}
-B3: "B3" {shape: rectangle}
-B4: "B4" {shape: rectangle}
-
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-D3 -> R5
-D3 -> R6
-D4 -> R7
-D4 -> R8
-B5 -> R9
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ---
 

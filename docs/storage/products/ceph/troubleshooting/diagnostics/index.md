@@ -14,25 +14,8 @@ Diagnostic tools for Ceph: health code reference, OSD log analysis, crash dump r
 *Applies to: Ceph Reef / Squid*
 </div>
 
-```d2
-direction: right
-
-A: "ceph -s — top-level status" {shape: rectangle}
-B: "Drill into daemons\nceph daemon osd.id ..." {shape: rectangle}
-C: "Collect crash data\nceph crash ls / info" {shape: rectangle}
-D: "Collect logs\njournalctl / ceph orch daemon logs" {shape: rectangle}
-E: "Run sos report\nfor RHCS cases" {shape: rectangle}
-F: "Open support case\nescalation/" {shape: rectangle}
-G: "PG deep dive\nceph pg query / rados list-inconsistent" {shape: rectangle}
-
-A -> B
-B -> C
-C -> D
-D -> E
-E -> F
-B -> G
-G -> D
-```
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down

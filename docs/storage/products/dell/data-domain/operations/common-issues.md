@@ -28,95 +28,21 @@ This page covers the most frequent operational issues encountered on Dell Data D
 
 ## Incident Triage — First Response
 
-```d2
-direction: right
+!!! danger "Flowchart removed: don't use old copies"
+    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
-A: "Backup failure / replication lag / DDBoost disconnect" {shape: rectangle}
-B: "alerts show current\nfilesys show space" {shape: rectangle}
-C: "filesys post-comp\n> 90%?" {shape: rectangle}
-D: "filesys clean start\nCoordinate backup expiry" {shape: rectangle}
-E: "filesys status\nEnabled + Running?" {shape: rectangle}
-F: "disk show state\nalerts show current\nfilesys enable (if no HW alerts" {shape: rectangle}
-G: "Replication context\nin Error?" {shape: rectangle}
-H: "replication show errors\nnet ping destination\nCheck destination capacity" {shape: rectangle}
-I: "DDBoost client\ndisconnected?" {shape: rectangle}
-J: "ddboost show clients\nReset DD Boost password\nUpdate backup app credentials" {shape: rectangle}
-K: "Check backup app logs\nfor specific error code" {shape: rectangle}
-L: "Open Dell support case\nif unresolved" {shape: rectangle}
+### Before You Change Replication
 
-A -> B
-B -> C
-C -> D
-C -> E
-E -> F
-E -> G
-G -> H
-G -> I
-I -> J
-I -> K
-D -> F
-F -> H
-H -> J
-J -> K
-K -> L
-```
+!!! danger "Don't resync, break or recreate replication to clear an error"
+    The destination may hold backups that exist nowhere else, and a resync in the wrong direction can overwrite them. Don't accept a new certificate to clear a mismatch until both system owners have confirmed its fingerprint another way.
 
-### Recovery Steps
+1. Contact your incident lead, backup team and Dell Support.
+2. Record the exact error, both systems, the replication direction, and when each copy was last known to be good.
+3. Work out which copy is right, and protect any backups that exist on only one system.
+4. Agree on a Dell-supported plan, including how to undo it, before anyone changes replication.
 
-```bash
-# Step 1 — attempt soft recovery (disable then re-enable)
-replication disable <context_id>
-replication enable <context_id>
-replication show  # wait for status to update
+*This is a general safety rule, not a Dell procedure. We don't have the Dell guide for this section yet, so follow the Dell guide for your exact DD OS version.*
 
-# Step 2 — if still in error, check authentication
-# On both source and destination:
-replication show all | grep -i auth
-
-# Step 3 — if certificates are mismatched, re-establish trust
-adminaccess certify <remote-dd-hostname>
-
-# Step 4 — if the context is stuck and unfixable, resync
-replication resync <context_id>
-# Note: resync re-initialises — it will retransmit any changes since last sync
-```
-
-
-```text title="Expected output"
-replication disable context_1
-Context context_1 disabled successfully.
-replication enable context_1
-Context context_1 enabled successfully.
-replication show
-Context ID: context_1
-Source: dd-prod-01.corp.local
-Destination: dd-dr-02.corp.local
-Status: SYNCING
-Last Sync: 2024-01-15 14:32:18 UTC
-Replication Rate: 2.3 GB/min
-Bytes Replicated: 847.2 GB / 1.2 TB
-
-replication show all | grep -i auth
-Auth Status: VERIFIED
-Certificate Expiry: 2025-06-22
-Trust Relationship: ESTABLISHED
-
-adminaccess certify dd-dr-02.corp.local
-Certificate verification initiated for dd-dr-02.corp.local
-Fingerprint: a7:3f:9c:2e:b1:d4:6a:8f:c5:19:e2:7b:4d:9a:1c:f6
-Trust relationship established successfully.
-
-replication resync context_1
-Resync initiated for context_1
-Estimated time to completion: 4 hours 22 minutes
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Context context_1 not found` | Verify the context ID with `replication show all` and use the correct identifier. |
-    | `Error: Authentication failed — certificate mismatch detected` | Run `adminaccess certify <remote-hostname>` on the source system to re-establish trust. |
-    | `Error: Replication context is locked by another operation` | Wait for any in-progress replication jobs to complete or use `replication abort <context_id>` if safe to do so. |
 ---
 
 ## Issue: Replication Lag Growing
