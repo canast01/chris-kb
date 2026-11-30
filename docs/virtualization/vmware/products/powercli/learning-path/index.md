@@ -3,14 +3,14 @@ tags:
   - learning-path
   - powercli
   - vmware
-description: "Recommended reading order for VMware PowerCLI. Follow these stages in order to build a complete mental model before working with it in production."
+description: "A suggested order for learning VCF PowerCLI, from connections to troubleshooting."
 ---
 # VMware PowerCLI — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for VMware PowerCLI. Follow these stages in order to build a complete mental model before working with it in production.
+A suggested order for learning VCF PowerCLI, from connections to troubleshooting.
 
-*Applies to: PowerCLI 13.x*
+*Applies to: VCF PowerCLI 9.1*
 </div>
 
 ```d2
@@ -31,9 +31,9 @@ S4 -> S5
 ## Stage 1 — Architecture
 **Goal**: Understand how PowerCLI modules map to vSphere API objects and how the session model works across multiple vCenter connections.
 **Read in this order**:
-- [How It Works](../architecture/how-it-works/) — module structure (VMware.VimAutomation.Core, vSAN, NSX-T, HCX modules), VI session model (Connect-VIServer), the $global:DefaultVIServer pattern, and object pipeline conventions
-- [Design Standards](../architecture/) — script file layout standards, error handling patterns, pipeline vs. loop performance trade-offs, and credential management approaches (SecureString vs. credential store)
-- [Integrations](../architecture/integrations/) — vCenter and ESXi direct connections, vSAN management via VMware.VimAutomation.vDS and vSAN module, NSX cmdlets, and REST API via Invoke-VMwareRestMethod as fallback
+- [How It Works](../architecture/how-it-works/) — module structure , connections, objects and long-running tasks
+- [Architecture](../architecture/) — an overview of modules and integrations
+- [Integrations](../architecture/integrations/) — how to find the right commands for other products
 
 **Why first**: PowerCLI's multi-server session model and object pipeline behaviour differ from typical PowerShell patterns; understanding them prevents silent scope errors when scripting across multiple vCenters.
 
@@ -42,44 +42,44 @@ S4 -> S5
 ## Stage 2 — Deployment
 **Goal**: Install PowerCLI correctly on jump hosts and CI/CD runners, with certificate handling and credential storage configured.
 **Read**:
-- [Deploy](../deploy/) — PowerShell Gallery install, module version pinning, InvalidCertificateAction configuration, and per-user vs. system-wide module deployment
-- [Install & Upgrade](../operations/install-upgrade/) — upgrading PowerCLI modules without breaking existing scripts, version compatibility matrix with vCenter and vSAN, and offline installation for air-gapped environments
+- [Deploy](../deploy/) — installing `VCF.PowerCLI`, and making a safe first connection
+- [Install & Upgrade](../operations/install-upgrade/) — moving from `VMware.PowerCLI`, updates and testing
 
-**Why second**: Certificate trust and module version decisions affect every script that runs in the environment; setting InvalidCertificateAction to Fail (not Ignore) in production prevents accidental man-in-the-middle exposure.
+**Why second**: Certificate trust and module version decisions affect every script that runs in the environment; keep `InvalidCertificateAction` set to `Fail`.
 
 ---
 
 ## Stage 3 — Operations
 **Goal**: Write and maintain production-quality PowerCLI scripts for VM management, reporting, and bulk operations.
 **Read in this order**:
-- [Health Checks](../operations/health-checks/) — run the routine first on every shift
-- [CLI Reference](../operations/cli-reference/) — core cmdlet reference: Connect-VIServer, Get-VM, Get-VMHost, Set-VM, Get-Stat, Get-VsanView, and NSX-T PowerCLI cmdlets
-- [Procedures](../operations/procedures/) — bulk VM operations (snapshot, reconfigure, migrate), Get-Stat metric extraction for reporting, vSAN health query scripts, and NSX-T segment enumeration
-- [Backup & Restore](../operations/backup-restore/) — vCenter configuration export via PowerCLI, host profile backup, and distributed switch export/import for DR scenarios
-- [Scripts](../operations/scripts/) — production script library: VM inventory reports, capacity trending with Get-Stat, snapshot age audits, host compliance checks, and credential rotation automation
+- [Health Checks](../operations/health-checks/) — a read-only check that reports UNKNOWN if it can't get the data
+- [CLI Reference](../operations/cli-reference/) — common commands, with the ones that make changes marked
+- [Procedures](../operations/procedures/) — checking each target before you change it
+- [Backup & Restore](../operations/backup-restore/) — read-only exports, and why they aren't backups
+- [Scripts](../operations/scripts/) — the tested, read-only health check and a VM list
 
-**Why third**: Scripting for bulk operations requires knowing the object model and pipeline behaviour from Stage 1; writing Get-VM | Set-VM pipelines without that foundation produces scripts that work on 10 VMs and fail silently on 1000.
+**Why third**: Scripting for bulk operations requires knowing the object model and pipeline behaviour from Stage 1; a command can change more objects than you expect if you don't check its targets first.
 
 ---
 
 ## Stage 4 — Security
 **Goal**: Store credentials securely, restrict script execution scope, and audit PowerCLI session usage.
 **Read**:
-- [Access Control](../security/access-control/) — principle of least-privilege for PowerCLI service accounts, read-only reporting accounts vs. change-capable accounts, and vCenter role scoping to limit blast radius
-- [Authentication](../security/authentication/) — credential store usage (New-VICredentialStoreItem), SecureString file encryption, certificate-based authentication for service accounts, and MFA bypass considerations for automation accounts
-- [Encryption](../security/encryption/) — SecureString export limitations, encrypting credential files with DPAPI vs. a secrets vault, and enforcing TLS for all Connect-VIServer calls
-- [Hardening](../security/hardening/) — restricting PowerCLI execution to jump hosts, PowerShell execution policy enforcement, script signing requirements, and logging PowerCLI sessions via PowerShell transcript
+- [Access Control](../security/access-control/) — reviewing access and creating a real read-only role
+- [Authentication](../security/authentication/) — signing in, certificates and protecting passwords
+- [Encryption](../security/encryption/) — planning vSAN, VM and key changes safely
+- [Hardening](../security/hardening/) — protecting computers, scripts and accounts
 
-**Why fourth**: Credential management is a common PowerCLI security failure; understanding SecureString limitations and vault integration prevents plaintext passwords appearing in script logs or history.
+**Why fourth**: Credential management is a common PowerCLI security failure; use a vault, and keep passwords out of scripts and logs.
 
 ---
 
 ## Stage 5 — Troubleshooting
 **Goal**: Diagnose connection failures, cmdlet errors, and performance issues in PowerCLI scripts running in production.
 **Read**:
-- [Common Issues](../troubleshooting/common-issues/) — Connect-VIServer certificate errors, Get-Stat returning no data (metric interval mismatch), pipeline object type errors, module conflicts between PowerCLI versions, and NSX cmdlet permission denied
-- [Diagnostics](../troubleshooting/diagnostics/) — enabling PowerCLI verbose logging ($VerbosePreference), API call tracing, and isolating cmdlet failures with -ErrorAction Stop and try/catch patterns
-- [Escalation](../troubleshooting/escalation/) — reporting PowerCLI bugs via VMware developer community, reproducing issues with minimal repro scripts, and escalating to vCenter GSS when PowerCLI errors trace to API-level failures
+- [Common Issues](../troubleshooting/common-issues/) — connection, module, access and timeout problems
+- [Diagnostics](../troubleshooting/diagnostics/) — collecting errors and testing read-only commands
+- [Escalation](../troubleshooting/escalation/) — what to collect and protect before you contact Broadcom
 
 **Why last**: Troubleshooting makes most sense once you know the normal operating state.
 

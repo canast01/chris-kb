@@ -3,246 +3,184 @@ tags:
   - operations
   - powercli
   - vmware
-description: "Production-ready PowerCLI scripts for vSphere operations: VM inventory reports, snapshot audit, host capacity report, vSAN status, bulk tag assignment..."
+description: "A tested, read-only vSphere health check, with warnings about the old scripts."
 ---
 # PowerCLI — Scripts
 
 <div class="kb-summary">
-Production-ready PowerCLI scripts for vSphere operations: VM inventory reports, snapshot audit, host capacity report, vSAN status, bulk tag assignment, and VM health reports. All scripts follow the standard header and error-handling pattern.
+A tested, read-only vSphere health check, with warnings about the old scripts.
 
-*Applies to: PowerCLI 13.x*
+*Applies to: VCF PowerCLI 9.1*
 </div>
 ![PowerCLI — Scripts](../../../../../assets/virtualization-vmware-powercli-operations-scripts.svg)
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Version:** these steps were checked against the **VCF PowerCLI 9.1** guide, and the
+  command help for module version 13.5.2
+- **Access:** use your own account, with only the access you need
+- **vCenter:** commands without `-Server` can run on **every vCenter you're connected to**
+- **Changes:** get approval, and use `-WhatIf` first if the command supports it
+- **Testing:** unless the page says otherwise, these steps **weren't run on a real vCenter**
 
----
+!!! danger "Stop using the old scripts from this section"
+    - **Snapshot cleanup:** `-RemoveChildren` could also **delete newer snapshots**
+    - **Health check:** it could report success **even when it couldn't read vCenter**
+    - **Reports:** some turned off certificate checks before they signed in. Check your
+      settings with `Get-PowerCLIConfiguration`
+
+## vsphere_health.ps1
+
+This checks one cluster's HA setting, hosts, disk consolidation, snapshots and datastores.
+It **never changes vCenter**. It passed 37 tests with fake commands on PowerShell 7.7, but
+**wasn't run on a real vCenter**.
+
+| Result | Meaning |
+|---|---|
+| `0` | These checks passed |
+| `2` | There's a problem. Some checks may also be `UNKNOWN` |
+| `3` | A check couldn't be completed. **Don't treat this as healthy** |
+| Anything else | Treat it as `UNKNOWN` |
+
+- It needs the cluster's exact name and the number of hosts it **should** have
+- It stops if vCenter's certificate isn't valid, and closes only its own connection
+- If it can't see any hosts, VMs or datastores, the result is `UNKNOWN`, so it isn't
+  suitable for an empty cluster
+- It can only check what your account can see. It **doesn't check** vSAN, alarms,
+  performance, networks, apps or backups
+
+```powershell
+<#
+.SYNOPSIS
+Read-only vSphere cluster health check. It never changes vCenter.
+Result codes: 0 = OK, 2 = PROBLEM, 3 = UNKNOWN. Treat any other code as UNKNOWN.
+Run it in a new PowerShell 7 window.
+#>
+param(
+    [Parameter(Mandatory)] [string] $Server,
+    [Parameter(Mandatory)] [string] $Cluster,
+    [Parameter(Mandatory)] [ValidateRange(1, 10000)] [int] $ExpectedHosts,
+    [ValidateRange(1, 3650)] [int] $SnapshotDays = 7,
+    [ValidateRange(1, 99)] [int] $DatastorePercent = 80,
+    [pscredential] $Credential
+)
+$ErrorActionPreference = 'Stop'
+$problems = [System.Collections.Generic.List[string]]::new()
+$unknowns = [System.Collections.Generic.List[string]]::new()
+$conn = $null
+
+try {
+    # This session only: never connect if the certificate isn't valid
+    Set-PowerCLIConfiguration -Scope Session -InvalidCertificateAction Fail -Confirm:$false | Out-Null
+    $login = @{ Server = $Server; NotDefault = $true; ErrorAction = 'Stop' }
+    if ($Credential) { $login.Credential = $Credential }
+    $conn = Connect-VIServer @login
+    if (@($conn).Count -ne 1 -or -not $conn.IsConnected) { throw 'not connected to exactly one server' }
+    $on = @{ Server = $conn; ErrorAction = 'Stop' }
+
+    # Compare the exact name, because PowerCLI accepts wildcards
+    $found = @(Get-Cluster @on | Where-Object { $_.Name -eq $Cluster })
+    if ($found.Count -ne 1) { throw "found $($found.Count) clusters with that exact name" }
+    $c = $found[0]
+    if ($c.HAEnabled -isnot [bool]) { $unknowns.Add('HA: no status') }
+    elseif (-not $c.HAEnabled) { $problems.Add('HA is turned off') }
+
+    $vmHosts = @(Get-VMHost -Location $c @on)
+    if ($vmHosts.Count -eq 0) { $unknowns.Add('hosts: none were listed') }
+    elseif ($vmHosts.Count -ne $ExpectedHosts) { $problems.Add("hosts: found $($vmHosts.Count), expected $ExpectedHosts") }
+    foreach ($h in $vmHosts) {
+        $state = "$($h.ConnectionState)"
+        if (-not $state) { $unknowns.Add("host $($h.Name): no connection state") }
+        elseif ($state -ne 'Connected') { $problems.Add("host $($h.Name): $state") }
+    }
+
+    $vms = @(Get-VM -Location $c @on)
+    if ($vms.Count -eq 0) { $unknowns.Add('VMs: none were listed. Check your access') }
+    $cutoff = (Get-Date).AddDays(-$SnapshotDays)
+    $snapCount = 0
+    foreach ($vm in $vms) {
+        $need = $vm.ExtensionData.Runtime.ConsolidationNeeded
+        if ($need -isnot [bool]) { $unknowns.Add("VM $($vm.Name): no consolidation status") }
+        elseif ($need) { $problems.Add("VM $($vm.Name): needs disk consolidation") }
+        foreach ($s in @(Get-Snapshot -VM $vm @on)) {
+            if ($null -eq $s) { continue }
+            $snapCount++
+            if ($s.Created -isnot [datetime]) { $unknowns.Add("VM $($vm.Name): a snapshot has no date") }
+            elseif ($s.Created -lt $cutoff) { $problems.Add("VM $($vm.Name): snapshot '$($s.Name)' is over $SnapshotDays days old") }
+        }
+    }
+
+    $stores = @(Get-Datastore -RelatedObject $c @on)
+    if ($stores.Count -eq 0) { $unknowns.Add('datastores: none were listed') }
+    foreach ($d in $stores) {
+        $state = "$($d.State)"
+        if (-not $state) { $unknowns.Add("datastore $($d.Name): no state") }
+        elseif ($state -ne 'Available') { $problems.Add("datastore $($d.Name): $state") }
+        if (-not ($d.CapacityGB -gt 0) -or $null -eq $d.FreeSpaceGB) { $unknowns.Add("datastore $($d.Name): no valid size"); continue }
+        $used = 100 * (1 - $d.FreeSpaceGB / $d.CapacityGB)
+        if ($used -lt 0 -or $used -gt 100) { $unknowns.Add("datastore $($d.Name): no valid size") }
+        elseif ($used -ge $DatastorePercent) { $problems.Add(('datastore {0}: {1:N1}% used' -f $d.Name, $used)) }
+    }
+    "Read: $($vmHosts.Count) hosts, $($vms.Count) VMs, $snapCount snapshots, $($stores.Count) datastores"
+    if ($c.VsanEnabled) { 'NOTE: this cluster uses vSAN. Check its health separately' }
+}
+catch { $unknowns.Add("the check stopped: $($_.Exception.Message)") }
+finally {
+    # Close only this script's connection
+    if ($conn) {
+        try { Disconnect-VIServer -Server $conn -Confirm:$false -ErrorAction Stop | Out-Null }
+        catch { $unknowns.Add('could not disconnect. Check for an open session') }
+    }
+}
+
+foreach ($x in $problems) { "PROBLEM: $x" }
+foreach ($x in $unknowns) { "UNKNOWN: $x" }
+if ($problems.Count) { 'RESULT: PROBLEM' + $(if ($unknowns.Count) { ' (some checks are also UNKNOWN)' }); exit 2 }
+if ($unknowns.Count) { "RESULT: UNKNOWN. Don't treat this as healthy"; exit 3 }
+'RESULT: OK (these checks only)'
+exit 0
+```
+
+```bash
+# Use your own vCenter, cluster and host count
+pwsh -NoProfile -File ./vsphere_health.ps1 -Server vc.example.com -Cluster Production -ExpectedHosts 2
+echo "Result: $?"
+```
+
+```text title="Example output (test data)"
+Read: 2 hosts, 1 VMs, 1 snapshots, 1 datastores
+PROBLEM: host esx2: Maintenance
+PROBLEM: VM vm1: snapshot 'before-patch' is over 7 days old
+RESULT: PROBLEM
+Result: 2
+```
 
 ## VM Inventory Report
 
-Generate a comprehensive VM inventory including CPU, memory, OS, IP, tools status, snapshots, and hosting cluster.
+This lists what your account can see. It **isn't a backup**:
 
 ```powershell
-#!/usr/bin/env pwsh
-# vm-inventory-report.ps1
-# Usage: .\vm-inventory-report.ps1 -vCenter vcenter.example.com -OutputPath .\vm-inventory.csv
-
-param(
-    [Parameter(Mandatory)] [string] $vCenter,
-    [string] $OutputPath = ".\vm-inventory-$(Get-Date -Format 'yyyyMMdd').csv",
-    [System.Management.Automation.PSCredential] $Credential
-)
-
-Set-PowerCLIConfiguration -InvalidCertificateAction Ignore -Confirm:$false | Out-Null
-if ($Credential) { Connect-VIServer -Server $vCenter -Credential $Credential }
-else { Connect-VIServer -Server $vCenter }
-
-Write-Host "Collecting VM inventory from $vCenter..." -ForegroundColor Cyan
-
-$report = Get-VM | ForEach-Object {
-    $vm = $_
-    $snaps = Get-Snapshot -VM $vm -ErrorAction SilentlyContinue
-    $tools = $vm.ExtensionData.Guest
-    $cluster = (Get-Cluster -VM $vm -ErrorAction SilentlyContinue)?.Name
-    $ds = ($vm | Get-Datastore | Select-Object -First 1)?.Name
-
-    [PSCustomObject]@{
-        Name           = $vm.Name
-        PowerState     = $vm.PowerState
-        vCPU           = $vm.NumCpu
-        MemGB          = $vm.MemoryGB
-        Cluster        = $cluster
-        Host           = $vm.VMHost.Name
-        Datastore      = $ds
-        GuestOS        = $tools?.GuestFullName
-        IPAddress      = ($tools?.Net | Where-Object { $_.IpAddress -match '^\d{1,3}\.\d{1,3}\.' })?.IpAddress[0]
-        ToolsStatus    = $tools?.ToolsStatus
-        ToolsVersion   = $tools?.ToolsVersionStatus2
-        SnapshotCount  = $snaps.Count
-        OldestSnapshot = if ($snaps) { ($snaps | Sort-Object Created | Select-Object -First 1).Created } else { $null }
-        FolderPath     = $vm.Folder.Name
-        Notes          = $vm.Notes
-    }
+$conn = Connect-VIServer -Server vc.example.com -NotDefault -ErrorAction Stop
+try {
+    $vms = @(Get-VM -Server $conn -ErrorAction Stop)
+    if ($vms.Count -eq 0) { throw 'No VMs were listed. Check your access' }
+    $vms | Select-Object Name, Id, PowerState, NumCpu, MemoryGB |
+        Export-Csv -Path ./vm-inventory.csv -NoTypeInformation -NoClobber -ErrorAction Stop
+    "Exported $($vms.Count) VMs"
 }
-
-$report | Export-Csv -Path $OutputPath -NoTypeInformation
-$report | Format-Table Name, PowerState, vCPU, MemGB, Cluster, ToolsStatus -AutoSize
-Write-Host "`n$($report.Count) VMs exported to: $OutputPath" -ForegroundColor Green
-Disconnect-VIServer -Confirm:$false
+finally { Disconnect-VIServer -Server $conn -Confirm:$false }
 ```
 
-## Snapshot Audit and Cleanup
+## Snapshot Audit
 
-Find snapshots older than a threshold and optionally remove them.
+Use the health check to find old snapshots. To review or remove one, use
+[Remove one snapshot](procedures.md#remove-one-snapshot). Don't delete snapshots in bulk.
 
-```powershell
-#!/usr/bin/env pwsh
-# snapshot-audit.ps1
-# Usage: .\snapshot-audit.ps1 -vCenter vcenter.example.com [-DaysOld 7] [-Remove]
+## Verify
 
-param(
-    [Parameter(Mandatory)] [string] $vCenter,
-    [int] $DaysOld = 7,
-    [switch] $Remove,
-    [System.Management.Automation.PSCredential] $Credential
-)
-
-Set-PowerCLIConfiguration -InvalidCertificateAction Ignore -Confirm:$false | Out-Null
-if ($Credential) { Connect-VIServer -Server $vCenter -Credential $Credential }
-else { Connect-VIServer -Server $vCenter }
-
-$cutoff = (Get-Date).AddDays(-$DaysOld)
-$oldSnaps = Get-VM | Get-Snapshot | Where-Object { $_.Created -lt $cutoff } | Sort-Object Created
-
-Write-Host "`nSnapshots older than $DaysOld days ($($oldSnaps.Count) found):" -ForegroundColor Cyan
-
-$oldSnaps | Select-Object @{N="VM";E={$_.VM.Name}}, Name, Created,
-    @{N="AgeDays";E={[math]::Round(((Get-Date)-$_.Created).TotalDays,0)}},
-    @{N="SizeGB";E={[math]::Round($_.SizeMB/1024,2)}} | Format-Table -AutoSize
-
-if ($Remove -and $oldSnaps.Count -gt 0) {
-    Write-Host "`nRemoving $($oldSnaps.Count) snapshots..." -ForegroundColor Yellow
-    $oldSnaps | Remove-Snapshot -RemoveChildren -Confirm:$false
-    Write-Host "Done." -ForegroundColor Green
-} elseif ($Remove) {
-    Write-Host "No snapshots to remove." -ForegroundColor Green
-} else {
-    Write-Host "`nRun with -Remove to delete these snapshots." -ForegroundColor Yellow
-}
-
-Disconnect-VIServer -Confirm:$false
-```
-
-## Host Capacity Report
-
-```powershell
-#!/usr/bin/env pwsh
-# host-capacity-report.ps1
-# Usage: .\host-capacity-report.ps1 -vCenter vcenter.example.com -OutputPath .\host-capacity.csv
-
-param(
-    [Parameter(Mandatory)] [string] $vCenter,
-    [string] $OutputPath = ".\host-capacity-$(Get-Date -Format 'yyyyMMdd').csv",
-    [System.Management.Automation.PSCredential] $Credential
-)
-
-Set-PowerCLIConfiguration -InvalidCertificateAction Ignore -Confirm:$false | Out-Null
-if ($Credential) { Connect-VIServer -Server $vCenter -Credential $Credential }
-else { Connect-VIServer -Server $vCenter }
-
-$report = Get-VMHost | ForEach-Object {
-    $h = $_
-    $vms = Get-VM -VMHost $h
-    [PSCustomObject]@{
-        Host            = $h.Name
-        Cluster         = (Get-Cluster -VMHost $h -ErrorAction SilentlyContinue)?.Name
-        State           = $h.ConnectionState
-        vCPU_Total      = $h.NumCpu
-        CPU_Total_GHz   = [math]::Round($h.CpuTotalMhz/1000, 1)
-        CPU_Used_GHz    = [math]::Round($h.CpuUsageMhz/1000, 1)
-        CPU_Used_Pct    = [math]::Round($h.CpuUsageMhz/$h.CpuTotalMhz*100, 1)
-        RAM_Total_GB    = [math]::Round($h.MemoryTotalGB, 0)
-        RAM_Used_GB     = [math]::Round($h.MemoryUsageGB, 1)
-        RAM_Used_Pct    = [math]::Round($h.MemoryUsageGB/$h.MemoryTotalGB*100, 1)
-        VM_Count        = $vms.Count
-        VM_Powered_On   = ($vms | Where-Object { $_.PowerState -eq 'PoweredOn' }).Count
-        ESXi_Version    = $h.Version
-        Build           = $h.Build
-    }
-}
-
-$report | Export-Csv -Path $OutputPath -NoTypeInformation
-$report | Sort-Object RAM_Used_Pct -Descending |
-    Format-Table Host, Cluster, CPU_Used_Pct, RAM_Used_Pct, VM_Count, ESXi_Version -AutoSize
-Write-Host "`nReport saved: $OutputPath" -ForegroundColor Green
-Disconnect-VIServer -Confirm:$false
-```
-
-## vSAN Capacity and Health Report
-
-```powershell
-# vsan-report.ps1
-param(
-    [Parameter(Mandatory)] [string] $vCenter,
-    [System.Management.Automation.PSCredential] $Credential
-)
-
-Set-PowerCLIConfiguration -InvalidCertificateAction Ignore -Confirm:$false | Out-Null
-if ($Credential) { Connect-VIServer -Server $vCenter -Credential $Credential }
-else { Connect-VIServer -Server $vCenter }
-
-$vsanClusters = Get-Cluster | Where-Object { $_.VsanEnabled }
-
-foreach ($cluster in $vsanClusters) {
-    Write-Host "`n=== $($cluster.Name) ===" -ForegroundColor Cyan
-
-    # Overall health
-    $health = Get-VsanClusterHealthSummary -Cluster $cluster
-    $color = if ($health.OverallHealth -eq 'green') { 'Green' } elseif ($health.OverallHealth -eq 'yellow') { 'Yellow' } else { 'Red' }
-    Write-Host "Overall health: $($health.OverallHealth)" -ForegroundColor $color
-
-    # Disk status
-    $disks = Get-VsanDisk -VMHost (Get-VMHost -Location $cluster)
-    $downDisks = $disks | Where-Object { $_.State -ne 'inUse' }
-    if ($downDisks) {
-        Write-Host "WARNING: $($downDisks.Count) disk(s) not in use:" -ForegroundColor Yellow
-        $downDisks | Select-Object VMHost, CanonicalName, State | Format-Table -AutoSize
-    }
-
-    # Datastore capacity
-    $ds = Get-Datastore -RelatedObject $cluster | Where-Object { $_.Type -eq 'vsan' }
-    if ($ds) {
-        $usedPct = [math]::Round((1 - $ds.FreeSpaceGB/$ds.CapacityGB)*100, 1)
-        $capColor = if ($usedPct -gt 80) { 'Red' } elseif ($usedPct -gt 70) { 'Yellow' } else { 'Green' }
-        Write-Host "vSAN datastore: $([math]::Round($ds.CapacityGB,0)) GB total, $([math]::Round($ds.FreeSpaceGB,0)) GB free ($usedPct% used)" -ForegroundColor $capColor
-    }
-}
-
-Disconnect-VIServer -Confirm:$false
-```
-
-## VMware VM Health Report
-
-Generate a per-VM health report from vCenter: power state, CPU, memory, snapshot count and age, and datastore.
-
-```powershell
-# vm-health-report.ps1
-# Usage: .\vm-health-report.ps1 -vCenter <hostname> -OutputPath .\report.csv
-
-param(
-    [Parameter(Mandatory)] [string] $vCenter,
-    [string] $OutputPath = ".\vm-health-$(Get-Date -Format 'yyyyMMdd').csv"
-)
-
-Connect-VIServer -Server $vCenter -Credential (Get-Credential) | Out-Null
-
-$report = Get-VM | ForEach-Object {
-    $vm = $_
-    $snaps = Get-Snapshot -VM $vm
-    $oldestSnap = if ($snaps) { ($snaps | Sort-Object Created | Select-Object -First 1).Created } else { $null }
-
-    [PSCustomObject]@{
-        Name         = $vm.Name
-        Cluster      = (Get-Cluster -VM $vm).Name
-        PowerState   = $vm.PowerState
-        vCPU         = $vm.NumCpu
-        MemGB        = $vm.MemoryGB
-        Snapshots    = $snaps.Count
-        OldestSnap   = $oldestSnap
-        Datastore    = ($vm | Get-Datastore | Select-Object -First 1).Name
-    }
-}
-
-$report | Export-Csv -Path $OutputPath -NoTypeInformation
-$report | Format-Table -AutoSize
-Write-Host "`nReport saved: $OutputPath" -ForegroundColor Green
-Disconnect-VIServer -Confirm:$false
-```
+- The script matches the one on this page, and its cluster and host count are right
+- A test with the wrong cluster name returns `3`
+- Your monitoring alerts on `2`, `3` and any other unexpected result
 
 ---
 
@@ -250,9 +188,3 @@ Disconnect-VIServer -Confirm:$false
 
 - [PowerCLI — CLI Reference](../cli-reference/)
 - [PowerCLI — Procedures](../procedures/)
-
-## Verify
-
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier

@@ -5,301 +5,96 @@ tags:
   - vmware
 search:
   boost: 1.5
-description: "PowerCLI diagnostic techniques: enable verbose and debug output, trace API calls via ExtensionData, profile large-inventory queries with Get-View, inspect..."
+description: "How to collect PowerCLI versions, errors and test results safely."
 ---
 # PowerCLI — Diagnostics
 
 <div class="kb-summary">
-PowerCLI diagnostic techniques: enable verbose and debug output, trace API calls via ExtensionData, profile large-inventory queries with Get-View, inspect exception detail, test vCenter API connectivity, and collect module versions and event logs for VMware escalations.
+How to collect PowerCLI versions, errors and test results safely.
 
-*Applies to: PowerCLI 13.x*
+*Applies to: VCF PowerCLI 9.1*
 </div>
 ![PowerCLI — Diagnostics](../../../../../assets/virtualization-vmware-powercli-troubleshooting-diagnostics.svg)
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "Enable -Verbose\nRead full exception message" {shape: rectangle}
-D: "Add breakpoints\npdb-equivalent: Set-PSBreakpoint" {shape: rectangle}
-E: "Measure-Command timing\nSwitch to Get-View" {shape: rectangle}
-F: "Test-Connection vcenter\ncurl /sdk to verify HTTPS" {shape: rectangle}
-G: "ExtensionData for raw API object\nGet-Member to list all properties" {shape: rectangle}
-H: "Read \$_.Exception.Message\nand \$_.Exception.InnerException" {shape: rectangle}
-I: "I" {shape: rectangle}
-J: "Verify credential and domain\nConnect-VIServer -Credential Get-Credential" {shape: rectangle}
-K: "Confirm object exists\nGet-VM -Name name; check typo" {shape: rectangle}
-L: "Check vCenter RBAC role\nfor the connecting account" {shape: rectangle}
-M: "Test TCP 443 to vCenter\ncheck network and certificate" {shape: rectangle}
-N: "Add Write-Debug statements\nor use Get-View for inspection" {shape: rectangle}
-O: "Get-View -ViewType VirtualMachine\n-Filter RuntimePowerState" {shape: rectangle}
-P: "Invoke-WebRequest -Uri vcenter/sdk\nCheck StatusCode = 200" {shape: rectangle}
-Q: "vm.ExtensionData | Get-Member\nAccess Config.Hardware directly" {shape: rectangle}
-R: "Collect module versions\nGet-Module VMware.* -ListAvailable" {shape: rectangle}
-S: "Capture debug output\nVerbose + DebugPreference + Out-File" {shape: rectangle}
-A: "PowerCLI Issue" {shape: rectangle}
-
-B -> C
-B -> D
-B -> E
-B -> F
-B -> G
-C -> H
-I -> J
-I -> K
-I -> L
-I -> M
-D -> N
-E -> O
-F -> P
-G -> Q
-J -> R
-K -> R
-L -> R
-M -> R
-N -> R
-O -> R
-P -> R
-Q -> R
-R -> S
-```
-
-```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-step_1_check_versions_and_connection: "Step 1 — Check versions and connection state" {shape: rectangle}
-step_2_enable_verbose_and_debug_outp: "Step 2 — Enable verbose and debug output" {shape: rectangle}
-step_3_read_the_full_exception: "Step 3 — Read the full exception" {shape: rectangle}
-step_4_use_extensiondata_for_raw_api: "Step 4 — Use ExtensionData for raw API access" {shape: rectangle}
-step_5_profile_and_optimize_large_in: "Step 5 — Profile and optimize large inventory queries" {shape: rectangle}
-step_6_test_vcenter_api_connectivity: "Step 6 — Test vCenter API connectivity" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> step_1_check_versions_and_connection: investigate
-symptom -> step_2_enable_verbose_and_debug_outp: investigate
-symptom -> step_3_read_the_full_exception: investigate
-symptom -> step_4_use_extensiondata_for_raw_api: investigate
-symptom -> step_5_profile_and_optimize_large_in: investigate
-symptom -> step_6_test_vcenter_api_connectivity: investigate
-step_1_check_versions_and_connection -> resolution
-step_2_enable_verbose_and_debug_outp -> resolution
-step_3_read_the_full_exception -> resolution
-step_4_use_extensiondata_for_raw_api -> resolution
-step_5_profile_and_optimize_large_in -> resolution
-step_6_test_vcenter_api_connectivity -> resolution
-```
-
 ## Before you begin
 
-- **Access:** PowerShell 7+ with VMware.PowerCLI module installed; vCenter credentials with sufficient permissions for the operations being tested
-- **Gather first:** the exact error message (full exception text, not just the summary line), the PowerCLI and PowerShell versions, and the vCenter version
-- **Scope:** confirm whether the error occurs with a specific cmdlet, a specific object, or all vCenter operations
+- **Version:** these steps were checked against the **VCF PowerCLI 9.1** guide, and the
+  command help for module version 13.5.2
+- **Access:** use your own account, with only the access you need
+- **vCenter:** commands without `-Server` can run on **every vCenter you're connected to**
+- **Changes:** get approval, and use `-WhatIf` first if the command supports it
+- **Testing:** unless the page says otherwise, these steps **weren't run on a real vCenter**
 
----
+- **Privacy:** errors and logs can contain names, commands and tokens. Check them before
+  you share them, and don't run the failing change again just to collect logs
 
 ## Step 1 — Check versions and connection state
 
 ```powershell
-# Confirm PowerShell version
-$PSVersionTable.PSVersion
-# Expected: 7.x; PowerCLI 13+ requires PowerShell 7
-
-# Confirm PowerCLI module versions
-Get-Module -Name "VMware.*" -ListAvailable |
-  Select-Object Name, Version | Sort-Object Name | Format-Table
-
-# Confirm the current vCenter connection
-$global:DefaultVIServer
-# Expected: Name = vcenter FQDN, IsConnected = True, User = <your account>
-
-# Connect if not connected
-Connect-VIServer -Server "vcenter.corp.example.com" -Credential (Get-Credential)
-
-# Check vCenter API version
-$si = Get-View ServiceInstance
-$si.Content.About | Select-Object ApiVersion, Version, Build, OsType
+$PSVersionTable | Select-Object PSVersion, PSEdition, OS
+Get-Module -ListAvailable -Name VMware*, VCF* | Select-Object Name, Version, Path
+Get-PowerCLIConfiguration
+$conn | Select-Object Name, Version, Build, IsConnected
 ```
 
----
+## Step 2 — Read the full exception
 
-## Step 2 — Enable verbose and debug output
+Do this before you run anything else:
 
 ```powershell
-# Enable verbose output for all cmdlets in the session
-$VerbosePreference = "Continue"
-$DebugPreference   = "Continue"
-
-# Run the failing cmdlet
-Get-VM -Name "web01" -Verbose -Debug
-
-# Capture all output (stdout + stderr + verbose + debug) to a file
-& {
-  $VerbosePreference = "Continue"
-  $DebugPreference   = "Continue"
-  Get-VM -Name "web01"
-} 2>&1 | Out-File -Path ".\debug-output.txt"
-
-# Revert to default (silence verbose/debug after troubleshooting)
-$VerbosePreference = "SilentlyContinue"
-$DebugPreference   = "SilentlyContinue"
+$Error[0] | Format-List * -Force
+$Error[0].Exception | Format-List * -Force
+$Error[0].ScriptStackTrace
 ```
 
----
+## Step 3 — Test one read-only command
 
-## Step 3 — Read the full exception
+Use a harmless command with one connection and a test object:
 
 ```powershell
-# Capture full exception detail in a try/catch
 try {
-  Connect-VIServer -Server "vcenter.corp.example.com" -Credential (Get-Credential)
-} catch {
-  Write-Host "Error class: $($_.Exception.GetType().FullName)" -ForegroundColor Red
-  Write-Host "Message:     $($_.Exception.Message)"           -ForegroundColor Red
-  Write-Host "Inner:       $($_.Exception.InnerException?.Message)" -ForegroundColor Yellow
-  Write-Host "Stack trace: $($_.ScriptStackTrace)"            -ForegroundColor Gray
+    Get-VM -Name 'test-vm' -Server $conn -ErrorAction Stop | Select-Object Name, Id, PowerState
 }
-
-# Inspect the last error without try/catch
-$Error[0] | Select-Object * | Format-List
-$Error[0].Exception | Format-List *
-$Error[0].Exception.InnerException | Format-List *
-
-# Common exception patterns:
-# ViServerConnectionException     = cannot reach vCenter; check DNS and TCP 443
-# InvalidLogin                    = wrong username / domain suffix
-# NotEnoughLicenses               = license limit for operation
-# InvalidArgument                 = property value type mismatch in cmdlet call
-# PermissionDenied                = RBAC role missing for the connecting account
+catch { $_ | Format-List * -Force }
 ```
 
----
+Don't turn on debug logging while handling passwords or tokens. If Broadcom Support asks for
+it, use a test system, a short time limit and a protected folder.
 
-## Step 4 — Use ExtensionData for raw API access
+## Step 4 — Use ExtensionData safely
 
-When a PowerCLI cmdlet abstracts too much or a property is missing:
+`ExtensionData` and `Get-View` can **change systems if you call their methods**. Only read
+their properties:
 
 ```powershell
-# Get raw vSphere API managed object for a VM
-$vm = Get-VM -Name "web01"
-$vmView = $vm | Get-View
-
-# List all available properties on the raw object
-$vmView | Get-Member -MemberType Properties | Select-Object Name, Definition
-
-# Access specific raw properties not exposed by Get-VM
-$vmView.Config.Hardware           # CPU, memory, disk config
-$vmView.Config.ExtraConfig        # guestinfo.* and advanced settings
-$vmView.Config.GuestId            # guest OS type string
-$vmView.Runtime.PowerState        # actual power state from vSphere
-$vmView.Runtime.ConnectionState   # host connection state (notConnected, inaccessible)
-$vmView.Guest.ToolsStatus         # VMware Tools version status
-
-# Call vSphere API methods directly on the object
-$vmView.RefreshStorageInfo()
-$vmView.ReloadVirtualMachineFromPath($null)
-
-# For a host
-$hostView = Get-VMHost -Name "esxi01" | Get-View
-$hostView.Config.StorageDevice    # HBAs and LUNs visible to this host
-$hostView.Hardware.BiosInfo       # BIOS version
+$vm = @(Get-VM -Name 'test-vm' -Server $conn -ErrorAction Stop | Where-Object Name -eq 'test-vm')
+if ($vm.Count -ne 1) { throw "Found $($vm.Count) VMs" }
+$vm[0].ExtensionData.Runtime | Select-Object PowerState, ConnectionState, ConsolidationNeeded
 ```
 
----
+Don't reload or refresh a VM as a diagnostic step.
 
-## Step 5 — Profile and optimize large inventory queries
+## Step 5 — Check slow reports
 
-```powershell
-# Measure execution time for any cmdlet or block
-Measure-Command { Get-VM } | Select-Object TotalSeconds
+Run the report against **one small folder or cluster** first. Use `Measure-Command` to time
+it, but remember that this **runs the command**. Compare the results as well as the time.
+See [Get-View](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/managing-vsphere-with-powercl/using-get-view.html).
 
-# SLOW pattern — retrieves all VMs then filters in PowerShell
-$slow = Measure-Command {
-  Get-VM | Where-Object { $_.PowerState -eq 'PoweredOff' }
-}
-Write-Host "Slow method: $($slow.TotalSeconds) seconds"
+## Step 6 — Test vCenter connectivity
 
-# FAST pattern — filters at the vSphere API layer (no per-VM round trips)
-$fast = Measure-Command {
-  Get-View -ViewType VirtualMachine `
-    -Filter @{ "Runtime.PowerState" = "poweredOff" } |
-    Select-Object Name, @{N="State";E={$_.Runtime.PowerState}}
-}
-Write-Host "Fast method: $($fast.TotalSeconds) seconds"
+Use the [network test](../architecture/ports.md#verify), then make a normal connection with
+certificate checks on. Don't use `-SkipCertificateCheck`.
 
-# Scope expensive queries to a specific container (cluster, folder, datacenter)
-Get-VM -Location (Get-Cluster -Name "Production")
+## Step 7 — Collect data for support
 
-# For bulk property retrieval (e.g., get Name + Memory for 1000 VMs at once)
-Get-View -ViewType VirtualMachine `
-  -Property Name, Config.Hardware.MemoryMB |
-  Select-Object Name, @{N="MemGB";E={$_.Config.Hardware.MemoryMB/1024}}
-```
+Record the exact versions, time, error and steps. See
+[Escalation](escalation.md#collect-support-data) before you create a support bundle.
 
----
+## Verify resolution
 
-## Step 6 — Test vCenter API connectivity
-
-```powershell
-# Test TCP 443 to vCenter
-Test-NetConnection -ComputerName "vcenter.corp.example.com" -Port 443
-# Expected: TcpTestSucceeded: True
-
-# Test the vCenter HTTPS SDK endpoint
-try {
-  $resp = Invoke-WebRequest -Uri "https://vcenter.corp.example.com/sdk" `
-    -Method Get -SkipCertificateCheck -TimeoutSec 10
-  Write-Host "vCenter SDK reachable. Status: $($resp.StatusCode)"
-} catch {
-  Write-Host "vCenter SDK unreachable: $($_.Exception.Message)" -ForegroundColor Red
-}
-
-# Check active vCenter sessions (requires existing connection)
-$sessionMgr = Get-View SessionManager
-$sessionMgr.SessionList | Select-Object UserName, LoginTime, IpAddress, UserAgent
-
-# Confirm certificate validity (common cause of SkipCertificateCheck workarounds)
-$cert = [System.Net.ServicePointManager]::SecurityProtocol
-$null = [System.Net.ServicePointManager]::CertificatePolicy
-echo | openssl s_client -connect vcenter.corp.example.com:443 2>/dev/null |
-  openssl x509 -noout -dates -subject -issuer
-```
-
----
-
-## Step 7 — Collect diagnostics for escalation
-
-```powershell
-# All-in-one diagnostic collection
-$diagDir = ".\PowerCLI-Diag-$(Get-Date -Format yyyyMMdd-HHmm)"
-New-Item -ItemType Directory $diagDir
-
-# PowerCLI module versions
-Get-Module -Name "VMware.*" -ListAvailable |
-  Select-Object Name, Version | Export-Csv "$diagDir\powercli-modules.csv"
-
-# PowerShell and OS version
-$PSVersionTable | Export-Csv "$diagDir\psversion.csv"
-
-# vCenter version and API level
-$si = Get-View ServiceInstance
-$si.Content.About | Export-Csv "$diagDir\vcenter-version.csv"
-
-# Last 24h vCenter events (all severity)
-Get-VIEvent -Start (Get-Date).AddHours(-24) |
-  Select-Object CreatedTime, UserName, FullFormattedMessage |
-  Export-Csv "$diagDir\vcenter-events.csv"
-
-# Capture the failing script with full verbose output
-& {
-  $VerbosePreference = "Continue"
-  $DebugPreference   = "Continue"
-  # --- paste the failing script block here ---
-} 2>&1 | Out-File "$diagDir\debug-output.txt"
-
-Compress-Archive -Path $diagDir -DestinationPath "$diagDir.zip"
-Write-Host "Diagnostic bundle: $diagDir.zip"
-```
+- The same **safe test** now works
+- You've turned off debug logging, and deleted or protected any files
+- You've checked the final state in vCenter
 
 ---
 
@@ -307,10 +102,3 @@ Write-Host "Diagnostic bundle: $diagDir.zip"
 
 - [PowerCLI — Common Issues](../common-issues/)
 - [PowerCLI — Escalation](../escalation/)
-
-## Verify resolution
-
-- The failing cmdlet or script runs without exception; verify with `$Error.Count -eq 0` at the start of the session
-- `Measure-Command` shows execution time within acceptable bounds after switching to `Get-View`
-- `$global:DefaultVIServer.IsConnected` returns `True` without re-authentication
-- The operation that was failing (VM query, snapshot, migration) completes successfully for the affected object

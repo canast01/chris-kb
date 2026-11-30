@@ -3,134 +3,114 @@ tags:
   - powercli
   - security
   - vmware
-description: "PowerCLI authentication methods: credential objects, encrypted credential files, certificate-based auth, SSO token reuse, and multi-session management for..."
+description: "How to sign in to vCenter safely and protect saved passwords."
 ---
 # PowerCLI — Authentication
 
 <div class="kb-summary">
-PowerCLI authentication methods: credential objects, encrypted credential files, certificate-based auth, SSO token reuse, and multi-session management for automation pipelines.
+How to sign in to vCenter safely and protect saved passwords.
 
-*Applies to: PowerCLI 13.x*
+*Applies to: VCF PowerCLI 9.1*
 </div>
 ![PowerCLI — Authentication](../../../../../assets/virtualization-vmware-powercli-security-authentication.svg)
 
 ## Before you begin
 
-- **Access:** vCenter Administrator role
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Version:** these steps were checked against the **VCF PowerCLI 9.1** guide, and the
+  command help for module version 13.5.2
+- **Access:** use your own account, with only the access you need
+- **vCenter:** commands without `-Server` can run on **every vCenter you're connected to**
+- **Changes:** get approval, and use `-WhatIf` first if the command supports it
+- **Testing:** unless the page says otherwise, these steps **weren't run on a real vCenter**
 
----
+## Sign in
 
-## Credential Methods
-
-### Interactive (development only)
+Let PowerCLI ask for your password. `-NotDefault` stops other commands from using this
+connection by accident, so add `-Server $conn` to each one:
 
 ```powershell
-Connect-VIServer -Server vcenter.example.com
-# Prompts for username and password
+$conn = Connect-VIServer -Server vc.example.com -NotDefault -ErrorAction Stop
+$conn | Select-Object Name, User, Version, IsConnected
 ```
 
-### PSCredential Object
+Don't put a password in a command, script or ticket. Don't use `Connect-VIServer -Force`,
+because it **hides prompts, including certificate warnings**. If vCenter uses an outside
+sign-in provider, see [external identity providers](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/managing-vsphere-with-powercl/connecting-to-a-vcenter-server-system/connect-to-a-vcenter-server-system-configured-for-an-external-identity-provider.html).
+
+## Saved passwords
+
+!!! danger "Export-Clixml only encrypts passwords on Windows"
+    On **macOS and Linux, the password is saved as plain text**. Don't save one this way
+    there. If you already have, **change the password**, then delete the file and any
+    copies. See [Microsoft's guide](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/export-clixml?view=powershell-7.5).
+
+On Windows, only the **same user on the same computer** can normally open the file. Anyone
+who can run code as that user can use the password, so a vault is safer. Never keep an
+encrypted password and its key together.
+
+## Scheduled jobs and pipelines
+
+- Use a separate account with only the access the job needs
+- Load its password from your vault while the job runs. Don't show it in logs
+- Only let trusted code and people use the runner and its passwords
+- Always close the job's connection, **even if a step fails**
 
 ```powershell
-$cred = Get-Credential -UserName "DOMAIN\svc-automation" -Message "vCenter credentials"
-Connect-VIServer -Server vcenter.example.com -Credential $cred
-```
-
-### Encrypted Credential File
-
-```powershell
-# Save credentials (encrypted with current user's DPAPI key — machine/user-bound)
-$cred = Get-Credential
-$cred | Export-Clixml -Path "$HOME\.vcenter-creds.xml"
-
-# Load in script (only works as the same user on the same machine)
-$cred = Import-Clixml -Path "$HOME\.vcenter-creds.xml"
-Connect-VIServer -Server vcenter.example.com -Credential $cred
-```
-
-### Environment Variables (CI/CD)
-
-```powershell
-# Set in pipeline secret store; read in script
-$cred = New-Object System.Management.Automation.PSCredential(
-    $env:VCENTER_USER,
-    (ConvertTo-SecureString $env:VCENTER_PASS -AsPlainText -Force)
-)
-Connect-VIServer -Server $env:VCENTER_HOST -Credential $cred
-```
-
-### Session Token Reuse
-
-```powershell
-# Connect once, save session ID
-$conn = Connect-VIServer -Server vcenter.example.com -Credential $cred
-$sessionId = $conn.SessionId
-
-# Re-use in another process (avoids repeated credential prompts)
-Connect-VIServer -Server vcenter.example.com -Session $sessionId
-```
-
-## Certificate Validation
-
-```powershell
-# Disable cert check (lab/self-signed environments only)
-Set-PowerCLIConfiguration -InvalidCertificateAction Ignore -Confirm:$false
-
-# Warn but continue
-Set-PowerCLIConfiguration -InvalidCertificateAction Warn -Confirm:$false
-
-# Enforce valid certificates (production default)
-Set-PowerCLIConfiguration -InvalidCertificateAction Fail -Confirm:$false
-
-# Add CA cert to trust store (Linux/macOS)
-# Copy the vCenter CA PEM to /etc/ssl/certs/ and run update-ca-certificates
-```
-
-## SSO / vCenter Token Behaviour
-
-- PowerCLI sessions are vCenter SSO tokens valid for 8 hours by default
-- Token lifetime set in vCenter SSO policy: **vCenter → Administration → Single Sign On → Configuration → Token Policy**
-- Long-running scripts should reconnect before expiry:
-
-```powershell
-function Ensure-VIConnection {
-    param([string]$Server, [PSCredential]$Credential)
-    $conn = $global:DefaultVIServers | Where-Object { $_.Name -eq $Server -and $_.IsConnected }
-    if (-not $conn) {
-        Connect-VIServer -Server $Server -Credential $Credential
-    }
+$ErrorActionPreference = 'Stop'
+$conn = $null
+try {
+    # $credential comes from your vault
+    $conn = Connect-VIServer -Server vc.example.com -Credential $credential -NotDefault
+    Get-VMHost -Server $conn
+}
+finally {
+    if ($conn) { Disconnect-VIServer -Server $conn -Confirm:$false }
 }
 ```
 
-## Multi-vCenter Sessions
+Don't reuse session IDs. `-Session` is **deprecated**, and a stolen ID could let someone
+use your session.
+
+## Certificate Validation
+
+| Setting | What happens if the certificate isn't valid |
+|---|---|
+| `Unset` (default) | The same as `Fail` |
+| `Fail` | **Doesn't connect.** Use this in production |
+| `Prompt` | Asks what to do |
+| `Warn` | Shows a warning, but **still connects** |
+| `Ignore` | **Connects without checking.** Don't use it with real passwords |
+
+On **Linux and macOS, only `Fail` and `Ignore` are available**. See
+[Broadcom's guide](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/configuring-vmware-vsphere-powercli/configuring-powercli-invalid-server-certificate-actions/configure-invalid-server-certificate-action.html).
 
 ```powershell
-# Connect to multiple vCenters simultaneously
-Connect-VIServer -Server vc1.example.com -Credential $cred1
-Connect-VIServer -Server vc2.example.com -Credential $cred2
-
-# View all active sessions
-$global:DefaultVIServers | Select-Object Name, IsConnected, SessionId, User
-
-# Target specific server in a cmdlet
-Get-VM -Server vc1.example.com
-
-# Disconnect all
-Disconnect-VIServer -Server * -Confirm:$false
+Get-PowerCLIConfiguration
+Set-PowerCLIConfiguration -Scope User -InvalidCertificateAction Fail
 ```
 
-## Service Account Best Practices
+Check **every scope** in the first command. A session setting can be different from your
+saved one. To fix an untrusted certificate, get the CA certificate from your certificate
+team and **compare its fingerprint another way** before you trust it. Never trust whatever
+certificate the server sends without checking it.
 
-| Practice | Detail |
-|---|---|
-| Dedicated service account per automation function | Never share one account across all scripts |
-| Use DPAPI-encrypted XML files on dedicated automation hosts | Prevents credential exposure in scripts |
-| Rotate credentials on schedule | Update Export-Clixml file after rotation |
-| Log all connections | Source IP, timestamp, account in vCenter audit log |
-| Avoid storing passwords in script files | Use environment variables or secret stores |
+## Multi-vCenter Sessions
+
+Keep each connection in its own variable, and use `-Server` every time:
+
+```powershell
+$vc1 = Connect-VIServer -Server vc1.example.com -NotDefault -ErrorAction Stop
+$vc2 = Connect-VIServer -Server vc2.example.com -NotDefault -ErrorAction Stop
+Get-VM -Server $vc1
+
+Disconnect-VIServer -Server $vc1
+Disconnect-VIServer -Server $vc2
+```
+
+Don't use `Disconnect-VIServer *` in a shared session, because it closes **every**
+connection. See [default connections](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/vmware-vsphere-powercli-specific-concepts/managing-default-server-connections-with-powercli.html).
+
+---
 
 ## See also
 

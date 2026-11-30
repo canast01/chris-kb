@@ -4,68 +4,73 @@ tags:
   - powercli
   - vmware
   - known-issues
-description: "Catalog of known PowerCLI bugs, error codes, and workarounds covering module loading, certificate handling, and API compatibility."
+description: "PowerCLI symptoms to check, with links to official version information."
 ---
 # VMware PowerCLI — Known Issues and Error Codes
 
 <div class="kb-summary">
-Catalog of known PowerCLI bugs, error codes, and workarounds covering module loading, certificate handling, and API compatibility.
+PowerCLI symptoms to check, with links to official version information.
 
-*Applies to: PowerCLI 12.x / 13.x*
+*Applies to: VCF PowerCLI 9.1*
 </div>
 ![VMware PowerCLI — Known Issues and Error Codes](../../../../../assets/virtualization-vmware-powercli-troubleshooting-known-issues.svg)
-
-
-
-
 
 ```d2
 direction: down
 
-symptom: Identify Symptom {shape: diamond}
-connection_and_authentication: "Connection and Authentication" {shape: rectangle}
-module_loading: "Module Loading" {shape: rectangle}
-api_and_cmdlet: "API and Cmdlet" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+record_the_exact_error: "Record the exact error" {shape: rectangle}
+check_your_versions: "Check your versions" {shape: rectangle}
+read_the_official_notes: "Read the official notes" {shape: rectangle}
+test_safely: "Test safely" {shape: rectangle}
+fix_or_escalate: "Fix or escalate" {shape: rectangle}
 
-symptom -> connection_and_authentication: investigate
-symptom -> module_loading: investigate
-symptom -> api_and_cmdlet: investigate
-connection_and_authentication -> resolution
-module_loading -> resolution
-api_and_cmdlet -> resolution
+record_the_exact_error -> check_your_versions
+check_your_versions -> read_the_official_notes
+read_the_official_notes -> test_safely
+test_safely -> fix_or_escalate
 ```
 
 ## Before you begin
 
-- Run `Get-Module -Name VMware* -ListAvailable` to check installed module versions.
-- Certificate errors are the most common PowerCLI issue — set `Set-PowerCLIConfiguration -InvalidCertificateAction Ignore` for lab environments only.
-- PowerCLI 13.x requires PowerShell 7.x on Linux/Mac — PowerShell 5.1 is Windows-only.
+- **Version:** these steps were checked against the **VCF PowerCLI 9.1** guide, and the
+  command help for module version 13.5.2
+- **Access:** use your own account, with only the access you need
+- **vCenter:** commands without `-Server` can run on **every vCenter you're connected to**
+- **Changes:** get approval, and use `-WhatIf` first if the command supports it
+- **Testing:** unless the page says otherwise, these steps **weren't run on a real vCenter**
+
+These are symptoms to check, **not confirmed bugs**.
 
 ## Connection and Authentication
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `Connect-VIServer: Certificate error` | All | vCenter using self-signed certificate | Set `Set-PowerCLIConfiguration -InvalidCertificateAction Ignore` (lab only); or install CA cert | N/A |
-| `Error: Could not connect using the requested protocol` | PowerCLI 13.x | TLS 1.0/1.1 disabled on vCenter but .NET enforcing older TLS | Set `[System.Net.ServicePointManager]::SecurityProtocol = 'Tls12'` before connecting | N/A |
-| `You are not currently connected to any servers` after `Connect-VIServer` | All | Connection silently failed (no error thrown) | Check `$global:DefaultVIServers`; reconnect with `-ErrorAction Stop` to expose error | N/A |
+| Symptom | What to check |
+|---|---|
+| Certificate error | The name, dates and CA. Keep the setting on `Fail` |
+| Connection error | DNS, firewall, proxy, services and compatibility |
+| Not connected, or no data | Use `-ErrorAction Stop`, and check the connection, access and `-Server` |
 
 ## Module Loading
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `Import-Module VMware.PowerCLI: Could not load file` | PowerCLI 12.x on Linux | Missing .NET runtime dependency | Install `dotnet-runtime-6.0`; re-import module | N/A |
-| Conflicting module versions between PowerCLI and VMware.Sdk.* | PowerCLI 13.x | Mixed version modules from PSGallery and manual install | Uninstall all VMware modules: `Get-Module VMware* | Uninstall-Module`; reinstall clean | N/A |
+| Symptom | What to check |
+|---|---|
+| A module won't load | Your PowerShell version, module versions and folders |
+| The install reports existing commands | Remove the old product first. `-AllowClobber` is only a workaround |
+| Publisher error | Check the source and signature. **Don't skip the check just to clear it** |
 
 ## API and Cmdlet
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `Get-VM` returns no VMs despite connected to vCenter | All | Connected to ESXi host directly — host scope only | Connect to vCenter Server, not ESXi host, for cluster-wide queries | N/A |
-| `New-VM` fails: `Operation is not supported in the current state` | All | Target host in maintenance mode or resource pool insufficient | Remove host from maintenance mode; verify resource pool memory/CPU headroom | N/A |
-| `Set-VMHostNtpServer` doesn't persist after ESXi reboot | All | NTP config applied but ntpd service not restarted | Run `Get-VMHostService -VMHost $h | Where-Object {$_.Key -eq "ntpd"} | Restart-VMHostService` | N/A |
+| Symptom | What to check |
+|---|---|
+| A command or option isn't found | The help for your version. Some old commands never existed |
+| A long task times out | The task in vCenter. It **may still be running** |
+| NTP settings don't work | The servers with `Get-VMHostNtpServer`, the service policy and the host's time. Plan any service restart |
+
+See the [compatibility matrix](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/vmware-powercli-compatibility-matrix.html) and
+[installation troubleshooting](https://developer.broadcom.com/powercli/installation-guide).
+
+---
 
 ## See also
 
-- [VMware PowerCLI — Common Issues](../common-issues/)
-- [VMware vCenter — Known Issues](../../vcenter/troubleshooting/known-issues.md)
+- [PowerCLI — Common Issues](../common-issues/)
+- [PowerCLI — Escalation](../escalation/)

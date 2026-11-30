@@ -7,63 +7,66 @@ tags:
   - firewall
   - ports
   - vsphere
-description: "Firewall port reference for VMware PowerCLI. PowerCLI is a scripting client with no listening ports. The relevant firewall rules are the outbound API..."
+description: "How to check the network connections that PowerCLI needs."
 ---
 # PowerCLI — Ports and Network Requirements
 
 <div class="kb-summary">
-Firewall port reference for VMware PowerCLI. PowerCLI is a scripting client with no listening ports. The relevant firewall rules are the outbound API connections made from the host running PowerCLI to vSphere infrastructure.
+How to check the network connections that PowerCLI needs.
 
-*Applies to: PowerCLI 13.x+*
+*Applies to: VCF PowerCLI 9.1*
 </div>
-![PowerCLI — Ports and Network Requirements](../../../../../assets/virtualization-vmware-powercli-architecture-ports.svg)
+
+```d2
+direction: down
+
+powercli_computer: "PowerCLI computer" {shape: rectangle}
+firewall_or_proxy: "Firewall or proxy" {shape: rectangle}
+vcenter_on_tcp: "vCenter on TCP 443" {shape: rectangle}
+certificate_check: "Certificate check" {shape: rectangle}
+sign_in_and_access: "Sign-in and access" {shape: rectangle}
+
+powercli_computer -> firewall_or_proxy
+firewall_or_proxy -> vcenter_on_tcp
+vcenter_on_tcp -> certificate_check
+certificate_check -> sign_in_and_access
+```
 
 ## Before you begin
 
-- PowerCLI has no listening ports — it is a PowerShell module that connects outbound to VMware APIs
-- Open the ports below from whichever machine runs `Connect-VIServer` / `Connect-NSXTServer` to the target infrastructure
-- PowerCLI runs from admin workstations, jump hosts, or CI/CD runners
+PowerCLI connects **out** to each product's API, so it doesn't need an incoming port for
+normal use. Some browser sign-in methods can use a local port for a short time, so check
+the guide for yours.
 
-## PowerCLI to vSphere Infrastructure
+## PowerCLI Connections
 
-| Port | Protocol | Destination | Purpose |
-|---|---|---|---|
-| 443 | TCP | vCenter Server | `Connect-VIServer` — primary vSphere API; all VM, host, cluster, storage operations |
-| 443 | TCP | ESXi host (direct connection) | `Connect-VIServer -Server <esxi-host>` — direct host operations without vCenter |
-| 443 | TCP | NSX Manager | `Connect-NSXTServer` — NSX API for network objects |
-| 443 | TCP | Horizon Connection Server | Horizon PowerCLI module |
-| 443 | TCP | vSAN Witness Appliance | vSAN stretched cluster operations |
+| From | To | Usual port |
+|---|---|---|
+| PowerCLI computer | vCenter | TCP 443 |
+| PowerCLI computer | An ESX host, only for a direct connection | TCP 443 |
+| PowerCLI computer | Another product, such as NSX or VCF Operations | Check that product's guide |
 
-## Common Scenarios
+Ports can be changed. Some commands, such as guest file transfers, can connect to more
+systems. Check the **product's port list for your version**, and any proxy in between.
+Don't open ports between every system.
 
-| Scenario | Source | Destination | Port |
-|---|---|---|---|
-| Connect to vCenter | Admin workstation / runner | vCenter FQDN | 443 |
-| Connect to ESXi directly | Admin workstation | ESXi management IP | 443 |
-| NSX operations | Admin workstation | NSX Manager VIP | 443 |
-| Retrieve vSAN health | Admin workstation | vCenter FQDN | 443 |
-| Export VM inventory | CI/CD pipeline | vCenter FQDN | 443 |
-
-## Firewall Zone Summary
-
-| From | To | Port | Notes |
-|---|---|---|---|
-| PowerCLI host | vCenter | 443 | Required for all standard operations |
-| PowerCLI host | ESXi hosts | 443 | Only if using direct host connections |
-| PowerCLI host | NSX Manager | 443 | NSX module operations |
+Online installation also needs access to your PowerShell repository. Offline installation
+doesn't.
 
 ## Verify
 
+On Windows, this tests one TCP connection, but **not the certificate, your sign-in or
+access**:
+
 ```powershell
-# Test vCenter connectivity before connecting
-Test-NetConnection -ComputerName <vcenter-fqdn> -Port 443
-
-# Connect to vCenter
-Connect-VIServer -Server <vcenter-fqdn> -Credential (Get-Credential)
-
-# Verify connected
-$global:DefaultVIServer
+Test-NetConnection -ComputerName vc.example.com -Port 443
 ```
+
+Then make a [read-only connection](../deploy/index.md#first-connection) with certificate
+checks on. See [connecting to vCenter](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/managing-vsphere-with-powercl/connecting-to-a-vcenter-server-system/connect-to-a-vsphere-server.html).
+Don't copy its example that uses `-Protocol http` or a typed password.
+
+---
 
 ## See also
 

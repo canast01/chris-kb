@@ -7446,7 +7446,24 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
 - [ ] virtualization/vmware/products/aria-operations-for-networks
 - [ ] virtualization/vmware/products/aria-suite-lifecycle
 - [ ] virtualization/vmware/products/horizon
-- [ ] virtualization/vmware/products/powercli
+- [x] virtualization/vmware/products/powercli
+  - B1 (2026-11-29): read all 26 pages and rewrote or corrected them against Broadcom's
+    VCF PowerCLI 9.1 guide (54 pages downloaded; the parts used were read), its install
+    guide and the official command help (708 commands, modules 13.5.2). Now VCF.PowerCLI
+    and PowerShell 7. Replaced a health check that passed when every read failed, snapshot
+    cleanup that could delete newer snapshots, a read-only role that could create VMs,
+    Export-Clixml passwords (plain text on macOS and Linux), keys stored with passwords,
+    unverified root certificates, saved certificate bypasses, $host variables, invented
+    vSAN, NSX, SRM and key commands, broken CSV exports described as backups, a method that
+    changes a VM in diagnostics, and unsourced support details. Deleted 13 diagrams. New
+    read-only vsphere_health.ps1: 37 tests with fake commands (PowerShell 7.7); all 60
+    PowerShell blocks parse. **Nothing was run on a real vCenter.** Also fixed unsafe
+    snapshot removal and rollback in vcenter procedures and cli-reference and vsan
+    backup-restore. Follow-up: $host in vcenter, esxi and vxrail pages, certificate checks
+    turned off elsewhere (5 in vcenter/operations/scripts.md), Get-VsanClusterHealthSummary
+    on vxrail pages, VMware.PowerCLI installs elsewhere, SRM commands in
+    vsphere-replication, whether Get-ErrorReport runs its script, and checks against the
+    9.1.2 release notes.
 - [ ] virtualization/vmware/products/srm
 - [ ] virtualization/vmware/products/tanzu
 - [ ] virtualization/vmware/topics

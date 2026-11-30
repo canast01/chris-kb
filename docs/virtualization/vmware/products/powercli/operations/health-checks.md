@@ -3,177 +3,90 @@ tags:
   - operations
   - powercli
   - vmware
-description: "PowerCLI health check routines for vSphere platform health: host connection states, VM power states, snapshot inventory, datastore capacity, cluster HA..."
+description: "Read-only checks for hosts, HA, VMs, snapshots and datastores."
 ---
 # PowerCLI — Health Checks
 
 <div class="kb-summary">
-PowerCLI health check routines for vSphere platform health: host connection states, VM power states, snapshot inventory, datastore capacity, cluster HA status, and vSAN health — all runnable as a single daily check script.
+Read-only checks for hosts, HA, VMs, snapshots and datastores.
 
-*Applies to: PowerCLI 13.x*
+*Applies to: VCF PowerCLI 9.1*
 </div>
+
+```d2
+direction: down
+
+check_the_vcenter_and_cluster: "Check the vCenter and cluster" {shape: rectangle}
+run_the_read_only_script: "Run the read-only script" {shape: rectangle}
+review_each_problem: "Review each PROBLEM" {shape: rectangle}
+never_treat_unknown_as_healthy: "Never treat UNKNOWN as healthy" {shape: rectangle}
+check_alarms_and_vsan: "Check alarms and vSAN" {shape: rectangle}
+
+check_the_vcenter_and_cluster -> run_the_read_only_script
+run_the_read_only_script -> review_each_problem
+review_each_problem -> never_treat_unknown_as_healthy
+never_treat_unknown_as_healthy -> check_alarms_and_vsan
+```
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
+- **Version:** these steps were checked against the **VCF PowerCLI 9.1** guide, and the
+  command help for module version 13.5.2
+- **Access:** use your own account, with only the access you need
+- **vCenter:** commands without `-Server` can run on **every vCenter you're connected to**
+- **Changes:** get approval, and use `-WhatIf` first if the command supports it
+- **Testing:** unless the page says otherwise, these steps **weren't run on a real vCenter**
 
 ## Run This Routine
 
-```powershell
-#!/usr/bin/env pwsh
-# vsphere-health-check.ps1
-# Usage: .\vsphere-health-check.ps1 -vCenter vcenter.example.com -Cluster Production
+Save [vsphere_health.ps1](scripts.md#vsphere_healthps1), then run it with PowerShell 7. It
+asks you to sign in. `-ExpectedHosts` is how many hosts the cluster **should** have:
 
-param(
-    [Parameter(Mandatory)] [string] $vCenter,
-    [string] $Cluster = "*",
-    [System.Management.Automation.PSCredential] $Credential
-)
-
-Set-PowerCLIConfiguration -InvalidCertificateAction Ignore -Confirm:$false | Out-Null
-
-if ($Credential) {
-    Connect-VIServer -Server $vCenter -Credential $Credential
-} else {
-    Connect-VIServer -Server $vCenter
-}
-
-$PASS = 0; $WARN = 0; $FAIL = 0
-
-function Check($label, $value, $warnThreshold, $failThreshold, $unit="") {
-    if ($value -ge $failThreshold) {
-        Write-Host "FAIL  $label`: $value$unit" -ForegroundColor Red; $script:FAIL++
-    } elseif ($value -ge $warnThreshold) {
-        Write-Host "WARN  $label`: $value$unit" -ForegroundColor Yellow; $script:WARN++
-    } else {
-        Write-Host "PASS  $label`: $value$unit" -ForegroundColor Green; $script:PASS++
-    }
-}
-
-Write-Host "`n=== vSphere Health Check: $vCenter ===" -ForegroundColor Cyan
-Write-Host "Cluster filter: $Cluster`n"
-
-# 1. Disconnected hosts
-$disconnected = Get-VMHost -Location (Get-Cluster -Name $Cluster) | Where-Object { $_.ConnectionState -ne 'Connected' }
-Check "Disconnected hosts" $disconnected.Count 1 1
-if ($disconnected) { $disconnected | ForEach-Object { Write-Host "       → $($_.Name): $($_.ConnectionState)" -ForegroundColor Red } }
-
-# 2. Hosts in maintenance
-$maintenance = Get-VMHost -Location (Get-Cluster -Name $Cluster) | Where-Object { $_.ConnectionState -eq 'Maintenance' }
-if ($maintenance.Count -gt 0) {
-    Write-Host "NOTE  $($maintenance.Count) host(s) in maintenance: $(($maintenance.Name) -join ', ')" -ForegroundColor Cyan
-}
-
-# 3. VMs with consolidation needed
-$consolidate = Get-VM -Location (Get-Cluster -Name $Cluster) | Where-Object { $_.ExtensionData.Runtime.ConsolidationNeeded }
-Check "VMs needing consolidation" $consolidate.Count 1 3
-if ($consolidate) { $consolidate | ForEach-Object { Write-Host "       → $($_.Name)" -ForegroundColor Yellow } }
-
-# 4. Old snapshots (>7 days)
-$oldSnaps = Get-VM -Location (Get-Cluster -Name $Cluster) | Get-Snapshot | Where-Object { $_.Created -lt (Get-Date).AddDays(-7) }
-Check "Snapshots older than 7 days" $oldSnaps.Count 1 5
-if ($oldSnaps) { $oldSnaps | Select-Object @{N="VM";E={$_.VM.Name}}, Name, Created | Format-Table -AutoSize }
-
-# 5. Datastores > 80% full
-$fullDS = Get-Datastore -RelatedObject (Get-Cluster -Name $Cluster) | Where-Object {
-    ($_.CapacityGB -gt 0) -and ((($_.CapacityGB - $_.FreeSpaceGB) / $_.CapacityGB) -gt 0.80)
-}
-Check "Datastores > 80% used" $fullDS.Count 1 3
-if ($fullDS) {
-    $fullDS | Select-Object Name, CapacityGB, FreeSpaceGB, @{N="UsedPct";E={[math]::Round((1-$_.FreeSpaceGB/$_.CapacityGB)*100,1)}} | Format-Table -AutoSize
-}
-
-# 6. HA admission control
-$clusters = Get-Cluster -Name $Cluster
-foreach ($c in $clusters) {
-    if (-not $c.HAEnabled) {
-        Write-Host "WARN  HA disabled on cluster: $($c.Name)" -ForegroundColor Yellow; $WARN++
-    } else {
-        Write-Host "PASS  HA enabled: $($c.Name)" -ForegroundColor Green; $PASS++
-    }
-}
-
-# 7. vSAN health (if applicable)
-$vsanClusters = $clusters | Where-Object { $_.VsanEnabled }
-foreach ($vc in $vsanClusters) {
-    $health = (Get-VsanClusterHealthSummary -Cluster $vc).OverallHealth
-    if ($health -eq 'green') {
-        Write-Host "PASS  vSAN health [$($vc.Name)]: $health" -ForegroundColor Green; $PASS++
-    } elseif ($health -eq 'yellow') {
-        Write-Host "WARN  vSAN health [$($vc.Name)]: $health" -ForegroundColor Yellow; $WARN++
-    } else {
-        Write-Host "FAIL  vSAN health [$($vc.Name)]: $health" -ForegroundColor Red; $FAIL++
-    }
-}
-
-Write-Host "`n=== Summary ===" -ForegroundColor Cyan
-Write-Host "PASS: $PASS  |  WARN: $WARN  |  FAIL: $FAIL"
-
-Disconnect-VIServer -Confirm:$false
-if ($FAIL -gt 0) { exit 1 } elseif ($WARN -gt 0) { exit 2 } else { exit 0 }
+```bash
+# Use your own vCenter, cluster and host count
+pwsh -NoProfile -File ./vsphere_health.ps1 -Server vc.example.com -Cluster Production -ExpectedHosts 2
+echo "Result: $?"
 ```
+
+```text title="Example output (test data)"
+Read: 2 hosts, 1 VMs, 1 snapshots, 1 datastores
+PROBLEM: host esx2: Maintenance
+PROBLEM: VM vm1: snapshot 'before-patch' is over 7 days old
+RESULT: PROBLEM
+Result: 2
+```
+
+In this example, a host in maintenance mode and an old snapshot are both problems. During
+planned work, the host may be expected, but **check it before you go on**.
 
 ## Individual Checks
 
-![Individual Checks](../../../../../assets/virtualization-vmware-powercli-hc-individual-checks.svg)
+`$conn` is one vCenter connection. See
+[Sign in](../security/authentication.md#sign-in). If a command fails or lists nothing, that
+**doesn't mean everything's healthy**:
 
 ```powershell
-# Host hardware health (via CIM)
-Get-VMHost | ForEach-Object {
-    $esxcli = Get-EsxCli -VMHost $_ -V2
-    $status = $esxcli.hardware.platform.get.Invoke().VendorName
-    Write-Host "$($_.Name): $status"
-}
-
-# Alarm states
-Get-AlarmAction | Get-Alarm | Where-Object { $_.TriggeredAlarms } | Select-Object Name, EntityType
-
-# CPU/Memory utilization per host
-Get-VMHost | Select-Object Name,
-    @{N="CPU%";E={[math]::Round($_.CpuUsageMhz/$_.CpuTotalMhz*100,1)}},
-    @{N="Mem%";E={[math]::Round($_.MemoryUsageGB/$_.MemoryTotalGB*100,1)}} |
-    Sort-Object "CPU%" -Descending | Format-Table -AutoSize
-
-# VMs with tools not running
-Get-VM | Where-Object { $_.PowerState -eq 'PoweredOn' } |
-    Where-Object { $_.ExtensionData.Guest.ToolsStatus -ne 'toolsOk' } |
-    Select-Object Name, @{N="ToolsStatus";E={$_.ExtensionData.Guest.ToolsStatus}}
+Get-VMHost -Server $conn -ErrorAction Stop | Select-Object Name, ConnectionState, Version
+Get-Cluster -Server $conn -ErrorAction Stop | Select-Object Name, HAEnabled, DrsEnabled, VsanEnabled
+Get-Datastore -Server $conn -ErrorAction Stop | Select-Object Name, State, CapacityGB, FreeSpaceGB
 ```
 
----
+For vSAN, read the **full results**, and check vSAN health in the vSphere Client too. Without
+`-UseCache`, this runs a full health check, which can take longer:
 
-## Run via Shell
-
-Invoke the health-check script from a Linux/macOS jump host with PowerShell installed:
-
-```bash
-# Install PowerShell (Ubuntu) if not already present
-which pwsh || sudo snap install powershell --classic
-
-# Run the full vSphere health check
-pwsh -File vsphere-health-check.ps1 \
-  -vCenter vcenter.example.com \
-  -Cluster Production
+```powershell
+$cluster = @(Get-Cluster -Name 'Production' -Server $conn | Where-Object Name -eq 'Production')
+if ($cluster.Count -ne 1) { throw "Found $($cluster.Count) clusters" }
+Test-VsanClusterHealth -Cluster $cluster[0] -UseCache -Server $conn | Format-List *
 ```
 
-```text title="Expected output"
-=== vSphere Health Check: vcenter.example.com ===
-Cluster filter: Production
+Cached results can be out of date, so check when they were collected.
 
-PASS  Disconnected hosts: 0
-PASS  Hosts in maintenance: 0
-PASS  VMs with issues: 0
-PASS  Old snapshots (>7d): 0
-PASS  Datastores >80% full: 0
-PASS  HA admission control: ok
+## Verify
 
-Summary: 6 PASS  0 WARN  0 FAIL
-```
+- The vCenter, cluster and host count are correct
+- The script returned `0`
+- There are no unreviewed alarms, vSAN warnings or backup failures
 
 ---
 
@@ -182,9 +95,3 @@ Summary: 6 PASS  0 WARN  0 FAIL
 - [PowerCLI — Common Issues](../../troubleshooting/common-issues/)
 - [PowerCLI — Procedures](../procedures/)
 - [PowerCLI — CLI Reference](../cli-reference/)
-
-## Verify
-
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier

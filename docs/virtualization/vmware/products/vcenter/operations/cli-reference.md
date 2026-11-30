@@ -92,17 +92,13 @@ Get-VM | Get-Snapshot |
 New-Snapshot -VM "<vm_name>" -Name "pre-patch-$(Get-Date -Format yyyy-MM-dd)" `
     -Memory:$false -Quiesce:$false
 
-# Remove snapshots
-Remove-Snapshot `
-    -Snapshot (Get-Snapshot -VM "<vm_name>" -Name "<snap_name>") `
-    -Confirm:$false
-Remove-Snapshot -VM "<vm_name>" -RemoveChildren -Confirm:$false   # all snapshots
-
-# Revert to snapshot
-Set-VM -VM "<vm_name>" `
-    -Snapshot (Get-Snapshot -VM "<vm_name>" -Name "<snap_name>") `
-    -Confirm:$false
 ```
+
+To remove one, use
+[the safe snapshot steps](../../powercli/operations/procedures.md#remove-one-snapshot).
+`-RemoveChildren` can also delete newer snapshots. Going back to a snapshot **discards the
+VM's changes since it was taken**. Back up the current data and get the app owner's
+approval first. Don't turn off the confirmation for either one.
 
 ---
 

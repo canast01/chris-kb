@@ -3,15 +3,28 @@ tags:
   - operations
   - powercli
   - vmware
-description: "PowerCLI operational reference: cmdlet library, automation scripts, health check routines, operational procedures, and lifecycle management."
+description: "Safe PowerCLI checks, commands, procedures, exports and updates."
 ---
 # PowerCLI — Operations
 
 <div class="kb-summary">
-PowerCLI operational reference: cmdlet library, automation scripts, health check routines, operational procedures, and lifecycle management.
+Safe PowerCLI checks, commands, procedures, exports and updates.
 
-*Applies to: PowerCLI 13.x*
+*Applies to: VCF PowerCLI 9.1*
 </div>
+
+```d2
+direction: down
+
+check_health: "Check health" {shape: rectangle}
+choose_one_target: "Choose one target" {shape: rectangle}
+preview_the_change: "Preview the change" {shape: rectangle}
+check_the_result: "Check the result" {shape: rectangle}
+
+check_health -> choose_one_target
+choose_one_target -> preview_the_change
+preview_the_change -> check_the_result
+```
 
 <div class="kb-grid kb-grid-3">
 
@@ -22,17 +35,17 @@ PowerCLI operational reference: cmdlet library, automation scripts, health check
 
 <a class="kb-card" href="scripts/">
   <strong>Scripts</strong>
-  <span>Production-ready scripts: VM inventory, host health, snapshot audit, vSAN reporting, and storage reports.</span>
+  <span>A tested, read-only health check and a VM list.</span>
 </a>
 
 <a class="kb-card" href="health-checks/">
   <strong>Health Checks</strong>
-  <span>Daily and weekly platform health routine covering hosts, VMs, storage, and cluster state.</span>
+  <span>Read-only checks for hosts, HA, VMs, snapshots and datastores.</span>
 </a>
 
 <a class="kb-card" href="procedures/">
   <strong>Procedures</strong>
-  <span>Common operational tasks: bulk VM operations, host maintenance, snapshot cleanup, and tag management.</span>
+  <span>Safe steps for hosts, VMs, snapshots, storage and tags.</span>
 </a>
 
 <a class="kb-card" href="install-upgrade/">
@@ -42,7 +55,7 @@ PowerCLI operational reference: cmdlet library, automation scripts, health check
 
 <a class="kb-card" href="backup-restore/">
   <strong>Backup & Restore</strong>
-  <span>VM inventory exports, storage policy snapshots, permissions exports, tag backups, and module inventory.</span>
+  <span>Lists to review, and why they aren't backups.</span>
 </a>
 
   <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>

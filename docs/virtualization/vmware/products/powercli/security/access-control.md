@@ -3,122 +3,93 @@ tags:
   - powercli
   - security
   - vmware
-description: "Managing vSphere RBAC via PowerCLI: auditing existing permissions, creating automation service roles with least-privilege, assigning roles to objects, and..."
+description: "How to review vCenter access and create roles with only the access they need."
 ---
 # PowerCLI — Access Control
 
 <div class="kb-summary">
-Managing vSphere RBAC via PowerCLI: auditing existing permissions, creating automation service roles with least-privilege, assigning roles to objects, and detecting permission sprawl.
+How to review vCenter access and create roles with only the access they need.
 
-*Applies to: PowerCLI 13.x*
+*Applies to: VCF PowerCLI 9.1*
 </div>
 ![PowerCLI — Access Control](../../../../../assets/virtualization-vmware-powercli-security-access-control.svg)
 
 ## Before you begin
 
-- **Access:** vCenter Administrator role
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Version:** these steps were checked against the **VCF PowerCLI 9.1** guide, and the
+  command help for module version 13.5.2
+- **Access:** use your own account, with only the access you need
+- **vCenter:** commands without `-Server` can run on **every vCenter you're connected to**
+- **Changes:** get approval, and use `-WhatIf` first if the command supports it
+- **Testing:** unless the page says otherwise, these steps **weren't run on a real vCenter**
 
----
+!!! danger "Automation-ReadOnly wasn't read-only"
+    The old role could also **create VMs and rename snapshots**. If you created it, check
+    who has it, and replace it with a real read-only role.
 
 ## Audit Existing Permissions
 
-```powershell
-# List all permissions on a vCenter (flattened)
-Get-VIPermission | Select-Object Principal, Role, Entity, Propagate | Sort-Object Principal | Format-Table -AutoSize
-
-# Find all permissions for a specific principal
-Get-VIPermission | Where-Object { $_.Principal -like "*svc-automation*" } | Select-Object Entity, Role, Propagate
-
-# List built-in roles
-Get-VIRole | Select-Object Name, Description | Sort-Object Name
-```
-
-## Create a Least-Privilege Automation Role
-
-Automation accounts should have only the privileges required — not Administrator.
+In these examples, `$conn` is one vCenter connection. See
+[Sign in](authentication.md#sign-in).
 
 ```powershell
-# Required privileges for a read-only inventory role
-$readPrivs = @(
-    "System.Anonymous",
-    "System.View",
-    "System.Read",
-    "VirtualMachine.Inventory.Create",
-    "VirtualMachine.State.RenameSnapshot"
-)
-
-# Create a custom role
-New-VIRole -Name "Automation-ReadOnly" -Privilege (Get-VIPrivilege -Id $readPrivs)
-
-# Create a VM operator role (power ops + snapshots, no config change)
-$operatorPrivs = @(
-    "System.Anonymous", "System.View", "System.Read",
-    "VirtualMachine.Interact.PowerOn",
-    "VirtualMachine.Interact.PowerOff",
-    "VirtualMachine.Interact.Reset",
-    "VirtualMachine.Interact.GuestControl",
-    "VirtualMachine.State.CreateSnapshot",
-    "VirtualMachine.State.RemoveSnapshot",
-    "VirtualMachine.State.RevertToSnapshot"
-)
-New-VIRole -Name "Automation-VMOperator" -Privilege (Get-VIPrivilege -Id $operatorPrivs)
+Get-VIRole -Server $conn | Select-Object Name, IsSystem
+Get-VIPermission -Server $conn | Select-Object Entity, Principal, Role, Propagate
 ```
 
-## Assign Role to Service Account
+This lists permissions, **not each person's full access**. They can also have access
+through groups, parent objects or global permissions. Check those in vCenter too.
+
+## Create a Read-Only Role
+
+Copy the built-in read-only role, then check what the new role can do:
 
 ```powershell
-# Assign at datacenter level (propagates to all child objects)
-$dc = Get-Datacenter -Name "Production-DC"
-New-VIPermission -Entity $dc -Principal "DOMAIN\svc-automation" -Role (Get-VIRole -Name "Automation-VMOperator") -Propagate $true
+$privileges = Get-VIPrivilege -Role Readonly -Server $conn
+New-VIRole -Name 'Automation-ReadOnly-v2' -Privilege $privileges -Server $conn -WhatIf
 
-# Assign at cluster level only
-$cluster = Get-Cluster -Name "Production"
-New-VIPermission -Entity $cluster -Principal "DOMAIN\svc-monitoring" -Role (Get-VIRole -Name "Automation-ReadOnly") -Propagate $true
-
-# Assign at individual VM level
-$vm = Get-VM -Name "web01"
-New-VIPermission -Entity $vm -Principal "DOMAIN\svc-backup" -Role (Get-VIRole -Name "Automation-VMOperator") -Propagate $false
+# After approval
+New-VIRole -Name 'Automation-ReadOnly-v2' -Privilege $privileges -Server $conn
+(Get-VIRole -Name 'Automation-ReadOnly-v2' -Server $conn).PrivilegeList
 ```
+
+For a role that makes changes, add **one privilege at a time** and test it. Access to
+change snapshots or run guest commands is powerful, so add it only if you need it.
+
+## Assign a Role
+
+Find **exactly one** object, and limit the role to the smallest area you can. With
+`-Propagate:$true`, the role also applies to everything below it:
+
+```powershell
+$target = @(Get-Cluster -Name 'Production' -Server $conn | Where-Object Name -eq 'Production')
+if ($target.Count -ne 1) { throw "Found $($target.Count) clusters" }
+
+$role = Get-VIRole -Name 'Automation-ReadOnly-v2' -Server $conn
+New-VIPermission -Entity $target[0] -Principal 'DOMAIN\svc-report' -Role $role -Propagate:$false -Server $conn -WhatIf
+```
+
+Check the account, role and object. After approval, run the last line again without
+`-WhatIf`. Then sign in as that account, and test what it can **and can't** do.
 
 ## Modify and Remove Permissions
 
-```powershell
-# Update an existing permission (change role)
-$perm = Get-VIPermission | Where-Object { $_.Principal -eq "DOMAIN\svc-automation" -and $_.Entity.Name -eq "Production-DC" }
-Set-VIPermission -Permission $perm -Role (Get-VIRole -Name "Automation-ReadOnly")
-
-# Remove a permission
-!!! warning "Removes permission immediately — verify principal and scope first"
-    This command removes permissions for the matched principal without confirmation. Double-check the filter (`Where-Object`) before running to avoid accidentally revoking access for the wrong group. Run with `-WhatIf` to preview if supported in your PowerCLI version.
-
-$perm | Remove-VIPermission -Confirm:$false
-```
-
-## Detect Permission Sprawl
+Don't use wildcards or turn off the confirmation. Make sure **another admin can still sign
+in**, and save the current permission first:
 
 ```powershell
-# Find principals with Administrator role (should be minimal)
-Get-VIPermission | Where-Object { $_.Role -eq "Admin" } | Select-Object Principal, Entity, Propagate
+$permission = @(Get-VIPermission -Entity $target[0] -Server $conn | Where-Object { $_.Principal -eq 'DOMAIN\old-account' })
+$permission | Format-List
+if ($permission.Count -ne 1) { throw "Found $($permission.Count) permissions" }
+Remove-VIPermission -Permission $permission[0] -WhatIf
 
-# Find permissions at root/vCenter level (broad blast radius)
-Get-VIPermission | Where-Object { $_.Entity.GetType().Name -eq "VCenterInventoryImpl" } | Select-Object Principal, Role
-
-# Find service accounts with excessive scope
-Get-VIPermission | Where-Object { $_.Principal -like "*svc-*" -and $_.Propagate } |
-    Select-Object Principal, Role, @{N="Entity";E={$_.Entity.Name}} | Sort-Object Principal
+# After approval. Read the confirmation
+Remove-VIPermission -Permission $permission[0]
 ```
 
-## Permission Inheritance Check
+See [roles and permissions](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/managing-vsphere-with-powercl/vcenter-server-and-host-management/create-a-vsphere-role-and-assign-permissions-to-a-user.html).
 
-```powershell
-# Show effective permissions on a VM (including inherited)
-$vm = Get-VM -Name "prod-web01"
-$perms = Get-VIPermission | Where-Object { $_.Entity.Id -eq $vm.Id -or $_.Propagate }
-$perms | Select-Object Principal, Role, Entity, Propagate | Format-Table -AutoSize
-```
+---
 
 ## See also
 

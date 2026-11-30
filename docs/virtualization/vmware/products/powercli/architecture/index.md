@@ -3,17 +3,28 @@ tags:
   - architecture
   - powercli
   - vmware
-description: "PowerCLI module architecture, vSphere API connectivity model, credential management, and integration with vCenter, ESXi, NSX, and vSAN."
+description: "How VCF PowerCLI modules and connections work, and how to find commands for other products."
 ---
 # PowerCLI — Architecture
 
 <div class="kb-summary">
-PowerCLI module architecture, vSphere API connectivity model, credential management, and integration with vCenter, ESXi, NSX, and vSAN.
+How VCF PowerCLI modules and connections work, and how to find commands for other products.
 
-*Applies to: PowerCLI 13.x*
+*Applies to: VCF PowerCLI 9.1*
 </div>
 
-![PowerCLI Architecture Overview](../../../../../assets/powercli-architecture-overview.svg)
+```d2
+direction: down
+
+vcf_powercli: "VCF PowerCLI" {shape: rectangle}
+one_chosen_connection: "One chosen connection" {shape: rectangle}
+product_api: "Product API" {shape: rectangle}
+checked_result: "Checked result" {shape: rectangle}
+
+vcf_powercli -> one_chosen_connection
+one_chosen_connection -> product_api
+product_api -> checked_result
+```
 
 <div class="kb-grid kb-grid-3">
 

@@ -2,47 +2,42 @@
 tags:
   - powercli
   - vmware
-description: "Version history and release notes for VMware PowerCLI."
+description: "Where to find official VCF PowerCLI versions, release information and compatibility."
 ---
 # VMware PowerCLI — Release Notes
 
-*Applies to: VMware PowerCLI 13.x*
-
 <div class="kb-summary">
-Version history and release notes for VMware PowerCLI.
-</div>
+Where to find official VCF PowerCLI versions, release information and compatibility.
 
+*Applies to: VCF PowerCLI 9.1*
+</div>
 ![Release Notes](../../../../assets/powercli-release-notes.svg)
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+| Version | What to know | Source |
+|---|---|---|
+| VCF PowerCLI 9.1.2 | The compatibility matrix covers this version. It needs PowerShell 7.0.13 or later | [Compatibility matrix](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/vmware-powercli-compatibility-matrix.html) |
+| VMware PowerCLI 13.3 and earlier | The older `VMware.PowerCLI` product | [Migration steps](https://developer.broadcom.com/powercli/installation-guide) |
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 13.3 | 2024-Q3 | PowerCLI 13.3 — vSphere 8.0 U3 module updates | Not yet verified |
-| 13.2 | 2024-Q1 | PowerCLI 13.2 — New-VM template improvements | Not yet verified |
-| 13.1 | 2023-Q3 | PowerCLI 13.1 — VMware.PowerCLI umbrella module | Not yet verified |
-| 13.0 | 2023-Q1 | PowerCLI 13.0 — PowerShell 7.3 compatibility | Not yet verified |
-| 12.7 | 2022-Q3 | PowerCLI 12.7 — vSAN cmdlet additions | Not yet verified |
+The old table had wrong or unconfirmed dates and features, so it was removed.
 
 ## Key Terminology
 
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
+**VCF PowerCLI**
+: The new name for VMware PowerCLI. Its main module is `VCF.PowerCLI`.
 
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
+**Deprecated**
+: Still available for now, but being phased out. Windows PowerShell 5.1 is deprecated.
 
 ## Upgrade Path
 
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+Follow the [update steps](operations/install-upgrade.md#move-from-vmwarepowercli). Test your
+scripts first, because some commands have moved.
+
+---
+
+## See also
+
+- [PowerCLI — Install & Upgrade](operations/install-upgrade.md)
+- [PowerCLI — Known Issues](troubleshooting/known-issues.md)

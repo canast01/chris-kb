@@ -3,58 +3,78 @@ tags:
   - powercli
   - faq
   - operations
-description: "Common questions about VMware PowerCLI operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Answers to common questions about VCF PowerCLI versions, security and scripts."
 ---
 # VMware PowerCLI — Frequently Asked Questions
 
-*Applies to: VMware PowerCLI 13.x*
-
 <div class="kb-summary">
-Common questions about VMware PowerCLI operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Answers to common questions about VCF PowerCLI versions, security and scripts.
+
+*Applies to: VCF PowerCLI 9.1*
 </div>
 ![VMware PowerCLI — Frequently Asked Questions](../../../../../assets/virtualization-vmware-powercli-operations-faq.svg)
 
 ## General
 
-**Q: What PowerCLI version is recommended?**
-A: PowerCLI 13.x is the current recommendation. Check: `Get-Module VMware.PowerCLI -ListAvailable | Select Version`. Update: `Update-Module VMware.PowerCLI`.
+**Q: Which version should I use?**
+A: Use a version of `VCF.PowerCLI` that supports your products. These pages were checked
+against the 9.1 guide. Check the
+[compatibility matrix](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/vmware-powercli-compatibility-matrix.html) first.
 
-**Q: How do I check the current VMware PowerCLI version?**
-A: `Get-Module VMware.PowerCLI -ListAvailable | Select Version`
+**Q: How do I check my version?**
+A: Run `Get-Module VCF.PowerCLI -ListAvailable`.
 
 ## Configuration
 
-**Q: What is the default certificate handling and when should it change?**
-A: PowerCLI warns on self-signed certificates by default. Set `Set-PowerCLIConfiguration -InvalidCertificateAction Ignore` for lab environments only. In production, use valid certificates on vCenter and set to `Warn` or `Fail`.
+**Q: What happens if vCenter's certificate isn't valid?**
+A: By default, PowerCLI **doesn't connect**. On Linux and macOS, only `Fail` and `Ignore`
+are available. Don't use `Ignore` with real passwords. See
+[certificate settings](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/configuring-vmware-vsphere-powercli/configuring-powercli-invalid-server-certificate-actions/configure-invalid-server-certificate-action.html).
 
-**Q: How do I enable PowerCLI to manage multiple vCenters simultaneously?**
-A: Connect to multiple vCenters: `Connect-VIServer -Server vc1,vc2`. Use `$global:DefaultVIServers` to see all connections. Target specific servers: `Get-VM -Server vc1`. Disconnect individually: `Disconnect-VIServer -Server vc1`.
+**Q: Can I use more than one vCenter?**
+A: Yes. Save each connection in its own variable, use `-NotDefault`, and add `-Server` to
+**every command**. Otherwise, a command could run on the wrong vCenter.
+
+**Q: Can I save my password with Export-Clixml?**
+A: **Not on macOS or Linux**, because it isn't encrypted there. Use a vault. See
+[saved passwords](../security/authentication.md#saved-passwords).
 
 ## Operations
 
-**Q: How do I use PowerCLI to automate ESXi patch remediation?**
-A: Use `Install-VMHostPatch` or the newer vLCM API via `Invoke-VsanCommand`. For staged remediation: `Get-VMHost | where State -eq 'Connected' | ForEach { Set-VMHost $_ -State Maintenance; Install-VMHostPatch ...; Set-VMHost $_ -State Connected }`.
+**Q: Can I use PowerCLI to patch hosts?**
+A: Follow the vSphere Lifecycle Manager guide for your version and cluster type. Don't use
+a simple loop to patch every host. Check health, capacity and vSAN first, work on **one
+host at a time**, and stop if there's an error.
 
-**Q: What is the correct procedure to bulk-add VMs to a folder using PowerCLI?**
-A: `$folder = Get-Folder 'Production'; Get-VM | where Name -match 'prod-' | Move-VM -Destination $folder`. Verify with `Get-VM -Location $folder`. Use `-WhatIf` parameter first to preview changes before execution.
+**Q: How do I change several objects safely?**
+A: Make an approved list of exact IDs. Preview the change, test one object, then work in
+small groups. Check the results after each group.
 
 ## Troubleshooting
 
-**Q: PowerCLI shows 'Server certificate validation error'. What does it mean?**
-A: The vCenter certificate is not trusted by the PowerCLI client. Either set `Set-PowerCLIConfiguration -InvalidCertificateAction Ignore` (lab only) or import the vCenter CA certificate into the Windows certificate store.
+**Q: Why did a command return nothing?**
+A: There may be no matches. It may also have failed, used the wrong vCenter, or not had
+access. **Don't treat an empty result as healthy** until you've checked those.
 
-**Q: Large PowerCLI scripts run slowly against big vCenter inventories — where do I start?**
-A: Use `Get-View` instead of `Get-VM` for bulk queries — it uses direct API calls without object wrapping. Filter server-side: `Get-View -ViewType VirtualMachine -Filter @{Name='prod-*'}`. Avoid `Get-VM | where` which retrieves all VMs first.
+**Q: How can I speed up a large report?**
+A: Limit it to one vCenter, folder or cluster. `Get-View` can request just the properties you
+need, but its filters use regular expressions. Check the results. See
+[Get-View](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/managing-vsphere-with-powercl/using-get-view.html).
 
 ## Backup and Recovery
 
-**Q: How do I back up PowerCLI scripts and modules?**
-A: Store all PowerCLI scripts in Git. Pin module versions in a `requirements.psd1`. For DSC-based automation, version-control the configuration files. Use a private PowerShell repository (Azure Artifacts, Nexus) for internal modules.
+**Q: Are CSV exports backups?**
+A: **No.** They can't restore a VM or vCenter. See
+[exports](backup-restore.md#restore-from-exports).
 
-**Q: Can I recover a deleted VM configuration using PowerCLI?**
-A: If the VM was removed from inventory (not deleted from disk), re-register: `New-VM -VMFilePath '[datastore] vm/vm.vmx' -ResourcePool <pool>`. If deleted from disk, restore from backup using your backup tool's PowerShell cmdlets.
+**Q: Can I use PowerCLI to recover a deleted VM?**
+A: If the VM was only removed from inventory and its files are still there, you might be
+able to register it again. Make sure **it isn't registered or running anywhere else**. If
+its files were deleted, restore it from backup.
 
-## See Also
+---
 
-- [VMware PowerCLI Operations](index.md)
-- [VMware PowerCLI Troubleshooting](../troubleshooting/index.md)
+## See also
+
+- [PowerCLI Operations](index.md)
+- [PowerCLI Troubleshooting](../troubleshooting/index.md)

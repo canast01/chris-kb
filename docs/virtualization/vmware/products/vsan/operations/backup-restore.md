@@ -180,20 +180,15 @@ Or configure the backup schedule via vSphere Client: **vCenter → Administratio
 
 ### Restore Individual VM (PowerCLI + Snapshot Rollback)
 
-Snapshot rollback is a short-term rollback mechanism, not a restore from backup. Only use this within hours of creating the snapshot.
+!!! danger "This discards newer changes"
+    Going back to a snapshot isn't the same as restoring a backup. You lose **everything the
+    VM has changed since the snapshot was taken**. Back up the current data, check exactly
+    which VM and snapshot you're using, and get the app owner's approval.
 
-```powershell
-# Roll back to a snapshot
-$vm = Get-VM <vmname>
-$snap = Get-Snapshot -VM $vm -Name "pre-change-snapshot"
-Set-VM -VM $vm -Snapshot $snap -Confirm:$false
-```
-
-Remove all snapshots after rollback to avoid delta disk growth:
-
-```powershell
-Remove-Snapshot -VM $vm -RemoveChildren -Confirm:$false
-```
+Use the vSphere Client's snapshot manager, so you can see the **whole snapshot tree** and
+its confirmation. Afterwards, check the app before you remove any snapshots. Then use
+[the safe snapshot steps](../../powercli/operations/procedures.md#remove-one-snapshot) for
+one at a time. Don't use `-RemoveChildren` for cleanup.
 
 ### Recover vCenter from VCSA Backup
 

@@ -5,15 +5,28 @@ tags:
   - vmware
 search:
   boost: 1.5
-description: "Diagnosing and resolving PowerCLI issues: connection failures, module conflicts, API errors, certificate problems, and performance issues with large..."
+description: "How to check PowerCLI errors safely and contact Broadcom Support."
 ---
 # PowerCLI — Troubleshooting
 
 <div class="kb-summary">
-Diagnosing and resolving PowerCLI issues: connection failures, module conflicts, API errors, certificate problems, and performance issues with large inventories.
+How to check PowerCLI errors safely and contact Broadcom Support.
 
-*Applies to: PowerCLI 13.x*
+*Applies to: VCF PowerCLI 9.1*
 </div>
+
+```d2
+direction: down
+
+save_the_error: "Save the error" {shape: rectangle}
+test_read_only: "Test read-only" {shape: rectangle}
+find_the_cause: "Find the cause" {shape: rectangle}
+contact_support_if_needed: "Contact support if needed" {shape: rectangle}
+
+save_the_error -> test_read_only
+test_read_only -> find_the_cause
+find_the_cause -> contact_support_if_needed
+```
 
 <div class="kb-grid kb-grid-3">
 
@@ -24,12 +37,12 @@ Diagnosing and resolving PowerCLI issues: connection failures, module conflicts,
 
 <a class="kb-card" href="diagnostics/">
   <strong>Diagnostics</strong>
-  <span>Debug mode, API call tracing, performance profiling, and log collection for escalation.</span>
+  <span>Versions, full errors, safe tests and support data.</span>
 </a>
 
 <a class="kb-card" href="escalation/">
   <strong>Escalation</strong>
-  <span>Diagnostic info collection, VMware support case process, API error codes, and community resources.</span>
+  <span>What to collect and protect before you contact Broadcom.</span>
 </a>
 
 </div>

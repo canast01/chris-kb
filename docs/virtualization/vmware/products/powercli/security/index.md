@@ -3,15 +3,28 @@ tags:
   - powercli
   - security
   - vmware
-description: "PowerCLI security: RBAC and role management, credential and certificate handling, service account hardening, and audit logging for vSphere automation."
+description: "How to protect PowerCLI sign-ins, accounts, scripts and encryption changes."
 ---
 # PowerCLI — Security
 
 <div class="kb-summary">
-PowerCLI security: RBAC and role management, credential and certificate handling, service account hardening, and audit logging for vSphere automation.
+How to protect PowerCLI sign-ins, accounts, scripts and encryption changes.
 
-*Applies to: PowerCLI 13.x*
+*Applies to: VCF PowerCLI 9.1*
 </div>
+
+```d2
+direction: down
+
+protect_sign_ins: "Protect sign-ins" {shape: rectangle}
+limit_access: "Limit access" {shape: rectangle}
+check_certificates: "Check certificates" {shape: rectangle}
+review_changes: "Review changes" {shape: rectangle}
+
+protect_sign_ins -> limit_access
+limit_access -> check_certificates
+check_certificates -> review_changes
+```
 
 <div class="kb-grid kb-grid-3">
 
@@ -22,7 +35,7 @@ PowerCLI security: RBAC and role management, credential and certificate handling
 
 <a class="kb-card" href="authentication/">
   <strong>Authentication</strong>
-  <span>Credential storage, certificate validation, SSO integration, and token-based auth.</span>
+  <span>Safe sign-ins, saved passwords and certificate checks.</span>
 </a>
 
 <a class="kb-card" href="hardening/">
@@ -32,7 +45,7 @@ PowerCLI security: RBAC and role management, credential and certificate handling
 
 <a class="kb-card" href="encryption/">
   <strong>Encryption</strong>
-  <span>vSAN encryption and key rotation, VM encryption (VMcrypt), KMS management, and TLS configuration.</span>
+  <span>Encryption checks, and planning key changes safely.</span>
 </a>
 
 </div>

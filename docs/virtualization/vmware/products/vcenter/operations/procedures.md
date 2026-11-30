@@ -131,18 +131,16 @@ Get-VM | Get-Snapshot |
     @{N="AgeDays";E={[math]::Round(((Get-Date) - $_.Created).TotalDays, 0)}} |
     Sort-Object AgeDays -Descending
 
-# Remove a specific snapshot
-Remove-Snapshot `
-    -Snapshot (Get-Snapshot -VM "app-server-01" -Name "pre-patch-2026-04-01") `
-    -Confirm:$false
-
-# Remove ALL snapshots for a VM (consolidate)
-Get-Snapshot -VM "app-server-01" | Remove-Snapshot -RemoveChildren -Confirm:$false
+# To remove one, use the safe steps linked below. Don't remove them all in one command
 
 # Find VMs needing disk consolidation (snapshot files remain after removal)
 Get-VM | Where-Object { $_.ExtensionData.Runtime.ConsolidationNeeded } |
     Select-Object Name, @{N="Host";E={$_.VMHost.Name}}
 ```
+
+Use [Remove one snapshot](../../powercli/operations/procedures.md#remove-one-snapshot) to
+check the VM, snapshot tree and backup jobs first. **`-RemoveChildren` can also delete
+newer snapshots.**
 
 Consolidation via UI: right-click VM → **Snapshots → Consolidate**. This removes orphaned delta files without removing a snapshot from the tree.
 

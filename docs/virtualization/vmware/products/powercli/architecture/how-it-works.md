@@ -3,155 +3,74 @@ tags:
   - architecture
   - powercli
   - vmware
-description: "PowerCLI wraps the vSphere Web Services API (SOAP/REST) in PowerShell cmdlets. Each Connect-VIServer call creates a persistent session object; all..."
+description: "How VCF PowerCLI modules, connections, objects and tasks work."
 ---
 # PowerCLI — How It Works
 
 <div class="kb-summary">
-PowerCLI wraps the vSphere Web Services API (SOAP/REST) in PowerShell cmdlets. Each Connect-VIServer call creates a persistent session object; all subsequent cmdlets in the session operate against that server's API without re-authenticating.
+How VCF PowerCLI modules, connections, objects and tasks work.
 
-*Applies to: PowerCLI 13.x*
+*Applies to: VCF PowerCLI 9.1*
 </div>
 ![PowerCLI — How It Works](../../../../../assets/virtualization-vmware-powercli-architecture-how-it-works.svg)
 
-<!-- diagram:powercli-architecture -->
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "Admin" as ADM
-participant "PowerCLI\n(PowerShell module)" as CLI
-participant "VMware REST API\n/ SOAP API" as API
-participant "vCenter Server" as VC
-participant "ESXi Host" as ESX
-
-== 1. Connect (once per session) ==
-ADM -> CLI: Connect-VIServer -Server vc01
-CLI -> API: HTTPS REST / SOAP session
-API -> VC: Authenticate + return session token
-VC --> CLI: Session established
-
-== 2. Run a cmdlet (reuses the existing session, no re-auth) ==
-ADM -> CLI: Get-VM | Start-VM
-CLI -> API: POST /vcenter/vm/{id}/power/start
-API -> VC: Dispatch power-on task
-VC -> ESX: Power on VM
-ESX --> VC: VM powered on
-VC --> CLI: Task complete
-CLI --> ADM: Output object
-@enduml
-```
-
 ## Module Structure
 
-PowerCLI ships as a set of independent PowerShell modules. Each module covers one VMware product family:
+`VCF.PowerCLI` installs a group of modules. You can also install some separately:
 
-| Module | Product | Key Cmdlets |
-|---|---|---|
-| `VMware.VimAutomation.Core` | vCenter + ESXi | Get-VM, Start-VM, Move-VM, Get-VMHost |
-| `VMware.VimAutomation.Vds` | vSphere Distributed Switch | Get-VDSwitch, New-VDPortgroup |
-| `VMware.VimAutomation.Storage` | vSAN + VMFS | Get-VsanDisk, Get-Datastore |
-| `VMware.VimAutomation.Nsxt` | NSX-T | Get-NsxtSegment, Get-NsxtTransportNode |
-| `VMware.VimAutomation.Srm` | Site Recovery Manager | Get-SrmRecoveryPlan, Start-SrmRecovery |
-| `VMware.VimAutomation.Hcx` | HCX | Get-HcxServiceMesh, Get-HcxMigration |
-| `VMware.VimAutomation.Horizon` | Horizon | Get-HVPool, Get-HVDesktopMachine |
-| `VMware.CloudServices` | vCD / Cloud Director | Get-Org, Get-VApp |
+| Module | Use |
+|---|---|
+| `VMware.VimAutomation.Core` | vSphere, including `Get-VM` and `Get-Datastore` |
+| `VMware.VimAutomation.Vds` | Distributed switches and port groups |
+| `VMware.VimAutomation.Storage` | vSAN and storage policies |
+| `VMware.VimAutomation.Cloud` | VMware Cloud Director |
+| `VMware.VimAutomation.Nsxt` | NSX |
+| `VMware.VimAutomation.Srm` | VMware Live Site Recovery (formerly SRM) |
+| `VMware.VimAutomation.Hcx` | VMware HCX |
+| `VMware.VimAutomation.vROps` | VCF Operations |
+
+The guide also lists `VMware.VimAutomation.HorizonView`. Check that a module is in your
+installation before you use it. See [modules](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/vmware-vsphere-powercli-specific-concepts/vmware-powercli-modules.html).
 
 ```powershell
-# List all installed PowerCLI modules
-Get-Module -ListAvailable | Where-Object { $_.Name -like 'VMware*' } | Select-Object Name, Version | Sort-Object Name
+Get-Module -ListAvailable -Name VMware*, VCF* | Select-Object Name, Version
+Get-Command -Name Get-Datastore | Select-Object Name, Source
 ```
 
 ## Connection Model
 
-```text
-PowerShell session
-       │
-       │  Connect-VIServer -Server vcenter.example.com -Credential $cred
-       ▼
-  $global:DefaultVIServer (session object)
-       │
-       │  HTTPS + vSphere SOAP API (port 443)
-       ▼
-  vCenter Server
-       │  delegates API calls to ESXi hosts as needed
-       ▼
-  ESXi Host (hostd, vpxa)
-```
-
-Key behaviors:
-- `Connect-VIServer` stores the session in `$global:DefaultVIServer`
-- All subsequent cmdlets use this session implicitly
-- Multiple simultaneous connections supported: `$global:DefaultVIServers` (array)
-- Sessions persist for the PowerShell session lifetime (or until `Disconnect-VIServer`)
+`Connect-VIServer` normally adds the connection to `$DefaultVIServers`. Commands without
+`-Server` can then run on those connections, **even if there are several**. `-NotDefault`
+stops that connection from being added. Use `-Server` in scripts either way. See
+[default connections](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/vmware-vsphere-powercli-specific-concepts/managing-default-server-connections-with-powercli.html).
 
 ## Session Handling
 
-```powershell
-# Connect to a single vCenter
-Connect-VIServer -Server vcenter.example.com -Credential (Get-Credential)
+Save the connection in a variable, and close only that one. Connections can end, so a
+script needs to handle errors at **every step**. After an error, check what changed before
+you try again. See [scheduled jobs](../security/authentication.md#scheduled-jobs-and-pipelines).
 
-# Connect to multiple vCenters simultaneously
-$servers = @('vc1.example.com', 'vc2.example.com')
-$servers | ForEach-Object { Connect-VIServer -Server $_ -Credential $cred }
+## API Objects
 
-# Check active connections
-$global:DefaultVIServers | Select-Object Name, User, IsConnected, Version
+| Object | Good for |
+|---|---|
+| PowerCLI object, such as one from `Get-VM` | Everyday tasks |
+| `Get-View` object | Details from the vSphere API |
 
-# Disconnect cleanly (important in scripts to release API sessions)
-Disconnect-VIServer -Confirm:$false
-# Or disconnect all:
-Disconnect-VIServer * -Confirm:$false
-```
+Saved objects can be **out of date**, so get the object again before and after a change.
+Methods on API objects can make changes, even when you're only troubleshooting.
 
-## API Binding — View vs. VI Objects
+## Tasks
 
-PowerCLI cmdlets return two types of objects:
-
-| Type | Example | Notes |
-|---|---|---|
-| VI Object | `Get-VM` returns `VirtualMachineImpl` | High-level; property-access; auto-refreshes |
-| View Object | `Get-View` returns raw Managed Object | Low-level; full API access; static snapshot |
-
-```powershell
-# VI object — easy property access
-$vm = Get-VM -Name "web01"
-$vm.PowerState          # Running
-$vm.NumCpu              # 4
-
-# View object — access properties not exposed by VI cmdlets
-$view = Get-View -VIObject $vm
-$view.Config.ExtraConfig    # Advanced VM settings array
-$view.Guest.IpAddress       # Guest OS IP (if VMware Tools running)
-```
-
-Use VI objects for most work; use View objects when you need raw API properties not surfaced by the standard cmdlets.
+`-RunAsync` starts a task and returns right away. Use `Wait-Task`, then check the result. See
+[tasks](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/vmware-vsphere-powercli-specific-concepts/running-powercli-cmdlets-asynchronously.html).
 
 ## Credential Handling
 
-```powershell
-# Method 1: Interactive prompt (scripts run by a human)
-$cred = Get-Credential
+Use a prompt or your vault. See
+[saved passwords](../security/authentication.md#saved-passwords).
 
-# Method 2: Stored credential file (non-interactive scripts)
-# Save credentials to encrypted file (only readable by same user on same machine):
-Get-Credential | Export-Clixml -Path C:\SecureStore\vcenter-cred.xml
-# Load at script start:
-$cred = Import-Clixml -Path C:\SecureStore\vcenter-cred.xml
-
-# Method 3: PowerCLI credential store (per-server saved creds)
-New-VICredentialStoreItem -Host vcenter.example.com -User svc-powercli@vsphere.local -Password 'Secr3t!'
-# Now Connect-VIServer will use stored creds automatically:
-Connect-VIServer -Server vcenter.example.com
-
-# Method 4: Environment variables (CI/CD pipelines)
-$cred = New-Object System.Management.Automation.PSCredential(
-    $env:VCENTER_USER,
-    (ConvertTo-SecureString $env:VCENTER_PASS -AsPlainText -Force)
-)
-```
+---
 
 ## See also
 
