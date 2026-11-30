@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Data Domain — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/storage/products/dell/data-domain/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Backup & Restore reference covering Overview, DDBoost Restore (Backup Application), NFS Direct Restore, CIFS/SMB Direct Restore, VTL Restore and 5 more...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Data Domain — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/storage/products/dell/data-domain/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Backup & Restore reference covering Overview, DDBoost Restore (Backup Application), NFS Direct Restore, CIFS/SMB Direct Restore, VTL Restore and 5 more...", "dateModified": "2026-11-30", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -2299,21 +2299,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#failover-procedure" class="md-nav__link">
+  <a href="#before-a-failover-or-failback" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Failover Procedure
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#failback-after-primary-recovery" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Failback After Primary Recovery
+        Before a Failover or Failback
       
     </span>
   </a>
@@ -9835,133 +9824,44 @@ Backup & Restore reference covering Overview, DDBoost Restore (Backup Applicatio
 <hr />
 <h2 id="mtree-replication-as-a-restore-source-dr-scenario">MTree Replication as a Restore Source (DR Scenario)<a class="headerlink" href="#mtree-replication-as-a-restore-source-dr-scenario" title="Permanent link">&para;</a></h2>
 <p>In a DR scenario where the primary DD is unavailable, backup data can be restored directly from the DR (destination) DD.</p>
-<h3 id="failover-procedure">Failover Procedure<a class="headerlink" href="#failover-procedure" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Step 1 — on the destination DD, break the replication context</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="c1"># This makes the destination MTree writable</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>replication<span class="w"> </span>failover<span class="w"> </span>&lt;context-id&gt;
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="c1"># Step 2 — verify the MTree is accessible on the destination DD</span>
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>mtree<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;mtree-name&gt;
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>filesys<span class="w"> </span>status
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="c1"># Step 3 — redirect backup software to the destination DD</span>
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="c1"># (update repository/storage unit configuration in backup application)</span>
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>
-<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a><span class="c1"># Step 4 — validate backup software can read data</span>
-<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a>ddboost<span class="w"> </span>show<span class="w"> </span>clients<span class="w">  </span><span class="c1"># verify backup server connects successfully</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Replication context 'ctx-prod-mtree-01' failover initiated.
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>Context state transitioned to STANDALONE.
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>Replication link severed successfully.
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>MTree Name                Status      Capacity      Used
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>prod-mtree-01             Available   50.0 TB       32.5 TB
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>Filesystem              Status      Used           Available
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>/data/col1/mtree        mounted     32.5 TB        17.5 TB
-<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>/data/col1/mtree/.meta  mounted     256 GB         244 GB
-<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>
-<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>Client Name             IP Address        Status      Last Connected
-<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>backup-server-01       192.168.10.45     connected   2024-01-15 14:32:18
-<a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a>backup-server-02       192.168.10.46     connected   2024-01-15 14:31:55
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Replication context 'ctx-prod-mtree-01' not found</code></td>
-<td>Verify the context ID exists with <code>replication show</code> and use the correct context identifier.</td>
-</tr>
-<tr>
-<td><code>Error: MTree 'prod-mtree-01' is still in replication mode and cannot be accessed</code></td>
-<td>Ensure the failover command completed successfully and check replication status with <code>replication show &lt;context-id&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>Error: No clients connected to DDBoost</code></td>
-<td>Verify the backup server's network connectivity to the destination DD and confirm DDBoost credentials are configured correctly in the backup application.</td>
-</tr>
-</tbody>
-</table>
+<h3 id="before-a-failover-or-failback">Before a Failover or Failback<a class="headerlink" href="#before-a-failover-or-failback" title="Permanent link">&para;</a></h3>
+<div class="admonition danger">
+<p class="admonition-title">Failback can overwrite backups made after the failover</p>
+<p>Once backups are written to the DR system, the original system no longer has the newest data. Replicating in the original direction can overwrite those newer backups. <strong>Don't resync until they're protected and Dell Support has confirmed the direction.</strong> Zero lag doesn't prove that the right copy was kept.</p>
 </div>
-<h3 id="failback-after-primary-recovery">Failback After Primary Recovery<a class="headerlink" href="#failback-after-primary-recovery" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Step 1 — re-establish replication in the original direction</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>replication<span class="w"> </span>resync<span class="w"> </span>&lt;context-id&gt;
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="c1"># Step 2 — wait for resync to complete (lag = 0)</span>
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>replication<span class="w"> </span>show<span class="w"> </span>stats<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>lag
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>replication<span class="w"> </span>status
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a><span class="c1"># Step 3 — redirect backup software back to the primary DD</span>
-<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a><span class="c1"># Step 4 — confirm backup jobs succeed on the primary</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Replication resync initiated for context 1234567890abcdef
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>Resync in progress...
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>lag: 0 bytes
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>status: IDLE
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>replication_direction: primary -&gt; secondary
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>last_sync: 2024-01-15 14:32:18 UTC
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>bytes_replicated: 2.847 TB
-<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a>replication_lag_time: 0 seconds
-<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a>connection_status: CONNECTED
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>replication resync: invalid context-id</code></td>
-<td>Verify the context ID with <code>replication show contexts</code> and use the correct hexadecimal identifier.</td>
-</tr>
-<tr>
-<td><code>replication show stats: command not found</code></td>
-<td>Confirm you are logged into the Data Domain management interface; use <code>ssh admin@&lt;dd-ip&gt;</code> and authenticate first.</td>
-</tr>
-<tr>
-<td><code>Replication lag is 1.2 GB and not decreasing</code></td>
-<td>Check network connectivity between primary and secondary with <code>network ping &lt;secondary-ip&gt;</code> and verify replication bandwidth limits are not throttled.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<ol>
+<li>Contact your incident lead, backup team and Dell Support. Agree on who can approve the failover or failback.</li>
+<li>Make sure the original system can't accept new backups while the DR system is in use.</li>
+<li>List the backups that exist on only one system, and protect them before any replication change.</li>
+<li>Follow the Dell and backup software guides for your exact versions. Plan how to undo each step.</li>
+<li>Before relying on either copy, run a test restore. A successful sign-in or a connected client doesn't prove that the data can be restored.</li>
+</ol>
+<p><em>This is a general safety rule, not a Dell procedure. We don't have the Dell guide for this section yet, so follow the Dell guide for your exact DD OS version.</em></p>
 <hr />
 <h2 id="fastcopy-efficient-intra-dd-data-movement">FastCopy — Efficient Intra-DD Data Movement<a class="headerlink" href="#fastcopy-efficient-intra-dd-data-movement" title="Permanent link">&para;</a></h2>
 <p>FastCopy performs efficient data movement within the same DD filesystem. Because it operates at the dedup segment level, it does not transfer duplicate data — it updates pointers. Useful for seeding a new MTree from an existing one, or creating a local copy for testing.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># Copy data from one MTree path to another (same DD)</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>fastcopy<span class="w"> </span>copy<span class="w"> </span><span class="nb">source</span><span class="w"> </span>/data/col1/&lt;source-mtree&gt;/&lt;path&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="w">    </span>destination<span class="w"> </span>/data/col1/&lt;destination-mtree&gt;/&lt;path&gt;
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="c1"># Check FastCopy status</span>
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>fastcopy<span class="w"> </span>status
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Copy data from one MTree path to another (same DD)</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>fastcopy<span class="w"> </span>copy<span class="w"> </span><span class="nb">source</span><span class="w"> </span>/data/col1/&lt;source-mtree&gt;/&lt;path&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="w">    </span>destination<span class="w"> </span>/data/col1/&lt;destination-mtree&gt;/&lt;path&gt;
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="c1"># Check FastCopy status</span>
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>fastcopy<span class="w"> </span>status
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>FastCopy Job ID: FC-20250214-0847-a3f2c1d9
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>Source: /data/col1/mtree_prod/backup_2025
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>Destination: /data/col1/mtree_archive/backup_2025
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>Status: RUNNING
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>Progress: 45% (2.3 TB of 5.1 TB copied)
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>Elapsed Time: 00:23:15
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>Estimated Time Remaining: 00:28:42
-<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>Throughput: 1.8 GB/s
-<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a>
-<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a>Job ID: FC-20250214-0847-a3f2c1d9
-<a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a>Status: RUNNING
-<a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a>Source Path: /data/col1/mtree_prod/backup_2025
-<a id="__codelineno-23-13" name="__codelineno-23-13" href="#__codelineno-23-13"></a>Destination Path: /data/col1/mtree_archive/backup_2025
-<a id="__codelineno-23-14" name="__codelineno-23-14" href="#__codelineno-23-14"></a>Files Copied: 12847
-<a id="__codelineno-23-15" name="__codelineno-23-15" href="#__codelineno-23-15"></a>Bytes Copied: 2.3 TB
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>FastCopy Job ID: FC-20250214-0847-a3f2c1d9
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>Source: /data/col1/mtree_prod/backup_2025
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>Destination: /data/col1/mtree_archive/backup_2025
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>Status: RUNNING
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>Progress: 45% (2.3 TB of 5.1 TB copied)
+<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>Elapsed Time: 00:23:15
+<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>Estimated Time Remaining: 00:28:42
+<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>Throughput: 1.8 GB/s
+<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>
+<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>Job ID: FC-20250214-0847-a3f2c1d9
+<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>Status: RUNNING
+<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>Source Path: /data/col1/mtree_prod/backup_2025
+<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>Destination Path: /data/col1/mtree_archive/backup_2025
+<a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a>Files Copied: 12847
+<a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a>Bytes Copied: 2.3 TB
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10134,7 +10034,7 @@ Backup & Restore reference covering Overview, DDBoost Restore (Backup Applicatio
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 20:46:48 UTC"><span class="timeago" datetime="2026-11-30T20:46:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 20:46:48 UTC">2026-11-30</span>
   </span>
 
     

@@ -9840,79 +9840,32 @@ Procedures reference covering Change Readiness, Maintenance Window, Filesystem C
 </div>
 <hr />
 <h2 id="add-a-replication-context-dd-boost">Add a Replication Context (DD Boost)<a class="headerlink" href="#add-a-replication-context-dd-boost" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Add a DD Boost replication context from source MTree to target Data Domain</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>replication<span class="w"> </span>add<span class="w"> </span><span class="nb">source</span><span class="w"> </span>ddboost://&lt;source-dd&gt;/data/col1/&lt;source-mtree&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">  </span>destination<span class="w"> </span>ddboost://target-dd.example.com/data/col1/&lt;target-mtree&gt;
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="c1"># Initialise the context — seeds the initial copy to the DR system</span>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>replication<span class="w"> </span>initialize<span class="w"> </span>ddboost://&lt;source-dd&gt;/data/col1/&lt;source-mtree&gt;
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="c1"># Monitor initialisation progress</span>
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>replication<span class="w"> </span>status
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Adding replication context...
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>Source: ddboost://source-dd.example.com/data/col1/prod-mtree
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>Destination: ddboost://target-dd.example.com/data/col1/prod-mtree
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>Context added successfully. Context ID: ctx-7f2a9e1b
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>Initializing replication context...
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>Initialization started at 2024-01-15 14:32:18 UTC
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>Estimated time to completion: 4h 22m
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>Initial copy size: 2.3 TB
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>Replication Status:
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>Context ID          Source MTree              Status        Progress    Throughput
-<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>ctx-7f2a9e1b       prod-mtree                INITIALIZING  34%         185 MB/s
-<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a>ctx-5d8c3f4a       backup-mtree              REPLICATING   100%        —
-</code></pre></div>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Invalid source path 'ddboost://&lt;source-dd&gt;/data/col1/&lt;source-mtree&gt;'</code></td>
-<td>Replace <code>&lt;source-dd&gt;</code>, <code>&lt;source-mtree&gt;</code>, and <code>&lt;target-mtree&gt;</code> with actual hostnames and MTree names (e.g., <code>ddboost://dd-prod-01.example.com/data/col1/mtree01</code>).</td>
-</tr>
-<tr>
-<td><code>Error: Connection refused to target-dd.example.com:3009</code></td>
-<td>Verify network connectivity and that DD Boost is enabled on the target Data Domain with <code>ddboost client show</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed for ddboost context</code></td>
-<td>Ensure DD Boost credentials are configured on the source system using <code>ddboost client config</code> with valid username and password.</td>
-</tr>
-</tbody>
-</table>
+<p class="admonition-title">Steps removed: we couldn't verify these commands</p>
+<p>Choosing the wrong source, destination or direction can put existing backups at risk. Before you set up replication, confirm both systems, the direction, that nothing uses the destination, and that there's enough space. Then follow the Dell guide for your exact DD OS version. This is a general safety rule, not a Dell procedure.</p>
 </div>
-<p>Monitor with <code>replication show all</code> until the context reports <code>Normal</code> state. Initial seeding time depends on dataset size and WAN bandwidth.</p>
 <h2 id="configure-nfs-export">Configure NFS Export<a class="headerlink" href="#configure-nfs-export" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Add an NFS export for the specified MTree, restricting access to a single client IP</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>nfs<span class="w"> </span>add<span class="w"> </span>/data/col1/&lt;mtree&gt;<span class="w"> </span>clients<span class="w"> </span>&lt;client-IP&gt;<span class="w"> </span>options<span class="w"> </span>ro,sec<span class="o">=</span>sys
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># To allow read-write access for a subnet</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>nfs<span class="w"> </span>add<span class="w"> </span>/data/col1/&lt;mtree&gt;<span class="w"> </span>clients<span class="w"> </span>&lt;subnet&gt;/&lt;prefix&gt;<span class="w"> </span>options<span class="w"> </span>rw,sec<span class="o">=</span>sys
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="c1"># Enable the NFS service if not already running</span>
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>nfs<span class="w"> </span><span class="nb">enable</span>
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="c1"># Verify the export is listed</span>
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>nfs<span class="w"> </span>show<span class="w"> </span>exports
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Add an NFS export for the specified MTree, restricting access to a single client IP</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>nfs<span class="w"> </span>add<span class="w"> </span>/data/col1/&lt;mtree&gt;<span class="w"> </span>clients<span class="w"> </span>&lt;client-IP&gt;<span class="w"> </span>options<span class="w"> </span>ro,sec<span class="o">=</span>sys
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># To allow read-write access for a subnet</span>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>nfs<span class="w"> </span>add<span class="w"> </span>/data/col1/&lt;mtree&gt;<span class="w"> </span>clients<span class="w"> </span>&lt;subnet&gt;/&lt;prefix&gt;<span class="w"> </span>options<span class="w"> </span>rw,sec<span class="o">=</span>sys
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="c1"># Enable the NFS service if not already running</span>
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>nfs<span class="w"> </span><span class="nb">enable</span>
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="c1"># Verify the export is listed</span>
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>nfs<span class="w"> </span>show<span class="w"> </span>exports
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>NFS export added: /data/col1/archive01
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>NFS export added: /data/col1/archive01
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>NFS service enabled
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>NFS Exports:
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>  Export Path              Clients              Options
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>  /data/col1/archive01     192.168.10.50        ro,sec=sys
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>  /data/col1/archive01     10.20.0.0/24         rw,sec=sys
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>  /data/col1/backup02      10.50.100.0/25       rw,sec=sys
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>  /data/col1/restore       192.168.5.25         ro,sec=sys
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>NFS export added: /data/col1/archive01
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>NFS export added: /data/col1/archive01
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>NFS service enabled
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>NFS Exports:
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>  Export Path              Clients              Options
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>  /data/col1/archive01     192.168.10.50        ro,sec=sys
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>  /data/col1/archive01     10.20.0.0/24         rw,sec=sys
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>  /data/col1/backup02      10.50.100.0/25       rw,sec=sys
+<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>  /data/col1/restore       192.168.5.25         ro,sec=sys
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9940,17 +9893,17 @@ Procedures reference covering Change Readiness, Maintenance Window, Filesystem C
 </table>
 </div>
 <p>Test the mount from the client:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>mount<span class="w"> </span>-t<span class="w"> </span>nfs<span class="w"> </span>&lt;dd-ip&gt;:/data/col1/&lt;mtree&gt;<span class="w"> </span>/mnt/test
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>ls<span class="w"> </span>/mnt/test
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>mount<span class="w"> </span>-t<span class="w"> </span>nfs<span class="w"> </span>&lt;dd-ip&gt;:/data/col1/&lt;mtree&gt;<span class="w"> </span>/mnt/test
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>ls<span class="w"> </span>/mnt/test
 </code></pre></div></p>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>total 48
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>drwxr-xr-x  12 root root  4096 Mar 15 10:23 .
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>drwxr-xr-x   3 root root  4096 Mar 15 09:45 ..
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>drwxr-xr-x   8 4294967294 4294967294 4096 Mar 14 16:52 backups
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>drwxr-xr-x   5 root root  4096 Mar 15 08:31 databases
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>-rw-r--r--   1 root root 2147483648 Mar 15 10:15 archive.tar.gz
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>drwxr-xr-x   3 root root  4096 Mar 13 22:41 logs
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>drwxr-xr-x   2 root root  4096 Mar 12 14:09 temp
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>total 48
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>drwxr-xr-x  12 root root  4096 Mar 15 10:23 .
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>drwxr-xr-x   3 root root  4096 Mar 15 09:45 ..
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>drwxr-xr-x   8 4294967294 4294967294 4096 Mar 14 16:52 backups
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>drwxr-xr-x   5 root root  4096 Mar 15 08:31 databases
+<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>-rw-r--r--   1 root root 2147483648 Mar 15 10:15 archive.tar.gz
+<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>drwxr-xr-x   3 root root  4096 Mar 13 22:41 logs
+<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>drwxr-xr-x   2 root root  4096 Mar 12 14:09 temp
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9978,23 +9931,23 @@ Procedures reference covering Change Readiness, Maintenance Window, Filesystem C
 </table>
 </div>
 <h2 id="configure-cifs-share">Configure CIFS Share<a class="headerlink" href="#configure-cifs-share" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># Create a CIFS share pointing to the MTree</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>cifs<span class="w"> </span>share<span class="w"> </span>create<span class="w"> </span>&lt;share-name&gt;<span class="w"> </span><span class="s2">"&lt;description&gt;"</span><span class="w"> </span>/data/col1/&lt;mtree&gt;
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="c1"># Enable the share</span>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>cifs<span class="w"> </span>share<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>&lt;share-name&gt;
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="c1"># Verify the share is listed</span>
-<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>cifs<span class="w"> </span>share<span class="w"> </span>show
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Create a CIFS share pointing to the MTree</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>cifs<span class="w"> </span>share<span class="w"> </span>create<span class="w"> </span>&lt;share-name&gt;<span class="w"> </span><span class="s2">"&lt;description&gt;"</span><span class="w"> </span>/data/col1/&lt;mtree&gt;
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="c1"># Enable the share</span>
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>cifs<span class="w"> </span>share<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>&lt;share-name&gt;
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>
+<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a><span class="c1"># Verify the share is listed</span>
+<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>cifs<span class="w"> </span>share<span class="w"> </span>show
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>CIFS share '&lt;share-name&gt;' created successfully.
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>(no output — command completes silently)
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>Share Name                    Description                Status    Path
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>================================================================================
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>&lt;share-name&gt;                  &lt;description&gt;              enabled   /data/col1/&lt;mtree&gt;
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>backup_archive                Weekly backup storage      enabled   /data/col1/backup
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>reports_share                 Finance reports            enabled   /data/col1/reports
-<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>media_vault                    Media library access       enabled   /data/col1/media
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>CIFS share '&lt;share-name&gt;' created successfully.
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>(no output — command completes silently)
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>Share Name                    Description                Status    Path
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>================================================================================
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>&lt;share-name&gt;                  &lt;description&gt;              enabled   /data/col1/&lt;mtree&gt;
+<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>backup_archive                Weekly backup storage      enabled   /data/col1/backup
+<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>reports_share                 Finance reports            enabled   /data/col1/reports
+<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>media_vault                    Media library access       enabled   /data/col1/media
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10024,40 +9977,40 @@ Procedures reference covering Change Readiness, Maintenance Window, Filesystem C
 <p>Test access from a Windows client by mapping a drive to <code>\\&lt;dd-hostname&gt;\&lt;share-name&gt;</code> using an account with access. Confirm read/write as expected by the share permissions.</p>
 <h2 id="run-filesystem-cleaner">Run Filesystem Cleaner<a class="headerlink" href="#run-filesystem-cleaner" title="Permanent link">&para;</a></h2>
 <p>Run during a low-activity backup window to reclaim space without impacting throughput.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Start an immediate cleaning cycle</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>filesys<span class="w"> </span>clean<span class="w"> </span>start
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="c1"># Monitor progress in real time</span>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>filesys<span class="w"> </span>clean<span class="w"> </span>watch
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="c1"># Check cleaning status at any time</span>
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>filesys<span class="w"> </span>clean<span class="w"> </span>status
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># Start an immediate cleaning cycle</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>filesys<span class="w"> </span>clean<span class="w"> </span>start
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="c1"># Monitor progress in real time</span>
+<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>filesys<span class="w"> </span>clean<span class="w"> </span>watch
+<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>
+<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="c1"># Check cleaning status at any time</span>
+<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>filesys<span class="w"> </span>clean<span class="w"> </span>status
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>Starting immediate cleaning cycle...
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>Cleaning cycle initiated successfully. Cycle ID: CC-2024-01-15-0847
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>Cleaning started at: 2024-01-15 08:47:23 UTC
-<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>
-<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>Cleaning in progress...
-<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>Phase: Metadata scan
-<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>Progress: 45%
-<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>Estimated time remaining: 12 minutes
-<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a>Data processed: 2.3 TB
-<a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a>Garbage collected: 156 GB
-<a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a>
-<a id="__codelineno-25-12" name="__codelineno-25-12" href="#__codelineno-25-12"></a>Phase: Block consolidation
-<a id="__codelineno-25-13" name="__codelineno-25-13" href="#__codelineno-25-13"></a>Progress: 78%
-<a id="__codelineno-25-14" name="__codelineno-25-14" href="#__codelineno-25-14"></a>Estimated time remaining: 4 minutes
-<a id="__codelineno-25-15" name="__codelineno-25-15" href="#__codelineno-25-15"></a>Data processed: 5.1 TB
-<a id="__codelineno-25-16" name="__codelineno-25-16" href="#__codelineno-25-16"></a>Garbage collected: 412 GB
-<a id="__codelineno-25-17" name="__codelineno-25-17" href="#__codelineno-25-17"></a>
-<a id="__codelineno-25-18" name="__codelineno-25-18" href="#__codelineno-25-18"></a>Cleaning cycle status:
-<a id="__codelineno-25-19" name="__codelineno-25-19" href="#__codelineno-25-19"></a>Status: RUNNING
-<a id="__codelineno-25-20" name="__codelineno-25-20" href="#__codelineno-25-20"></a>Cycle ID: CC-2024-01-15-0847
-<a id="__codelineno-25-21" name="__codelineno-25-21" href="#__codelineno-25-21"></a>Start time: 2024-01-15 08:47:23 UTC
-<a id="__codelineno-25-22" name="__codelineno-25-22" href="#__codelineno-25-22"></a>Current phase: Block consolidation
-<a id="__codelineno-25-23" name="__codelineno-25-23" href="#__codelineno-25-23"></a>Progress: 78%
-<a id="__codelineno-25-24" name="__codelineno-25-24" href="#__codelineno-25-24"></a>Estimated completion: 2024-01-15 09:01:15 UTC
-<a id="__codelineno-25-25" name="__codelineno-25-25" href="#__codelineno-25-25"></a>Data freed so far: 412 GB
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Starting immediate cleaning cycle...
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>Cleaning cycle initiated successfully. Cycle ID: CC-2024-01-15-0847
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>Cleaning started at: 2024-01-15 08:47:23 UTC
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>
+<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>Cleaning in progress...
+<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>Phase: Metadata scan
+<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>Progress: 45%
+<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>Estimated time remaining: 12 minutes
+<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a>Data processed: 2.3 TB
+<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a>Garbage collected: 156 GB
+<a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a>
+<a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a>Phase: Block consolidation
+<a id="__codelineno-23-13" name="__codelineno-23-13" href="#__codelineno-23-13"></a>Progress: 78%
+<a id="__codelineno-23-14" name="__codelineno-23-14" href="#__codelineno-23-14"></a>Estimated time remaining: 4 minutes
+<a id="__codelineno-23-15" name="__codelineno-23-15" href="#__codelineno-23-15"></a>Data processed: 5.1 TB
+<a id="__codelineno-23-16" name="__codelineno-23-16" href="#__codelineno-23-16"></a>Garbage collected: 412 GB
+<a id="__codelineno-23-17" name="__codelineno-23-17" href="#__codelineno-23-17"></a>
+<a id="__codelineno-23-18" name="__codelineno-23-18" href="#__codelineno-23-18"></a>Cleaning cycle status:
+<a id="__codelineno-23-19" name="__codelineno-23-19" href="#__codelineno-23-19"></a>Status: RUNNING
+<a id="__codelineno-23-20" name="__codelineno-23-20" href="#__codelineno-23-20"></a>Cycle ID: CC-2024-01-15-0847
+<a id="__codelineno-23-21" name="__codelineno-23-21" href="#__codelineno-23-21"></a>Start time: 2024-01-15 08:47:23 UTC
+<a id="__codelineno-23-22" name="__codelineno-23-22" href="#__codelineno-23-22"></a>Current phase: Block consolidation
+<a id="__codelineno-23-23" name="__codelineno-23-23" href="#__codelineno-23-23"></a>Progress: 78%
+<a id="__codelineno-23-24" name="__codelineno-23-24" href="#__codelineno-23-24"></a>Estimated completion: 2024-01-15 09:01:15 UTC
+<a id="__codelineno-23-25" name="__codelineno-23-25" href="#__codelineno-23-25"></a>Data freed so far: 412 GB
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10086,18 +10039,18 @@ Procedures reference covering Change Readiness, Maintenance Window, Filesystem C
 </div>
 <p>Cleaning reclaims space from expired or deleted backup data. Run <code>filesys show space</code> before and after to confirm space was recovered. See also the <a href="#filesystem-cleaning">Filesystem Cleaning</a> section for scheduling and troubleshooting.</p>
 <h2 id="change-replication-throttle">Change Replication Throttle<a class="headerlink" href="#change-replication-throttle" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># Set a bandwidth limit in bytes per second (e.g. 50 MB/s = 52428800 bps)</span>
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>replication<span class="w"> </span>throttle<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="m">52428800</span>
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="c1"># View current throttle setting</span>
-<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>replication<span class="w"> </span>throttle<span class="w"> </span>show
-<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>
-<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a><span class="c1"># Remove the throttle limit (full bandwidth)</span>
-<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>replication<span class="w"> </span>throttle<span class="w"> </span>del
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Set a bandwidth limit in bytes per second (e.g. 50 MB/s = 52428800 bps)</span>
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>replication<span class="w"> </span>throttle<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="m">52428800</span>
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="c1"># View current throttle setting</span>
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>replication<span class="w"> </span>throttle<span class="w"> </span>show
+<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>
+<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="c1"># Remove the throttle limit (full bandwidth)</span>
+<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>replication<span class="w"> </span>throttle<span class="w"> </span>del
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>Throttle limit set to 52428800 bytes per second
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>Current replication throttle: 52428800 bps (50.00 MB/s)
-<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>Throttle limit removed - replication bandwidth unrestricted
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>Throttle limit set to 52428800 bytes per second
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>Current replication throttle: 52428800 bps (50.00 MB/s)
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>Throttle limit removed - replication bandwidth unrestricted
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10126,14 +10079,14 @@ Procedures reference covering Change Readiness, Maintenance Window, Filesystem C
 <li>Physically install the expansion shelf and connect the SAS cables per the Dell hardware installation guide</li>
 <li>Power on the expansion shelf and wait for it to initialise</li>
 <li>On the Data Domain, check that new disks are detected:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>disk<span class="w"> </span>show<span class="w"> </span>state
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>disk<span class="w"> </span>show<span class="w"> </span>state
 </code></pre></div>
    New disks should appear as <code>Available</code></li>
 <li>Expand the filesystem to include the new capacity:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>filesys<span class="w"> </span>expand
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>filesys<span class="w"> </span>expand
 </code></pre></div></li>
 <li>Verify the expanded capacity is reflected in the usable pool:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>filesys<span class="w"> </span>show<span class="w"> </span>space
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>filesys<span class="w"> </span>show<span class="w"> </span>space
 </code></pre></div></li>
 <li>Update the CMDB with the new raw and usable capacity figures and close the change record</li>
 </ol>
@@ -10173,7 +10126,7 @@ Procedures reference covering Change Readiness, Maintenance Window, Filesystem C
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 10:28:18 UTC"><span class="timeago" datetime="2026-11-30T10:28:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 10:28:18 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 20:46:48 UTC"><span class="timeago" datetime="2026-11-30T20:46:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 20:46:48 UTC">2026-11-30</span>
   </span>
 
     
