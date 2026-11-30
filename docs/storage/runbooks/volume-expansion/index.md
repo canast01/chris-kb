@@ -37,31 +37,11 @@ step_4_validate -> rollback: uses
 ## Process Flow
 
 **Dell PowerMax (Solutions Enabler):**
-```bash
-symconfigure -sid <SID> -cmd "modify dev <DEV_ID>, size=<cylinders>;" commit -noprompt
-```
+!!! danger "PowerMax command removed"
+    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
+    the [PowerMax safety steps](../../products/dell/powermax/operations/procedures.md#before-any-powermax-change)
+    and Dell's guide for your version** instead.
 
-
-```text title="Expected output"
-Symmetrix ID: 000123456789ABC
-Symmetrix microcode: 5978.1221.1221
-Symmetrix model: VMAX 250F
-Symmetrix capacity: 50.2 TB
-Device ID: 0ABC
-Current size: 10000 cylinders
-New size: 15000 cylinders
-Size increase: 5000 cylinders
-Modification committed successfully.
-Job ID: 1234567890
-Status: SUCCEEDED
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMCLI_ERROR: Device <DEV_ID> not found in Symmetrix <SID>` | Verify the device ID exists in the target array using `symdevice -sid <SID> list`. |
-    | `SYMCLI_ERROR: Insufficient free space in pool` | Check available capacity in the storage pool with `sympools -sid <SID> -pool <POOL_NAME> show` and ensure the requested cylinder count is available. |
-    | `SYMCLI_ERROR: Cannot modify device while in use` | Unmount or quiesce the volume on the host before attempting expansion using `umount <MOUNT_POINT>` or application-level pause commands. |
 **Dell Unity:**
 ```bash
 uemcli -d <ip> /stor/config/lun -id <lun_id> set -size <new_size_bytes>

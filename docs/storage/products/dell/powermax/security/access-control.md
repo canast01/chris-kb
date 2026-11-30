@@ -11,6 +11,12 @@ Access Control reference covering Overview, Unisphere Role-Based Access Control 
 
 *Applies to: PowerMax 2500 / 8500*
 </div>
+
+!!! danger "Don't use change commands from this page"
+    **This page still needs a full safety review.** Other commands here could affect data or
+    a host's access to storage. Follow the [PowerMax safety
+    steps](../operations/procedures.md#before-any-powermax-change) and Dell's guide for your version.
+
 ![PowerMax — Access Control](../../../../../assets/storage-dell-powermax-security-access-control.svg)
 
 ## Before you begin
@@ -372,9 +378,9 @@ Masking view ORACLE_RAC_MV created successfully.
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Initiator group rac01_IG already exists` | Delete the existing initiator group with `symaccess delete -sid <SID> -name rac01_IG -type initiator` before recreating it. |
+    | `Error: Initiator group rac01_IG already exists` | **Don't delete, remove, link, restore or force anything to clear this error.** It may be in use. Find out what uses it, then follow the [PowerMax safety steps](../operations/procedures.md#before-any-powermax-change). |
     | `Error: WWN 50:00:14:40:5a:2c:d1:e0 is already assigned to another initiator group` | Verify the WWN is not already in use with `symaccess list -sid <SID> -name <existing_IG> -type initiator` and remove it first if needed. |
-    | `Error: Masking view ORACLE_RAC_MV already exists` | Delete the existing masking view with `symaccess delete view -sid <SID> -name ORACLE_RAC_MV` before recreating it. |
+    | `Error: Masking view ORACLE_RAC_MV already exists` | **Don't delete, remove, link, restore or force anything to clear this error.** It may be in use. Find out what uses it, then follow the [PowerMax safety steps](../operations/procedures.md#before-any-powermax-change). |
 ### Auditing LUN Access
 
 ```bash
@@ -465,55 +471,11 @@ FA-7E:0 Logins
     **`SYMCLI_ERROR_
 ### Removing Access
 
-```bash
-# Remove a device from a storage group (removes from masking view implicitly)
-symsg -sid <SID> -sg <sg_name> remove dev <devname>
+!!! danger "PowerMax command removed"
+    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
+    the [PowerMax safety steps](../operations/procedures.md#before-any-powermax-change)
+    and Dell's guide for your version** instead.
 
-# Remove a host WWN from an initiator group (revokes all access for that HBA)
-symaccess -sid <SID> -name <ig_name> -type initiator remove -wwn <wwn>
-
-# Delete an entire masking view (revokes all LUN access for the IG+PG combination)
-symaccess delete view <view_name> -sid <SID>
-
-# Delete an initiator group (must not be in any masking view first)
-symaccess delete -sid <SID> -name <ig_name> -type initiator
-
-# Decommission: remove host access, delete IG, then clean up empty SG and devices
-symaccess delete view <view_name> -sid <SID>
-symaccess delete -sid <SID> -name <hostname>_IG -type initiator
-symsg delete <hostname>_SG -sid <SID>
-# Delete devices via symconfigure if decommissioning storage entirely
-```
-
-
-```text title="Expected output"
-Removing device DEV001 from storage group prod_sg...
-Device DEV001 successfully removed from storage group prod_sg
-Masking view prod_mv updated
-
-Removing WWN 50:00:14:40:5a:2b:c1:e0 from initiator group app_ig...
-WWN 50:00:14:40:5a:2b:c1:e0 successfully removed from initiator group app_ig
-
-Deleting masking view prod_mv...
-Masking view prod_mv successfully deleted
-All LUN access revoked for initiator group app_ig and port group pg_fc01
-
-Deleting initiator group web_ig...
-Initiator group web_ig successfully deleted
-
-Decommissioning host webserver01...
-Masking view webserver01_mv deleted
-Initiator group webserver01_IG deleted
-Storage group webserver01_SG deleted
-Cleanup complete
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMCLI_ERROR (4) : The specified masking view is in use` | Delete all dependent masking views before attempting to remove the initiator group. |
-    | `SYMCLI_ERROR (6) : Device not found in storage group` | Verify the device name and storage group name are correct using `symsg list -sid <SID>`. |
-    | `SYMCLI_ERROR (12) : Initiator group is referenced by masking view` | Remove the initiator group from all masking views using `symaccess delete view` before deleting the group itself. |
 ## Access Control Reviews
 
 Periodic access reviews should validate that masking views reflect current host connectivity and that no stale or unauthorized access grants exist.

@@ -12,6 +12,11 @@ Backup & Restore reference covering Overview, SnapVX Architecture, Creating and 
 *Applies to: PowerMax 2500 / 8500*
 </div>
 
+!!! danger "Don't use change commands from this page"
+    **This page still needs a full safety review.** Other commands here could affect data or
+    a host's access to storage. Follow the [PowerMax safety
+    steps](procedures.md#before-any-powermax-change) and Dell's guide for your version.
+
 !!! danger "Don't use SRDF commands from this page"
     **This page still needs a full safety review.** Commands in its text or tables could
     overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
@@ -157,48 +162,11 @@ SnapVX is the native snapshot engine on PowerMax. A snapshot captures a point-in
 
 ### Establish a Snapshot
 
-```bash
-# Create a SnapVX snapshot on a storage group
-symsnapvx -sid <SID> snap -sg MY_PROD_SG -name SNAP_$(date +%Y%m%d_%H%M%S) establish
+!!! danger "PowerMax command removed"
+    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
+    the [PowerMax safety steps](procedures.md#before-any-powermax-change)
+    and Dell's guide for your version** instead.
 
-# With -noprompt for scripted use
-symsnapvx -sid <SID> snap -sg MY_PROD_SG -name DAILY_SNAP establish -noprompt
-
-# Application-consistent: quiesce application first, then establish
-# On Linux (filesystem freeze):
-fsfreeze -f /data
-symsnapvx -sid <SID> snap -sg MY_PROD_SG -name APP_SNAP_$(date +%Y%m%d) establish -noprompt
-fsfreeze -u /data
-
-# On Windows (via VSS — typically orchestrated by backup software):
-# Quiesce via VSS requestor, then trigger establish via SYMCLI or Unisphere API
-```
-
-
-```text title="Expected output"
-Establishing snapshot SNAP_20240315_143022 on storage group MY_PROD_SG...
-Snapshot SNAP_20240315_143022 established successfully.
-Snapshot name: SNAP_20240315_143022
-Storage Group: MY_PROD_SG
-Source devices: 12
-Snapshot state: Established
-Timestamp: 03/15/2024 14:30:22
-
-Establishing snapshot DAILY_SNAP on storage group MY_PROD_SG...
-Snapshot DAILY_SNAP established successfully.
-
-/data: freeze complete.
-Establishing snapshot APP_SNAP_20240315 on storage group MY_PROD_SG...
-Snapshot APP_SNAP_20240315 established successfully.
-/data: unfreeze complete.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Invalid SID <SID>` | Replace `<SID>` with the actual Symmetrix ID (e.g., `000123456789`). |
-    | `Error: Storage group MY_PROD_SG not found` | Verify the storage group name exists and is accessible via `symsg list`. |
-    | `Error: Snapshot DAILY_SNAP already exists` | Either delete the existing snapshot with `symsnapvx -sid <SID> snap -sg MY_PROD_SG -name DAILY_SNAP terminate` or use a unique name with a timestamp. |
 ### List and Inspect Snapshots
 
 ```bash
@@ -257,127 +225,27 @@ Tracks: 2097152
     | `Error: Snapshot SNAP_20260501 not found in storage group MY_PROD_SG` | Confirm the snapshot exists in that storage group; snapshot names are case-sensitive. |
 ### Terminate (Delete) a Snapshot
 
-```bash
-# Terminate a specific snapshot by name (most recent generation)
-symsnapvx -sid <SID> snap -sg MY_PROD_SG -name SNAP_20260501 terminate -noprompt
+!!! danger "PowerMax command removed"
+    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
+    the [PowerMax safety steps](procedures.md#before-any-powermax-change)
+    and Dell's guide for your version** instead.
 
-# Terminate all snapshots with a given name (all generations)
-symsnapvx -sid <SID> snap -sg MY_PROD_SG -name SNAP_20260501 terminate -all_generations -noprompt
-
-# Force terminate — use when snapshot has active linked clones
-symsnapvx -sid <SID> snap -sg MY_PROD_SG -name SNAP_20260501 terminate -force -noprompt
-
-# Bulk cleanup: terminate all snapshots older than a given date (script example)
-symsnapvx -sid <SID> list -sg MY_PROD_SG -v | awk '/20260401/{print $1}' | while read name; do
-  symsnapvx -sid <SID> snap -sg MY_PROD_SG -name "$name" terminate -noprompt
-done
-```
-
-
-```text title="Expected output"
-Snapshot SNAP_20260501 (generation 0) on storage group MY_PROD_SG terminated successfully.
-
-Snapshot SNAP_20260501 (generation 0) on storage group MY_PROD_SG terminated successfully.
-Snapshot SNAP_20260501 (generation 1) on storage group MY_PROD_SG terminated successfully.
-Snapshot SNAP_20260501 (generation 2) on storage group MY_PROD_SG terminated successfully.
-
-Snapshot SNAP_20260501 (generation 0) on storage group MY_PROD_SG terminated successfully (force mode).
-
-SNAP_20260401_0815 on storage group MY_PROD_SG terminated successfully.
-SNAP_20260401_1430 on storage group MY_PROD_SG terminated successfully.
-SNAP_20260401_2145 on storage group MY_PROD_SG terminated successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Snapshot SNAP_20260501 is in use by linked clone LCL_CLONE_001 and cannot be terminated` | Add the `-force` flag to terminate snapshots with active linked clones. |
-    | `Storage group MY_PROD_SG not found on array <SID>` | Verify the storage group name and SID are correct using `symsnapvx -sid <SID> list -sg`. |
-    | `Snapshot SNAP_20260501 does not exist` | Confirm the snapshot name exists and has not already been terminated using `symsnapvx -sid <SID> list -sg MY_PROD_SG -v`. |
 ### Rename and Expire
 
-```bash
-# Rename a snapshot (useful for marking a snap as "validated")
-symsnapvx -sid <SID> snap -sg MY_PROD_SG -name SNAP_20260501 \
-  rename -new_name SNAP_20260501_VALIDATED -noprompt
+!!! danger "PowerMax command removed"
+    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
+    the [PowerMax safety steps](procedures.md#before-any-powermax-change)
+    and Dell's guide for your version** instead.
 
-# Set an expiry (time-based auto-terminate — requires PowerMaxOS 5978+)
-symsnapvx -sid <SID> snap -sg MY_PROD_SG -name SNAP_20260501 \
-  set_expiry -hours 168 -noprompt   # expire in 7 days
-```
-
-
-```text title="Expected output"
-Snapshot SNAP_20260501 renamed to SNAP_20260501_VALIDATED successfully.
-Snapshot SNAP_20260501_VALIDATED expiry set to 168 hours (7 days).
-Expiry timestamp: 2026-05-08 14:32:15 UTC
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Snapshot SNAP_20260501 not found in storage group MY_PROD_SG` | Verify the snapshot name and storage group exist using `symsnapvx -sid <SID> snap -sg MY_PROD_SG -list`. |
-    | `Error: set_expiry is not supported on this PowerMaxOS version` | Upgrade to PowerMaxOS 5978 or later, or use `symsnap -sid <SID> -sg MY_PROD_SG -name SNAP_20260501 -delete` for immediate termination instead. |
 ## Linking Snapshots for Backup or Restore
 
 Linking a snapshot creates a target storage group that presents the snapshot data as readable (and optionally writable) volumes to a host. This is how backup media servers access snapshot data without touching production volumes.
 
-```bash
-# Link a snapshot to a target storage group (read-only, space-efficient)
-symsnapvx -sid <SID> snap -sg MY_PROD_SG -name SNAP_20260501 \
-  link -lnsg MY_BACKUP_TARGET_SG -noprompt
+!!! danger "PowerMax command removed"
+    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
+    the [PowerMax safety steps](procedures.md#before-any-powermax-change)
+    and Dell's guide for your version** instead.
 
-# Link with -copy flag (creates a full independent copy — no production dependency)
-symsnapvx -sid <SID> snap -sg MY_PROD_SG -name SNAP_20260501 \
-  link -lnsg MY_CLONE_SG -copy -noprompt
-
-# Link for read/write access (dev/test or application testing)
-symsnapvx -sid <SID> snap -sg MY_PROD_SG -name SNAP_20260501 \
-  link -lnsg MY_TEST_SG -noprompt
-
-# Relink to a different snapshot generation (useful for weekly rotation)
-symsnapvx -sid <SID> snap -sg MY_PROD_SG -name SNAP_20260501 \
-  relink -lnsg MY_BACKUP_TARGET_SG -noprompt
-
-# Unlink after backup is complete
-symsnapvx -sid <SID> snap -sg MY_PROD_SG -name SNAP_20260501 \
-  unlink -lnsg MY_BACKUP_TARGET_SG -noprompt
-```
-
-
-```text title="Expected output"
-Linking snapshot SNAP_20260501 from storage group MY_PROD_SG to MY_BACKUP_TARGET_SG
-Snapshot link operation completed successfully.
-Link name: SNAP_20260501_lnk
-Link mode: Read-Only
-Linked capacity: 2.5 TB
-
-Linking snapshot SNAP_20260501 with full copy to MY_CLONE_SG
-Copy operation initiated. This may take several minutes...
-Snapshot link operation completed successfully.
-Link name: SNAP_20260501_copy
-Link mode: Read-Write (Independent)
-Linked capacity: 2.5 TB
-
-Linking snapshot SNAP_20260501 to MY_TEST_SG for read/write access
-Snapshot link operation completed successfully.
-Link name: SNAP_20260501_lnk
-Link mode: Read-Write
-Linked capacity: 2.5 TB
-
-Relinking snapshot SNAP_20260501 to MY_BACKUP_TARGET_SG
-Relink operation completed successfully.
-
-Unlinking snapshot SNAP_20260501 from MY_BACKUP_TARGET_SG
-Unlink operation completed successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Snapshot SNAP_20260501 not found in storage group MY_PROD_SG` | Verify the snapshot name and source storage group exist using `symsnapvx -sid <SID> snap -sg MY_PROD_SG list`. |
-    | `Storage group MY_BACKUP_TARGET_SG does not exist or is not accessible` | Confirm the target storage group name is correct and the Symmetrix user has permissions using `symsg list -sg MY_BACKUP_TARGET_SG`. |
-    | `Snapshot is already linked to target storage group` | Unlink the existing link first with `symsnapvx -sid <SID> snap -sg MY_PROD_SG -name SNAP_20260501 unlink -lnsg MY_BACKUP_TARGET_SG -noprompt` before relinking. |
 > **Warning:** Never terminate a snapshot while a linked clone target is still mounted by a host. Unlink and unmount the target storage group first, then terminate the snapshot.
 
 ## Restore Procedure
@@ -386,59 +254,12 @@ Restoring from a SnapVX snapshot overwrites the source (production) devices. Thi
 
 ### Restore a Storage Group from a Snapshot
 
-```bash
-# Step 1 — Quiesce the application and unmount filesystems on the host
-# (coordinate with application owners)
+!!! danger "PowerMax command removed"
+    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
+    the [PowerMax safety steps](procedures.md#before-any-powermax-change)
+    and Dell's guide for your version** instead.
 
-# Step 2 — Set all production devices to Not Ready to prevent host I/O
-symdev -sid <SID> not_ready DEV0001 -noprompt   # repeat per device, or use a script
-
-# Step 3 — Confirm no active I/O on the storage group
-symstat -sid <SID> list -type sg -sg MY_PROD_SG | grep -E "Read|Write"
-
-# Step 4 — Restore from the snapshot (overwrites source devices)
-symsnapvx -sid <SID> snap -sg MY_PROD_SG -name SNAP_20260501 restore -noprompt
-
-# Step 5 — Verify restore status (tracks restoration progress)
-symsnapvx -sid <SID> snap -sg MY_PROD_SG -name SNAP_20260501 show | grep -i "Copied\|State"
-
-# Step 6 — Set devices back to Ready after restore completes
-symdev -sid <SID> ready DEV0001 -noprompt
-
-# Step 7 — Rescan host, mount filesystems, validate application
-```
-
-
-```text title="Expected output"
-# Step 2 output
-Device DEV0001 set to Not Ready.
-Device DEV0002 set to Not Ready.
-Device DEV0003 set to Not Ready.
-
-# Step 3 output
-Read IOs/sec:        0.0
-Write IOs/sec:       0.0
-
-# Step 5 output
-Snapshot Name:       SNAP_20260501
-State:               Restoring
-Copied:              87%
-Restore Start Time:  05/01/2026 14:32:18
-Restore End Time:    05/01/2026 14:38:45
-
-# Step 6 output
-Device DEV0001 set to Ready.
-Device DEV0002 set to Ready.
-Device DEV0003 set to Ready.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Snapshot SNAP_20260501 not found in storage group MY_PROD_SG` | Verify the snapshot name matches exactly and exists using `symsnapvx -sid <SID> snap -sg MY_PROD_SG list`. |
-    | `Device DEV0001 is in use by host initiator and cannot be set to Not Ready` | Confirm the application is fully quiesced and all filesystems are unmounted before retrying the not_ready command. |
-    | `Restore operation failed: Source and target devices are the same and snapshot is not linked` | Link the snapshot first using `symsnapvx -sid <SID> snap -sg MY_PROD_SG -name SNAP_20260501 link` before attempting restore. |
-> **Critical:** The restore operation writes snapshot data back to the source storage group devices. If SRDF is configured, the restore will propagate to the R2 side. In most cases, suspend SRDF before a restore and re-establish after validation.
+> **Critical:** A restore copies old data back over the original devices. **With SRDF, it can also affect R2. Don't suspend or resume SRDF to get around this.** Check both copies and the copy direction, protect the newest data, and follow the [PowerMax safety steps](procedures.md#before-any-powermax-change). Get Dell Support's help with your SRDF setup.
 
 ### Restore a Single File (File-Level Restore)
 
@@ -498,39 +319,11 @@ NetBackup integrates with PowerMax via the **NetBackup for Dell EMC VMAX/PowerMa
 
 ### NetBackup SYMCLI Integration Points
 
-```bash
-# NetBackup calls these SYMCLI commands internally during snapshot backup:
-# Establish:
-symsnapvx -sid <SID> snap -sg <sg> -name NBU_SNAP_<timestamp> establish
-# Link to alternate client target SG:
-symsnapvx -sid <SID> snap -sg <sg> -name NBU_SNAP_<timestamp> link -lnsg <target_sg>
-# Post-backup unlink:
-symsnapvx -sid <SID> snap -sg <sg> -name NBU_SNAP_<timestamp> unlink -lnsg <target_sg>
-# Terminate after retention expires:
-symsnapvx -sid <SID> snap -sg <sg> -name NBU_SNAP_<timestamp> terminate
-```
+!!! danger "PowerMax command removed"
+    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
+    the [PowerMax safety steps](procedures.md#before-any-powermax-change)
+    and Dell's guide for your version** instead.
 
-
-```text title="Expected output"
-Establishing snapshot NBU_SNAP_20240115_143022 on storage group prod_db_sg...
-Snapshot established successfully.
-Name: NBU_SNAP_20240115_143022
-Timestamp: 01/15/2024 14:30:22
-Source SG: prod_db_sg
-Linked to target storage group backup_client_sg.
-Link operation completed successfully.
-Unlinking snapshot from backup_client_sg...
-Unlink operation completed successfully.
-Terminating snapshot NBU_SNAP_20240115_143022...
-Snapshot terminated and space reclaimed (847 GB).
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMCLI Error: SID <SID> not found or not available` | Verify the SID is correct and the Symmetrix array is online and reachable via `symcfg list`. |
-    | `SYMCLI Error: Storage group <sg> does not exist` | Confirm the storage group name matches exactly using `symsg list` and check for typos or case sensitivity. |
-    | `SYMCLI Error: Snapshot <name> is in use and cannot be terminated` | Wait for all linked copies to complete unlink operations or force termination with the `-force` flag if safe to do so. |
 ## Integration with CommVault IntelliSnap
 
 CommVault IntelliSnap orchestrates PowerMax SnapVX snapshots via the Unisphere REST API.

@@ -11,6 +11,12 @@ Hardening reference covering Overview, Unisphere Hardening, Solutions Enabler Ha
 
 *Applies to: PowerMax 2500 / 8500*
 </div>
+
+!!! danger "Don't use change commands from this page"
+    **This page still needs a full safety review.** Other commands here could affect data or
+    a host's access to storage. Follow the [PowerMax safety
+    steps](../operations/procedures.md#before-any-powermax-change) and Dell's guide for your version.
+
 ![PowerMax — Hardening](../../../../../assets/storage-dell-powermax-security-hardening.svg)
 
 ## Before you begin
@@ -470,42 +476,11 @@ DEV_TEST_FABRIC_PG: 8 ports
 
 Regularly remove stale masking views, initiator groups, and port groups from decommissioned hosts:
 
-```bash
-# Find masking views with no current host logins (potential orphans)
-# Step 1: Get all initiator groups referenced in masking views
-symaccess list -sid <SID> view | awk 'NR>2 {print $2}' | sort -u > /tmp/igs_in_mvs.txt
+!!! danger "PowerMax command removed"
+    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
+    the [PowerMax safety steps](../operations/procedures.md#before-any-powermax-change)
+    and Dell's guide for your version** instead.
 
-# Step 2: Get all initiator groups that have active host logins
-symaccess -sid <SID> list logins | awk '{print $4}' | sort -u > /tmp/igs_with_logins.txt
-
-# Step 3: Find IGs in masking views but with no active logins
-diff /tmp/igs_with_logins.txt /tmp/igs_in_mvs.txt | grep "^>" | awk '{print $2}'
-# Review each result — these are IGs (and their masking views) with no current fabric logins
-
-# Remove stale masking view after confirming host is decommissioned
-symaccess delete view <stale_mv_name> -sid <SID>
-symaccess delete -sid <SID> -name <stale_ig_name> -type initiator
-```
-
-
-```text title="Expected output"
-symaccess list -sid 000123456789 view | awk 'NR>2 {print $2}' | sort -u > /tmp/igs_in_mvs.txt
-symaccess -sid 000123456789 list logins | awk '{print $4}' | sort -u > /tmp/igs_with_logins.txt
-IG_prod_web_01
-IG_legacy_db_02
-IG_test_app_03
-symaccess delete view MV_legacy_db_02_prod -sid 000123456789
-Masking view MV_legacy_db_02_prod deleted successfully.
-symaccess delete -sid 000123456789 -name IG_legacy_db_02 -type initiator
-Initiator group IG_legacy_db_02 deleted successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `symaccess: Command not found` | Ensure the PowerMax CLI tools are installed and the `$PATH` includes the Symantec/Dell EMC bin directory (typically `/opt/emc/SYMCLI/bin`). |
-    | `Error: Masking view MV_legacy_db_02_prod is still in use by active host connections` | Verify the host is truly decommissioned by checking fabric logins with `symaccess list logins -sid <SID>` before deletion. |
-    | `Error: Initiator group IG_legacy_db_02 not found` | Confirm the exact initiator group name using `symaccess list -sid <SID> -name IG_legacy_db_02 -type initiator` before attempting deletion. |
 ## SupportAssist and Remote Access Hardening
 
 SupportAssist enables Dell to proactively monitor the array and create automated service requests for hardware faults. It also enables remote support sessions.

@@ -14,6 +14,11 @@ Common Issues reference covering Common Issues, Incident Triage.
 *Applies to: PowerMax 2500 / 8500*
 </div>
 
+!!! danger "Don't use change commands from this page"
+    **This page still needs a full safety review.** Other commands here could affect data or
+    a host's access to storage. Follow the [PowerMax safety
+    steps](../operations/procedures.md#before-any-powermax-change) and Dell's guide for your version.
+
 !!! danger "Don't use SRDF commands from this page"
     **This page still needs a full safety review.** Commands in its text or tables could
     overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
@@ -98,7 +103,7 @@ D5 -> R10
 |---|---|---|
 | SRDF pair in `R1 Updated` or `Transmit Idle` | WAN link failure, R2 array unreachable, or RDF director port error | `symrdf -sid <SID> -rdfg <group> query`; check RDF port state with `symcfg -sid <SID> show`; inspect WAN link and switch port between arrays |
 | SRDF pair in `Suspended` state | Someone may have suspended it, or there may be a link, array or other problem | **Don't resume it yet.** Find out why it's suspended. Check both arrays and protect R2, then follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) |
-| SnapVX session count at 256 per device | Accumulated snapshots not being expired; backup software snap retention too long | `symsnap list -sid <SID> -sg <sg>` to find stale sessions; `symsnap -sid <SID> -sg <sg> -snap <name> terminate` to remove; review backup software retention policy |
+| A device has too many SnapVX snapshots | Backup or snapshot jobs may be keeping them too long | Find out who owns each one, and whether it's a recovery copy, linked, or part of a restore. **Don't terminate snapshots just to clear the count.** Follow the [PowerMax safety steps](../operations/procedures.md#before-any-powermax-change) |
 | Thin device subscription warning | Thin pool consumed capacity approaching 80–90%; thin devices over-allocated | `symcfg -sid <SID> -pool <pool> show`; expand pool with additional thin devices; identify over-consuming SGs with `symsg list -sid <SID>` |
 | Director port I/O errors / link resets | SAN fabric event, failed SFP, cable issue, or host HBA problem | `symcfg -sid <SID> show` for port error counters; check switch interface statistics; inspect HBA and cable at host end |
 | Host cannot see LUN after masking view creation | Incorrect port group, initiator WWN mismatch, or zone not active on fabric | Verify masking view with `symmask -sid <SID> list logins`; confirm host WWN is in initiator group; check fabric zone is active and port is online |

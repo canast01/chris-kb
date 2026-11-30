@@ -12,6 +12,11 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 *Applies to: PowerMax 2500 / 8500*
 </div>
 
+!!! danger "Don't use change commands from this page"
+    **This page still needs a full safety review.** Other commands here could affect data or
+    a host's access to storage. Follow the [PowerMax safety
+    steps](#before-any-powermax-change) and Dell's guide for your version.
+
 !!! danger "Don't use SRDF commands from this page"
     **This page still needs a full safety review.** Commands in its text or tables could
     overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
@@ -26,12 +31,42 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 
 ---
 
+## Before Any PowerMax Change
+
+These are general safety steps. The snapshot rules come from Dell's **Solutions Enabler 10.0
+TimeFinder SnapVX guide**, so check the guide for your version. Nothing here was run on a
+real array.
+
+1. Match the **array ID, device IDs, WWNs, storage group, masking view, hosts and owner**. A
+   name alone isn't enough. Check whether anything shares them with another host or cluster.
+2. Check snapshots, linked targets, restores, clones, SRDF and backups. For anything that
+   uses SRDF, follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change)
+   too.
+3. Check for legal holds. Make sure there's a **tested backup** that the change can't damage.
+4. Save the current settings, plan how to recover, and get approval. Have a second person
+   check each target.
+5. Use Dell's steps for your exact version, **one at a time**. Don't skip prompts or use
+   force. **If anything unexpected happens, stop** and contact Dell Support.
+6. Check the array, every host path and the app before the next step. **Never write to a disk
+   to test it.**
+
+| Action | Risk |
+|---|---|
+| **Delete or change access** | A masking view, host group or port group may be shared. **One change can stop several live hosts.** Don't delete one because its name is taken or it's in use |
+| **Link or relink a snapshot** | Any data that's **only on the target is lost** |
+| **Restore a snapshot** | It copies old data back to the **original devices**. A device that wasn't in the snapshot becomes Not Ready. Unmount it from the hosts first, and protect newer data |
+| **Terminate a snapshot** | It might be your only recovery copy. Dell says it can't have linked targets or a restore session. **Don't remove those just so you can delete it** |
+| **Use a secure snapshot** | Its expiry can be extended, but **not shortened**. You can't delete it early without Dell Support. **It keeps using space** |
+| **Delete or wipe a device or drive** | **You may not be able to get the data back** |
+
+---
+
 ## Change Readiness
 
 Verify these items before performing any change on the PowerMax — array configuration changes, code upgrades, or DR tests.
 
 - [ ] SRDF state confirmed: `symrdf list -sid XXXX` shows all pairs `Synchronized` or `Consistent` — do not proceed if any pair is in a degraded state without a plan to handle it
-- [ ] Take a SnapVX snapshot of source devices before making masking or storage group changes: `symsnap -sid XXXX create -sg <sg-name> -name pre-change-$(date +%Y%m%d)`
+- [ ] Protect the data with a tested backup, and a snapshot if it's needed. **Don't rely on a snapshot alone**, and check that the array has enough space
 - [ ] Confirm no active SRDF sessions are in the middle of a mode change or link recovery
 - [ ] Verify host I/O path health: `powermt display dev=all` on connected hosts shows no dead paths
 - [ ] Confirm no outstanding Unisphere alerts that could indicate a pre-existing fault
@@ -52,7 +87,7 @@ Verify these items before performing any change on the PowerMax — array config
 Steps for planned maintenance on a PowerMax array — applies to firmware upgrades, director replacements, and SRDF maintenance.
 
 1. Notify application owners and confirm the maintenance window; record the start and end time
-2. Take a full SnapVX snapshot of all production storage groups: `symsnap -sid XXXX create -sg <sg-name> -name maint-pre-$(date +%Y%m%d)`
+2. Check that there's a tested backup. If the approved plan needs a snapshot, follow Dell's guide, and check **every device**, the space and when it expires
 3. If the change affects SRDF, check **every pair on both arrays** and follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change). **Don't suspend replication unless Dell's steps and your approved plan need it**
 4. Quiesce or drain host I/O if the change requires a storage group or masking view modification — coordinate with the application team for a clean I/O halt
 5. Perform the change per the approved runbook (firmware upgrade, configuration change, or hardware swap)
@@ -134,115 +169,20 @@ prod-app-mv-002                                 prod-app-sg-002
 
 ![Initiator Groups](../../../../../assets/powermax-proc-initiator-groups.svg)
 
-```bash
-# List all initiator groups
-symaccess list -sid <sid> -type initiator
+!!! danger "PowerMax command removed"
+    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
+    the [PowerMax safety steps](#before-any-powermax-change)
+    and Dell's guide for your version** instead.
 
-# Show initiators in a group
-symaccess show <ig_name> -sid <sid> -type initiator
-
-# Create an initiator group
-symaccess create -sid <sid> -name <ig_name> -type initiator
-
-# Add host HBA WWN to initiator group
-symaccess -sid <sid> -name <ig_name> -type initiator add -wwn <wwn>
-
-# Remove initiator
-symaccess -sid <sid> -name <ig_name> -type initiator remove -wwn <wwn>
-
-# Create a cascaded (parent) initiator group
-symaccess create -sid <sid> -name <parent_ig> -type initiator
-symaccess -sid <sid> -name <parent_ig> -type initiator add -ig <child_ig>
-```
-
-
-```text title="Expected output"
-Initiator Group Name                           Symmetrix ID
-------------------------------------------------------
-prod_linux_hosts                               000296802151
-prod_windows_hosts                             000296802151
-dev_esxi_cluster                               000296802151
-backup_servers                                 000296802151
-
-Initiator Group: prod_linux_hosts
-Symmetrix ID: 000296802151
-Type: Fibre
-Num of Initiators: 3
-
-Initiator Name                                 WWPN
-------------------------------------------------------
-host01_hba0                                    50:00:14:40:5b:2a:1c:01
-host02_hba0                                    50:00:14:40:5b:2a:1c:02
-host03_hba0                                    50:00:14:40:5b:2a:1c:03
-
-Initiator Group prod_windows_hosts created successfully.
-WWPN 50:00:14:40:5b:2a:1d:04 added to Initiator Group prod_windows_hosts.
-WWPN 50:00:14:40:5b:2a:1c:02 removed from Initiator Group prod_linux_hosts.
-Parent Initiator Group parent_cluster created successfully.
-Child Initiator Group dev_esxi_cluster added to parent_cluster.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Symmetrix ID <sid> does not exist` | Verify the correct Symmetrix ID with `symcfg list` and ensure it matches your array's actual ID. |
-    | `Initiator Group <ig_name> already exists` | Use a unique initiator group name or remove the existing group with `symaccess delete -sid <sid> -name <ig_name> -type initiator` before recreating. |
-    | `WWPN <wwn> is already assigned to another Initiator Group` | Remove the WWN from its current group before adding it to a new one, or use a different HBA port. |
 ### Port Groups
 
 ![Port Groups](../../../../../assets/powermax-proc-port-groups.svg)
 
-```bash
-# List all port groups
-symaccess list -sid <sid> -type port
+!!! danger "PowerMax command removed"
+    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
+    the [PowerMax safety steps](#before-any-powermax-change)
+    and Dell's guide for your version** instead.
 
-# Show ports in a group
-symaccess show <pg_name> -sid <sid> -type port
-
-# Create a port group
-symaccess create -sid <sid> -name <pg_name> -type port
-
-# Add FA port to port group
-symaccess -sid <sid> -name <pg_name> -type port add -dirport <dir_id>:<port_id>
-
-# Remove port
-symaccess -sid <sid> -name <pg_name> -type port remove -dirport <dir_id>:<port_id>
-```
-
-
-```text title="Expected output"
-# List all port groups
-Port Groups for Symmetrix ID 000296900001:
-  PG_PROD_FC_01
-  PG_PROD_FC_02
-  PG_DR_ISCSI_01
-  PG_TEST_FC_03
-
-# Show ports in a group
-Port Group Name: PG_PROD_FC_01
-Symmetrix ID: 000296900001
-Director:Port  | Port WWN           | Link Status | Speed
-2a:0           | 50:00:14:40:1a:2b:3c:4d | Up          | 16 Gbps
-2a:1           | 50:00:14:40:1a:2b:3c:4e | Up          | 16 Gbps
-2b:0           | 50:00:14:40:1a:2b:3c:4f | Up          | 16 Gbps
-
-# Create a port group
-Created Port Group: PG_PROD_FC_04
-Symmetrix ID: 000296900001
-
-# Add FA port to port group
-Port 3a:2 successfully added to Port Group PG_PROD_FC_04
-
-# Remove port
-Port 3a:2 successfully removed from Port Group PG_PROD_FC_04
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMAPI Error: Could not find the specified port group` | Verify the port group name matches exactly with `symaccess list` output and check the SID is correct. |
-    | `SYMAPI Error: Director port <dir_id>:<port_id> does not exist` | Confirm the director and port IDs are valid by running `symcfg list -dir` to see available FA ports. |
-    | `SYMAPI Error: Port is already a member of this port group` | Remove the port first with the `remove` command before attempting to add it again. |
 ### Creating a Masking View
 
 ![Creating a Masking View](../../../../../assets/powermax-proc-creating-a-masking-view.svg)
@@ -277,35 +217,11 @@ View Name: PROD_MV_001
 
 ![Deleting a Masking View](../../../../../assets/powermax-proc-deleting-a-masking-view.svg)
 
-```bash
-# Delete masking view (does not delete SG/IG/PG)
-symaccess delete view <view_name> -sid <sid>
+!!! danger "PowerMax command removed"
+    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
+    the [PowerMax safety steps](#before-any-powermax-change)
+    and Dell's guide for your version** instead.
 
-# Delete an initiator group (must not be in any masking view)
-symaccess delete -sid <sid> -name <ig_name> -type initiator
-
-# Delete a port group
-symaccess delete -sid <sid> -name <pg_name> -type port
-```
-
-
-```text title="Expected output"
-Deleting masking view 'PROD_MV_001'...
-Masking view 'PROD_MV_001' deleted successfully.
-
-Deleting initiator group 'LINUX_IG_GRP'...
-Initiator group 'LINUX_IG_GRP' deleted successfully.
-
-Deleting port group 'SYMMETRIX_PG_FC'...
-Port group 'SYMMETRIX_PG_FC' deleted successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Masking view 'PROD_MV_001' is still in use by storage group` | Remove the masking view from all active storage groups before deletion using `symaccess delete view <view_name> -sid <sid> -force`. |
-    | `Error: Initiator group 'LINUX_IG_GRP' is in use by masking view 'PROD_MV_002'` | Delete or modify the masking view that references this initiator group before attempting to delete the initiator group. |
-    | `Error: Port group 'SYMMETRIX_PG_FC' not found on array <sid>` | Verify the port group name and array SID are correct using `symaccess list -sid <sid> -type port`. |
 ### Troubleshooting Host Access
 
 ![Troubleshooting Host Access](../../../../../assets/powermax-proc-troubleshooting-host-access.svg)
@@ -440,40 +356,11 @@ web-app-03_SG
 
 ![Step 2 — Create Thin Devices](../../../../../assets/powermax-proc-step-2-create-thin-devices.svg)
 
-```bash
-# Create 5 x 100 GB TDEV devices and add directly to the SG
-symconfigure -sid <sid> -cmd \
-    "create dev count=5, size=100GB, emulation=FBA, config=TDEV, sg=<hostname>_SG;" \
-    commit -noprompt
+!!! danger "PowerMax command removed"
+    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
+    the [PowerMax safety steps](#before-any-powermax-change)
+    and Dell's guide for your version** instead.
 
-# Verify devices were created and added
-symsg show <hostname>_SG -sid <sid>
-```
-
-
-```text title="Expected output"
-Executing SYMCONFIGURE operation...
-
-Checking Device Group <hostname>_SG...
-Device Group Name: <hostname>_SG
-Symmetrix ID: 000297123456789
-Number of Devices: 5
-Device List:
-  Dev_000: 0001E (100 GB) - TDEV - Online
-  Dev_001: 0001F (100 GB) - TDEV - Online
-  Dev_002: 00020 (100 GB) - TDEV - Online
-  Dev_003: 00021 (100 GB) - TDEV - Online
-  Dev_004: 00022 (100 GB) - TDEV - Online
-
-Total Capacity: 500 GB
-Symmetrix Capacity Available: 2.4 TB
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMCONFIGURE: Error: Device Group <hostname>_SG does not exist` | Create the storage group first using `symsg create -sid <sid> -sgname <hostname>_SG` before adding devices. |
-    | `SYMCONFIGURE: Error: Insufficient free space in Symmetrix` | Verify available capacity with `symcapacity -sid <sid>` and reduce device count or size accordingly. |
 ### Step 3 — Create the Initiator Group
 
 ![Step 3 — Create the Initiator Group](../../../../../assets/powermax-proc-step-3-create-the-initiator-group.svg)
@@ -502,7 +389,7 @@ WWN 50:00:14:40:5a:2b:c1:e4 added successfully.
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Initiator group <hostname>_IG already exists on array <sid>` | Use a unique initiator group name or delete the existing group with `symaccess delete -sid <sid> -name <hostname>_IG -type initiator`. |
+    | `Error: Initiator group <hostname>_IG already exists on array <sid>` | **Don't delete, remove, link, restore or force anything to clear this error.** It may be in use. Find out what uses it, then follow the [PowerMax safety steps](#before-any-powermax-change). |
     | `Error: Invalid WWN format <wwn_port_a> for array <sid>` | Verify the WWN is 16 hexadecimal characters (e.g., `50:00:14:40:5a:2b:c1:e3`) and matches the HBA port configuration. |
     | `Error: WWN <wwn_port_a> is already assigned to another initiator group` | Confirm the WWN is not already in use by running `symaccess list -sid <sid> -type initiator` and remove it from the conflicting group first. |
 ### Step 4 — Create or Identify the Port Group
@@ -582,7 +469,7 @@ Num of Devices:       24
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Masking View <hostname>_MV already exists` | Use a unique name or delete the existing masking view with `symaccess delete view -sid <sid> -name <hostname>_MV -force`. |
+    | `Masking View <hostname>_MV already exists` | **Don't delete, remove, link, restore or force anything to clear this error.** It may be in use. Find out what uses it, then follow the [PowerMax safety steps](#before-any-powermax-change). |
     | `Storage Group <hostname>_SG does not exist` | Verify the storage group name exists with `symaccess show sg -sid <sid>` before creating the masking view. |
     | `Port Group <fabric>_PG not found` | Confirm the port group name is correct and exists using `symaccess show pg -sid <sid>`. |
 ### Step 6 — Host-Side Validation
@@ -634,42 +521,11 @@ size=5.0T features='1 queue_if_no_path' hwhandler='1 alua' wp=rw
 
 ![Adding More Devices to an Existing Host](../../../../../assets/powermax-proc-adding-more-devices-to-an-existing-host.svg)
 
-```bash
-# Create additional devices in existing SG
-symconfigure -sid <sid> -cmd \
-    "create dev count=2, size=500GB, emulation=FBA, config=TDEV, sg=<hostname>_SG;" \
-    commit -noprompt
+!!! danger "PowerMax command removed"
+    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
+    the [PowerMax safety steps](#before-any-powermax-change)
+    and Dell's guide for your version** instead.
 
-# No masking view change needed — new devices in existing SG are automatically visible
-```
-
-
-```text title="Expected output"
-Configuring Symmetrix ID: 000297123456789
-
-Establishing connection to Symmetrix array...
-Connected to Symmetrix 000297123456789
-
-Processing command:
-create dev count=2, size=500GB, emulation=FBA, config=TDEV, sg=prod-host01_SG;
-
-Creating 2 TDEV devices...
-Device 000AB created (500 GB)
-Device 000AC created (500 GB)
-
-Adding devices to storage group: prod-host01_SG
-Devices added successfully.
-
-Job completed successfully.
-Configuration committed.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Storage Group '<hostname>_SG' not found` | Verify the storage group name matches exactly with `symsg list -sid <sid>` and ensure the SID is correct. |
-    | `Error: Insufficient free capacity in pool` | Check available pool capacity with `sympools -sid <sid> -pool <pool_name>` and reduce device count or size accordingly. |
-    | `Error: Invalid emulation type 'FBA'` | Confirm the array supports FBA emulation; use `symcfg list -sid <sid> -detail` to verify supported device types. |
 ### Capacity Checks Before Provisioning
 
 ![Capacity Checks Before Provisioning](../../../../../assets/powermax-proc-capacity-checks-before-provisioning.svg)
@@ -787,7 +643,7 @@ Masking View Name: PROD_MV_001
     |---|---|
     | `SYMAPI Error: Storage Group '<sg-name>' does not exist` | Verify the storage group name with `symsg list -sid <sid>` and ensure it exists before creating the masking view. |
     | `SYMAPI Error: Initiator Group '<initiator-group>' not found` | Confirm the initiator group exists using `symaccess show ig -sid <sid>` and check the spelling matches exactly. |
-    | `SYMAPI Error: Port Group '<port-group>' is already in use by another masking view` | Either use a different port group or remove the existing masking view using `symaccess delete view` before reassigning the port group. |
+    | `SYMAPI Error: Port Group '<port-group>' is already in use by another masking view` | **Don't delete, remove, link, restore or force anything to clear this error.** It may be in use. Find out what uses it, then follow the [PowerMax safety steps](#before-any-powermax-change). |
 After creating the masking view, rescan the host to confirm it sees the expected LUNs:
 
 ```bash
@@ -839,56 +695,12 @@ Confirm the host sees the correct number of LUNs and paths before closing the ch
 
 SnapVX provides space-efficient point-in-time snapshots of a storage group. Snapshots can be linked to a target storage group for read/write access without affecting the source.
 
-```bash
-# Step 1 — Create a SnapVX snapshot of a storage group
-symsnap -sid <sid> -sg <sg-name> create -name <snap-name>
+!!! danger "PowerMax command removed"
+    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
+    the [PowerMax safety steps](#before-any-powermax-change)
+    and Dell's guide for your version** instead.
 
-# Step 2 — Link the snapshot to a target storage group (for access/testing)
-symsnap -sid <sid> -sg <sg-name> link \
-    -name <snap-name> \
-    -lnsg <target-sg>
-
-# Verify the snapshot exists
-symsnap list -sid <sid> -sg <sg-name>
-
-# Verify the link is established
-symsnap list -sid <sid> -sg <sg-name> -linked
-```
-
-
-```text title="Expected output"
-Symmetrix ID: 000297900001
-
-Creating snapshot...
-SnapVX Snapshot Created Successfully
-Snapshot Name: prod_backup_20240115
-Source Storage Group: sg_prod_db
-Timestamp: 01/15/2024 14:32:18
-
-Linking snapshot to target storage group...
-SnapVX Link Created Successfully
-Link Name: prod_backup_20240115
-Target Storage Group: sg_prod_db_test
-Timestamp: 01/15/2024 14:32:45
-
-Snapshot List for Storage Group: sg_prod_db
-Name                          Created              Linked  Size(GB)
-prod_backup_20240115          01/15/2024 14:32:18  Yes     256.5
-prod_backup_20240114          01/14/2024 15:10:02  No      256.5
-prod_backup_20240113          01/13/2024 16:45:33  No      256.5
-
-Linked Snapshots for Storage Group: sg_prod_db
-Name                          Target SG            Status
-prod_backup_20240115          sg_prod_db_test      Linked
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Symmetrix ID <sid> is not valid or not found` | Verify the Symmetrix ID with `symcfg list` and ensure the array is reachable via the Symmetrix management interface. |
-    | `Storage Group <sg-name> does not exist` | Confirm the storage group name with `symsg list -sid <sid>` and check for typos. |
-    | `Target Storage Group <target-sg> does not have sufficient free capacity` | Ensure the target storage group has enough unallocated capacity to accommodate the snapshot size. |
-The target SG must already exist. Linked snapshots can be used for data validation, test/dev access, or backup offload. Unlink when no longer needed: `symsnap -sid <sid> -sg <sg-name> unlink -name <snap-name> -lnsg <target-sg>`.
+**Linking a snapshot loses any data that's only on the target.** Prove that the target has no data you need, and check its hosts. Without copy mode, the target doesn't keep the snapshot's data once it's unlinked. Follow the [safety steps](#before-any-powermax-change).
 
 ## Perform SRDF Failover and Failback
 

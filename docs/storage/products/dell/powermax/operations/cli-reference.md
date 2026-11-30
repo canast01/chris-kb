@@ -12,6 +12,11 @@ Dell PowerMax (formerly VMAX) is Dell's enterprise all-flash storage platform. T
 *Applies to: PowerMax 2500 / 8500*
 </div>
 
+!!! danger "Don't use change commands from this page"
+    **This page still needs a full safety review.** Other commands here could affect data or
+    a host's access to storage. Follow the [PowerMax safety
+    steps](procedures.md#before-any-powermax-change) and Dell's guide for your version.
+
 !!! danger "Don't use SRDF commands from this page"
     **This page still needs a full safety review.** Commands in its text or tables could
     overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
@@ -131,256 +136,29 @@ SymGate_1: Running, Port 7578, Version 9.2.0.0
 
 Devices (TDEVs) are the thin volumes presented to hosts. All production volumes on PowerMax should be thin (TDEV). Create devices within storage groups so they inherit service level settings.
 
-```bash
-# List devices
-symdev list -sid <sid>
-symdev list -sid <sid> -v
-symdev list -sid <sid> -assigned              # in a masking view
-symdev list -sid <sid> -unassigned            # not presented to any host
-symdev list -sid <sid> -mapped               # mapped to hosts
-symdev list -sid <sid> -tdev                 # thin devices (should be all production)
-symdev list -sid <sid> -failed               # failed or degraded
-symdev list -sid <sid> -spare
+!!! danger "PowerMax command removed"
+    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
+    the [PowerMax safety steps](procedures.md#before-any-powermax-change)
+    and Dell's guide for your version** instead.
 
-# Device details
-symdev show <devname> -sid <sid>
-symdev show <devname> -sid <sid> -v
-symdev show <devname> -sid <sid> | grep -E "RDF|Pair State|R1|R2"
-symdev show <devname> -sid <sid> | grep "Storage Group"
-
-# Create thin devices (add directly to storage group)
-symconfigure -sid <sid> -cmd \
-    "create dev count=10, size=100GB, emulation=FBA, config=TDEV, sg=<sg_name>;" \
-    commit -noprompt
-
-# Delete a device (must be unmasked first)
-symdev -sid <sid> not_ready <devname> -noprompt
-symconfigure -sid <sid> -cmd "delete dev <devname>;" commit -noprompt
-
-# Device properties
-symdev show <devname> -sid <sid> | grep "Write Disable"
-symcfg -sid <sid> show -pool -thin -demand | grep -E "Total|Subscribed|Free"
-symdev list -sid <sid> -rdfg <rdfg_number>
-
-# Performance stats
-symstat -sid <sid> list -type dev -devn <devname>
-symstat -sid <sid> list -type dev
-symstat -sid <sid> list -type dev | sort -k4 -rn | head -20
-```
-
-
-```text title="Expected output"
-Symmetrix ID: 000296900111
-
-                                DEVICE LISTING
-                                ==============
-
-Device Name           Director   Port  Slot  Physical Device Name  Flags
-dev001                FA-1e        0     0    Not Visible           RW
-dev002                FA-1e        1     1    Not Visible           RW
-dev003                FA-2e        0     2    Not Visible           RW
-dev004                FA-2e        1     3    Not Visible           RW
-dev005                FA-3e        0     4    Not Visible           RW
-...
-10 of 2847 devices listed
-
-Device Name:  dev001
-Symmetrix ID: 000296900111
-Director:     FA-1e
-Port:         0
-Slot:         0
-Size (MB):    102400
-Emulation:    FBA
-Configuration: TDEV
-Write Disable: No
-Storage Group: prod_sg_01
-RDF Pair State: Synchronized
-R1 (Local):  dev001
-R2 (Remote): rdev001
-
-Total Capacity (MB):     2097152
-Subscribed Capacity (MB): 1835008
-Free Capacity (MB):       262144
-
-Device Name           Director   Port  Slot  Size(MB)  Emulation  Config  RDF State
-rdev001               FA-1e        0     0    102400    FBA        TDEV    Synchronized
-rdev002               FA-2e        1     1    102400    FBA        TDEV    Synchronized
-rdev003               FA-3e        0     2    102400    FBA        TDEV    Synchronized
-
-Symmetrix ID: 000296900111
-Creating 10 thin devices in storage group prod_sg_01...
-Job ID: 1234567890
-Job Status: SUCCEEDED
-10 devices created successfully
-
-Device dev001 set to Not Ready.
-Device dev001 deleted successfully.
-
-Device Name           I/O Rate(IOs)  MB/Sec  Response Time(ms)  Queue Length
-dev001                     4521.2     287.4              12.3              8
-dev002                     3847.1     245.1              14.7             12
-dev003                     2156.8     178.9              18.2             15
-dev004                     1923.4     156.3              21.5             18
-dev005                      987.2      89.4              25.1             22
-...
-Top 20 devices by I/O rate displayed
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMCLI_ERROR (5) : Could not open device file` | Verify the Symmetrix ID is correct with `symcfg list` and ensure the management server has connectivity to the array. |
-    | `SYMCLI_ERROR (26) : Device is currently in use` | Unmask the device from all masking views and storage groups before deletion using `symaccess -sid <sid> delete -name <mv_name> -type masking_view`. |
-    | `SYMCLI_ERROR (1) : Invalid command syntax` | Check that angle brackets like `<sid>` and `<devname>` are replaced with actual values and that semicolons terminate each command in `-cmd` blocks. |
 ## Storage Groups
 
 Storage Groups are the primary logical grouping in PowerMax. Every device presented to a host must be in a storage group that is part of a masking view. Storage groups can be nested — parent SGs contain child SGs.
 
-```bash
-# List and inspect
-symsg list -sid <sid>
-symsg list -sid <sid> -v
-symsg show <sg_name> -sid <sid>
-symsg show <sg_name> -sid <sid> -v
-symsg show <sg_name> -sid <sid> | grep -E "SRP|Service Level|Compression"
+!!! danger "PowerMax command removed"
+    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
+    the [PowerMax safety steps](procedures.md#before-any-powermax-change)
+    and Dell's guide for your version** instead.
 
-# Create
-symsg create <sg_name> -sid <sid> -type regular
-symsg create <sg_name> -sid <sid> -srp SRP_1 -slo Diamond   # with service level
-symsg create <parent_sg> -sid <sid> -type parent
-
-# Delete (must have no devices and no masking views)
-symsg delete <sg_name> -sid <sid>
-
-# Add and remove devices
-symsg -sid <sid> -sg <sg_name> add dev <devname>
-symsg -sid <sid> -sg <sg_name> add dev <start>:<end>         # range of devices
-symsg -sid <sid> -sg <sg_name> remove dev <devname>
-symsg -sid <sid> -sg <sg_name> addnew dev count=5 emulation=FBA size=100GB
-
-# Parent / child hierarchy
-symsg -sid <sid> -sg <parent_sg> add sg <child_sg>
-symsg -sid <sid> -sg <parent_sg> remove sg <child_sg>
-symsg show <parent_sg> -sid <sid> | grep -A 20 "Child Storage Group"
-
-# Modify
-symsg rename <old_sg> -new_sg_name <new_sg> -sid <sid>
-symsg -sid <sid> -sg <sg_name> set -slo Platinum
-symsg -sid <sid> -sg <sg_name> set -compression enabled
-```
-
-
-```text title="Expected output"
-Symmetrix ID: 000297900001
-
-Storage Group Name                                    Num Devs
------------------------------------------------------------
-prod_db_sg                                                 24
-prod_app_sg                                                18
-test_sg                                                     8
-backup_sg                                                  12
-...
-
-Storage Group Name: prod_db_sg
-SRP: SRP_1
-Service Level: Diamond
-Compression: Enabled
-Num Devices: 24
-Device Identifiers: 0001, 0002, 0003, 0004, 0005, 0006, 0007, 0008
-...
-
-Storage Group Name: prod_app_sg
-SRP: SRP_2
-Service Level: Platinum
-Compression: Disabled
-Num Devices: 18
-
-Storage Group Name: parent_prod
-Child Storage Group: prod_db_sg
-Child Storage Group: prod_app_sg
-
-Operation completed successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `The specified Storage Group <sg_name> does not exist` | Verify the storage group name matches exactly and confirm it exists with `symsg list -sid <sid>`. |
-    | `Cannot delete Storage Group <sg_name>. It contains masking views.` | Remove all masking views associated with the storage group before deletion using `symacl delete -name <mv_name> -sid <sid>`. |
-    | `The specified SRP <srp_name> is not valid for this array` | Confirm the SRP exists on the array by running `symcfg list -srp -sid <sid>` and use the correct SRP name. |
 ## Masking Views & Access
 
 A masking view binds a storage group (devices), a port group (array ports), and an initiator group (host WWNs) together — this is what makes LUNs visible to a host.
 
-```bash
-# Masking views
-symaccess list view -sid <sid>
-symaccess show view <view_name> -sid <sid>
-symaccess create view -name <view_name> -sg <sg_name> -pg <pg_name> -ig <ig_name> -sid <sid>
-symaccess delete view -name <view_name> -sid <sid>
+!!! danger "PowerMax command removed"
+    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
+    the [PowerMax safety steps](procedures.md#before-any-powermax-change)
+    and Dell's guide for your version** instead.
 
-# Initiator groups (list of host WWNs/IQNs allowed to see the devices)
-symaccess list -sid <sid> -type initiator
-symaccess show <ig_name> -sid <sid> -type initiator
-symaccess create -name <ig_name> -type initiator -sid <sid>
-symaccess delete -name <ig_name> -type initiator -sid <sid>
-symaccess -sid <sid> -name <ig_name> -type initiator add devport -wwn <wwn>
-symaccess -sid <sid> -name <ig_name> -type initiator remove devport -wwn <wwn>
-
-# Port groups (which array front-end ports to use)
-symaccess list -sid <sid> -type port
-symaccess show <pg_name> -sid <sid> -type port
-symaccess create -name <pg_name> -type port -sid <sid>
-symaccess delete -name <pg_name> -type port -sid <sid>
-symaccess -sid <sid> -name <pg_name> -type port add devport <dir>:<port>
-symaccess -sid <sid> -name <pg_name> -type port remove devport <dir>:<port>
-
-# Storage groups in access context
-symaccess list -sid <sid> -type storage
-
-# Check host connectivity
-symaccess -sid <sid> list logins -dirport <dir>:<port>
-symaccess -sid <sid> -type initiator show <ig_name> -detail
-```
-
-
-```text title="Expected output"
-Symmetrix ID: 000297900001
-
-Masking Views:
-View Name: prod_view_01
-  Storage Group: sg_prod_luns
-  Port Group: pg_fe_0_1
-  Initiator Group: ig_esx_cluster_01
-
-Initiator Groups:
-Name: ig_esx_cluster_01
-  Initiator: 50:00:14:40:5d:b2:a1:23 (esx-host-01)
-  Initiator: 50:00:14:40:5d:b2:a1:24 (esx-host-02)
-  Initiator: 50:00:14:40:5d:b2:a1:25 (esx-host-03)
-
-Port Groups:
-Name: pg_fe_0_1
-  Director:Port: 5e:0
-  Director:Port: 5e:1
-  Director:Port: 5f:0
-
-Storage Groups (Access Context):
-sg_prod_luns
-sg_backup_luns
-sg_dev_luns
-
-Host Logins on 5e:0:
-  Initiator: 50:00:14:40:5d:b2:a1:23 (esx-host-01) — Logged In
-  Initiator: 50:00:14:40:5d:b2:a1:24 (esx-host-02) — Logged In
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMAPI_C_ERRMSG_INVALID_SID` | Verify the SID is correct and the Symmetrix array is reachable via `symcfg list`. |
-    | `SYMAPI_C_ERRMSG_OBJECT_NOT_FOUND` | Confirm the view/initiator/port group name exists with `symaccess list` before attempting to show or delete it. |
-    | `SYMAPI_C_ERRMSG_DUPLICATE_NAME` | Choose a unique name for the new view/group that does not already exist in the array. |
 ## Ports & Hardware
 
 Check front-end port status and FC logins, and manage physical disks.
@@ -477,65 +255,11 @@ SRDF (Symmetrix Remote Data Facility) replicates data between PowerMax arrays.
 
 SnapVX provides near-instantaneous space-efficient snapshots of storage groups.
 
-```bash
-# List snapshots
-symsnapvx list -sid <sid>
-symsnapvx list -sid <sid> -sg <sg_name>
-symsnapvx list -sid <sid> -sg <sg_name> -snapshot_name <snap_name>
+!!! danger "PowerMax command removed"
+    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
+    the [PowerMax safety steps](procedures.md#before-any-powermax-change)
+    and Dell's guide for your version** instead.
 
-# Create a snapshot
-symsnapvx -sid <sid> snap -sg <sg_name> -name <snap_name> establish
-
-# Delete (terminate) a snapshot
-symsnapvx -sid <sid> snap -sg <sg_name> -name <snap_name> terminate
-symsnapvx -sid <sid> snap -sg <sg_name> -name <snap_name> terminate --force
-
-# Link snapshot to a target SG (expose for testing)
-symsnapvx -sid <sid> snap -sg <sg_name> -name <snap_name> link -lnsg <target_sg>
-symsnapvx -sid <sid> snap -sg <sg_name> -name <snap_name> link -lnsg <target_sg> -copy
-
-# Unlink
-symsnapvx -sid <sid> snap -sg <sg_name> -name <snap_name> unlink -lnsg <target_sg>
-
-# Restore (overwrites source — offline devices from host first)
-symsnapvx -sid <sid> snap -sg <sg_name> -name <snap_name> restore
-
-# Rename
-symsnapvx -sid <sid> snap -sg <sg_name> -name <snap_name> rename -new_name <new_snap_name>
-```
-
-
-```text title="Expected output"
-Symmetrix ID: 000297900001
-
-Snapshot Name               Source SG        Created            Size (GB)  State
-================================================================================
-prod_db_snap_20240115      prod_db_sg       01/15/2024 14:32   2048       Established
-prod_db_snap_20240114      prod_db_sg       01/14/2024 09:15   2048       Established
-hourly_backup_0600         prod_db_sg       01/15/2024 06:00   2048       Established
-
-Snapshot Name: prod_db_snap_20240115
-Source Storage Group: prod_db_sg
-Snapshot ID: 0x0001a2c4
-State: Established
-Size: 2048 GB
-Created: 01/15/2024 14:32:18
-Linked Target SGs: test_db_sg_01, test_db_sg_02
-
-Snapshot prod_db_snap_20240115 successfully established.
-Snapshot prod_db_snap_20240115 successfully terminated.
-Snapshot prod_db_snap_20240115 successfully linked to test_db_sg.
-Snapshot prod_db_snap_20240115 successfully unlinked from test_db_sg.
-Snapshot prod_db_snap_20240115 successfully restored to source.
-Snapshot prod_db_snap_20240115 successfully renamed to prod_db_snap_20240116.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Snapshot <snap_name> not found in storage group <sg_name>` | Verify the snapshot name and storage group name are correct using `symsnapvx list -sid <sid> -sg <sg_name>`. |
-    | `Error: Cannot terminate snapshot — snapshot is currently linked to target SG(s)` | Unlink the snapshot from all target storage groups using `symsnapvx -sid <sid> snap -sg <sg_name> -name <snap_name> unlink -lnsg <target_sg>` before terminating. |
-    | `Error: Restore operation failed — source devices are still mapped to host` | Offline and unmask all source devices from the host before executing the restore command. |
 ## Performance & Statistics
 
 `symstat` provides real-time performance data by storage group, device, director, or cache.

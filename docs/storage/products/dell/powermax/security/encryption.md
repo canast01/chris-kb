@@ -12,6 +12,11 @@ Encryption reference covering Overview, Data at Rest Encryption (D@RE), Data in 
 *Applies to: PowerMax 2500 / 8500*
 </div>
 
+!!! danger "Don't use change commands from this page"
+    **This page still needs a full safety review.** Other commands here could affect data or
+    a host's access to storage. Follow the [PowerMax safety
+    steps](../operations/procedures.md#before-any-powermax-change) and Dell's guide for your version.
+
 !!! danger "Don't use SRDF commands from this page"
     **This page still needs a full safety review.** Commands in its text or tables could
     overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
@@ -137,46 +142,14 @@ External KMIP (Key Management Interoperability Protocol) server integration allo
 
 ### Drive Retirement and Cryptographic Erase
 
-When retiring a failed or end-of-life drive:
+**Wiping a drive can permanently destroy data.** Have Dell Support replace and retire drives. Check the exact drive, whether the array still needs it, and your legal holds. Get the data owner's approval first.
 
-```bash
-# Initiate cryptographic erase (key destruction) on a specific physical drive
-# This is typically done via Unisphere when removing a drive from an enclosure
-# Unisphere → System → Hardware → Drive Bay → select drive → Cryptographic Erase
+!!! danger "PowerMax command removed"
+    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
+    the [PowerMax safety steps](../operations/procedures.md#before-any-powermax-change)
+    and Dell's guide for your version** instead.
 
-# Via SYMCLI (requires StorageAdmin or Administrator role):
-sympd -sid <SID> erase <pd_name> -noprompt
-
-# Verify the drive shows as erased (all data unrecoverable)
-sympd show <pd_name> -sid <SID> | grep -i "erase\|state"
-```
-
-
-```text title="Expected output"
-Cryptographic Erase initiated on physical drive DA.10B.0
-Erase Status: In Progress
-Estimated Time to Completion: 2 minutes 45 seconds
-
-Physical Drive DA.10B.0
-State: Erasing
-Erase Status: In Progress (87%)
-Last Updated: 2024-01-15 14:32:18
-Erase Completion Time: 2024-01-15 14:35:03
-
-Physical Drive DA.10B.0
-State: Erased
-Erase Status: Complete
-Data Recovery Probability: 0.00%
-Last Updated: 2024-01-15 14:35:18
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Drive DA.10B.0 is in use by RAID group RG_001` | Remove the drive from the RAID group or hot-spare pool using `symrdf` or Unisphere before initiating cryptographic erase. |
-    | `Error: Insufficient privileges. User does not have StorageAdmin role` | Request StorageAdmin or Administrator role assignment from your Unisphere security administrator. |
-    | `Error: Physical drive DA.10B.0 not found in array <SID>` | Verify the SID and drive name are correct using `sympd list -sid <SID>`. |
-After cryptographic erase, drives can be returned to Dell or disposed of via standard e-waste without additional physical destruction. Document the erase event for compliance records.
+Don't return or dispose of a drive until you have **proof that the wipe worked for that exact drive**. Follow your security team's rules.
 
 ## Data in Flight Encryption — SRDF Encryption
 

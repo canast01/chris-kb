@@ -154,45 +154,27 @@ Deletion must follow NIST SP 800-88 Rev. 1 guidelines.
 |---|---|---|---|
 | Magnetic HDD (spinning) | Overwrite (1-pass) then degauss | NIST 800-88 Clear + Purge | Use DBAN or blancco for overwrite |
 | SSD / NVMe (ATA Secure Erase) | ATA Secure Erase command | NIST 800-88 Purge | `hdparm --security-erase` or vendor tool |
-| SAN LUN (PowerMax / Pure) | Crypto-erase (if self-encrypting drive) or LUN zero-out | NIST 800-88 Purge | Use array vendor tool (PowerMax CLI, purity erase) |
+| SAN LUN | The method the vendor confirms for your exact array | Your security team's rules | **Writing zeros to a LUN doesn't prove that every copy is gone.** Check snapshots and replicas too |
 | Tape (LTO) | Degauss + physical destruction | NIST 800-88 Destroy | Third-party destruction with certificate |
 | Cloud object storage (S3, Azure Blob) | API delete + bucket crypto-key deletion (if BYOK) | CSP policy + key destruction | Confirm with CSP data destruction certificate |
 | Paper / printed records | Cross-cut shredding (DIN 66399 P-4 minimum) | GDPR Art. 5 | Witnessed shredding for Restricted data |
 
-### PowerMax — Crypto-Erase a Volume
+### PowerMax — Wipe Data Safely
 
-```bash
-# Identify volume
-symdev -sid 001 list -v | grep <volume-name>
+**Don't use the old `secure_erase` example.** It isn't in Dell's 10.5 array guide, and wiping the
+wrong volume **can't be undone**. Erasing one volume may also not be the same as destroying a
+drive's key.
 
-# Mark volume for crypto-erase (requires array admin role)
-symdev -sid 001 -dev <DeviceID> set secure_erase
+1. Check for legal holds, and get approval from the data owner and your security team.
+2. Match the **array, device ID and WWN**. Check hosts, snapshots, replication and backups,
+   and have a second person check them too.
+3. Ask Dell which method meets your rules for your exact array. Keep proof of the result.
 
-# Confirm erase completion
-symdev -sid 001 -dev <DeviceID> show | grep -i erase
-```
+!!! danger "PowerMax command removed"
+    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
+    the [PowerMax safety steps](../../../storage/products/dell/powermax/operations/procedures.md#before-any-powermax-change)
+    and Dell's guide for your version** instead.
 
-
-```text title="Expected output"
-# Identify volume
-DeviceID VolumeID Size(MB) Pool Emulation Status
-0A1B     prod-db-vol-03 2048000 POOL_SSD VMAX enabled
-0A1C     prod-db-vol-04 2048000 POOL_SSD VMAX enabled
-
-# Mark volume for crypto-erase (requires array admin role)
-(no output — command completes silently)
-
-# Confirm erase completion
-Secure_Erase_Status: IN_PROGRESS
-Secure_Erase_Percent_Complete: 87
-Secure_Erase_Estimated_Time_Remaining: 45 minutes
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `symdev: Error: Device 0A1B not found in array 001` | Verify the DeviceID exists on the specified array SID using `symdev -sid 001 list`. |
-    | `symdev: Error: Insufficient privileges for secure_erase operation` | Ensure your user account has array admin role; contact your storage administrator to grant permissions. |
 ---
 
 ## Retention Compliance Monitoring
