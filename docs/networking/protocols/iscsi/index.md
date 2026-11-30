@@ -124,9 +124,6 @@ iscsiadm -m session
 # Linux: Show session details (performance counters)
 iscsiadm -m session -P 3
 
-# Linux: Log out from all targets
-iscsiadm -m node --logoutall all
-
 # Linux: Show multipath status
 multipath -ll
 

@@ -337,7 +337,7 @@ size=2.0T features='0' hwhandler='1 alua' wp=rw
     |---|---|
     | `mpatha: sda: checker msg is "open error"` | Verify iSCSI/FC connectivity to the array and ensure the initiator can reach the target portal or fabric. |
     | `mpatha: sda: path checker timed out` | Check network latency and array responsiveness; restart multipathd with `systemctl restart multipathd` if paths remain stuck. |
-    | `mpatha (dm-0) status: faulty` | Run `multipath -f mpatha` to remove the failed device, then rescan with `echo 1 > /sys/block/sda/device/rescan` and rebuild the multipath map. |
+    | `mpatha (dm-0) status: faulty` | **Don't remove the map or rebuild it.** It may be in use. Match the disk's WWN, check every path and save the logs. Contact Pure Support. |
 3. Check the disk without writing to it:
 
    !!! danger "Don't write to a disk to test it"

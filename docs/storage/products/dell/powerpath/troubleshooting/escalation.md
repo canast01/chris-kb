@@ -354,7 +354,7 @@ c4    qla2xxx_4-0    ON     No      1834756    512000
     |---|---|
     | `powermt: command not found` | Verify PowerPath is installed with `rpm -qa | grep PowerPath` and ensure /opt/emc/powerpath/bin is in PATH. |
     | `emcp4          000296900001     Dead     0        0    Opt/Alua` | Check SAN fabric connectivity and zoning for the affected HBA port; rescan with `powermt config` after restoring the path. |
-    | `[13046.102938] qla2xxx [0000:0e:00.0]-5008: Link Down detected` | Verify SFP cable and switch port status on the fabric side, then restart the HBA driver with `modprobe -r qla2xxx && modprobe qla2xxx`. |
+    | `[13046.102938] qla2xxx [0000:0e:00.0]-5008: Link Down detected` | Check the cable, SFP and switch port. Check that the other paths work. **Don't reload the adapter driver on a live host.** It could disconnect every adapter that uses it. Contact Support. |
 ---
 
 ## Support SLA Reference

@@ -550,40 +550,21 @@ Replication Status: Normal
 
 ## Validate Host Connectivity
 
-1. From the host, run an HBA scan to discover new FC targets:
+1. Add the new storage using the **operating system vendor's steps** for your exact version:
 
-```bash
-# Linux (using sysfs rescan)
-echo "1" > /sys/class/fc_host/host<N>/issue_lip
-rescan-scsi-bus.sh
-```
+    !!! danger "Don't reset adapters to find storage or fix lost paths"
+        Red Hat says an LIP (`issue_lip`) is **essentially a bus reset that adds and removes
+        devices**. If you reset every adapter, **the host could lose all its storage**. The
+        command can also finish **before the scan does**. It can be needed for a **new** Fibre
+        Channel target. Only use it with the vendor's steps and approval. See [Red Hat's RHEL 7
+        guide](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/7/html/storage_administration_guide/scanning-storage-interconnects), and the guide for your version.
 
+    - First, check every path to the storage that's **already in use**.
+    - Check the new disk's WWN, size, zoning and masking.
+    - Don't scan for storage if the server is short of memory.
+    - Get approval, because some scan options reset links or **remove disks**.
+    - Afterwards, check the logs, and **every old and new path**.
 
-```text title="Expected output"
-Scanning for new FC targets on host0...
-Scanning for SCSI bus 0 (/sys/class/scsi_host/host0)...
- Scanning for device 0 0 0 0...
- Scanning for device 0 0 1 0...
- Scanning for device 0 0 2 0...
- Scanning for device 0 0 3 0...
- Scanning for device 0 0 4 0...
- Scanning for device 0 0 5 0...
- Scanning for device 0 0 6 0...
- Scanning for device 0 0 7 0...
- Scanning for device 0 0 8 0...
- Scanning for device 0 0 9 0...
-Scanning for device 0 1 0 0...
-Scanning for device 0 2 0 0...
-Scanning for device 0 3 0 0...
-New devices found: /dev/sdb, /dev/sdc, /dev/sdd
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `bash: /sys/class/fc_host/host<N>/issue_lip: No such file or directory` | Replace `<N>` with the actual host number (e.g., `host0`, `host1`) by checking `ls /sys/class/fc_host/`. |
-    | `command not found: rescan-scsi-bus.sh` | Install the `sg3-utils` package (`apt-get install sg3-utils` or `yum install sg3-utils`) to provide the rescan script. |
-    | `Permission denied` | Run the commands with `sudo` or as the root user since sysfs writes and SCSI rescans require elevated privileges. |
 2. Verify the device is visible:
 
 ```bash

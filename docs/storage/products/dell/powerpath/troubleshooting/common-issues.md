@@ -202,55 +202,24 @@ If paths remain dead after `powermt restore`:
 
 **Immediate actions:**
 
-```bash
-# 1. Confirm the device state
-powermt display dev=<pseudo-device>
+!!! danger "Don't reset adapters to find storage or fix lost paths"
+    Red Hat says an LIP (`issue_lip`) is **essentially a bus reset that adds and removes
+    devices**. If you reset every adapter, **the host could lose all its storage**. The
+    command can also finish **before the scan does**. It can be needed for a **new** Fibre
+    Channel target. Only use it with the vendor's steps and approval. See [Red Hat's RHEL 7
+    guide](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/7/html/storage_administration_guide/scanning-storage-interconnects), and the guide for your version.
 
-# 2. Attempt restore immediately
-powermt restore
+1. **The apps have already lost this storage.** Tell the incident lead, app owners, and SAN
+   and storage teams. Contact Dell Support.
+2. Find out if other disks or hosts are affected. **Those disks may still work through the
+   same adapters**, so a reset could make things worse.
+3. Save the host, PowerPath, switch and array logs. Find out what changed and when.
+4. Match the disk's WWN. Don't format, repair or write to it, and don't move it to another
+   host. **The data may still be there.**
+5. With the SAN and storage teams, check the causes below **without changing them**.
+6. Follow Dell's steps for your exact version, with approval. Before you restart an app,
+   have its owner check the data.
 
-# 3. If no recovery, check array-side LUN masking
-# (Verify at the array console that the LUN is still masked to this host)
-
-# 4. Check HBA port logins — trigger a LIP to force fabric re-login
-echo "1" > /sys/class/fc_host/host0/issue_lip
-echo "1" > /sys/class/fc_host/host1/issue_lip
-
-# 5. After LIP, rescan for devices
-powermt config
-
-# 6. Attempt restore again
-powermt restore
-```
-
-
-```text title="Expected output"
-Pseudo-device symmetrix0:
-    Symmetrix ID: 000123456789ABCD
-    Logical device name: /dev/mapper/mpatha
-    state: alive; policy: SymmOpt; priority: 0
-    ------ Host ------  - Stor -  -- I/O Path Optimization --
-    ###  HW   :  SP  Dir  Port  Lun  Capability  Enabled  Algo
-    0    FA-1E : SP A  2a   0    0    Optimize   Yes      LBA
-    1    FA-1F : SP B  2b   0    0    Optimize   Yes      LBA
-    2    FA-2E : SP A  2c   0    0    Optimize   Yes      LBA
-    3    FA-2F : SP B  2d   0    0    Optimize   Yes      LBA
-
-(no output — command completes silently)
-
-Scanning for new devices...
-Discovered 1 new device(s)
-Rescanning existing devices...
-Updating PowerPath configuration...
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `powermt: Command not found` | Verify PowerPath is installed with `rpm -qa | grep EMCpower` and ensure `/opt/emc/powerpath/bin` is in your PATH. |
-    | `Cannot open /sys/class/fc_host/host0/issue_lip: No such file or directory` | Confirm the HBA driver is loaded with `lsmod | grep qla2xxx` and verify the correct host number using `ls /sys/class/fc_host/`. |
-    | `powermt restore: No devices to restore` | Check that devices are actually in a failed state with `powermt display` and verify array-side LUN masking is still active before attempting restore. |
 Check these causes in order:
 - **Array-side**: LUN masking removed, or storage view/masking view deleted accidentally
 - **Fabric-side**: Zoning change removed this initiator from the zone set; switch port offline

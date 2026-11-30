@@ -148,64 +148,25 @@ memberIndex:	0x00000001
 
 **Resolution:**
 
-```bash
-# 1. Run powermt restore to force immediate path retry
-powermt restore
+!!! danger "Don't reset adapters to find storage or fix lost paths"
+    Red Hat says an LIP (`issue_lip`) is **essentially a bus reset that adds and removes
+    devices**. If you reset every adapter, **the host could lose all its storage**. The
+    command can also finish **before the scan does**. It can be needed for a **new** Fibre
+    Channel target. Only use it with the vendor's steps and approval. See [Red Hat's RHEL 7
+    guide](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/7/html/storage_administration_guide/scanning-storage-interconnects), and the guide for your version.
 
-# 2. Wait 30 seconds and check
-powermt display dev=all | grep dead
+1. Check each affected disk, its WWN and **every** path on the host. Find out which paths
+   **still work**. An empty result isn't healthy, because the command may have failed.
+2. Save the host, PowerPath and switch logs. Compare the times with the SAN work.
+3. With the SAN and storage teams, check one failed path **all the way through**: the
+   adapter, cable, switch ports, zoning, array port, login and masking. **Don't change a
+   working path.**
+4. Check the steps in Dell's PowerPath guide for your exact version. Get approval before
+   you change or restore anything.
+5. Work on **one path at a time**. Before you start, make sure the host and its apps can run
+   on the paths that are left. **Stop if another path fails.**
+6. Check every path and app before you move to the next one.
 
-# 3. If paths still dead, trigger a SAN HBA rescan to refresh fabric login
-echo "1" > /sys/class/fc_host/host0/issue_lip
-echo "1" > /sys/class/fc_host/host1/issue_lip
-
-# 4. Run powermt config to pick up any newly visible paths
-powermt config
-
-# 5. Run powermt restore again
-powermt restore
-
-# 6. Verify path count per device
-powermt display dev=all
-```
-
-
-```text title="Expected output"
-Restoring all paths...
-Restore complete.
-
-dead
-dead
-
-(no output — command completes silently)
-(no output — command completes silently)
-
-Restoring all paths...
-Restore complete.
-
-Symmetrix ID: 000123456789ABCD
-Logical device name: /dev/mapper/mpatha
-state=alive; policy=SymmOpt; priority=50; queued-IOs=0
------------- Host ------------------- Dev ---------- State ----------
-host0 c0t0d0s0 alive alive alive alive
-host1 c1t0d0s0 alive alive alive alive
-host0 c0t1d0s0 alive alive alive alive
-host1 c1t1d0s0 alive alive alive alive
------------- Host ------------------- Dev ---------- State ----------
-host0 c0t2d0s0 alive alive alive alive
-host1 c1t2d0s0 alive alive alive alive
-host0 c0t3d0s0 alive alive alive alive
-host1 c1t3d0s0 alive alive alive alive
-
-Total paths: 8, Dead paths: 0
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `powermt: command not found` | Install EMC PowerPath package (e.g., `apt-get install emc-powerpath` or equivalent for your distribution) and ensure the PowerPath daemon is running with `systemctl start powerpath`. |
-    | `No such file or directory: /sys/class/fc_host/host0/issue_lip` | Verify HBA is present and loaded with `lspci | grep -i fibre` and check actual host numbers with `ls /sys/class/fc_host/` before issuing LIP commands. |
-    | `dead` still appears after restore and LIP | Check SAN fabric connectivity and zoning with `fcstat` or vendor tools, and verify HBA firmware is current before attempting further recovery steps. |
 If paths still do not recover after the above steps, escalate to the SAN team to confirm the switch port and array FA port are fully online and zoned correctly.
 
 ---

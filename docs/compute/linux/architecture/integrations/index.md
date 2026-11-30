@@ -305,9 +305,7 @@ multipath -ll  # verbose
 # Check path states
 multipath -v3 2>&1 | grep -E "checker|faulty|active"
 
-# Flush and reload multipath map
-multipath -F
-multipath -r
+# Don't flush or reload maps on a live host. Follow your vendor's steps.
 ```
 
 

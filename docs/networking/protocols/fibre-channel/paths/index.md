@@ -89,7 +89,7 @@ blacklist {
     | Error | Fix |
     |---|---|
     | `multipath: command not found` | Install device-mapper-multipath package with `yum install device-mapper-multipath` or `apt install multipath-tools`. |
-    | `device-mapper: reload ioctl failed: Device or resource busy` | Ensure no processes are accessing the multipath devices and try `multipath -F` to flush before reload. |
+    | `device-mapper: reload ioctl failed: Device or resource busy` | **The storage may still be in use. Don't flush its maps.** Check its mounts, volumes, cluster, apps and every path. Save the logs and contact Support. |
     | `parse error in /etc/multipath.conf line 42` | Check multipath.conf syntax with `multipath -t` to identify and fix configuration errors. |
 ### ESXi
 
