@@ -710,6 +710,15 @@ network ping -lif cluster_mgmt -destination 10.10.1.53
 
 ### LUN Connectivity Test
 
+!!! danger "Don't write to a disk to test it"
+    `dd` can overwrite live data, including the partition table and file system. Don't use
+    the old write test. It named **`/dev/sdb`**, which may be a disk you already use.
+
+Match the disk's **WWN and size** with the array. Check that **every expected path** works,
+then check the host and array logs. Only test performance on an approved test volume **with
+no data you need**. If the old test was run, **stop using that disk**, don't repair or
+format it, and contact its owner and Support.
+
 From a Linux host that has been logged into the iSCSI LUN:
 
 ```bash
@@ -721,9 +730,6 @@ iscsiadm -m node -T iqn.1992-08.com.netapp:sn.xxxxxx -p 10.10.20.10 --login
 
 # Verify block device appears:
 lsblk | grep sd
-
-# Run a basic write test:
-dd if=/dev/zero of=/dev/sdb bs=1M count=100 oflag=direct
 ```
 
 
@@ -735,9 +741,6 @@ Login to [iface: default, target: iqn.1992-08.com.netapp:sn.a1b2c3d4e5f6, portal
 sda                 8:0    0 100G  0 disk 
 sdb                 8:16   0 500G  0 disk 
 sdc                 8:32   0 500G  0 disk 
-100+0 records in
-100+0 records out
-104857600 bytes (105 MB, 100 MiB) copied, 2.847 s, 36.8 MB/s
 ```
 
 !!! warning "Common errors"
@@ -745,7 +748,6 @@ sdc                 8:32   0 500G  0 disk
     |---|---|
     | `iscsiadm: No records found` | Verify the NetApp iSCSI service is running on 10.10.20.10 and the portal IP is correct. |
     | `iscsiadm: Cannot login to portal` | Check network connectivity to the target portal and ensure iSCSI initiator name is registered on the NetApp array. |
-    | `dd: failed to open '/dev/sdb': No such file or device` | Confirm the iSCSI login succeeded and the block device appeared with `lsblk` before attempting the write test. |
 ### NFS Mount Test
 
 From a Linux host:

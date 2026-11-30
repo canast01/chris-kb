@@ -338,29 +338,17 @@ size=2.0T features='0' hwhandler='1 alua' wp=rw
     | `mpatha: sda: checker msg is "open error"` | Verify iSCSI/FC connectivity to the array and ensure the initiator can reach the target portal or fabric. |
     | `mpatha: sda: path checker timed out` | Check network latency and array responsiveness; restart multipathd with `systemctl restart multipathd` if paths remain stuck. |
     | `mpatha (dm-0) status: faulty` | Run `multipath -f mpatha` to remove the failed device, then rescan with `echo 1 > /sys/block/sda/device/rescan` and rebuild the multipath map. |
-3. Run a write/read I/O test:
+3. Check the disk without writing to it:
 
-```bash
-dd if=/dev/zero of=/dev/mapper/<pure_mpath_dev> bs=1M count=2048 oflag=direct
-dd if=/dev/mapper/<pure_mpath_dev> of=/dev/null bs=1M count=2048 iflag=direct
-```
+   !!! danger "Don't write to a disk to test it"
+       `dd` can overwrite live data, including the partition table and file system. Don't
+       use the old write test.
 
+   Match the disk's **WWN and size** with the array. Check that **every expected path**
+   works, then check the host and array logs. Only test performance on an approved test
+   volume **with no data you need**. If the old test was run, **stop using that disk**,
+   don't repair or format it, and contact its owner and Support.
 
-```text title="Expected output"
-2048+0 records in
-2048+0 records out
-2147483648 bytes (2.1 GB, 2.0 GiB) copied, 8.342 s, 257 MB/s
-2048+0 records in
-2048+0 records out
-2147483648 bytes (2.1 GB, 2.0 GiB) copied, 7.156 s, 300 MB/s
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `dd: opening '/dev/mapper/<pure_mpath_dev>': No such file or directory` | Verify the multipath device exists with `multipath -ll` and confirm the Pure FlashArray LUN is properly mapped and the multipathd daemon is running. |
-    | `dd: writing to '/dev/mapper/<pure_mpath_dev>': Read-only file system` | Check device permissions with `ls -l /dev/mapper/<pure_mpath_dev>` and ensure the device is not write-protected; run `blockdev --setrw /dev/mapper/<pure_mpath_dev>` if needed. |
-    | `dd: error writing '/dev/mapper/<pure_mpath_dev>': No space left on device` | Reduce the count parameter (e.g., `count=1024`) or verify the LUN size matches expectations with `lsblk` or `fdisk -l`. |
 4. Check no errors in `/var/log/messages` or the multipath log.
 5. Verify the protection group snapshot schedule is running: navigate to **Storage > Snapshots** and confirm hourly snapshots are being created.
 6. In Pure1, confirm the array shows as **Connected** and no critical alerts are active.

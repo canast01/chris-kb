@@ -148,6 +148,14 @@ lost+found/
     | `veeamconfig: command not found` | Ensure Veeam Agent for Linux is installed and the veeamconfig binary is in your PATH, or use the full path `/opt/veeam/bin/veeamconfig`. |
     | `Error: Restore point 'rp-20250115-093045' is already mounted` | Unmount the restore point using `veeamconfig recoverypoints umount --restorePointId rp-20250115-093045` before attempting to mount it again. |
     | `Permission denied: /tmp/veeam/<uuid>/var/www/html/config.php` | Run the cp command with sudo or ensure the user has read permissions on the mounted restore point directory. |
+
+!!! danger "This erases the whole target disk"
+    Choosing the wrong disk can **wipe the computer**. Check disk names, sizes and serial
+    numbers before and after you plug in the USB drive. Make sure it's the right drive, not
+    mounted, and has no data you need. Have a second person check it. **If you're not sure,
+    stop.** Never guess what to put in place of `/dev/sdX`. Device names can change, so check
+    again just before you run the command.
+
 ```bash
 # Create Veeam Recovery Media (run on a working system)
 # Requires veeam-nosnap package

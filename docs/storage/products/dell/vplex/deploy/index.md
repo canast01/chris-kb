@@ -600,27 +600,17 @@ Operational state: "online", Rebuild status: "done"
 2. Test Metro failover — disconnect the ICL link (simulate a site outage) and confirm the surviving cluster promotes to primary and hosts retain access.
 3. Reconnect the ICL and confirm the distributed device resynchronizes automatically.
 
-**Host I/O validation:**
+**Check host access without writing:**
 
-```bash
-# From a host with the virtual volume mounted:
-dd if=/dev/zero of=/dev/mapper/<vplex_mpath_dev> bs=1M count=2048 oflag=direct
-# No errors should occur
-```
+!!! danger "Don't write to a disk to test it"
+    `dd` can overwrite live data, including the partition table and file system. Don't use
+    the old write test. It was written for a volume that was **mounted and in use**.
 
+Match the disk's **WWN and size** with the array. Check that **every expected path** works,
+then check the host and array logs. Only test performance on an approved test volume **with
+no data you need**. If the old test was run, **stop using that disk**, don't repair or
+format it, and contact its owner and Support.
 
-```text title="Expected output"
-2048+0 records in
-2048+0 records out
-2147483648 bytes (2.1 GB, 2.0 GiB) copied, 8.342 s, 257 MB/s
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `dd: opening '/dev/mapper/<vplex_mpath_dev>': No such file or directory` | Replace `<vplex_mpath_dev>` with the actual multipath device name from `multipath -ll` output. |
-    | `dd: writing to '/dev/mapper/<vplex_mpath_dev>': Read-only file system` | Verify the VPLEX virtual volume is not in read-only mode and check array-side access permissions. |
-    | `dd: writing to '/dev/mapper/<vplex_mpath_dev>': Permission denied` | Run the command with `sudo` or as root user. |
 4. Verify the VPLEX Management Console shows no active alerts under **Health Monitor > System Alerts**.
 
 ---

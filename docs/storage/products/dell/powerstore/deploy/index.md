@@ -298,25 +298,17 @@ size=4.0T features='1 queue_if_no_path' hwhandler='1 alua' wp=rw
     | `multipath: command not found` | Install device-mapper-multipath package with `yum install device-mapper-multipath` or `apt-get install multipath-tools`. |
     | `the following paths have not been initialized: sda sdb sdc sdd` | Run `multipath -v3` to initialize paths, then verify FC fabric connectivity and zoning rules allow host-to-array communication. |
     | `mpatha: all paths are down` | Check FC switch port status, verify array LUNs are exported to the host's WWN, and confirm ALUA is enabled on the PowerStore array. |
-3. Run a quick I/O test to confirm no errors:
+3. Check the disk without writing to it:
 
-```bash
-dd if=/dev/zero of=/dev/mapper/<mpath_dev> bs=1M count=512 oflag=direct
-```
+   !!! danger "Don't write to a disk to test it"
+       `dd` can overwrite live data, including the partition table and file system. Don't
+       use the old write test.
 
+   Match the disk's **WWN and size** with the array. Check that **every expected path**
+   works, then check the host and array logs. Only test performance on an approved test
+   volume **with no data you need**. If the old test was run, **stop using that disk**,
+   don't repair or format it, and contact its owner and Support.
 
-```text title="Expected output"
-512+0 records in
-512+0 records out
-536870912 bytes (537 MB, 512 MiB) copied, 2.847 s, 189 MB/s
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `dd: opening '/dev/mapper/<mpath_dev>': No such file or block device` | Verify the multipath device exists with `multipath -ll` and substitute the actual device name (e.g., `mpatha`). |
-    | `dd: writing to '/dev/mapper/<mpath_dev>': Read-only file system` | Ensure the device is not write-protected; check with `blockdev --getro /dev/mapper/<mpath_dev>` and disable read-only mode if needed. |
-    | `dd: opening '/dev/mapper/<mpath_dev>': Permission denied` | Run the command with `sudo` or as root user. |
 4. Check PowerStore Manager **Monitoring > Performance** — latency should be sub-millisecond for NVMe-based appliances at low queue depth.
 5. Confirm no active alerts under **Monitoring > Alerts**.
 

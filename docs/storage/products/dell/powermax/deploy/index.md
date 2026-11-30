@@ -664,25 +664,17 @@ size=2.0T features='1 queue_if_no_path' hwhandler='1 alua' wp=rw
     | `multipath: command not found` | Install device-mapper-multipath with `apt-get install multipath-tools` or `yum install device-mapper-multipath`. |
 3. Confirm the multipath device has the expected number of paths (typically 4 or 8 for dual-fabric, multi-port configurations).
 4. From Unisphere, navigate to **Storage > Masking Views** and confirm the host's initiator WWNs appear as logged-in under the masking view.
-5. Run a write/read I/O test to confirm no errors:
+5. Check the disk without writing to it:
 
-```bash
-dd if=/dev/zero of=/dev/mapper/<mpath_device> bs=1M count=1024 oflag=direct
-dd if=/dev/mapper/<mpath_device> of=/dev/null bs=1M count=1024 iflag=direct
-```
+   !!! danger "Don't write to a disk to test it"
+       `dd` can overwrite live data, including the partition table and file system. Don't
+       use the old write test.
 
+   Match the disk's **WWN and size** with the array. Check that **every expected path**
+   works, then check the host and array logs. Only test performance on an approved test
+   volume **with no data you need**. If the old test was run, **stop using that disk**,
+   don't repair or format it, and contact its owner and Support.
 
-```text title="Expected output"
-1073741824 bytes (1.0 GB, 1024 MiB) copied, 2.847 s, 360 MB/s
-1073741824 bytes (1.0 GB, 1024 MiB) copied, 1.923 s, 534 MB/s
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `dd: failed to open '/dev/mapper/<mpath_device>': No such file or directory` | Verify the multipath device exists with `multipath -ll` and replace `<mpath_device>` with the actual device name (e.g., `mpatha`). |
-    | `dd: opening '/dev/mapper/<mpath_device>': Permission denied` | Run the commands with `sudo` or as root, since direct device access requires elevated privileges. |
-    | `dd: error writing '/dev/mapper/<mpath_device>': Input/output error` | Check device health with `multipath -ll` and `smartctl` to identify failing paths or hardware issues. |
 6. Verify no I/O errors in `/var/log/messages` and no SCSI sense codes reported against the PowerMax in Unisphere alerts.
 
 ---

@@ -61,15 +61,20 @@ System Firmware: 2.14.2 → 2.15.1 [██████████████�
     | `racadm: ERROR: DRAC IP <192.168.1.100> is not reachable` | Verify iDRAC network connectivity and ensure the IP address is correct with `ping <drac-ip>`. |
     | `hponcfg: ERROR: Unable to locate iLO interface` | Confirm HPE iLO is enabled in BIOS and accessible via the management network interface. |
     | `fwupdmgr: No devices found that support firmware updates` | Install the appropriate firmware plugin package (e.g., `fwupd-plugin-dell` or `fwupd-plugin-hpe`) for your hardware vendor. |
-```bash
-# Secure erase a drive (ATA)
-hdparm -I /dev/sda | grep -i "security"  # check if security-erase supported
-hdparm --security-set-pass Erase /dev/sda
-hdparm --security-erase Erase /dev/sda
+!!! danger "Erasing a disk can't be undone"
+    There are **no erase commands to copy here**. The old ones named `/dev/sda`, which is
+    often the computer's **main disk**. If they were run on the wrong disk, stop using that
+    system and contact the data owner straight away.
 
-# shred overwrite (for drives without ATA secure erase)
-shred -vzn 3 /dev/sda  # 3-pass overwrite + verify
-```
+1. Check that its data isn't needed, including for backups, legal holds or investigations.
+   Make sure anything that must be kept can be restored.
+2. Match the asset tag, model and **serial number** with the approved disposal record. Have
+   the owner and a second person check them. **A device name isn't enough.**
+3. If you can, move the disk to an approved erase station with **no other data disks**.
+4. Use an approved method for that **exact type of disk**. Overwriting may not erase
+   everything on an SSD, so follow the maker's instructions and your security rules.
+5. Check the result and keep the erase or destruction record. If it fails, keep the disk
+   secure and follow your destruction process.
 
 ```d2
 direction: down

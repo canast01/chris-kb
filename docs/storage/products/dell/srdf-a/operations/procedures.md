@@ -121,12 +121,21 @@ validateApp -> failback
 
 ![Post-Failover Steps](../../../../../assets/srdf-a-proc-post-failover-steps.svg)
 
+!!! danger "Don't write to a disk to test it"
+    `dd` can overwrite live data, including the partition table and file system. Don't use
+    the old write test. After a failover, **R2 may be your only good copy**.
+
+Match the disk's **WWN and size** with the array. Check that **every expected path** works,
+then check the host and array logs. Only test performance on an approved test volume **with
+no data you need**. If the old test was run, **stop using that disk**, don't repair or
+format it, and contact its owner and Support.
+
+Check that hosts **can't write to R1**. Use Dell's guide to check R2's state, then have the
+app owners check their data using the app's normal checks.
+
 ```bash
 # Verify R2 devices are Failed Over and accessible
 symrdf -g 20 -type A query
-
-# Confirm write access on R2 (run from DR host)
-dd if=/dev/zero of=/dev/sdX bs=1M count=10 oflag=direct
 
 # Confirm no unexpected devices still in Consistent/Transmitting
 symrdf -g 20 -type A query | grep -v "Failed Over"
@@ -142,10 +151,6 @@ R2 Devices Status:
   SymDev_004       Write Disabled   Failed Over      OK
   SymDev_005       Write Disabled   Failed Over      OK
 
-10+0 records in
-10+0 records out
-10485760 bytes (10 MB, 10 MiB) copied, 0.847234 s, 12.4 MB/s
-
 R2 Devices Status:
   Device Name       R1 Status        R2 Status        Link Status
   (no devices in Consistent or Transmitting state)
@@ -154,7 +159,6 @@ R2 Devices Status:
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `dd: failed to open '/dev/sdX': No such file or directory` | Replace `/dev/sdX` with the actual device name (e.g., `/dev/sdb1`) discovered via `lsblk` or `fdisk -l` on the DR host. |
     | `SYMAPI_C_DEVICE_NOT_FOUND: Device group 20 not found` | Verify the device group number with `symcfg list -g` and use the correct group ID in the `-g` parameter. |
     | `Permission denied` | Run the commands with `sudo` or ensure the user has appropriate Symmetrix administrator privileges via `symacl` configuration. |
 ### Failback and Replication Restoration
