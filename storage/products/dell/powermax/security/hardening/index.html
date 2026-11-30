@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerMax — Hardening", "url": "https://chrisanastasiadis.com/storage/products/dell/powermax/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Hardening reference covering Overview, Unisphere Hardening, Solutions Enabler Hardening, Host Connectivity Hardening, SupportAssist and Remote Access...", "dateModified": "2026-11-26", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerMax — Hardening", "url": "https://chrisanastasiadis.com/storage/products/dell/powermax/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Hardening reference covering Overview, Unisphere Hardening, Solutions Enabler Hardening, Host Connectivity Hardening, SupportAssist and Remote Access...", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -9235,6 +9235,13 @@ Hardening reference covering Overview, Unisphere Hardening, Solutions Enabler Ha
 
 *Applies to: PowerMax 2500 / 8500*
 </div>
+
+<div class="admonition danger">
+<p class="admonition-title">Don't use change commands from this page</p>
+<p><strong>This page still needs a full safety review.</strong> Other commands here could affect data or
+a host's access to storage. Follow the <a href="../../operations/procedures/#before-any-powermax-change">PowerMax safety
+steps</a> and Dell's guide for your version.</p>
+</div>
 <p><img alt="PowerMax — Hardening" src="../../../../../../assets/storage-dell-powermax-security-hardening.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9811,63 +9818,19 @@ Hardening reference covering Overview, Unisphere Hardening, Solutions Enabler Ha
 </div>
 <h3 id="unused-object-cleanup">Unused Object Cleanup<a class="headerlink" href="#unused-object-cleanup" title="Permanent link">&para;</a></h3>
 <p>Regularly remove stale masking views, initiator groups, and port groups from decommissioned hosts:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Find masking views with no current host logins (potential orphans)</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="c1"># Step 1: Get all initiator groups referenced in masking views</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>symaccess<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>view<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'NR&gt;2 {print $2}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-u<span class="w"> </span>&gt;<span class="w"> </span>/tmp/igs_in_mvs.txt
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="c1"># Step 2: Get all initiator groups that have active host logins</span>
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>list<span class="w"> </span>logins<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $4}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-u<span class="w"> </span>&gt;<span class="w"> </span>/tmp/igs_with_logins.txt
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="c1"># Step 3: Find IGs in masking views but with no active logins</span>
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>diff<span class="w"> </span>/tmp/igs_with_logins.txt<span class="w"> </span>/tmp/igs_in_mvs.txt<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"^&gt;"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $2}'</span>
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="c1"># Review each result — these are IGs (and their masking views) with no current fabric logins</span>
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>
-<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a><span class="c1"># Remove stale masking view after confirming host is decommissioned</span>
-<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a>symaccess<span class="w"> </span>delete<span class="w"> </span>view<span class="w"> </span>&lt;stale_mv_name&gt;<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;
-<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>symaccess<span class="w"> </span>delete<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-name<span class="w"> </span>&lt;stale_ig_name&gt;<span class="w"> </span>-type<span class="w"> </span>initiator
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>symaccess list -sid 000123456789 view | awk 'NR&gt;2 {print $2}' | sort -u &gt; /tmp/igs_in_mvs.txt
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>symaccess -sid 000123456789 list logins | awk '{print $4}' | sort -u &gt; /tmp/igs_with_logins.txt
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>IG_prod_web_01
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>IG_legacy_db_02
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>IG_test_app_03
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>symaccess delete view MV_legacy_db_02_prod -sid 000123456789
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>Masking view MV_legacy_db_02_prod deleted successfully.
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>symaccess delete -sid 000123456789 -name IG_legacy_db_02 -type initiator
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>Initiator group IG_legacy_db_02 deleted successfully.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>symaccess: Command not found</code></td>
-<td>Ensure the PowerMax CLI tools are installed and the <code>$PATH</code> includes the Symantec/Dell EMC bin directory (typically <code>/opt/emc/SYMCLI/bin</code>).</td>
-</tr>
-<tr>
-<td><code>Error: Masking view MV_legacy_db_02_prod is still in use by active host connections</code></td>
-<td>Verify the host is truly decommissioned by checking fabric logins with <code>symaccess list logins -sid &lt;SID&gt;</code> before deletion.</td>
-</tr>
-<tr>
-<td><code>Error: Initiator group IG_legacy_db_02 not found</code></td>
-<td>Confirm the exact initiator group name using <code>symaccess list -sid &lt;SID&gt; -name IG_legacy_db_02 -type initiator</code> before attempting deletion.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">PowerMax command removed</p>
+<p>It could delete, overwrite or wipe data, or stop a host from reaching its storage. <strong>Use
+the <a href="../../operations/procedures/#before-any-powermax-change">PowerMax safety steps</a>
+and Dell's guide for your version</strong> instead.</p>
 </div>
 <h2 id="supportassist-and-remote-access-hardening">SupportAssist and Remote Access Hardening<a class="headerlink" href="#supportassist-and-remote-access-hardening" title="Permanent link">&para;</a></h2>
 <p>SupportAssist enables Dell to proactively monitor the array and create automated service requests for hardware faults. It also enables remote support sessions.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Verify SupportAssist configuration</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="c1"># Unisphere → Connectivity → SupportAssist</span>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="c1"># - Ensure the proxy server is configured (do not allow direct internet access)</span>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="c1"># - Enable Connect Home: Yes (for proactive monitoring)</span>
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="c1"># - Restrict accepted connection types: Dell Support only (no third-party remote access)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Verify SupportAssist configuration</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="c1"># Unisphere → Connectivity → SupportAssist</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="c1"># - Ensure the proxy server is configured (do not allow direct internet access)</span>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># - Enable Connect Home: Yes (for proactive monitoring)</span>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="c1"># - Restrict accepted connection types: Dell Support only (no third-party remote access)</span>
 </code></pre></div>
 <table>
 <thead>
@@ -10091,7 +10054,7 @@ Hardening reference covering Overview, Unisphere Hardening, Solutions Enabler Ha
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 26, 2026 00:54:42 UTC"><span class="timeago" datetime="2026-11-26T00:54:42+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 26, 2026 00:54:42 UTC">2026-11-26</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 10:08:44 UTC"><span class="timeago" datetime="2026-11-30T10:08:44+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 10:08:44 UTC">2026-11-30</span>
   </span>
 
     

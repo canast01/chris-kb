@@ -9196,6 +9196,13 @@ Access Control reference covering Overview, Unisphere Role-Based Access Control 
 
 *Applies to: PowerMax 2500 / 8500*
 </div>
+
+<div class="admonition danger">
+<p class="admonition-title">Don't use change commands from this page</p>
+<p><strong>This page still needs a full safety review.</strong> Other commands here could affect data or
+a host's access to storage. Follow the <a href="../../operations/procedures/#before-any-powermax-change">PowerMax safety
+steps</a> and Dell's guide for your version.</p>
+</div>
 <p><img alt="PowerMax — Access Control" src="../../../../../../assets/storage-dell-powermax-security-access-control.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9686,7 +9693,7 @@ are in use.</p>
 <tbody>
 <tr>
 <td><code>Error: Initiator group rac01_IG already exists</code></td>
-<td>Delete the existing initiator group with <code>symaccess delete -sid &lt;SID&gt; -name rac01_IG -type initiator</code> before recreating it.</td>
+<td><strong>Don't delete, remove, link, restore or force anything to clear this error.</strong> It may be in use. Find out what uses it, then follow the <a href="../../operations/procedures/#before-any-powermax-change">PowerMax safety steps</a>.</td>
 </tr>
 <tr>
 <td><code>Error: WWN 50:00:14:40:5a:2c:d1:e0 is already assigned to another initiator group</code></td>
@@ -9694,7 +9701,7 @@ are in use.</p>
 </tr>
 <tr>
 <td><code>Error: Masking view ORACLE_RAC_MV already exists</code></td>
-<td>Delete the existing masking view with <code>symaccess delete view -sid &lt;SID&gt; -name ORACLE_RAC_MV</code> before recreating it.</td>
+<td><strong>Don't delete, remove, link, restore or force anything to clear this error.</strong> It may be in use. Find out what uses it, then follow the <a href="../../operations/procedures/#before-any-powermax-change">PowerMax safety steps</a>.</td>
 </tr>
 </tbody>
 </table>
@@ -9801,127 +9808,70 @@ are in use.</p>
 </table>
 </div>
 <h3 id="removing-access">Removing Access<a class="headerlink" href="#removing-access" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Remove a device from a storage group (removes from masking view implicitly)</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>symsg<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-sg<span class="w"> </span>&lt;sg_name&gt;<span class="w"> </span>remove<span class="w"> </span>dev<span class="w"> </span>&lt;devname&gt;
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Remove a host WWN from an initiator group (revokes all access for that HBA)</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-name<span class="w"> </span>&lt;ig_name&gt;<span class="w"> </span>-type<span class="w"> </span>initiator<span class="w"> </span>remove<span class="w"> </span>-wwn<span class="w"> </span>&lt;wwn&gt;
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Delete an entire masking view (revokes all LUN access for the IG+PG combination)</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>symaccess<span class="w"> </span>delete<span class="w"> </span>view<span class="w"> </span>&lt;view_name&gt;<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="c1"># Delete an initiator group (must not be in any masking view first)</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>symaccess<span class="w"> </span>delete<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-name<span class="w"> </span>&lt;ig_name&gt;<span class="w"> </span>-type<span class="w"> </span>initiator
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="c1"># Decommission: remove host access, delete IG, then clean up empty SG and devices</span>
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>symaccess<span class="w"> </span>delete<span class="w"> </span>view<span class="w"> </span>&lt;view_name&gt;<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;
-<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>symaccess<span class="w"> </span>delete<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-name<span class="w"> </span>&lt;hostname&gt;_IG<span class="w"> </span>-type<span class="w"> </span>initiator
-<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>symsg<span class="w"> </span>delete<span class="w"> </span>&lt;hostname&gt;_SG<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;
-<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="c1"># Delete devices via symconfigure if decommissioning storage entirely</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Removing device DEV001 from storage group prod_sg...
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>Device DEV001 successfully removed from storage group prod_sg
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>Masking view prod_mv updated
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>Removing WWN 50:00:14:40:5a:2b:c1:e0 from initiator group app_ig...
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>WWN 50:00:14:40:5a:2b:c1:e0 successfully removed from initiator group app_ig
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>Deleting masking view prod_mv...
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>Masking view prod_mv successfully deleted
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>All LUN access revoked for initiator group app_ig and port group pg_fc01
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>Deleting initiator group web_ig...
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>Initiator group web_ig successfully deleted
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>Decommissioning host webserver01...
-<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a>Masking view webserver01_mv deleted
-<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a>Initiator group webserver01_IG deleted
-<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a>Storage group webserver01_SG deleted
-<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a>Cleanup complete
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>SYMCLI_ERROR (4) : The specified masking view is in use</code></td>
-<td>Delete all dependent masking views before attempting to remove the initiator group.</td>
-</tr>
-<tr>
-<td><code>SYMCLI_ERROR (6) : Device not found in storage group</code></td>
-<td>Verify the device name and storage group name are correct using <code>symsg list -sid &lt;SID&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>SYMCLI_ERROR (12) : Initiator group is referenced by masking view</code></td>
-<td>Remove the initiator group from all masking views using <code>symaccess delete view</code> before deleting the group itself.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">PowerMax command removed</p>
+<p>It could delete, overwrite or wipe data, or stop a host from reaching its storage. <strong>Use
+the <a href="../../operations/procedures/#before-any-powermax-change">PowerMax safety steps</a>
+and Dell's guide for your version</strong> instead.</p>
 </div>
 <h2 id="access-control-reviews">Access Control Reviews<a class="headerlink" href="#access-control-reviews" title="Permanent link">&para;</a></h2>
 <p>Periodic access reviews should validate that masking views reflect current host connectivity and that no stale or unauthorized access grants exist.</p>
 <h3 id="access-review-checklist">Access Review Checklist<a class="headerlink" href="#access-review-checklist" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># 1. List all initiator groups and confirm each has a known owner</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>symaccess<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-type<span class="w"> </span>initiator<span class="w"> </span>-v
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># 2. For each IG, verify all WWNs are currently active host HBAs</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="c1">#    (cross-reference with SAN fabric zone membership)</span>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>symaccess<span class="w"> </span>show<span class="w"> </span>&lt;ig_name&gt;<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-type<span class="w"> </span>initiator
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="c1"># 3. List all masking views and confirm each references a live host</span>
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>symaccess<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>view
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a><span class="c1"># 4. Identify any initiator groups with no current host logins</span>
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>list<span class="w"> </span>logins<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-u<span class="w">  </span><span class="c1"># compare to all IGs</span>
-<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a>
-<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a><span class="c1"># 5. List devices not in any masking view (unassigned/orphaned)</span>
-<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a>symdev<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-unassigned
-<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a>
-<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a><span class="c1"># 6. List masking views associated with decommissioned hostnames</span>
-<a id="__codelineno-16-18" name="__codelineno-16-18" href="#__codelineno-16-18"></a>symaccess<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>view<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"old|decom|unused|retired"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># 1. List all initiator groups and confirm each has a known owner</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>symaccess<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-type<span class="w"> </span>initiator<span class="w"> </span>-v
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># 2. For each IG, verify all WWNs are currently active host HBAs</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="c1">#    (cross-reference with SAN fabric zone membership)</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>symaccess<span class="w"> </span>show<span class="w"> </span>&lt;ig_name&gt;<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-type<span class="w"> </span>initiator
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="c1"># 3. List all masking views and confirm each references a live host</span>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>symaccess<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>view
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="c1"># 4. Identify any initiator groups with no current host logins</span>
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>list<span class="w"> </span>logins<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-u<span class="w">  </span><span class="c1"># compare to all IGs</span>
+<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>
+<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="c1"># 5. List devices not in any masking view (unassigned/orphaned)</span>
+<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>symdev<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-unassigned
+<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>
+<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="c1"># 6. List masking views associated with decommissioned hostnames</span>
+<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>symaccess<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>view<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"old|decom|unused|retired"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Symmetrix ID: 000297123456789
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>                                Initiator Group Names
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>PROD-ESXi-IG-01
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>PROD-ESXi-IG-02
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>PROD-DB-IG-03
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>LEGACY-APP-IG-04
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>TEST-IG-05
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>Initiator Group PROD-ESXi-IG-01
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>  Symmetrix ID: 000297123456789
-<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>  Type: Fibre
-<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a>  Num of PDs: 2
-<a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a>  PD Names: esx01-hba0, esx01-hba1
-<a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a>  WWN: 50:00:14:40:5a:2b:c1:01, 50:00:14:40:5a:2b:c1:02
-<a id="__codelineno-17-17" name="__codelineno-17-17" href="#__codelineno-17-17"></a>
-<a id="__codelineno-17-18" name="__codelineno-17-18" href="#__codelineno-17-18"></a>                                Masking View Names
-<a id="__codelineno-17-19" name="__codelineno-17-19" href="#__codelineno-17-19"></a>
-<a id="__codelineno-17-20" name="__codelineno-17-20" href="#__codelineno-17-20"></a>PROD-ESXi-MV-01
-<a id="__codelineno-17-21" name="__codelineno-17-21" href="#__codelineno-17-21"></a>PROD-ESXi-MV-02
-<a id="__codelineno-17-22" name="__codelineno-17-22" href="#__codelineno-17-22"></a>PROD-DB-MV-03
-<a id="__codelineno-17-23" name="__codelineno-17-23" href="#__codelineno-17-23"></a>LEGACY-APP-MV-04
-<a id="__codelineno-17-24" name="__codelineno-17-24" href="#__codelineno-17-24"></a>
-<a id="__codelineno-17-25" name="__codelineno-17-25" href="#__codelineno-17-25"></a>Symmetrix ID: 000297123456789
-<a id="__codelineno-17-26" name="__codelineno-17-26" href="#__codelineno-17-26"></a>Last Login: 2024-01-15 09:47:23
-<a id="__codelineno-17-27" name="__codelineno-17-27" href="#__codelineno-17-27"></a>  PROD-ESXi-IG-01: esx01.prod.local
-<a id="__codelineno-17-28" name="__codelineno-17-28" href="#__codelineno-17-28"></a>  PROD-DB-IG-03: dbsrv02.prod.local
-<a id="__codelineno-17-29" name="__codelineno-17-29" href="#__codelineno-17-29"></a>  TEST-IG-05: testhost.lab.local
-<a id="__codelineno-17-30" name="__codelineno-17-30" href="#__codelineno-17-30"></a>
-<a id="__codelineno-17-31" name="__codelineno-17-31" href="#__codelineno-17-31"></a>                                Unassigned Devices
-<a id="__codelineno-17-32" name="__codelineno-17-32" href="#__codelineno-17-32"></a>
-<a id="__codelineno-17-33" name="__codelineno-17-33" href="#__codelineno-17-33"></a>Dev 0ABC (RAID-5, 500GB)
-<a id="__codelineno-17-34" name="__codelineno-17-34" href="#__codelineno-17-34"></a>Dev 0DEF (RAID-1, 250GB)
-<a id="__codelineno-17-35" name="__codelineno-17-35" href="#__codelineno-17-35"></a>
-<a id="__codelineno-17-36" name="__codelineno-17-36" href="#__codelineno-17-36"></a>LEGACY-APP-MV-04
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Symmetrix ID: 000297123456789
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>                                Initiator Group Names
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>PROD-ESXi-IG-01
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>PROD-ESXi-IG-02
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>PROD-DB-IG-03
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>LEGACY-APP-IG-04
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>TEST-IG-05
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>Initiator Group PROD-ESXi-IG-01
+<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>  Symmetrix ID: 000297123456789
+<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>  Type: Fibre
+<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>  Num of PDs: 2
+<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>  PD Names: esx01-hba0, esx01-hba1
+<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a>  WWN: 50:00:14:40:5a:2b:c1:01, 50:00:14:40:5a:2b:c1:02
+<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a>
+<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a>                                Masking View Names
+<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a>
+<a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a>PROD-ESXi-MV-01
+<a id="__codelineno-15-21" name="__codelineno-15-21" href="#__codelineno-15-21"></a>PROD-ESXi-MV-02
+<a id="__codelineno-15-22" name="__codelineno-15-22" href="#__codelineno-15-22"></a>PROD-DB-MV-03
+<a id="__codelineno-15-23" name="__codelineno-15-23" href="#__codelineno-15-23"></a>LEGACY-APP-MV-04
+<a id="__codelineno-15-24" name="__codelineno-15-24" href="#__codelineno-15-24"></a>
+<a id="__codelineno-15-25" name="__codelineno-15-25" href="#__codelineno-15-25"></a>Symmetrix ID: 000297123456789
+<a id="__codelineno-15-26" name="__codelineno-15-26" href="#__codelineno-15-26"></a>Last Login: 2024-01-15 09:47:23
+<a id="__codelineno-15-27" name="__codelineno-15-27" href="#__codelineno-15-27"></a>  PROD-ESXi-IG-01: esx01.prod.local
+<a id="__codelineno-15-28" name="__codelineno-15-28" href="#__codelineno-15-28"></a>  PROD-DB-IG-03: dbsrv02.prod.local
+<a id="__codelineno-15-29" name="__codelineno-15-29" href="#__codelineno-15-29"></a>  TEST-IG-05: testhost.lab.local
+<a id="__codelineno-15-30" name="__codelineno-15-30" href="#__codelineno-15-30"></a>
+<a id="__codelineno-15-31" name="__codelineno-15-31" href="#__codelineno-15-31"></a>                                Unassigned Devices
+<a id="__codelineno-15-32" name="__codelineno-15-32" href="#__codelineno-15-32"></a>
+<a id="__codelineno-15-33" name="__codelineno-15-33" href="#__codelineno-15-33"></a>Dev 0ABC (RAID-5, 500GB)
+<a id="__codelineno-15-34" name="__codelineno-15-34" href="#__codelineno-15-34"></a>Dev 0DEF (RAID-1, 250GB)
+<a id="__codelineno-15-35" name="__codelineno-15-35" href="#__codelineno-15-35"></a>
+<a id="__codelineno-15-36" name="__codelineno-15-36" href="#__codelineno-15-36"></a>LEGACY-APP-MV-04
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9949,62 +9899,62 @@ are in use.</p>
 </table>
 </div>
 <h3 id="quarterly-access-review-export">Quarterly Access Review Export<a class="headerlink" href="#quarterly-access-review-export" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Full access map export for security review</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="o">{</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== Masking Views ==="</span>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="w">  </span>symaccess<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>view<span class="w"> </span>-v
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== Initiator Groups ==="</span>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="w">  </span>symaccess<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-type<span class="w"> </span>initiator<span class="w"> </span>-v
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== Port Groups ==="</span>
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="w">  </span>symaccess<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-type<span class="w"> </span>port<span class="w"> </span>-v
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>
-<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== Current Host Logins ==="</span>
-<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a><span class="w">  </span><span class="k">for</span><span class="w"> </span>dir<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>symcfg<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>list<span class="w"> </span>-dir<span class="w"> </span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'NR&gt;2{print $1}'</span><span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a><span class="w">    </span>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>list<span class="w"> </span>logins<span class="w"> </span>-dirport<span class="w"> </span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">"</span>:0<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a><span class="w">  </span><span class="k">done</span>
-<a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a><span class="o">}</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/powermax_access_review_<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Full access map export for security review</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="o">{</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== Masking Views ==="</span>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="w">  </span>symaccess<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>view<span class="w"> </span>-v
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== Initiator Groups ==="</span>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="w">  </span>symaccess<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-type<span class="w"> </span>initiator<span class="w"> </span>-v
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== Port Groups ==="</span>
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="w">  </span>symaccess<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-type<span class="w"> </span>port<span class="w"> </span>-v
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>
+<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== Current Host Logins ==="</span>
+<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="w">  </span><span class="k">for</span><span class="w"> </span>dir<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>symcfg<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>list<span class="w"> </span>-dir<span class="w"> </span>all<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'NR&gt;2{print $1}'</span><span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a><span class="w">    </span>symaccess<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>list<span class="w"> </span>logins<span class="w"> </span>-dirport<span class="w"> </span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">"</span>:0<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a><span class="w">  </span><span class="k">done</span>
+<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a><span class="o">}</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/powermax_access_review_<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>=== Masking Views ===
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>Symmetrix ID: 000297900001
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>                                       Initiator
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>                                       --------- 
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>View Name                              Groups    Port Groups   Host LUNs
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>---------                              ------    -----------   ---------
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>PROD_ESX_CLUSTER_01                    2         3             24
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>PROD_DB_SERVERS                        1         2             16
-<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>DEV_WORKSTATION_VIEW                   1         1             8
-<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>DR_REPLICATION_PATH                    3         4             32
-<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>
-<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>=== Initiator Groups ===
-<a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a>Symmetrix ID: 000297900001
-<a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a>
-<a id="__codelineno-19-16" name="__codelineno-19-16" href="#__codelineno-19-16"></a>                                       Fibre
-<a id="__codelineno-19-17" name="__codelineno-19-17" href="#__codelineno-19-17"></a>                                       -----
-<a id="__codelineno-19-18" name="__codelineno-19-18" href="#__codelineno-19-18"></a>Initiator Group Name                   Members   
-<a id="__codelineno-19-19" name="__codelineno-19-19" href="#__codelineno-19-19"></a>-----------                            -------   
-<a id="__codelineno-19-20" name="__codelineno-19-20" href="#__codelineno-19-20"></a>ESX_CLUSTER_INITIATORS                 4
-<a id="__codelineno-19-21" name="__codelineno-19-21" href="#__codelineno-19-21"></a>DB_SERVER_WWNS                         2
-<a id="__codelineno-19-22" name="__codelineno-19-22" href="#__codelineno-19-22"></a>WORKSTATION_PORTS                      1
-<a id="__codelineno-19-23" name="__codelineno-19-23" href="#__codelineno-19-23"></a>
-<a id="__codelineno-19-24" name="__codelineno-19-24" href="#__codelineno-19-24"></a>=== Port Groups ===
-<a id="__codelineno-19-25" name="__codelineno-19-25" href="#__codelineno-19-25"></a>Symmetrix ID: 000297900001
-<a id="__codelineno-19-26" name="__codelineno-19-26" href="#__codelineno-19-26"></a>
-<a id="__codelineno-19-27" name="__codelineno-19-27" href="#__codelineno-19-27"></a>                                       Fibre
-<a id="__codelineno-19-28" name="__codelineno-19-28" href="#__codelineno-19-28"></a>                                       -----
-<a id="__codelineno-19-29" name="__codelineno-19-29" href="#__codelineno-19-29"></a>Port Group Name                        Members   
-<a id="__codelineno-19-30" name="__codelineno-19-30" href="#__codelineno-19-30"></a>-----------                            -------   
-<a id="__codelineno-19-31" name="__codelineno-19-31" href="#__codelineno-19-31"></a>FA_PORTS_0_1_2_3                       4
-<a id="__codelineno-19-32" name="__codelineno-19-32" href="#__codelineno-19-32"></a>FA_PORTS_4_5                           2
-<a id="__codelineno-19-33" name="__codelineno-19-33" href="#__codelineno-19-33"></a>RP_PORTS_6_7                           2
-<a id="__codelineno-19-34" name="__codelineno-19-34" href="#__codelineno-19-34"></a>
-<a id="__codelineno-19-35" name="__codelineno-19-35" href="#__codelineno-19-35"></a>=== Current Host Logins ===
-<a id="__codelineno-19-36" name="__codelineno-19-36" href="#__codelineno-19-36"></a>Director 0:  No active logins
-<a id="__codelineno-19-37" name="__codelineno-19-37" href="#__codelineno-19-37"></a>Director 1:  No active logins
-<a id="__codelineno-19-38" name="__codelineno-19-38" href="#__codelineno-19-38"></a>Director 2:  No active logins
-<a id="__codelineno-19-39" name="__codelineno-19-39" href="#__codelineno-19-39"></a>Director 3:  No active logins
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>=== Masking Views ===
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>Symmetrix ID: 000297900001
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>                                       Initiator
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>                                       --------- 
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>View Name                              Groups    Port Groups   Host LUNs
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>---------                              ------    -----------   ---------
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>PROD_ESX_CLUSTER_01                    2         3             24
+<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>PROD_DB_SERVERS                        1         2             16
+<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>DEV_WORKSTATION_VIEW                   1         1             8
+<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>DR_REPLICATION_PATH                    3         4             32
+<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>
+<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>=== Initiator Groups ===
+<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a>Symmetrix ID: 000297900001
+<a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a>
+<a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a>                                       Fibre
+<a id="__codelineno-17-17" name="__codelineno-17-17" href="#__codelineno-17-17"></a>                                       -----
+<a id="__codelineno-17-18" name="__codelineno-17-18" href="#__codelineno-17-18"></a>Initiator Group Name                   Members   
+<a id="__codelineno-17-19" name="__codelineno-17-19" href="#__codelineno-17-19"></a>-----------                            -------   
+<a id="__codelineno-17-20" name="__codelineno-17-20" href="#__codelineno-17-20"></a>ESX_CLUSTER_INITIATORS                 4
+<a id="__codelineno-17-21" name="__codelineno-17-21" href="#__codelineno-17-21"></a>DB_SERVER_WWNS                         2
+<a id="__codelineno-17-22" name="__codelineno-17-22" href="#__codelineno-17-22"></a>WORKSTATION_PORTS                      1
+<a id="__codelineno-17-23" name="__codelineno-17-23" href="#__codelineno-17-23"></a>
+<a id="__codelineno-17-24" name="__codelineno-17-24" href="#__codelineno-17-24"></a>=== Port Groups ===
+<a id="__codelineno-17-25" name="__codelineno-17-25" href="#__codelineno-17-25"></a>Symmetrix ID: 000297900001
+<a id="__codelineno-17-26" name="__codelineno-17-26" href="#__codelineno-17-26"></a>
+<a id="__codelineno-17-27" name="__codelineno-17-27" href="#__codelineno-17-27"></a>                                       Fibre
+<a id="__codelineno-17-28" name="__codelineno-17-28" href="#__codelineno-17-28"></a>                                       -----
+<a id="__codelineno-17-29" name="__codelineno-17-29" href="#__codelineno-17-29"></a>Port Group Name                        Members   
+<a id="__codelineno-17-30" name="__codelineno-17-30" href="#__codelineno-17-30"></a>-----------                            -------   
+<a id="__codelineno-17-31" name="__codelineno-17-31" href="#__codelineno-17-31"></a>FA_PORTS_0_1_2_3                       4
+<a id="__codelineno-17-32" name="__codelineno-17-32" href="#__codelineno-17-32"></a>FA_PORTS_4_5                           2
+<a id="__codelineno-17-33" name="__codelineno-17-33" href="#__codelineno-17-33"></a>RP_PORTS_6_7                           2
+<a id="__codelineno-17-34" name="__codelineno-17-34" href="#__codelineno-17-34"></a>
+<a id="__codelineno-17-35" name="__codelineno-17-35" href="#__codelineno-17-35"></a>=== Current Host Logins ===
+<a id="__codelineno-17-36" name="__codelineno-17-36" href="#__codelineno-17-36"></a>Director 0:  No active logins
+<a id="__codelineno-17-37" name="__codelineno-17-37" href="#__codelineno-17-37"></a>Director 1:  No active logins
+<a id="__codelineno-17-38" name="__codelineno-17-38" href="#__codelineno-17-38"></a>Director 2:  No active logins
+<a id="__codelineno-17-39" name="__codelineno-17-39" href="#__codelineno-17-39"></a>Director 3:  No active logins
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -10114,7 +10064,7 @@ are in use.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 08:12:54 UTC"><span class="timeago" datetime="2026-11-30T08:12:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 08:12:54 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 10:08:44 UTC"><span class="timeago" datetime="2026-11-30T10:08:44+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 10:08:44 UTC">2026-11-30</span>
   </span>
 
     
