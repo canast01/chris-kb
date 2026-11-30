@@ -3,17 +3,28 @@ tags:
   - architecture
   - vmware
   - vsphere-replication
-description: "vSphere Replication is a hypervisor-based asynchronous replication solution managed by the VRMS appliance, providing VM-level RPO control without..."
+description: "How replication data moves, and how to plan networks, limits, storage and recovery."
 ---
 # vSphere Replication — Architecture
 
 <div class="kb-summary">
-vSphere Replication is a hypervisor-based asynchronous replication solution managed by the VRMS appliance, providing VM-level RPO control without requiring SAN-based replication.
+How replication data moves, and how to plan networks, limits, storage and recovery.
 
-*Applies to: vSphere Replication 8.x*
+*Applies to: vSphere Replication 9.0.x*
 </div>
 
-![vSphere Replication Architecture](../../../../../assets/vsphere-replication-architecture-overview.svg)
+```d2
+direction: down
+
+source_vm: "Source VM" {shape: rectangle}
+legacy_or_enhanced: "Legacy or Enhanced" {shape: rectangle}
+target_storage: "Target storage" {shape: rectangle}
+recovery_plan: "Recovery plan" {shape: rectangle}
+
+source_vm -> legacy_or_enhanced
+legacy_or_enhanced -> target_storage
+target_storage -> recovery_plan
+```
 
 <div class="kb-grid kb-grid-3">
 <a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Architecture overview, topology, and how it fits in the stack.</span></a>

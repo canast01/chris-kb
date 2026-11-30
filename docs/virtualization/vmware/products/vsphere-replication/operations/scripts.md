@@ -3,183 +3,71 @@ tags:
   - operations
   - vmware
   - vsphere-replication
-description: "Scripts reference covering Get All Replicated VMs and RPO Compliance, Export Replication Status Report, Identify VMs Without Replication, Check VRA Disk..."
+description: "Why the old scripts were removed, and how to automate checks safely."
 ---
 # vSphere Replication — Scripts
 
 <div class="kb-summary">
-Scripts reference covering Get All Replicated VMs and RPO Compliance, Export Replication Status Report, Identify VMs Without Replication, Check VRA Disk Usage via REST API, Alert on VMs with Replication Lag Exceeding Threshold.
+Why the old scripts were removed, and how to automate checks safely.
 
-*Applies to: vSphere Replication 8.x*
+*Applies to: vSphere Replication 9.0.x*
 </div>
-![vSphere Replication — Scripts](../../../../../assets/virtualization-vmware-vsphere-replication-operations-scripts.svg)
 
-  VR Automation via PowerCLI + REST API + Python
+```d2
+direction: down
 
----
+start_with_the_required_vm_list: "Start with the required VM list" {shape: rectangle}
+use_a_supported_api: "Use a supported API" {shape: rectangle}
+treat_errors_as_unknown: "Treat errors as UNKNOWN" {shape: rectangle}
+compare_every_vm: "Compare every VM" {shape: rectangle}
+alert_someone: "Alert someone" {shape: rectangle}
+
+start_with_the_required_vm_list -> use_a_supported_api
+use_a_supported_api -> treat_errors_as_unknown
+treat_errors_as_unknown -> compare_every_vm
+compare_every_vm -> alert_someone
+```
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Version:** these steps were checked against the **9.0** guide. In 9.1, the separate
+  vSphere Replication appliance is **deprecated**, so check
+  [Release Notes](../release-notes.md) before you install or upgrade
+- **Site Recovery:** safe recovery tests use a **recovery plan**, not vSphere
+  Replication's **Recover** button
+- **Access:** use your own account, with only the access you need
+- **Changes:** get approval, and check **both sites** before you change anything
+- **Testing:** these steps follow Broadcom's docs, but **weren't run on real systems**
 
----
+!!! danger "Stop using the old scripts"
+    - They only checked VMs in Site Recovery protection groups, so they could **miss
+      replicated or unprotected VMs**
+    - If no groups were found, one could say **"All 0 VMs are within RPO"**
+    - The Python script turned off certificate checks before sending a password, and used
+      API addresses that don't match Broadcom's docs
+    - Comparing VM names alone can match the wrong VM. Use IDs and the correct vCenter
 
-## Get All Replicated VMs and RPO Compliance
+There isn't a tested replacement script on this page. Use the
+[health checks](health-checks.md#run-this-routine) until one is tested with your version.
 
-```powershell
-#!/usr/bin/env pwsh
-# Requires VMware.VimAutomation.Srm module
+## Before You Automate a Check
 
-Connect-VIServer -Server vcenter-london.example.local
-$srm = Connect-SrmServer -SrmServerAddress srm-london.example.local -Credential (Get-Credential)
+1. Use the API documentation and module for **your exact version**.
+2. Use a read-only account, a vault and valid certificates.
+3. Start with the approved list of VM IDs and both sites.
+4. Check that each VM has the expected replication, latest copy and RPO.
+5. Treat errors, missing data, duplicate names or no results as **UNKNOWN, not OK**.
+6. Test healthy, broken, missing and unreachable examples before you use it.
+7. Send alerts for both problems and UNKNOWN results. **Don't automate Recover.**
 
-$pgs = $srm.ExtensionData.Protection.ListProtectionGroups()
-$results = @()
+Start with Broadcom's [REST API guide](https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/vsphere-replication/9-0/vr-help-plug-in-9-0/using-the-vsphere-replication-rest-api-gateway.html). Check each call before you use it.
+Some calls can stop, remove or change replications.
 
-foreach ($pg in $pgs) {
-    $vms = $srm.ExtensionData.Protection.ListProtectedVms($pg)
-    foreach ($vm in $vms) {
-        $results += [PSCustomObject]@{
-            ProtectionGroup  = $pg.Name
-            VMName           = $vm.Vm.Name
-            State            = $vm.State
-            ReplicationState = $vm.ReplicationState
-            RPOCompliant     = ($vm.ReplicationState -eq "OK")
-        }
-    }
-}
+## Verify
 
-# Report non-compliant VMs
-$nonCompliant = $results | Where-Object { -not $_.RPOCompliant }
-if ($nonCompliant.Count -gt 0) {
-    Write-Warning "VMs NOT in RPO compliance:"
-    $nonCompliant | Format-Table -AutoSize
-} else {
-    Write-Host "All $($results.Count) VMs are within RPO."
-}
-
-$results | Export-Csv "vr-rpo-report-$(Get-Date -Format yyyyMMdd).csv" -NoTypeInformation
-```
-
----
-
-## Export Replication Status Report
-
-```powershell
-$pgs = $srm.ExtensionData.Protection.ListProtectionGroups()
-$report = @()
-
-foreach ($pg in $pgs) {
-    $vms = $srm.ExtensionData.Protection.ListProtectedVms($pg)
-    foreach ($vm in $vms) {
-        $vmObj = Get-VM -Name $vm.Vm.Name -ErrorAction SilentlyContinue
-        $report += [PSCustomObject]@{
-            VM               = $vm.Vm.Name
-            ProtectionGroup  = $pg.Name
-            ReplicationState = $vm.ReplicationState
-            State            = $vm.State
-            DatastoreCluster = $vmObj.DatastoreIdList | Select-Object -First 1
-        }
-    }
-}
-
-$report | Sort-Object ReplicationState, VM |
-  Export-Csv "vr-status-$(Get-Date -Format yyyyMMdd-HHmm).csv" -NoTypeInformation
-Write-Host "Report: $($report.Count) VMs exported"
-```
-
----
-
-## Identify VMs Without Replication
-
-```powershell
-# Find VMs in a cluster that have no replication configured
-$allVMs = Get-VM -Location (Get-Cluster "Production-Cluster")
-
-# Get list of VMs that ARE replicated
-$replicatedNames = @()
-foreach ($pg in $srm.ExtensionData.Protection.ListProtectionGroups()) {
-    $srm.ExtensionData.Protection.ListProtectedVms($pg) | 
-        ForEach-Object { $replicatedNames += $_.Vm.Name }
-}
-
-# Compare
-$notReplicated = $allVMs | Where-Object { $_.Name -notin $replicatedNames }
-Write-Host "VMs without replication:"
-$notReplicated | Select-Object Name, PowerState, NumCpu, MemoryGB | Format-Table
-$notReplicated | Export-Csv "vms-not-replicated.csv" -NoTypeInformation
-```
-
----
-
-## Check VRA Disk Usage via REST API
-
-```python
-#!/usr/bin/env python3
-import requests
-
-VRA_HOST = "vra-london.example.local"
-USER = "admin"
-PASS = "changeme"
-
-# Authenticate
-auth_resp = requests.post(
-    f"https://{VRA_HOST}/api/rest/vr/authentication/token",
-    json={"username": USER, "password": PASS},
-    verify=False
-)
-token = auth_resp.json().get("token", "")
-headers = {"Authorization": f"Bearer {token}"}
-
-# Get VRA health/disk info
-health = requests.get(
-    f"https://{VRA_HOST}/api/rest/vr/health",
-    headers=headers, verify=False
-).json()
-
-print(f"VRA Status: {health.get('status')}")
-for component in health.get("components", []):
-    print(f"  {component.get('name')}: {component.get('health')}")
-```
-
----
-
-## Alert on VMs with Replication Lag Exceeding Threshold
-
-```powershell
-param(
-    [int]$MaxLagMinutes = 90  # Alert if lag > 90 minutes (for 1-hour RPO VMs)
-)
-
-Connect-VIServer -Server vcenter-london.example.local
-$srm = Connect-SrmServer -SrmServerAddress srm-london.example.local -Credential (Get-Credential)
-
-$alerts = @()
-foreach ($pg in $srm.ExtensionData.Protection.ListProtectionGroups()) {
-    foreach ($vm in $srm.ExtensionData.Protection.ListProtectedVms($pg)) {
-        if ($vm.ReplicationState -ne "OK") {
-            $alerts += [PSCustomObject]@{
-                VM    = $vm.Vm.Name
-                PG    = $pg.Name
-                State = $vm.ReplicationState
-            }
-        }
-    }
-}
-
-if ($alerts.Count -gt 0) {
-    Write-Warning "REPLICATION ALERTS:"
-    $alerts | Format-Table -AutoSize
-    # Could send email or webhook here
-    exit 1
-} else {
-    Write-Host "OK: all replications within expected state"
-    exit 0
-}
-```
+- A missing VM, no groups or a failed connection **never** gives an OK result
+- The script can only read data, and stores no passwords or tokens
+- It reports the site, time, VM ID, RPO and latest replica time
 
 ---
 
@@ -187,9 +75,3 @@ if ($alerts.Count -gt 0) {
 
 - [vSphere Replication — CLI Reference](../cli-reference/)
 - [vSphere Replication — Procedures](../procedures/)
-
-## Verify
-
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier

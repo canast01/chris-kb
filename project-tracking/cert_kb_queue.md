@@ -7468,5 +7468,22 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
 - [ ] virtualization/vmware/products/tanzu
 - [ ] virtualization/vmware/topics
 - [ ] virtualization/vmware/products/vmware-cloud-foundation
-- [ ] virtualization/vmware/products/vsphere-replication
+- [x] virtualization/vmware/products/vsphere-replication
+  - B1 (2026-11-29): read all 27 pages (the remaining text blocks on replaced pages were
+    removed) and replaced them using Broadcom's vSphere Replication 9.0 guide (51 pages
+    downloaded; the parts used were read), KB 312798 and 444864, and the Protection and
+    Recovery 9.1 guide and release notes. FOUR pages presented a real recovery or
+    migration as a test: Recover has two real options and no test in the 9.0 and 9.1
+    guides. They now use a recovery plan Test and Cleanup. Also replaced failback that
+    didn't unregister the source VM, replica and seed deletion risks, new-OVA upgrades,
+    wrong ports (44046), firewall commands that could block replication, CBT resets,
+    invented REST, PowerCLI, esxcli and error codes, passwords with curl -k, scripts that
+    could say "All 0 VMs are within RPO", and unsourced sizes and support details. Added
+    the 9.1 combined appliance, 9.0.4 convergence, Enhanced-only from 9.0.3 and the end of
+    MPIT. Rewrote the cheat sheet and fixed the ESXi port rows and
+    the vSphere Replication port details on three srm pages. Deleted 29 diagrams. There
+    is NO replacement script. **Nothing was run on real systems.** Follow-up: a tested
+    read-only status script, the exact port for direct VRMS access to ESXi hosts, fan-out
+    limits, the full dr-test-planned-failover scenario, vxrail iptables rules, and the
+    srm "Mode: Test" check (in the srm item).
 - [ ] virtualization/vmware/products/vxrail

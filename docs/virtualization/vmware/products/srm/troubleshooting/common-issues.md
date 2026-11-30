@@ -144,11 +144,10 @@ B6 -> R8
    ```
 
 3. **vSphere Replication appliance unreachable**:
-   ```bash
-   nc -vz vra-protected.example.local 31031
-   nc -vz vra-protected.example.local 44046
-   # Both should be open
-   ```
+
+   Check the replication mode first. Then test each required port from the **right source to
+   the right target**, using the
+   [vSphere Replication port guide](../../vsphere-replication/architecture/ports.md#replication-traffic).
 
 ---
 

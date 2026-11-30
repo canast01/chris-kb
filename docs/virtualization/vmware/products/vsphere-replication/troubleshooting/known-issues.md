@@ -4,67 +4,72 @@ tags:
   - vsphere-replication
   - vmware
   - known-issues
-description: "Catalog of known vSphere Replication bugs, error codes, and workarounds covering replication configuration, RPO violations, and appliance issues."
+description: "Replication symptoms to check, without unsafe fixes or unsupported commands."
 ---
 # VMware vSphere Replication — Known Issues and Error Codes
 
 <div class="kb-summary">
-Catalog of known vSphere Replication bugs, error codes, and workarounds covering replication configuration, RPO violations, and appliance issues.
+Replication symptoms to check, without unsafe fixes or unsupported commands.
 
-*Applies to: vSphere Replication 8.x*
+*Applies to: vSphere Replication 9.0.x*
 </div>
 ![VMware vSphere Replication — Known Issues and Error Codes](../../../../../assets/virtualization-vmware-vsphere-replication-troubleshooting-kn.svg)
-
-
-
-
 
 ```d2
 direction: down
 
-symptom: Identify Symptom {shape: diamond}
-replication_configuration: "Replication Configuration" {shape: rectangle}
-rpo_and_sync: "RPO and Sync" {shape: rectangle}
-appliance: "Appliance" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+record_the_error: "Record the error" {shape: rectangle}
+check_version_and_mode: "Check version and mode" {shape: rectangle}
+check_known_issues: "Check known issues" {shape: rectangle}
+find_the_cause: "Find the cause" {shape: rectangle}
+escalate_if_unsure: "Escalate if unsure" {shape: rectangle}
 
-symptom -> replication_configuration: investigate
-symptom -> rpo_and_sync: investigate
-symptom -> appliance: investigate
-replication_configuration -> resolution
-rpo_and_sync -> resolution
-appliance -> resolution
+record_the_error -> check_version_and_mode
+check_version_and_mode -> check_known_issues
+check_known_issues -> find_the_cause
+find_the_cause -> escalate_if_unsure
 ```
 
 ## Before you begin
 
-- vSphere Replication errors appear in the vSphere Client under `vSphere Replication → VMs` — expand the replication entry for status.
-- Collect logs from the VRMS (vSphere Replication Management Server) appliance at `/opt/vmware/hms/logs/`.
+- **Version:** these steps were checked against the **9.0** guide. In 9.1, the separate
+  vSphere Replication appliance is **deprecated**, so check
+  [Release Notes](../release-notes.md) before you install or upgrade
+- **Site Recovery:** safe recovery tests use a **recovery plan**, not vSphere
+  Replication's **Recover** button
+- **Access:** use your own account, with only the access you need
+- **Changes:** get approval, and check **both sites** before you change anything
+- **Testing:** these steps follow Broadcom's docs, but **weren't run on real systems**
 
-## Replication Configuration
+These are symptoms, **not confirmed product bugs**. Check your exact version's release notes
+and known issues. For 9.1.2, start with
+[Broadcom's release notes](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/release-notes/protection-and-recovery-9120-release-notes.html).
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `Cannot configure replication — target datastore full` | VR 8.x | Insufficient space on target for seed/full sync | Free space or select different target datastore; enable thin provisioning | N/A |
-| `Replication seed failed` for large VMs (>2 TB) | VR 8.x | Seed copy times out during low-bandwidth window | Use offline seed (export/import VMDK manually); configure replication after seed in place | N/A |
-| `Replication paused — quiesce failed` on Windows VM | VR 8.x | VSS quiesce failing due to VSS writer error in guest | Disable application quiescing in replication settings; investigate VSS error in guest Windows Event Log | N/A |
+## Replication
 
-## RPO and Sync
+| Symptom | What to check |
+|---|---|
+| Target datastore full | Free space, replicas, other VMs and alerts. **Don't delete files by hand** |
+| Seed disk error | The source and seed UUIDs, storage access and version requirements. The source VM must be off while its disk files are copied |
+| Quiescing problem | Guest OS support, VMware Tools, app logs, backup jobs and a supported RPO |
+| RPO alert | Latest replica time, changed data, bandwidth and storage |
+| Replication stuck | Site pair, mode, network, storage, VM changes and the exact error. **Don't reset CBT** |
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| RPO alarm despite recent successful sync | VR 8.x | RPO calculation includes quiesce time; large VMs exceed window | Increase RPO target; reduce VM change rate or quiesce timeout | N/A |
-| Replication stalled at 0% delta | VR 8.x | ESXi changed block tracking (CBT) reset | Reset CBT: power off VM, disable CBT, re-enable CBT, power on; replication resumes | N/A |
+## Appliance and Site Pair
 
-## Appliance
+| Symptom | What to check |
+|---|---|
+| Management page unavailable | Name, DNS, time, certificate, port and appliance health. Don't restart an unknown service |
+| Site not connected after a certificate or vCenter change | Supported steps for both products, certificate fingerprints and compatibility |
+| Replication fails after moving to 9.0.3 or later | Whether **both sites** are ready for Enhanced replication |
+| Errors after an appliance IP changes during convergence | The release notes and exact upgrade steps. Don't remove replications as a fix |
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| VRMS UI unavailable — `Connection Refused` on port 8043 | VR 8.x | `hms` service crashed (OOM or cert issue) | SSH to VRMS; restart: `service hms restart` | N/A |
-| VRMS registration lost after VCSA certificate replacement | VR 8.x | VRMS extension certificate trust invalidated | Re-register VRMS extension in vCenter via VRMS VAMI → Configuration | N/A |
+Broadcom lists issues by version. A symptom here doesn't mean you have the same issue.
+
+---
 
 ## See also
 
-- [VMware vSphere Replication — Common Issues](../common-issues/)
+- [vSphere Replication — Common Issues](../common-issues/)
 - [VMware SRM — Known Issues](../../srm/troubleshooting/known-issues.md)
 - [VMware vCenter — Known Issues](../../vcenter/troubleshooting/known-issues.md)

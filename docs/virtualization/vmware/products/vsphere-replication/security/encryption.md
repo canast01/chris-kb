@@ -3,159 +3,88 @@ tags:
   - security
   - vmware
   - vsphere-replication
-description: "Encryption reference covering Data in Transit, Replication Data Encryption (Per-VM), Encryption at Rest on Target Datastore, KMS Consideration for..."
+description: "How to protect replication traffic, encrypted VMs, certificates and replica storage."
 ---
 # vSphere Replication — Encryption
 
 <div class="kb-summary">
-Encryption reference covering Data in Transit, Replication Data Encryption (Per-VM), Encryption at Rest on Target Datastore, KMS Consideration for Encrypted VMs, Certificate Management for VRA and 1 more sections.
+How to protect replication traffic, encrypted VMs, certificates and replica storage.
 
-*Applies to: vSphere Replication 8.x*
+*Applies to: vSphere Replication 9.0.x*
 </div>
-![vSphere Replication — Encryption](../../../../../assets/virtualization-vmware-vsphere-replication-security-encryptio.svg)
 
-  VR Encryption Coverage
+```d2
+direction: down
 
----
+check_the_replication_mode: "Check the replication mode" {shape: rectangle}
+check_both_sites_certificates: "Check both sites certificates" {shape: rectangle}
+check_key_access: "Check key access" {shape: rectangle}
+test_one_vm: "Test one VM" {shape: rectangle}
+check_recovery: "Check recovery" {shape: rectangle}
+
+check_the_replication_mode -> check_both_sites_certificates
+check_both_sites_certificates -> check_key_access
+check_key_access -> test_one_vm
+test_one_vm -> check_recovery
+```
 
 ## Before you begin
 
-- **Access:** vCenter Administrator role
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Version:** these steps were checked against the **9.0** guide. In 9.1, the separate
+  vSphere Replication appliance is **deprecated**, so check
+  [Release Notes](../release-notes.md) before you install or upgrade
+- **Site Recovery:** safe recovery tests use a **recovery plan**, not vSphere
+  Replication's **Recover** button
+- **Access:** use your own account, with only the access you need
+- **Changes:** get approval, and check **both sites** before you change anything
+- **Testing:** these steps follow Broadcom's docs, but **weren't run on real systems**
+
+## Replication Traffic
+
+| Setup | Encryption |
+|---|---|
+| **Enhanced** | Network encryption is required |
+| Legacy with encryption turned on | Uses TLS 1.2 and certificate authentication. Uses port 32032 |
+| Legacy without encryption | **Not encrypted.** Uses port 31031 |
+| Encrypted VM | Network encryption turns on automatically and **can't be turned off** |
+
+For Enhanced replication, source hosts need access to the target hosts in the cluster with
+the target datastore. Use [the correct ports](../architecture/ports.md#enhanced-replication).
+Network encryption **doesn't encrypt the files stored at the target**. See
+[network encryption](https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/vsphere-replication/9-0/vr-help-plug-in-9-0/replicating-virtual-machines/network-encryption-of-replication-traffic.html).
+
+## Encrypted VMs
+
+Check the source and recovery sites' encryption policies and key providers **before**
+replicating the VM. With a native key provider, both sites need the **same provider ID**.
+The replica datastore must be accessible to a host in a vCenter cluster. Check license and
+version requirements too.
+
+Test whether the **recovery site can get the key while the source site is down**. Back up
+and protect each key provider using its guide. If the key is lost, the VM data may be lost
+too. See [encrypted VMs](https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/vsphere-replication/9-0/vr-help-plug-in-9-0/replicating-virtual-machines/replicating-encrypted-virtual-machines.html).
+
+## Target Storage
+
+Use the storage or VM encryption required by your company. Check encryption on **all target
+disks and retained snapshots**, and limit who can read or copy their files. Don't assume
+that network encryption or datastore names prove this.
+
+## Certificates
+
+Use the appliance's supported management page and certificate steps. Check the name, CA,
+expiry date, fingerprint, time and each connected component. Keep the private key protected.
+**Don't send it in a REST command, use `curl -k` or edit nginx settings on the appliance.**
+
+## Verify
+
+- The expected replications use encryption, including Enhanced and encrypted VMs
+- All required recovery keys can be reached if the source site is offline
+- Every site connection and replication still works after a certificate change
+- A safe recovery test opens the right test VM and data. Cleanup works too
 
 ---
 
-## Data in Transit
-
-| Traffic Path | Encryption | Notes |
-|---|---|---|
-| Source ESXi → Target VRA (replication data) | Optional | Enable per-VM in replication config |
-| VRA → VRA (management) | TLS 1.2+ | TCP 44046 — always encrypted |
-| VRA → vCenter | TLS 1.2+ | TCP 443 |
-| Browser → VRA VAMI | TLS 1.2+ | TCP 5480 |
-| REST API client → VRA | TLS 1.2+ | TCP 443 |
-
----
-
-## Replication Data Encryption (Per-VM)
-
-Enable encryption when configuring or editing a replication:
-
-```text
-vCenter → [VM] → right-click → Configure/Edit Replication
-  Encryption: Enable Replication Traffic Encryption
-  Algorithm: AES-256 (automatic)
-```
-
-**Performance impact:** AES-256 encryption adds ~5–10% CPU overhead on the source ESXi host. For VMs on a private, trusted LAN, encryption may not be necessary. For VMs replicating over WAN links, enable encryption.
-
----
-
-## Encryption at Rest on Target Datastore
-
-VR replica files (`.vrepl` VMDKs) are stored on the target datastore without application-level encryption by VR itself. Protect replica data at rest using:
-
-1. **vSAN Encryption** at the target site (encrypts all data on vSAN)
-2. **vSphere VM Encryption** — apply an encrypted storage policy to the datastore used for replicas
-3. **Hardware storage encryption** — if the target array supports data-at-rest encryption
-
-If source VM uses vSphere VM Encryption and is replicated with VR, the replica at the target site must also be on an encrypted datastore (or vSAN) — VR replicates the encrypted ciphertext, but the VM cannot be powered on at the target site without access to the key management server (KMS).
-
----
-
-## KMS Consideration for Encrypted VMs
-
-If source VMs use vSphere VM Encryption:
-
-- The KMS must be accessible from the **target site vCenter** for recovered VMs to power on
-- Options:
-  1. **Shared KMS** (accessible from both sites) — simplest
-  2. **Replicated KMS** (KeyControl clusters mirrored across sites)
-  3. **Per-site KMS** — recovered VMs must be re-keyed after failover (adds recovery complexity)
-
-Document the KMS architecture in your DR plan.
-
----
-
-## Certificate Management for VRA
-
-VRA ships with a self-signed certificate. Replace with a CA-signed certificate:
-
-### Replace via VRA VAMI
-
-```text
-https://vra-london.example.local:5480 → SSL → Upload Certificate
-  Upload: PEM certificate (server cert + chain)
-  Upload: PEM private key (no passphrase)
-  Save → VRA VAMI restarts
-```
-
-### Replace via REST API
-
-```bash
-CERT_B64=$(base64 -i vra-london.crt | tr -d '\n')
-KEY_B64=$(base64 -i vra-london.key | tr -d '\n')
-
-curl -sk -X PUT "https://vra-london.example.local/api/rest/vr/ssl/certificate" \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d "{\"certificate\": \"$CERT_B64\", \"private_key\": \"$KEY_B64\"}"
-```
-
-
-```text title="Expected output"
-{"status": "success", "message": "SSL certificate updated successfully", "certificate_info": {"subject": "CN=vra-london.example.local,O=IT Operations,C=US", "issuer": "CN=Example CA,O=Example Corp,C=US", "valid_from": "2024-01-15T00:00:00Z", "valid_until": "2025-01-15T00:00:00Z", "thumbprint": "a7f3e9c2d1b4f6e8c9a2b3d4e5f6g7h8"}}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification, or install the CA certificate in your system trust store. |
-    | `{"error": "Invalid certificate format", "code": "CERT_INVALID"}` | Ensure certificate and key files are PEM-encoded and base64 encoding succeeded without newlines using `tr -d '\n'`. |
-    | `curl: (401) Unauthorized` | Verify the Bearer token in `$TOKEN` is valid and has not expired by checking vSphere Replication authentication logs. |
-After replacing the VRA certificate, update the thumbprint stored in the site pair:
-```text
-Site Recovery → Sites → [pair] → Edit → Refresh Thumbprints
-```
-
----
-
-## TLS Hardening on VRA
-
-```bash
-ssh admin@vra-london.example.local
-
-# Check current TLS configuration:
-sudo openssl s_client -connect vra-london.example.local:443 -tls1 2>&1 | grep "Cipher"
-# Should show "no peer certificate available" or handshake failure for TLS 1.0/1.1
-
-# VRA's TLS config is managed by the appliance framework — updating nginx config:
-sudo vim /opt/vmware/etc/nginx/nginx.conf
-# Set: ssl_protocols TLSv1.2 TLSv1.3;
-sudo systemctl reload nginx
-```
-
-
-```text title="Expected output"
-admin@vra-london.example.local's password: 
-Last login: Wed Mar 13 14:22:47 2024 from 192.168.1.50
-vra-london:~> sudo openssl s_client -connect vra-london.example.local:443 -tls1 2>&1 | grep "Cipher"
-CONNECTED(00000000)
-139876543210880:error:1409E0E5:SSL routines:SSL_CTX_set_tlsext_host_name:ssl/tls alert unknown ca:../ssl/statem/statem_clnt.c:1234:
-Cipher : (NONE)
-vra-london:~> sudo vim /opt/vmware/etc/nginx/nginx.conf
-(no output — command completes silently)
-vra-london:~> sudo systemctl reload nginx
-vra-london:~>
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `sudo: vim: command not found` | Use `sudo nano /opt/vmware/etc/nginx/nginx.conf` or install vim with `sudo yum install vim`. |
-    | `Job for nginx.service failed because the control process exited with error code` | Validate nginx syntax with `sudo nginx -t` before reloading to identify configuration errors. |
 ## See also
 
 - [vSphere Replication — Hardening](../hardening/)

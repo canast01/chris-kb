@@ -2,47 +2,49 @@
 tags:
   - vmware
   - vsphere-replication
-description: "Version history and release notes for VMware vSphere Replication."
+description: "The key changes in vSphere Replication 9.x and the move to Protection and Recovery 9.1."
 ---
 # VMware vSphere Replication — Release Notes
 
-*Applies to: VMware vSphere 7.x / 8.x*
-
 <div class="kb-summary">
-Version history and release notes for VMware vSphere Replication.
-</div>
+The key changes in vSphere Replication 9.x and the move to Protection and Recovery 9.1.
 
+*Applies to: vSphere Replication 9.0.x*
+</div>
 ![Release Notes](../../../../assets/vsphere-replication-release-notes.svg)
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+| Version | What to know | Source |
+|---|---|---|
+| 9.0.x | These pages were checked against the 9.0 guide. Earlier or later releases can differ | [9.0 guide](https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/vsphere-replication/9-0/vr-help-plug-in-9-0/vsphere-replication-administration/about-vmware-vsphere-replication.html) |
+| 9.0.3 and later | **Only Enhanced replication** is supported | [9.1.2.0 release notes](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/release-notes/protection-and-recovery-9120-release-notes.html) |
+| 9.1 | Uses a combined appliance. The **separate vSphere Replication and Site Recovery appliances are deprecated** | [Transition article](https://knowledge.broadcom.com/external/article/444864/vcf-protection-and-recovery-91-transitio.html) |
+| 9.1.x | **The last release with saved recovery points** (MPIT) for vSphere Replication | [9.1.2.0 release notes](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/release-notes/protection-and-recovery-9120-release-notes.html) |
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 8.8 | 2024-Q1 | vSphere Replication 8.8 — improved RPO granularity | Not yet verified |
-| 8.7 | 2023-Q3 | vSphere Replication 8.7 — vSAN replication improvements | Not yet verified |
-| 8.6 | 2022-Q4 | vSphere Replication 8.6 — SRM 8.6 alignment | Not yet verified |
-| 8.5 | 2022-Q2 | vSphere Replication 8.5 — cloud provider support | Not yet verified |
-| 8.4 | 2021-Q4 | vSphere Replication 8.4 — replication traffic compression | Not yet verified |
-
-## Key Terminology
-
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
-
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
+The old table had wrong or unconfirmed dates and features for 8.x, so it was removed. Check
+the release notes for **your exact build** and both connected sites.
 
 ## Upgrade Path
 
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+There's no in-place ISO upgrade from the separate 9.0.2 appliance to 9.1. Broadcom says the
+normal path **converges through 9.0.4**. Use the
+[upgrade checks](operations/install-upgrade.md#move-from-902-to-91), and plan to protect
+every VM during the move. Its smaller-site method **deletes active replications**, and isn't
+for setups with protection groups or recovery plans.
+
+## Key Terms
+
+**Enhanced replication**
+: Sends changes directly between source and target ESXi hosts. It has different network and
+  version requirements from legacy replication.
+
+**MPIT**
+: Multiple Point in Time recovery. It keeps several recovery points for a replica.
+
+---
+
+## See also
+
+- [vSphere Replication — Install & Upgrade](operations/install-upgrade.md)
+- [vSphere Replication — Known Issues](troubleshooting/known-issues.md)

@@ -68,21 +68,22 @@ Firewall port reference for VMware Site Recovery Manager (SRM) and vSphere Repli
 
 ## vSphere Replication Appliance (VR) — Inter-Site (Cross the WAN Firewall)
 
-| Port | Protocol | Between | Purpose |
-|---|---|---|---|
-| 10443 | TCP | Protected VR Appliance ↔ Recovery VR Appliance | VR site pair — management channel |
-| 44046 | TCP | Protected VR Appliance ↔ Recovery VR Appliance | VR site pair — alternate management port |
+Management paths depend on your version. Use the
+[vSphere Replication port guide](../../vsphere-replication/architecture/ports.md#management-traffic)
+for each source, destination and direction. Don't use 44046 rules from old pages. It isn't in
+Broadcom's port list.
 
 ---
 
-## vSphere Replication Data Traffic (ESXi to ESXi — Cross the WAN Firewall)
+## vSphere Replication Data Traffic (Cross the WAN Firewall)
 
 This is the actual replication data flow — highest bandwidth traffic in SRM.
 
 | Port | Protocol | Between | Purpose |
 |---|---|---|---|
-| 31031 | TCP | Protected ESXi host (management vmk) → Recovery ESXi host | vSphere Replication data transfer |
-| 44046 | TCP | Protected ESXi host → Recovery ESXi host | vSphere Replication fallback data port |
+| 31031 and 32032 | TCP | Hosts running the replicated VMs → hosts in the cluster with the target datastore | **Enhanced** replication. Reprotect needs both ports in **both directions** |
+| 31031 | TCP | Source ESXi host → target vSphere Replication server | **Legacy** replication |
+| 32032 | TCP | Source ESXi host → target vSphere Replication server | **Encrypted legacy** replication |
 
 ---
 
@@ -94,8 +95,7 @@ This is the actual replication data flow — highest bandwidth traffic in SRM.
 | SRM Server | Local vCenter | 443 | Required in both sites |
 | SRM Server | VR Appliance | 443, 8095 | Replication coordination |
 | Protected SRM | Recovery SRM | 9086, 443 | Inter-site pairing — must cross WAN firewall |
-| Protected VR | Recovery VR | 10443, 44046 | VR inter-site management |
-| Protected ESXi | Recovery ESXi | 31031, 44046 | Replication data — open on WAN firewall; plan for bandwidth |
+| Source hosts and replication servers | Target hosts and replication servers | Depends on the mode | Use the table above and the [vSphere Replication port guide](../../vsphere-replication/architecture/ports.md#replication-traffic) |
 
 ---
 

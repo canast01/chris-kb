@@ -144,14 +144,9 @@ After deployment:
 
 VR pairing is done from SRM UI: Site Recovery → Replication → Configure Replication, or from the VR VAMI: Configuration → vSphere Replication → Remote Sites → **Add Remote Site**. Enter remote VR appliance FQDN/IP and accept certificate.
 
-Required firewall ports between VR appliances:
-
-| Port | Protocol | Purpose |
-|---|---|---|
-| 80, 443 | TCP | VAMI and API |
-| 44046 | TCP | Replication data (VR appliance → recovery ESXi) |
-| 10000, 10001 | TCP | VR management channel |
-| 31031 | TCP | HBR (host-based replication) control |
+Legacy and Enhanced replication use different hosts and ports. Use the
+[vSphere Replication port guide](../../vsphere-replication/architecture/ports.md#replication-traffic)
+for each source, destination and direction.
 
 ### VR Replication Configuration per VM
 

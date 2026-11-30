@@ -3,21 +3,34 @@ tags:
   - security
   - vmware
   - vsphere-replication
-description: "vSphere Replication hardening — certificate management, RBAC, and secure communication between VR appliances."
+description: "How to protect replication, recovery access, encryption and certificates."
 ---
 # vSphere Replication — Security
 
 <div class="kb-summary">
-vSphere Replication hardening — certificate management, RBAC, and secure communication between VR appliances.
+How to protect replication, recovery access, encryption and certificates.
 
-*Applies to: vSphere Replication 8.x*
+*Applies to: vSphere Replication 9.0.x*
 </div>
+
+```d2
+direction: down
+
+limit_access: "Limit access" {shape: rectangle}
+protect_traffic: "Protect traffic" {shape: rectangle}
+check_keys_and_certificates: "Check keys and certificates" {shape: rectangle}
+test_safely: "Test safely" {shape: rectangle}
+
+limit_access -> protect_traffic
+protect_traffic -> check_keys_and_certificates
+check_keys_and_certificates -> test_safely
+```
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="authentication/">
   <strong>Authentication</strong>
-  <span>SSO, LDAP, local accounts, and identity sources.</span>
+  <span>Accounts, site connections, certificates and API sign-in.</span>
 </a>
 
 <a class="kb-card" href="access-control/">
@@ -32,7 +45,7 @@ vSphere Replication hardening — certificate management, RBAC, and secure commu
 
 <a class="kb-card" href="hardening/">
   <strong>Hardening</strong>
-  <span>Security baselines and compliance configuration.</span>
+  <span>Securing access without blocking replication.</span>
 </a>
 
 </div>

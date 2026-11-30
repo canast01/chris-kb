@@ -5,18 +5,28 @@ tags:
   - vsphere-replication
 search:
   boost: 1.5
-description: "Diagnosing vSphere Replication RPO violations, VR server connectivity, delta disk errors, and replication task failures."
+description: "How to find replication problems without risking either VM copy."
 ---
 # vSphere Replication — Troubleshooting
 
 <div class="kb-summary">
-Diagnosing vSphere Replication RPO violations, VR server connectivity, delta disk errors, and replication task failures.
+How to find replication problems without risking either VM copy.
 
-*Applies to: vSphere Replication 8.x*
+*Applies to: vSphere Replication 9.0.x*
 </div>
-![vSphere Replication — Troubleshooting](../../../../../assets/virtualization-vmware-vsphere-replication-troubleshooting-in.svg)
 
+```d2
+direction: down
 
+protect_both_copies: "Protect both copies" {shape: rectangle}
+save_the_error: "Save the error" {shape: rectangle}
+find_the_cause: "Find the cause" {shape: rectangle}
+contact_support_if_unsure: "Contact support if unsure" {shape: rectangle}
+
+protect_both_copies -> save_the_error
+save_the_error -> find_the_cause
+find_the_cause -> contact_support_if_unsure
+```
 
 <div class="kb-grid kb-grid-3">
 

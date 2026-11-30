@@ -6,94 +6,89 @@ tags:
   - ports
   - dr
   - vsphere
-description: "Firewall port reference for VMware vSphere Replication (VR). Covers the VR Appliance management interface, inter-site appliance pairing, and the actual VM..."
+description: "The ports for legacy and Enhanced vSphere Replication, and how to check them."
 ---
 # vSphere Replication — Ports and Network Requirements
 
 <div class="kb-summary">
-Firewall port reference for VMware vSphere Replication (VR). Covers the VR Appliance management interface, inter-site appliance pairing, and the actual VM replication data transfer path between ESXi hosts. Used standalone or as the replication engine behind SRM.
+The ports for legacy and Enhanced vSphere Replication, and how to check them.
 
-*Applies to: vSphere Replication 8.x*
+*Applies to: vSphere Replication 9.0.x*
 </div>
-![vSphere Replication — Ports and Network Requirements](../../../../../assets/virtualization-vmware-vsphere-replication-architecture-ports.svg)
+
+```d2
+direction: down
+
+find_your_version_and_mode: "Find your version and mode" {shape: rectangle}
+check_source_and_target: "Check source and target" {shape: rectangle}
+allow_only_needed_traffic: "Allow only needed traffic" {shape: rectangle}
+test_each_path: "Test each path" {shape: rectangle}
+check_replication: "Check replication" {shape: rectangle}
+
+find_your_version_and_mode -> check_source_and_target
+check_source_and_target -> allow_only_needed_traffic
+allow_only_needed_traffic -> test_each_path
+test_each_path -> check_replication
+```
 
 ## Before you begin
 
-- The most critical firewall entry is ESXi → ESXi port 31031 TCP across the inter-site WAN firewall — this carries the actual VM replication data
-- The VR Appliance uses its management IP for all API communication (vCenter and inter-site); no separate data IP
-- If used with SRM, the SRM server also needs pairing ports — see [SRM — Ports](../../../srm/architecture/ports/)
+This page covers **8.x and 9.0.x** using [Broadcom's port list](https://knowledge.broadcom.com/external/article/312798/port-numbers-that-must-be-open-for-vsphe.html). Check the port list for your
+**exact version**, and include both sites. Don't use 44046 rules from old pages. It isn't
+in the port list we checked, so confirm that you don't use a rule before you remove it.
 
-## Inbound — Admin to VR Appliance
+## Replication Traffic
 
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 8043 | TCP | Admin browsers | vSphere Replication web management UI |
-| 443 | TCP | REST API clients | VR REST API |
-| 5480 | TCP | Admin workstations | VAMI appliance management |
-| 22 | TCP | Jump hosts | SSH — VR Appliance OS access |
+| Port | Direction | Purpose |
+|---|---|---|
+| TCP 31031 | Source ESXi → target vSphere Replication server | Initial and ongoing **legacy** replication |
+| TCP 32032 | Source ESXi → target vSphere Replication server | **Encrypted legacy** replication |
+| TCP and UDP 902 | Target-site replication server → target-site ESXi hosts | Replication traffic within the target site |
 
-## VR Appliance Within Site
+Replication goes to the server assigned to that replication, which may be an **extra
+server**, not the main appliance.
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 443 | TCP | VR Appliance | vCenter Server | VR ↔ vCenter (VM registration, replication policy, task status) |
-| 31031 | TCP | VR Appliance | ESXi hosts | VR → ESXi agent — replication topology queries |
+### Enhanced Replication
 
-## VR Appliance — Inter-Site (Cross WAN Firewall)
+Enhanced sends data **directly between hosts**, not through the appliance:
 
-| Port | Protocol | Between | Purpose |
-|---|---|---|---|
-| 10443 | TCP | Protected VR Appliance ↔ Recovery VR Appliance | VR site pair management channel |
-| 44046 | TCP | Protected VR Appliance ↔ Recovery VR Appliance | VR alternate management channel |
+| Port | From | To |
+|---|---|---|
+| TCP 31031 and 32032 | ESXi hosts running the replicated VMs | ESXi hosts in the cluster with the **target datastore** |
 
-## VM Replication Data — ESXi to ESXi (Cross WAN Firewall)
+To reprotect VMs with Site Recovery, open both ports in **both directions**. The VRMS also
+needs direct access to the management networks of the source and target hosts. Check the
+port list and guide for the **exact ports** this needs. See
+[Enhanced replication](https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/vsphere-replication/9-0/vr-help-plug-in-9-0/replicating-virtual-machines/enhanced-vsphere-replication.html).
 
-The actual VM replication data flows directly between ESXi hosts — highest bandwidth traffic.
+## Management Traffic
 
-| Port | Protocol | Between | Purpose |
-|---|---|---|---|
-| 31031 | TCP | Protected site ESXi → Recovery site ESXi | vSphere Replication data transfer |
-| 44046 | TCP | Protected site ESXi → Recovery site ESXi | vSphere Replication fallback data port |
+| Port | Path or use |
+|---|---|
+| TCP 5480 | Admin browser → appliance management page |
+| TCP 80 and 443 | Appliance → local and remote vCenter |
+| TCP 80 | Target-site replication server → ESXi hosts at that site, before the first copy |
+| TCP 8043 | **8.x only:** vCenter → appliance, and between the sites' VRMS servers |
+| TCP 8123 | Appliance or VRMS → extra replication servers |
+| TCP 10443 | Web client at the primary site → remote vCenter, to list target datastores |
 
-## Firewall Zone Summary
+This isn't every port. Site Recovery, cloud connections, outside services and upgrades can
+need more. Check [Broadcom's port list](https://knowledge.broadcom.com/external/article/312798/port-numbers-that-must-be-open-for-vsphe.html) for the full list and each direction.
 
-| From | To | Ports | Notes |
-|---|---|---|---|
-| Admin browsers | VR Appliance | 8043, 443 | Management UI |
-| VR Appliance | vCenter | 443 | Local site coordination |
-| Protected VR | Recovery VR | 10443, 44046 | Inter-site pairing |
-| Protected ESXi | Recovery ESXi | 31031, 44046 | VM data — open on WAN firewall; plan for bandwidth |
+## Firewall Changes
+
+Match the **exact source, destination, direction and replication mode**. Don't copy firewall
+commands onto the appliance. They can block vCenter, the other site or replication, and
+upgrades may overwrite them.
 
 ## Verify
 
-```bash
-# From protected site ESXi — test replication data port to recovery ESXi
-nc -zv <recovery-esxi-ip> 31031
+Test each path from the **system that uses it**, with the method in Broadcom's port list. An
+open TCP port doesn't prove that replication or the return path works. Check the network,
+certificates, replication status and latest replica time afterwards.
 
-# From VR Appliance — test inter-site VR pairing port
-nc -zv <remote-vr-appliance-ip> 10443
+---
 
-# From admin workstation — test VR UI
-curl -sk -o /dev/null -w "%{http_code}" https://<vr-appliance-ip>:8043/
-
-# From VR Appliance — test vCenter reachability
-curl -sk -o /dev/null -w "%{http_code}" https://<vcenter-ip>/rest/com/vmware/cis/session
-```
-
-
-```text title="Expected output"
-Connection to 192.168.10.45 31031 [tcp/*] succeeded!
-Connection to 192.168.20.78 10443 [tcp/*] succeeded!
-200
-200
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Connection to 192.168.10.45 31031 [tcp/*] failed: Connection refused` | Verify the vSphere Replication service is running on the recovery ESXi host and firewall rules permit port 31031 inbound. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification, or import the VR Appliance's self-signed certificate into your trusted store. |
-    | `Connection to 192.168.20.78 10443 [tcp/*] failed: Connection timed out` | Confirm network connectivity between sites, check that the remote VR Appliance is powered on, and verify firewall rules allow port 10443 between appliances. |
 ## See also
 
 - [vSphere Replication — Architecture](../how-it-works/)

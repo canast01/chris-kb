@@ -112,8 +112,13 @@ TEP VMkernel adapters must be on a routed network (or same L2) that reaches othe
 
 | Port | Protocol | Source/Destination | Purpose |
 |---|---|---|---|
-| 31031 | TCP | vSphere Replication appliance → ESXi | Replication data transfer |
-| 44046 | TCP | ESXi host → vSphere Replication | Replication incoming port (secondary site) |
+| 31031 | TCP | Source ESXi host → target vSphere Replication server | Legacy replication |
+| 32032 | TCP | Source ESXi host → target vSphere Replication server | Encrypted legacy replication |
+| 31031 and 32032 | TCP | Source ESXi hosts → ESXi hosts in the cluster with the target datastore | Enhanced replication |
+
+Site Recovery's reprotect needs both Enhanced ports open **in both directions**. Check
+[vSphere Replication ports](../../vsphere-replication/architecture/ports.md#replication-traffic)
+before you change your firewall.
 
 ---
 

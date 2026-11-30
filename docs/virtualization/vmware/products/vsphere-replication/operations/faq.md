@@ -3,58 +3,81 @@ tags:
   - vsphere-replication
   - faq
   - operations
-description: "Common questions about VMware vSphere Replication operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Answers about vSphere Replication versions, RPOs, recovery tests, backups and upgrades."
 ---
 # VMware vSphere Replication — Frequently Asked Questions
 
-*Applies to: VMware vSphere 7.x / 8.x*
-
 <div class="kb-summary">
-Common questions about VMware vSphere Replication operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Answers about vSphere Replication versions, RPOs, recovery tests, backups and upgrades.
+
+*Applies to: vSphere Replication 9.0.x*
 </div>
 ![VMware vSphere Replication — Frequently Asked Questions](../../../../../assets/virtualization-vmware-vsphere-replication-operations-faq.svg)
 
+!!! danger "Recover isn't a test"
+    vSphere Replication's **Recover** wizard offers two kinds of **real recovery**, and
+    neither is a test. Don't use it for a drill. Use the
+    [safe recovery test](procedures.md#safe-recovery-test) instead.
+
 ## General
 
-**Q: What vSphere Replication version is recommended?**
-A: vSphere Replication 8.8.x is the current recommendation. Check: vSphere Replication appliance web UI (https://vr-appliance:5480) → Summary → Version.
+**Q: Which version should I use?**
+A: Use a supported combination for **both sites**. These pages cover the 9.0 guide, but the
+separate appliance is deprecated in 9.1. See [release notes](../release-notes.md).
 
-**Q: How do I check the current VMware vSphere Replication version?**
-A: `https://<vr-appliance>:5480 → Summary → Version`
+**Q: How do I check the version?**
+A: Check the version in the appliance management page at `https://<appliance>:5480`. Check
+both sites and any extra replication servers too.
 
 ## Configuration
 
-**Q: What is the minimum RPO for vSphere Replication?**
-A: Minimum RPO is 5 minutes. This is not suitable for zero-RPO requirements — use array-based replication (SRDF, SnapMirror) for near-zero RPO. vSphere Replication suits RPO of 15 minutes to 24 hours for most use cases.
+**Q: What's the shortest RPO?**
+A: It depends on your version, storage, setup and subscription. With Enhanced replication,
+an RPO **under 5 minutes needs an extra subscription**. With OS quiescing, it must be at
+least 15 minutes. Choose one your network can meet.
 
-**Q: How do I enable multi-point-in-time (MPIT) recovery for vSphere Replication?**
-A: When configuring replication, enable 'Enable multiple point in time instances'. Set the number of instances (up to 24). MPIT retains multiple recovery points at the target, allowing recovery to a specific point before ransomware or corruption.
+**Q: How many recovery points can I keep?**
+A: Up to 24, if your RPO creates them often enough. vSphere Replication won't warn you if it
+doesn't. **9.1.x is the final release with this feature** for vSphere Replication.
 
 ## Operations
 
-**Q: How do I upgrade vSphere Replication without breaking active replications?**
-A: Active replications pause briefly during upgrade but resume automatically. Upgrade the vSphere Replication appliance via its VAMI (5480 port). Do not reconfigure replications during upgrade. Verify all replications resume within 30 minutes post-upgrade.
+**Q: Can I use Recover for a test?**
+A: **No.** In Broadcom's 9.0 and 9.1 guides, both choices are real recoveries. Use
+**Test**, followed by **Cleanup**, on a Site Recovery plan. See the [safe test](procedures.md#safe-recovery-test).
 
-**Q: What is the correct procedure to configure replication for a new VM?**
-A: vCenter → VM → Actions → All vSphere Replication Actions → Configure Replication. Select the target site VR server and datastore. Set RPO. Initial full sync begins immediately — monitor progress in vCenter → Monitor → vSphere Replication.
+**Q: Can I upgrade without interrupting replication?**
+A: Don't assume that you can. Check your exact upgrade path, plan for a gap in protection
+and check every replication afterwards.
+
+**Q: How do I protect a new VM?**
+A: Follow the [replication steps](procedures.md#configure-replication-for-a-vm). It's not
+protected until its first copy finishes and you've checked it.
 
 ## Troubleshooting
 
-**Q: vSphere Replication shows 'RPO violation' for a VM. What does it mean?**
-A: The last successful replication sync exceeded the configured RPO window. Check vSphere Replication appliance health. Verify network bandwidth between sites. Check if the source VM has high change rate. Review vSphere Replication logs for error details.
+**Q: What does an RPO violation mean?**
+A: The latest copy is older than your target allows. Check the network, storage, change rate,
+quiescing and the RPO itself. The last successful replica **may still be usable**.
 
-**Q: Replication bandwidth is saturating the WAN link — where do I start?**
-A: Configure bandwidth throttling: vSphere Replication → Site → Bandwidth Throttling. Stagger replication schedules to avoid concurrent syncs. Enable compression (vSphere Replication compresses data in transit by default).
+**Q: Replication uses too much bandwidth. What can I do?**
+A: Check which VMs are sending the most data, including their first copies. Plan capacity,
+add VMs in small groups and check the RPO. Test any traffic limit so it doesn't cause RPO
+violations.
 
 ## Backup and Recovery
 
-**Q: How often should I test vSphere Replication recovery?**
-A: Use SRM test failover quarterly (if SRM is in use). For standalone vSphere Replication, perform a manual test recovery to an isolated network annually. Verify application consistency of recovered VMs.
+**Q: Does replication replace backups?**
+A: **No.** Mistakes and ransomware changes can be replicated too.
 
-**Q: How do I recover a VM using vSphere Replication when the source site is unavailable?**
-A: At the recovery site, vCenter → Monitor → vSphere Replication → Incoming Replications → select VM → Recover. The VM is powered on from the latest replica. For MPIT, select the desired recovery point before recovering.
+**Q: What if the source site is down?**
+A: This is a real incident. Check which copy is safe to use, and make sure the source can't
+come back online with both VMs running. The **Use latest available data** choice can lose
+recent changes. Follow the [recovery steps](procedures.md#recover-a-vm) with approval.
 
-## See Also
+---
 
-- [VMware vSphere Replication Operations](index.md)
-- [VMware vSphere Replication Troubleshooting](../troubleshooting/index.md)
+## See also
+
+- [vSphere Replication Operations](index.md)
+- [vSphere Replication Troubleshooting](../troubleshooting/index.md)

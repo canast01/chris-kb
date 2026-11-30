@@ -3,130 +3,69 @@ tags:
   - security
   - vmware
   - vsphere-replication
-description: "Access Control reference covering vSphere Replication Uses vCenter RBAC, VR-Specific vCenter Privileges, Recommended Role Assignments, VRA Appliance Admin..."
+description: "How to separate replication, testing and recovery access."
 ---
 # vSphere Replication — Access Control
 
 <div class="kb-summary">
-Access Control reference covering vSphere Replication Uses vCenter RBAC, VR-Specific vCenter Privileges, Recommended Role Assignments, VRA Appliance Admin Credentials, Network-Level Access Control and 2 more sections.
+How to separate replication, testing and recovery access.
 
-*Applies to: vSphere Replication 8.x*
+*Applies to: vSphere Replication 9.0.x*
 </div>
 ![vSphere Replication — Access Control](../../../../../assets/virtualization-vmware-vsphere-replication-security-access-co.svg)
 
-  vSphere Replication RBAC (via vCenter)
-
----
-
 ## Before you begin
 
-- **Access:** vCenter Administrator role
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Version:** these steps were checked against the **9.0** guide. In 9.1, the separate
+  vSphere Replication appliance is **deprecated**, so check
+  [Release Notes](../release-notes.md) before you install or upgrade
+- **Site Recovery:** safe recovery tests use a **recovery plan**, not vSphere
+  Replication's **Recover** button
+- **Access:** use your own account, with only the access you need
+- **Changes:** get approval, and check **both sites** before you change anything
+- **Testing:** these steps follow Broadcom's docs, but **weren't run on real systems**
 
----
+## Use Broadcom's Roles
 
-## vSphere Replication Uses vCenter RBAC
+vSphere Replication includes roles with specific permissions. Check the exact role and
+**which objects it applies to** at both sites:
 
-vSphere Replication has no separate user store. All access control is managed through vCenter permissions using VR-specific privileges.
-
----
-
-## VR-Specific vCenter Privileges
-
-| Privilege Group | Key Privileges |
+| Role | Use |
 |---|---|
-| vSphere Replication → Monitor | View replication status and history |
-| vSphere Replication → Manage | Configure/modify replications, pause/resume |
-| vSphere Replication → Recover | Initiate recovery (failover) — highest privilege |
+| VRM replication viewer | View replications |
+| VRM virtual machine replication user | Manage VM replications, with the matching target datastore access |
+| VRM target datastore user | Use the target datastore for replication |
+| VRM virtual machine recovery user | Recover VMs. **Keep this separate from daily work** |
+| VRM diagnostics | Collect support data |
+| VRM administrator | Manage vSphere Replication |
+
+The role names alone don't show everything a user can do. Compare the privileges and scope
+with Broadcom's [roles reference](https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/vsphere-replication/9-0/vr-help-plug-in-9-0/vsphere-replication-roles-and-permissions/vsphere-replication-roles-reference.html).
+
+## Keep Test and Recovery Separate
+
+In Site Recovery, permission to **test** a plan doesn't give permission to **run** it. Give
+drill users only the Test permission, then check what they can do. vSphere Replication's
+**Recover** button is always a real recovery. Give that role only to trained people who need
+it. See [test compared with a real recovery](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/creating-testing-and-running-recovery-plans/differences-between-testing-and-running-a-recovery-plan.html).
+
+## Assign and Review Access
+
+- Use named accounts and groups. Don't share admin accounts
+- Limit each role to the sites, VMs, datastores and folders it needs
+- Test what each role **can and can't do** in a lab
+- Review recovery, stop replication, replica deletion and site pairing access regularly
+- Remove temporary access, and check that monitoring still works
+
+Don't copy custom privilege names from another version. If a role is missing a needed
+permission, check Broadcom's reference rather than adding Administrator access.
+
+## Protect the Appliance
+
+Limit the management page to approved admin computers. Keep SSH off unless an approved
+support task needs it. Keep passwords in a vault.
 
 ---
-
-## Recommended Role Assignments
-
-```text
-vCenter → Administration → Roles → Create Custom Role
-
-Role: VR-Operator
-  Privileges:
-    vSphere Replication → Monitor
-    vSphere Replication → Manage
-    Virtual machine → Inventory (view)
-    Datastore → Browse
-
-Role: VR-Recovery
-  Privileges (adds to VR-Operator):
-    vSphere Replication → Recover
-    Virtual machine → Provisioning → Deploy template
-    Virtual machine → Interaction → Power On
-```
-
-```yaml
-vCenter → Administration → Global Permissions → Add Permission
-  Group: CORP\VR-Operators → Role: VR-Operator
-  Group: CORP\DR-Recovery-Team → Role: VR-Recovery
-  Propagate: Yes
-```
-
----
-
-## VRA Appliance Admin Credentials
-
-The VRA appliance has its own local admin account, separate from vCenter:
-
-| Account | Usage |
-|---|---|
-| `admin` | VRA VAMI (web UI on port 5480) and REST API access |
-| `root` | SSH access for deep debugging — restrict via firewall |
-
-Change default admin password immediately after deployment:
-```text
-VRA VAMI → Administration → Change Admin Password
-```
-
-Restrict SSH access to VRA to jump host IPs only (see Hardening page).
-
----
-
-## Network-Level Access Control
-
-| Source | Destination | Port | Protocol | Purpose |
-|---|---|---|---|---|
-| Management workstations | VRA | 5480 | TCP | VAMI admin UI |
-| Management workstations | VRA | 443 | TCP | VRA REST API |
-| ESXi hosts (source) | VRA (target) | 31031 | TCP | Replication data |
-| VRA (protected) | VRA (recovery) | 44046 | TCP | VRA-to-VRA management |
-| VRA | vCenter | 443 | TCP | vCenter registration |
-
-Block direct access to port 31031 from any source other than source ESXi management IPs. This port receives replication data and should not be accessible from untrusted networks.
-
----
-
-## SRM Service Account Permissions for VR
-
-When using SRM to manage vSphere Replication-based protection groups, SRM needs these vCenter permissions:
-
-- vSphere Replication → Monitor
-- vSphere Replication → Manage  
-- vSphere Replication → Recover
-
-These are in addition to SRM's standard vCenter privileges (documented in SRM installation guide).
-
----
-
-## Audit Access to Recovery Operations
-
-All VR recovery operations are logged as vCenter events. Monitor:
-
-```text
-vCenter → Monitor → Events → filter by "vr." (vSphere Replication events prefix)
-```
-
-Key events to alert on:
-- Recovery initiated (especially outside of planned maintenance windows)
-- Replication removed from a protected VM
-- Site pairing configuration changed
 
 ## See also
 
