@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for VMware PowerCLI. PowerCLI is a scripting client with no listening ports. The relevant firewall rules are the outbound API...">
+        <meta name="description" content="How to check the network connections that PowerCLI needs.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerCLI — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/powercli/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for VMware PowerCLI. PowerCLI is a scripting client with no listening ports. The relevant firewall rules are the outbound API...", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerCLI — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/powercli/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to check the network connections that PowerCLI needs.", "dateModified": "2026-11-30", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PowerCLI — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for VMware PowerCLI. PowerCLI is a scripting client with no listening ports. The relevant firewall rules are the outbound API..." />
+<meta property="og:description" content="How to check the network connections that PowerCLI needs." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/powercli/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/powercli/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PowerCLI — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for VMware PowerCLI. PowerCLI is a scripting client with no listening ports. The relevant firewall rules are the outbound API..." />
+<meta property="twitter:description" content="How to check the network connections that PowerCLI needs." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/powercli/architecture/ports.png" />
 </head>
   
@@ -2042,32 +2042,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#powercli-to-vsphere-infrastructure" class="md-nav__link">
+  <a href="#powercli-connections" class="md-nav__link">
     <span class="md-ellipsis">
       
-        PowerCLI to vSphere Infrastructure
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#common-scenarios" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Common Scenarios
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
+        PowerCLI Connections
       
     </span>
   </a>
@@ -9092,144 +9070,57 @@
 
 <h1 id="powercli-ports-and-network-requirements">PowerCLI — Ports and Network Requirements<a class="headerlink" href="#powercli-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Firewall port reference for VMware PowerCLI. PowerCLI is a scripting client with no listening ports. The relevant firewall rules are the outbound API connections made from the host running PowerCLI to vSphere infrastructure.
+How to check the network connections that PowerCLI needs.
 
-*Applies to: PowerCLI 13.x+*
+*Applies to: VCF PowerCLI 9.1*
 </div>
-<p><img alt="PowerCLI — Ports and Network Requirements" src="../../../../../../assets/virtualization-vmware-powercli-architecture-ports.svg" /></p>
+
+<p><img alt="PowerCLI — Ports and Network Requirements diagram: PowerCLI computer, Firewall or proxy, vCenter on TCP 443, Certificate check, Sign-in and access" src="kroki-generated-028dd9d5-7f3f-3a7c-929c-4ae361f8aee0.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li>PowerCLI has no listening ports — it is a PowerShell module that connects outbound to VMware APIs</li>
-<li>Open the ports below from whichever machine runs <code>Connect-VIServer</code> / <code>Connect-NSXTServer</code> to the target infrastructure</li>
-<li>PowerCLI runs from admin workstations, jump hosts, or CI/CD runners</li>
-</ul>
-<h2 id="powercli-to-vsphere-infrastructure">PowerCLI to vSphere Infrastructure<a class="headerlink" href="#powercli-to-vsphere-infrastructure" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>vCenter Server</td>
-<td><code>Connect-VIServer</code> — primary vSphere API; all VM, host, cluster, storage operations</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>ESXi host (direct connection)</td>
-<td><code>Connect-VIServer -Server &lt;esxi-host&gt;</code> — direct host operations without vCenter</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>NSX Manager</td>
-<td><code>Connect-NSXTServer</code> — NSX API for network objects</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Horizon Connection Server</td>
-<td>Horizon PowerCLI module</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>vSAN Witness Appliance</td>
-<td>vSAN stretched cluster operations</td>
-</tr>
-</tbody>
-</table>
-<h2 id="common-scenarios">Common Scenarios<a class="headerlink" href="#common-scenarios" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Scenario</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Port</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Connect to vCenter</td>
-<td>Admin workstation / runner</td>
-<td>vCenter FQDN</td>
-<td>443</td>
-</tr>
-<tr>
-<td>Connect to ESXi directly</td>
-<td>Admin workstation</td>
-<td>ESXi management IP</td>
-<td>443</td>
-</tr>
-<tr>
-<td>NSX operations</td>
-<td>Admin workstation</td>
-<td>NSX Manager VIP</td>
-<td>443</td>
-</tr>
-<tr>
-<td>Retrieve vSAN health</td>
-<td>Admin workstation</td>
-<td>vCenter FQDN</td>
-<td>443</td>
-</tr>
-<tr>
-<td>Export VM inventory</td>
-<td>CI/CD pipeline</td>
-<td>vCenter FQDN</td>
-<td>443</td>
-</tr>
-</tbody>
-</table>
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
+<p>PowerCLI connects <strong>out</strong> to each product's API, so it doesn't need an incoming port for
+normal use. Some browser sign-in methods can use a local port for a short time, so check
+the guide for yours.</p>
+<h2 id="powercli-connections">PowerCLI Connections<a class="headerlink" href="#powercli-connections" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>From</th>
 <th>To</th>
-<th>Port</th>
-<th>Notes</th>
+<th>Usual port</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>PowerCLI host</td>
+<td>PowerCLI computer</td>
 <td>vCenter</td>
-<td>443</td>
-<td>Required for all standard operations</td>
+<td>TCP 443</td>
 </tr>
 <tr>
-<td>PowerCLI host</td>
-<td>ESXi hosts</td>
-<td>443</td>
-<td>Only if using direct host connections</td>
+<td>PowerCLI computer</td>
+<td>An ESX host, only for a direct connection</td>
+<td>TCP 443</td>
 </tr>
 <tr>
-<td>PowerCLI host</td>
-<td>NSX Manager</td>
-<td>443</td>
-<td>NSX module operations</td>
+<td>PowerCLI computer</td>
+<td>Another product, such as NSX or VCF Operations</td>
+<td>Check that product's guide</td>
 </tr>
 </tbody>
 </table>
+<p>Ports can be changed. Some commands, such as guest file transfers, can connect to more
+systems. Check the <strong>product's port list for your version</strong>, and any proxy in between.
+Don't open ports between every system.</p>
+<p>Online installation also needs access to your PowerShell repository. Offline installation
+doesn't.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Test vCenter connectivity before connecting</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">vcenter-fqdn</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">443</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Connect to vCenter</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="p">&lt;</span><span class="n">vcenter-fqdn</span><span class="p">&gt;</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># Verify connected</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nv">$global:DefaultVIServer</span>
+<p>On Windows, this tests one TCP connection, but <strong>not the certificate, your sign-in or
+access</strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="n">vc</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Port</span> <span class="n">443</span>
 </code></pre></div>
+<p>Then make a <a href="../../deploy/#first-connection">read-only connection</a> with certificate
+checks on. See <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/managing-vsphere-with-powercl/connecting-to-a-vcenter-server-system/connect-to-a-vsphere-server.html">connecting to vCenter</a>.
+Don't copy its example that uses <code>-Protocol http</code> or a typed password.</p>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../how-it-works/">PowerCLI — Architecture</a></li>
@@ -9259,7 +9150,7 @@ Firewall port reference for VMware PowerCLI. PowerCLI is a scripting client with
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 01:47:08 UTC"><span class="timeago" datetime="2026-11-30T01:47:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 01:47:08 UTC">2026-11-30</span>
   </span>
 
     

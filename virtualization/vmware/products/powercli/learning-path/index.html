@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for VMware PowerCLI. Follow these stages in order to build a complete mental model before working with it in production.">
+        <meta name="description" content="A suggested order for learning VCF PowerCLI, from connections to troubleshooting.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware PowerCLI — Learning Path", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/powercli/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for VMware PowerCLI. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware PowerCLI — Learning Path", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/powercli/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A suggested order for learning VCF PowerCLI, from connections to troubleshooting.", "dateModified": "2026-11-30", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="VMware PowerCLI — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for VMware PowerCLI. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="og:description" content="A suggested order for learning VCF PowerCLI, from connections to troubleshooting." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/powercli/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/powercli/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="VMware PowerCLI — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for VMware PowerCLI. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="twitter:description" content="A suggested order for learning VCF PowerCLI, from connections to troubleshooting." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/powercli/learning-path/index.png" />
 </head>
   
@@ -8862,52 +8862,52 @@
 
 <h1 id="vmware-powercli-learning-path">VMware PowerCLI — Learning Path<a class="headerlink" href="#vmware-powercli-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Recommended reading order for VMware PowerCLI. Follow these stages in order to build a complete mental model before working with it in production.
+A suggested order for learning VCF PowerCLI, from connections to troubleshooting.
 
-*Applies to: PowerCLI 13.x*
+*Applies to: VCF PowerCLI 9.1*
 </div>
 
 <p><img alt="VMware PowerCLI — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-3070ed01-b8fb-39d5-add4-fc104417d747.svg" /></p>
 <h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
 <p><strong>Goal</strong>: Understand how PowerCLI modules map to vSphere API objects and how the session model works across multiple vCenter connections.
 <strong>Read in this order</strong>:
-- <a href="../architecture/how-it-works/">How It Works</a> — module structure (VMware.VimAutomation.Core, vSAN, NSX-T, HCX modules), VI session model (Connect-VIServer), the $global:DefaultVIServer pattern, and object pipeline conventions
-- <a href="../architecture/">Design Standards</a> — script file layout standards, error handling patterns, pipeline vs. loop performance trade-offs, and credential management approaches (SecureString vs. credential store)
-- <a href="../architecture/integrations/">Integrations</a> — vCenter and ESXi direct connections, vSAN management via VMware.VimAutomation.vDS and vSAN module, NSX cmdlets, and REST API via Invoke-VMwareRestMethod as fallback</p>
+- <a href="../architecture/how-it-works/">How It Works</a> — module structure , connections, objects and long-running tasks
+- <a href="../architecture/">Architecture</a> — an overview of modules and integrations
+- <a href="../architecture/integrations/">Integrations</a> — how to find the right commands for other products</p>
 <p><strong>Why first</strong>: PowerCLI's multi-server session model and object pipeline behaviour differ from typical PowerShell patterns; understanding them prevents silent scope errors when scripting across multiple vCenters.</p>
 <hr />
 <h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
 <p><strong>Goal</strong>: Install PowerCLI correctly on jump hosts and CI/CD runners, with certificate handling and credential storage configured.
 <strong>Read</strong>:
-- <a href="../deploy/">Deploy</a> — PowerShell Gallery install, module version pinning, InvalidCertificateAction configuration, and per-user vs. system-wide module deployment
-- <a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — upgrading PowerCLI modules without breaking existing scripts, version compatibility matrix with vCenter and vSAN, and offline installation for air-gapped environments</p>
-<p><strong>Why second</strong>: Certificate trust and module version decisions affect every script that runs in the environment; setting InvalidCertificateAction to Fail (not Ignore) in production prevents accidental man-in-the-middle exposure.</p>
+- <a href="../deploy/">Deploy</a> — installing <code>VCF.PowerCLI</code>, and making a safe first connection
+- <a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — moving from <code>VMware.PowerCLI</code>, updates and testing</p>
+<p><strong>Why second</strong>: Certificate trust and module version decisions affect every script that runs in the environment; keep <code>InvalidCertificateAction</code> set to <code>Fail</code>.</p>
 <hr />
 <h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
 <p><strong>Goal</strong>: Write and maintain production-quality PowerCLI scripts for VM management, reporting, and bulk operations.
 <strong>Read in this order</strong>:
-- <a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift
-- <a href="../operations/cli-reference/">CLI Reference</a> — core cmdlet reference: Connect-VIServer, Get-VM, Get-VMHost, Set-VM, Get-Stat, Get-VsanView, and NSX-T PowerCLI cmdlets
-- <a href="../operations/procedures/">Procedures</a> — bulk VM operations (snapshot, reconfigure, migrate), Get-Stat metric extraction for reporting, vSAN health query scripts, and NSX-T segment enumeration
-- <a href="../operations/backup-restore/">Backup &amp; Restore</a> — vCenter configuration export via PowerCLI, host profile backup, and distributed switch export/import for DR scenarios
-- <a href="../operations/scripts/">Scripts</a> — production script library: VM inventory reports, capacity trending with Get-Stat, snapshot age audits, host compliance checks, and credential rotation automation</p>
-<p><strong>Why third</strong>: Scripting for bulk operations requires knowing the object model and pipeline behaviour from Stage 1; writing Get-VM | Set-VM pipelines without that foundation produces scripts that work on 10 VMs and fail silently on 1000.</p>
+- <a href="../operations/health-checks/">Health Checks</a> — a read-only check that reports UNKNOWN if it can't get the data
+- <a href="../operations/cli-reference/">CLI Reference</a> — common commands, with the ones that make changes marked
+- <a href="../operations/procedures/">Procedures</a> — checking each target before you change it
+- <a href="../operations/backup-restore/">Backup &amp; Restore</a> — read-only exports, and why they aren't backups
+- <a href="../operations/scripts/">Scripts</a> — the tested, read-only health check and a VM list</p>
+<p><strong>Why third</strong>: Scripting for bulk operations requires knowing the object model and pipeline behaviour from Stage 1; a command can change more objects than you expect if you don't check its targets first.</p>
 <hr />
 <h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
 <p><strong>Goal</strong>: Store credentials securely, restrict script execution scope, and audit PowerCLI session usage.
 <strong>Read</strong>:
-- <a href="../security/access-control/">Access Control</a> — principle of least-privilege for PowerCLI service accounts, read-only reporting accounts vs. change-capable accounts, and vCenter role scoping to limit blast radius
-- <a href="../security/authentication/">Authentication</a> — credential store usage (New-VICredentialStoreItem), SecureString file encryption, certificate-based authentication for service accounts, and MFA bypass considerations for automation accounts
-- <a href="../security/encryption/">Encryption</a> — SecureString export limitations, encrypting credential files with DPAPI vs. a secrets vault, and enforcing TLS for all Connect-VIServer calls
-- <a href="../security/hardening/">Hardening</a> — restricting PowerCLI execution to jump hosts, PowerShell execution policy enforcement, script signing requirements, and logging PowerCLI sessions via PowerShell transcript</p>
-<p><strong>Why fourth</strong>: Credential management is a common PowerCLI security failure; understanding SecureString limitations and vault integration prevents plaintext passwords appearing in script logs or history.</p>
+- <a href="../security/access-control/">Access Control</a> — reviewing access and creating a real read-only role
+- <a href="../security/authentication/">Authentication</a> — signing in, certificates and protecting passwords
+- <a href="../security/encryption/">Encryption</a> — planning vSAN, VM and key changes safely
+- <a href="../security/hardening/">Hardening</a> — protecting computers, scripts and accounts</p>
+<p><strong>Why fourth</strong>: Credential management is a common PowerCLI security failure; use a vault, and keep passwords out of scripts and logs.</p>
 <hr />
 <h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
 <p><strong>Goal</strong>: Diagnose connection failures, cmdlet errors, and performance issues in PowerCLI scripts running in production.
 <strong>Read</strong>:
-- <a href="../troubleshooting/common-issues/">Common Issues</a> — Connect-VIServer certificate errors, Get-Stat returning no data (metric interval mismatch), pipeline object type errors, module conflicts between PowerCLI versions, and NSX cmdlet permission denied
-- <a href="../troubleshooting/diagnostics/">Diagnostics</a> — enabling PowerCLI verbose logging ($VerbosePreference), API call tracing, and isolating cmdlet failures with -ErrorAction Stop and try/catch patterns
-- <a href="../troubleshooting/escalation/">Escalation</a> — reporting PowerCLI bugs via VMware developer community, reproducing issues with minimal repro scripts, and escalating to vCenter GSS when PowerCLI errors trace to API-level failures</p>
+- <a href="../troubleshooting/common-issues/">Common Issues</a> — connection, module, access and timeout problems
+- <a href="../troubleshooting/diagnostics/">Diagnostics</a> — collecting errors and testing read-only commands
+- <a href="../troubleshooting/escalation/">Escalation</a> — what to collect and protect before you contact Broadcom</p>
 <p><strong>Why last</strong>: Troubleshooting makes most sense once you know the normal operating state.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -8938,7 +8938,7 @@ Recommended reading order for VMware PowerCLI. Follow these stages in order to b
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 01:47:08 UTC"><span class="timeago" datetime="2026-11-30T01:47:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 01:47:08 UTC">2026-11-30</span>
   </span>
 
     

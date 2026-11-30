@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Backup & Restore reference covering Supported Backup Methods, vSAN Configuration Backup, Restore Procedures, Backup Validation and Testing, Recovery Point...", "dateModified": "2026-11-26", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Backup & Restore reference covering Supported Backup Methods, vSAN Configuration Backup, Restore Procedures, Backup Validation and Testing, Recovery Point...", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -9492,15 +9492,16 @@ Backup & Restore reference covering Supported Backup Methods, vSAN Configuration
 <li>Copy the required files back to the production VM.</li>
 </ol>
 <h3 id="restore-individual-vm-powercli-snapshot-rollback">Restore Individual VM (PowerCLI + Snapshot Rollback)<a class="headerlink" href="#restore-individual-vm-powercli-snapshot-rollback" title="Permanent link">&para;</a></h3>
-<p>Snapshot rollback is a short-term rollback mechanism, not a restore from backup. Only use this within hours of creating the snapshot.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># Roll back to a snapshot</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nv">$vm</span> <span class="p">=</span> <span class="nb">Get-VM</span> <span class="p">&lt;</span><span class="n">vmname</span><span class="p">&gt;</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nv">$snap</span> <span class="p">=</span> <span class="nb">Get-Snapshot</span> <span class="n">-VM</span> <span class="nv">$vm</span> <span class="n">-Name</span> <span class="s2">"pre-change-snapshot"</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nb">Set-VM</span> <span class="n">-VM</span> <span class="nv">$vm</span> <span class="n">-Snapshot</span> <span class="nv">$snap</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
-</code></pre></div>
-<p>Remove all snapshots after rollback to avoid delta disk growth:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">Remove-Snapshot</span> <span class="n">-VM</span> <span class="nv">$vm</span> <span class="n">-RemoveChildren</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
-</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">This discards newer changes</p>
+<p>Going back to a snapshot isn't the same as restoring a backup. You lose <strong>everything the
+VM has changed since the snapshot was taken</strong>. Back up the current data, check exactly
+which VM and snapshot you're using, and get the app owner's approval.</p>
+</div>
+<p>Use the vSphere Client's snapshot manager, so you can see the <strong>whole snapshot tree</strong> and
+its confirmation. Afterwards, check the app before you remove any snapshots. Then use
+<a href="../../../powercli/operations/procedures/#remove-one-snapshot">the safe snapshot steps</a> for
+one at a time. Don't use <code>-RemoveChildren</code> for cleanup.</p>
 <h3 id="recover-vcenter-from-vcsa-backup">Recover vCenter from VCSA Backup<a class="headerlink" href="#recover-vcenter-from-vcsa-backup" title="Permanent link">&para;</a></h3>
 <p>If vCenter is lost (and therefore vSAN health monitoring is lost), existing VMs continue running — vSAN data plane is independent of vCenter. Recovering vCenter restores management plane access.</p>
 <p><strong>VCSA recovery procedure:</strong></p>
@@ -9513,50 +9514,50 @@ Backup & Restore reference covering Supported Backup Methods, vSAN Configuration
 </ol>
 <h3 id="rebuild-disk-group-after-drive-failure">Rebuild Disk Group After Drive Failure<a class="headerlink" href="#rebuild-disk-group-after-drive-failure" title="Permanent link">&para;</a></h3>
 <p>If a disk group has been lost due to cache SSD failure:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># 1. Verify which disk group is affected</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"naa\.|Is SSD|Disk Group UUID|Is Capacity Tier"</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># 2. Check object health — expect degraded components</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>healthy
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>!!!<span class="w"> </span>warning<span class="w"> </span><span class="s2">"Run only after hardware is replaced and visible to ESXi"</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">    </span>Do<span class="w"> </span>not<span class="w"> </span>remove<span class="w"> </span>the<span class="w"> </span>failed<span class="w"> </span>disk<span class="w"> </span>group<span class="w"> </span><span class="k">until</span><span class="w"> </span>the<span class="w"> </span>replacement<span class="w"> </span>hardware<span class="w"> </span>is<span class="w"> </span>physically<span class="w"> </span>installed<span class="w"> </span>and<span class="w"> </span>confirmed<span class="w"> </span>visible<span class="w"> </span>to<span class="w"> </span>the<span class="w"> </span>ESXi<span class="w"> </span>host.<span class="w"> </span>Removing<span class="w"> </span>before<span class="w"> </span>the<span class="w"> </span>new<span class="w"> </span>hardware<span class="w"> </span>is<span class="w"> </span>ready<span class="w"> </span>leaves<span class="w"> </span>the<span class="w"> </span>host<span class="w"> </span>with<span class="w"> </span>no<span class="w"> </span>disk<span class="w"> </span>group,<span class="w"> </span>which<span class="w"> </span>may<span class="w"> </span>trigger<span class="w"> </span>vSAN<span class="w"> </span>object<span class="w"> </span>degradation<span class="w"> </span><span class="k">if</span><span class="w"> </span>FTT<span class="w"> </span>is<span class="w"> </span>already<span class="w"> </span>reduced.
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c1"># 3. Remove the failed disk group (after hardware replacement)</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>remove<span class="w"> </span>-s<span class="w"> </span>&lt;new_ssd_naa&gt;
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="c1"># 4. Rebuild the disk group with new hardware</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>add<span class="w"> </span>-s<span class="w"> </span>&lt;new_ssd_naa&gt;<span class="w"> </span>-d<span class="w"> </span>&lt;capacity_naa1&gt;<span class="w"> </span>-d<span class="w"> </span>&lt;capacity_naa2&gt;
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="c1"># 5. Monitor resync</span>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># 1. Verify which disk group is affected</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"naa\.|Is SSD|Disk Group UUID|Is Capacity Tier"</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># 2. Check object health — expect degraded components</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>healthy
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>!!!<span class="w"> </span>warning<span class="w"> </span><span class="s2">"Run only after hardware is replaced and visible to ESXi"</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span>Do<span class="w"> </span>not<span class="w"> </span>remove<span class="w"> </span>the<span class="w"> </span>failed<span class="w"> </span>disk<span class="w"> </span>group<span class="w"> </span><span class="k">until</span><span class="w"> </span>the<span class="w"> </span>replacement<span class="w"> </span>hardware<span class="w"> </span>is<span class="w"> </span>physically<span class="w"> </span>installed<span class="w"> </span>and<span class="w"> </span>confirmed<span class="w"> </span>visible<span class="w"> </span>to<span class="w"> </span>the<span class="w"> </span>ESXi<span class="w"> </span>host.<span class="w"> </span>Removing<span class="w"> </span>before<span class="w"> </span>the<span class="w"> </span>new<span class="w"> </span>hardware<span class="w"> </span>is<span class="w"> </span>ready<span class="w"> </span>leaves<span class="w"> </span>the<span class="w"> </span>host<span class="w"> </span>with<span class="w"> </span>no<span class="w"> </span>disk<span class="w"> </span>group,<span class="w"> </span>which<span class="w"> </span>may<span class="w"> </span>trigger<span class="w"> </span>vSAN<span class="w"> </span>object<span class="w"> </span>degradation<span class="w"> </span><span class="k">if</span><span class="w"> </span>FTT<span class="w"> </span>is<span class="w"> </span>already<span class="w"> </span>reduced.
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># 3. Remove the failed disk group (after hardware replacement)</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>remove<span class="w"> </span>-s<span class="w"> </span>&lt;new_ssd_naa&gt;
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c1"># 4. Rebuild the disk group with new hardware</span>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>add<span class="w"> </span>-s<span class="w"> </span>&lt;new_ssd_naa&gt;<span class="w"> </span>-d<span class="w"> </span>&lt;capacity_naa1&gt;<span class="w"> </span>-d<span class="w"> </span>&lt;capacity_naa2&gt;
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="c1"># 5. Monitor resync</span>
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>naa.5001405a1b2c3d4e
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>Is SSD: true
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>Disk Group UUID: 52d4a8f1-7c9e-4b2a-9f3d-1a5c8e2b4d6f
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>Is Capacity Tier: false
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>naa.5001405a1b2c3d4f
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>Is SSD: false
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>Disk Group UUID: 52d4a8f1-7c9e-4b2a-9f3d-1a5c8e2b4d6f
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>Is Capacity Tier: true
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>Object: vsan:52d4a8f1-7c9e-4b2a-9f3d-1a5c8e2b4d6f:0x1a2b3c4d
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>Health: degraded
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>Components: 2/3 present
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>Object: vsan:52d4a8f1-7c9e-4b2a-9f3d-1a5c8e2b4d6f:0x5e6f7a8b
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>Health: degraded
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>Components: 1/2 present
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>Disk group removal successful for naa.5001405a1b2c3d4e
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>Disk group creation successful
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a>Disk Group UUID: 52d4a8f1-7c9e-4b2a-9f3d-1a5c8e2b4d6f
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>
-<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a>Resync Status: In Progress
-<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a>Objects pending resync: 47
-<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a>Estimated time remaining: 2h 34m
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>naa.5001405a1b2c3d4e
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>Is SSD: true
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>Disk Group UUID: 52d4a8f1-7c9e-4b2a-9f3d-1a5c8e2b4d6f
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>Is Capacity Tier: false
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>naa.5001405a1b2c3d4f
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>Is SSD: false
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>Disk Group UUID: 52d4a8f1-7c9e-4b2a-9f3d-1a5c8e2b4d6f
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>Is Capacity Tier: true
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>Object: vsan:52d4a8f1-7c9e-4b2a-9f3d-1a5c8e2b4d6f:0x1a2b3c4d
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>Health: degraded
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>Components: 2/3 present
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>Object: vsan:52d4a8f1-7c9e-4b2a-9f3d-1a5c8e2b4d6f:0x5e6f7a8b
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>Health: degraded
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>Components: 1/2 present
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>Disk group removal successful for naa.5001405a1b2c3d4e
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>
+<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>Disk group creation successful
+<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>Disk Group UUID: 52d4a8f1-7c9e-4b2a-9f3d-1a5c8e2b4d6f
+<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>
+<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a>Resync Status: In Progress
+<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a>Objects pending resync: 47
+<a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a>Estimated time remaining: 2h 34m
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9718,7 +9719,7 @@ Backup & Restore reference covering Supported Backup Methods, vSAN Configuration
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 26, 2026 04:50:39 UTC"><span class="timeago" datetime="2026-11-26T04:50:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 26, 2026 04:50:39 UTC">2026-11-26</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 01:47:08 UTC"><span class="timeago" datetime="2026-11-30T01:47:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 01:47:08 UTC">2026-11-30</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Exporting vSphere configurations using PowerCLI — VM inventory exports, storage policy snapshots, permissions and role exports, tag taxonomy backups, and...">
+        <meta name="description" content="How to export vSphere lists for review, and why they are not backups.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerCLI — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/powercli/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Exporting vSphere configurations using PowerCLI — VM inventory exports, storage policy snapshots, permissions and role exports, tag taxonomy backups, and...", "dateModified": "2026-07-13", "datePublished": "2026-06-09"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerCLI — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/powercli/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to export vSphere lists for review, and why they are not backups.", "dateModified": "2026-11-30", "datePublished": "2026-06-09"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PowerCLI — Backup &amp; Restore - Chris KB" />
-<meta property="og:description" content="Exporting vSphere configurations using PowerCLI — VM inventory exports, storage policy snapshots, permissions and role exports, tag taxonomy backups, and..." />
+<meta property="og:description" content="How to export vSphere lists for review, and why they are not backups." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/powercli/operations/backup-restore.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/powercli/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PowerCLI — Backup &amp; Restore - Chris KB" />
-<meta property="twitter:description" content="Exporting vSphere configurations using PowerCLI — VM inventory exports, storage policy snapshots, permissions and role exports, tag taxonomy backups, and..." />
+<meta property="twitter:description" content="How to export vSphere lists for review, and why they are not backups." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/powercli/operations/backup-restore.png" />
 </head>
   
@@ -2180,32 +2180,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-this-routine" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Run This Routine
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#export-vm-configuration" class="md-nav__link">
     <span class="md-ellipsis">
       
         Export VM Configuration
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#export-storage-policies" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Export Storage Policies
       
     </span>
   </a>
@@ -2224,10 +2202,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#export-tags-and-categories" class="md-nav__link">
+  <a href="#tags-and-storage-policies" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Export Tags and Categories
+        Tags and Storage Policies
       
     </span>
   </a>
@@ -2257,10 +2235,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        Verify
       
     </span>
   </a>
@@ -2268,10 +2246,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#verify" class="md-nav__link">
+  <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Verify
+        See also
       
     </span>
   </a>
@@ -9220,273 +9198,74 @@
 
 <h1 id="powercli-backup-restore">PowerCLI — Backup &amp; Restore<a class="headerlink" href="#powercli-backup-restore" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Exporting vSphere configurations using PowerCLI — VM inventory exports, storage policy snapshots, permissions and role exports, tag taxonomy backups, and module inventory for reproducible automation environments.
+How to export vSphere lists for review, and why they are not backups.
 
-*Applies to: PowerCLI 13.x*
+*Applies to: VCF PowerCLI 9.1*
 </div>
-<p><img alt="PowerCLI — Backup &amp; Restore" src="../../../../../../assets/virtualization-vmware-powercli-operations-backup-restore.svg" /></p>
+
+<p><img alt="PowerCLI — Backup &amp; Restore diagram: Use real VM and vCenter backups, Export read-only lists, Protect the files, Compare the changes, Test real restores" src="kroki-generated-43fed47c-c743-3bf3-9e67-210806b1ec5e.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> vCenter read-only minimum; Administrator role for remediation steps</li>
-<li><strong>Timing:</strong> safe to run during business hours unless a step is marked ⚠ (causes interruption)</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Version:</strong> these steps were checked against the <strong>VCF PowerCLI 9.1</strong> guide, and the
+  command help for module version 13.5.2</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>vCenter:</strong> commands without <code>-Server</code> can run on <strong>every vCenter you're connected to</strong></li>
+<li><strong>Changes:</strong> get approval, and use <code>-WhatIf</code> first if the command supports it</li>
+<li><strong>Testing:</strong> unless the page says otherwise, these steps <strong>weren't run on a real vCenter</strong></li>
 </ul>
-<hr />
-<h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
-<p>Run this sequence weekly to capture a baseline configuration export of the vSphere environment.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Connect first</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$vcenter</span> <span class="p">=</span> <span class="s2">"vcenter.example.com"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="nv">$vcenter</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span> <span class="n">-Force</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nv">$exportDir</span> <span class="p">=</span> <span class="s2">"C:\vsphere-exports\</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="s1">'yyyy-MM-dd'</span><span class="p">)</span><span class="s2">"</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">New-Item</span> <span class="n">-ItemType</span> <span class="n">Directory</span> <span class="n">-Path</span> <span class="nv">$exportDir</span> <span class="n">-Force</span> <span class="p">|</span> <span class="nb">Out-Null</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c"># 1. VM inventory</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">PowerState</span><span class="p">,</span> <span class="n">NumCpu</span><span class="p">,</span> <span class="n">MemoryGB</span><span class="p">,</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'Host'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">VMHost</span><span class="p">.</span><span class="n">Name</span><span class="p">}},</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'Cluster'</span><span class="p">;</span><span class="n">E</span><span class="p">={(</span><span class="nb">Get-Cluster</span> <span class="n">-VM</span> <span class="nv">$_</span><span class="p">).</span><span class="n">Name</span><span class="p">}},</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'Datastore'</span><span class="p">;</span><span class="n">E</span><span class="p">={(</span><span class="nb">Get-Datastore</span> <span class="n">-VM</span> <span class="nv">$_</span><span class="p">).</span><span class="n">Name</span><span class="p">}}</span> <span class="p">|</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="nb">Export-Csv</span> <span class="s2">"$exportDir\vm-inventory.csv"</span> <span class="n">-NoTypeInformation</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c"># 2. Host inventory</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">ConnectionState</span><span class="p">,</span> <span class="n">PowerState</span><span class="p">,</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="n">NumCpu</span><span class="p">,</span> <span class="n">CpuUsageMhz</span><span class="p">,</span> <span class="n">MemoryTotalGB</span><span class="p">,</span> <span class="n">MemoryUsageGB</span><span class="p">,</span> <span class="n">Version</span> <span class="p">|</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="nb">Export-Csv</span> <span class="s2">"$exportDir\host-inventory.csv"</span> <span class="n">-NoTypeInformation</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c"># 3. Storage policies</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="nb">Get-SpbmStoragePolicy</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Description</span><span class="p">,</span> <span class="n">AnyOfRuleSets</span> <span class="p">|</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="nb">Export-Csv</span> <span class="s2">"$exportDir\storage-policies.csv"</span> <span class="n">-NoTypeInformation</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="c"># 4. Tags and categories</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="nb">Get-TagCategory</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="s2">"$exportDir\tag-categories.csv"</span> <span class="n">-NoTypeInformation</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="nb">Get-Tag</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Description</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'Category'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Category</span><span class="p">.</span><span class="n">Name</span><span class="p">}}</span> <span class="p">|</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>    <span class="nb">Export-Csv</span> <span class="s2">"$exportDir\tags.csv"</span> <span class="n">-NoTypeInformation</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="c"># 5. Permissions</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="nb">Get-VIPermission</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Entity</span><span class="p">,</span> <span class="n">Principal</span><span class="p">,</span> <span class="n">Role</span><span class="p">,</span> <span class="n">Propagate</span> <span class="p">|</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>    <span class="nb">Export-Csv</span> <span class="s2">"$exportDir\permissions.csv"</span> <span class="n">-NoTypeInformation</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="nb">Write-Host</span> <span class="s2">"Exports written to $exportDir"</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="nb">Disconnect-VIServer</span> <span class="n">-Server</span> <span class="nv">$vcenter</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
-</code></pre></div>
-<hr />
+<div class="admonition danger">
+<p class="admonition-title">These files aren't backups</p>
+<p>A CSV file <strong>can't restore a VM or vCenter</strong>. Use VM backups and vCenter's own backup,
+and test restoring both. Some of the old export code on this page couldn't run, so
+check that you have the files you expect.</p>
+</div>
 <h2 id="export-vm-configuration">Export VM Configuration<a class="headerlink" href="#export-vm-configuration" title="Permanent link">&para;</a></h2>
-<p>Capture full VM configuration including hardware specs, network, and storage layout.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Detailed VM configuration export</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">$vms</span> <span class="p">=</span> <span class="nb">Get-VM</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nv">$vmDetails</span> <span class="p">=</span> <span class="k">foreach</span> <span class="p">(</span><span class="nv">$vm</span> <span class="k">in</span> <span class="nv">$vms</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="nv">$nics</span> <span class="p">=</span> <span class="nb">Get-NetworkAdapter</span> <span class="n">-VM</span> <span class="nv">$vm</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="nv">$disks</span> <span class="p">=</span> <span class="nb">Get-HardDisk</span> <span class="n">-VM</span> <span class="nv">$vm</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="nv">$snapshots</span> <span class="p">=</span> <span class="nb">Get-Snapshot</span> <span class="n">-VM</span> <span class="nv">$vm</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        <span class="n">Name</span>             <span class="p">=</span> <span class="nv">$vm</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>        <span class="n">PowerState</span>       <span class="p">=</span> <span class="nv">$vm</span><span class="p">.</span><span class="n">PowerState</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>        <span class="n">NumCPU</span>           <span class="p">=</span> <span class="nv">$vm</span><span class="p">.</span><span class="n">NumCpu</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>        <span class="n">MemoryGB</span>         <span class="p">=</span> <span class="nv">$vm</span><span class="p">.</span><span class="n">MemoryGB</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>        <span class="n">ProvisionedSpaceGB</span> <span class="p">=</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$vm</span><span class="p">.</span><span class="n">ProvisionedSpaceGB</span><span class="p">,</span> <span class="n">2</span><span class="p">)</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>        <span class="n">UsedSpaceGB</span>      <span class="p">=</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$vm</span><span class="p">.</span><span class="n">UsedSpaceGB</span><span class="p">,</span> <span class="n">2</span><span class="p">)</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>        <span class="n">Host</span>             <span class="p">=</span> <span class="nv">$vm</span><span class="p">.</span><span class="n">VMHost</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>        <span class="n">Cluster</span>          <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="n">-VM</span> <span class="nv">$vm</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span><span class="p">).</span><span class="n">Name</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>        <span class="n">Datastore</span>        <span class="p">=</span> <span class="p">(</span><span class="nv">$disks</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">1</span><span class="p">).</span><span class="n">FileName</span><span class="p">.</span><span class="n">Split</span><span class="p">(</span><span class="s1">']'</span><span class="p">)[</span><span class="n">0</span><span class="p">].</span><span class="n">TrimStart</span><span class="p">(</span><span class="s1">'['</span><span class="p">)</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>        <span class="n">NetworkAdapters</span>  <span class="p">=</span> <span class="p">(</span><span class="nv">$nics</span><span class="p">.</span><span class="n">NetworkName</span> <span class="n">-join</span> <span class="s1">', '</span><span class="p">)</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>        <span class="n">DiskCount</span>        <span class="p">=</span> <span class="nv">$disks</span><span class="p">.</span><span class="n">Count</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>        <span class="n">SnapshotCount</span>    <span class="p">=</span> <span class="nv">$snapshots</span><span class="p">.</span><span class="n">Count</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>        <span class="n">VMXPath</span>          <span class="p">=</span> <span class="nv">$vm</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Config</span><span class="p">.</span><span class="n">Files</span><span class="p">.</span><span class="n">VmPathName</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>        <span class="n">HardwareVersion</span>  <span class="p">=</span> <span class="nv">$vm</span><span class="p">.</span><span class="n">HardwareVersion</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>        <span class="n">GuestOS</span>          <span class="p">=</span> <span class="nv">$vm</span><span class="p">.</span><span class="n">Guest</span><span class="p">.</span><span class="n">OsFullName</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>        <span class="n">VMTools</span>          <span class="p">=</span> <span class="nv">$vm</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Guest</span><span class="p">.</span><span class="n">ToolsStatus</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>        <span class="n">Notes</span>            <span class="p">=</span> <span class="nv">$vm</span><span class="p">.</span><span class="n">Notes</span>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>    <span class="p">}</span>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="p">}</span>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a><span class="nv">$vmDetails</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="s2">"vm-details-</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="s1">'yyyyMMdd'</span><span class="p">)</span><span class="s2">.csv"</span> <span class="n">-NoTypeInformation</span>
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a><span class="nb">Write-Host</span> <span class="s2">"Exported </span><span class="p">$(</span><span class="nv">$vmDetails</span><span class="p">.</span><span class="n">Count</span><span class="p">)</span><span class="s2"> VMs"</span>
+<p>Names can be the same, so save the <strong>ID and vCenter</strong> as well. These files contain
+information about your systems, so protect them:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">$conn</span> <span class="p">=</span> <span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="n">vc</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-NotDefault</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">try</span> <span class="p">{</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="nv">$vms</span> <span class="p">=</span> <span class="p">@(</span><span class="nb">Get-VM</span> <span class="n">-Server</span> <span class="nv">$conn</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span><span class="p">)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="k">if</span> <span class="p">(</span><span class="nv">$vms</span><span class="p">.</span><span class="n">Count</span> <span class="o">-eq</span> <span class="n">0</span><span class="p">)</span> <span class="p">{</span> <span class="k">throw</span> <span class="s1">'No VMs were listed. Check your access'</span> <span class="p">}</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="nv">$vms</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'vCenter'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$conn</span><span class="p">.</span><span class="n">Name</span><span class="p">}},</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">PowerState</span><span class="p">,</span> <span class="n">NumCpu</span><span class="p">,</span> <span class="n">MemoryGB</span> <span class="p">|</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        <span class="nb">Export-Csv</span> <span class="n">-Path</span> <span class="p">./</span><span class="n">vm-list</span><span class="p">.</span><span class="n">csv</span> <span class="n">-NoTypeInformation</span> <span class="n">-NoClobber</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="nv">$vms</span> <span class="p">|</span> <span class="nb">Get-HardDisk</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span> <span class="p">|</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>        <span class="nb">Select-Object</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'VM'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Parent</span><span class="p">.</span><span class="n">Name</span><span class="p">}},</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'VMId'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">ParentId</span><span class="p">}},</span> <span class="n">Name</span><span class="p">,</span> <span class="n">CapacityGB</span><span class="p">,</span> <span class="n">StorageFormat</span><span class="p">,</span> <span class="n">Filename</span> <span class="p">|</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        <span class="nb">Export-Csv</span> <span class="n">-Path</span> <span class="p">./</span><span class="n">vm-disks</span><span class="p">.</span><span class="n">csv</span> <span class="n">-NoTypeInformation</span> <span class="n">-NoClobber</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="p">}</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="k">finally</span> <span class="p">{</span> <span class="nb">Disconnect-VIServer</span> <span class="n">-Server</span> <span class="nv">$conn</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span> <span class="p">}</span>
 </code></pre></div>
-<p>Export VM network and disk layout separately for change tracking:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Network adapter export — track VLAN assignments</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">$nicExport</span> <span class="p">=</span> <span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-NetworkAdapter</span> <span class="p">|</span> <span class="nb">Select-Object</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'VM'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Parent</span><span class="p">.</span><span class="n">Name</span><span class="p">}},</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">Name</span><span class="p">,</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">NetworkName</span><span class="p">,</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">Type</span><span class="p">,</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">MacAddress</span><span class="p">,</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">ConnectionState</span><span class="p">,</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'Cluster'</span><span class="p">;</span><span class="n">E</span><span class="p">={(</span><span class="nb">Get-Cluster</span> <span class="n">-VM</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Parent</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span><span class="p">).</span><span class="n">Name</span><span class="p">}}</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="nv">$nicExport</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="s2">"vm-network-adapters.csv"</span> <span class="n">-NoTypeInformation</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c"># Disk export — track capacity and datastore placement</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="nv">$diskExport</span> <span class="p">=</span> <span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-HardDisk</span> <span class="p">|</span> <span class="nb">Select-Object</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'VM'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Parent</span><span class="p">.</span><span class="n">Name</span><span class="p">}},</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    <span class="n">Name</span><span class="p">,</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'CapacityGB'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">CapacityGB</span><span class="p">,</span> <span class="n">2</span><span class="p">)}},</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    <span class="n">DiskType</span><span class="p">,</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="n">StorageFormat</span><span class="p">,</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    <span class="n">FileName</span><span class="p">,</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'Datastore'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">FileName</span><span class="p">.</span><span class="n">Split</span><span class="p">(</span><span class="s1">']'</span><span class="p">)[</span><span class="n">0</span><span class="p">].</span><span class="n">TrimStart</span><span class="p">(</span><span class="s1">'['</span><span class="p">)}}</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="nv">$diskExport</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="s2">"vm-disks.csv"</span> <span class="n">-NoTypeInformation</span>
-</code></pre></div>
-<hr />
-<h2 id="export-storage-policies">Export Storage Policies<a class="headerlink" href="#export-storage-policies" title="Permanent link">&para;</a></h2>
-<p>Back up SPBM storage policies so they can be recreated after a vCenter migration or rebuild.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Export storage policy details</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">$policies</span> <span class="p">=</span> <span class="nb">Get-SpbmStoragePolicy</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$policy</span> <span class="k">in</span> <span class="nv">$policies</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="nv">$policyDetail</span> <span class="p">=</span> <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>        <span class="n">Name</span>        <span class="p">=</span> <span class="nv">$policy</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>        <span class="n">Description</span> <span class="p">=</span> <span class="nv">$policy</span><span class="p">.</span><span class="n">Description</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>        <span class="n">PolicyId</span>    <span class="p">=</span> <span class="nv">$policy</span><span class="p">.</span><span class="n">Id</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>        <span class="n">AnyOfRules</span>  <span class="p">=</span> <span class="p">(</span><span class="nv">$policy</span><span class="p">.</span><span class="n">AnyOfRuleSets</span> <span class="p">|</span> <span class="nb">ConvertTo-Json</span> <span class="n">-Depth</span> <span class="n">5</span><span class="p">)</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="p">}</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    <span class="nb">Write-Host</span> <span class="s2">"Policy: </span><span class="p">$(</span><span class="nv">$policy</span><span class="p">.</span><span class="n">Name</span><span class="p">)</span><span class="s2">"</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="p">}</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c"># Export VMs and their assigned storage policies</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="nv">$vmPolicies</span> <span class="p">=</span> <span class="k">foreach</span> <span class="p">(</span><span class="nv">$vm</span> <span class="k">in</span> <span class="nb">Get-VM</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>    <span class="k">foreach</span> <span class="p">(</span><span class="nv">$disk</span> <span class="k">in</span> <span class="nb">Get-HardDisk</span> <span class="n">-VM</span> <span class="nv">$vm</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>        <span class="nv">$compliance</span> <span class="p">=</span> <span class="nb">Get-SpbmEntityConfiguration</span> <span class="n">-HardDisk</span> <span class="nv">$disk</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>        <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>            <span class="n">VM</span>          <span class="p">=</span> <span class="nv">$vm</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>            <span class="n">Disk</span>        <span class="p">=</span> <span class="nv">$disk</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>            <span class="n">Policy</span>      <span class="p">=</span> <span class="nv">$compliance</span><span class="p">.</span><span class="n">StoragePolicy</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>            <span class="n">Compliance</span>  <span class="p">=</span> <span class="nv">$compliance</span><span class="p">.</span><span class="n">ComplianceStatus</span>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>        <span class="p">}</span>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>    <span class="p">}</span>
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a><span class="p">}</span>
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a><span class="nv">$vmPolicies</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="s2">"vm-storage-policies.csv"</span> <span class="n">-NoTypeInformation</span>
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a><span class="nb">Write-Host</span> <span class="s2">"Exported storage policy assignments for </span><span class="p">$(</span><span class="nv">$vmPolicies</span><span class="p">.</span><span class="n">Count</span><span class="p">)</span><span class="s2"> disks"</span>
-</code></pre></div>
-<hr />
+<p>Check for errors, open both files and compare the number of VMs. <code>-NoClobber</code> stops the
+command replacing an existing file. If an export fails, <strong>don't use its partial file</strong>.</p>
 <h2 id="export-permissions-and-roles">Export Permissions and Roles<a class="headerlink" href="#export-permissions-and-roles" title="Permanent link">&para;</a></h2>
-<p>Capture the full RBAC permission model for audit and recovery purposes.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Export all custom roles (excludes built-in roles)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">$customRoles</span> <span class="p">=</span> <span class="nb">Get-VIRole</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="o">-not</span> <span class="nv">$_</span><span class="p">.</span><span class="n">IsSystem</span> <span class="p">}</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$role</span> <span class="k">in</span> <span class="nv">$customRoles</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="nb">Write-Host</span> <span class="s2">"Role: </span><span class="p">$(</span><span class="nv">$role</span><span class="p">.</span><span class="n">Name</span><span class="p">)</span><span class="s2"> — </span><span class="p">$(</span><span class="nv">$role</span><span class="p">.</span><span class="n">PrivilegeList</span><span class="p">.</span><span class="n">Count</span><span class="p">)</span><span class="s2"> privileges"</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="p">}</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nv">$customRoles</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Description</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'Privileges'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">PrivilegeList</span> <span class="n">-join</span> <span class="s1">';'</span><span class="p">}}</span> <span class="p">|</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="nb">Export-Csv</span> <span class="s2">"custom-roles.csv"</span> <span class="n">-NoTypeInformation</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c"># Export all permission assignments</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="nv">$permissions</span> <span class="p">=</span> <span class="nb">Get-VIPermission</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="nv">$permExport</span> <span class="p">=</span> <span class="nv">$permissions</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="p">`</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'Entity'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Entity</span><span class="p">.</span><span class="n">Name</span><span class="p">}},</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'EntityType'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Entity</span><span class="p">.</span><span class="n">GetType</span><span class="p">().</span><span class="n">Name</span><span class="p">}},</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'EntityPath'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>        <span class="nv">$obj</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Entity</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>        <span class="nv">$path</span> <span class="p">=</span> <span class="nv">$obj</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>        <span class="k">while</span> <span class="p">(</span><span class="nv">$obj</span><span class="p">.</span><span class="n">Parent</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$obj</span> <span class="p">=</span> <span class="nv">$obj</span><span class="p">.</span><span class="n">Parent</span><span class="p">;</span> <span class="nv">$path</span> <span class="p">=</span> <span class="s2">"</span><span class="p">$(</span><span class="nv">$obj</span><span class="p">.</span><span class="n">Name</span><span class="p">)</span><span class="s2">/$path"</span> <span class="p">}</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>        <span class="nv">$path</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>    <span class="p">}},</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>    <span class="n">Principal</span><span class="p">,</span>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>    <span class="n">Role</span><span class="p">,</span>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>    <span class="n">Propagate</span><span class="p">,</span>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>    <span class="n">IsGroup</span>
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="nv">$permExport</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="s2">"permissions-full.csv"</span> <span class="n">-NoTypeInformation</span>
-<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="nb">Write-Host</span> <span class="s2">"Exported </span><span class="p">$(</span><span class="nv">$permissions</span><span class="p">.</span><span class="n">Count</span><span class="p">)</span><span class="s2"> permission assignments"</span>
-</code></pre></div>
-<hr />
-<h2 id="export-tags-and-categories">Export Tags and Categories<a class="headerlink" href="#export-tags-and-categories" title="Permanent link">&para;</a></h2>
-<p>Tags and their category assignments are not included in vCenter backup by default — export them explicitly.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># Export tag categories</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nv">$categories</span> <span class="p">=</span> <span class="nb">Get-TagCategory</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nv">$categories</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Description</span><span class="p">,</span> <span class="n">Cardinality</span><span class="p">,</span> <span class="n">EntityType</span> <span class="p">|</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="nb">Export-Csv</span> <span class="s2">"tag-categories.csv"</span> <span class="n">-NoTypeInformation</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c"># Export all tags with their category</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="nv">$tags</span> <span class="p">=</span> <span class="nb">Get-Tag</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="p">`</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    <span class="n">Name</span><span class="p">,</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    <span class="n">Description</span><span class="p">,</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'Category'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Category</span><span class="p">.</span><span class="n">Name</span><span class="p">}},</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'CategoryCardinality'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Category</span><span class="p">.</span><span class="n">Cardinality</span><span class="p">}}</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="nv">$tags</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="s2">"tags.csv"</span> <span class="n">-NoTypeInformation</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="c"># Export tag assignments to VMs</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="nv">$tagAssignments</span> <span class="p">=</span> <span class="k">foreach</span> <span class="p">(</span><span class="nv">$vm</span> <span class="k">in</span> <span class="nb">Get-VM</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>    <span class="nv">$vmTags</span> <span class="p">=</span> <span class="nb">Get-TagAssignment</span> <span class="n">-Entity</span> <span class="nv">$vm</span>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>    <span class="k">foreach</span> <span class="p">(</span><span class="nv">$assignment</span> <span class="k">in</span> <span class="nv">$vmTags</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>        <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>            <span class="n">VM</span>       <span class="p">=</span> <span class="nv">$vm</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>            <span class="n">Tag</span>      <span class="p">=</span> <span class="nv">$assignment</span><span class="p">.</span><span class="n">Tag</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>            <span class="n">Category</span> <span class="p">=</span> <span class="nv">$assignment</span><span class="p">.</span><span class="n">Tag</span><span class="p">.</span><span class="n">Category</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>        <span class="p">}</span>
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>    <span class="p">}</span>
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a><span class="p">}</span>
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a><span class="nv">$tagAssignments</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="s2">"vm-tag-assignments.csv"</span> <span class="n">-NoTypeInformation</span>
-<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a><span class="nb">Write-Host</span> <span class="s2">"Exported </span><span class="p">$(</span><span class="nv">$tagAssignments</span><span class="p">.</span><span class="n">Count</span><span class="p">)</span><span class="s2"> tag assignments across </span><span class="p">$((</span><span class="nb">Get-VM</span><span class="p">).</span><span class="n">Count</span><span class="p">)</span><span class="s2"> VMs"</span>
-</code></pre></div>
-<hr />
+<p>Use the <a href="../../security/access-control/#audit-existing-permissions">read-only access commands</a>.
+They don't show everyone's full access. <strong>Never import permissions straight from a CSV
+file.</strong> Review each one, and test it.</p>
+<h2 id="tags-and-storage-policies">Tags and Storage Policies<a class="headerlink" href="#tags-and-storage-policies" title="Permanent link">&para;</a></h2>
+<p>Use your vCenter backup to recover these. A simple CSV file doesn't save all their rules,
+IDs and links. Don't restore tags by name only, or hide errors while you do it.</p>
 <h2 id="save-module-inventory">Save Module Inventory<a class="headerlink" href="#save-module-inventory" title="Permanent link">&para;</a></h2>
-<p>Capture the installed PowerCLI module versions so the environment can be reproduced on a new machine or after a rebuild.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># Export all installed VMware modules</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nv">$vmwareModules</span> <span class="p">=</span> <span class="nb">Get-Module</span> <span class="n">-ListAvailable</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span> <span class="o">-like</span> <span class="s1">'VMware*'</span> <span class="p">}</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nv">$vmwareModules</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">Description</span> <span class="p">|</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    <span class="nb">Sort-Object</span> <span class="n">Name</span> <span class="p">|</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c"># Save to file for reproducibility</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="nv">$vmwareModules</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span> <span class="p">|</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="nb">Export-Csv</span> <span class="s2">"installed-powercli-modules.csv"</span> <span class="n">-NoTypeInformation</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c"># Generate an install script to recreate the same module versions on a new machine</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="nv">$installScript</span> <span class="p">=</span> <span class="nv">$vmwareModules</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>    <span class="s2">"Install-Module -Name </span><span class="p">$(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">)</span><span class="s2"> -RequiredVersion </span><span class="p">$(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Version</span><span class="p">)</span><span class="s2"> -Force -AllowClobber"</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="p">}</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="nv">$installScript</span> <span class="p">|</span> <span class="nb">Out-File</span> <span class="s2">"reinstall-powercli-modules.ps1"</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="nb">Write-Host</span> <span class="s2">"Reinstall script written to reinstall-powercli-modules.ps1"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-Module</span> <span class="n">-ListAvailable</span> <span class="n">-Name</span> <span class="n">VMware</span><span class="p">*,</span> <span class="n">VCF</span><span class="p">*</span> <span class="p">|</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">Path</span> <span class="p">|</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="nb">Export-Csv</span> <span class="n">-Path</span> <span class="p">./</span><span class="n">powercli-modules</span><span class="p">.</span><span class="n">csv</span> <span class="n">-NoTypeInformation</span> <span class="n">-NoClobber</span>
 </code></pre></div>
-<hr />
+<p>Install from your approved source and test each version. Don't turn this list into a script
+that uses <code>-Force</code> or <code>-AllowClobber</code>.</p>
 <h2 id="restore-from-exports">Restore from Exports<a class="headerlink" href="#restore-from-exports" title="Permanent link">&para;</a></h2>
-<p>Use the CSV exports to validate or restore configuration after a vCenter incident.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c"># Verify VM inventory against a saved baseline</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nv">$baseline</span> <span class="p">=</span> <span class="nb">Import-Csv</span> <span class="s2">"vm-inventory.csv"</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nv">$current</span> <span class="p">=</span> <span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">PowerState</span><span class="p">,</span> <span class="n">NumCpu</span><span class="p">,</span> <span class="n">MemoryGB</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="nv">$missing</span> <span class="p">=</span> <span class="nv">$baseline</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span> <span class="n">-notin</span> <span class="nv">$current</span><span class="p">.</span><span class="n">Name</span> <span class="p">}</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="nv">$new</span> <span class="p">=</span> <span class="nv">$current</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span> <span class="n">-notin</span> <span class="nv">$baseline</span><span class="p">.</span><span class="n">Name</span> <span class="p">}</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="nb">Write-Host</span> <span class="s2">"VMs in baseline but not current inventory: </span><span class="p">$(</span><span class="nv">$missing</span><span class="p">.</span><span class="n">Count</span><span class="p">)</span><span class="s2">"</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="nv">$missing</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">Name</span><span class="p">,</span> <span class="n">PowerState</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="nb">Write-Host</span> <span class="s2">"VMs in current inventory but not in baseline: </span><span class="p">$(</span><span class="nv">$new</span><span class="p">.</span><span class="n">Count</span><span class="p">)</span><span class="s2">"</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="nv">$new</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">Name</span><span class="p">,</span> <span class="n">PowerState</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="c"># Restore tag assignments from CSV export</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="nv">$tagData</span> <span class="p">=</span> <span class="nb">Import-Csv</span> <span class="s2">"vm-tag-assignments.csv"</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$row</span> <span class="k">in</span> <span class="nv">$tagData</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>    <span class="nv">$vm</span> <span class="p">=</span> <span class="nb">Get-VM</span> <span class="n">-Name</span> <span class="nv">$row</span><span class="p">.</span><span class="n">VM</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>    <span class="nv">$tag</span> <span class="p">=</span> <span class="nb">Get-Tag</span> <span class="n">-Name</span> <span class="nv">$row</span><span class="p">.</span><span class="n">Tag</span> <span class="n">-Category</span> <span class="nv">$row</span><span class="p">.</span><span class="n">Category</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>    <span class="k">if</span> <span class="p">(</span><span class="nv">$vm</span> <span class="o">-and</span> <span class="nv">$tag</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>        <span class="nb">New-TagAssignment</span> <span class="n">-Entity</span> <span class="nv">$vm</span> <span class="n">-Tag</span> <span class="nv">$tag</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span> <span class="p">|</span> <span class="nb">Out-Null</span>
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>        <span class="nb">Write-Host</span> <span class="s2">"Restored tag '</span><span class="p">$(</span><span class="nv">$row</span><span class="p">.</span><span class="n">Tag</span><span class="p">)</span><span class="s2">' on VM '</span><span class="p">$(</span><span class="nv">$row</span><span class="p">.</span><span class="n">VM</span><span class="p">)</span><span class="s2">'"</span>
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>    <span class="p">}</span>
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a><span class="p">}</span>
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a><span class="c"># Restore custom permissions from CSV export (manual review recommended)</span>
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a><span class="nv">$permData</span> <span class="p">=</span> <span class="nb">Import-Csv</span> <span class="s2">"permissions-full.csv"</span>
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$perm</span> <span class="k">in</span> <span class="nv">$permData</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>    <span class="nb">Write-Host</span> <span class="s2">"Restore: </span><span class="p">$(</span><span class="nv">$perm</span><span class="p">.</span><span class="n">Principal</span><span class="p">)</span><span class="s2"> → </span><span class="p">$(</span><span class="nv">$perm</span><span class="p">.</span><span class="n">Role</span><span class="p">)</span><span class="s2"> on </span><span class="p">$(</span><span class="nv">$perm</span><span class="p">.</span><span class="n">EntityPath</span><span class="p">)</span><span class="s2"> (propagate=</span><span class="p">$(</span><span class="nv">$perm</span><span class="p">.</span><span class="n">Propagate</span><span class="p">)</span><span class="s2">)"</span>
-<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>    <span class="c"># Uncomment to apply:</span>
-<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>    <span class="c"># New-VIPermission -Entity (Get-VIObjectByVIView ...) -Principal $perm.Principal -Role $perm.Role -Propagate ($perm.Propagate -eq 'True')</span>
-<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a><span class="p">}</span>
-</code></pre></div>
+<p>You can't restore from these files. Use them to find differences, then use your <strong>approved
+backup</strong> or change process. Check IDs and settings, not just names.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Every file was saved with no errors, and has the expected number of rows</li>
+<li>The files are protected, and deleted when they're no longer needed</li>
+<li>You've tested restoring <strong>real</strong> VM and vCenter backups</li>
+</ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../procedures/">PowerCLI — Procedures</a></li>
 <li><a href="../../troubleshooting/common-issues/">PowerCLI — Common Issues</a></li>
 <li><a href="../health-checks/">PowerCLI — Health Checks</a></li>
-</ul>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Alarms:</strong> vSphere Client → Home → Alarms — no new critical alarms after the operation</li>
-<li><strong>Events:</strong> monitor the vCenter Events view for the affected object for 5 minutes</li>
-<li><strong>Health check:</strong> run the morning health-check sequence for the affected product tier</li>
 </ul>
 
 
@@ -9510,7 +9289,7 @@ Exporting vSphere configurations using PowerCLI — VM inventory exports, storag
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 01:47:08 UTC"><span class="timeago" datetime="2026-11-30T01:47:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 01:47:08 UTC">2026-11-30</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Catalog of known PowerCLI bugs, error codes, and workarounds covering module loading, certificate handling, and API compatibility.">
+        <meta name="description" content="PowerCLI symptoms to check, with links to official version information.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware PowerCLI — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/powercli/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Catalog of known PowerCLI bugs, error codes, and workarounds covering module loading, certificate handling, and API compatibility.", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware PowerCLI — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/powercli/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PowerCLI symptoms to check, with links to official version information.", "dateModified": "2026-11-30", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="VMware PowerCLI — Known Issues and Error Codes - Chris KB" />
-<meta property="og:description" content="Catalog of known PowerCLI bugs, error codes, and workarounds covering module loading, certificate handling, and API compatibility." />
+<meta property="og:description" content="PowerCLI symptoms to check, with links to official version information." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/powercli/troubleshooting/known-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/powercli/troubleshooting/known-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="VMware PowerCLI — Known Issues and Error Codes - Chris KB" />
-<meta property="twitter:description" content="Catalog of known PowerCLI bugs, error codes, and workarounds covering module loading, certificate handling, and API compatibility." />
+<meta property="twitter:description" content="PowerCLI symptoms to check, with links to official version information." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/powercli/troubleshooting/known-issues.png" />
 </head>
   
@@ -9088,50 +9088,42 @@
 
 <h1 id="vmware-powercli-known-issues-and-error-codes">VMware PowerCLI — Known Issues and Error Codes<a class="headerlink" href="#vmware-powercli-known-issues-and-error-codes" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Catalog of known PowerCLI bugs, error codes, and workarounds covering module loading, certificate handling, and API compatibility.
+PowerCLI symptoms to check, with links to official version information.
 
-*Applies to: PowerCLI 12.x / 13.x*
+*Applies to: VCF PowerCLI 9.1*
 </div>
 <p><img alt="VMware PowerCLI — Known Issues and Error Codes" src="../../../../../../assets/virtualization-vmware-powercli-troubleshooting-known-issues.svg" /></p>
-<p><img alt="VMware PowerCLI — Known Issues and Error Codes diagram: Connection and Authentication, Module Loading, API and Cmdlet" src="kroki-generated-9fd2f54f-24b4-301c-8ab7-f395b95c454b.svg" /></p>
+<p><img alt="VMware PowerCLI — Known Issues and Error Codes diagram: Record the exact error, Check your versions, Read the official notes, Test safely, Fix or escalate" src="kroki-generated-b83dc910-d3c8-3032-a75c-fbe9b2f03ae5.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Run <code>Get-Module -Name VMware* -ListAvailable</code> to check installed module versions.</li>
-<li>Certificate errors are the most common PowerCLI issue — set <code>Set-PowerCLIConfiguration -InvalidCertificateAction Ignore</code> for lab environments only.</li>
-<li>PowerCLI 13.x requires PowerShell 7.x on Linux/Mac — PowerShell 5.1 is Windows-only.</li>
+<li><strong>Version:</strong> these steps were checked against the <strong>VCF PowerCLI 9.1</strong> guide, and the
+  command help for module version 13.5.2</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>vCenter:</strong> commands without <code>-Server</code> can run on <strong>every vCenter you're connected to</strong></li>
+<li><strong>Changes:</strong> get approval, and use <code>-WhatIf</code> first if the command supports it</li>
+<li><strong>Testing:</strong> unless the page says otherwise, these steps <strong>weren't run on a real vCenter</strong></li>
 </ul>
+<p>These are symptoms to check, <strong>not confirmed bugs</strong>.</p>
 <h2 id="connection-and-authentication">Connection and Authentication<a class="headerlink" href="#connection-and-authentication" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Symptom</th>
+<th>What to check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Connect-VIServer: Certificate error</code></td>
-<td>All</td>
-<td>vCenter using self-signed certificate</td>
-<td>Set <code>Set-PowerCLIConfiguration -InvalidCertificateAction Ignore</code> (lab only); or install CA cert</td>
-<td>N/A</td>
+<td>Certificate error</td>
+<td>The name, dates and CA. Keep the setting on <code>Fail</code></td>
 </tr>
 <tr>
-<td><code>Error: Could not connect using the requested protocol</code></td>
-<td>PowerCLI 13.x</td>
-<td>TLS 1.0/1.1 disabled on vCenter but .NET enforcing older TLS</td>
-<td>Set <code>[System.Net.ServicePointManager]::SecurityProtocol = 'Tls12'</code> before connecting</td>
-<td>N/A</td>
+<td>Connection error</td>
+<td>DNS, firewall, proxy, services and compatibility</td>
 </tr>
 <tr>
-<td><code>You are not currently connected to any servers</code> after <code>Connect-VIServer</code></td>
-<td>All</td>
-<td>Connection silently failed (no error thrown)</td>
-<td>Check <code>$global:DefaultVIServers</code>; reconnect with <code>-ErrorAction Stop</code> to expose error</td>
-<td>N/A</td>
+<td>Not connected, or no data</td>
+<td>Use <code>-ErrorAction Stop</code>, and check the connection, access and <code>-Server</code></td>
 </tr>
 </tbody>
 </table>
@@ -9139,27 +9131,22 @@ Catalog of known PowerCLI bugs, error codes, and workarounds covering module loa
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Symptom</th>
+<th>What to check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Import-Module VMware.PowerCLI: Could not load file</code></td>
-<td>PowerCLI 12.x on Linux</td>
-<td>Missing .NET runtime dependency</td>
-<td>Install <code>dotnet-runtime-6.0</code>; re-import module</td>
-<td>N/A</td>
+<td>A module won't load</td>
+<td>Your PowerShell version, module versions and folders</td>
 </tr>
 <tr>
-<td>Conflicting module versions between PowerCLI and VMware.Sdk.*</td>
-<td>PowerCLI 13.x</td>
-<td>Mixed version modules from PSGallery and manual install</td>
-<td>Uninstall all VMware modules: <code>Get-Module VMware* | Uninstall-Module</code>; reinstall clean</td>
-<td>N/A</td>
+<td>The install reports existing commands</td>
+<td>Remove the old product first. <code>-AllowClobber</code> is only a workaround</td>
+</tr>
+<tr>
+<td>Publisher error</td>
+<td>Check the source and signature. <strong>Don't skip the check just to clear it</strong></td>
 </tr>
 </tbody>
 </table>
@@ -9167,41 +9154,32 @@ Catalog of known PowerCLI bugs, error codes, and workarounds covering module loa
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Symptom</th>
+<th>What to check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Get-VM</code> returns no VMs despite connected to vCenter</td>
-<td>All</td>
-<td>Connected to ESXi host directly — host scope only</td>
-<td>Connect to vCenter Server, not ESXi host, for cluster-wide queries</td>
-<td>N/A</td>
+<td>A command or option isn't found</td>
+<td>The help for your version. Some old commands never existed</td>
 </tr>
 <tr>
-<td><code>New-VM</code> fails: <code>Operation is not supported in the current state</code></td>
-<td>All</td>
-<td>Target host in maintenance mode or resource pool insufficient</td>
-<td>Remove host from maintenance mode; verify resource pool memory/CPU headroom</td>
-<td>N/A</td>
+<td>A long task times out</td>
+<td>The task in vCenter. It <strong>may still be running</strong></td>
 </tr>
 <tr>
-<td><code>Set-VMHostNtpServer</code> doesn't persist after ESXi reboot</td>
-<td>All</td>
-<td>NTP config applied but ntpd service not restarted</td>
-<td>Run <code>Get-VMHostService -VMHost $h | Where-Object {$_.Key -eq "ntpd"} | Restart-VMHostService</code></td>
-<td>N/A</td>
+<td>NTP settings don't work</td>
+<td>The servers with <code>Get-VMHostNtpServer</code>, the service policy and the host's time. Plan any service restart</td>
 </tr>
 </tbody>
 </table>
+<p>See the <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/vmware-powercli-compatibility-matrix.html">compatibility matrix</a> and
+<a href="https://developer.broadcom.com/powercli/installation-guide">installation troubleshooting</a>.</p>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../common-issues/">VMware PowerCLI — Common Issues</a></li>
-<li><a href="../../../vcenter/troubleshooting/known-issues/">VMware vCenter — Known Issues</a></li>
+<li><a href="../common-issues/">PowerCLI — Common Issues</a></li>
+<li><a href="../escalation/">PowerCLI — Escalation</a></li>
 </ul>
 
 
@@ -9225,7 +9203,7 @@ Catalog of known PowerCLI bugs, error codes, and workarounds covering module loa
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 01:47:08 UTC"><span class="timeago" datetime="2026-11-30T01:47:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 01:47:08 UTC">2026-11-30</span>
   </span>
 
     

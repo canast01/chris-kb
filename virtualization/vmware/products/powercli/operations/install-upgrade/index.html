@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="PowerCLI module lifecycle: upgrading to new versions, managing individual sub-modules, handling multi-vCenter version compatibility, and offline bundle...">
+        <meta name="description" content="How to update VCF PowerCLI, move from VMware.PowerCLI and test scripts.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerCLI — Lifecycle", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/powercli/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PowerCLI module lifecycle: upgrading to new versions, managing individual sub-modules, handling multi-vCenter version compatibility, and offline bundle...", "dateModified": "2026-07-13", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerCLI — Lifecycle", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/powercli/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to update VCF PowerCLI, move from VMware.PowerCLI and test scripts.", "dateModified": "2026-11-30", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PowerCLI — Lifecycle - Chris KB" />
-<meta property="og:description" content="PowerCLI module lifecycle: upgrading to new versions, managing individual sub-modules, handling multi-vCenter version compatibility, and offline bundle..." />
+<meta property="og:description" content="How to update VCF PowerCLI, move from VMware.PowerCLI and test scripts." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/powercli/operations/install-upgrade.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/powercli/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PowerCLI — Lifecycle - Chris KB" />
-<meta property="twitter:description" content="PowerCLI module lifecycle: upgrading to new versions, managing individual sub-modules, handling multi-vCenter version compatibility, and offline bundle..." />
+<meta property="twitter:description" content="How to update VCF PowerCLI, move from VMware.PowerCLI and test scripts." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/powercli/operations/install-upgrade.png" />
 </head>
   
@@ -2303,10 +2303,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#upgrade-powercli" class="md-nav__link">
+  <a href="#move-from-vmwarepowercli" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Upgrade PowerCLI
+        Move from VMware.PowerCLI
       
     </span>
   </a>
@@ -2314,10 +2314,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#selectively-install-sub-modules" class="md-nav__link">
+  <a href="#update-vcf-powercli" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Selectively Install Sub-modules
+        Update VCF PowerCLI
       
     </span>
   </a>
@@ -2325,21 +2325,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#offline-upgrade" class="md-nav__link">
+  <a href="#compatibility" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Offline Upgrade
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#multi-vcenter-compatibility" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Multi-vCenter Compatibility
+        Compatibility
       
     </span>
   </a>
@@ -2358,10 +2347,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#module-load-time-optimization" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Module Load Time Optimization
+        Verify
       
     </span>
   </a>
@@ -2373,17 +2362,6 @@
     <span class="md-ellipsis">
       
         See also
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#verify" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify
       
     </span>
   </a>
@@ -9220,104 +9198,69 @@
 
 <h1 id="powercli-lifecycle">PowerCLI — Lifecycle<a class="headerlink" href="#powercli-lifecycle" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-PowerCLI module lifecycle: upgrading to new versions, managing individual sub-modules, handling multi-vCenter version compatibility, and offline bundle management.
+How to update VCF PowerCLI, move from VMware.PowerCLI and test scripts.
 
-*Applies to: PowerCLI 13.x*
+*Applies to: VCF PowerCLI 9.1*
 </div>
-<p><img alt="PowerCLI — Lifecycle" src="../../../../../../assets/virtualization-vmware-powercli-operations-install-upgrade.svg" /></p>
+
+<p><img alt="PowerCLI — Lifecycle diagram: Record the current versions, Test in a separate environment, Close PowerShell sessions, Install or update, Test scripts" src="kroki-generated-980f8832-93ba-36b8-a097-34661bbc0996.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> vCenter read-only minimum; Administrator role for remediation steps</li>
-<li><strong>Timing:</strong> safe to run during business hours unless a step is marked ⚠ (causes interruption)</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Version:</strong> these steps were checked against the <strong>VCF PowerCLI 9.1</strong> guide, and the
+  command help for module version 13.5.2</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>vCenter:</strong> commands without <code>-Server</code> can run on <strong>every vCenter you're connected to</strong></li>
+<li><strong>Changes:</strong> get approval, and use <code>-WhatIf</code> first if the command supports it</li>
+<li><strong>Testing:</strong> unless the page says otherwise, these steps <strong>weren't run on a real vCenter</strong></li>
 </ul>
-<hr />
-<div class="admonition warning">
-<p class="admonition-title">Host enters maintenance mode</p>
-<p>ESXi remediation puts hosts into maintenance mode, triggering DRS evacuation. Confirm DRS is Fully Automated and HA admission control is satisfied before starting.</p>
-</div>
+<p>Updating PowerCLI <strong>doesn't update vCenter or ESX</strong>, and doesn't put hosts in maintenance
+mode.</p>
 <h2 id="check-installed-version">Check Installed Version<a class="headerlink" href="#check-installed-version" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Show all installed PowerCLI modules</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-Module</span> <span class="n">-Name</span> <span class="n">VMware</span><span class="p">.*</span> <span class="n">-ListAvailable</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Name</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Show the main PowerCLI meta-package version</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-Module</span> <span class="n">-Name</span> <span class="n">VMware</span><span class="p">.</span><span class="n">PowerCLI</span> <span class="n">-ListAvailable</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">$PSVersionTable</span><span class="p">.</span><span class="n">PSVersion</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-Module</span> <span class="n">-ListAvailable</span> <span class="n">-Name</span> <span class="n">VMware</span><span class="p">*,</span> <span class="n">VCF</span><span class="p">*</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">Path</span>
 </code></pre></div>
-<h2 id="upgrade-powercli">Upgrade PowerCLI<a class="headerlink" href="#upgrade-powercli" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Upgrade from PSGallery (online)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Update-Module</span> <span class="n">-Name</span> <span class="n">VMware</span><span class="p">.</span><span class="n">PowerCLI</span> <span class="n">-Force</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Verify new version</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Get-Module</span> <span class="n">-Name</span> <span class="n">VMware</span><span class="p">.</span><span class="n">PowerCLI</span> <span class="n">-ListAvailable</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span>
+<p>Save this list, and test your scripts with the new version on a <strong>separate computer</strong> first.</p>
+<h2 id="move-from-vmwarepowercli">Move from VMware.PowerCLI<a class="headerlink" href="#move-from-vmwarepowercli" title="Permanent link">&para;</a></h2>
+<p><code>VCF.PowerCLI</code> replaces <code>VMware.PowerCLI</code>. Broadcom recommends a clean install:</p>
+<ol>
+<li>Change <code>VMware.PowerCLI</code> imports to <code>VCF.PowerCLI</code> in a test copy of your scripts.</li>
+<li><a href="#uninstall-old-modules">Remove the old modules</a> on a test computer.</li>
+<li><a href="../../deploy/#install-from-powershell-gallery">Install VCF.PowerCLI</a>.</li>
+<li>Test every script with read-only commands, then repeat the steps on your other computers.</li>
+</ol>
+<p>Some commands have moved to other modules, so scripts that load individual modules may need
+changes. See the <a href="https://developer.broadcom.com/powercli/installation-guide">install guide</a>.</p>
+<h2 id="update-vcf-powercli">Update VCF PowerCLI<a class="headerlink" href="#update-vcf-powercli" title="Permanent link">&para;</a></h2>
+<p>If you installed it <strong>online</strong>, run:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Update-Module</span> <span class="n">-Name</span> <span class="n">VCF</span><span class="p">.</span><span class="n">PowerCLI</span> <span class="n">-Scope</span> <span class="n">CurrentUser</span>
 </code></pre></div>
-<h2 id="selectively-install-sub-modules">Selectively Install Sub-modules<a class="headerlink" href="#selectively-install-sub-modules" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Install only the modules you need (reduces footprint)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Install-Module</span> <span class="n">VMware</span><span class="p">.</span><span class="n">VimAutomation</span><span class="p">.</span><span class="n">Core</span>    <span class="n">-Scope</span> <span class="n">CurrentUser</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">Install-Module</span> <span class="n">VMware</span><span class="p">.</span><span class="n">VimAutomation</span><span class="p">.</span><span class="n">Vds</span>     <span class="n">-Scope</span> <span class="n">CurrentUser</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">Install-Module</span> <span class="n">VMware</span><span class="p">.</span><span class="n">VimAutomation</span><span class="p">.</span><span class="n">Storage</span> <span class="n">-Scope</span> <span class="n">CurrentUser</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Install-Module</span> <span class="n">VMware</span><span class="p">.</span><span class="n">VimAutomation</span><span class="p">.</span><span class="n">Nsxt</span>    <span class="n">-Scope</span> <span class="n">CurrentUser</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c"># Skip unused modules (e.g., Horizon, HCX) for faster import</span>
-</code></pre></div>
-<h2 id="offline-upgrade">Offline Upgrade<a class="headerlink" href="#offline-upgrade" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># On internet-connected machine: download bundle</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Save-Module</span> <span class="n">-Name</span> <span class="n">VMware</span><span class="p">.</span><span class="n">PowerCLI</span> <span class="n">-Path</span> <span class="n">C</span><span class="p">:\</span><span class="n">PSModules</span> <span class="n">-Repository</span> <span class="n">PSGallery</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c"># Copy C:\PSModules to airgapped host, then install</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nv">$modulePath</span> <span class="p">=</span> <span class="s2">"C:\PSModules"</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nv">$env:PSModulePath</span> <span class="p">=</span> <span class="s2">"$modulePath;</span><span class="p">$(</span><span class="nv">$env:PSModulePath</span><span class="p">)</span><span class="s2">"</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c"># Or copy directly into module path</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nv">$targetPath</span> <span class="p">=</span> <span class="s2">"</span><span class="p">$(</span><span class="no">[Environment]</span><span class="p">::</span><span class="n">GetFolderPath</span><span class="p">(</span><span class="s1">'MyDocuments'</span><span class="p">))</span><span class="s2">\PowerShell\Modules"</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="nb">Copy-Item</span> <span class="n">-Path</span> <span class="s2">"$modulePath\VMware*"</span> <span class="n">-Destination</span> <span class="nv">$targetPath</span> <span class="n">-Recurse</span> <span class="n">-Force</span>
-</code></pre></div>
-<h2 id="multi-vcenter-compatibility">Multi-vCenter Compatibility<a class="headerlink" href="#multi-vcenter-compatibility" title="Permanent link">&para;</a></h2>
-<p>PowerCLI connects to vCenter using the vSphere API version supported by the vCenter. When you manage multiple vCenter versions:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Connect to multiple vCenters (different versions)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="n">vcenter-old</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span>   <span class="c"># vCenter 7.0</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="n">vcenter-new</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span>   <span class="c"># vCenter 8.0</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c"># PowerCLI tracks all active connections</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nv">$global:DefaultVIServers</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">Build</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c"># Target a specific vCenter in cmdlets</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="nb">Get-VM</span> <span class="n">-Server</span> <span class="n">vcenter-old</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span>
-</code></pre></div>
-<p><strong>Compatibility notes:</strong>
-- PowerCLI 13+ supports vCenter 6.5 through 8.x
-- Newer cmdlet parameters may not exist against older APIs — wrap in <code>try/catch</code>
-- <code>Get-VsanClusterHealthSummary</code> requires vSAN API availability (vCenter ≥ 6.5)</p>
+<p>Use the same scope as your installation. For an offline install, use a
+<a href="../../deploy/#offline-install">new ZIP</a>. You can install modules separately, but test
+which other modules they need. See <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/installing-vmware-vsphere-powercli/update-powercli.html">updates</a>.</p>
+<h2 id="compatibility">Compatibility<a class="headerlink" href="#compatibility" title="Permanent link">&para;</a></h2>
+<p>Check the <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/vmware-powercli-compatibility-matrix.html">compatibility matrix</a> and
+Broadcom's interoperability tool for each product. A successful connection <strong>doesn't prove
+that every command is supported</strong>.</p>
 <h2 id="uninstall-old-modules">Uninstall Old Modules<a class="headerlink" href="#uninstall-old-modules" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># Remove specific old version</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">Uninstall-Module</span> <span class="n">-Name</span> <span class="n">VMware</span><span class="p">.</span><span class="n">PowerCLI</span> <span class="n">-RequiredVersion</span> <span class="n">13</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">0</span> <span class="n">-Force</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c"># Remove all VMware modules (clean slate)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nb">Get-Module</span> <span class="n">-Name</span> <span class="n">VMware</span><span class="p">.*</span> <span class="n">-ListAvailable</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="nb">Uninstall-Module</span> <span class="n">-Name</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span> <span class="n">-AllVersions</span> <span class="n">-Force</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="p">}</span>
+<p>Find out which scripts and users need each module, and close <strong>every</strong> PowerShell session
+that uses PowerCLI. List the folders first:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-Module</span> <span class="n">-ListAvailable</span> <span class="n">VMware</span><span class="p">*</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-Property</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">Path</span>
 </code></pre></div>
-<h2 id="module-load-time-optimization">Module Load Time Optimization<a class="headerlink" href="#module-load-time-optimization" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># Reduce startup time: import only needed sub-modules</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c"># Instead of: Import-Module VMware.PowerCLI  (loads all 40+ sub-modules)</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nb">Import-Module</span> <span class="n">VMware</span><span class="p">.</span><span class="n">VimAutomation</span><span class="p">.</span><span class="n">Core</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nb">Import-Module</span> <span class="n">VMware</span><span class="p">.</span><span class="n">VimAutomation</span><span class="p">.</span><span class="n">Storage</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c"># Measure import time</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="nb">Measure-Command</span> <span class="p">{</span> <span class="nb">Import-Module</span> <span class="n">VMware</span><span class="p">.</span><span class="n">PowerCLI</span> <span class="p">}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">TotalSeconds</span>
-</code></pre></div>
+<p>Broadcom's steps delete the module folders whose names start with <code>VMware</code>. Check <strong>each
+exact folder</strong> first, because other tools might use a module there. Don't use a loop that
+removes everything and hides errors. See <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/installing-vmware-vsphere-powercli/uninstall-powercli.html">uninstalling</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Only the versions you want are listed, and they're in the right folders</li>
+<li>The certificate setting is still <code>Fail</code></li>
+<li>Read-only scripts work with each vCenter version you support</li>
+</ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../health-checks/">PowerCLI — Health Checks</a></li>
 <li><a href="../../troubleshooting/common-issues/">PowerCLI — Common Issues</a></li>
 <li><a href="../procedures/">PowerCLI — Procedures</a></li>
-</ul>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Alarms:</strong> vSphere Client → Home → Alarms — no new critical alarms after the operation</li>
-<li><strong>Events:</strong> monitor the vCenter Events view for the affected object for 5 minutes</li>
-<li><strong>Health check:</strong> run the morning health-check sequence for the affected product tier</li>
 </ul>
 
 
@@ -9341,7 +9284,7 @@ PowerCLI module lifecycle: upgrading to new versions, managing individual sub-mo
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 01:47:08 UTC"><span class="timeago" datetime="2026-11-30T01:47:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 01:47:08 UTC">2026-11-30</span>
   </span>
 
     

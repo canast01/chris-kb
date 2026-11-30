@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Hardening PowerCLI deployments: enforcing certificate validation, script execution policies, session timeout controls, audit log review, and secure...">
+        <meta name="description" content="How to protect PowerCLI computers, scripts, accounts and connections.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerCLI — Hardening", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/powercli/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Hardening PowerCLI deployments: enforcing certificate validation, script execution policies, session timeout controls, audit log review, and secure...", "dateModified": "2026-07-13", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerCLI — Hardening", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/powercli/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to protect PowerCLI computers, scripts, accounts and connections.", "dateModified": "2026-11-30", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PowerCLI — Hardening - Chris KB" />
-<meta property="og:description" content="Hardening PowerCLI deployments: enforcing certificate validation, script execution policies, session timeout controls, audit log review, and secure..." />
+<meta property="og:description" content="How to protect PowerCLI computers, scripts, accounts and connections." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/powercli/security/hardening.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/powercli/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PowerCLI — Hardening - Chris KB" />
-<meta property="twitter:description" content="Hardening PowerCLI deployments: enforcing certificate validation, script execution policies, session timeout controls, audit log review, and secure..." />
+<meta property="twitter:description" content="How to protect PowerCLI computers, scripts, accounts and connections." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/powercli/security/hardening.png" />
 </head>
   
@@ -2365,32 +2365,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#session-timeout-and-disconnect" class="md-nav__link">
+  <a href="#audit-log-review" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Session Timeout and Disconnect
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#audit-log-review-via-powercli" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Audit Log Review via PowerCLI
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#secure-pipeline-configuration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Secure Pipeline Configuration
+        Audit Log Review
       
     </span>
   </a>
@@ -9125,136 +9103,56 @@
 
 <h1 id="powercli-hardening">PowerCLI — Hardening<a class="headerlink" href="#powercli-hardening" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Hardening PowerCLI deployments: enforcing certificate validation, script execution policies, session timeout controls, audit log review, and secure pipeline configuration.
+How to protect PowerCLI computers, scripts, accounts and connections.
 
-*Applies to: PowerCLI 13.x*
+*Applies to: VCF PowerCLI 9.1*
 </div>
-<p><img alt="PowerCLI — Hardening" src="../../../../../../assets/virtualization-vmware-powercli-security-hardening.svg" /></p>
+
+<p><img alt="PowerCLI — Hardening diagram: Trusted computer, Tested script, Limited account, Valid certificate, Reviewed logs" src="kroki-generated-68539325-1adc-36af-9853-83b40b06f2a5.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> vCenter Administrator role</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Version:</strong> these steps were checked against the <strong>VCF PowerCLI 9.1</strong> guide, and the
+  command help for module version 13.5.2</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>vCenter:</strong> commands without <code>-Server</code> can run on <strong>every vCenter you're connected to</strong></li>
+<li><strong>Changes:</strong> get approval, and use <code>-WhatIf</code> first if the command supports it</li>
+<li><strong>Testing:</strong> unless the page says otherwise, these steps <strong>weren't run on a real vCenter</strong></li>
+</ul>
+<h2 id="powercli-configuration-hardening">PowerCLI Configuration Hardening<a class="headerlink" href="#powercli-configuration-hardening" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-PowerCLIConfiguration</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Set-PowerCLIConfiguration</span> <span class="n">-Scope</span> <span class="n">User</span> <span class="n">-InvalidCertificateAction</span> <span class="n">Fail</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Set-PowerCLIConfiguration</span> <span class="n">-Scope</span> <span class="n">User</span> <span class="n">-DefaultVIServerMode</span> <span class="n">Single</span>
+</code></pre></div>
+<p><code>Single</code> mode reduces mistakes, but <strong>still use <code>-Server</code></strong> in scripts. Scripts can override
+these settings for one session, so check them too. See
+<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/configuring-vmware-vsphere-powercli/configuring-vsphere-powercli-for-different-users-and-user-groups.html">setting scopes</a>.</p>
+<h2 id="powershell-execution-policy">PowerShell Execution Policy<a class="headerlink" href="#powershell-execution-policy" title="Permanent link">&para;</a></h2>
+<p>On Windows, follow your company's policy. An execution policy helps prevent accidents, but
+<strong>it isn't a security boundary</strong>. Don't change it for the whole computer just to run one
+script.</p>
+<h2 id="script-signing">Script Signing<a class="headerlink" href="#script-signing" title="Permanent link">&para;</a></h2>
+<p>Use your company's code-signing process. Choose the certificate by its <strong>approved
+thumbprint</strong>, not the first one listed. A signature shows who signed a script and whether
+it's changed, not that it's safe.</p>
+<h2 id="audit-log-review">Audit Log Review<a class="headerlink" href="#audit-log-review" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">$events</span> <span class="p">=</span> <span class="p">@(</span><span class="nb">Get-VIEvent</span> <span class="n">-Start</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="n">1</span><span class="p">)</span> <span class="n">-MaxSamples</span> <span class="n">1000</span> <span class="n">-Server</span> <span class="nv">$conn</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span><span class="p">)</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">$events</span><span class="p">.</span><span class="n">Count</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nv">$events</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">CreatedTime</span><span class="p">,</span> <span class="n">UserName</span><span class="p">,</span> <span class="n">FullFormattedMessage</span>
+</code></pre></div>
+<p>If the count reaches the limit, <strong>some events may be missing</strong>. vCenter might not keep
+events for long either, so send its logs to a separate system.</p>
+<h2 id="hardening-checklist">Hardening Checklist<a class="headerlink" href="#hardening-checklist" title="Permanent link">&para;</a></h2>
+<ul>
+<li>[ ] Certificate checks use <code>Fail</code> in every scope, and no script overrides them</li>
+<li>[ ] There are no passwords, tokens or session IDs in commands, code or logs</li>
+<li>[ ] No passwords are saved with <code>Export-Clixml</code> on macOS or Linux</li>
+<li>[ ] Each job has its own account, and its access has been tested</li>
+<li>[ ] Changes check for <strong>exactly one</strong> object and the right vCenter</li>
+<li>[ ] Scripts don't turn off confirmations by default, or hide errors</li>
+<li>[ ] Jobs close their own connections, even if they fail</li>
+<li>[ ] Modules come from the approved source, and the version is recorded</li>
 </ul>
 <hr />
-<h2 id="powercli-configuration-hardening">PowerCLI Configuration Hardening<a class="headerlink" href="#powercli-configuration-hardening" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Show current configuration</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-PowerCLIConfiguration</span> <span class="n">-Scope</span> <span class="n">AllUsers</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Enforce settings for all users on the host</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Set-PowerCLIConfiguration</span> <span class="n">-InvalidCertificateAction</span> <span class="n">Fail</span> <span class="n">-Scope</span> <span class="n">AllUsers</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">Set-PowerCLIConfiguration</span> <span class="n">-DefaultVIServerMode</span> <span class="n">Single</span> <span class="n">-Scope</span> <span class="n">AllUsers</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">Set-PowerCLIConfiguration</span> <span class="n">-CEIPDataTransferProxyPolicy</span> <span class="n">UseSystemProxy</span> <span class="n">-Scope</span> <span class="n">AllUsers</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c"># Disable CEIP phone-home</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nb">Set-PowerCLIConfiguration</span> <span class="n">-ParticipateInCEIP</span> <span class="nv">$false</span> <span class="n">-Scope</span> <span class="n">AllUsers</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
-</code></pre></div>
-<h2 id="powershell-execution-policy">PowerShell Execution Policy<a class="headerlink" href="#powershell-execution-policy" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Require signed scripts (production standard)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Set-ExecutionPolicy</span> <span class="n">-ExecutionPolicy</span> <span class="n">AllSigned</span> <span class="n">-Scope</span> <span class="n">LocalMachine</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Or RemoteSigned (signs scripts from internet, allows local unsigned)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Set-ExecutionPolicy</span> <span class="n">-ExecutionPolicy</span> <span class="n">RemoteSigned</span> <span class="n">-Scope</span> <span class="n">LocalMachine</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># Check current policy</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">Get-ExecutionPolicy</span> <span class="n">-List</span>
-</code></pre></div>
-<h2 id="script-signing">Script Signing<a class="headerlink" href="#script-signing" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Sign a script with a code-signing certificate from the local store</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">$cert</span> <span class="p">=</span> <span class="nb">Get-ChildItem</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">CurrentUser</span><span class="p">\</span><span class="n">My</span> <span class="n">-CodeSigningCert</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">1</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">Set-AuthenticodeSignature</span> <span class="n">-FilePath</span> <span class="p">.\</span><span class="n">vsphere-health-check</span><span class="p">.</span><span class="n">ps1</span> <span class="n">-Certificate</span> <span class="nv">$cert</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c"># Verify signature</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nb">Get-AuthenticodeSignature</span> <span class="n">-FilePath</span> <span class="p">.\</span><span class="n">vsphere-health-check</span><span class="p">.</span><span class="n">ps1</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Status</span><span class="p">,</span> <span class="n">SignerCertificate</span>
-</code></pre></div>
-<h2 id="session-timeout-and-disconnect">Session Timeout and Disconnect<a class="headerlink" href="#session-timeout-and-disconnect" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Always disconnect at script end — prevents session accumulation</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">trap</span> <span class="p">{</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="nb">Disconnect-VIServer</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="k">break</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="p">}</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c"># Set connection timeout (default 600s)</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c"># Controlled by vCenter SSO token policy — see security/authentication/</span>
-</code></pre></div>
-<h2 id="audit-log-review-via-powercli">Audit Log Review via PowerCLI<a class="headerlink" href="#audit-log-review-via-powercli" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Review recent events for a service account</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">$account</span> <span class="p">=</span> <span class="s2">"DOMAIN\svc-automation"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">Get-VIEvent</span> <span class="n">-MaxSamples</span> <span class="n">500</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">UserName</span> <span class="o">-like</span> <span class="s2">"*$account*"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="nb">Select-Object</span> <span class="n">CreatedTime</span><span class="p">,</span> <span class="n">UserName</span><span class="p">,</span> <span class="n">FullFormattedMessage</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c"># Find login events (track access)</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nb">Get-VIEvent</span> <span class="n">-Types</span> <span class="n">UserLoginSessionEvent</span> <span class="n">-MaxSamples</span> <span class="n">200</span> <span class="p">|</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="nb">Select-Object</span> <span class="n">CreatedTime</span><span class="p">,</span> <span class="n">UserName</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"IP"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">IpAddress</span><span class="p">}}</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c"># Find permission changes</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="nb">Get-VIEvent</span> <span class="n">-MaxSamples</span> <span class="n">500</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">GetType</span><span class="p">().</span><span class="n">Name</span> <span class="o">-like</span> <span class="s2">"*Permission*"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>    <span class="nb">Select-Object</span> <span class="n">CreatedTime</span><span class="p">,</span> <span class="n">UserName</span><span class="p">,</span> <span class="n">FullFormattedMessage</span>
-</code></pre></div>
-<h2 id="secure-pipeline-configuration">Secure Pipeline Configuration<a class="headerlink" href="#secure-pipeline-configuration" title="Permanent link">&para;</a></h2>
-<p>For CI/CD pipelines running PowerCLI:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># Never print credentials in logs</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nv">$VerbosePreference</span> <span class="p">=</span> <span class="s2">"SilentlyContinue"</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nv">$DebugPreference</span>   <span class="p">=</span> <span class="s2">"SilentlyContinue"</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c"># Use secret stores (GitHub Actions example)</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c"># In workflow: VCENTER_USER and VCENTER_PASS as repository secrets</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="nv">$cred</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">System</span><span class="p">.</span><span class="n">Management</span><span class="p">.</span><span class="n">Automation</span><span class="p">.</span><span class="n">PSCredential</span><span class="p">(</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    <span class="nv">$env:VCENTER_USER</span><span class="p">,</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    <span class="p">(</span><span class="nb">ConvertTo-SecureString</span> <span class="nv">$env:VCENTER_PASS</span> <span class="n">-AsPlainText</span> <span class="n">-Force</span><span class="p">)</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="p">)</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="c"># Validate connection before proceeding</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="nv">$env:VCENTER_HOST</span> <span class="n">-Credential</span> <span class="nv">$cred</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="k">if</span> <span class="p">(</span><span class="o">-not</span> <span class="nv">$global:DefaultVIServer</span><span class="p">.</span><span class="n">IsConnected</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>    <span class="nb">Write-Error</span> <span class="s2">"Failed to connect to vCenter"</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>    <span class="n">exit</span> <span class="n">1</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="p">}</span>
-</code></pre></div>
-<h2 id="hardening-checklist">Hardening Checklist<a class="headerlink" href="#hardening-checklist" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Item</th>
-<th>Command / Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Certificate validation enforced</td>
-<td><code>Set-PowerCLIConfiguration -InvalidCertificateAction Fail</code></td>
-</tr>
-<tr>
-<td>CEIP disabled</td>
-<td><code>Set-PowerCLIConfiguration -ParticipateInCEIP $false</code></td>
-</tr>
-<tr>
-<td>Execution policy set to AllSigned</td>
-<td><code>Set-ExecutionPolicy AllSigned</code></td>
-</tr>
-<tr>
-<td>Scripts signed with valid cert</td>
-<td><code>Set-AuthenticodeSignature</code></td>
-</tr>
-<tr>
-<td>Credentials never in script files</td>
-<td>Use env vars or Export-Clixml</td>
-</tr>
-<tr>
-<td>Disconnect after each session</td>
-<td><code>Disconnect-VIServer</code> in trap block</td>
-</tr>
-<tr>
-<td>Dedicated service accounts per role</td>
-<td>vCenter RBAC — see access-control/</td>
-</tr>
-<tr>
-<td>Audit log review scheduled</td>
-<td>Monthly <code>Get-VIEvent</code> review</td>
-</tr>
-</tbody>
-</table>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../access-control/">PowerCLI — Access Control</a></li>
@@ -9283,7 +9181,7 @@ Hardening PowerCLI deployments: enforcing certificate validation, script executi
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 01:47:08 UTC"><span class="timeago" datetime="2026-11-30T01:47:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 01:47:08 UTC">2026-11-30</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common questions about VMware PowerCLI operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.">
+        <meta name="description" content="Answers to common questions about VCF PowerCLI versions, security and scripts.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware PowerCLI — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/powercli/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about VMware PowerCLI operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-22", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware PowerCLI — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/powercli/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Answers to common questions about VCF PowerCLI versions, security and scripts.", "dateModified": "2026-11-30", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="VMware PowerCLI — Frequently Asked Questions - Chris KB" />
-<meta property="og:description" content="Common questions about VMware PowerCLI operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="og:description" content="Answers to common questions about VCF PowerCLI versions, security and scripts." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/powercli/operations/faq.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/powercli/operations/faq/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="VMware PowerCLI — Frequently Asked Questions - Chris KB" />
-<meta property="twitter:description" content="Common questions about VMware PowerCLI operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="twitter:description" content="Answers to common questions about VCF PowerCLI versions, security and scripts." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/powercli/operations/faq.png" />
 </head>
   
@@ -2283,7 +2283,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See Also
+        See also
       
     </span>
   </a>
@@ -9175,40 +9175,59 @@
 
 
 <h1 id="vmware-powercli-frequently-asked-questions">VMware PowerCLI — Frequently Asked Questions<a class="headerlink" href="#vmware-powercli-frequently-asked-questions" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: VMware PowerCLI 13.x</em></p>
 <div class="kb-summary">
-Common questions about VMware PowerCLI operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Answers to common questions about VCF PowerCLI versions, security and scripts.
+
+*Applies to: VCF PowerCLI 9.1*
 </div>
 <p><img alt="VMware PowerCLI — Frequently Asked Questions" src="../../../../../../assets/virtualization-vmware-powercli-operations-faq.svg" /></p>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What PowerCLI version is recommended?</strong>
-A: PowerCLI 13.x is the current recommendation. Check: <code>Get-Module VMware.PowerCLI -ListAvailable | Select Version</code>. Update: <code>Update-Module VMware.PowerCLI</code>.</p>
-<p><strong>Q: How do I check the current VMware PowerCLI version?</strong>
-A: <code>Get-Module VMware.PowerCLI -ListAvailable | Select Version</code></p>
+<p><strong>Q: Which version should I use?</strong>
+A: Use a version of <code>VCF.PowerCLI</code> that supports your products. These pages were checked
+against the 9.1 guide. Check the
+<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/vmware-powercli-compatibility-matrix.html">compatibility matrix</a> first.</p>
+<p><strong>Q: How do I check my version?</strong>
+A: Run <code>Get-Module VCF.PowerCLI -ListAvailable</code>.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What is the default certificate handling and when should it change?</strong>
-A: PowerCLI warns on self-signed certificates by default. Set <code>Set-PowerCLIConfiguration -InvalidCertificateAction Ignore</code> for lab environments only. In production, use valid certificates on vCenter and set to <code>Warn</code> or <code>Fail</code>.</p>
-<p><strong>Q: How do I enable PowerCLI to manage multiple vCenters simultaneously?</strong>
-A: Connect to multiple vCenters: <code>Connect-VIServer -Server vc1,vc2</code>. Use <code>$global:DefaultVIServers</code> to see all connections. Target specific servers: <code>Get-VM -Server vc1</code>. Disconnect individually: <code>Disconnect-VIServer -Server vc1</code>.</p>
+<p><strong>Q: What happens if vCenter's certificate isn't valid?</strong>
+A: By default, PowerCLI <strong>doesn't connect</strong>. On Linux and macOS, only <code>Fail</code> and <code>Ignore</code>
+are available. Don't use <code>Ignore</code> with real passwords. See
+<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/configuring-vmware-vsphere-powercli/configuring-powercli-invalid-server-certificate-actions/configure-invalid-server-certificate-action.html">certificate settings</a>.</p>
+<p><strong>Q: Can I use more than one vCenter?</strong>
+A: Yes. Save each connection in its own variable, use <code>-NotDefault</code>, and add <code>-Server</code> to
+<strong>every command</strong>. Otherwise, a command could run on the wrong vCenter.</p>
+<p><strong>Q: Can I save my password with Export-Clixml?</strong>
+A: <strong>Not on macOS or Linux</strong>, because it isn't encrypted there. Use a vault. See
+<a href="../../security/authentication/#saved-passwords">saved passwords</a>.</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I use PowerCLI to automate ESXi patch remediation?</strong>
-A: Use <code>Install-VMHostPatch</code> or the newer vLCM API via <code>Invoke-VsanCommand</code>. For staged remediation: <code>Get-VMHost | where State -eq 'Connected' | ForEach { Set-VMHost $_ -State Maintenance; Install-VMHostPatch ...; Set-VMHost $_ -State Connected }</code>.</p>
-<p><strong>Q: What is the correct procedure to bulk-add VMs to a folder using PowerCLI?</strong>
-A: <code>$folder = Get-Folder 'Production'; Get-VM | where Name -match 'prod-' | Move-VM -Destination $folder</code>. Verify with <code>Get-VM -Location $folder</code>. Use <code>-WhatIf</code> parameter first to preview changes before execution.</p>
+<p><strong>Q: Can I use PowerCLI to patch hosts?</strong>
+A: Follow the vSphere Lifecycle Manager guide for your version and cluster type. Don't use
+a simple loop to patch every host. Check health, capacity and vSAN first, work on <strong>one
+host at a time</strong>, and stop if there's an error.</p>
+<p><strong>Q: How do I change several objects safely?</strong>
+A: Make an approved list of exact IDs. Preview the change, test one object, then work in
+small groups. Check the results after each group.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Q: PowerCLI shows 'Server certificate validation error'. What does it mean?</strong>
-A: The vCenter certificate is not trusted by the PowerCLI client. Either set <code>Set-PowerCLIConfiguration -InvalidCertificateAction Ignore</code> (lab only) or import the vCenter CA certificate into the Windows certificate store.</p>
-<p><strong>Q: Large PowerCLI scripts run slowly against big vCenter inventories — where do I start?</strong>
-A: Use <code>Get-View</code> instead of <code>Get-VM</code> for bulk queries — it uses direct API calls without object wrapping. Filter server-side: <code>Get-View -ViewType VirtualMachine -Filter @{Name='prod-*'}</code>. Avoid <code>Get-VM | where</code> which retrieves all VMs first.</p>
+<p><strong>Q: Why did a command return nothing?</strong>
+A: There may be no matches. It may also have failed, used the wrong vCenter, or not had
+access. <strong>Don't treat an empty result as healthy</strong> until you've checked those.</p>
+<p><strong>Q: How can I speed up a large report?</strong>
+A: Limit it to one vCenter, folder or cluster. <code>Get-View</code> can request just the properties you
+need, but its filters use regular expressions. Check the results. See
+<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/managing-vsphere-with-powercl/using-get-view.html">Get-View</a>.</p>
 <h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I back up PowerCLI scripts and modules?</strong>
-A: Store all PowerCLI scripts in Git. Pin module versions in a <code>requirements.psd1</code>. For DSC-based automation, version-control the configuration files. Use a private PowerShell repository (Azure Artifacts, Nexus) for internal modules.</p>
-<p><strong>Q: Can I recover a deleted VM configuration using PowerCLI?</strong>
-A: If the VM was removed from inventory (not deleted from disk), re-register: <code>New-VM -VMFilePath '[datastore] vm/vm.vmx' -ResourcePool &lt;pool&gt;</code>. If deleted from disk, restore from backup using your backup tool's PowerShell cmdlets.</p>
-<h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p><strong>Q: Are CSV exports backups?</strong>
+A: <strong>No.</strong> They can't restore a VM or vCenter. See
+<a href="../backup-restore/#restore-from-exports">exports</a>.</p>
+<p><strong>Q: Can I use PowerCLI to recover a deleted VM?</strong>
+A: If the VM was only removed from inventory and its files are still there, you might be
+able to register it again. Make sure <strong>it isn't registered or running anywhere else</strong>. If
+its files were deleted, restore it from backup.</p>
+<hr />
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">VMware PowerCLI Operations</a></li>
-<li><a href="../../troubleshooting/">VMware PowerCLI Troubleshooting</a></li>
+<li><a href="../">PowerCLI Operations</a></li>
+<li><a href="../../troubleshooting/">PowerCLI Troubleshooting</a></li>
 </ul>
 
 
@@ -9232,7 +9251,7 @@ A: If the VM was removed from inventory (not deleted from disk), re-register: <c
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 22, 2026 18:38:48 UTC"><span class="timeago" datetime="2026-11-22T18:38:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 22, 2026 18:38:48 UTC">2026-11-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 01:47:08 UTC"><span class="timeago" datetime="2026-11-30T01:47:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 01:47:08 UTC">2026-11-30</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Installing PowerCLI, first connection to vCenter, service account setup, certificate configuration, and proxy settings for environments without direct...">
+        <meta name="description" content="How to install VCF PowerCLI and make a safe first connection.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerCLI — Deploy", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/powercli/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Installing PowerCLI, first connection to vCenter, service account setup, certificate configuration, and proxy settings for environments without direct...", "dateModified": "2026-07-13", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerCLI — Deploy", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/powercli/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to install VCF PowerCLI and make a safe first connection.", "dateModified": "2026-11-30", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PowerCLI — Deploy - Chris KB" />
-<meta property="og:description" content="Installing PowerCLI, first connection to vCenter, service account setup, certificate configuration, and proxy settings for environments without direct..." />
+<meta property="og:description" content="How to install VCF PowerCLI and make a safe first connection." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/powercli/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/powercli/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PowerCLI — Deploy - Chris KB" />
-<meta property="twitter:description" content="Installing PowerCLI, first connection to vCenter, service account setup, certificate configuration, and proxy settings for environments without direct..." />
+<meta property="twitter:description" content="How to install VCF PowerCLI and make a safe first connection." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/powercli/deploy/index.png" />
 </head>
   
@@ -8862,141 +8862,78 @@
 
 <h1 id="powercli-deploy">PowerCLI — Deploy<a class="headerlink" href="#powercli-deploy" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Installing PowerCLI, first connection to vCenter, service account setup, certificate configuration, and proxy settings for environments without direct internet access.
+How to install VCF PowerCLI and make a safe first connection.
 
-*Applies to: PowerCLI 13.x*
+*Applies to: VCF PowerCLI 9.1*
 </div>
 
-<p><img alt="PowerCLI — Deploy diagram: Plan, Prerequisites, Install from PowerShell Gallery, Offline Install (Air-Gapped Environments), First Connection" src="kroki-generated-d50da1a3-e101-31bf-87bc-94159da1de97.svg" /></p>
+<p><img alt="PowerCLI — Deploy diagram: Check compatibility, Install PowerShell 7, Remove old modules, Install VCF.PowerCLI, Test a read-only connection" src="kroki-generated-3919bd5d-d13e-3aa0-ae47-13e3609631a3.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> local administrator rights to install the module; vCenter read-only minimum for connections; internet access or a pre-staged offline package for Gallery install</li>
-<li><strong>Timing:</strong> safe to run any time; no infrastructure changes until you actively connect to vCenter</li>
-<li><strong>Dependencies:</strong> PowerShell 5.1 (Windows) or PowerShell 7+ (cross-platform); .NET Framework 4.7.2+ for Windows PowerShell 5.1</li>
-<li><strong>Logging:</strong> record the PowerCLI version installed (<code>Get-PowerCLIVersion</code>) and capture the connection test output</li>
+<li><strong>Version:</strong> these steps were checked against the <strong>VCF PowerCLI 9.1</strong> guide, and the
+  command help for module version 13.5.2</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>vCenter:</strong> commands without <code>-Server</code> can run on <strong>every vCenter you're connected to</strong></li>
+<li><strong>Changes:</strong> get approval, and use <code>-WhatIf</code> first if the command supports it</li>
+<li><strong>Testing:</strong> unless the page says otherwise, these steps <strong>weren't run on a real vCenter</strong></li>
 </ul>
-<hr />
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
 <ul>
-<li>PowerShell 5.1 (Windows built-in) or PowerShell 7+ (cross-platform)</li>
-<li>.NET Framework 4.7.2+ (Windows PowerShell 5.1)</li>
-<li>Network access to vCenter Server on TCP 443</li>
-<li>vCenter account with read permissions minimum (write for management operations)</li>
+<li><strong>PowerShell 7.0.13 or later</strong> is required. Broadcom recommends <strong>7.4 or later</strong></li>
+<li>Windows PowerShell 5.1 has been <strong>deprecated</strong> since VCF PowerCLI 9.0</li>
+<li>Windows, Linux and macOS are supported. Check the
+  <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/vmware-powercli-compatibility-matrix.html">compatibility matrix</a> for your products</li>
+<li>Use a limited account and a trusted vCenter certificate</li>
 </ul>
 <h2 id="install-from-powershell-gallery">Install from PowerShell Gallery<a class="headerlink" href="#install-from-powershell-gallery" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Install PowerCLI for current user (no admin required)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Install-Module</span> <span class="n">-Name</span> <span class="n">VMware</span><span class="p">.</span><span class="n">PowerCLI</span> <span class="n">-Scope</span> <span class="n">CurrentUser</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Or install system-wide (requires admin)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Install-Module</span> <span class="n">-Name</span> <span class="n">VMware</span><span class="p">.</span><span class="n">PowerCLI</span> <span class="n">-Scope</span> <span class="n">AllUsers</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># Verify installation</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">Get-Module</span> <span class="n">-ListAvailable</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span> <span class="o">-like</span> <span class="s1">'VMware*'</span> <span class="p">}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span>
+<p>Broadcom recommends a <strong>clean install</strong>. If you have <code>VMware.PowerCLI</code>,
+<a href="../operations/install-upgrade/#uninstall-old-modules">remove it first</a>. Make sure you're
+using the approved repository:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-PSRepository</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Install-Module</span> <span class="n">-Name</span> <span class="n">VCF</span><span class="p">.</span><span class="n">PowerCLI</span> <span class="n">-Scope</span> <span class="n">CurrentUser</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Get-Module</span> <span class="n">-Name</span> <span class="n">VCF</span><span class="p">.</span><span class="n">PowerCLI</span> <span class="n">-ListAvailable</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">Path</span>
 </code></pre></div>
-<h2 id="offline-install-air-gapped-environments">Offline Install (Air-Gapped Environments)<a class="headerlink" href="#offline-install-air-gapped-environments" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># On an internet-connected machine, save the module to a folder</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Save-Module</span> <span class="n">-Name</span> <span class="n">VMware</span><span class="p">.</span><span class="n">PowerCLI</span> <span class="n">-Path</span> <span class="n">C</span><span class="p">:\</span><span class="n">PSModules</span> <span class="n">-Repository</span> <span class="n">PSGallery</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Copy C:\PSModules to the target machine (USB, file share, etc.)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c"># On the target machine:</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nv">$env:PSModulePath</span> <span class="p">+=</span> <span class="s2">";C:\PSModules"</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nb">Import-Module</span> <span class="n">VMware</span><span class="p">.</span><span class="n">PowerCLI</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c"># Or install from local path permanently:</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="nb">Register-PSRepository</span> <span class="n">-Name</span> <span class="s2">"Local"</span> <span class="n">-SourceLocation</span> <span class="s2">"C:\PSModules"</span> <span class="n">-InstallationPolicy</span> <span class="n">Trusted</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="nb">Install-Module</span> <span class="n">-Name</span> <span class="n">VMware</span><span class="p">.</span><span class="n">PowerCLI</span> <span class="n">-Repository</span> <span class="s2">"Local"</span>
+<p>Don't use <code>-Force</code>, <code>-AllowClobber</code> or <code>-SkipPublisherCheck</code> as standard options. Broadcom
+lists the last two as <strong>workarounds</strong> for upgrades from older versions. Skipping the publisher
+check removes a safety check, so find out why there's an error first.</p>
+<h2 id="offline-install">Offline Install<a class="headerlink" href="#offline-install" title="Permanent link">&para;</a></h2>
+<p>Download the ZIP from Broadcom's <a href="https://developer.broadcom.com/powercli/installation-guide">install guide</a>. Check it using your
+company's process, then extract it to a folder listed in <code>$env:PSModulePath</code>. On Windows,
+unblock <strong>only the files you've checked</strong>. Then run:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-Module</span> <span class="n">-Name</span> <span class="n">VCF</span><span class="p">.</span><span class="n">PowerCLI</span> <span class="n">-ListAvailable</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">Path</span>
 </code></pre></div>
+<p><code>Update-Module</code> doesn't work for offline installs. Use a new ZIP for each update. See
+<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/installing-vmware-vsphere-powercli/install-powercli-offline.html">offline installation</a>.</p>
 <h2 id="first-connection">First Connection<a class="headerlink" href="#first-connection" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Ignore certificate warning (acceptable in lab; use trusted cert in production)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Set-PowerCLIConfiguration</span> <span class="n">-InvalidCertificateAction</span> <span class="n">Ignore</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Connect (will prompt for credentials)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c"># Connect with explicit credentials</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nv">$cred</span> <span class="p">=</span> <span class="nb">Get-Credential</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Credential</span> <span class="nv">$cred</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c"># Verify connection</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nv">$global:DefaultVIServer</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">User</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">IsConnected</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Set-PowerCLIConfiguration</span> <span class="n">-Scope</span> <span class="n">Session</span> <span class="n">-InvalidCertificateAction</span> <span class="n">Fail</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">$conn</span> <span class="p">=</span> <span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="n">vc</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-NotDefault</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nv">$conn</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">User</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">IsConnected</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">Get-VMHost</span> <span class="n">-Server</span> <span class="nv">$conn</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">ConnectionState</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Disconnect-VIServer</span> <span class="n">-Server</span> <span class="nv">$conn</span>
 </code></pre></div>
+<p>Enter your password when asked. If the certificate isn't trusted, <strong>don't use <code>Ignore</code></strong>.
+See <a href="../security/authentication/#certificate-validation">certificate checks</a>.</p>
 <h2 id="service-account-setup">Service Account Setup<a class="headerlink" href="#service-account-setup" title="Permanent link">&para;</a></h2>
-<p>Create a dedicated service account for automation scripts. Never use an admin account.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Minimum permissions for read-only scripts (health checks, reporting)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c"># vCenter privilege: Read-only role on root vCenter object with Propagate to children</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c"># For scripts that need to manage VMs:</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c"># Custom role with: Virtual Machine.Interact (start/stop/reconfigure)</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c"># Custom role with: Datastore.FileManagement (vSAN/VMDK operations)</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c"># Assign the role via vCenter (GUI or PowerCLI):</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nv">$role</span> <span class="p">=</span> <span class="nb">Get-VIRole</span> <span class="n">-Name</span> <span class="s2">"AutomationReadOnly"</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="nb">New-VIPermission</span> <span class="n">-Entity</span> <span class="p">(</span><span class="nb">Get-Folder</span> <span class="s2">"Datacenters"</span><span class="p">)</span> <span class="n">-Principal</span> <span class="s2">"vsphere.local\svc-automation"</span> <span class="n">-Role</span> <span class="nv">$role</span> <span class="n">-Propagate</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c"># Test the service account connection</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="nv">$svcCred</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">PSCredential</span><span class="p">(</span><span class="s2">"vsphere.local\svc-automation"</span><span class="p">,</span> <span class="p">(</span><span class="nb">Read-Host</span> <span class="n">-AsSecureString</span> <span class="s2">"Password"</span><span class="p">))</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Credential</span> <span class="nv">$svcCred</span>
-</code></pre></div>
-<h2 id="certificate-configuration">Certificate Configuration<a class="headerlink" href="#certificate-configuration" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Options for InvalidCertificateAction:</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c"># Ignore   = accept any cert (lab only)</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c"># Warn     = connect but print warning (default in older versions)</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c"># Prompt   = ask each session</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c"># Fail     = reject untrusted certs (recommended in production)</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c"># Production: use a cert signed by your PKI</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="nb">Set-PowerCLIConfiguration</span> <span class="n">-InvalidCertificateAction</span> <span class="n">Fail</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c"># If vCenter has a trusted cert (signed by enterprise CA):</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c"># Add the CA cert to Windows Trusted Root store:</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="nb">Import-Certificate</span> <span class="n">-FilePath</span> <span class="n">C</span><span class="p">:\</span><span class="n">Certs</span><span class="p">\</span><span class="n">enterprise-root-ca</span><span class="p">.</span><span class="n">crt</span> <span class="n">-CertStoreLocation</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">Root</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c"># Now Connect-VIServer will validate the cert chain automatically</span>
-</code></pre></div>
+<p>Start with a <a href="../security/access-control/#create-a-read-only-role">real read-only role</a>.
+Test what the account can <strong>and can't</strong> do.</p>
 <h2 id="proxy-configuration">Proxy Configuration<a class="headerlink" href="#proxy-configuration" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># If a proxy is required to reach vCenter:</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">Set-PowerCLIConfiguration</span> <span class="n">-ProxyPolicy</span> <span class="n">UseSystemProxy</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c"># Or explicit proxy:</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="no">[System.Net.WebRequest]</span><span class="p">::</span><span class="n">DefaultWebProxy</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">System</span><span class="p">.</span><span class="n">Net</span><span class="p">.</span><span class="n">WebProxy</span><span class="p">(</span><span class="s2">"http://proxy.example.com:3128"</span><span class="p">)</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="no">[System.Net.WebRequest]</span><span class="p">::</span><span class="n">DefaultWebProxy</span><span class="p">.</span><span class="n">Credentials</span> <span class="p">=</span> <span class="no">[System.Net.CredentialCache]</span><span class="p">::</span><span class="n">DefaultNetworkCredentials</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c"># Bypass proxy for internal vCenter:</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="nv">$noProxy</span> <span class="p">=</span> <span class="no">[System.Net.WebRequest]</span><span class="p">::</span><span class="n">DefaultWebProxy</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="nv">$noProxy</span><span class="p">.</span><span class="n">BypassProxyOnLocal</span> <span class="p">=</span> <span class="nv">$true</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="nv">$noProxy</span><span class="p">.</span><span class="n">BypassList</span> <span class="p">=</span> <span class="p">@(</span><span class="s2">"*.example.com"</span><span class="p">,</span> <span class="s2">"10.*.*.*"</span><span class="p">)</span>
+<p>Check with your network team first. This skips the proxy for PowerCLI connections in this
+session:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Get-PowerCLIConfiguration</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Scope</span><span class="p">,</span> <span class="n">ProxyPolicy</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Set-PowerCLIConfiguration</span> <span class="n">-Scope</span> <span class="n">Session</span> <span class="n">-ProxyPolicy</span> <span class="n">NoProxy</span>
 </code></pre></div>
-<h2 id="post-deploy-validation">Post-Deploy Validation<a class="headerlink" href="#post-deploy-validation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># 1. Connect successfully</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Credential</span> <span class="nv">$cred</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c"># 2. List all hosts</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">ConnectionState</span><span class="p">,</span> <span class="n">PowerState</span><span class="p">,</span> <span class="n">Version</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c"># 3. List all VMs (top 10 by power state)</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">PowerState</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">10</span> <span class="n">Name</span><span class="p">,</span> <span class="n">PowerState</span><span class="p">,</span> <span class="n">NumCpu</span><span class="p">,</span> <span class="n">MemoryGB</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c"># 4. Check vSAN (if applicable)</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="nv">$cluster</span> <span class="p">=</span> <span class="nb">Get-Cluster</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">1</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="k">if</span> <span class="p">(</span><span class="nv">$cluster</span><span class="p">.</span><span class="n">VsanEnabled</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>    <span class="nb">Get-VsanDisk</span> <span class="n">-VMHost</span> <span class="p">(</span><span class="nb">Get-VMHost</span> <span class="n">-Location</span> <span class="nv">$cluster</span><span class="p">)</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">CanonicalName</span><span class="p">,</span> <span class="n">State</span> <span class="p">|</span> <span class="nb">Format-Table</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="p">}</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="c"># 5. Disconnect</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="nb">Disconnect-VIServer</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="nb">Write-Host</span> <span class="s2">"PowerCLI deployment validated."</span> <span class="n">-ForegroundColor</span> <span class="n">Green</span>
-</code></pre></div>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>VCF.PowerCLI</code> is the version you expect, and PowerShell is supported</li>
+<li>The connection is to the right vCenter, with a valid certificate</li>
+<li>A read-only command works, and the connection is closed afterwards</li>
+</ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../architecture/how-it-works/">PowerCLI — How It Works</a></li>
 <li><a href="../operations/health-checks/">PowerCLI — Health Checks</a></li>
 <li><a href="../troubleshooting/common-issues/">PowerCLI — Common Issues</a></li>
-</ul>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>vSphere Client:</strong> confirm the component is visible and shows a healthy status</li>
-<li><strong>Alarms:</strong> Home → Alarms — no new critical alarms after deployment</li>
-<li><strong>Logs:</strong> review vmware.log / recent events for any errors in the first 5 minutes</li>
 </ul>
 
 
@@ -9020,7 +8957,7 @@ Installing PowerCLI, first connection to vCenter, service account setup, certifi
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 01:47:08 UTC"><span class="timeago" datetime="2026-11-30T01:47:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 01:47:08 UTC">2026-11-30</span>
   </span>
 
     

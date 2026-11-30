@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Solutions for the most frequent PowerCLI problems: certificate errors, connection failures, module conflicts, API incompatibility, session expiry, and...">
+        <meta name="description" content="How to fix common PowerCLI problems without turning off safety checks.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerCLI — Common Issues", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/powercli/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Solutions for the most frequent PowerCLI problems: certificate errors, connection failures, module conflicts, API incompatibility, session expiry, and...", "dateModified": "2026-07-13", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerCLI — Common Issues", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/powercli/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to fix common PowerCLI problems without turning off safety checks.", "dateModified": "2026-11-30", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PowerCLI — Common Issues - Chris KB" />
-<meta property="og:description" content="Solutions for the most frequent PowerCLI problems: certificate errors, connection failures, module conflicts, API incompatibility, session expiry, and..." />
+<meta property="og:description" content="How to fix common PowerCLI problems without turning off safety checks." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/powercli/troubleshooting/common-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/powercli/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PowerCLI — Common Issues - Chris KB" />
-<meta property="twitter:description" content="Solutions for the most frequent PowerCLI problems: certificate errors, connection failures, module conflicts, API incompatibility, session expiry, and..." />
+<meta property="twitter:description" content="How to fix common PowerCLI problems without turning off safety checks." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/powercli/troubleshooting/common-issues.png" />
 </head>
   
@@ -2371,10 +2371,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cmdlet-parameter-not-found" class="md-nav__link">
+  <a href="#long-running-commands-time-out" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Cmdlet Parameter Not Found
+        Long-running commands time out
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cmdlet-or-parameter-not-found" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cmdlet or Parameter Not Found
       
     </span>
   </a>
@@ -2404,21 +2415,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vsan-cmdlets-unavailable" class="md-nav__link">
+  <a href="#vsan-commands-unavailable" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vSAN Cmdlets Unavailable
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        See also
+        vSAN Commands Unavailable
       
     </span>
   </a>
@@ -2430,6 +2430,17 @@
     <span class="md-ellipsis">
       
         Verify resolution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -9158,135 +9169,79 @@
 
 <h1 id="powercli-common-issues">PowerCLI — Common Issues<a class="headerlink" href="#powercli-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Solutions for the most frequent PowerCLI problems: certificate errors, connection failures, module conflicts, API incompatibility, session expiry, and cmdlet parameter mismatches.
+How to fix common PowerCLI problems without turning off safety checks.
 
-*Applies to: PowerCLI 13.x*
+*Applies to: VCF PowerCLI 9.1*
 </div>
 <p><img alt="PowerCLI — Common Issues" src="../../../../../../assets/virtualization-vmware-powercli-troubleshooting-common-issues.svg" /></p>
-<p><img alt="PowerCLI — Common Issues diagram: Diagnostic Flow, Certificate Error on Connect, Module Not Found, Connection Refused / Timeout" src="kroki-generated-d26599a0-10ef-3056-a048-6f9d90d38d1e.svg" /></p>
+<p><img alt="PowerCLI — Common Issues diagram: Save the exact error, Check the connection, Check access and versions, Test a read-only command, Fix the cause" src="kroki-generated-85a71e7e-2468-3a03-b3bb-99567aa1e89d.svg" /></p>
 <h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Diagnostic Flow diagram: What is the symptom?, Connect-VIServer fails with SSL error, Module not found, Connection refused or timeout" src="kroki-generated-58b7987d-bd6f-3d0e-969c-9d0a7a198a9b.svg" /></p>
-<hr />
+<p>Save the full error, and check whether <strong>anything changed</strong> before you try again. Don't hide
+errors, or treat no results as success.</p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> SSH to vCenter Shell and ESXi hosts; vSphere Client read access</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Version:</strong> these steps were checked against the <strong>VCF PowerCLI 9.1</strong> guide, and the
+  command help for module version 13.5.2</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>vCenter:</strong> commands without <code>-Server</code> can run on <strong>every vCenter you're connected to</strong></li>
+<li><strong>Changes:</strong> get approval, and use <code>-WhatIf</code> first if the command supports it</li>
+<li><strong>Testing:</strong> unless the page says otherwise, these steps <strong>weren't run on a real vCenter</strong></li>
 </ul>
-<hr />
 <h2 id="certificate-error-on-connect">Certificate Error on Connect<a class="headerlink" href="#certificate-error-on-connect" title="Permanent link">&para;</a></h2>
-<p><strong>Symptom:</strong> <code>Connect-VIServer</code> fails with <code>The underlying connection was closed</code> or <code>SSL/TLS</code> errors.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Quick fix for lab / self-signed certs</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Set-PowerCLIConfiguration</span> <span class="n">-InvalidCertificateAction</span> <span class="n">Ignore</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c"># Production: add vCenter CA to OS trust store, then use Fail policy</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c"># Windows: Import CA cert into Trusted Root Certification Authorities</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">Import-Certificate</span> <span class="n">-FilePath</span> <span class="s2">".\vcenter-ca.cer"</span> <span class="n">-CertStoreLocation</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">Root</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">Set-PowerCLIConfiguration</span> <span class="n">-InvalidCertificateAction</span> <span class="n">Fail</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
-</code></pre></div>
+<p>Check the name, dates and trusted CA. <strong>Don't use <code>Ignore</code>, and don't trust a certificate
+just because the server sent it.</strong> See
+<a href="../../security/authentication/#certificate-validation">certificate checks</a>.</p>
 <h2 id="module-not-found">Module Not Found<a class="headerlink" href="#module-not-found" title="Permanent link">&para;</a></h2>
-<p><strong>Symptom:</strong> <code>The term 'Connect-VIServer' is not recognized</code> or <code>Import-Module: Module 'VMware.PowerCLI' was not found</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Check if module is installed</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-Module</span> <span class="n">-Name</span> <span class="n">VMware</span><span class="p">.*</span> <span class="n">-ListAvailable</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Install from PSGallery</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Install-Module</span> <span class="n">-Name</span> <span class="n">VMware</span><span class="p">.</span><span class="n">PowerCLI</span> <span class="n">-Scope</span> <span class="n">CurrentUser</span> <span class="n">-AllowClobber</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># If PSGallery is not trusted</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">Install-Module</span> <span class="n">-Name</span> <span class="n">VMware</span><span class="p">.</span><span class="n">PowerCLI</span> <span class="n">-Scope</span> <span class="n">CurrentUser</span> <span class="n">-AllowClobber</span> <span class="n">-Force</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c"># Check PSModulePath</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="nv">$env:PSModulePath</span> <span class="n">-split</span> <span class="no">[IO.Path]</span><span class="p">::</span><span class="n">PathSeparator</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">$PSVersionTable</span><span class="p">.</span><span class="n">PSVersion</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-Module</span> <span class="n">-ListAvailable</span> <span class="n">-Name</span> <span class="n">VMware</span><span class="p">*,</span> <span class="n">VCF</span><span class="p">*</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">Path</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nv">$env:PSModulePath</span> <span class="n">-split</span> <span class="no">[IO.Path]</span><span class="p">::</span><span class="n">PathSeparator</span>
 </code></pre></div>
+<p>Make sure it's installed for this user and this version of PowerShell. Use the
+<a href="../../deploy/#install-from-powershell-gallery">install steps</a>, and don't skip
+publisher checks.</p>
 <h2 id="connection-refused-timeout">Connection Refused / Timeout<a class="headerlink" href="#connection-refused-timeout" title="Permanent link">&para;</a></h2>
-<p><strong>Symptom:</strong> <code>Connect-VIServer</code> hangs or returns <code>Unable to connect to vCenter</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Test network connectivity first</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Port</span> <span class="n">443</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Check DNS resolution</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Resolve-DnsName</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c"># Try with explicit port</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Port</span> <span class="n">443</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c"># Check if another session is blocking (single-server mode)</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="nv">$global:DefaultVIServers</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nb">Disconnect-VIServer</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
-</code></pre></div>
+<p>Check DNS, the firewall, proxy, vCenter services and certificate. Don't disconnect other
+people's sessions, or force an old TLS version.</p>
 <h2 id="session-expired-invalid-session">Session Expired / Invalid Session<a class="headerlink" href="#session-expired-invalid-session" title="Permanent link">&para;</a></h2>
-<p><strong>Symptom:</strong> Cmdlets fail with <code>NotAuthenticated</code> or <code>An error occurred while sending the request</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Check if still connected</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">$global:DefaultVIServer</span><span class="p">.</span><span class="n">IsConnected</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c"># Reconnect</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">if</span> <span class="p">(</span><span class="o">-not</span> <span class="nv">$global:DefaultVIServer</span><span class="p">.</span><span class="n">IsConnected</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="nv">$vCenter</span> <span class="n">-Credential</span> <span class="nv">$cred</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="p">}</span>
+<p>Find out which connection failed. Before you run a change again, <strong>check whether the first
+attempt worked</strong>. Reconnect, get the objects again, then decide what to do. Don't increase
+session time limits as a quick fix.</p>
+<h2 id="long-running-commands-time-out">Long-running commands time out<a class="headerlink" href="#long-running-commands-time-out" title="Permanent link">&para;</a></h2>
+<p>The default web timeout is <strong>300 seconds</strong>. A timeout doesn't prove that the task stopped, so
+check it in vCenter. Don't start it again until you know. See
+<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/configuring-vmware-vsphere-powercli/modify-the-timeout-settings-for-long-running-commands.html">timeout settings</a>.</p>
+<h2 id="cmdlet-or-parameter-not-found">Cmdlet or Parameter Not Found<a class="headerlink" href="#cmdlet-or-parameter-not-found" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-Command</span> <span class="n">-Name</span> <span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Source</span><span class="p">,</span> <span class="n">Version</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-Help</span> <span class="nb">Get-VM</span> <span class="n">-Full</span>
 </code></pre></div>
-<p>Default SSO token lifetime is 8 hours. For long-running scripts, add periodic reconnect logic or increase token lifetime in vCenter SSO policy.</p>
-<h2 id="cmdlet-parameter-not-found">Cmdlet Parameter Not Found<a class="headerlink" href="#cmdlet-parameter-not-found" title="Permanent link">&para;</a></h2>
-<p><strong>Symptom:</strong> <code>A parameter cannot be found that matches parameter name 'X'</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Check PowerCLI version vs vCenter version compatibility</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-Module</span> <span class="n">-Name</span> <span class="n">VMware</span><span class="p">.</span><span class="n">PowerCLI</span> <span class="n">-ListAvailable</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Version</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="p">(</span><span class="nb">Get-View</span> <span class="n">ServiceInstance</span><span class="p">).</span><span class="n">Content</span><span class="p">.</span><span class="n">About</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Version</span><span class="p">,</span> <span class="n">Build</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c"># Get help for the cmdlet to see available parameters</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nb">Get-Help</span> <span class="nb">Set-VM</span> <span class="n">-Full</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-Expand</span> <span class="n">Parameters</span>
-</code></pre></div>
-<p>New parameters (e.g., <code>-CryptoSpec</code> for VM encryption) are only available against vCenter versions that support the underlying API. Wrap in <code>try/catch</code> for multi-version environments.</p>
+<p>The command may have moved, changed or never existed. Check the help for <strong>your</strong> module
+version. Don't replace it with one that has a similar name.</p>
 <h2 id="multiple-module-versions-conflict">Multiple Module Versions Conflict<a class="headerlink" href="#multiple-module-versions-conflict" title="Permanent link">&para;</a></h2>
-<p><strong>Symptom:</strong> <code>Assembly with same name is already loaded</code> or inconsistent cmdlet behavior.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># List all installed versions</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">Get-Module</span> <span class="n">-Name</span> <span class="n">VMware</span><span class="p">.*</span> <span class="n">-ListAvailable</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c"># Remove old versions</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nb">Get-Module</span> <span class="n">-Name</span> <span class="n">VMware</span><span class="p">.*</span> <span class="n">-ListAvailable</span> <span class="p">|</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="nb">Group-Object</span> <span class="n">Name</span> <span class="p">|</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>        <span class="nv">$sorted</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="nb">Group </span><span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Version</span> <span class="n">-Descending</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>        <span class="nv">$sorted</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-Skip</span> <span class="n">1</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>            <span class="nb">Uninstall-Module</span> <span class="n">-Name</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span> <span class="n">-RequiredVersion</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Version</span> <span class="n">-Force</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>        <span class="p">}</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    <span class="p">}</span>
-</code></pre></div>
+<p>Save the module list and test on another computer. Use the
+<a href="../../operations/install-upgrade/#uninstall-old-modules">update steps</a>. Don't remove every
+older version in a loop.</p>
 <h2 id="get-vm-returns-empty-on-known-vms">Get-VM Returns Empty on Known VMs<a class="headerlink" href="#get-vm-returns-empty-on-known-vms" title="Permanent link">&para;</a></h2>
-<p><strong>Symptom:</strong> <code>Get-VM</code> returns nothing even though VMs exist.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># Confirm connected to correct vCenter</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nv">$global:DefaultVIServers</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">IsConnected</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c"># Specify -Server explicitly</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nb">Get-VM</span> <span class="n">-Server</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c"># Check permissions (service account may lack read on datacenter)</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="nb">Get-VIPermission</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Principal</span> <span class="o">-like</span> <span class="s2">"*$env:USERNAME*"</span> <span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">$conn</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">User</span><span class="p">,</span> <span class="n">IsConnected</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-VM</span> <span class="n">-Server</span> <span class="nv">$conn</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Id</span>
 </code></pre></div>
-<h2 id="vsan-cmdlets-unavailable">vSAN Cmdlets Unavailable<a class="headerlink" href="#vsan-cmdlets-unavailable" title="Permanent link">&para;</a></h2>
-<p><strong>Symptom:</strong> <code>Get-VsanClusterHealthSummary : The term '...' is not recognized</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c"># Ensure vSAN module is installed</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">Get-Module</span> <span class="n">-Name</span> <span class="n">VMware</span><span class="p">.</span><span class="n">VimAutomation</span><span class="p">.</span><span class="n">Storage</span> <span class="n">-ListAvailable</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c"># Install if missing</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="nb">Install-Module</span> <span class="n">VMware</span><span class="p">.</span><span class="n">VimAutomation</span><span class="p">.</span><span class="n">Storage</span> <span class="n">-Scope</span> <span class="n">CurrentUser</span> <span class="n">-Force</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c"># Import explicitly</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="nb">Import-Module</span> <span class="n">VMware</span><span class="p">.</span><span class="n">VimAutomation</span><span class="p">.</span><span class="n">Storage</span>
+<p>Check the vCenter, your account's access and any filters. An account might be able to see
+only <strong>some</strong> VMs.</p>
+<h2 id="vsan-commands-unavailable">vSAN Commands Unavailable<a class="headerlink" href="#vsan-commands-unavailable" title="Permanent link">&para;</a></h2>
+<p><code>Get-VsanClusterHealthSummary</code> <strong>doesn't exist</strong>. Check for the correct command:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Get-Command</span> <span class="n">-Name</span> <span class="nb">Test-VsanClusterHealth</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Source</span><span class="p">,</span> <span class="n">Version</span>
 </code></pre></div>
+<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The original read-only test works on the right vCenter</li>
+<li>Any earlier change has been checked, and not repeated by mistake</li>
+<li>Certificate checks are still on, and temporary access has been removed</li>
+</ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../diagnostics/">PowerCLI — Diagnostics</a></li>
 <li><a href="../escalation/">PowerCLI — Escalation</a></li>
 <li><a href="../../operations/health-checks/">PowerCLI — Health Checks</a></li>
-</ul>
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Alarms cleared:</strong> Home → Alarms — the triggering alarm is no longer active</li>
-<li><strong>Event log:</strong> confirm no new related error events in the last 5 minutes</li>
-<li><strong>Functional test:</strong> perform the action that was failing (connect, vMotion, storage I/O) — confirm it succeeds</li>
-<li><strong>Monitor:</strong> leave the vSphere Client open for 10 minutes and confirm the issue does not recur</li>
 </ul>
 
 
@@ -9310,7 +9265,7 @@ Solutions for the most frequent PowerCLI problems: certificate errors, connectio
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 01:47:08 UTC"><span class="timeago" datetime="2026-11-30T01:47:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 01:47:08 UTC">2026-11-30</span>
   </span>
 
     
