@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Scripts", "url": "https://chrisanastasiadis.com/automation/ansible/operations/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ansible automation scripts: wrapper scripts for playbook execution, dynamic inventory queries, vault-encrypted credential injection, and CI/CD pipeline...", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Scripts", "url": "https://chrisanastasiadis.com/automation/ansible/operations/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ansible automation scripts: wrapper scripts for playbook execution, dynamic inventory queries, vault-encrypted credential injection, and CI/CD pipeline...", "dateModified": "2026-11-30", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -8606,113 +8606,56 @@ Ansible automation scripts: wrapper scripts for playbook execution, dynamic inve
 </div>
 <hr />
 <h2 id="post-change-validation-script">Post-Change Validation Script<a class="headerlink" href="#post-change-validation-script" title="Permanent link">&para;</a></h2>
-<p>Run after a playbook completes to verify key outcomes using Ansible modules against target hosts.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="ch">#!/bin/bash</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="c1"># ansible_post_validate.sh — Post-change validation using Ansible ad-hoc commands</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="nv">INVENTORY</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">INVENTORY_FILE</span><span class="k">:-</span><span class="p">/etc/ansible/hosts</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="nv">FAIL</span><span class="o">=</span><span class="m">0</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="nv">PASS</span><span class="o">=</span><span class="m">0</span>
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>result<span class="o">()</span><span class="w"> </span><span class="o">{</span>
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="w">  </span><span class="nb">local</span><span class="w"> </span><span class="nv">status</span><span class="o">=</span><span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span><span class="w"> </span><span class="nv">label</span><span class="o">=</span><span class="s2">"</span><span class="nv">$2</span><span class="s2">"</span>
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$status</span><span class="s2">"</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s2">"0"</span><span class="w"> </span><span class="o">]]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"[PASS] </span><span class="nv">$label</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="nv">PASS</span><span class="o">=</span><span class="k">$((</span><span class="nv">PASS</span><span class="o">+</span><span class="m">1</span><span class="k">))</span>
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a><span class="w">  </span><span class="k">else</span>
-<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"[FAIL] </span><span class="nv">$label</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="nv">FAIL</span><span class="o">=</span><span class="k">$((</span><span class="nv">FAIL</span><span class="o">+</span><span class="m">1</span><span class="k">))</span>
-<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a><span class="w">  </span><span class="k">fi</span>
-<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a><span class="o">}</span>
-<a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a>
-<a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== Ansible Post-Change Validation — </span><span class="k">$(</span>date<span class="k">)</span><span class="s2"> ==="</span>
-<a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">""</span>
-<a id="__codelineno-18-18" name="__codelineno-18-18" href="#__codelineno-18-18"></a>
-<a id="__codelineno-18-19" name="__codelineno-18-19" href="#__codelineno-18-19"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"--- File Exists: /etc/ansible/ansible.cfg ---"</span>
-<a id="__codelineno-18-20" name="__codelineno-18-20" href="#__codelineno-18-20"></a>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span><span class="s2">"</span><span class="nv">$INVENTORY</span><span class="s2">"</span><span class="w"> </span>-m<span class="w"> </span>stat<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-21" name="__codelineno-18-21" href="#__codelineno-18-21"></a><span class="w">  </span>-a<span class="w"> </span><span class="s2">"path=/etc/ansible/ansible.cfg"</span><span class="w"> </span>--one-line<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-22" name="__codelineno-18-22" href="#__codelineno-18-22"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-q<span class="w"> </span><span class="s1">'"exists": true'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-23" name="__codelineno-18-23" href="#__codelineno-18-23"></a><span class="w">  </span><span class="o">&amp;&amp;</span><span class="w"> </span>result<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="s2">"Config file /etc/ansible/ansible.cfg exists on all hosts"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-24" name="__codelineno-18-24" href="#__codelineno-18-24"></a><span class="w">  </span><span class="o">||</span><span class="w"> </span>result<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="s2">"Config file /etc/ansible/ansible.cfg missing on one or more hosts"</span>
-<a id="__codelineno-18-25" name="__codelineno-18-25" href="#__codelineno-18-25"></a>
-<a id="__codelineno-18-26" name="__codelineno-18-26" href="#__codelineno-18-26"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">""</span>
-<a id="__codelineno-18-27" name="__codelineno-18-27" href="#__codelineno-18-27"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"--- Service Running: sshd ---"</span>
-<a id="__codelineno-18-28" name="__codelineno-18-28" href="#__codelineno-18-28"></a>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span><span class="s2">"</span><span class="nv">$INVENTORY</span><span class="s2">"</span><span class="w"> </span>-m<span class="w"> </span>service<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-29" name="__codelineno-18-29" href="#__codelineno-18-29"></a><span class="w">  </span>-a<span class="w"> </span><span class="s2">"name=sshd state=started"</span><span class="w"> </span>--check<span class="w"> </span>--one-line<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-30" name="__codelineno-18-30" href="#__codelineno-18-30"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-qv<span class="w"> </span><span class="s2">"FAILED"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-31" name="__codelineno-18-31" href="#__codelineno-18-31"></a><span class="w">  </span><span class="o">&amp;&amp;</span><span class="w"> </span>result<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="s2">"sshd running on all hosts"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-32" name="__codelineno-18-32" href="#__codelineno-18-32"></a><span class="w">  </span><span class="o">||</span><span class="w"> </span>result<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="s2">"sshd not running on one or more hosts"</span>
-<a id="__codelineno-18-33" name="__codelineno-18-33" href="#__codelineno-18-33"></a>
-<a id="__codelineno-18-34" name="__codelineno-18-34" href="#__codelineno-18-34"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">""</span>
-<a id="__codelineno-18-35" name="__codelineno-18-35" href="#__codelineno-18-35"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"--- Python3 Available ---"</span>
-<a id="__codelineno-18-36" name="__codelineno-18-36" href="#__codelineno-18-36"></a>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span><span class="s2">"</span><span class="nv">$INVENTORY</span><span class="s2">"</span><span class="w"> </span>-m<span class="w"> </span><span class="nb">command</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-37" name="__codelineno-18-37" href="#__codelineno-18-37"></a><span class="w">  </span>-a<span class="w"> </span><span class="s2">"python3 --version"</span><span class="w"> </span>--one-line<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-38" name="__codelineno-18-38" href="#__codelineno-18-38"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-qv<span class="w"> </span><span class="s2">"FAILED"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-39" name="__codelineno-18-39" href="#__codelineno-18-39"></a><span class="w">  </span><span class="o">&amp;&amp;</span><span class="w"> </span>result<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="s2">"python3 available on all hosts"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-40" name="__codelineno-18-40" href="#__codelineno-18-40"></a><span class="w">  </span><span class="o">||</span><span class="w"> </span>result<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="s2">"python3 missing on one or more hosts"</span>
-<a id="__codelineno-18-41" name="__codelineno-18-41" href="#__codelineno-18-41"></a>
-<a id="__codelineno-18-42" name="__codelineno-18-42" href="#__codelineno-18-42"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">""</span>
-<a id="__codelineno-18-43" name="__codelineno-18-43" href="#__codelineno-18-43"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"--- No Failed Systemd Services ---"</span>
-<a id="__codelineno-18-44" name="__codelineno-18-44" href="#__codelineno-18-44"></a><span class="nv">FAILED_SVCS</span><span class="o">=</span><span class="k">$(</span>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span><span class="s2">"</span><span class="nv">$INVENTORY</span><span class="s2">"</span><span class="w"> </span>-m<span class="w"> </span><span class="nb">command</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-45" name="__codelineno-18-45" href="#__codelineno-18-45"></a><span class="w">  </span>-a<span class="w"> </span><span class="s2">"systemctl list-units --state=failed --no-legend --no-pager"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-46" name="__codelineno-18-46" href="#__codelineno-18-46"></a><span class="w">  </span>--one-line<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"^</span>$<span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"SUCCESS"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s2">"."</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span><span class="k">)</span>
-<a id="__codelineno-18-47" name="__codelineno-18-47" href="#__codelineno-18-47"></a>result<span class="w"> </span><span class="s2">"</span><span class="k">$(</span><span class="o">[[</span><span class="w"> </span><span class="nv">$FAILED_SVCS</span><span class="w"> </span>-eq<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">]]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="m">1</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-48" name="__codelineno-18-48" href="#__codelineno-18-48"></a><span class="w">  </span><span class="s2">"No failed systemd units (</span><span class="nv">$FAILED_SVCS</span><span class="s2"> host(s) reported failures)"</span>
-<a id="__codelineno-18-49" name="__codelineno-18-49" href="#__codelineno-18-49"></a>
-<a id="__codelineno-18-50" name="__codelineno-18-50" href="#__codelineno-18-50"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">""</span>
-<a id="__codelineno-18-51" name="__codelineno-18-51" href="#__codelineno-18-51"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Post-change validation: </span><span class="nv">$PASS</span><span class="s2"> PASS  |  </span><span class="nv">$FAIL</span><span class="s2"> FAIL"</span>
-<a id="__codelineno-18-52" name="__codelineno-18-52" href="#__codelineno-18-52"></a><span class="o">[[</span><span class="w"> </span><span class="nv">$FAIL</span><span class="w"> </span>-gt<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">]]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">0</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>=== Ansible Post-Change Validation — Wed Jan 15 14:32:18 UTC 2025 ===
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>--- File Exists: /etc/ansible/ansible.cfg ---
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>web-01.prod | SUCCESS =&gt; {"stat": {"exists": true, "isdir": false, "size": 2847}}
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>web-02.prod | SUCCESS =&gt; {"stat": {"exists": true, "isdir": false, "size": 2847}}
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>db-01.prod | SUCCESS =&gt; {"stat": {"exists": true, "isdir": false, "size": 2847}}
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>[PASS] Config file /etc/ansible/ansible.cfg exists on all hosts
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>--- Service Running: sshd ---
-<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>web-01.prod | SUCCESS =&gt; {"changed": false, "status": {"ActiveState": "active"}}
-<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>web-02.prod | SUCCESS =&gt; {"changed": false, "status": {"ActiveState": "active"}}
-<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>db-01.prod | SUCCESS =&gt; {"changed": false, "status": {"ActiveState": "active"}}
-<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>[PASS] sshd running on all hosts
-<a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a>
-<a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a>--- Python3 Available ---
-<a id="__codelineno-19-16" name="__codelineno-19-16" href="#__codelineno-19-16"></a>web-01.prod | SUCCESS | rc=0 &gt;&gt; Python 3.9.18
-<a id="__codelineno-19-17" name="__codelineno-19-17" href="#__codelineno-19-17"></a>web-02.prod | SUCCESS | rc=0 &gt;&gt; Python 3.9.18
-<a id="__codelineno-19-18" name="__codelineno-19-18" href="#__codelineno-19-18"></a>db-01.prod | SUCCESS | rc=0 &gt;&gt; Python 3.9.18
-<a id="__codelineno-19-19" name="__codelineno-19-19" href="#__codelineno-19-19"></a>[PASS] python3 available on all hosts
-<a id="__codelineno-19-20" name="__codelineno-19-20" href="#__codelineno-19-20"></a>
-<a id="__codelineno-19-21" name="__codelineno-19-21" href="#__codelineno-19-21"></a>--- No Failed Systemd Services ---
-<a id="__codelineno-19-22" name="__codelineno-19-22" href="#__codelineno-19-22"></a>web-01.prod | SUCCESS | rc=0 &gt;&gt;
-<a id="__codelineno-19-23" name="__codelineno-19-23" href="#__codelineno-19-23"></a>web-02.prod | SUCCESS | rc=0 &gt;&gt;
-<a id="__codelineno-19-24" name="__codelineno-19-24" href="#__codelineno-19-24"></a>db-01.prod | SUCCESS | rc=0 &gt;&gt;
-<a id="__codelineno-19-25" name="__codelineno-19-25" href="#__codelineno-19-25"></a>[PASS] No failed systemd units (0 host(s) reported failures)
-<a id="__codelineno-19-26" name="__codelineno-19-26" href="#__codelineno-19-26"></a>
-<a id="__codelineno-19-27" name="__codelineno-19-27" href="#__codelineno-19-27"></a>Post-change validation: 4 PASS  |  0 FAIL
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>[Errno 2] No such file or directory: '/etc/ansible/hosts'</code></td>
-<td>Set the INVENTORY_FILE environment variable or verify the inventory path exists with <code>ls -la /etc/ansible/hosts</code>.</td>
-</tr>
-<tr>
-<td><code>fatal: [web-01.prod]: UNREACHABLE! =&gt; {"msg": "Failed to connect to the host via ssh: Permission denied (publickey)."}</code></td>
-<td>Ensure SSH keys are properly configured and the ansible_user has passwordless SSH access to all inventory hosts.</td>
-</tr>
-<tr>
-<td><code>ERROR! Unexpected Exception: No inventory was parsed</code></td>
-<td>Verify the inventory file format is valid YAML/INI and contains at least one host or group definition.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Don't use the old validation script</p>
+<p>In a test with fake results, it said <strong>4 PASS, 0 FAIL</strong> when sshd wasn't running on one
+server and its config file was missing. <strong>If it was used to approve a change, check the
+servers again.</strong></p>
 </div>
+<p>This read-only replacement fails if a command fails, a server can't be reached, or the
+number of servers is wrong. Its logic was tested with a fake <code>ansible</code> command, <strong>not with
+real Ansible or servers</strong>. Test it in your own test environment first. Set <code>EXPECTED_HOSTS</code>
+from your <strong>approved list</strong>, not the inventory you're checking. The right number of servers
+doesn't prove they're the <strong>right ones</strong>, so compare the names too. Keep SSH host key checks
+on.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="ch">#!/bin/bash</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="c1"># Read-only checks. Set the inventory file and the exact number of servers you expect.</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="nv">inventory</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">INVENTORY_FILE</span><span class="p">:?Set INVENTORY_FILE</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="nv">expected</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">EXPECTED_HOSTS</span><span class="p">:?Set EXPECTED_HOSTS to your approved server count</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="nv">failed</span><span class="o">=</span><span class="m">0</span>
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="o">[[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$expected</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span>~<span class="w"> </span>^<span class="o">[</span><span class="m">1</span>-9<span class="o">][</span><span class="m">0</span>-9<span class="o">]</span>*$<span class="w"> </span><span class="o">]]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"CHECK FAILED: EXPECTED_HOSTS must be a whole number above 0"</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="k">if</span><span class="w"> </span>!<span class="w"> </span><span class="nv">list</span><span class="o">=</span><span class="k">$(</span>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span><span class="s2">"</span><span class="nv">$inventory</span><span class="s2">"</span><span class="w"> </span>--list-hosts<span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"CHECK FAILED: couldn't read the inventory"</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">2</span>
+<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="k">fi</span>
+<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a><span class="nv">count</span><span class="o">=</span><span class="k">$(</span>sed<span class="w"> </span>-n<span class="w"> </span><span class="s1">'s/^ *hosts (\([0-9][0-9]*\)):.*/\1/p'</span><span class="w"> </span><span class="o">&lt;&lt;&lt;</span><span class="w"> </span><span class="s2">"</span><span class="nv">$list</span><span class="s2">"</span><span class="k">)</span>
+<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a><span class="k">if</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$count</span><span class="s2">"</span><span class="w"> </span>!<span class="o">=</span><span class="w"> </span><span class="s2">"</span><span class="nv">$expected</span><span class="s2">"</span><span class="w"> </span><span class="o">]]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"CHECK FAILED: expected </span><span class="nv">$expected</span><span class="s2"> servers, found </span><span class="si">${</span><span class="nv">count</span><span class="k">:-</span><span class="nv">none</span><span class="si">}</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">2</span>
+<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a><span class="k">fi</span>
+<a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a>
+<a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a>run_check<span class="o">()</span><span class="w"> </span><span class="o">{</span>
+<a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a><span class="w">  </span><span class="nb">local</span><span class="w"> </span><span class="nv">label</span><span class="o">=</span><span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="nb">shift</span>
+<a id="__codelineno-18-18" name="__codelineno-18-18" href="#__codelineno-18-18"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span><span class="s2">"</span><span class="nv">$inventory</span><span class="s2">"</span><span class="w"> </span>-m<span class="w"> </span><span class="nb">command</span><span class="w"> </span>-a<span class="w"> </span><span class="s2">"</span><span class="nv">$*</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<a id="__codelineno-18-19" name="__codelineno-18-19" href="#__codelineno-18-19"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"[OK] </span><span class="nv">$label</span><span class="s2">"</span>
+<a id="__codelineno-18-20" name="__codelineno-18-20" href="#__codelineno-18-20"></a><span class="w">  </span><span class="k">else</span>
+<a id="__codelineno-18-21" name="__codelineno-18-21" href="#__codelineno-18-21"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"[CHECK FAILED] </span><span class="nv">$label</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="nv">failed</span><span class="o">=</span><span class="m">1</span>
+<a id="__codelineno-18-22" name="__codelineno-18-22" href="#__codelineno-18-22"></a><span class="w">  </span><span class="k">fi</span>
+<a id="__codelineno-18-23" name="__codelineno-18-23" href="#__codelineno-18-23"></a><span class="o">}</span>
+<a id="__codelineno-18-24" name="__codelineno-18-24" href="#__codelineno-18-24"></a>
+<a id="__codelineno-18-25" name="__codelineno-18-25" href="#__codelineno-18-25"></a>run_check<span class="w"> </span><span class="s2">"sshd is active"</span><span class="w"> </span>systemctl<span class="w"> </span>is-active<span class="w"> </span>sshd
+<a id="__codelineno-18-26" name="__codelineno-18-26" href="#__codelineno-18-26"></a>run_check<span class="w"> </span><span class="s2">"systemd reports a running system"</span><span class="w"> </span>systemctl<span class="w"> </span>is-system-running
+<a id="__codelineno-18-27" name="__codelineno-18-27" href="#__codelineno-18-27"></a>
+<a id="__codelineno-18-28" name="__codelineno-18-28" href="#__codelineno-18-28"></a><span class="k">if</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$failed</span><span class="s2">"</span><span class="w"> </span>-ne<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">]]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<a id="__codelineno-18-29" name="__codelineno-18-29" href="#__codelineno-18-29"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"CHECKS FAILED: review every server above."</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-18-30" name="__codelineno-18-30" href="#__codelineno-18-30"></a><span class="k">fi</span>
+<a id="__codelineno-18-31" name="__codelineno-18-31" href="#__codelineno-18-31"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"All commands worked on </span><span class="nv">$count</span><span class="s2"> servers. Check the apps separately."</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Example of the last line. Results for each server appear above it:
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>All commands worked on 2 servers. Check the apps separately.
+</code></pre></div>
+<p>Change <code>sshd</code> if your servers use another service name. They also need to use systemd.
+<code>is-system-running</code> can also fail if a server is still starting or in maintenance, so
+<strong>find out why before you go on</strong>. This doesn't prove that apps or the whole change worked.</p>
 <hr />
 <h2 id="health-check-script">Health Check Script<a class="headerlink" href="#health-check-script" title="Permanent link">&para;</a></h2>
 <p>Lightweight cron-safe health check reporting Ansible version, host reachability counts, installed collection count, and log error count in the last 24 hours.</p>
@@ -8826,7 +8769,7 @@ Ansible automation scripts: wrapper scripts for playbook execution, dynamic inve
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 06:41:23 UTC"><span class="timeago" datetime="2026-11-30T06:41:23+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 06:41:23 UTC">2026-11-30</span>
   </span>
 
     
