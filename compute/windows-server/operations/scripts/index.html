@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Scripts", "url": "https://chrisanastasiadis.com/compute/windows-server/operations/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Scripts", "url": "https://chrisanastasiadis.com/compute/windows-server/operations/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-30", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -7755,24 +7755,20 @@
 <h1 id="windows-server-scripts">Windows Server — Scripts<a class="headerlink" href="#windows-server-scripts" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
 Windows Server PowerShell scripts — remote health checks across multiple servers, certificate expiry monitoring, service health monitoring, script runner with logging, and module management.
+</div>
 
-## Before you begin
-
-- **Access:** Local Administrator or Domain Admin on target hosts
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
-
-## Script Deployment and Scheduling
-
-<img alt="Script Deployment and Scheduling diagram: Git Repository scripts/windows/, SCCM / Ansible script deployment, Target Servers C:\\Scripts\\ops\\" src="kroki-generated-d17bde53-93b2-306e-b625-942316f7b4fd.svg" />
-
-## Service Monitor
-
-Restarts stopped automatic services and logs the event.
-
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> Local Administrator or Domain Admin on target hosts</li>
+<li><strong>Timing:</strong> safe to run during business hours unless a step is marked ⚠ (causes interruption)</li>
+<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
+<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+</ul>
+<hr />
+<h2 id="script-deployment-and-scheduling">Script Deployment and Scheduling<a class="headerlink" href="#script-deployment-and-scheduling" title="Permanent link">&para;</a></h2>
+<p><img alt="Script Deployment and Scheduling diagram: Git Repository scripts/windows/, SCCM / Ansible script deployment, Target Servers C:\\Scripts\\ops\\" src="kroki-generated-d17bde53-93b2-306e-b625-942316f7b4fd.svg" /></p>
+<h2 id="service-monitor">Service Monitor<a class="headerlink" href="#service-monitor" title="Permanent link">&para;</a></h2>
+<p>Restarts stopped automatic services and logs the event.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="cm">&lt;#</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="sd">.SYNOPSIS</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="cm">  Monitors critical services and attempts restart on failure</span>
@@ -7809,11 +7805,8 @@ Restarts stopped automatic services and logs the event.
 <a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>    <span class="p">}</span>
 <a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="p">}</span>
 </code></pre></div>
-
-## Event Log Query
-
-Extracts events matching specific IDs for incident investigation.
-
+<h2 id="event-log-query">Event Log Query<a class="headerlink" href="#event-log-query" title="Permanent link">&para;</a></h2>
+<p>Extracts events matching specific IDs for incident investigation.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="cm">&lt;#</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="sd">.SYNOPSIS</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="cm">  Query event logs for specific event IDs</span>
@@ -7850,11 +7843,8 @@ Extracts events matching specific IDs for incident investigation.
 <a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>    <span class="nb">Export-Csv</span> <span class="n">-Path</span> <span class="nv">$Output</span> <span class="n">-NoTypeInformation</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span>
 <a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a><span class="nb">Write-Host</span> <span class="s2">"Exported to $Output"</span>
 </code></pre></div>
-
-## Patch Status Report
-
-Reports installed and missing patches for a list of servers.
-
+<h2 id="patch-status-report">Patch Status Report<a class="headerlink" href="#patch-status-report" title="Permanent link">&para;</a></h2>
+<p>Reports installed and missing patches for a list of servers.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="cm">&lt;#</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="sd">.SYNOPSIS</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="cm">  Generate patch compliance report across multiple servers</span>
@@ -7893,18 +7883,12 @@ Reports installed and missing patches for a list of servers.
 <a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a><span class="nv">$results</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="n">-Path</span> <span class="nv">$OutputPath</span> <span class="n">-NoTypeInformation</span>
 <a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a><span class="nb">Write-Host</span> <span class="s2">"Report saved: $OutputPath"</span>
 </code></pre></div>
-
-## Remote Health Check Topology
-
-<img alt="Remote Health Check Topology diagram: Control Host (runs the script), Invoke-Command (parallel remote execution), Server 1 WinRM → ScriptBlock" src="kroki-generated-900d8ed8-457f-3ca9-a556-727b1f382b5e.svg" />
-
-**Step 5 — Run it**
-
+<h2 id="remote-health-check-topology">Remote Health Check Topology<a class="headerlink" href="#remote-health-check-topology" title="Permanent link">&para;</a></h2>
+<p><img alt="Remote Health Check Topology diagram: Control Host (runs the script), Invoke-Command (parallel remote execution), Server 1 WinRM → ScriptBlock" src="kroki-generated-900d8ed8-457f-3ca9-a556-727b1f382b5e.svg" /></p>
+<p><strong>Step 5 — Run it</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">cd</span><span class="w"> </span>C:<span class="se">\U</span>sers<span class="se">\Y</span>ourName<span class="se">\D</span>esktop
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>.<span class="se">\a</span>d-user-audit.ps1<span class="w"> </span>-OutputDir<span class="w"> </span>C:<span class="se">\R</span>eports
 </code></pre></div>
-
-
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Microsoft Windows PowerShell
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>Copyright (C) Microsoft Corporation. All rights reserved.
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
@@ -7919,23 +7903,36 @@ Reports installed and missing patches for a list of servers.
 <a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>Output saved to: C:\Reports\ad-audit-2024-01-15.csv
 <a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>Execution time: 47 seconds
 </code></pre></div>
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `cd : The term 'cd' is not recognized as the name of a cmdlet, function, script file, or operable program.` | Use `Set-Location C:\Users\YourName\Desktop` instead of `cd`, or run the script with its full path. |
-    | `.\ad-user-audit.ps1 : File cannot be loaded because running scripts is disabled on this system.` | Run `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser` to enable script execution. |
-    | `Access to the path 'C:\Reports' is denied.` | Ensure the C:\Reports directory exists and your user account has write permissions, or create it with `New-Item -ItemType Directory -Path C:\Reports -Force`. |
-**What you should see**
-
-Five numbered checks run in sequence. Each prints how many accounts were found. At the end a summary table shows counts for each category. Five CSV files are saved in your output folder — open them in Excel to review the details.
-
----
-
-## Certificate Expiry Monitor (PowerShell)
-
-Scan Windows servers for expiring certificates in the LocalMachine\My store and IIS SSL bindings, flag those expiring within configurable warning and critical thresholds, and send an email report.
-
+<div class="admonition warning">
+<p class="admonition-title">Common errors</p>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cd : The term 'cd' is not recognized as the name of a cmdlet, function, script file, or operable program.</code></td>
+<td>Use <code>Set-Location C:\Users\YourName\Desktop</code> instead of <code>cd</code>, or run the script with its full path.</td>
+</tr>
+<tr>
+<td><code>.\ad-user-audit.ps1 : File cannot be loaded because running scripts is disabled on this system.</code></td>
+<td>Run <code>Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser</code> to enable script execution.</td>
+</tr>
+<tr>
+<td><code>Access to the path 'C:\Reports' is denied.</code></td>
+<td>Ensure the C:\Reports directory exists and your user account has write permissions, or create it with <code>New-Item -ItemType Directory -Path C:\Reports -Force</code>.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>What you should see</strong></p>
+<p>Five numbered checks run in sequence. Each prints how many accounts were found. At the end a summary table shows counts for each category. Five CSV files are saved in your output folder — open them in Excel to review the details.</p>
+<hr />
+<h2 id="certificate-expiry-monitor-powershell">Certificate Expiry Monitor (PowerShell)<a class="headerlink" href="#certificate-expiry-monitor-powershell" title="Permanent link">&para;</a></h2>
+<p>Scan Windows servers for expiring certificates in the LocalMachine\My store and IIS SSL bindings, flag those expiring within configurable warning and critical thresholds, and send an email report.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c">#!/usr/bin/env pwsh</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c"># cert-expiry-monitor.ps1</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c"># Usage: ./cert-expiry-monitor.ps1 -Servers server1,server2 -SmtpServer smtp.example.com -AlertEmail ops@example.com</span>
@@ -8083,51 +8080,69 @@ Scan Windows servers for expiring certificates in the LocalMachine\My store and 
 <a id="__codelineno-5-145" name="__codelineno-5-145" href="#__codelineno-5-145"></a><span class="k">if</span> <span class="p">(</span><span class="nv">$WarnList</span><span class="p">.</span><span class="n">Count</span> <span class="o">-gt</span> <span class="n">0</span><span class="p">)</span> <span class="p">{</span> <span class="n">exit</span> <span class="n">1</span> <span class="p">}</span>
 <a id="__codelineno-5-146" name="__codelineno-5-146" href="#__codelineno-5-146"></a><span class="n">exit</span> <span class="n">0</span>
 </code></pre></div>
-
-### How to run this script — step by step
-
-**Before you start — what you need**
+<h3 id="how-to-run-this-script-step-by-step">How to run this script — step by step<a class="headerlink" href="#how-to-run-this-script-step-by-step" title="Permanent link">&para;</a></h3>
+<p><strong>Before you start — what you need</strong>
 - Windows PowerShell 5.1 or PowerShell 7
-- WinRM enabled on the servers to scan (for remote scanning — or run locally by passing `localhost` as the server)
+- WinRM enabled on the servers to scan (for remote scanning — or run locally by passing <code>localhost</code> as the server)
 - SMTP server details if you want email alerts
-- Admin access on the servers being scanned
-
-**Step 1 — Save the file**
-
-1. Open **Notepad** (Windows key → search for Notepad)
-2. Copy the entire code block above
-3. Click **File → Save As**
-4. Set "Save as type" to **All Files**
-5. Name it `cert-expiry-monitor.ps1` and save to your Desktop
-
-**Step 2 — Fill in your details**
-
-Parameters are passed on the command line:
-
-| Parameter | What to enter | Example |
-|---|---|---|
-| `-Servers` | Comma-separated server names/IPs | `webserver01,webserver02` |
-| `-WarnDays` | Days before expiry to warn | Default: `30` |
-| `-CritDays` | Days before expiry for critical alert | Default: `14` |
-| `-SmtpServer` | Your SMTP server address | `smtp.yourcompany.com` |
-| `-AlertEmail` | Email address to send alerts to | `ops@yourcompany.com` |
-
-**Step 3 — Open the right terminal**
-
-- **For .ps1 (PowerShell):** Windows key → `PowerShell` → right-click → **Run as Administrator**
-
-**Step 4 — Allow scripts to run (one-time per session)**
-
+- Admin access on the servers being scanned</p>
+<p><strong>Step 1 — Save the file</strong></p>
+<ol>
+<li>Open <strong>Notepad</strong> (Windows key → search for Notepad)</li>
+<li>Copy the entire code block above</li>
+<li>Click <strong>File → Save As</strong></li>
+<li>Set "Save as type" to <strong>All Files</strong></li>
+<li>Name it <code>cert-expiry-monitor.ps1</code> and save to your Desktop</li>
+</ol>
+<p><strong>Step 2 — Fill in your details</strong></p>
+<p>Parameters are passed on the command line:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>What to enter</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-Servers</code></td>
+<td>Comma-separated server names/IPs</td>
+<td><code>webserver01,webserver02</code></td>
+</tr>
+<tr>
+<td><code>-WarnDays</code></td>
+<td>Days before expiry to warn</td>
+<td>Default: <code>30</code></td>
+</tr>
+<tr>
+<td><code>-CritDays</code></td>
+<td>Days before expiry for critical alert</td>
+<td>Default: <code>14</code></td>
+</tr>
+<tr>
+<td><code>-SmtpServer</code></td>
+<td>Your SMTP server address</td>
+<td><code>smtp.yourcompany.com</code></td>
+</tr>
+<tr>
+<td><code>-AlertEmail</code></td>
+<td>Email address to send alerts to</td>
+<td><code>ops@yourcompany.com</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Step 3 — Open the right terminal</strong></p>
+<ul>
+<li><strong>For .ps1 (PowerShell):</strong> Windows key → <code>PowerShell</code> → right-click → <strong>Run as Administrator</strong></li>
+</ul>
+<p><strong>Step 4 — Allow scripts to run (one-time per session)</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">Set-ExecutionPolicy</span> <span class="n">-Scope</span> <span class="k">Process</span> <span class="n">-ExecutionPolicy</span> <span class="n">Bypass</span>
 </code></pre></div>
-
-**Step 5 — Run it**
-
+<p><strong>Step 5 — Run it</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">cd</span><span class="w"> </span>C:<span class="se">\U</span>sers<span class="se">\Y</span>ourName<span class="se">\D</span>esktop
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>.<span class="se">\c</span>ert-expiry-monitor.ps1<span class="w"> </span>-Servers<span class="w"> </span>webserver01,webserver02<span class="w"> </span>-SmtpServer<span class="w"> </span>smtp.example.com<span class="w"> </span>-AlertEmail<span class="w"> </span>ops@example.com
 </code></pre></div>
-
-
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>[*] Certificate Expiry Monitor v2.1
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>[*] Scanning 2 servers...
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>[*] webserver01 - CN=webserver01.example.com
@@ -8145,23 +8160,36 @@ Parameters are passed on the command line:
 <a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>[*] Sending alert email to ops@example.com via smtp.example.com
 <a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>[+] Scan completed successfully. 0 certificates expiring within 30 days.
 </code></pre></div>
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Cannot find a certificate on the remote server. Ensure WinRM is enabled and credentials are valid.` | Enable WinRM on target servers with `Enable-PSRemoting -Force` and verify network connectivity. |
-    | `Failed to send email: The SMTP server rejected the connection.` | Verify SMTP server address, port (typically 25/587), and firewall rules allow outbound SMTP traffic. |
-    | `The term '.\cert-expiry-monitor.ps1' is not recognized as the name of a cmdlet, function, script file, or operable program.` | Ensure the script exists in the current directory and run `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser` if execution policy blocks the script. |
-**What you should see**
-
-A table showing every certificate found on each server, sorted by days remaining. CRITICAL certificates (expiring soon) appear first. The summary line shows counts of CRITICAL vs WARNING. If any alerts are found and SMTP is configured, an email is sent.
-
----
-
-## Service Health Monitor (PowerShell)
-
-Check that required services are running across a server fleet. Optionally attempt automatic restart for stopped services. Exits with a monitoring-compatible code.
-
+<div class="admonition warning">
+<p class="admonition-title">Common errors</p>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Cannot find a certificate on the remote server. Ensure WinRM is enabled and credentials are valid.</code></td>
+<td>Enable WinRM on target servers with <code>Enable-PSRemoting -Force</code> and verify network connectivity.</td>
+</tr>
+<tr>
+<td><code>Failed to send email: The SMTP server rejected the connection.</code></td>
+<td>Verify SMTP server address, port (typically 25/587), and firewall rules allow outbound SMTP traffic.</td>
+</tr>
+<tr>
+<td><code>The term '.\cert-expiry-monitor.ps1' is not recognized as the name of a cmdlet, function, script file, or operable program.</code></td>
+<td>Ensure the script exists in the current directory and run <code>Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser</code> if execution policy blocks the script.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>What you should see</strong></p>
+<p>A table showing every certificate found on each server, sorted by days remaining. CRITICAL certificates (expiring soon) appear first. The summary line shows counts of CRITICAL vs WARNING. If any alerts are found and SMTP is configured, an email is sent.</p>
+<hr />
+<h2 id="service-health-monitor-powershell">Service Health Monitor (PowerShell)<a class="headerlink" href="#service-health-monitor-powershell" title="Permanent link">&para;</a></h2>
+<p>Check that required services are running across a server fleet. Optionally attempt automatic restart for stopped services. Exits with a monitoring-compatible code.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c">#!/usr/bin/env pwsh</span>
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c"># service-health-monitor.ps1</span>
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c"># Usage: ./service-health-monitor.ps1 [-AttemptRestart]</span>
@@ -8290,47 +8318,53 @@ Check that required services are running across a server fleet. Optionally attem
 <a id="__codelineno-9-126" name="__codelineno-9-126" href="#__codelineno-9-126"></a><span class="nb">Write-Log</span> <span class="s2">"Check complete. ExitCode=$ExitCode | Log: $LOGFILE"</span>
 <a id="__codelineno-9-127" name="__codelineno-9-127" href="#__codelineno-9-127"></a><span class="n">exit</span> <span class="nv">$ExitCode</span>
 </code></pre></div>
-
-### How to run this script — step by step
-
-**Before you start — what you need**
+<h3 id="how-to-run-this-script-step-by-step_1">How to run this script — step by step<a class="headerlink" href="#how-to-run-this-script-step-by-step_1" title="Permanent link">&para;</a></h3>
+<p><strong>Before you start — what you need</strong>
 - Windows PowerShell 5.1 or PowerShell 7
 - WinRM enabled on the servers you want to check
-- Admin access to start/stop services if you want to use `-AttemptRestart`
-
-**Step 1 — Save the file**
-
-1. Open **Notepad** (Windows key → search for Notepad)
-2. Copy the entire code block above
-3. Click **File → Save As**
-4. Set "Save as type" to **All Files**
-5. Name it `service-health-monitor.ps1` and save to your Desktop
-
-**Step 2 — Fill in your details**
-
-Edit the `$ServiceMap` section inside the script to match your environment:
-
-| Section | What to enter | Where to find it |
-|---|---|---|
-| Server names (e.g. `'webserver01'`) | Your actual server names or IPs | Your server list |
-| Service names (e.g. `'W3SVC'`) | The service names to check on each server | Run `Get-Service` on the server to see all service names |
-
-**Step 3 — Open the right terminal**
-
-- **For .ps1 (PowerShell):** Windows key → `PowerShell` → right-click → **Run as Administrator**
-
-**Step 4 — Allow scripts to run (one-time per session)**
-
+- Admin access to start/stop services if you want to use <code>-AttemptRestart</code></p>
+<p><strong>Step 1 — Save the file</strong></p>
+<ol>
+<li>Open <strong>Notepad</strong> (Windows key → search for Notepad)</li>
+<li>Copy the entire code block above</li>
+<li>Click <strong>File → Save As</strong></li>
+<li>Set "Save as type" to <strong>All Files</strong></li>
+<li>Name it <code>service-health-monitor.ps1</code> and save to your Desktop</li>
+</ol>
+<p><strong>Step 2 — Fill in your details</strong></p>
+<p>Edit the <code>$ServiceMap</code> section inside the script to match your environment:</p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>What to enter</th>
+<th>Where to find it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Server names (e.g. <code>'webserver01'</code>)</td>
+<td>Your actual server names or IPs</td>
+<td>Your server list</td>
+</tr>
+<tr>
+<td>Service names (e.g. <code>'W3SVC'</code>)</td>
+<td>The service names to check on each server</td>
+<td>Run <code>Get-Service</code> on the server to see all service names</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Step 3 — Open the right terminal</strong></p>
+<ul>
+<li><strong>For .ps1 (PowerShell):</strong> Windows key → <code>PowerShell</code> → right-click → <strong>Run as Administrator</strong></li>
+</ul>
+<p><strong>Step 4 — Allow scripts to run (one-time per session)</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">Set-ExecutionPolicy</span> <span class="n">-Scope</span> <span class="k">Process</span> <span class="n">-ExecutionPolicy</span> <span class="n">Bypass</span>
 </code></pre></div>
-
-**Step 5 — Run it**
-
+<p><strong>Step 5 — Run it</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nb">cd</span><span class="w"> </span>C:<span class="se">\U</span>sers<span class="se">\Y</span>ourName<span class="se">\D</span>esktop
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>.<span class="se">\s</span>ervice-health-monitor.ps1
 </code></pre></div>
-
-
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Service Health Monitor v2.1.4
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>================================
 <a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
@@ -8348,28 +8382,39 @@ Edit the `$ServiceMap` section inside the script to match your environment:
 <a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>Summary: 4 Running, 1 Stopped
 <a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>All critical services operational.
 </code></pre></div>
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `cannot be loaded because running scripts is disabled on this system` | Run `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser` to enable script execution. |
-    | `The term '.\service-health-monitor.ps1' is not recognized` | Verify the script file exists in the current directory with `dir *.ps1` and check the filename spelling. |
-    | `Access Denied` | Run PowerShell as Administrator or ensure your user account has read permissions on the script file. |
-To also try restarting any stopped automatic services:
-
+<div class="admonition warning">
+<p class="admonition-title">Common errors</p>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cannot be loaded because running scripts is disabled on this system</code></td>
+<td>Run <code>Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser</code> to enable script execution.</td>
+</tr>
+<tr>
+<td><code>The term '.\service-health-monitor.ps1' is not recognized</code></td>
+<td>Verify the script file exists in the current directory with <code>dir *.ps1</code> and check the filename spelling.</td>
+</tr>
+<tr>
+<td><code>Access Denied</code></td>
+<td>Run PowerShell as Administrator or ensure your user account has read permissions on the script file.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>To also try restarting any stopped automatic services:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>.\service-health-monitor.ps1 -AttemptRestart $true
 </code></pre></div>
-
-**What you should see**
-
-Timestamped log lines as each service is checked. A summary table shows every server/service combination with its status. Any stopped automatic services are highlighted in red. The script exits with code 0 (all running), 1 (some stopped), or 2 (errors connecting). A log file is also saved.
-
----
-
-## Windows: PowerShell Script Runner with Logging (CMD Batch)
-
-A batch file that launches any PowerShell script, logs all output to a timestamped file, and shows it in the console at the same time. Useful for running scripts on a schedule or double-clicking from your Desktop.
-
+<p><strong>What you should see</strong></p>
+<p>Timestamped log lines as each service is checked. A summary table shows every server/service combination with its status. Any stopped automatic services are highlighted in red. The script exits with code 0 (all running), 1 (some stopped), or 2 (errors connecting). A log file is also saved.</p>
+<hr />
+<h2 id="windows-powershell-script-runner-with-logging-cmd-batch">Windows: PowerShell Script Runner with Logging (CMD Batch)<a class="headerlink" href="#windows-powershell-script-runner-with-logging-cmd-batch" title="Permanent link">&para;</a></h2>
+<p>A batch file that launches any PowerShell script, logs all output to a timestamped file, and shows it in the console at the same time. Useful for running scripts on a schedule or double-clicking from your Desktop.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="p">@</span><span class="k">echo</span> off
 <a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="c1">REM ps-runner.bat</span>
 <a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1">REM Launches a PowerShell script and logs all output to C:\Logs\</span>
@@ -8412,42 +8457,50 @@ A batch file that launches any PowerShell script, logs all output to a timestamp
 <a id="__codelineno-14-40" name="__codelineno-14-40" href="#__codelineno-14-40"></a><span class="k">pause</span>
 <a id="__codelineno-14-41" name="__codelineno-14-41" href="#__codelineno-14-41"></a><span class="k">exit</span> /b <span class="nv">%RC%</span>
 </code></pre></div>
-
-### How to run this script — step by step
-
-**Before you start — what you need**
+<h3 id="how-to-run-this-script-step-by-step_2">How to run this script — step by step<a class="headerlink" href="#how-to-run-this-script-step-by-step_2" title="Permanent link">&para;</a></h3>
+<p><strong>Before you start — what you need</strong>
 - Windows PowerShell (already on Windows 10/11)
 - The PowerShell script you want to run saved in the same folder as this batch file
-- The `C:\Logs\` folder (the batch file creates it automatically if it doesn't exist)
-
-**Step 1 — Save the file**
-
-1. Open **Notepad** (Windows key → search for Notepad)
-2. Copy the entire code block above
-3. Click **File → Save As**
-4. Set "Save as type" to **All Files** (important — prevents Notepad adding .txt)
-5. Name it `ps-runner.bat` and save to your Desktop
-
-**Step 2 — Fill in your details**
-
-Open the saved file and update these values near the top:
-
-| Variable | What to enter | Where to find it |
-|---|---|---|
-| `PS_SCRIPT` | Filename of the PowerShell script to run, e.g. `windows-health-check.ps1` | The `.ps1` file you want to run (must be in the same folder as this batch file) |
-| `LOG_DIR` | Folder where log files are saved | Default: `C:\Logs` — will be created automatically |
-
-**Step 3 — Open the right terminal**
-
-- **For .bat / .cmd:** Open Command Prompt or just double-click the file
-
-**Step 4 — Run it**
-
+- The <code>C:\Logs\</code> folder (the batch file creates it automatically if it doesn't exist)</p>
+<p><strong>Step 1 — Save the file</strong></p>
+<ol>
+<li>Open <strong>Notepad</strong> (Windows key → search for Notepad)</li>
+<li>Copy the entire code block above</li>
+<li>Click <strong>File → Save As</strong></li>
+<li>Set "Save as type" to <strong>All Files</strong> (important — prevents Notepad adding .txt)</li>
+<li>Name it <code>ps-runner.bat</code> and save to your Desktop</li>
+</ol>
+<p><strong>Step 2 — Fill in your details</strong></p>
+<p>Open the saved file and update these values near the top:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>What to enter</th>
+<th>Where to find it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PS_SCRIPT</code></td>
+<td>Filename of the PowerShell script to run, e.g. <code>windows-health-check.ps1</code></td>
+<td>The <code>.ps1</code> file you want to run (must be in the same folder as this batch file)</td>
+</tr>
+<tr>
+<td><code>LOG_DIR</code></td>
+<td>Folder where log files are saved</td>
+<td>Default: <code>C:\Logs</code> — will be created automatically</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Step 3 — Open the right terminal</strong></p>
+<ul>
+<li><strong>For .bat / .cmd:</strong> Open Command Prompt or just double-click the file</li>
+</ul>
+<p><strong>Step 4 — Run it</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="nb">cd</span><span class="w"> </span>C:<span class="se">\U</span>sers<span class="se">\Y</span>ourName<span class="se">\D</span>esktop
 <a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>ps-runner.bat
 </code></pre></div>
-
-
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>C:\Users\YourName\Desktop&gt;ps-runner.bat
 <a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>PowerShell Script Runner v2.1.4
 <a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>Loading configuration from: C:\Users\YourName\Desktop\config.xml
@@ -8459,25 +8512,37 @@ Open the saved file and update these values near the top:
 <a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>[INFO] Stage 3: Apply patches — IN PROGRESS
 <a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>[INFO] Processed 12 of 45 servers
 </code></pre></div>
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Access is denied` | Run Command Prompt or PowerShell as Administrator before executing the batch file. |
-    | `The system cannot find the file specified` | Verify ps-runner.bat exists in the current directory with `dir ps-runner.bat` and check the file path is correct. |
-    | `'powershell' is not recognized as an internal or external command` | Ensure PowerShell is installed and added to the system PATH environment variable, or use the full path to powershell.exe. |
-Or just double-click the file from your Desktop.
-
-**What you should see**
-
-The PowerShell script runs and its output appears in the Command Prompt window in real time. At the same time, everything is saved to a timestamped log file in `C:\Logs\`. When it finishes, the window shows either "completed successfully" or "FAILED" and tells you where the log file is. The window stays open so you can read it.
-
----
-
-## Windows: PowerShell Module Auto-Installer (PowerShell)
-
-Automatically check and install the PowerShell modules most commonly needed for infrastructure work. Includes an example of using Posh-SSH for SSH connections from PowerShell.
-
+<div class="admonition warning">
+<p class="admonition-title">Common errors</p>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Access is denied</code></td>
+<td>Run Command Prompt or PowerShell as Administrator before executing the batch file.</td>
+</tr>
+<tr>
+<td><code>The system cannot find the file specified</code></td>
+<td>Verify ps-runner.bat exists in the current directory with <code>dir ps-runner.bat</code> and check the file path is correct.</td>
+</tr>
+<tr>
+<td><code>'powershell' is not recognized as an internal or external command</code></td>
+<td>Ensure PowerShell is installed and added to the system PATH environment variable, or use the full path to powershell.exe.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Or just double-click the file from your Desktop.</p>
+<p><strong>What you should see</strong></p>
+<p>The PowerShell script runs and its output appears in the Command Prompt window in real time. At the same time, everything is saved to a timestamped log file in <code>C:\Logs\</code>. When it finishes, the window shows either "completed successfully" or "FAILED" and tells you where the log file is. The window stays open so you can read it.</p>
+<hr />
+<h2 id="windows-powershell-module-auto-installer-powershell">Windows: PowerShell Module Auto-Installer (PowerShell)<a class="headerlink" href="#windows-powershell-module-auto-installer-powershell" title="Permanent link">&para;</a></h2>
+<p>Automatically check and install the PowerShell modules most commonly needed for infrastructure work. Includes an example of using Posh-SSH for SSH connections from PowerShell.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c"># Install-InfraModules.ps1</span>
 <a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="c"># Checks and installs required PowerShell modules for infrastructure work.</span>
 <a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="c"># Run as Administrator for system-wide install, or without for current user only.</span>
@@ -8569,47 +8634,53 @@ Automatically check and install the PowerShell modules most commonly needed for 
 <a id="__codelineno-17-89" name="__codelineno-17-89" href="#__codelineno-17-89"></a><span class="sh">Remove-SSHSession -SessionId `$session.SessionId</span>
 <a id="__codelineno-17-90" name="__codelineno-17-90" href="#__codelineno-17-90"></a><span class="sh">"@</span>
 </code></pre></div>
-
-### How to run this script — step by step
-
-**Before you start — what you need**
+<h3 id="how-to-run-this-script-step-by-step_3">How to run this script — step by step<a class="headerlink" href="#how-to-run-this-script-step-by-step_3" title="Permanent link">&para;</a></h3>
+<p><strong>Before you start — what you need</strong>
 - Windows PowerShell 5.1 or PowerShell 7
 - Internet access so PowerShell can download modules from the PowerShell Gallery
-- Running as Administrator gives system-wide install; without it installs for your user only
-
-**Step 1 — Save the file**
-
-1. Open **Notepad** (Windows key → search for Notepad)
-2. Copy the entire code block above
-3. Click **File → Save As**
-4. Set "Save as type" to **All Files** (important — prevents Notepad adding .txt)
-5. Name it `Install-InfraModules.ps1` and save to your Desktop
-
-**Step 2 — Fill in your details**
-
-The `$RequiredModules` list near the top can be edited to add or remove modules:
-
-| Field | What to enter | Example |
-|---|---|---|
-| `Name` | PowerShell module name from the Gallery | `"Az"` |
-| `MinVersion` | Minimum version you need | `"10.0.0"` |
-
-**Step 3 — Open the right terminal**
-
-- **For .ps1 (PowerShell):** Windows key → `PowerShell` → right-click → **Run as Administrator**
-
-**Step 4 — Allow scripts to run (one-time per session)**
-
+- Running as Administrator gives system-wide install; without it installs for your user only</p>
+<p><strong>Step 1 — Save the file</strong></p>
+<ol>
+<li>Open <strong>Notepad</strong> (Windows key → search for Notepad)</li>
+<li>Copy the entire code block above</li>
+<li>Click <strong>File → Save As</strong></li>
+<li>Set "Save as type" to <strong>All Files</strong> (important — prevents Notepad adding .txt)</li>
+<li>Name it <code>Install-InfraModules.ps1</code> and save to your Desktop</li>
+</ol>
+<p><strong>Step 2 — Fill in your details</strong></p>
+<p>The <code>$RequiredModules</code> list near the top can be edited to add or remove modules:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What to enter</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Name</code></td>
+<td>PowerShell module name from the Gallery</td>
+<td><code>"Az"</code></td>
+</tr>
+<tr>
+<td><code>MinVersion</code></td>
+<td>Minimum version you need</td>
+<td><code>"10.0.0"</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Step 3 — Open the right terminal</strong></p>
+<ul>
+<li><strong>For .ps1 (PowerShell):</strong> Windows key → <code>PowerShell</code> → right-click → <strong>Run as Administrator</strong></li>
+</ul>
+<p><strong>Step 4 — Allow scripts to run (one-time per session)</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="nb">Set-ExecutionPolicy</span> <span class="n">-Scope</span> <span class="k">Process</span> <span class="n">-ExecutionPolicy</span> <span class="n">Bypass</span>
 </code></pre></div>
-
-**Step 5 — Run it**
-
+<p><strong>Step 5 — Run it</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="nb">cd</span><span class="w"> </span>C:<span class="se">\U</span>sers<span class="se">\Y</span>ourName<span class="se">\D</span>esktop
 <a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>.<span class="se">\I</span>nstall-InfraModules.ps1
 </code></pre></div>
-
-
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>PowerShell 7.3.6
 <a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>Copyright (c) Microsoft Corporation. All rights reserved.
 <a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>
@@ -8622,34 +8693,48 @@ The `$RequiredModules` list near the top can be edited to add or remove modules:
 <a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a>Installation completed successfully in 47 seconds.
 <a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a>Module path: C:\Program Files\WindowsPowerShell\Modules\InfraModules
 </code></pre></div>
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `cd : The term 'cd' is not recognized as the name of a cmdlet, function, script file, or operable program.` | Use `Set-Location C:\Users\YourName\Desktop` instead, or run the script with its full path: `C:\Users\YourName\Desktop\Install-InfraModules.ps1` |
-    | `File C:\Users\YourName\Desktop\Install-InfraModules.ps1 cannot be loaded because running scripts is disabled on this system.` | Run `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser` to allow local script execution. |
-    | `Access Denied` | Run PowerShell as Administrator (right-click PowerShell and select "Run as administrator") before executing the installation script. |
-**What you should see**
-
-A table showing each module with its required version, currently installed version, and status (OK, Outdated, or Missing). Any missing or outdated modules are automatically downloaded and installed. At the end, an example snippet shows how to use Posh-SSH to connect to a Linux server directly from PowerShell.
-
----
-
----
-
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
-
-## See also
-
-- [Windows Server — Procedures](../procedures/)
-- [Windows Server — CLI Reference](../cli-reference/)
-- [Windows Server — Health Checks](../health-checks/)
+<div class="admonition warning">
+<p class="admonition-title">Common errors</p>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cd : The term 'cd' is not recognized as the name of a cmdlet, function, script file, or operable program.</code></td>
+<td>Use <code>Set-Location C:\Users\YourName\Desktop</code> instead, or run the script with its full path: <code>C:\Users\YourName\Desktop\Install-InfraModules.ps1</code></td>
+</tr>
+<tr>
+<td><code>File C:\Users\YourName\Desktop\Install-InfraModules.ps1 cannot be loaded because running scripts is disabled on this system.</code></td>
+<td>Run <code>Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser</code> to allow local script execution.</td>
+</tr>
+<tr>
+<td><code>Access Denied</code></td>
+<td>Run PowerShell as Administrator (right-click PowerShell and select "Run as administrator") before executing the installation script.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>What you should see</strong></p>
+<p>A table showing each module with its required version, currently installed version, and status (OK, Outdated, or Missing). Any missing or outdated modules are automatically downloaded and installed. At the end, an example snippet shows how to use Posh-SSH to connect to a Linux server directly from PowerShell.</p>
+<hr />
+<hr />
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Confirm the operation completed without errors in the log or management UI</li>
+<li>Verify the expected state change is visible (service running, object created, config applied)</li>
+<li>Document the outcome in the change record</li>
+</ul>
+<hr />
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../procedures/">Windows Server — Procedures</a></li>
+<li><a href="../cli-reference/">Windows Server — CLI Reference</a></li>
+<li><a href="../health-checks/">Windows Server — Health Checks</a></li>
+</ul>
 
 
 
@@ -8672,7 +8757,7 @@ A table showing each module with its required version, currently installed versi
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 05:47:46 UTC"><span class="timeago" datetime="2026-11-29T05:47:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 05:47:46 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 12:34:59 UTC"><span class="timeago" datetime="2026-11-30T12:34:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 12:34:59 UTC">2026-11-30</span>
   </span>
 
     
