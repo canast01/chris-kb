@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for Dell SRDF/S (Symmetrix Remote Data Facility / Synchronous). SRDF/S provides zero-RPO synchronous replication between PowerMax...">
+        <meta name="description" content="How to plan and check SRDF/S links without relying on unchecked port or delay limits.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell SRDF/S — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-s/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Dell SRDF/S (Symmetrix Remote Data Facility / Synchronous). SRDF/S provides zero-RPO synchronous replication between PowerMax...", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell SRDF/S — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-s/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to plan and check SRDF/S links without relying on unchecked port or delay limits.", "dateModified": "2026-11-30", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell SRDF/S — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for Dell SRDF/S (Symmetrix Remote Data Facility / Synchronous). SRDF/S provides zero-RPO synchronous replication between PowerMax..." />
+<meta property="og:description" content="How to plan and check SRDF/S links without relying on unchecked port or delay limits." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-s/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/srdf-s/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell SRDF/S — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for Dell SRDF/S (Symmetrix Remote Data Facility / Synchronous). SRDF/S provides zero-RPO synchronous replication between PowerMax..." />
+<meta property="twitter:description" content="How to plan and check SRDF/S links without relying on unchecked port or delay limits." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-s/architecture/ports.png" />
 </head>
   
@@ -2748,7 +2748,7 @@
   <span class="md-ellipsis">
     
   
-    SRDF/S — Standards
+    SRDF/S — Design Standards
   
 
     
@@ -2885,10 +2885,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#srdf-data-path-fc-no-ip-rules-needed" class="md-nav__link">
+  <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SRDF Data Path — FC (No IP Rules Needed)
+        Before you begin
       
     </span>
   </a>
@@ -2896,10 +2896,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#srdf-data-path-ip-gige-links" class="md-nav__link">
+  <a href="#plan-each-connection" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SRDF Data Path — IP (GigE Links)
+        Plan Each Connection
       
     </span>
   </a>
@@ -2907,32 +2907,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#unisphere-management" class="md-nav__link">
+  <a href="#before-you-repair-or-change-a-link" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Unisphere Management
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#verify" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify
+        Before You Repair or Change a Link
       
     </span>
   </a>
@@ -2944,6 +2922,17 @@
     <span class="md-ellipsis">
       
         See also
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -8969,7 +8958,7 @@
 
     
     <a href="../../deploy/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Index</span>
+      <span class="kb-topnav__title">SRDF/S — Initial Deployment</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9045,132 +9034,70 @@
 
 <h1 id="dell-srdfs-ports-and-network-requirements">Dell SRDF/S — Ports and Network Requirements<a class="headerlink" href="#dell-srdfs-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Firewall port reference for Dell SRDF/S (Symmetrix Remote Data Facility / Synchronous). SRDF/S provides zero-RPO synchronous replication between PowerMax arrays. Port requirements are identical to SRDF/A — the protocol and timing differ, not the network ports.
+How to plan and check SRDF/S links without relying on unchecked port or delay limits.
 
-*Applies to: PowerMax SRDF/S with FC or GigE links*
+*Applies to: SRDF/S with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
-<p><img alt="Dell SRDF/S — Ports and Network Requirements" src="../../../../../../assets/storage-dell-srdf-s-architecture-ports.svg" /></p>
-<h2 id="srdf-data-path-fc-no-ip-rules-needed">SRDF Data Path — FC (No IP Rules Needed)<a class="headerlink" href="#srdf-data-path-fc-no-ip-rules-needed" title="Permanent link">&para;</a></h2>
-<p>FC-based SRDF/S (most deployments) uses Fibre Channel ISL links — no IP firewall rules required.</p>
-<h2 id="srdf-data-path-ip-gige-links">SRDF Data Path — IP (GigE Links)<a class="headerlink" href="#srdf-data-path-ip-gige-links" title="Permanent link">&para;</a></h2>
-<p>For SRDF/S over IP links (less common — synchronous replication is latency-sensitive; low-latency WAN required):</p>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>3260</td>
-<td>TCP</td>
-<td>Source PowerMax GigE port ↔ Target PowerMax GigE port</td>
-<td>SRDF/S synchronous replication over IP</td>
-</tr>
-</tbody>
-</table>
-<p>Maximum tolerable latency for SRDF/S: typically ≤5 ms RTT. Higher latency causes I/O queue stall on the host.</p>
-<h2 id="unisphere-management">Unisphere Management<a class="headerlink" href="#unisphere-management" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>8443</td>
-<td>TCP</td>
-<td>Admin workstations</td>
-<td>Unisphere for PowerMax — SRDF/S configuration and monitoring</td>
-</tr>
-</tbody>
-</table>
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>From</th>
-<th>To</th>
-<th>Ports</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>PowerMax GigE port (source)</td>
-<td>PowerMax GigE port (target)</td>
-<td>3260</td>
-<td>IP-based SRDF/S only; ≤5 ms RTT required</td>
-</tr>
-<tr>
-<td>Admin clients</td>
-<td>PowerMax mgmt</td>
-<td>8443</td>
-<td>SRDF group management</td>
-</tr>
-</tbody>
-</table>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check SRDF/S pair state</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>symrdf<span class="w"> </span>-g<span class="w"> </span>&lt;rdfg-number&gt;<span class="w"> </span>query<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"State|Mode|Status"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Verify link latency is within tolerance</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># From PowerMax management system:</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>symcfg<span class="w"> </span>list<span class="w"> </span>-rdfg<span class="w"> </span>all<span class="w"> </span>-detail<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>latency
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>State                                    Synchronized
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Mode                                     Synchronous
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Status                                   Ready
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>RDF Link State                            OK
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>RDF Link Latency                          2.3 ms
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>RDF Link Health                           Optimal
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Pair State                                Consistent
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Remote Symmetrix ID                       000297900111
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Local Symmetrix ID                        000297900110
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>SRDF Group Number                         4
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Replication Direction                     Local-to-Remote
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>Average Link Latency                      2.1 ms
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>Maximum Link Latency                      3.8 ms
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>Configured Latency Threshold              5.0 ms
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>Current Latency Status                    Within Tolerance
-</code></pre></div>
+
+<p><img alt="Dell SRDF/S — Ports and Network Requirements diagram: Find your exact hardware and version, Get the official ports and limits, Check the automatic link settings" src="kroki-generated-7592ed20-e292-3451-99d3-73d05e7d4c45.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>SRDF details come from Dell's <strong>Solutions Enabler 10.4 SRDF CLI guide (April 2026)</strong>. Get the
+guides for your version from the <a href="https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos">PowerMax Info Hub</a>. The rest is general safety
+advice. Nothing here was run on real arrays. <strong>SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.</strong></p>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p class="admonition-title">Don't use port or delay limits from old pages</p>
+<p>They weren't checked for your setup. Find out what uses a firewall rule <strong>before you
+remove it</strong>.</p>
+</div>
+<h2 id="plan-each-connection">Plan Each Connection<a class="headerlink" href="#plan-each-connection" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Connection</th>
+<th>What to check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>symrdf: Command not found</code></td>
-<td>Ensure the PowerMax management tools are installed and the <code>$PATH</code> includes the Symmetrix CLI bin directory (typically <code>/opt/emc/SYMCLI/bin</code>).</td>
+<td><strong>SRDF over Fibre Channel</strong></td>
+<td>Every director port, zone and path, and any IP links between the sites</td>
 </tr>
 <tr>
-<td><code>SRDF group &lt;rdfg-number&gt; not found</code></td>
-<td>Verify the RDF group number is correct by running <code>symrdf list</code> to display all configured SRDF groups.</td>
+<td><strong>SRDF over IP</strong></td>
+<td>Every source, target and direction, packet size, loss, delay, bandwidth and firewall rule</td>
 </tr>
 <tr>
-<td><code>RDF Link Latency: 12.4 ms — exceeds threshold of 5.0 ms</code></td>
-<td>Check network connectivity and WAN link utilization between the local and remote PowerMax arrays; consider increasing the latency threshold if the link is intentionally long-distance.</td>
+<td><strong>Management</strong></td>
+<td>Each approved Solutions Enabler or Unisphere system, and the array it manages</td>
 </tr>
 </tbody>
 </table>
-</div>
+<p>Get the official ports and limits for your <strong>exact hardware and version</strong> from Dell. Don't
+assume that a private link is encrypted. A <code>ping</code> might take a different path, so <strong>don't use
+it to approve SRDF/S</strong>.</p>
+<h2 id="before-you-repair-or-change-a-link">Before You Repair or Change a Link<a class="headerlink" href="#before-you-repair-or-change-a-link" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Check <strong>autolink recovery, domino mode and link limbo</strong>. The array might act by itself
+   when the link returns.</li>
+<li>Check both arrays, every pair, and which copy has the right data. Protect R2. Follow the
+   <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a>.</li>
+<li>Find out what else uses the link. Get approval at both sites, and agree when you'll stop.</li>
+<li>Change one thing at a time. Watch <strong>both arrays and the apps</strong>. If anything unexpected
+   happens, stop and contact Dell Support.</li>
+</ol>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../how-it-works/">Dell SRDF/S — Architecture</a></li>
 <li><a href="../../../srdf-a/architecture/ports/">Dell SRDF/A — Ports</a></li>
 <li><a href="../../../powermax/architecture/ports/">Dell PowerMax — Ports</a></li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Every pair</strong> was checked on both arrays, and no check failed or left anything out</li>
+<li>Each host can only write to the right copy</li>
+<li>The app owners have checked their data, and recovery copies are protected</li>
 </ul>
 
 
@@ -9194,7 +9121,7 @@ Firewall port reference for Dell SRDF/S (Symmetrix Remote Data Facility / Synchr
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 09:46:59 UTC"><span class="timeago" datetime="2026-11-30T09:46:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 09:46:59 UTC">2026-11-30</span>
   </span>
 
     
@@ -9242,7 +9169,7 @@ Firewall port reference for Dell SRDF/S (Symmetrix Remote Data Facility / Synchr
 
     
     <a href="../../deploy/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Index</span>
+      <span class="kb-topnav__title">SRDF/S — Initial Deployment</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9261,7 +9188,7 @@ Firewall port reference for Dell SRDF/S (Symmetrix Remote Data Facility / Synchr
     </a>
 
     
-    <a href="../../deploy/" class="kb-mobile-nav__btn" title="Next: Index">
+    <a href="../../deploy/" class="kb-mobile-nav__btn" title="Next: SRDF/S — Initial Deployment">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -9306,13 +9233,13 @@ Firewall port reference for Dell SRDF/S (Symmetrix Remote Data Facility / Synchr
         
         
           
-          <a href="../../deploy/" class="md-footer__link md-footer__link--next" aria-label="Next: Index">
+          <a href="../../deploy/" class="md-footer__link md-footer__link--next" aria-label="Next: SRDF/S — Initial Deployment">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Index
+                SRDF/S — Initial Deployment
               </div>
             </div>
             <div class="md-footer__button md-icon">

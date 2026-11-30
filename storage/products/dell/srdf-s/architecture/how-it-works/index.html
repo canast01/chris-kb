@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How It Works reference covering Overview, Write Commit Model, RTT Requirements, Recovery Time Standards.">
+        <meta name="description" content="How SRDF/S protects writes, and what can change when a link fails.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/S — How It Works", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-s/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How It Works reference covering Overview, Write Commit Model, RTT Requirements, Recovery Time Standards.", "dateModified": "2026-07-13", "datePublished": "2026-05-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/S — How It Works", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-s/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How SRDF/S protects writes, and what can change when a link fails.", "dateModified": "2026-11-30", "datePublished": "2026-05-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SRDF/S — How It Works - Chris KB" />
-<meta property="og:description" content="How It Works reference covering Overview, Write Commit Model, RTT Requirements, Recovery Time Standards." />
+<meta property="og:description" content="How SRDF/S protects writes, and what can change when a link fails." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-s/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/srdf-s/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SRDF/S — How It Works - Chris KB" />
-<meta property="twitter:description" content="How It Works reference covering Overview, Write Commit Model, RTT Requirements, Recovery Time Standards." />
+<meta property="twitter:description" content="How SRDF/S protects writes, and what can change when a link fails." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-s/architecture/how-it-works.png" />
 </head>
   
@@ -2748,7 +2748,7 @@
   <span class="md-ellipsis">
     
   
-    SRDF/S — Standards
+    SRDF/S — Design Standards
   
 
     
@@ -2829,10 +2829,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#overview" class="md-nav__link">
+  <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Overview
+        Before you begin
       
     </span>
   </a>
@@ -2840,10 +2840,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#write-commit-model" class="md-nav__link">
+  <a href="#how-a-write-works" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Write Commit Model
+        How a Write Works
       
     </span>
   </a>
@@ -2851,10 +2851,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#rtt-requirements" class="md-nav__link">
+  <a href="#pair-states" class="md-nav__link">
     <span class="md-ellipsis">
       
-        RTT Requirements
+        Pair States
       
     </span>
   </a>
@@ -2862,10 +2862,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#recovery-time-standards" class="md-nav__link">
+  <a href="#consistency-groups" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Recovery Time Standards
+        Consistency Groups
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-links-fail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When Links Fail
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adaptive-copy-isnt-full-protection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adaptive Copy Isn't Full Protection
       
     </span>
   </a>
@@ -8947,7 +8969,7 @@
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">SRDF/S — Standards</span>
+      <span class="kb-topnav__title">SRDF/S — Design Standards</span>
     </a>
     
 
@@ -8992,76 +9014,110 @@
 
 <h1 id="srdfs-how-it-works">SRDF/S — How It Works<a class="headerlink" href="#srdfs-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-How It Works reference covering Overview, Write Commit Model, RTT Requirements, Recovery Time Standards.
+How SRDF/S protects writes, and what can change when a link fails.
 
-*Applies to: SRDF/S*
+*Applies to: SRDF/S with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
-<p><img alt="SRDF/S — How It Works" src="../../../../../../assets/storage-dell-srdf-s-architecture-how-it-works.svg" /></p>
-<p><img alt="SRDF/S — How It Works diagram: Host, R1 Volume (source), RDF Link (FC / IP), R2 Volume (target)" src="kroki-generated-b51b7a28-60b8-343b-8026-4d8f20eedcff.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>SRDF/S (Synchronous) provides zero-data-loss replication between two PowerMax arrays. Every host write is committed to both the source (R1) and target (R2) before an acknowledgement is returned to the host. This guarantees RPO = 0 at the cost of write latency, which is directly proportional to inter-site round-trip time (RTT). Use case: financial transaction systems, active-active cluster workloads, and DR configurations where RPO = 0 is contractually required.</p>
-<h2 id="write-commit-model">Write Commit Model<a class="headerlink" href="#write-commit-model" title="Permanent link">&para;</a></h2>
-<p><img alt="Write Commit Model diagram: PowerMax Primary Site A — R1, PowerMax Secondary Site B — R2, Production Hosts Site A" src="kroki-generated-d6371ce1-f58d-3b38-a3fe-b060af0ba04e.svg" /></p>
-<h2 id="rtt-requirements">RTT Requirements<a class="headerlink" href="#rtt-requirements" title="Permanent link">&para;</a></h2>
+
+<p><img alt="SRDF/S — How It Works diagram: The host writes to R1, R1 sends the data to R2, R2 receives and checks it, The host gets its confirmation" src="kroki-generated-3d3d3c89-29cc-3c93-a2dc-de806f5ee23d.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>SRDF details come from Dell's <strong>Solutions Enabler 10.4 SRDF CLI guide (April 2026)</strong>. Get the
+guides for your version from the <a href="https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos">PowerMax Info Hub</a>. The rest is general safety
+advice. Nothing here was run on real arrays. <strong>SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.</strong></p>
+<h2 id="how-a-write-works">How a Write Works<a class="headerlink" href="#how-a-write-works" title="Permanent link">&para;</a></h2>
+<p>In synchronous mode, the array confirms a host's write only after the array with R2 says it
+has <strong>received and checked the data</strong>. The links and R2's array can therefore affect how long
+each write takes.</p>
+<p><code>Synchronized</code> means that R1 and R2 have the <strong>same content</strong>, with no invalid tracks. It
+only describes that pair <strong>at that time</strong>. <strong>Don't promise that no data could ever be
+lost.</strong> If replication is suspended while R1 is ready, new writes build up as invalid
+tracks, and <strong>R2 falls behind</strong>.</p>
+<h2 id="pair-states">Pair States<a class="headerlink" href="#pair-states" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Site Distance</th>
-<th>Typical RTT</th>
-<th>Max Acceptable</th>
-<th>Notes</th>
+<th>State</th>
+<th>What Dell's guide says</th>
+<th>Remember</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Campus / same campus</td>
-<td>&lt; 1ms</td>
-<td>2ms</td>
-<td>Ideal for SRDF/S</td>
+<td><code>Synchronized</code></td>
+<td>Same content, with no invalid tracks</td>
+<td>It can still include deleted or damaged data</td>
 </tr>
 <tr>
-<td>Metro (≤ 100km dark fibre)</td>
-<td>1–5ms</td>
-<td>5ms</td>
-<td>Within spec</td>
+<td><code>SyncInProg</code></td>
+<td>A sync is running, and there are invalid tracks</td>
+<td><strong>R2 might not be consistent</strong></td>
 </tr>
 <tr>
-<td>Metro (&gt; 100km)</td>
-<td>5–10ms</td>
-<td>≤ 10ms</td>
-<td>Borderline — test under peak load</td>
+<td><code>Suspended</code></td>
+<td>The links are suspended. If R1 is ready, writes build up for R2</td>
+<td><strong>Don't resume it just because the link works</strong></td>
 </tr>
 <tr>
-<td>WAN (&gt; 200km)</td>
-<td>&gt; 10ms</td>
-<td>Not recommended</td>
-<td>Use SRDF/A instead</td>
+<td><code>Split</code></td>
+<td>Both sides are ready to their hosts</td>
+<td><strong>Both copies may have changed</strong></td>
+</tr>
+<tr>
+<td><code>Failed Over</code></td>
+<td>Operations have moved to R2</td>
+<td>Check that the old hosts <strong>can't write</strong></td>
+</tr>
+<tr>
+<td><code>Partitioned</code></td>
+<td>The remote array can't be reached on that path, or there's a half or duplicate pair</td>
+<td>It doesn't show <strong>which copy is right</strong></td>
+</tr>
+<tr>
+<td><code>Invalid</code></td>
+<td>No other state applies. There could be a problem at the disk director level</td>
+<td>Contact Dell Support</td>
 </tr>
 </tbody>
 </table>
-<h2 id="recovery-time-standards">Recovery Time Standards<a class="headerlink" href="#recovery-time-standards" title="Permanent link">&para;</a></h2>
+<p><code>Consistent</code> is the normal state for <strong>asynchronous</strong> pairs. If you see it in an SRDF/S
+group, check the mode. This table doesn't list every state.</p>
+<h2 id="consistency-groups">Consistency Groups<a class="headerlink" href="#consistency-groups" title="Permanent link">&para;</a></h2>
+<p>With SRDF/S consistency protection (<strong>RDF-ECA</strong>), the SRDF daemon watches for problems. If
+<strong>any R1 device</strong> can't send its data, it stops data going to R2 for <strong>the whole group</strong>.
+This keeps R2 consistent. Check that protection is on, the daemon works, and the group
+includes <strong>every device the app uses</strong>.</p>
+<h2 id="when-links-fail">When Links Fail<a class="headerlink" href="#when-links-fail" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>RTO Category</th>
-<th>Target</th>
+<th>Setting</th>
+<th>What can happen</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Planned failover (SRM automated)</td>
-<td>&lt; 15 minutes</td>
+<td><strong>Domino mode</strong></td>
+<td>If host writes can't be sent, SRDF devices can become not ready to hosts. This can protect data, but <strong>the app can stop</strong></td>
 </tr>
 <tr>
-<td>Unplanned failover (manual)</td>
-<td>&lt; 30 minutes</td>
+<td><strong>Autolink recovery</strong></td>
+<td>It's off by default. If it's on and all links fail, the array can <strong>restore the saved SRDF states by itself</strong> when the links return</td>
 </tr>
 <tr>
-<td>Post-failover data validation</td>
-<td>&lt; 60 minutes</td>
+<td><strong>Link limbo</strong></td>
+<td>How long the array waits before updating a failed link's status. The default is 10 seconds. With <strong>more than 10 seconds</strong>, restarting SRDF in synchronous mode may make an app, database or host fail</td>
 </tr>
 </tbody>
 </table>
+<p><strong>Before you repair a link</strong>, check these settings and protect R2. Follow the <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a>.</p>
+<h2 id="adaptive-copy-isnt-full-protection">Adaptive Copy Isn't Full Protection<a class="headerlink" href="#adaptive-copy-isnt-full-protection" title="Permanent link">&para;</a></h2>
+<p>Adaptive copy disk mode lets R1 move ahead of R2. Dell says it <strong>can't fully protect against
+data loss</strong>, and doesn't guarantee a dependent-write consistent R2. Use it for the bulk of a
+copy, then switch to synchronous mode with Dell's steps.</p>
+<p>Above its <strong>skew limit</strong>, a device switches to synchronous mode. It goes back to adaptive
+copy once it's below the limit. <strong>Its mode right now doesn't show how it was protected
+earlier.</strong></p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9091,7 +9147,7 @@ How It Works reference covering Overview, Write Commit Model, RTT Requirements, 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 09:46:59 UTC"><span class="timeago" datetime="2026-11-30T09:46:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 09:46:59 UTC">2026-11-30</span>
   </span>
 
     
@@ -9128,7 +9184,7 @@ How It Works reference covering Overview, Write Commit Model, RTT Requirements, 
     
     <a href="../design-standards/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">SRDF/S — Standards</span>
+      <span class="kb-topnav__title">SRDF/S — Design Standards</span>
     </a>
     
 
@@ -9148,7 +9204,7 @@ How It Works reference covering Overview, Write Commit Model, RTT Requirements, 
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Previous: SRDF/S — Standards">
+    <a href="../design-standards/" class="kb-mobile-nav__btn" title="Previous: SRDF/S — Design Standards">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -9186,7 +9242,7 @@ How It Works reference covering Overview, Write Commit Model, RTT Requirements, 
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../design-standards/" class="md-footer__link md-footer__link--prev" aria-label="Previous: SRDF/S — Standards">
+          <a href="../design-standards/" class="md-footer__link md-footer__link--prev" aria-label="Previous: SRDF/S — Design Standards">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -9196,7 +9252,7 @@ How It Works reference covering Overview, Write Commit Model, RTT Requirements, 
                 Previous
               </span>
               <div class="md-ellipsis">
-                SRDF/S — Standards
+                SRDF/S — Design Standards
               </div>
             </div>
           </a>

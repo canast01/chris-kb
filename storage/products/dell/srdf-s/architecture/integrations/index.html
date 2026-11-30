@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SRDF/S integrations: SRDF/Star three-site topology, Microsoft Cluster Services with SRDF/S, Oracle RAC extended cluster, and VMware Metro Storage Cluster.">
+        <meta name="description" content="How to use recovery, cluster, snapshot and monitoring tools safely with SRDF/S.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/S — Integrations", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-s/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SRDF/S integrations: SRDF/Star three-site topology, Microsoft Cluster Services with SRDF/S, Oracle RAC extended cluster, and VMware Metro Storage Cluster.", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/S — Integrations", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-s/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to use recovery, cluster, snapshot and monitoring tools safely with SRDF/S.", "dateModified": "2026-11-30", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SRDF/S — Integrations - Chris KB" />
-<meta property="og:description" content="SRDF/S integrations: SRDF/Star three-site topology, Microsoft Cluster Services with SRDF/S, Oracle RAC extended cluster, and VMware Metro Storage Cluster." />
+<meta property="og:description" content="How to use recovery, cluster, snapshot and monitoring tools safely with SRDF/S." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-s/architecture/integrations.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/srdf-s/architecture/integrations/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SRDF/S — Integrations - Chris KB" />
-<meta property="twitter:description" content="SRDF/S integrations: SRDF/Star three-site topology, Microsoft Cluster Services with SRDF/S, Oracle RAC extended cluster, and VMware Metro Storage Cluster." />
+<meta property="twitter:description" content="How to use recovery, cluster, snapshot and monitoring tools safely with SRDF/S." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-s/architecture/integrations.png" />
 </head>
   
@@ -2748,7 +2748,7 @@
   <span class="md-ellipsis">
     
   
-    SRDF/S — Standards
+    SRDF/S — Design Standards
   
 
     
@@ -2857,10 +2857,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#vmsc-and-srm-integration-topology" class="md-nav__link">
+  <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vMSC and SRM Integration Topology
+        Before you begin
       
     </span>
   </a>
@@ -2868,10 +2868,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#backup-from-r2" class="md-nav__link">
+  <a href="#srdfs-isnt-srdfmetro" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Backup from R2
+        SRDF/S Isn't SRDF/Metro
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recovery-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recovery Tools
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#copies-and-backups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Copies and Backups
       
     </span>
   </a>
@@ -2883,6 +2905,17 @@
     <span class="md-ellipsis">
       
         See also
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -8970,63 +9003,48 @@
 
 <h1 id="srdfs-integrations">SRDF/S — Integrations<a class="headerlink" href="#srdfs-integrations" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SRDF/S integrations: SRDF/Star three-site topology, Microsoft Cluster Services with SRDF/S, Oracle RAC extended cluster, and VMware Metro Storage Cluster.
+How to use recovery, cluster, snapshot and monitoring tools safely with SRDF/S.
 
-*Applies to: SRDF/S*
+*Applies to: SRDF/S with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
-<p><img alt="SRDF/S — Integrations" src="../../../../../../assets/storage-dell-srdf-s-architecture-integrations.svg" /></p>
-<hr />
-<h2 id="vmsc-and-srm-integration-topology">vMSC and SRM Integration Topology<a class="headerlink" href="#vmsc-and-srm-integration-topology" title="Permanent link">&para;</a></h2>
-<p><img alt="vMSC and SRM Integration Topology" src="../../../../../../assets/storage-dell-srdf-s-architecture-integrations-mermaid-svg.svg" /></p>
-<hr />
-<h2 id="backup-from-r2">Backup from R2<a class="headerlink" href="#backup-from-r2" title="Permanent link">&para;</a></h2>
-<p>To offload backup I/O from production (R1), take SnapVX snapshots on the R2 side:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>symsnap<span class="w"> </span>-sid<span class="w"> </span>&lt;target_SID&gt;<span class="w"> </span>-sg<span class="w"> </span>&lt;sg_name&gt;<span class="w"> </span>create<span class="w"> </span>-name<span class="w"> </span>BACKUP_<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span><span class="w"> </span>-ttl<span class="w"> </span><span class="m">3</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Mount the linked copy to a backup proxy server</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>symsnap<span class="w"> </span>-sid<span class="w"> </span>&lt;target_SID&gt;<span class="w"> </span>-sg<span class="w"> </span>&lt;sg_name&gt;<span class="w"> </span>link<span class="w"> </span>-name<span class="w"> </span>BACKUP_<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span><span class="w"> </span>-lnsg<span class="w"> </span>&lt;proxy_sg&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Creating snapshot BACKUP_20240315...
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Snapshot BACKUP_20240315 created successfully on SID 000123456789
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>TTL set to 3 days
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Snapshot state: Established
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Linking snapshot BACKUP_20240315 to proxy storage group...
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Link operation initiated for storage group PROXY_SG_001
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Synchronization in progress: 45%
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Link completed successfully
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Linked copy now available on proxy host: backup-proxy-01.corp.local
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>SYMAPI Error (18) : Could not open the Symmetrix</code></td>
-<td>Verify the target SID is correct and the Symmetrix is reachable; check <code>symcfg list</code> to confirm SID availability.</td>
-</tr>
-<tr>
-<td><code>Error: Storage Group &lt;sg_name&gt; not found</code></td>
-<td>Confirm the storage group name matches exactly (case-sensitive) using <code>symsg list -sid &lt;target_SID&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Insufficient space in target device group</code></td>
-<td>Ensure the proxy storage group has adequate free capacity; check available space with <code>symcapacity -sid &lt;target_SID&gt; -sg &lt;proxy_sg&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
+
+<p><img alt="SRDF/S — Integrations diagram: Check both arrays, Find the copy with the right data, Check which hosts can write, Get approval before a change" src="kroki-generated-808b622e-62d6-3772-bf82-606244a953af.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>SRDF details come from Dell's <strong>Solutions Enabler 10.4 SRDF CLI guide (April 2026)</strong>. Get the
+guides for your version from the <a href="https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos">PowerMax Info Hub</a>. The rest is general safety
+advice. Nothing here was run on real arrays. <strong>SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.</strong></p>
+<h2 id="srdfs-isnt-srdfmetro">SRDF/S Isn't SRDF/Metro<a class="headerlink" href="#srdfs-isnt-srdfmetro" title="Permanent link">&para;</a></h2>
+<p>In a normal SRDF/S pair, R1 can be written to and R2 is protected from host writes.
+<strong>SRDF/Metro is different.</strong> It lets hosts use both sides, and uses a witness or bias.</p>
+<p>Don't use Metro's bias steps, or a two-site cluster design, with a normal SRDF/S pair. Check
+that the whole design is supported <strong>before any host can use both sites</strong>.</p>
+<h2 id="recovery-tools">Recovery Tools<a class="headerlink" href="#recovery-tools" title="Permanent link">&para;</a></h2>
+<p>Find out every SRDF action a tool can run, <strong>including during tests and cleanup</strong>. Check that
+all the versions work together. For VMware, use the <a href="../../../../../../virtualization/vmware/products/srm/operations/procedures/#safe-recovery-test">safe test
+steps</a>.
+A tool must report failed or missing data as <strong>unknown</strong>. See the <a href="../../../srdf-a/architecture/integrations/">general integration
+checks</a>.</p>
+<h2 id="copies-and-backups">Copies and Backups<a class="headerlink" href="#copies-and-backups" title="Permanent link">&para;</a></h2>
+<p>A pair that's <code>Synchronized</code> when you make a copy <strong>doesn't prove that the app can use the
+copy</strong>. Plan one for <strong>every device the app uses, at the same point in time</strong>, and test
+restoring it. Follow Dell's TimeFinder guide for your SRDF setup.</p>
+<div class="admonition danger">
+<p class="admonition-title">A copy action can overwrite data</p>
+<p>Check the source, target, copy direction and hosts. <strong>Never link or restore to a target
+that has data you need.</strong> There are no copy commands to use here.</p>
 </div>
-<p>Note: always snapshot the R2 while it is in <code>Synchronized</code> state to ensure consistency.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../how-it-works/">Srdf S — How It Works</a></li>
 <li><a href="../design-standards/">Srdf S — Design Standards</a></li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Every pair</strong> was checked on both arrays, and no check failed or left anything out</li>
+<li>Each host can only write to the right copy</li>
+<li>The app owners have checked their data, and recovery copies are protected</li>
 </ul>
 
 
@@ -9050,7 +9068,7 @@ SRDF/S integrations: SRDF/Star three-site topology, Microsoft Cluster Services w
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 09:46:59 UTC"><span class="timeago" datetime="2026-11-30T09:46:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 09:46:59 UTC">2026-11-30</span>
   </span>
 
     

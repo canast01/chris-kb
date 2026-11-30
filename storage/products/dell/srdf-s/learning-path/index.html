@@ -8728,7 +8728,7 @@
     
     <a href="../deploy/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Index</span>
+      <span class="kb-topnav__title">SRDF/S — Initial Deployment</span>
     </a>
     
 
@@ -8775,57 +8775,54 @@
 <div class="kb-summary">
 Recommended reading order for Dell SRDF/S. Follow these stages in order to build a complete mental model before working with it in production.
 
-*Applies to: SRDF/S*
+*Applies to: SRDF/S with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
 
-<div class="admonition danger">
-<p class="admonition-title">Don't use SRDF commands from this page</p>
-<p><strong>This page still needs a full safety review.</strong> Commands in its text or tables could
-overwrite the newest data. Follow the <a href="../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for
-your version.</p>
-</div>
-<p><img alt="Dell SRDF/S (Synchronous) — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-3070ed01-b8fb-39d5-add4-fc104417d747.svg" /></p>
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand how SRDF/S holds host I/O until the remote PowerMax acknowledges the write, the latency impact this creates, and the trade-offs versus SRDF/A.</p>
-<p><strong>Read in this order</strong>:
-- <a href="../architecture/how-it-works/">How It Works</a> — Synchronous write acknowledgement flow: R1 write held until R2 confirms persistence; RDF director path; SRDF/S vs SRDF/A trade-off (zero RPO vs write latency addition); bias setting for split-brain resolution; and triangular SRDF multi-site topology.
-- <a href="../architecture/design-standards/">Design Standards</a> — Maximum viable distance (RTT budget), write I/O size sensitivity, SRDF/S consistency group sizing, bias configuration for automated site preference, and co-existence with SRDF/A in three-site designs.
-- <a href="../architecture/integrations/">Integrations</a> — Unisphere for PowerMax synchronous replication dashboard, SYMCLI for scripted operations, VPLEX Metro combined with SRDF/S for zero-RPO active-active metro, and vSphere Site Recovery Manager integration.</p>
-<p><strong>Why first</strong>: SRDF/S adds write latency proportional to round-trip time between arrays. Architects who skip this end up with unexplained host application timeouts at distance.</p>
+<p><img alt="Dell SRDF/S (Synchronous) — Learning Path diagram: Learn how writes and links work, Deploy without erasing data, Check and protect every copy" src="kroki-generated-b4508176-e64c-3667-a635-933ac0f599b6.svg" /></p>
+<h2 id="stage-1-architecture">Stage 1: Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> explain how SRDF/S protects writes, and what can happen when a link fails.</p>
+<ol>
+<li><a href="../architecture/how-it-works/">How It Works</a>: states, consistency and link settings</li>
+<li><a href="../architecture/design-standards/">Design Standards</a>: delays and failure choices</li>
+<li><a href="../architecture/ports/">Ports</a> and <a href="../architecture/integrations/">Integrations</a>: safe connections, and how Metro is different</li>
+</ol>
+<p><strong>Check yourself:</strong> why can domino mode stop an app?</p>
 <hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Establish a synchronous RDF pair, validate zero data loss under load, and configure bias before production cutover.</p>
-<p><strong>Read</strong>:
-- <a href="../deploy/">Deploy</a> — RDF group creation for synchronous mode, volume pairing with symrdf establish -rdftype S, bias configuration, first-sync completion validation, and host application write latency baseline measurement.
-- <a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — HYPERMAX OS upgrade sequence across a live SRDF/S pair, temporary mode change to async during upgrade window, and post-upgrade validation.</p>
-<p><strong>Why second</strong>: Bias must be set before the first production failover. A default bias setting in a split-brain scenario causes the wrong site to win I/O ownership.</p>
+<h2 id="stage-2-deploy">Stage 2: Deploy<a class="headerlink" href="#stage-2-deploy" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> set up pairs without erasing the wrong data.</p>
+<ol>
+<li><a href="../deploy/">Deploy</a>: prove that R2 has no data you need</li>
+<li><a href="../operations/install-upgrade/">Install and Upgrade</a>: check the whole path</li>
+</ol>
+<p><strong>Check yourself:</strong> why isn't adaptive copy full protection?</p>
 <hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Monitor synchronisation state, execute planned suspend/resume cycles, manage triangular SRDF across three sites, and recover from link outages.</p>
-<p><strong>Read in this order</strong>:
-- <a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift; covers SRDF/S pair state (Synchronized, SyncInProg), RDF link latency, WAN error rate, and bias setting confirmation.
-- <a href="../operations/cli-reference/">CLI Reference</a> — SYMCLI: symrdf query, symrdf suspend, symrdf resume, symrdf failover, symrdf establish; and Unisphere REST API equivalents for automation.
-- <a href="../operations/procedures/">Procedures</a> — Planned suspend for array maintenance, resume and re-sync after link restoration, SRDF/S to SRDF/A mode conversion for distance expansion, triangular SRDF failover sequence, and application-consistent failover with VMware SRM.
-- <a href="../operations/backup-restore/">Backup &amp; Restore</a> — TimeFinder SnapVX on R2 volumes for backup copies without impacting synchronous replication, and snap scheduling aligned to array maintenance windows.
-- <a href="../operations/scripts/">Scripts</a> — Automation: sync state monitoring with alert on Suspended or SyncInProg duration, automated suspend/resume around maintenance scripts, and triangular SRDF topology health reports.</p>
-<p><strong>Why third</strong>: SRDF/S failures impact host write I/O immediately. Operators must know the suspend procedure and the bias behaviour before a link outage forces a decision.</p>
+<h2 id="stage-3-operations">Stage 3: Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> check every pair and protect the right copy.</p>
+<ol>
+<li><a href="../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a>: learn these first</li>
+<li><a href="../operations/health-checks/">Health Checks</a>: check modes and states separately</li>
+<li><a href="../operations/procedures/">Procedures</a> and <a href="../operations/backup-restore/">Backup and Restore</a>: plan repairs and recovery</li>
+<li><a href="../operations/cli-reference/">CLI Reference</a> and <a href="../operations/scripts/">Scripts</a>: avoid false passes</li>
+</ol>
+<p><strong>Check yourself:</strong> what must you check before someone repairs a failed link?</p>
 <hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Restrict SRDF failover operations and protect the synchronous replication channel.</p>
-<p><strong>Read</strong>:
-- <a href="../security/access-control/">Access Control</a> — RBAC control of symrdf failover commands, Unisphere role assignments for synchronous replication operations, and separation of duty between storage admin and DR runbook executor.
-- <a href="../security/authentication/">Authentication</a> — SYMAPI user authentication, Solutions Enabler daemon security, and Unisphere certificate management.
-- <a href="../security/encryption/">Encryption</a> — RDF link encryption for SRDF/S (latency impact assessment at encryption overhead), KMIP key management, and encrypted volume configuration on both R1 and R2.
-- <a href="../security/hardening/">Hardening</a> — Audit trail for all SRDF state changes, change management gate for bias modification, and RDF group access restriction via SYMAPI ACLs.</p>
-<p><strong>Why fourth</strong>: SRDF/S failover is a zero-RPO operation with immediate host impact. Access controls are critical before the platform reaches production readiness.</p>
+<h2 id="stage-4-security">Stage 4: Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> limit risky changes without losing emergency access.</p>
+<ol>
+<li><a href="../security/access-control/">Access Control</a> and <a href="../security/authentication/">Authentication</a></li>
+<li><a href="../security/encryption/">Encryption</a> and <a href="../security/hardening/">Hardening</a></li>
+</ol>
+<p><strong>Check yourself:</strong> why isn't <code>ready r1</code> a read-only check?</p>
 <hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose SRDF/S link faults that pause host I/O, split-brain conditions, and re-sync slowness after link restoration.</p>
-<p><strong>Read</strong>:
-- <a href="../troubleshooting/common-issues/">Common Issues</a> — Host I/O paused (SRDF/S link down, no bias configured), split-brain after simultaneous site failure, re-sync taking longer than maintenance window allows, and triangular SRDF third leg degradation.
-- <a href="../troubleshooting/diagnostics/">Diagnostics</a> — symrdf query -v state analysis, RDF director error counts, Unisphere event log for link events, and SYMCLI performance data for re-sync throughput.
-- <a href="../troubleshooting/escalation/">Escalation</a> — When to engage Dell support for RDF director hardware, required SYMAPI and EMC grab bundles, and escalation for triangular SRDF topology issues.</p>
-<p><strong>Why last</strong>: Troubleshooting makes most sense once you know the normal operating state.</p>
+<h2 id="stage-5-troubleshoot">Stage 5: Troubleshoot<a class="headerlink" href="#stage-5-troubleshoot" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> protect every copy while you find the problem.</p>
+<ol>
+<li><a href="../troubleshooting/common-issues/">Common Issues</a> and <a href="../troubleshooting/known-issues/">Known Issues</a></li>
+<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> and <a href="../troubleshooting/escalation/">Escalation</a></li>
+</ol>
+<p><strong>Check yourself:</strong> why doesn't <code>Partitioned</code> show which copy is right?</p>
+<p>This path builds working knowledge. <strong>It doesn't cover every exam topic.</strong> Use Dell's
+official exam guide and hands-on practice too.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8855,7 +8852,7 @@ your version.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 08:12:54 UTC"><span class="timeago" datetime="2026-11-30T08:12:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 08:12:54 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 09:46:59 UTC"><span class="timeago" datetime="2026-11-30T09:46:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 09:46:59 UTC">2026-11-30</span>
   </span>
 
     
@@ -8892,7 +8889,7 @@ your version.</p>
     
     <a href="../deploy/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Index</span>
+      <span class="kb-topnav__title">SRDF/S — Initial Deployment</span>
     </a>
     
 
@@ -8912,7 +8909,7 @@ your version.</p>
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../deploy/" class="kb-mobile-nav__btn" title="Previous: Index">
+    <a href="../deploy/" class="kb-mobile-nav__btn" title="Previous: SRDF/S — Initial Deployment">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8950,7 +8947,7 @@ your version.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../deploy/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Index">
+          <a href="../deploy/" class="md-footer__link md-footer__link--prev" aria-label="Previous: SRDF/S — Initial Deployment">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8960,7 +8957,7 @@ your version.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Index
+                SRDF/S — Initial Deployment
               </div>
             </div>
           </a>

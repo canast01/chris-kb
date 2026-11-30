@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Catalog of known SRDF/S (Synchronous) bugs, error codes, and workarounds. SRDF/S is zero-RPO synchronous replication — issues typically manifest as...">
+        <meta name="description" content="SRDF/S behavior that can mislead people, and where to check for real bugs.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell SRDF/S — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-s/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Catalog of known SRDF/S (Synchronous) bugs, error codes, and workarounds. SRDF/S is zero-RPO synchronous replication — issues typically manifest as...", "dateModified": "2026-11-30", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell SRDF/S — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-s/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SRDF/S behavior that can mislead people, and where to check for real bugs.", "dateModified": "2026-11-30", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell SRDF/S — Known Issues and Error Codes - Chris KB" />
-<meta property="og:description" content="Catalog of known SRDF/S (Synchronous) bugs, error codes, and workarounds. SRDF/S is zero-RPO synchronous replication — issues typically manifest as..." />
+<meta property="og:description" content="SRDF/S behavior that can mislead people, and where to check for real bugs." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-s/troubleshooting/known-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/srdf-s/troubleshooting/known-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell SRDF/S — Known Issues and Error Codes - Chris KB" />
-<meta property="twitter:description" content="Catalog of known SRDF/S (Synchronous) bugs, error codes, and workarounds. SRDF/S is zero-RPO synchronous replication — issues typically manifest as..." />
+<meta property="twitter:description" content="SRDF/S behavior that can mislead people, and where to check for real bugs." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-s/troubleshooting/known-issues.png" />
 </head>
   
@@ -3226,21 +3226,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#link-and-latency" class="md-nav__link">
+  <a href="#srdfs-behavior" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Link and Latency
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#failover" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Failover
+        SRDF/S Behavior
       
     </span>
   </a>
@@ -8995,81 +8984,78 @@
 
 <h1 id="dell-srdfs-known-issues-and-error-codes">Dell SRDF/S — Known Issues and Error Codes<a class="headerlink" href="#dell-srdfs-known-issues-and-error-codes" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Catalog of known SRDF/S (Synchronous) bugs, error codes, and workarounds. SRDF/S is zero-RPO synchronous replication — issues typically manifest as production I/O latency when the WAN link degrades.
+SRDF/S behavior that can mislead people, and where to check for real bugs.
 
-*Applies to: PowerMax SRDF/S*
+*Applies to: SRDF/S with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
 
-<div class="admonition danger">
-<p class="admonition-title">Don't use SRDF commands from this page</p>
-<p><strong>This page still needs a full safety review.</strong> Commands in its text or tables could
-overwrite the newest data. Follow the <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for
-your version.</p>
-</div>
-<p><img alt="Dell SRDF/S — Known Issues and Error Codes" src="../../../../../../assets/storage-dell-srdf-s-troubleshooting-known-issues.svg" /></p>
-<p><img alt="Dell SRDF/S — Known Issues and Error Codes diagram: Link and Latency, Failover" src="kroki-generated-a7de7e3f-d1a1-3ed7-8ae2-2b29d66d501f.svg" /></p>
+<p><img alt="Dell SRDF/S — Known Issues and Error Codes diagram: Check both arrays, Find the copy with the right data, Check which hosts can write" src="kroki-generated-808b622e-62d6-3772-bf82-606244a953af.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li>SRDF/S requires consistent ≤5ms RTT between sites — latency above this directly increases production host I/O response time.</li>
-<li><code>symrdf -g &lt;dev-group&gt; query</code> for pair state; <code>symrdf -g &lt;dev-group&gt; verify</code> for integrity check.</li>
-<li>A WAN outage will cause SRDF/S to pause (R-state <code>Suspended</code>) — production continues on R1 in Read/Write mode.</li>
-</ul>
-<h2 id="link-and-latency">Link and Latency<a class="headerlink" href="#link-and-latency" title="Permanent link">&para;</a></h2>
+<p>SRDF details come from Dell's <strong>Solutions Enabler 10.4 SRDF CLI guide (April 2026)</strong>. Get the
+guides for your version from the <a href="https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos">PowerMax Info Hub</a>. The rest is general safety
+advice. Nothing here was run on real arrays. <strong>SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.</strong></p>
+<p>This isn't a bug list. It covers <strong>how SRDF/S works</strong> in Dell's 10.4 guide, and what to do
+safely. For bugs and fixes, check the release notes for your <strong>exact versions</strong>, or ask Dell
+Support. Don't use the old error list.</p>
+<h2 id="srdfs-behavior">SRDF/S Behavior<a class="headerlink" href="#srdfs-behavior" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
+<th>Issue</th>
 <th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
+<th>What it can mean</th>
+<th>What to do</th>
 <th>Fixed In</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Production I/O latency elevated during peak load</td>
-<td>PowerMax</td>
-<td>WAN latency spike above 5ms RTT causes SRDF/S write to delay production commit</td>
-<td>Check WAN RTT: <code>symrdf -g &lt;dg&gt; query</code> for estimated link latency; contact WAN provider</td>
-<td>N/A</td>
+<td>An app stops when links fail</td>
+<td>See the 10.4 guide</td>
+<td>There are several possible causes. Domino mode can make SRDF devices <strong>not ready to hosts</strong></td>
+<td>Contact Dell Support. <strong>Don't make R1 ready just to restart the app</strong></td>
+<td>Not always a bug</td>
 </tr>
 <tr>
-<td>SRDF/S pair <code>Suspended</code></td>
-<td>PowerMax</td>
-<td>Someone may have suspended it, or there may be a link or array problem</td>
-<td><strong>Don't resume it just because the link works again.</strong> Check both arrays and protect R2, then follow the <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a></td>
-<td>N/A</td>
+<td>Copying starts after a link repair</td>
+<td>See the 10.4 guide</td>
+<td>Autolink recovery may have <strong>restored the saved states</strong></td>
+<td>Tell Dell Support now. Check both arrays and protect every copy. <strong>Don't reverse or stop it by guesswork</strong></td>
+<td>Not always a bug</td>
+</tr>
+<tr>
+<td>An app fails when SRDF restarts in synchronous mode</td>
+<td>See the 10.4 guide</td>
+<td>One possible cause is link limbo set to <strong>more than 10 seconds</strong></td>
+<td>Contact Dell Support and the app owner. Don't change the timer as a quick fix</td>
+<td>Not always a bug</td>
+</tr>
+<tr>
+<td>The mode keeps changing</td>
+<td>See the 10.4 guide</td>
+<td>An adaptive copy device may be going above and below its <strong>skew limit</strong></td>
+<td>Check its history and R2. Don't assume it's always been synchronous</td>
+<td>Not always a bug</td>
+</tr>
+<tr>
+<td>A whole group stops copying</td>
+<td>See the 10.4 guide</td>
+<td>Consistency protection stops the group if <strong>any R1 device</strong> can't send its data</td>
+<td>Find the cause. Protect R2 <strong>before the cause is fixed, if you can</strong>. Don't turn protection off to restart it</td>
+<td>Not always a bug</td>
+</tr>
+<tr>
+<td>A pair is <code>Partitioned</code></td>
+<td>See the 10.4 guide</td>
+<td>The remote array can't be reached on that path, or there's a half or duplicate pair</td>
+<td>Contact Dell Support. <strong>Don't run a resync</strong></td>
+<td>Not always a bug</td>
 </tr>
 </tbody>
 </table>
-<h2 id="failover">Failover<a class="headerlink" href="#failover" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Planned failover fails: <code>R1 devices still accessible</code></td>
-<td>PowerMax</td>
-<td>Source site not fenced; both sites trying to own devices</td>
-<td>Confirm source site is fenced from SAN fabric before issuing failover</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td>Post-failover applications report read errors</td>
-<td>PowerMax</td>
-<td>There are several possible causes. <strong>SRDF/S doesn't prove that the app's data is good</strong></td>
-<td>Stop and protect every copy. Check the hosts, paths, arrays and app. Contact Dell Support</td>
-<td>N/A</td>
-</tr>
-</tbody>
-</table>
+<p>For any problem, use the <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a>.</p>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../common-issues/">Dell SRDF-S — Common Issues</a></li>
@@ -9098,7 +9084,7 @@ your version.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 09:27:39 UTC"><span class="timeago" datetime="2026-11-30T09:27:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 09:27:39 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 09:46:59 UTC"><span class="timeago" datetime="2026-11-30T09:46:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 09:46:59 UTC">2026-11-30</span>
   </span>
 
     

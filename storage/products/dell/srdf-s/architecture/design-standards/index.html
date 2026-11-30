@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SRDF/S design standards: maximum distance and latency requirements for synchronous SRDF, RDF group sizing, and SRDF/S coexistence with Concurrent SRDF/A.">
+        <meta name="description" content="How to plan SRDF/S for speed, link failures, consistency and safe recovery.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>SRDF/S — Standards - Chris KB</title>
+        <title>SRDF/S — Design Standards - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/S — Standards", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-s/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SRDF/S design standards: maximum distance and latency requirements for synchronous SRDF, RDF group sizing, and SRDF/S coexistence with Concurrent SRDF/A.", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/S — Design Standards", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-s/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to plan SRDF/S for speed, link failures, consistency and safe recovery.", "dateModified": "2026-11-30", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="SRDF/S — Standards - Chris KB" />
-<meta property="og:description" content="SRDF/S design standards: maximum distance and latency requirements for synchronous SRDF, RDF group sizing, and SRDF/S coexistence with Concurrent SRDF/A." />
+<meta property="og:title" content="SRDF/S — Design Standards - Chris KB" />
+<meta property="og:description" content="How to plan SRDF/S for speed, link failures, consistency and safe recovery." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-s/architecture/design-standards.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/srdf-s/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="SRDF/S — Standards - Chris KB" />
-<meta property="twitter:description" content="SRDF/S design standards: maximum distance and latency requirements for synchronous SRDF, RDF group sizing, and SRDF/S coexistence with Concurrent SRDF/A." />
+<meta property="twitter:title" content="SRDF/S — Design Standards - Chris KB" />
+<meta property="twitter:description" content="How to plan SRDF/S for speed, link failures, consistency and safe recovery." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-s/architecture/design-standards.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#srdfs-standards" class="md-skip">
+        <a href="#srdfs-design-standards" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              SRDF/S — Standards
+              SRDF/S — Design Standards
             
           </span>
         </div>
@@ -2757,7 +2757,7 @@
   <span class="md-ellipsis">
     
   
-    SRDF/S — Standards
+    SRDF/S — Design Standards
   
 
     
@@ -2775,7 +2775,7 @@
   <span class="md-ellipsis">
     
   
-    SRDF/S — Standards
+    SRDF/S — Design Standards
   
 
     
@@ -2801,10 +2801,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#rtt-and-latency-budget" class="md-nav__link">
+  <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        RTT and Latency Budget
+        Before you begin
       
     </span>
   </a>
@@ -2812,10 +2812,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#target-volume-standards" class="md-nav__link">
+  <a href="#test-the-delay" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Target Volume Standards
+        Test the Delay
       
     </span>
   </a>
@@ -2823,10 +2823,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#test-frequency" class="md-nav__link">
+  <a href="#decide-what-happens-when-a-link-fails" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Test Frequency
+        Decide What Happens When a Link Fails
       
     </span>
   </a>
@@ -2834,10 +2834,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#recovery-time-standards" class="md-nav__link">
+  <a href="#plan-consistency-and-recovery" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Recovery Time Standards
+        Plan Consistency and Recovery
       
     </span>
   </a>
@@ -2849,6 +2849,17 @@
     <span class="md-ellipsis">
       
         See also
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -8990,204 +9001,62 @@
   
 
 
-<h1 id="srdfs-standards">SRDF/S — Standards<a class="headerlink" href="#srdfs-standards" title="Permanent link">&para;</a></h1>
+<h1 id="srdfs-design-standards">SRDF/S — Design Standards<a class="headerlink" href="#srdfs-design-standards" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SRDF/S design standards: maximum distance and latency requirements for synchronous SRDF, RDF group sizing, and SRDF/S coexistence with Concurrent SRDF/A.
+How to plan SRDF/S for speed, link failures, consistency and safe recovery.
 
-*Applies to: SRDF/S*
+*Applies to: SRDF/S with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
-<p><img alt="SRDF/S — Standards" src="../../../../../../assets/storage-dell-srdf-s-architecture-design-standards.svg" /></p>
-<hr />
-<h2 id="rtt-and-latency-budget">RTT and Latency Budget<a class="headerlink" href="#rtt-and-latency-budget" title="Permanent link">&para;</a></h2>
-<p>SRDF/S commits every host write synchronously across the replication link. The host write RTT equals local storage latency + 2× WAN latency. Document and enforce maximum RTT before production enablement.</p>
-<table>
-<thead>
-<tr>
-<th>Site Distance</th>
-<th>Typical RTT</th>
-<th>Max Acceptable</th>
-<th>Why</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Campus / same campus</td>
-<td>&lt; 1ms</td>
-<td>2ms</td>
-<td>Negligible WAN penalty on host write latency</td>
-<td>Ideal for SRDF/S</td>
-</tr>
-<tr>
-<td>Metro (≤ 100km dark fibre)</td>
-<td>1–5ms</td>
-<td>5ms</td>
-<td>RTT within application tolerance for most workloads</td>
-<td>Within spec</td>
-</tr>
-<tr>
-<td>Metro (&gt; 100km)</td>
-<td>5–10ms</td>
-<td>≤ 10ms</td>
-<td>Latency penalty becomes noticeable on high-IOPS workloads</td>
-<td>Borderline — test under peak load</td>
-</tr>
-<tr>
-<td>WAN (&gt; 200km)</td>
-<td>&gt; 10ms</td>
-<td>Not recommended</td>
-<td>Synchronous commit would add &gt; 20ms to every write — use SRDF/A</td>
-<td>Use SRDF/A instead</td>
-</tr>
-</tbody>
-</table>
-<p><img alt="RTT and Latency Budget" src="../../../../../../assets/storage-dell-srdf-s-architecture-design-standards-mermaid-svg.svg" /></p>
-<p>Where 1.25 = 25% headroom for burst absorption.</p>
-<p>Measure peak write throughput:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>symstat<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-type<span class="w"> </span>rdf<span class="w"> </span>-i<span class="w"> </span><span class="m">5</span><span class="w"> </span>-c<span class="w"> </span><span class="m">12</span><span class="w">   </span><span class="c1"># 5-second samples, 12 cycles = 1 minute</span>
-</code></pre></div></p>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Symmetrix ID: 000123456789012
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>                                    RA Group Statistics
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Time         Read_Reqs  Write_Reqs  Read_MB/s  Write_MB/s  Queue_Depth  Util%
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>12:34:56           1247        3891       156.2       287.4           8     72
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>12:35:01           1156        3654       148.9       271.3           6     68
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>12:35:06           1289        4012       162.1       298.7          11     78
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>12:35:11           1198        3745       151.4       279.2           7     71
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>12:35:16           1334        4156       168.5       309.1          13     82
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>12:35:21           1267        3923       159.8       292.4           9     75
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>12:35:26           1211        3812       152.3       284.6           8     73
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>12:35:31           1345        4089       169.2       304.8          12     80
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>12:35:36           1289        3967       162.7       296.1          10     76
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>12:35:41           1223        3834       154.1       286.3           7     72
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>12:35:46           1298        4124       163.9       307.2          14     81
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>12:35:51           1276        3901       160.5       290.7           9     74
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>symstat: Error: Invalid SID &lt;SID&gt;</code></td>
-<td>Replace <code>&lt;SID&gt;</code> with an actual Symmetrix ID (e.g., <code>000123456789012</code>).</td>
-</tr>
-<tr>
-<td><code>symstat: Error: RDF group not found or not configured</code></td>
-<td>Verify the array has SRDF/S configured and the RDF group is online using <code>symcfg list -rdf</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Sizing must be validated at peak (end-of-month batch, backup window) — not average load.</p>
-<hr />
-<h2 id="target-volume-standards">Target Volume Standards<a class="headerlink" href="#target-volume-standards" title="Permanent link">&para;</a></h2>
+
+<p><img alt="SRDF/S — Design Standards diagram: Check both arrays, Find the copy with the right data, Check which hosts can write, Get approval before a change" src="kroki-generated-808b622e-62d6-3772-bf82-606244a953af.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>SRDF details come from Dell's <strong>Solutions Enabler 10.4 SRDF CLI guide (April 2026)</strong>. Get the
+guides for your version from the <a href="https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos">PowerMax Info Hub</a>. The rest is general safety
+advice. Nothing here was run on real arrays. <strong>SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.</strong></p>
+<h2 id="test-the-delay">Test the Delay<a class="headerlink" href="#test-the-delay" title="Permanent link">&para;</a></h2>
+<p>Each write waits for the array with R2. <strong>Don't use distance, delay or formula limits from
+old pages.</strong> They weren't checked.</p>
+<ol>
+<li>Get the supported limits for your <strong>exact arrays and links</strong> from Dell.</li>
+<li>Agree the most delay each app can handle. Test its <strong>real writes at the busiest times</strong>,
+   including when a path fails.</li>
+<li>Use Dell's sizing tools to plan for growth, lost paths and a resync. A <code>ping</code> result
+   <strong>doesn't prove that the storage will be fast enough</strong>.</li>
+</ol>
+<h2 id="decide-what-happens-when-a-link-fails">Decide What Happens When a Link Fails<a class="headerlink" href="#decide-what-happens-when-a-link-fails" title="Permanent link">&para;</a></h2>
+<p>Agree these with the app owners and Dell:</p>
 <ul>
-<li>R2 volumes must be identical in size to R1 — no thin over-subscription on R2</li>
-<li>R2 emulation and track format must match R1 exactly</li>
-<li>R2 volumes should not be presented to hosts except during planned failover or DR test</li>
+<li>Which matters more: keeping the app running, or stopping writes to protect the data?</li>
+<li>Should <strong>domino mode</strong> be used? It can stop the app's writes.</li>
+<li>Should <strong>autolink recovery</strong> be on? It can act before anyone has checked the copies.</li>
+<li>Is <strong>link limbo</strong> safe for your apps? Dell warns against <strong>more than 10 seconds</strong> when SRDF
+  restarts in synchronous mode.</li>
+<li>How will you <strong>block one site</strong> when you can't reach it?</li>
 </ul>
-<p>Verify before establishing:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>symdev<span class="w"> </span>show<span class="w"> </span>-sid<span class="w"> </span>&lt;target_SID&gt;<span class="w"> </span>&lt;dev_id&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Size|Emulation|Track"</span>
-</code></pre></div></p>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Device Name           : 000FA
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>        Size          : 1048576 tracks
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>        Emulation     : FBA
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>        Track Size    : 128 KB
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>symdev: Command not found</code></td>
-<td>Install the EMC Solutions Enabler package or ensure the Symmetrix management tools are in your PATH.</td>
-</tr>
-<tr>
-<td><code>symdev: Cannot connect to the Symmetrix array &lt;target_SID&gt;</code></td>
-<td>Verify the target SID is correct and the Symmetrix engine is accessible via the management network.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="test-frequency">Test Frequency<a class="headerlink" href="#test-frequency" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Test Type</th>
-<th>Minimum Frequency</th>
-<th>Why</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Non-disruptive pair state verification</td>
-<td>Monthly</td>
-<td>Confirms Synchronized state and zero invalid tracks without impacting production</td>
-</tr>
-<tr>
-<td>SRM recovery plan test (non-production)</td>
-<td>Quarterly</td>
-<td>Validates SRA discovery, protection group integrity, and recovery plan steps</td>
-</tr>
-<tr>
-<td>Full failover test (maintenance window)</td>
-<td>Annually</td>
-<td>Confirms end-to-end RTO including host masking, VM startup, and application validation</td>
-</tr>
-<tr>
-<td>RTT re-validation after WAN changes</td>
-<td>After every network change affecting SRDF links</td>
-<td>WAN routing changes can silently increase RTT beyond the SRDF/S tolerance</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="recovery-time-standards">Recovery Time Standards<a class="headerlink" href="#recovery-time-standards" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>RTO Category</th>
-<th>Target</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Planned failover (SRM automated)</td>
-<td>&lt; 15 minutes</td>
-<td>Per recovery plan</td>
-</tr>
-<tr>
-<td>Unplanned failover (manual)</td>
-<td>&lt; 30 minutes</td>
-<td>DR runbook execution</td>
-</tr>
-<tr>
-<td>Post-failover data validation</td>
-<td>&lt; 60 minutes</td>
-<td>Application-level check</td>
-</tr>
-</tbody>
-</table>
+<p>Don't change these settings on a live system to test them.</p>
+<h2 id="plan-consistency-and-recovery">Plan Consistency and Recovery<a class="headerlink" href="#plan-consistency-and-recovery" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Put <strong>every device the app uses</strong> in the right consistency group, including its logs. Check
+   the whole group's protection.</li>
+<li>Plan how to protect a consistent R2 copy <strong>before any resync</strong>. This is also needed
+   <strong>before a link repair</strong>, because copying might start automatically.</li>
+<li>Keep a separate, tested backup. <strong>SRDF/S can copy deleted or damaged data.</strong></li>
+<li>Write down every pair, host, role and copy direction. Roles can change.</li>
+<li>Agree recovery times from <strong>your own tests</strong>. Never use a real failover as a test.</li>
+</ol>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../how-it-works/">Srdf S — How It Works</a></li>
 <li><a href="../integrations/">Srdf S — Integrations</a></li>
 <li><a href="../../deploy/">Srdf S — Deploy</a></li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Every pair</strong> was checked on both arrays, and no check failed or left anything out</li>
+<li>Each host can only write to the right copy</li>
+<li>The app owners have checked their data, and recovery copies are protected</li>
 </ul>
 
 
@@ -9211,7 +9080,7 @@ SRDF/S design standards: maximum distance and latency requirements for synchrono
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 09:46:59 UTC"><span class="timeago" datetime="2026-11-30T09:46:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 09:46:59 UTC">2026-11-30</span>
   </span>
 
     

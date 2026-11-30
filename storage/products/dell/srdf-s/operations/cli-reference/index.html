@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SRDF/S CLI reference: symrdf establish, symrdf query -synchronous, symrdf suspend, symrdf resume, symrdf failover -establish, and link status commands.">
+        <meta name="description" content="Read-only SRDF/S queries, what they can miss, and where to find steps for changes.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/S — CLI Reference", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-s/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SRDF/S CLI reference: symrdf establish, symrdf query -synchronous, symrdf suspend, symrdf resume, symrdf failover -establish, and link status commands.", "dateModified": "2026-11-30", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/S — CLI Reference", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-s/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Read-only SRDF/S queries, what they can miss, and where to find steps for changes.", "dateModified": "2026-11-30", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SRDF/S — CLI Reference - Chris KB" />
-<meta property="og:description" content="SRDF/S CLI reference: symrdf establish, symrdf query -synchronous, symrdf suspend, symrdf resume, symrdf failover -establish, and link status commands." />
+<meta property="og:description" content="Read-only SRDF/S queries, what they can miss, and where to find steps for changes." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-s/operations/cli-reference.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/srdf-s/operations/cli-reference/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SRDF/S — CLI Reference - Chris KB" />
-<meta property="twitter:description" content="SRDF/S CLI reference: symrdf establish, symrdf query -synchronous, symrdf suspend, symrdf resume, symrdf failover -establish, and link status commands." />
+<meta property="twitter:description" content="Read-only SRDF/S queries, what they can miss, and where to find steps for changes." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-s/operations/cli-reference.png" />
 </head>
   
@@ -3034,10 +3034,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#srdfs-operation-decision-map" class="md-nav__link">
+  <a href="#read-only-queries" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SRDF/S Operation Decision Map
+        Read-Only Queries
       
     </span>
   </a>
@@ -3045,10 +3045,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#failover-failback" class="md-nav__link">
+  <a href="#check-modes-and-states" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Failover &amp; Failback
+        Check Modes and States
       
     </span>
   </a>
@@ -3056,10 +3056,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#swap-metro-operations" class="md-nav__link">
+  <a href="#dont-treat-these-as-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Swap &amp; Metro Operations
+        Don't Treat These as Checks
       
     </span>
   </a>
@@ -3067,21 +3067,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#common-health-check-sequence" class="md-nav__link">
+  <a href="#make-changes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Common Health Check Sequence
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#verify" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify
+        Make Changes
       
     </span>
   </a>
@@ -3093,6 +3082,17 @@
     <span class="md-ellipsis">
       
         See also
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -9098,121 +9098,78 @@
 
 <h1 id="srdfs-cli-reference">SRDF/S — CLI Reference<a class="headerlink" href="#srdfs-cli-reference" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SRDF/S CLI reference: `symrdf establish`, `symrdf query -synchronous`, `symrdf suspend`, `symrdf resume`, `symrdf failover -establish`, and link status commands.
+Read-only SRDF/S queries, what they can miss, and where to find steps for changes.
 
-*Applies to: SRDF/S*
+*Applies to: SRDF/S with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
 
-<div class="admonition danger">
-<p class="admonition-title">Don't use SRDF commands from this page</p>
-<p><strong>This page still needs a full safety review.</strong> Commands in its text or tables could
-overwrite the newest data. Follow the <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for
-your version.</p>
-</div>
-<p><img alt="SRDF/S — CLI Reference" src="../../../../../../assets/storage-dell-srdf-s-operations-cli-reference.svg" /></p>
-<blockquote>
-<p>Part of the <a href="../">SRDF/S Operations</a> reference.</p>
-</blockquote>
-<p>All SRDF/S management is performed via SYMCLI (Solutions Enabler). Commands require appropriate RBAC permissions and must be run from a Solutions Enabler host with connectivity to the array. Always specify <code>-g &lt;group&gt;</code> to scope operations to the correct SRDF group and <code>-sid &lt;sid&gt;</code> to target the correct array.</p>
+<p><img alt="SRDF/S — CLI Reference diagram: Choose a read-only query, Check the exact group, Read every pair on both arrays, Check for missing results" src="kroki-generated-0e3cc642-7164-30b8-ac02-eb1296954cf8.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> safe to run during business hours unless a step is marked ⚠ (causes interruption)</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
-</ul>
-<hr />
-<h2 id="srdfs-operation-decision-map">SRDF/S Operation Decision Map<a class="headerlink" href="#srdfs-operation-decision-map" title="Permanent link">&para;</a></h2>
-<p><img alt="SRDF/S Operation Decision Map diagram: Stop and check both arrays, Find the copy with the right data, Block writes to the other copy, Check the copy direction" src="kroki-generated-85f34d7b-e9d0-3037-93ad-ccf08e1d382f.svg" /></p>
-<hr />
-<h2 id="failover-failback">Failover &amp; Failback<a class="headerlink" href="#failover-failback" title="Permanent link">&para;</a></h2>
-<p>Failover makes R2 the new production side. Always run in a maintenance window except during a real DR event.</p>
+<p>SRDF details come from Dell's <strong>Solutions Enabler 10.4 SRDF CLI guide (April 2026)</strong>. Get the
+guides for your version from the <a href="https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos">PowerMax Info Hub</a>. The rest is general safety
+advice. Nothing here was run on real arrays. <strong>SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.</strong></p>
 <div class="admonition danger">
-<p class="admonition-title">SRDF command removed</p>
-<p>It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
-<a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for your version</strong> instead.</p>
+<p class="admonition-title">Don't use commands from old versions of this page</p>
+<p>Some weren't in Dell's 10.4 SRDF guide, such as <code>verifylink</code> and <code>addpair</code>. Others could
+overwrite data or let both sites write.</p>
 </div>
-<hr />
-<h2 id="swap-metro-operations">Swap &amp; Metro Operations<a class="headerlink" href="#swap-metro-operations" title="Permanent link">&para;</a></h2>
-<p>For SRDF/Metro or swap operations on bidirectional configurations.</p>
-<div class="admonition danger">
-<p class="admonition-title">SRDF command removed</p>
-<p>It could overwrite the newest data, let both sites write, or stop replication. <strong>Use the
-<a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for your version</strong> instead.</p>
-</div>
-<hr />
-<h2 id="common-health-check-sequence">Common Health Check Sequence<a class="headerlink" href="#common-health-check-sequence" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Full SRDF/S pre-change health check</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>symcfg<span class="w"> </span>-sid<span class="w"> </span>&lt;sid&gt;<span class="w"> </span>list<span class="w"> </span>-rdfg
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>symrdf<span class="w"> </span>-sid<span class="w"> </span>&lt;sid&gt;<span class="w"> </span>-g<span class="w"> </span>&lt;group&gt;<span class="w"> </span>query
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>symrdf<span class="w"> </span>-sid<span class="w"> </span>&lt;sid&gt;<span class="w"> </span>list<span class="w"> </span>-v
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>symdg<span class="w"> </span>show<span class="w"> </span>&lt;group_name&gt;
+<h2 id="read-only-queries">Read-Only Queries<a class="headerlink" href="#read-only-queries" title="Permanent link">&para;</a></h2>
+<p>These formats are in Dell's 10.4 guide. Replace <code>DgName</code> or <code>CgName</code> with the <strong>exact
+approved group</strong>. Check that they work with your version and setup.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>symrdf -g DgName query
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>symrdf -g DgName query -summary
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>symrdf -cg CgName query
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Symmetrix ID: 000123456789012
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>                                SRDF/S Group Information
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Group Name         Group #  Type  Priority  Domino  Witness  State
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>PROD_RDF_GRP_01    1        RDF   1         No      Yes      Ready
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>PROD_RDF_GRP_02    2        RDF   2         No      Yes      Ready
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Symmetrix ID: 000123456789012
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>                           SRDF/S Pair Information
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>PairName           Dev#  Type  TDEV  SDEV  State  Link  %Cpy  Domino
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>PROD_RDF_GRP_01    0001  RDF   Yes   Yes   Syncd  OK    100   No
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>PROD_RDF_GRP_01    0002  RDF   Yes   Yes   Syncd  OK    100   No
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>Symmetrix ID: 000123456789012
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>                    SRDF/S Link Information
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>Link ID  Local IP      Remote IP     State  Latency(ms)  Bandwidth(Mbps)
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>1        192.168.1.10  192.168.2.10  Ready  2.3          1000
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>2        192.168.1.11  192.168.2.11  Ready  2.1          1000
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>Symmetrix ID: 000123456789012
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>                    Device Group: PROD_RDF_GRP_01
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>Group Type: RDF/S
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>Symmetrix ID: 000123456789012
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>Number of Devices: 2
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>Device Name    Capacity(GB)  Type    Status
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>PROD_VOL_001   500           TDEV    Ready
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>PROD_VOL_002   250           TDEV    Ready
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>A summary can hide the details of one pair. <strong>Read every pair on both arrays.</strong> An error,
+empty result or missing pair doesn't mean it's healthy. Don't hide any pairs with filters.</p>
+<h2 id="check-modes-and-states">Check Modes and States<a class="headerlink" href="#check-modes-and-states" title="Permanent link">&para;</a></h2>
+<p>Use the <a href="../health-checks/#understand-verify">health checks</a> and Dell's full <code>verify</code>
+command. <strong>Check one mode or state at a time.</strong> If you include several, each device can be in
+any of them, so <code>All devices</code> <strong>doesn't prove that every pair is synchronous and
+<code>Synchronized</code></strong>.</p>
+<h2 id="dont-treat-these-as-checks">Don't Treat These as Checks<a class="headerlink" href="#dont-treat-these-as-checks" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Action or option</th>
+<th>Risk</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>SYMCFG-00001: Cannot find Symmetrix with ID &lt;sid&gt;</code></td>
-<td>Verify the correct Symmetrix ID with <code>symcfg list</code> and ensure the array is accessible.</td>
+<td><code>ready r1</code></td>
+<td>Makes R1 ready to its hosts. <strong>It isn't a read-only check</strong></td>
 </tr>
 <tr>
-<td><code>SYMRDF-00456: RDF group &lt;group&gt; does not exist</code></td>
-<td>Confirm the RDF group name exists using <code>symrdf -sid &lt;sid&gt; list</code> before querying.</td>
+<td>A mode change</td>
+<td>Can change how well data is protected, and the app's speed</td>
 </tr>
 <tr>
-<td><code>SYMDG-00789: Device group &lt;group_name&gt; not found</code></td>
-<td>Check the exact device group name spelling with <code>symdg list</code> and retry.</td>
+<td>Enabling or disabling consistency</td>
+<td>Changes protection for part or all of a group</td>
+</tr>
+<tr>
+<td><code>-force</code>, <code>-symforce</code> or <code>-noprompt</code></td>
+<td>Can allow risky actions or skip a final check. Dell says <code>-symforce</code> could cause <strong>data loss or corruption</strong>, and isn't recommended except in an emergency</td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
-</ul>
+<h2 id="make-changes">Make Changes<a class="headerlink" href="#make-changes" title="Permanent link">&para;</a></h2>
+<p>There are <strong>no commands for changes here</strong>. Use the <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a>, Dell's guide and an approved plan
+for your exact setup.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../procedures/">Srdf S — Procedures</a></li>
 <li><a href="../scripts/">Srdf S — Scripts</a></li>
 <li><a href="../health-checks/">Srdf S — Health Checks</a></li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Every pair</strong> was checked on both arrays, and no check failed or left anything out</li>
+<li>Each host can only write to the right copy</li>
+<li>The app owners have checked their data, and recovery copies are protected</li>
 </ul>
 
 
@@ -9236,7 +9193,7 @@ your version.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 08:12:54 UTC"><span class="timeago" datetime="2026-11-30T08:12:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 08:12:54 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 09:46:59 UTC"><span class="timeago" datetime="2026-11-30T09:46:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 09:46:59 UTC">2026-11-30</span>
   </span>
 
     

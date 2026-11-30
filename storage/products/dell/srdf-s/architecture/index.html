@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Dell PowerMax SRDF/S synchronous replication — every host write is committed to both R1 and R2 before acknowledgement, guaranteeing RPO = 0; requires...">
+        <meta name="description" content="How SRDF/S works, how to plan it, and what its pair states can miss.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/S — Architecture", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-s/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell PowerMax SRDF/S synchronous replication — every host write is committed to both R1 and R2 before acknowledgement, guaranteeing RPO = 0; requires...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/S — Architecture", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-s/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How SRDF/S works, how to plan it, and what its pair states can miss.", "dateModified": "2026-11-30", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SRDF/S — Architecture - Chris KB" />
-<meta property="og:description" content="Dell PowerMax SRDF/S synchronous replication — every host write is committed to both R1 and R2 before acknowledgement, guaranteeing RPO = 0; requires..." />
+<meta property="og:description" content="How SRDF/S works, how to plan it, and what its pair states can miss." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-s/architecture/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/srdf-s/architecture/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SRDF/S — Architecture - Chris KB" />
-<meta property="twitter:description" content="Dell PowerMax SRDF/S synchronous replication — every host write is committed to both R1 and R2 before acknowledgement, guaranteeing RPO = 0; requires..." />
+<meta property="twitter:description" content="How SRDF/S works, how to plan it, and what its pair states can miss." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-s/architecture/index.png" />
 </head>
   
@@ -2748,7 +2748,7 @@
   <span class="md-ellipsis">
     
   
-    SRDF/S — Standards
+    SRDF/S — Design Standards
   
 
     
@@ -8856,7 +8856,7 @@
 
     
     <a href="design-standards/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">SRDF/S — Standards</span>
+      <span class="kb-topnav__title">SRDF/S — Design Standards</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8890,50 +8890,22 @@
 
 <h1 id="srdfs-architecture">SRDF/S — Architecture<a class="headerlink" href="#srdfs-architecture" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Dell PowerMax SRDF/S synchronous replication — every host write is committed to both R1 and R2 before acknowledgement, guaranteeing RPO = 0; requires ≤10ms inter-site RTT.
+How SRDF/S works, how to plan it, and what its pair states can miss.
 
-*Applies to: SRDF/S*
+*Applies to: SRDF/S with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
 
-<p><img alt="SRDF/S — Architecture — Diagram" src="../../../../../assets/storage-dell-srdf-s-architecture-diagram.svg" /></p>
-<p><img alt="SRDF/S Architecture" src="../../../../../assets/srdf-s-architecture-overview.svg" /></p>
+<p><img alt="SRDF/S — Architecture diagram: Host writes to R1, R2 receives and checks the data, The host gets its confirmation, Plan for link failures" src="kroki-generated-55d07d26-d217-3fd9-bc09-9853a136bac2.svg" /></p>
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Synchronous write commit model, pair states, RTT requirements, SYMCLI commands, and RTO targets.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>SRM automated failover, Solutions Enabler, and SRDF/Metro active-active variant.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>RTT thresholds, SRDF group naming, consistency group design, and failover runbook.</span></a>
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Writes, states, consistency and link failures.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Safe use of recovery and copy tools, and how Metro is different.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Test delays, and decide what happens when a link fails.</span></a>
 </div>
 
-<table>
-<thead>
-<tr>
-<th>Pair State</th>
-<th>Description</th>
-<th>Host Write Impact</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Synchronized</td>
-<td>R1 and R2 identical; writes committed to both</td>
-<td>Full protection, RPO = 0</td>
-</tr>
-<tr>
-<td>SyncInProg</td>
-<td>Initial or resync copy in progress</td>
-<td>R1 writable; R2 not consistent</td>
-</tr>
-<tr>
-<td>Suspended</td>
-<td>Replication paused</td>
-<td>R1 writable; R2 stale</td>
-</tr>
-<tr>
-<td>Failed Over</td>
-<td>R1 unavailable; R2 writable</td>
-<td>R2 takes production I/O</td>
-</tr>
-</tbody>
-</table>
+<h2 id="pair-states">Pair States<a class="headerlink" href="#pair-states" title="Permanent link">&para;</a></h2>
+<p>A state doesn't show <strong>which copy has the right data</strong>. <code>Synchronized</code> is the normal state for
+SRDF/S, but it can still include deleted or damaged data. See the <a href="how-it-works/#pair-states">full list of
+states</a>.</p>
 
 
 
@@ -8956,7 +8928,7 @@ Dell PowerMax SRDF/S synchronous replication — every host write is committed t
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 09:46:59 UTC"><span class="timeago" datetime="2026-11-30T09:46:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 09:46:59 UTC">2026-11-30</span>
   </span>
 
     
@@ -9004,7 +8976,7 @@ Dell PowerMax SRDF/S synchronous replication — every host write is committed t
 
     
     <a href="design-standards/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">SRDF/S — Standards</span>
+      <span class="kb-topnav__title">SRDF/S — Design Standards</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9023,7 +8995,7 @@ Dell PowerMax SRDF/S synchronous replication — every host write is committed t
     </a>
 
     
-    <a href="design-standards/" class="kb-mobile-nav__btn" title="Next: SRDF/S — Standards">
+    <a href="design-standards/" class="kb-mobile-nav__btn" title="Next: SRDF/S — Design Standards">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -9068,13 +9040,13 @@ Dell PowerMax SRDF/S synchronous replication — every host write is committed t
         
         
           
-          <a href="design-standards/" class="md-footer__link md-footer__link--next" aria-label="Next: SRDF/S — Standards">
+          <a href="design-standards/" class="md-footer__link md-footer__link--next" aria-label="Next: SRDF/S — Design Standards">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                SRDF/S — Standards
+                SRDF/S — Design Standards
               </div>
             </div>
             <div class="md-footer__button md-icon">

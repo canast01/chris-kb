@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="How to set up SRDF/S without copying data in the wrong direction.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Index - Chris KB</title>
+        <title>SRDF/S — Initial Deployment - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-s/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-30", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRDF/S — Initial Deployment", "url": "https://chrisanastasiadis.com/storage/products/dell/srdf-s/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to set up SRDF/S without copying data in the wrong direction.", "dateModified": "2026-11-30", "datePublished": "2026-06-04"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Index - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="SRDF/S — Initial Deployment - Chris KB" />
+<meta property="og:description" content="How to set up SRDF/S without copying data in the wrong direction." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-s/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/srdf-s/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Index - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="SRDF/S — Initial Deployment - Chris KB" />
+<meta property="twitter:description" content="How to set up SRDF/S without copying data in the wrong direction." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/srdf-s/deploy/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#before-you-begin" class="md-skip">
+        <a href="#srdfs-initial-deployment" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Index
+              SRDF/S — Initial Deployment
             
           </span>
         </div>
@@ -8771,44 +8771,67 @@
   
 
 
-<p><img alt="Index diagram: Plan, Prerequisites, Zone SRDF Director Ports, Create the SRDF/S Group, Add Devices, Establish Synchronous Replication, Verify Synchronization" src="kroki-generated-f24690a0-8099-3329-b3cb-0630000452e1.svg" /></p>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
-</ul>
-<hr />
 <h1 id="srdfs-initial-deployment">SRDF/S — Initial Deployment<a class="headerlink" href="#srdfs-initial-deployment" title="Permanent link">&para;</a></h1>
-<div class="admonition danger">
-<p class="admonition-title">Don't use SRDF commands from this page</p>
-<p><strong>This page still needs a full safety review.</strong> Commands in its text or tables could
-overwrite the newest data. Follow the <a href="../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for
-your version.</p>
+<div class="kb-summary">
+How to set up SRDF/S without copying data in the wrong direction.
+
+*Applies to: SRDF/S with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<p>Two PowerMax/VMAX arrays within low-latency WAN (&lt;10ms RTT between SRDF ports), Fibre Channel or IP SRDF links, SRDF synchronous licence on both arrays, capacity on R2 equal to R1 devices being protected.</p>
-<h2 id="zone-srdf-director-ports">Zone SRDF Director Ports<a class="headerlink" href="#zone-srdf-director-ports" title="Permanent link">&para;</a></h2>
-<p>FC zoning between R1 SRDF ports and R2 SRDF ports — each director port on source zones to matching port on target.</p>
-<h2 id="create-the-srdfs-group">Create the SRDF/S Group<a class="headerlink" href="#create-the-srdfs-group" title="Permanent link">&para;</a></h2>
-<p><strong>This step can affect data, so there's no command to copy here.</strong> Check every source, target and copy direction. Then follow Dell's guide and the <a href="../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a>.</p>
-<h2 id="add-devices">Add Devices<a class="headerlink" href="#add-devices" title="Permanent link">&para;</a></h2>
-<p><strong>Don't use <code>addpair</code> from old pages.</strong> It isn't in Dell's 10.4 SRDF guide. Check every device's array, ID, size, WWN and host.</p>
-<h2 id="establish-synchronous-replication">Establish Synchronous Replication<a class="headerlink" href="#establish-synchronous-replication" title="Permanent link">&para;</a></h2>
-<p><strong>A full establish copies R1 over R2.</strong> First, prove that R2 has no data you need. Then get approval, and follow Dell's guide and the <a href="../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a>.</p>
-<h2 id="verify-synchronization">Verify Synchronization<a class="headerlink" href="#verify-synchronization" title="Permanent link">&para;</a></h2>
-<p><code>symrdf -sid &lt;source-sid&gt; -rdfg &lt;group-num&gt; query</code> — all pairs must show RDF State: Synchronized. WAN RTT should be stable &lt;10ms.</p>
-<h2 id="test-write-latency-impact">Test Write Latency Impact<a class="headerlink" href="#test-write-latency-impact" title="Permanent link">&para;</a></h2>
-<p>Measure host write latency before and after establishing SRDF/S — expect additional RTT delay. Confirm acceptable for workloads.</p>
-<h2 id="validate-the-deployment">Validate the Deployment<a class="headerlink" href="#validate-the-deployment" title="Permanent link">&para;</a></h2>
-<p>Verify <code>symrdf query</code> shows all Synchronized, confirm no write latency SLA breach, test failover on non-production pair, document RTO achieved.</p>
+
+<p><img alt="SRDF/S — Initial Deployment diagram: Check every device pair, Prove that R2 has no data you need, Check the copy direction, Get approval for the first copy" src="kroki-generated-2cc371af-e292-30a3-8dc5-12db10c8137f.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>SRDF details come from Dell's <strong>Solutions Enabler 10.4 SRDF CLI guide (April 2026)</strong>. Get the
+guides for your version from the <a href="https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos">PowerMax Info Hub</a>. The rest is general safety
+advice. Nothing here was run on real arrays. <strong>SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.</strong></p>
+<div class="admonition danger">
+<p class="admonition-title">The first copy can erase the data on its target</p>
+<p>A normal full establish <strong>copies R1 over R2</strong>. Prove that R2 has no data you need. There
+are <strong>no setup commands to copy here</strong>. Follow Dell's guide for your exact setup, and the
+<a href="../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a>.</p>
+</div>
+<h2 id="1-plan">1. Plan<a class="headerlink" href="#1-plan" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Check that the arrays, versions, licenses, devices, links and SRDF setup are supported
+   <strong>together</strong>.</li>
+<li>Test the delay for each app, then agree what happens when a link fails. Use the <a href="../architecture/design-standards/">design
+   standards</a>.</li>
+<li>List <strong>every device pair</strong>. Check each array, ID, size, WWN, host, owner and copy
+   direction.</li>
+</ol>
+<h2 id="2-check-that-r2-is-empty">2. Check That R2 Is Empty<a class="headerlink" href="#2-check-that-r2-is-empty" title="Permanent link">&para;</a></h2>
+<p>Have the owner and a second person check <strong>every R2 device</strong>. Check its hosts, mounts,
+snapshots, replication, backups and any legal hold. <strong>If you aren't sure, stop.</strong> Make sure
+its hosts can't write to it.</p>
+<h2 id="3-create-the-pairs-and-start-the-copy">3. Create the Pairs and Start the Copy<a class="headerlink" href="#3-create-the-pairs-and-start-the-copy" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Use Dell's steps, <strong>one at a time</strong>. Check every pair before each step. Don't skip
+   prompts or use force.</li>
+<li>If Dell's plan uses adaptive copy for the first copy, <strong>R2 isn't fully protected yet</strong>.
+   Switch to synchronous mode using Dell's steps.</li>
+<li>Watch both arrays, the links and the apps. If anything unexpected happens, <strong>stop and
+   contact Dell Support</strong>. Don't reverse the copy.</li>
+</ol>
+<h2 id="4-check-it-before-you-rely-on-it">4. Check It Before You Rely on It<a class="headerlink" href="#4-check-it-before-you-rely-on-it" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Check that <strong>every pair</strong> is in synchronous mode and <code>Synchronized</code>, on both arrays.</li>
+<li>Check consistency protection for <strong>every device the app uses</strong>.</li>
+<li>Check the app's speed at its <strong>busiest times</strong>, and that alerts reach the right people.</li>
+<li>Use a supported test that <strong>won't change production</strong> to check the whole app. Don't use a
+   real failover as a test.</li>
+</ol>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../operations/procedures/">Srdf S — Procedures</a></li>
 <li><a href="../troubleshooting/common-issues/">Srdf S — Common Issues</a></li>
 <li><a href="../architecture/how-it-works/">Srdf S — How It Works</a></li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Every pair</strong> was checked on both arrays, and no check failed or left anything out</li>
+<li>Each host can only write to the right copy</li>
+<li>The app owners have checked their data, and recovery copies are protected</li>
 </ul>
 
 
@@ -8832,7 +8855,7 @@ your version.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 09:27:39 UTC"><span class="timeago" datetime="2026-11-30T09:27:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 09:27:39 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 09:46:59 UTC"><span class="timeago" datetime="2026-11-30T09:46:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 09:46:59 UTC">2026-11-30</span>
   </span>
 
     
