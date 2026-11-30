@@ -159,7 +159,7 @@ SRA: NetApp SnapMirror SRA v4.2
 Protected site: vcenter-prod.corp.local (SRM: srm-prod-01.corp.local)
 Recovery site: vcenter-dr.corp.local (SRM: srm-dr-01.corp.local)
 Issue first observed: 2026-06-14 03:00 UTC (real failover initiated)
-Last successful test: 2026-06-07 (non-disruptive test — passed)
+Last successful test: 2026-06-07 (test — passed)
 Timeline of the incident:
   - 02:55: Primary datacenter power failure detected
   - 03:00: Real failover initiated from recovery site SRM
@@ -338,6 +338,6 @@ root@vra-recovery-01:~# tail -200 /var/log/vmware/hbrsrv/hbrsrv.log | grep -i "e
 - Check **Protection Groups**: all groups show OK with no errors
 - Check **Recovery Plans**: the plan is in Ready state
 - If vSR is in use: check **Replications** — all replications show OK with RPO within policy
-- Run a non-disruptive **Test** of the recovery plan and confirm it completes successfully
+- Before you test the plan, get approval and follow the [safe test steps](../operations/procedures.md#safe-recovery-test)
 - Check both site SRM Server Windows Services: `VMware vCenter Site Recovery Manager` shows Running
 - Monitor for 24 hours after restoration to confirm replication is catching up and RPO is within policy

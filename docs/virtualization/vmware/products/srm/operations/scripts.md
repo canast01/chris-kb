@@ -3,12 +3,12 @@ tags:
   - operations
   - srm
   - vmware
-description: "SRM automation scripts: PowerCLI Get-SrmRecoveryPlan, Start-SrmRecoveryPlan -PlanMode Test, REST API for replication lag reporting, and failover..."
+description: "This page doesn't have any tested SRM scripts."
 ---
 # SRM — Scripts
 
 <div class="kb-summary">
-SRM automation scripts: PowerCLI `Get-SrmRecoveryPlan`, `Start-SrmRecoveryPlan -PlanMode Test`, REST API for replication lag reporting, and failover pre-flight checks.
+This page doesn't have any tested SRM scripts. Don't use a script that starts recovery plans unless your recovery team has reviewed and tested it.
 
 *Applies to: SRM 8.x / 9.x*
 </div>

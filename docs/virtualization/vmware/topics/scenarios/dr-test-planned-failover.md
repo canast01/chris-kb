@@ -2,13 +2,13 @@
 tags:
   - scenarios
   - vmware
-description: "A DR test proves recovery works without impacting production — replicated VMs boot in an isolated bubble network at the DR site while production continues..."
+description: "A DR test starts replicated VMs at the DR site while production keeps running. Check every custom step first, because it could change production..."
 ---
 # DR Test and Planned Failover
 
 <div class="kb-summary">
-A DR test proves recovery works without impacting production — replicated VMs boot in an isolated
-bubble network at the DR site while production continues running. A planned failover is a real
+A DR test starts replicated VMs at the DR site while production keeps running. **Custom steps can
+still change production**, so check them all first. A planned failover is a real
 migration with graceful shutdown at the primary site, used for site maintenance or data centre
 migrations. Both operations are orchestrated by SRM, but they differ significantly in scope,
 risk, and required preparation. This scenario covers both paths and the common mistakes that cause
@@ -24,7 +24,7 @@ them to fail.
 direction: down
 
 products_involved: "Products Involved" {shape: rectangle}
-dr_test_nondisruptive_recovery_valid: "DR Test — Non-Disruptive Recovery Validation" {shape: rectangle}
+dr_test_nondisruptive_recovery_valid: "DR Test — Recovery Validation" {shape: rectangle}
 planned_failover_graceful_production: "Planned Failover — Graceful Production Migration\nto DR Site" {shape: rectangle}
 posttask_validation: "Post-Task Validation" {shape: rectangle}
 key_terms: "Key Terms" {shape: rectangle}
@@ -47,7 +47,7 @@ posttask_validation -> key_terms: uses
 
 ---
 
-## DR Test — Non-Disruptive Recovery Validation
+## DR Test — Recovery Validation
 
 A DR test boots replicated VM snapshots in an isolated test network at the DR site while production VMs at the primary site continue running throughout.
 
@@ -64,11 +64,13 @@ Expected: every VM shows status **OK** and last sync time within the configured 
 
 ### 2. Run the DR Test
 
-SRM → **Recovery Plans** → select the plan → **Test**.
+!!! danger "A test can still change production"
+    Check every custom step in the plan and on each VM. **If a step could change
+    production, or you're not sure, don't start the test.**
 
-SRM creates a temporary isolated test network (bubble network) and powers on the replicated VM
-snapshots at the DR site. The test network uses a separate IP range or NAT so there are no IP
-conflicts with production.
+Follow the [safe test steps](../../products/srm/operations/procedures.md#safe-recovery-test). They cover the test network, VMs that could be
+suspended, permissions, prompts and cleanup. An automatic test network is isolated **only
+if there are no site-level mappings**.
 
 ### 3. Validate Application Functionality
 
@@ -175,7 +177,7 @@ Expected: zero VMs returned (all are PoweredOn). Aria Operations manual collecti
 
 ### 6. Failback to Primary Site
 
-When the primary site is ready to resume, run Reprotect to reverse replication, then execute a planned migration back.
+Check [Broadcom's requirements](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/reprotecting-virtual-machines-after-a-recovery/preconditions-for-performing-reprotection.html) before you run Reprotect. After a disaster recovery, first run a planned migration until it succeeds. Reprotect reverses replication, so you can then run a planned migration back.
 
 SRM → **Recovery Plans** → **Reprotect** — this reconfigures the recovery plan for DR-to-Primary
 direction. Then run the plan as a planned migration from DR back to primary.
@@ -207,8 +209,8 @@ failback. A failback to a site still under maintenance causes an immediate secon
 | vSR | vSphere Replication — the VMware-native replication engine that continuously replicates VM changed blocks from the primary site to the DR site at a configured RPO interval |
 | RPO | Recovery Point Objective — the maximum acceptable age of data at the DR site after a failure; a 15-minute RPO means replication must transfer changed blocks at least every 15 minutes |
 | RTO | Recovery Time Objective — the maximum acceptable time from a failure event to workloads being accessible at the DR site; RTO is reduced by pre-staging VMs and having tested recovery plans |
-| bubble network | An isolated test network created by SRM during a DR test that has no routing to production; allows DR-site VMs to power on and be tested without creating IP conflicts with their running production counterparts |
-| test recovery | The SRM execution mode that powers on replicated VM snapshots in an isolated bubble network at the DR site without disrupting production — used for regular DR testing |
+| bubble network | A test network that must have no route to production. Check this yourself; allows DR-site VMs to power on and be tested without creating IP conflicts with their running production counterparts |
+| test recovery | The SRM execution mode that powers on replicated VM snapshots at the DR site while the protected VMs keep running. Custom steps can still change production — used for regular DR testing |
 | planned migration | The SRM execution mode that gracefully shuts down primary site VMs, performs a final replication sync, then powers on VMs at the DR site with production IPs — used for scheduled maintenance or migrations |
 | reprotect | The SRM operation that reverses the replication direction after a failover, making the DR site the new replication source so that changes made at DR are replicated back to the primary site before failback |
 | failback | The process of returning workloads from the DR site back to the primary site after a failover; requires a Reprotect operation to reverse replication first |

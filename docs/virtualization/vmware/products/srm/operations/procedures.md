@@ -42,7 +42,6 @@ Procedures ───────────────────────
 │  Protection Group= logical grouping of VMs covered by a single replication consistency group          │
 │  Recovery Plan = automated DR runbook: power-off order, datastore failover, IP customization          │
 │  IP Customization= per-VM network settings applied at recovery site (different subnet/gateway)        │
-│  Test Failover = non-disruptive plan validation using snapshot; production unaffected                 │
 │  Planned Migration= graceful workload movement; VMs shutdown at protected, started at recovery        │
 │  Emergency Failover= disaster scenario; VMs powered on from latest available replica                  │
 │  Failback      = after recovery, re-protect VMs and migrate back to production site                   │
@@ -98,64 +97,15 @@ A planned migration gracefully shuts down VMs at the protected site, performs a 
 
 ---
 
-```text
 ## Emergency Failover (Disaster Recovery)
 
-Used when the protected site is unavailable. VMs are powered on from the most recent replica image. Some data loss is expected depending on RPO at the time of failure.
+Follow [Run a Disaster Recovery](#run-a-disaster-recovery-protected-site-down).
 
-### Emergency Failover Procedure
-
-![Emergency Failover Procedure](../../../../../assets/srm-proc-emergency-failover-procedure.svg)
-
-1. Declare disaster and invoke the DR change record.
-2. Navigate to **Recovery Plans** > select plan > **Run** > **Disaster Recovery**.
-3. SRM will warn that the protected site is not reachable and that data loss may occur — confirm.
-4. SRM presents the last-good replica datastores at the recovery site.
-5. VMs are registered and powered on in the defined boot sequence.
-6. No pre-power-off or final sync steps are performed (protected site is down).
-7. Post-power-on scripts execute.
-8. Validate services and notify stakeholders.
-9. Document the actual RPO: check the replication lag or journal timestamp at the time of failure.
-
-```
-```bash
-# After failover, check SRDF or RecoverPoint state for data loss assessment
-# PowerMax SRDF example
-symrdf -sid <SYMID> -rdfg <RDFG> query
-
-# RecoverPoint — check journal recovery point timestamp
-boxmgmt cg check_all
-```
-
-
-```text title="Expected output"
-Symmetrix ID: 000123456789
-RDF Group: 001
-Local Device: 0001
-Remote Device: 0001
-RDF Mode: Synchronous
-Link State: Ready
-Mirror State: Synchronized
-Last Update: 2024-01-15 14:32:18
-
-RecoverPoint Journal Status:
-Consistency Group: prod-db-01
-Latest Recovery Point: 2024-01-15 14:32:05 UTC
-Journal Usage: 78%
-Replication Lag: 2.3 seconds
-Status: HEALTHY
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `symrdf: Command not found` | Install EMC Solutions Enabler package or add the SymCLI bin directory to your PATH. |
-    | `boxmgmt: Unable to connect to RecoverPoint appliance at <IP>` | Verify network connectivity to the RecoverPoint management IP and confirm credentials are set in the environment or config file. |
 ---
 
 ## Reprotect
 
-After any failover (planned or emergency), the recovered VMs are now running at the recovery site without replication. Reprotect reverses the replication direction so the recovery site becomes the new protected site.
+**Don't start reprotect straight after a disaster recovery.** When the protected site is back, run a planned migration with the same plan. Fix any errors and repeat until it succeeds. Check [Broadcom's requirements](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/reprotecting-virtual-machines-after-a-recovery/preconditions-for-performing-reprotection.html) first. Reprotect reverses the replication direction so the recovery site becomes the new protected site.
 
 ### Reprotect Procedure
 
@@ -328,81 +278,57 @@ foreach ($plan in $plans) {
 
 ---
 
-## Run a Test Failover (Non-Disruptive)
+## Safe Recovery Test
 
-A test failover validates a recovery plan using isolated bubble networks. Production VMs at the protected site remain fully operational throughout the test.
+!!! danger "A test can still change production"
+    **Custom steps can change live systems during a test**, even when the test VMs are
+    isolated. Cleanup may not undo those changes.
 
-1. In vCenter, navigate to **Site Recovery → Recovery Plans → [plan name]**.
-2. Click **Test** — do not click Run; Test mode is the non-disruptive option.
-3. When prompted, choose **Synchronize recent changes before test** (recommended) to use the most current replica point.
-4. SRM creates isolated snapshot datastores at the recovery site and registers test VMs on the assigned bubble networks.
-5. Monitor progress in the **Recovery Steps** tab — each step shows status (running / success / error), elapsed time, and any error messages.
-6. Once all VMs are powered on, validate within the bubble network:
-   - VMs boot successfully and guest OS is healthy.
-   - Application services start and respond on expected ports.
-   - Record the total elapsed time as your measured RTO for the plan.
-7. When validation is complete, click **Cleanup** — SRM powers off test VMs, deletes snapshot copies, and removes the temporary datastore mounts.
-8. Document results: RTO achieved, any failed steps, and remediation actions required before the next test.
+1. Check **every custom step**: the plan's **Test Steps** and **Recovery Steps**, and each
+   VM's **Pre-Power On Steps** and **Post-Power On Steps**. Find out what each command
+   changes, where it runs and which account it uses. **If a step could change production,
+   or you're not sure, don't start the test.**
+2. Check the replication, capacity, backups and **test network**. If you assign a test
+   network, make sure it can't reach production. An automatic network is isolated **only
+   if there are no site-level mappings**.
+3. Check whether the plan **suspends VMs at the recovery site**. If it does, they're
+   really suspended during the test. Get approval for that too.
+4. Give the tester only the **Test** permission, and make sure someone can answer prompts.
+5. Select the correct plan, then **Test**. Check the screen says it's a test before you
+   continue. **Don't use Run.**
+6. Check every step and warning. Test the apps, and keep them away from production.
+7. Run **Cleanup** and make sure it succeeds **before** another test or real recovery.
+8. Check any systems the custom steps use, and record the results.
 
-!!! warning "Always Run Cleanup"
-    Never leave a test failover running longer than necessary. Stale test snapshots consume replication journal space and can cause RPO violations on production replication sessions.
+Broadcom's guides explain [testing plans](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/creating-testing-and-running-recovery-plans/testing-a-recovery-plan.html) and [custom steps](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/configuring-a-recovery-plan/creating-custom-recovery-steps.html).
 
 ---
 
 ## Run a Disaster Recovery (Protected Site Down)
 
-Use this procedure when the protected site is confirmed unreachable and a forced failover is required. Some data loss from the replication lag at the time of failure is expected.
+!!! danger "This is a real recovery, and both VM copies could end up running"
+    SRM **tries** to sync storage and shut down the protected VMs. If it can't shut them
+    down, it **still starts their copies** at the recovery site.
 
-1. Confirm the protected site is unreachable via out-of-band means (DCIM console, physical access, ISP circuit status) — rule out a transient network issue before declaring a site failure.
-2. Invoke the DR change record and notify all stakeholders per the incident response process.
-3. At the recovery site vCenter, navigate to **Site Recovery → Recovery Plans → [plan name]**.
-4. Click **Run** → select **Disaster Recovery** mode.
-5. SRM warns that the protected site is unreachable and that data loss may occur — acknowledge and confirm to proceed.
-6. SRM begins the recovery sequence using the last available replica:
-   - No pre-power-off steps execute (protected site is unavailable).
-   - No final replication sync is possible — recovery uses the last committed replica point.
-   - VMs are registered and powered on in the defined startup priority order.
-7. Monitor recovery step progress in the **Recovery Steps** tab — resolve any per-VM errors manually if needed.
-8. Once VMs are online, validate applications and services at the recovery site and notify stakeholders of recovery status.
-9. Document the actual RPO: check the replication journal or array snapshot timestamp to determine the last successful replication point before the failure.
+1. Check whether the protected site and its VMs are really down. **Losing contact with a
+   site doesn't prove its VMs are off.**
+2. Get your incident lead's approval. Agree who will keep users and apps away from the old
+   copies, and how much data loss is acceptable.
+3. Check the plan, its custom steps, the replicas and the recovery site. Make sure someone
+   can answer prompts.
+4. Select the correct plan, then **Run** and **Disaster Recovery**. Check the plan, sites
+   and recovery type before you continue. Don't use **forced recovery** unless Broadcom's
+   steps for your version and your storage team say it's needed.
+5. Check **every warning**. If a plan-level command fails, later steps **keep running**. If
+   a command that runs before a VM is powered on fails, **that VM isn't powered on**.
+6. Check the apps and the age of their data, and record both.
 
-```bash
-# Check last RecoverPoint journal timestamp (run on RecoverPoint appliance)
-boxmgmt cg check_all
+**If the protected site comes back:** keep people and apps off its old copies, and **don't
+start reprotect**. Check which VM copies are running and which data is newest. Broadcom says
+running the plan again can turn off the protected VMs. **Get your incident lead's approval
+first**, and contact Broadcom Support if anything is unclear. See Broadcom's guides to
+[running a plan](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/creating-testing-and-running-recovery-plans/performing-a-planned-migration-or-disaster-recovery-by-running-a-recovery-plan.html) and [reprotect requirements](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/reprotecting-virtual-machines-after-a-recovery/preconditions-for-performing-reprotection.html).
 
-# PowerMax SRDF — query replication state and last sync time
-symrdf -sid <SYMID> -rdfg <RDFG> query
-```
-
-
-```text title="Expected output"
-RecoverPoint Consistency Group Status:
-CG Name: Production_DB_01
-State: ACTIVE
-Last Journal Timestamp: 2024-01-15 14:32:47 UTC
-RTO: 0 seconds
-RPO: 45 seconds
-
-CG Name: Production_APP_02
-State: ACTIVE
-Last Journal Timestamp: 2024-01-15 14:33:12 UTC
-RTO: 0 seconds
-RPO: 120 seconds
-
-PowerMax SRDF Replication State:
-Symmetrix ID: 000123456789
-RDF Group: 001
-State: Synchronized
-Last Sync Time: 2024-01-15 14:33:05
-Pair State: Synchronized
-Link State: OK
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `boxmgmt: command not found` | Ensure you are running this command directly on the RecoverPoint appliance via SSH, not on a remote management host. |
-    | `symrdf: Invalid SYMID or RDFG specified` | Verify the SYMID and RDFG values match your environment by running `symcfg list -v` and `symrdf -sid <SYMID> list` to confirm valid identifiers. |
 ---
 
 ## Add a VM to an Existing Protection Group
@@ -494,111 +420,47 @@ $incoming | Where-Object { $_.State -ne "Replicating" } | Select-Object Name, St
 
 ## Add Custom Steps to a Recovery Plan
 
-Custom steps let you insert pre/post scripts, manual prompt pauses, and notification steps into SRM recovery plans. Common uses: trigger a database application-consistent quiesce before failover, update firewall rules after VMs come online, or page on-call teams at key points.
+!!! danger "Custom steps can run during a test"
+    **Don't test a new step with a recovery plan until you know it can't change
+    production.** Cleanup may not undo its changes.
 
-### Step 1 — Edit the Recovery Plan
+Broadcom's 9.1 guides differ: one says tests and real recoveries **share** custom steps,
+and another has separate **Test Steps** and **Recovery Steps** for plan-level steps. A VM's
+steps appear in **every plan that includes it**. Check both types and every VM.
 
-![Step 1 — Edit the Recovery Plan](../../../../../assets/srm-proc-step-1-edit-the-recovery-plan.svg)
+- **Where it runs:** on the SRM server, where it uses the service account, or in the
+  recovered VM
+- **Test or recovery:** scripts can check `VMware_RecoveryMode`. Confirm the exact values
+  for your version. If the script isn't certain it's a real recovery, it **must not change
+  live systems**
+- **Testing:** test the script away from production first
+- **Prompts:** these pause the plan until someone answers
+- **After reprotect:** steps run at the **new recovery site**. Check any site names,
+  addresses or network settings in them
 
-SRM → **Recovery Plans** → select the plan → **Edit**
-
-### Step 2 — Add a Custom Step
-
-![Step 2 — Add a Custom Step](../../../../../assets/srm-proc-step-2-add-a-custom-step.svg)
-
-In the recovery plan editor, click **Add Step** at the appropriate point (before VM power-on, between groups, or after all VMs are online):
-
-**Message step (manual pause with acknowledgement):**
-
-```text
-Step type: Message
-Title: Notify DBA team that database failover is starting
-Message: Contact DBA on-call at +1-555-0100. Wait for acknowledgement before continuing.
-Timeout: 3600 seconds (1 hour)
-```
-
-This pauses the recovery plan and displays the message — a human must click **Resume** to continue.
-
-**Call local command (pre/post script on SRM server):**
-
-```text
-Step type: Call local command
-Path: C:\SRM-Scripts\update-firewall.ps1
-Arguments: -site Recovery -action enable
-Timeout: 120 seconds
-Run as: svc-srm@example.local
-```
-
-The script runs on the SRM Server appliance. Use this for tasks that cannot run inside VMs (firewall API calls, CMDB updates, DNS changes).
-
-**Call remote command (script inside a VM):**
-
-```text
-Step type: Call remote command
-VM: jump-host-recovery
-Path: /opt/scripts/notify-teams.sh
-Credentials: (SRM uses VMware Tools guest auth)
-```
-
-The script runs inside the specified VM using VMware Tools. The VM must be powered on and have Tools installed. This is suitable for application-layer tasks.
-
-### Step 3 — Order Steps Correctly
-
-![Step 3 — Order Steps Correctly](../../../../../assets/srm-proc-step-3-order-steps-correctly.svg)
-
-Review the step execution order — SRM executes steps sequentially within each priority group:
-
-- **Pre-power-on steps**: DNS updates, storage mapping verification, firewall pre-staging
-- **Between VM groups**: database primary promotion, application config updates
-- **Post-recovery steps**: ITSM incident creation, monitoring re-baseline, end-user notification
-
-### Step 4 — Test the Custom Steps
-
-![Step 4 — Test the Custom Steps](../../../../../assets/srm-proc-step-4-test-the-custom-steps.svg)
-
-Run a test failover (see [Run a Test Failover](#run-a-test-failover-non-disruptive)) — SRM executes custom steps in test mode too. Review the test report to confirm each custom step ran and returned success. Fix any script errors before relying on them in a real DR event.
+See Broadcom's guide to [custom steps](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/configuring-a-recovery-plan/creating-custom-recovery-steps.html).
 
 ---
 
 ## Resolve a Failed Recovery Plan Step
 
-When a recovery plan run fails mid-execution (a VM fails to power on, a script returns non-zero, or a manual step times out), SRM halts the plan and requires operator intervention.
+**Find out whether this is a test or a real recovery.** SRM doesn't always stop when a step
+fails:
 
-### Step 1 — Identify the Failed Step
+| What failed | What happens |
+|---|---|
+| Plan-level command | SRM shows a warning, and later custom steps **keep running** |
+| Command before a VM is powered on | The remaining commands in that batch don't run, and **that VM isn't powered on** |
+| Message prompt | Prompts don't fail. The plan waits for an answer |
 
-![Step 1 — Identify the Failed Step](../../../../../assets/srm-proc-step-1-identify-the-failed-step.svg)
+1. Record the failed step, its error, and what has already finished at **both sites**.
+2. Check which VM copies are running at **both sites**.
+3. **Don't run the script again by hand.** It could repeat a live change. Test any fix away
+   from production.
+4. For a real recovery, or if anything is unclear, contact your incident lead and Broadcom
+   Support **before** you cancel, rerun, clean up or reprotect anything.
 
-SRM → **Recovery Plans → History** → select the failed run → expand the step tree to find the first red (failed) step. Note the step type, the VM or script involved, and the error message.
-
-### Step 2 — Diagnose the Root Cause
-
-![Step 2 — Diagnose the Root Cause](../../../../../assets/srm-proc-step-2-diagnose-the-root-cause.svg)
-
-| Failure Type | Common Cause | Resolution |
-|---|---|---|
-| VM power-on timeout | Network mapping missing or wrong | Check SRM → **Site Pair → Inventory Mappings → Network** |
-| VM power-on timeout | Datastore mapping missing | Check SRM → **Site Pair → Inventory Mappings → Datastore** |
-| Script step failed | Script returned non-zero exit code | RDP to SRM server, run the script manually, check output |
-| Script step timed out | Script ran longer than the configured timeout | Increase timeout in the custom step, or fix the script to run faster |
-| Manual step timed out | No operator responded within the timeout | Review who should acknowledge; increase timeout or lower it |
-| VM stays in "Waiting for heartbeat" | VMware Tools not responding | Connect to VM console; check OS boot; check Tools service |
-
-### Step 3 — Fix the Root Cause
-
-![Step 3 — Fix the Root Cause](../../../../../assets/srm-proc-step-3-fix-the-root-cause.svg)
-
-Resolve the underlying issue (fix the network mapping, fix the script, etc.) before resuming or retrying.
-
-### Step 4 — Resume or Restart the Plan
-
-![Step 4 — Resume or Restart the Plan](../../../../../assets/srm-proc-step-4-resume-or-restart-the-plan.svg)
-
-Once the root cause is resolved:
-
-- **Resume from failure point**: SRM → running plan → **Resume** — SRM retries the failed step and continues from where it stopped (only available if the plan is still in a "paused" state)
-- **Re-run from beginning**: if too much time has passed or the plan state is inconsistent, cancel the current run → start a fresh recovery plan run
-
-After any mid-plan failure during a real DR event, document what happened in the incident record and update the recovery plan's custom steps to prevent recurrence.
+See Broadcom's guide to [custom step failures](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/configuring-a-recovery-plan/creating-custom-recovery-steps/how-srm-handles-custom-recovery-steps.html).
 
 ---
 

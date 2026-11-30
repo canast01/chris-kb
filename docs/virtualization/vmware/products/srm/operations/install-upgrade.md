@@ -109,17 +109,12 @@ Get-Service "VMware vCenter Site Recovery Manager"
 
 ## Post-Install Verification
 
-```powershell
-# Connect to SRM via PowerCLI
-$srm = Connect-SrmServer -SrmServerAddress srm-protected.example.local
-$plans = $srm.ExtensionData.Recovery.ListPlans()
-Write-Host "Recovery Plans found: $($plans.Count)"
+!!! danger "Don't run the old pre-check"
+    It tried to **start every recovery plan** with a mode that wasn't verified.
 
-# Run a pre-check on each Recovery Plan
-foreach ($plan in $plans) {
-    $srm.ExtensionData.Recovery.Start($plan.MoRef, "PRECHECK_ONLY")
-}
-```
+In the Site Recovery interface, check the site pair, protection groups and recovery plans.
+Don't start a plan just to check the installation. If you need to test one, follow the
+[safe test steps](procedures.md#safe-recovery-test).
 
 ## Version Compatibility
 

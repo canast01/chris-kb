@@ -2,108 +2,35 @@
 tags:
   - srm
   - backup-dr
-description: "Top-10 SRM commands for protection groups, recovery plans, test failover, and failover operations via PowerCLI and REST API."
+description: "SRM quick reference: where to test, clean up and run recovery plans safely. It has no commands that start plans."
 ---
 # SRM Cheat Sheet
 
-*Applies to: All products*
+*Applies to: Protection and Recovery 9.1. Menu names can differ in other SRM versions*
 
 <div class="kb-summary">
-Top-10 SRM commands for protection groups, recovery plans, test failover, and failover operations via PowerCLI and REST API.
+Where to test, clean up and run recovery plans safely. It has no commands that start plans.
 </div>
 ![SRM Cheat Sheet](../../assets/reference-cheat-sheets-srm.svg)
 
-## PowerCLI
+!!! danger "Don't use the old commands from this page"
+    The old block tried a **test, cleanup, real migration and reprotect in one go**. The
+    commands weren't verified. Remove any saved copies and pause jobs that use them, but
+    **don't stop one that's already running**.
 
-```powershell
-Import-Module VMware.VimAutomation.Srm
-$srm = Connect-SrmServer -Server srm.lab.local -User admin -Password VMware1!
+## Recovery plan actions
 
-# Protection groups
-$pg = $srm.ExtensionData.Protection.ListProtectionGroups()
-$pg | Select Name, State, ProtectionState                                  # group list + state
+Use the Site Recovery interface, and check the plan name and action on every screen.
 
-# Recovery plans
-$rp = $srm.ExtensionData.Recovery.ListPlans()
-$rp | Select Name, State                                                   # plan list + state
+| Action | What it does |
+|---|---|
+| **Test** | Tests the plan. **Custom steps can still change production**. Follow the [safe test steps](../../virtualization/vmware/products/srm/operations/procedures.md#safe-recovery-test) |
+| **Cleanup** | Cleans up after a test. It must succeed before another test or a real recovery |
+| **Run** | **Starts a real recovery.** Get approval first |
+| **Reprotect** | Reverses protection after a recovery. Check [Broadcom's requirements](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/reprotecting-virtual-machines-after-a-recovery/preconditions-for-performing-reprotection.html) first |
 
-# Test failover
-$plan = ($rp | Where { $_.Name -eq "MyPlan" }).MoRef
-$srm.ExtensionData.Recovery.Start($plan, @{RunMode="test"})               # start test
+See Broadcom's guides to [testing a plan](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/creating-testing-and-running-recovery-plans/testing-a-recovery-plan.html) and [running a plan](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/creating-testing-and-running-recovery-plans/performing-a-planned-migration-or-disaster-recovery-by-running-a-recovery-plan.html).
 
-# Cleanup test failover
-$srm.ExtensionData.Recovery.Start($plan, @{RunMode="cleanupTest"})        # cleanup
-
-# Real failover (planned migration)
-$srm.ExtensionData.Recovery.Start($plan, @{RunMode="migration"})          # planned failover
-
-# Reprotect
-$srm.ExtensionData.Recovery.Reprotect($plan)                              # reverse protection
-```
-
-## REST API
-
-```bash
-BASE="https://srm/api"
-AUTH="-u admin:VMware1!"
-
-curl -sk $AUTH $BASE/pairing | python3 -m json.tool                        # site pairing info
-curl -sk $AUTH $BASE/plans | python3 -m json.tool                          # all recovery plans
-curl -sk $AUTH $BASE/plans/<id>/history | python3 -m json.tool             # plan run history
-```
-
-
-```text title="Expected output"
-{
-  "pairing": {
-    "site_id": "site-1a2b3c4d",
-    "site_name": "Production-DC",
-    "paired_site_id": "site-5e6f7g8h",
-    "paired_site_name": "DR-DC",
-    "pairing_status": "PAIRED",
-    "last_sync": "2024-01-15T14:32:18Z"
-  }
-}
-{
-  "plans": [
-    {
-      "id": "plan-001",
-      "name": "Critical-Apps",
-      "status": "READY",
-      "last_run": "2024-01-14T09:15:00Z"
-    },
-    {
-      "id": "plan-002",
-      "name": "Database-Tier",
-      "status": "READY",
-      "last_run": "2024-01-13T22:45:00Z"
-    }
-  ]
-}
-{
-  "history": [
-    {
-      "run_id": "run-20240115-001",
-      "timestamp": "2024-01-15T14:32:18Z",
-      "status": "SUCCESS",
-      "duration_seconds": 1847
-    },
-    {
-      "run_id": "run-20240114-001",
-      "timestamp": "2024-01-14T09:15:00Z",
-      "status": "SUCCESS",
-      "duration_seconds": 2103
-    }
-  ]
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification (already present in example, but ensure it's not removed). |
-    | `curl: (7) Failed to connect to srm: Name or service not known` | Verify the SRM hostname/IP in the BASE variable and ensure network connectivity to the SRM appliance. |
-    | `jq: parse error: Invalid JSON` | Ensure the API endpoint is correct and the SRM service is running; check response with `curl -sk $AUTH $BASE/pairing` without piping to json.tool first. |
 ## See also
 
 - [SRM Operations](../../../virtualization/vmware/products/srm/operations/procedures/)

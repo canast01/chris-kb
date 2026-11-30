@@ -338,37 +338,16 @@ Site Recovery → Recovery Plans → New Recovery Plan
 
 ### Run Test Failover
 
-```text
-Site Recovery → Recovery Plans → RP-AppTier-Failover → Test
-  Confirm: production VMs remain running during test
-  SRM creates snapshot of replicated datastores at recovery site
-  VMs power on in isolated bubble network (PG-DR-Test-Bubble)
-  IP customisation applies recovery-site IPs
-  Record start time → measure per-priority-group boot time
-```
-
-```powershell
-# Monitor test via PowerCLI
-$srm = Connect-SrmServer -SrmServerAddress srm-protected.example.local
-$plan = $srm.ExtensionData.Recovery.ListPlans() |
-    Where-Object { $_.Name -eq "RP-AppTier-Failover" }
-$srm.ExtensionData.Recovery.GetHistory($plan.MoRef) |
-    Select-Object StartTime, EndTime, ResultState, Error
-```
+Follow the [safe test steps](../operations/procedures.md#safe-recovery-test). Check **every custom step** first, because it could
+change production during a test. Record the start time and how long each group takes.
 
 ### Verify Recovery Plan Test Results
 
-```powershell
-# Run a pre-check only (no actual power-on) at any time
-$srm.ExtensionData.Recovery.Start($plan.MoRef, "PRECHECK_ONLY")
+!!! danger "Don't run the old pre-check"
+    It tried to **start the recovery plan** with a mode that wasn't verified.
 
-# Check plan history for last test outcome
-$history = $srm.ExtensionData.Recovery.GetHistory($plan.MoRef)
-$history | Select-Object StartTime, ResultState
-# Expected: ResultState = Success (or Warning with acceptable warnings)
-```
-
-Measure RTO from test records: time from plan start to last VM in Priority 3 booted. Document against agreed RTO target.
+Check every step and warning in the plan's history. Compare the test time with your RTO,
+but remember that a real recovery can take longer.
 
 ### Test Cleanup
 
@@ -390,7 +369,7 @@ Site Recovery → Recovery Plans → RP-AppTier-Failover → Cleanup
 | VM protection status | Protection Groups → [PG] | All VMs: Protected |
 | Placeholder VMs | Recovery site vCenter inventory | Present for all protected VMs |
 | Replication health | vSphere Replication or array console | No lag > RPO target |
-| Recovery plan pre-check | `Recovery.Start(plan, "PRECHECK_ONLY")` | No critical errors |
+| Custom steps | Recovery plan and VM recovery settings | Every step is safe to run during a test |
 | Test failover | Recovery Plan → Test | ResultState: Success |
 | RTO measurement | Recovery Plan history | Within agreed RTO target |
 | Test cleanup | Recovery Plan → Cleanup | Plan back to Ready state |
@@ -508,7 +487,7 @@ Mappings define how protected-site objects translate to recovery-site equivalent
 
 1. SRM UI (protected site) → **Configure → Network Mappings → Add Mapping**.
 2. Map each production port group to the corresponding DR port group at the recovery site.
-3. Add a **Test Network** mapping: each production port group → isolated bubble network (used during test runs only — prevents test VMs from reaching production).
+3. Add a **Test Network** mapping: each production port group → isolated bubble network (used during tests; make sure it can't reach production).
 
 **Resource Mappings:**
 
@@ -556,8 +535,7 @@ A recovery plan defines the ordered sequence of steps to recover a set of protec
    - **Priority 3:** non-critical workloads
    - Within each priority, set per-VM startup delay and IP customisation if performing real failover (not required for test)
 5. Add custom recovery steps as needed:
-   - Pre-power-on scripts (e.g., mount NFS exports, update DNS)
-   - Post-power-on scripts (e.g., notify monitoring, send alert)
+   - These can change production **even during a test**. Check the [custom step rules](../operations/procedures.md#add-custom-steps-to-a-recovery-plan) first
 6. Configure IP property mappings if VMs need different IPs at the recovery site (SRM → **Configure → IP Address Mappings**).
 7. Click **Finish** → SRM validates the plan.
 8. Resolve all validation errors before proceeding. Warnings should be reviewed but do not block testing.
@@ -566,20 +544,8 @@ A recovery plan defines the ordered sequence of steps to recover a set of protec
 
 ## Test the Recovery Plan
 
-Testing runs recovery in an isolated bubble network and is non-disruptive to production. It is the only way to confirm the plan works.
-
-1. SRM UI → **Recovery Plans** → select the plan.
-2. Click **Test** → confirm the test network mappings are in place → **Next → Finish**.
-3. Monitor execution in the **Steps** panel:
-   - Storage: test snapshots created from replicated data
-   - VMs: powered on at recovery site on isolated test networks
-   - Custom steps: scripts execute in configured order
-4. Verify each VM powers on and the OS boots correctly:
-   - Check vCenter at recovery site → confirm VMs visible in test state
-   - RDP or SSH into test VMs if accessible from the isolated network to verify application health
-5. Review the SRM test report: **Recovery Plans → History → view last run** — check for step failures or warnings.
-6. Click **Cleanup** when testing is complete — SRM powers off test VMs, removes test snapshots, and resets protection group state to **Protected**.
-7. Document the test result: date, plan name, steps executed, any failures and resolution, tester sign-off.
+Follow the [safe test steps](../operations/procedures.md#safe-recovery-test). **A test can still change production** through custom
+steps, so check them all first.
 
 Regular testing cadence recommendation: full test every 90 days, partial validation monthly.
 

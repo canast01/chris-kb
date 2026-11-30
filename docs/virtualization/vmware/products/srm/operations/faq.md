@@ -49,10 +49,10 @@ A: Review recovery plan step timing in the SRM recovery history. Long times are 
 ## Backup and Recovery
 
 **Q: How often should I test SRM recovery plans?**
-A: Test failover quarterly minimum. Use SRM's 'Test' mode — it creates isolated snapshots and does not affect production. Document test results and resolve any errors before the next test. Full planned failover test annually.
+A: Test failover quarterly minimum. Follow the [safe test steps](procedures.md#safe-recovery-test), because **custom steps can change production during a test**. Document test results and resolve any errors before the next test. Full planned failover test annually.
 
 **Q: What is the difference between Test Failover, Planned Failover, and Disaster Recovery failover in SRM?**
-A: Test: isolated test (production unaffected). Planned Failover: orderly migration to recovery site (both sites available). Disaster Recovery: emergency failover when protected site is unavailable. Only DR failover is one-way without automatic failback.
+A: Test: leaves the protected VMs running, but **custom steps can still change production**. Planned Failover: orderly migration to recovery site (both sites available). Disaster Recovery: emergency failover when protected site is unavailable. Only DR failover is one-way without automatic failback.
 
 ## See Also
 

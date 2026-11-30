@@ -251,14 +251,11 @@ Recovery Point Objective: 5 minutes
 
 ![Recovery Plan Pre-Check](../../../../../assets/virtualization-vmware-srm-hc-recovery-plan-pre-check.svg)
 
-Run the built-in pre-check before any recovery:
+!!! danger "Don't open Test or Run to check a plan"
+    Those actions are used to **start a test or a real recovery**.
 
-```text
-Site Recovery → Recovery Plans → [plan] → Test or Recover
-  Step 1: Run validation checks (pre-check)
-  Verify: no errors before proceeding
-  Common warnings: network mapping not set, no IP customization defined
-```
+Open the plan to view its status, steps and warnings, **without starting it**. Check its
+protection groups, mappings and custom steps too.
 
 ---
 
@@ -301,7 +298,8 @@ notAfter=Mar 22 14:10:12 2025 GMT
 
 ![Monthly Test Recovery Verification](../../../../../assets/virtualization-vmware-srm-hc-monthly-test-recovery-verification.svg)
 
-Run a test failover monthly on at least one non-critical Recovery Plan:
+Test at least one non-critical recovery plan each month. **Check every custom step first**,
+because it could change production. Follow the [safe test steps](procedures.md#safe-recovery-test).
 
 ```yaml
 Site Recovery → Recovery Plans → [test-plan] → Test

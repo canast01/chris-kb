@@ -98,7 +98,7 @@ Regular testing is the only way to confirm recovery plans actually work. Documen
 
 | Test Type | Minimum Frequency | Documentation |
 |---|---|---|
-| Recovery plan test (non-disruptive) | Quarterly | Change record + test report |
+| Recovery plan test (check custom steps first) | Quarterly | Change record + test report |
 | Live failover drill (maintenance window) | Annually | Post-incident review document |
 | Failback validation after drill | After each live drill | Separate change record |
 

@@ -45,7 +45,7 @@ S4 -> S5
 - [Deploy](../deploy/) — SRM appliance deployment at protected and recovery sites, site pairing sequence, vSphere Replication appliance (VRA) deployment, and storage mapping configuration
 - [Install & Upgrade](../operations/install-upgrade/) — SRM upgrade order (recovery site first), VRA upgrade, SRA update, and post-upgrade recovery plan validation
 
-**Why second**: Site pairing and replication must be validated with a non-disruptive test recovery before the environment can be considered DR-ready; deploying without a completed test leaves recovery confidence unverified.
+**Why second**: Site pairing and replication must be checked with a [safe recovery test](../operations/procedures.md#safe-recovery-test) before the environment can be considered DR-ready; deploying without a completed test leaves recovery confidence unverified.
 
 ---
 

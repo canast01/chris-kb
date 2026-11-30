@@ -67,7 +67,7 @@ D1: "D1" {shape: rectangle}
 R1: "Check Bandwidth · ESXi CPU · Storage I/O\n→ Protection Group Shows Error" {shape: rectangle}
 R2: "Re-discover Devices via Array Pairs\n→ Protection Group Shows Error" {shape: rectangle}
 D2: "D2" {shape: rectangle}
-R3: "Approve or Skip Pending Step\n→ Recovery Plan Stuck in Running" {shape: rectangle}
+R3: "Read the Prompt · Get Approval\n→ Recovery Plan Stuck in Running" {shape: rectangle}
 R4: "Check Recovery Site Resources · Script Exit Code\n→ Recovery Plan Stuck in Running" {shape: rectangle}
 R5: "Check Network Mapping · Placeholder VM\n→ Test Failover: VMs Fail to Power On" {shape: rectangle}
 R6: "Renew Cert · Re-enter Credentials · Check Port 9086\n→ Site Pair Shows Error" {shape: rectangle}
@@ -106,23 +106,18 @@ B6 -> R8
 
 **Symptoms:** Recovery Plan is running but no progress for >10 minutes; one step shows in-progress indefinitely
 
-1. **Manual step timeout**: Recovery Plan has a manual approval step that no one has approved
-   ```text
-   Site Recovery → Recovery Plans → [plan] → [current run] → Steps
-   Find the step waiting for input → click to complete/skip
-   ```
+**Find out whether this is a test or a real recovery.** Don't cancel it just because it
+seems slow. Canceling can leave it half-finished.
 
-2. **VM power-on timeout**: VM at recovery site taking too long to power on (resource contention)
-   ```text
-   vCenter (Recovery) → Recent Tasks → look for power-on task on the stuck VM
-   Check ESXi host resources at recovery site
-   ```
+1. Check for a **message prompt**. The plan waits until someone answers it. Read the
+   instructions and get the right approval before you respond.
+2. Check the current step, its timeout, and recent tasks at **both sites**.
+3. Check which VM copies are running at **both sites**.
+4. Don't rerun a script by hand, because it could repeat a live change.
+5. For a real recovery, or if anything is unclear, contact your incident lead and Broadcom
+   Support **before** you cancel, rerun, clean up or reprotect anything.
 
-3. **Force cancel if stuck >30 minutes**:
-   ```text
-   Site Recovery → Recovery Plans → [plan] → Cancel
-   Note: cancellation may leave partial state — check VMs manually
-   ```
+See Broadcom's guides to [recovery plan steps](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/configuring-a-recovery-plan/recovery-plan-steps.html) and [custom step failures](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/configuring-a-recovery-plan/creating-custom-recovery-steps/how-srm-handles-custom-recovery-steps.html).
 
 ---
 
@@ -268,14 +263,7 @@ Verifying site pairing is Connected...
 
 ## Recovery Plan Stuck `Running`
 
-```text
-Cause: Custom script step timed out, or a VM failed to power on
-```
-
-1. SRM → Recovery Plans → running plan → Steps tab — identify which step is stuck
-2. If a custom script step: check the script exit code in task details; a non-zero exit causes indefinite wait
-3. If a VM power-on step: check vCenter tasks for that VM — may have a configuration issue (missing network, snapshot)
-4. As a last resort (during actual DR): manually advance the plan past the stuck step using "Force Next Step"
+Follow the steps in [Recovery Plan Stuck in "Running"](#recovery-plan-stuck-in-running).
 
 ## Site Pair Shows `Error`
 

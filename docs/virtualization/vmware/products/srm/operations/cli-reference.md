@@ -3,12 +3,12 @@ tags:
   - operations
   - srm
   - vmware
-description: "CLI Reference reference covering SRM REST API — Recovery Plans, PowerCLI for SRM, Get Protected VM List, Get Recovery Plan History, Disconnect SRM Session."
+description: "Why this page has no SRM commands that start recovery plans, and where to test or run one safely."
 ---
 # SRM — CLI Reference
 
 <div class="kb-summary">
-CLI Reference reference covering SRM REST API — Recovery Plans, PowerCLI for SRM, Get Protected VM List, Get Recovery Plan History, Disconnect SRM Session.
+Why this page has no SRM commands that start recovery plans, and where to test or run one safely.
 
 *Applies to: SRM 8.x / 9.x*
 </div>
@@ -38,7 +38,6 @@ CLI Reference reference covering SRM REST API — Recovery Plans, PowerCLI for S
 │  Protection Group= logical grouping of VMs covered by a single replication consistency group          │
 │  Recovery Plan = automated DR runbook: power-off order, datastore failover, IP customization          │
 │  IP Customization= per-VM network settings applied at recovery site (different subnet/gateway)        │
-│  Test Failover = non-disruptive plan validation using snapshot; production unaffected                 │
 │  Planned Migration= graceful workload movement; VMs shutdown at protected, started at recovery        │
 │  Emergency Failover= disaster scenario; VMs powered on from latest available replica                  │
 │  Failback      = after recovery, re-protect VMs and migrate back to production site                   │
@@ -61,73 +60,18 @@ CLI Reference reference covering SRM REST API — Recovery Plans, PowerCLI for S
 
 ---
 
-## Test Failover
+## Recovery plan commands
 
-Test failover runs in an isolated network bubble and does not affect production. Always run a test before a real recovery.
+!!! danger "Don't use the old PowerCLI or REST commands"
+    The old test command **didn't choose Test mode**. Other commands could start or stop a
+    real recovery. None were verified, and some examples turned off certificate checks.
 
-```powershell
-## Start a test failover
-$plan = Get-SRMRecoveryPlan -Name <plan_name>
-$plan.RecoveryPlanService.Start($plan.MoRef, (New-Object VMware.VimAutomation.Srm.Types.V1.RecoveryPlanRecoveryMode))
+This page has no commands that start, stop or clean up a plan. Use the Site Recovery
+interface:
 
-## Check test status
-Get-SRMRecoveryPlan -Name <plan_name> | Select State, ActiveHistoryTask
+- **To test a plan:** follow the [safe test steps](procedures.md#safe-recovery-test)
+- **For a real recovery:** read [Run a Disaster Recovery](procedures.md#run-a-disaster-recovery-protected-site-down) and Broadcom's [guide to running a plan](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/creating-testing-and-running-recovery-plans/performing-a-planned-migration-or-disaster-recovery-by-running-a-recovery-plan.html)
 
-## Clean up (remove test snapshot, restore network)
-$plan.RecoveryPlanService.Cancel($plan.MoRef)
-```
-
----
-
-## Recovery (Planned Migration / Failover)
-
-Real recovery — run only during a DR event or planned migration.
-
-```powershell
-## Execute planned migration (graceful, bidirectional)
-Start-SRMRecoveryPlan -RecoveryPlan (Get-SRMRecoveryPlan -Name <plan_name>) -RecoveryMode Planned
-
-## Execute emergency failover (one-way, no replication cleanup)
-Start-SRMRecoveryPlan -RecoveryPlan (Get-SRMRecoveryPlan -Name <plan_name>) -RecoveryMode Failover
-
-## Stop an in-progress plan
-Stop-SRMRecoveryPlan -RecoveryPlan (Get-SRMRecoveryPlan -Name <plan_name>)
-```
-
----
-
-## REST API
-
-SRM 8.3+ exposes a REST API at `https://<srm_fqdn>/api`.
-
-```bash
-## Authenticate
-curl -k -X POST https://<srm_fqdn>/api/sessions   -H "Content-Type: application/json"   -d '{"username":"administrator@vsphere.local","password":"<pass>"}'
-
-## List protection groups
-curl -k -X GET https://<srm_fqdn>/api/groups   -H "Authorization: <token>"
-
-## List recovery plans
-curl -k -X GET https://<srm_fqdn>/api/plans   -H "Authorization: <token>"
-
-## Trigger test failover
-curl -k -X POST "https://<srm_fqdn>/api/plans/<plan_id>/actions/test"   -H "Authorization: <token>"
-```
-
-
-```text title="Expected output"
-{"sessionId":"52a8f3c1-7e9a-4b2d-9c1f-8e6d5a4b3c2d","user":"administrator@vsphere.local"}
-[{"id":"pg-001","name":"Production-VMs","protectionStatus":"Protected","lastSyncTime":"2024-01-15T14:32:18Z"},{"id":"pg-002","name":"Database-Tier","protectionStatus":"Protected","lastSyncTime":"2024-01-15T14:28:45Z"},{"id":"pg-003","name":"Web-Tier","protectionStatus":"ProtectionError","lastSyncTime":"2024-01-15T13:55:22Z"}]
-[{"id":"plan-42","name":"DR-Failover-Primary","protectionGroups":["pg-001","pg-002"],"status":"Ready"},{"id":"plan-43","name":"DR-Failover-Secondary","protectionGroups":["pg-003"],"status":"Ready"},{"id":"plan-44","name":"Maintenance-Window","protectionGroups":["pg-001"],"status":"Suspended"}]
-{"taskId":"task-8847","status":"InProgress","action":"TestFailover","planId":"plan-42","startTime":"2024-01-15T15:47:22Z","estimatedTimeRemaining":180}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification, or import the SRM server's CA certificate into your system trust store. |
-    | `{"error":"Invalid token","code":401}` | Re-authenticate with the POST /api/sessions endpoint and use the returned sessionId in the Authorization header as `Authorization: <sessionId>`. |
-    | `{"error":"Plan not found","code":404}` | Verify the plan_id exists by listing all plans with GET /api/plans and confirm the ID matches exactly. |
 ---
 
 ## See also

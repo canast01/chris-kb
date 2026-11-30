@@ -68,7 +68,7 @@ SRM can execute commands before or after powering on a VM:
 
 ## Test Failover Workflow
 
-Test failover is non-disruptive: production VMs remain running. SRM powers on placeholder VMs in an isolated **bubble network**.
+A test leaves the protected VMs running, but **custom steps can still change production**. Follow the [safe test steps](../operations/procedures.md#safe-recovery-test). SRM powers on placeholder VMs in an isolated **bubble network**.
 
 ### Test Failover Steps
 
@@ -76,7 +76,7 @@ Test failover is non-disruptive: production VMs remain running. SRM powers on pl
 2. SRM creates a **snapshot** of the replicated datastore at recovery site (ABR: writable snapshot / VR: point-in-time copy).
 3. Placeholder VMs are reconfigured to use this test snapshot datastore (not the live replicated datastore).
 4. SRM connects each test VM to an **isolated test network** (port group with no uplink, or a dedicated VLAN).
-   - This prevents test VMs from impacting production by sending traffic on production networks.
+   - If you assign a test network, make sure it can't reach production.
 5. IP customization runs on the test VMs (they get recovery-site IPs but are isolated).
 6. VMs power on in priority order.
 7. Custom steps (pre/post power-on commands) execute as configured.
@@ -139,14 +139,14 @@ SRM_R -> Admin: Recovery report (RPO achieved)
 Used when the protected site is unavailable (power failure, network loss, site disaster).
 
 1. Operator initiates **Run** (Recovery) from the Recovery Plan.
-2. SRM assumes protected VMs are offline — no graceful shutdown.
+2. SRM **tries** to sync storage and shut down the protected VMs. If it can't shut them down, it **still starts their copies** at the recovery site, so both copies could be running.
 3. For ABR: SRA promotes replicated LUN to writable (may involve accepting a crash-consistent snapshot).
 4. For VR: VR appliance applies all received data up to the last sync point.
 5. VMs power on at recovery site.
 6. IP customization is applied.
 7. Recovery Plan history logs all steps with outcome.
 
-There is a **Force Recovery** option if SRM cannot reach the protected site SRM Server — this bypasses the normal handshake and proceeds unilaterally.
+**Forced recovery** is a separate option that must be enabled first. With array-based replication, it can lose recent changes. Follow the [disaster recovery steps](../operations/procedures.md#run-a-disaster-recovery-protected-site-down).
 
 ---
 

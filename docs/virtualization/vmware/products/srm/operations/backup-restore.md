@@ -18,68 +18,16 @@ Backup and Restore reference covering Backup Schedule Recommendation, SRM Config
 
 ## SRM Configuration Export
 
-The exported XML contains:
-- Site pairing information.
-- SRA configuration (array manager entries — credentials are encrypted and may not be re-importable directly).
-- General SRM settings.
+Broadcom says the 9.1 export includes **protection groups, recovery plans**, inventory
+mappings, placeholder datastores, advanced settings and array managers.
 
-Recovery Plans and Protection Groups are **not** in this export — they live in vCenter DB and are recovered with vCenter.
+1. Check the site pair is working, with SRM running at **both sites**.
+2. Open the site pair's **Summary**, then choose **Export/Import Protection and Recovery
+   Configuration → Export → Download**.
+3. Store the file securely, away from both SRM servers. Export again after each change.
 
-### Export via SRM REST API
+These are the 9.1 menu names. See [Broadcom's guide](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/overview/exporting-and-importing-site-recovery-manager-configuration-data.html).
 
-```bash
-# Authenticate to get session token
-SRM_TOKEN=$(curl -sk -X POST \
-  "https://srm-appliance.example.com/api/session" \
-  -H "Content-Type: application/json" \
-  -d '{"username":"administrator@vsphere.local","password":"VMware1!"}' | \
-  python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
-
-# List Recovery Plans (for documentation)
-curl -sk -X GET \
-  "https://srm-appliance.example.com/api/recovery-plans" \
-  -H "Authorization: Bearer $SRM_TOKEN" | python3 -m json.tool > \
-  /backup/srm/recovery-plans-$(date +%Y%m%d).json
-```
-
-
-```text title="Expected output"
-{
-  "recovery_plans": [
-    {
-      "id": "rp-001",
-      "name": "Production-Datacenter-Failover",
-      "description": "Primary production site failover plan",
-      "status": "Ready",
-      "last_tested": "2024-01-15T14:32:00Z",
-      "vms_protected": 47
-    },
-    {
-      "id": "rp-002",
-      "name": "Secondary-Apps-DR",
-      "description": "Secondary application tier disaster recovery",
-      "status": "Ready",
-      "last_tested": "2024-01-10T09:15:00Z",
-      "vms_protected": 12
-    },
-    {
-      "id": "rp-003",
-      "name": "Database-Cluster-Recovery",
-      "description": "Database cluster replication and failover",
-      "status": "Ready",
-      "last_tested": "2024-01-08T22:45:00Z",
-      "vms_protected": 8
-    }
-  ]
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification (already present in example, but verify certificate trust if needed). |
-    | `jq: command not found` or `python3: command not found` | Install python3 or use `jq` instead of python3 json parsing; verify `python3 -m json.tool` is available on the SRM appliance. |
-    | `{"error":"Invalid token","code":401}` | Verify SRM credentials are correct and the session endpoint is accessible; check that the token extraction succeeded by testing `echo $SRM_TOKEN` before using it in subsequent calls. |
 ---
 
 ## Before you begin
@@ -218,13 +166,13 @@ Backup is handled by your standard SQL Server backup policy — include the SRM 
 
 ### SRM Appliance (8.x+)
 
-The SRM appliance uses an embedded vPostgres database. All configuration is stored in vCenter's DB (for Recovery Plans/Protection Groups) and the appliance's local config. The appliance has no separate DB backup procedure — use snapshot + vCenter VCSA backup.
+The SRM appliance uses an embedded vPostgres database. Don't rely on a vCenter backup to restore recovery plans or protection groups. Export the configuration. The appliance has no separate DB backup procedure — use snapshot + vCenter VCSA backup.
 
 ---
 
 ## Protection Group Inventory Backup
 
-Protection Group definitions live in vCenter, but the list of protected VMs and their configuration should also be documented externally for use during recovery when vCenter may be unavailable.
+Keep a separate record of protected VMs and their configuration for use during recovery when vCenter may be unavailable.
 
 ```powershell
 # PowerCLI: Export all Protection Groups and their protected VMs
@@ -258,56 +206,21 @@ Write-Host "Exported $($output.Count) protected VM entries"
 
 ## Restore SRM After vCenter Restore
 
-When vCenter is restored from backup, SRM configuration (Recovery Plans, Protection Groups) is restored with it automatically — it lives in the vCenter database.
+!!! danger "Don't assume your plans will come back on their own"
+    The old claim that restoring vCenter or registering a new appliance brings back
+    protection groups and recovery plans **wasn't verified**. Don't remove an appliance or
+    its vCenter registration based on it.
 
-### Post-Restore Steps
+Contact Broadcom Support before you rebuild or re-pair SRM. Keep your latest export safe.
+To import it, Broadcom's 9.1 guide says:
 
-1. **Verify site pairing** — if vCenter was restored to a point before pairing, re-pair the sites.
-2. **Re-register SRA** — if SRM Server was also reinstalled, re-add Array Manager entries (credentials must be re-entered manually).
-3. **Verify placeholder VMs** — run a **Configure All** on each Protection Group to ensure placeholder VMs exist at recovery site.
-4. **Verify network mappings** — check that mappings are still valid (recovery site port groups may have changed).
-5. **Run a test failover** — confirm Recovery Plans execute correctly post-restore.
+- You need a **clean SRM installation**. Connect it to the same vCenter, or one with the
+  **same inventory**
+- If you use vSphere Replication, **import its configuration first**
+- If the export includes array managers, have their login details ready
 
-### SRM Appliance Re-Deploy and Re-Register
-
-If the SRM appliance itself must be re-deployed (not just restored):
-
-```bash
-# 1. Deploy new SRM OVA
-# 2. During setup wizard, register with vCenter
-# 3. If vCenter still has SRM extension from old appliance, unregister first:
-#    vCenter → Administration → Solutions → Client Plugins
-#    Remove old SRM plugin entries
-
-# 4. After new registration, re-pair sites:
-#    SRM UI → Site Recovery → New Site Pair
-
-# 5. SRM reads Protection Groups and Recovery Plans from vCenter DB automatically
-#    after pairing is established
-
-# 6. Re-add Array Managers (SRA credentials not recovered from vCenter backup)
-# 7. Scan arrays to re-discover replicated devices
-# 8. Run Configure All on all Protection Groups
-```
-
-### Verify Recovery After Restore
-
-```powershell
-# PowerCLI: Check Protection Group health post-restore
-$pgs = $srmApi.Protection.ListProtectionGroups()
-foreach ($pgRef in $pgs) {
-    $pg = $pgRef.GetInfo()
-    Write-Host "PG: $($pg.Name) | State: $($pg.State)"
-}
-
-# Check placeholder VMs exist
-$vms = $pgRef.ListProtectedVms()
-foreach ($vm in $vms) {
-    if ($vm.PeerState -ne "OK") {
-        Write-Warning "Placeholder issue for VM: $($vm.Vm.MoRef.Value) — PeerState: $($vm.PeerState)"
-    }
-}
-```
+See [Broadcom's import requirements](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/overview/exporting-and-importing-site-recovery-manager-configuration-data.html). Before you test a plan, follow the
+[safe test steps](procedures.md#safe-recovery-test).
 
 ---
 

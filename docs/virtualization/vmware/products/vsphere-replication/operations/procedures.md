@@ -122,10 +122,13 @@ not only vSphere Replication:
    really suspended during the test. Get approval for that too.
 3. Give the tester only the **Test** permission. It's separate from the permission to run
    a real recovery.
-4. Select the correct plan, then **Test**. Check the screen says it's a test before you
+4. Check **every custom step** in the plan and on each VM. These steps **can change
+   production during a test**, and Cleanup may not undo it. If a step could do that, or
+   you're not sure, **don't start the test**. See Broadcom's [custom steps guide](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/configuring-a-recovery-plan/creating-custom-recovery-steps.html).
+5. Select the correct plan, then **Test**. Check the screen says it's a test before you
    continue. **Don't use Run or vSphere Replication's Recover wizard.**
-5. Test the apps and data, and keep them away from production systems.
-6. Run **Cleanup** and make sure it succeeds **before** another test or real failover.
+6. Test the apps and data, and keep them away from production systems.
+7. Run **Cleanup** and make sure it succeeds **before** another test or real failover.
 
 Broadcom says replication continues during a test. See [Broadcom's guide to testing recovery plans](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/creating-testing-and-running-recovery-plans/testing-a-recovery-plan.html) and
 [test compared with a real recovery](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/creating-testing-and-running-recovery-plans/differences-between-testing-and-running-a-recovery-plan.html). If you don't have Site Recovery, use an approved test restore from a
