@@ -527,7 +527,7 @@ archive-tier-2     restore-user-01      750           89.2
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: User 'backup-user-03' already exists` | Choose a unique username or delete the existing user first with `ddboost user del backup-user-03`. |
+    | `Error: User 'backup-user-03' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: Invalid role 'admin' specified; role must be 'backup-operator'` | Replace the role parameter with `backup-operator` as DD Boost only supports this role for security. |
 **DD Boost user naming convention:** `ddboost-<backup-tool>` — e.g., `ddboost-veeam`, `ddboost-netbackup`. One user per backup application, never shared across tools.
 

@@ -340,7 +340,7 @@ nms-trap-v3             192.168.10.45     v3       svc-snmp-monitor
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: SNMP user 'svc-snmp-monitor' already exists` | Delete the existing user with `purefb snmp delete svc-snmp-monitor` before recreating it. |
+    | `Error: SNMP user 'svc-snmp-monitor' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: Invalid passphrase length (minimum 20 characters required)` | Ensure both auth-passphrase and privacy-passphrase are at least 20 characters long. |
     | `Error: Cannot reach host <nms_ip>: connection timeout` | Verify network connectivity to the NMS host and confirm the IP address is correct and reachable from the FlashBlade management network. |
 ---

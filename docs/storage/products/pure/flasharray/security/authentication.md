@@ -87,7 +87,7 @@ Admin account jsmith deleted successfully
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Admin account 'jsmith' already exists` | Use `pureadmin delete jsmith` first, or choose a different username. |
+    | `Error: Admin account 'jsmith' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: Invalid role 'readonly'. Valid roles are: system_admin, storage_admin, monitor, readonly` | Correct the role name in the `--role` parameter to match one of the valid options. |
     | `Error: Cannot delete system_admin account 'admin'` | Only local admin accounts can be deleted; the default system_admin account is protected. |
 **Default `pureuser` account:**

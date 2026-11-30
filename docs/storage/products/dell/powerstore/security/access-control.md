@@ -95,7 +95,7 @@ curl -k -X POST "https://<mgmt-ip>/api/rest/user/local" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `"error_code": 400, "message": "User 'svc-veeam' already exists"` | Check if the user exists with `curl -k -H "DELL-EMC-TOKEN: <token>" "https://<mgmt-ip>/api/rest/user/local?name=svc-veeam"` and delete it first if needed. |
+    | `"error_code": 400, "message": "User 'svc-veeam' already exists"` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `"error_code": 401, "message": "Invalid or expired token"` | Regenerate the DELL-EMC-TOKEN by authenticating with valid admin credentials using the login endpoint. |
     | `"error_code": 422, "message": "Invalid role_name 'StorageOperator'"` | Verify the exact role name matches your PowerStore version (use `curl -k -H "DELL-EMC-TOKEN: <token>" "https://<mgmt-ip>/api/rest/role"` to list available roles). |
 ## User Account Management

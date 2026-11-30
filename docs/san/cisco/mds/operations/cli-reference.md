@@ -1080,7 +1080,7 @@ read-only                 Read Only Access
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: User already exists` | Choose a different username or delete the existing user with `no username <user>` first. |
+    | `Error: User already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: Invalid role specified` | Verify the role name exists by running `show role` and use the exact role name from the output. |
     | `Error: Password does not meet complexity requirements` | Ensure the password is at least 8 characters and includes uppercase, lowercase, numbers, and special characters. |
 ```bash
@@ -1183,7 +1183,7 @@ SNMP communities:
     | Error | Fix |
     |---|---|
     | `% Invalid command` | Replace angle brackets with actual values: `snmp-server user netmon_user netmon_group v3 auth sha MyAuthPass123 priv aes 128 MyPrivPass456`. |
-    | `% Error: User already exists` | Choose a unique username or delete the existing user first with `no snmp-server user <user>`. |
+    | `% Error: User already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
 ## Before you begin
 
 - **Access:** Storage admin credentials (cluster admin or equivalent)

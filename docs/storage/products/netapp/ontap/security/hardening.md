@@ -727,7 +727,7 @@ cluster1::> security login publickey create \
     |---|---|
     | `Error: "monitoring-ro" already exists.` | Drop the existing role with `security login role delete -role monitoring-ro -cmddirname DEFAULT` before recreating it, or use a different role name. |
     | `Error: Invalid vserver name "<cluster-name>"` | Replace `<cluster-name>` with the actual cluster name (e.g., `cluster1`) or omit the `-vserver` parameter to use the admin vserver. |
-    | `Error: User "svc-monitoring" already exists.` | Delete the existing user with `security login delete -user-or-group-name svc-monitoring -application ssh` before recreating it. |
+    | `Error: User "svc-monitoring" already exists.` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
 ### SnapCenter / Backup Role
 
 ```bash
@@ -775,7 +775,7 @@ Please confirm the password:
     |---|---|
     | `Role "backup-role" already exists.` | Delete the existing role with `security login role delete -role backup-role` before recreating it. |
     | `"<cluster-name>" is not a valid vserver name.` | Replace `<cluster-name>` with the actual cluster name (e.g., `cluster1`) or use `-vserver *` for cluster-scoped access. |
-    | `User "svc-snapcenter" already exists.` | Use `security login delete -user-or-group-name svc-snapcenter -application http` to remove the existing user first, or choose a different username. |
+    | `User "svc-snapcenter" already exists.` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
 ---
 
 ## Compliance Mode and Audit Readiness

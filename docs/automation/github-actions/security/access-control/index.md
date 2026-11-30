@@ -116,7 +116,7 @@ Output varies; see https://docs.github.com/en/actions/reference/runners/self-hos
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `useradd: user 'github-runner' already exists` | Check existing users with `getent passwd github-runner` and either remove the user with `userdel -r github-runner` or skip user creation if already present. |
+    | `useradd: user 'github-runner' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `./config.sh: command not found` | Ensure you are in the GitHub Actions runner directory (typically `/opt/actions-runner` or similar) where `config.sh` is located, or provide the full path to the script. |
 ```bash
 ## Enable secret scanning and push protection via API

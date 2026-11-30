@@ -35,7 +35,7 @@ audit-admin             audit-admin           active
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: User <username> already exists` | Choose a different username or delete the existing user with `user remove <username>` first. |
+    | `Error: User <username> already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: Role backup-operator not found` | Verify the role name is correct; use `authentication roles show` to list available roles. |
     | `Error: LDAP group <ldap-group-name> not found or not configured` | Ensure LDAP authentication is configured and the group exists in your directory with `authentication show`. |
 ## Before you begin

@@ -603,7 +603,7 @@ Group 'monitoring-group' view:
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: User 'backupadmin' already exists` | Use `isi auth users modify` instead of `create`, or delete the existing user first with `isi auth users delete backupadmin`. |
+    | `Error: User 'backupadmin' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: Invalid zone 'ProdZone': zone not found` | Verify the zone name exists by running `isi zones list` and use the correct zone name. |
     | `Error: User 'backupadmin' is not found` | Ensure the user was created successfully and check spelling; list all users with `isi auth users list` to confirm. |
 ### Local Account Security Practices

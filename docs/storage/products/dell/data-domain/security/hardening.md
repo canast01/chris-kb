@@ -259,7 +259,7 @@ SNMP access restricted to: 192.168.45.12
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: User 'monitoring_user' already exists` | Delete the existing user with `snmp remove user <username>` before recreating it. |
+    | `Error: User 'monitoring_user' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: Invalid IP address '<monitor-server-ip>'` | Verify the IP address format is valid (e.g., 192.168.45.12) and rerun the command. |
     | `Error: Trap destination already exists for host <monitor-host>` | Use `snmp remove trapdest <monitor-host>` to delete the duplicate before adding a new one. |
 Disable SNMP entirely if the monitoring platform supports REST API polling instead:

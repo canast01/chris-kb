@@ -314,7 +314,7 @@ User 'backup_user' successfully assigned to storage unit 'prod-tier1'
     | Error | Fix |
     |---|---|
     | `ddboost: command not found` | Ensure the DDBoost CLI package is installed and the PATH includes the DDBoost binary directory (typically `/opt/ddboost/bin`). |
-    | `Error: User 'backup_user' already exists` | Choose a different username or use `ddboost user del <username>` to remove the existing user first. |
+    | `Error: User 'backup_user' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: Storage unit 'prod-tier1' not found` | Verify the storage unit name exists by running `ddboost storage list` and use the correct name. |
 ```bash
 # DDBoost throughput statistics

@@ -341,5 +341,5 @@ FAILED	ProductPatch	req-2024-01-12-065	2024-01-12T08:19:51.012Z
 
 - **Alarms cleared:** Home → Alarms — the triggering alarm is no longer active
 - **Event log:** confirm no new related error events in the last 5 minutes
-- **Functional test:** perform the action that was failing (connect, vMotion, storage I/O) — confirm it succeeds
+- **Safe check:** check the status without changing anything. Don't repeat a recovery, failover, deletion or other live change just to prove the fix worked
 - **Monitor:** leave the vSphere Client open for 10 minutes and confirm the issue does not recur

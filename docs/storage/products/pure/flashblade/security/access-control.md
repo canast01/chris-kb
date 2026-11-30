@@ -75,7 +75,7 @@ security-team        org_admin         cn=security-team,ou=groups,dc=corp,dc=loc
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: User 'svc-veeam' already exists` | Check existing users with `purefb admin list` and use a unique name or delete the existing user first. |
+    | `Error: User 'svc-veeam' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: Invalid role 'storage_adm'. Valid roles are: system_admin, org_admin, storage_admin, readonly` | Correct the role name spelling in the `--role` parameter. |
     | `Error: LDAP/AD not configured` | Configure directory services with `purefb directoryservice create` before attempting to list group mappings. |
 ---
@@ -206,8 +206,8 @@ a9b8c7d6e5f4g3h2i1j0         admin                             default         2
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: object store account 'ml-platform' already exists` | Use `purefb object-store-account list` to verify the account name is unique, or delete the existing account first with `purefb object-store-account delete --name ml-platform`. |
-    | `Error: user 'svc-training-pipeline' already exists in account 'ml-platform'` | Verify the username with `purefb object-store-user list --account ml-platform` and use a different name or delete the existing user. |
+    | `Error: object store account 'ml-platform' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
+    | `Error: user 'svc-training-pipeline' already exists in account 'ml-platform'` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: failed to connect to FlashBlade management interface` | Ensure the FlashBlade array is reachable and you are authenticated with `purefb login` or check your `PUREFB_HOST` and `PUREFB_API_TOKEN` environment variables. |
 ### Rotate an S3 Access Key
 

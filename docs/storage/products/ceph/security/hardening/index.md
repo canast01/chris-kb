@@ -204,7 +204,7 @@ User [monitoring] created.
     |---|---|
     | `Error EINVAL: invalid password` | Ensure the password meets complexity requirements (minimum 8 characters, uppercase, lowercase, number, and special character). |
     | `Error ENOENT: /etc/ceph/dashboard.crt: No such file or directory` | Verify the certificate file path is correct and readable by the ceph-mgr process. |
-    | `Error: User [monitoring] already exists` | Delete the existing user with `ceph dashboard ac-user-delete monitoring` before recreating it. |
+    | `Error: User [monitoring] already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
 ## Disable Unnecessary MGR Modules
 
 ```bash

@@ -94,7 +94,7 @@ security login create -user-or-group-name svc-monitor -application ssh -authenti
     |---|---|
     | `Error: "monitor-role" already exists.` | Delete the existing role first with `security login role delete -role monitor-role` or use a different role name. |
     | `Error: Command directory "snapmirror show" not found.` | Verify the exact command directory name using `security login role show -role admin` and use the correct command path (e.g., `snapmirror` instead of `snapmirror show`). |
-    | `Error: User "svc-monitor" already exists.` | Remove the existing user with `security login delete -user-or-group-name svc-monitor -application ssh` before recreating it. |
+    | `Error: User "svc-monitor" already exists.` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
 ## User Login Management
 
 ```bash

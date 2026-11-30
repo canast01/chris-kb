@@ -180,7 +180,7 @@ API token revoked. Account svc-old retained for audit purposes.
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Account svc-monitoring already exists` | Delete the existing account with `pureadmin delete svc-monitoring` or use a different service account name. |
+    | `Error: Account svc-monitoring already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: Invalid role 'storage_admin' for this array version` | Verify the role name with `pureadmin list --roles` and use the correct role identifier for your FlashArray OS version. |
     | `Error: API token creation failed: Account has no active session` | Ensure the account was created successfully before attempting to generate a token, or re-run the account creation command. |
 **Token access matrix:**
@@ -390,7 +390,7 @@ Created SNMP trap destination: nms-trap
     |---|---|
     | `Error: Invalid auth passphrase length. Minimum 8 characters required.` | Ensure both auth and privacy passphrases are at least 8 characters long. |
     | `Error: Host unreachable: 192.168.45.120` | Verify the trap receiver IP is correct and reachable from the array management network. |
-    | `Error: SNMPv3 user 'monitoring-user' already exists` | Use `puresnmp delete monitoring-user` to remove the existing user before recreating it. |
+    | `Error: SNMPv3 user 'monitoring-user' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
 SNMPv3 is read-only by design on FlashArray — it cannot be used to make configuration changes.
 
 ---

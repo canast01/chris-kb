@@ -4,66 +4,68 @@ tags:
   - srm
   - vmware
   - known-issues
-description: "Catalog of known SRM bugs, error codes, and workarounds covering protection groups, recovery plans, and vSphere Replication integration."
+description: "Known SRM problems from the Broadcom 9.0 guide, with what to check before you change anything."
 ---
 # VMware Site Recovery Manager — Known Issues and Error Codes
 
 <div class="kb-summary">
-Catalog of known SRM bugs, error codes, and workarounds covering protection groups, recovery plans, and vSphere Replication integration.
+Known Site Recovery Manager (SRM) problems from Broadcom's 9.0 guide, and what to check before you change anything.
 
-*Applies to: SRM 8.x / 9.x*
+*Applies to: VMware Live Site Recovery 9.0 (formerly SRM). Check the guide for your version.*
 </div>
-![VMware Site Recovery Manager — Known Issues and Error Codes](../../../../../assets/virtualization-vmware-srm-troubleshooting-known-issues.svg)
-
-
-
-
 
 ```d2
 direction: down
 
-symptom: Identify Symptom {shape: diamond}
-recovery_plan_failures: "Recovery Plan Failures" {shape: rectangle}
-vsphere_replication_integration: "vSphere Replication Integration" {shape: rectangle}
-site_pairing: "Site Pairing" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+s1: "Test or real recovery?" {shape: rectangle}
+s2: "Check VM copies at both sites" {shape: rectangle}
+s3: "Save the exact error" {shape: rectangle}
+s4: "Get approval" {shape: rectangle}
+s5: "Follow the fix for your version" {shape: rectangle}
 
-symptom -> recovery_plan_failures: investigate
-symptom -> vsphere_replication_integration: investigate
-symptom -> site_pairing: investigate
-recovery_plan_failures -> resolution
-vsphere_replication_integration -> resolution
-site_pairing -> resolution
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
 ```
 
 ## Before you begin
 
-- SRM error codes appear in `Recovery Plan History` → view steps; expand failed step for detail.
-- Collect `vmware-dr.log` from the SRM appliance for support escalation.
-- Most recovery plan failures trace to network mapping, datastore mapping, or placeholder VM issues — check these before assuming a bug.
+!!! danger "Never delete a disk to clear an error"
+    It could be the **only good copy** of a VM. Find out which VM and replication use it,
+    and which copy has the right data. Contact Broadcom Support before you remove it.
 
-## Recovery Plan Failures
+1. Find out whether this is a **test or a real recovery**, and which VM copies are running
+   at **both sites**.
+2. Save the exact error, time, plan and step. Don't rerun, cancel or clean up anything yet.
+3. For a real recovery, contact your incident lead and Broadcom Support first. "Run it
+   again" in the guide **doesn't mean it's safe in your situation**. Get approval first.
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `Error: Cannot power on VM — network not found` | SRM 8.x | Network mapping not configured for recovery network | Configure network mappings in SRM → Mappings → Network Mappings | N/A |
-| Recovery plan stuck at `Waiting for storage systems to complete failover` | SRM 8.x | Array-based replication (ABR) storage provider unresponsive | Check storage provider health; retest storage provider in SRM UI | N/A |
-| `Placeholder VM not found` during recovery | SRM 8.x | Placeholder VM deleted or orphaned on recovery site vCenter | Re-synchronize protection group; placeholders are auto-recreated | N/A |
-| Reprotect fails: `Cannot replicate — disk already exists` | SRM 8.x | Residual VMDK from previous failover test not cleaned up | Delete residual disk from recovery datastore manually; retry reprotect | N/A |
+## Recovery and Reprotect
 
-## vSphere Replication Integration
-
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| vSphere Replication RPO alarm despite healthy sync | SRM 8.x | vSphere Replication lag metric includes quiesce time for large VMs | Tune RPO threshold; or disable quiescing for high-change VMs | N/A |
-| `VR appliance pairing failed — certificate mismatch` | SRM 8.x | VRMS certificates not trusted between sites | Resubmit VRMS certificate to vCenter trust on both sites | N/A |
-
-## Site Pairing
+These come from Broadcom's [Live Site Recovery 9.0 guide](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/live-recovery/live-recovery/live-site-recovery/vmware-live-site-recovery-installation-and-configuration.pdf). "Not listed" means its troubleshooting entry doesn't name
+the version.
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| Site pairing fails: `SSL certificate verification failed` | SRM 8.x | Remote SRM appliance certificate not trusted | Accept remote site certificate in SRM Site Pairing wizard | N/A |
-| `Lost connection to remote site` after network change | SRM 8.x | SRM inter-site port 9086 blocked after firewall change | Verify TCP 9086 open between both SRM appliances | N/A |
+| Reprotect shows `Operation timed out: 1080 seconds` | Not listed | Finding the storage devices takes too long, so the sync can't finish in time | Wait for both to finish. The guide then says to run a test. Use the [safe test steps](../operations/procedures.md#safe-recovery-test) | Not listed |
+| Reprotect says placeholders need repair | Not listed | A host may not be able to see the placeholder datastore | Fix the placeholder datastore, get approval, then run reprotect again | Not listed |
+| An encrypted VM won't power on | Not listed | Its key isn't available at the recovery site | Check the [encryption requirements](../security/encryption.md#encrypted-vms), then follow the guide's full steps. They remove the VM from the inventory and register it again, so get approval | Not listed |
+| Cleanup fails just after hosts leave maintenance mode following a restart | Not listed | Cleanup was tried within 10 minutes of restarting the recovery site hosts | Wait at least 10 minutes. Check the hosts and test VMs before you try again | Not listed |
+| Canceling a plan seems stuck | Not listed | Canceling waits for the sync to finish or time out. The default limit is 60 minutes | Waiting is one of the guide's options. The other pauses replication, so get approval and Support's advice first | Not listed |
+| IP changes fail during a test | Not listed | The recovery plan's name has special characters | Remove them from the plan name | Not listed |
+| A placeholder is left after its protection group **and** recovery plan are both deleted | Not listed | It can become orphaned and stop you creating a new group | Make sure **both** are gone and it really is a placeholder. Only then follow the guide's cleanup steps | Not listed |
+
+## Display Problems
+
+| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
+|---|---|---|---|---|
+| **Custom steps disappear from the list** | Not listed | This can happen after you edit a step in test view. **The steps still run** | Select the global refresh icon, then check every step **before** any test or recovery | Not listed |
+| Steps still show `Running` after the plan has finished | Not listed | The page shows an old status | Select the global refresh icon. Check the plan, tasks and VMs, because a step may really be running | Not listed |
+
+Check the release notes for your **exact version** too. This isn't a full list.
+
+---
 
 ## See also
 

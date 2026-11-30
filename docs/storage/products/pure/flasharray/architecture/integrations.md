@@ -31,7 +31,7 @@ API token: 02a8d4c1-7f3e-4a9b-8c2e-9b1f5e3a2c4d
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: User svc-monitoring already exists` | Delete the existing user with `pureadmin delete --role array_admin svc-monitoring` before recreating it. |
+    | `Error: User svc-monitoring already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: Invalid role specified` | Verify the role name is correct; use `pureadmin list --role` to see available roles on your array version. |
 **Common API calls:**
 

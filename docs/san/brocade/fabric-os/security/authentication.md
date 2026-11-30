@@ -188,7 +188,7 @@ Available Roles:
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: User 'testuser' already exists` | Choose a different username or delete the existing account first with `userconfig --delete testuser`. |
+    | `Error: User 'testuser' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: Invalid role 'invalid_role' specified` | Run `roleconfig --show` to list valid roles and use one of the available options. |
     | `Error: Password does not meet complexity requirements` | Ensure the password is at least 8 characters and includes uppercase, lowercase, numbers, and special characters. |
 ### Built-in Roles

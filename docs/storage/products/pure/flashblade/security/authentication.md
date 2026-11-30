@@ -127,7 +127,7 @@ Password: Tn@9kL#mP$vQ2wRx5yZ8aB1cD4eF7gH0j
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Admin user 'break-glass' already exists` | Delete the existing user with `purefb admin delete --name break-glass` before recreating it. |
+    | `Error: Admin user 'break-glass' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: Invalid role 'array_admin'. Valid roles are: array_admin, ops_admin, readonly` | Verify the role name matches exactly; use `purefb admin list-roles` to see available options. |
     | `Error: Connection refused to management IP` | Ensure the FlashBlade management interface is reachable and the CLI is authenticated with valid credentials via `purefb connect`. |
 ---

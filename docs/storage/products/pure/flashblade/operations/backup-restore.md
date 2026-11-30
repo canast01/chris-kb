@@ -480,7 +480,7 @@ Expires: never
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: User 'svc-veeam' already exists` | Delete the existing user with `purefb user delete --name svc-veeam` or use a different service account name. |
+    | `Error: User 'svc-veeam' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: Invalid role 'storage_admin'` | Verify the correct role name using `purefb user list --roles` and use an available role like `storage_admin` or `readonly`. |
     | `Error: API token creation failed — user not found` | Ensure the user creation command completed successfully before attempting to create the API token. |
 **Instant VM Recovery from FlashBlade snapshot:**
@@ -509,7 +509,7 @@ Token expires: Never
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: User 'svc-commvault' already exists` | Delete the existing user with `purefb user delete --name svc-commvault` before recreating it. |
+    | `Error: User 'svc-commvault' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: Invalid role 'storage_admin'` | Verify the correct role name with `purefb user list --roles` and use an available role like `storage_admin` or `readonly`. |
     | `Error: You do not have permission to perform this operation` | Ensure your FlashBlade admin account has user management privileges or contact your FlashBlade administrator. |
 In Commvault:

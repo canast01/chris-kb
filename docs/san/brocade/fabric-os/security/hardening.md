@@ -112,7 +112,7 @@ Current SNMP Configuration:
     |---|---|
     | `snmpconfig: command not found` | Verify you are logged into the Brocade switch's management interface (SSH/Telnet) and have administrative privileges. |
     | `Error: Community string 'public' not found` | Check the exact community string name using `snmpconfig --show snmpv1` before attempting deletion. |
-    | `Error: SNMPv3 user 'admin' already exists` | Use a different username or delete the existing user with `snmpconfig --delete snmpv3 -user admin` first. |
+    | `Error: SNMPv3 user 'admin' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
 ---
 
 ## Audit Logging

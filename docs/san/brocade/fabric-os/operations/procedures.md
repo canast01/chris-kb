@@ -820,7 +820,7 @@ User account operator deleted successfully.
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `userconfig: user already exists` | Choose a different username or delete the existing account first with `userconfig --delete <username>`. |
+    | `userconfig: user already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `passwd: user not found` | Verify the username exists by running `userconfig --show -a` and use the exact username from the list. |
     | `userconfig: insufficient privileges` | Ensure you are logged in as root or an admin-level account to modify user accounts. |
 Verify: `userconfig --show -a` should list the account with the correct role. Use `securityadmin` role for managing certificates and security policies only.

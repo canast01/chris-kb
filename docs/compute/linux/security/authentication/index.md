@@ -44,7 +44,7 @@ rjones 1004 /bin/bash
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `useradd: user 'svcaccount' already exists` | Check if the account exists with `id svcaccount` and use `userdel` to remove it first if needed. |
+    | `useradd: user 'svcaccount' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `usermod: user 'username' does not exist` | Verify the username exists with `getent passwd username` before attempting to modify it. |
     | `passwd: user 'username' is not a known user` | Ensure the user exists in `/etc/passwd` by running `useradd` first or checking the correct spelling. |
 ```bash

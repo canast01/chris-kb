@@ -127,7 +127,7 @@ modified: 2024-01-15T09:47:22.341829Z
     |---|---|
     | `Error: The provided token is invalid or expired` | Regenerate the AWX API token using `awx login` or create a new token in the AWX web UI under User Settings > Tokens. |
     | `Error: Failed to connect to https://awx.example.com` | Verify the AWX host is reachable and correct the `--conf.host` URL; check network connectivity and DNS resolution. |
-    | `Error: username already exists` | Choose a different username or delete the existing user with `awx users delete --username breakglass-admin` before recreating. |
+    | `Error: username already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
 ```bash
 echo "vault-password-here" > ~/.ansible_vault_pass
 chmod 600 ~/.ansible_vault_pass

@@ -548,7 +548,7 @@ Enter privacy protocol password again:
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: SNMP user "snmpv3monitor" already exists` | Delete the existing login with `security login delete -user-or-group-name snmpv3monitor -application snmp -authentication-method usm` before recreating it. |
+    | `Error: SNMP user "snmpv3monitor" already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: Invalid IP address <monitoring-host-ip>` | Replace `<monitoring-host-ip>` with a valid IPv4 address (e.g., 192.168.45.120) and ensure the monitoring host is reachable from the cluster. |
     | `Error: Community string "public" does not exist` | Verify the community name exists first by running `system snmp community show` before attempting deletion. |
 Recommended SNMPv3 security levels:

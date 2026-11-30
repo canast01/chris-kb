@@ -1175,7 +1175,7 @@ Admin user 'jsmith' deleted successfully.
     | Error | Fix |
     |---|---|
     | `Error: Admin user 'admin' cannot be deleted` | Ensure you are not attempting to delete the default admin account; create an alternative admin user first. |
-    | `Error: User 'jsmith' already exists` | Choose a unique username or delete the existing user before recreating it with the same name. |
+    | `Error: User 'jsmith' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: Invalid role 'invalid_role'. Valid roles are: array_admin, operator, readonly` | Specify one of the three valid roles (array_admin, operator, or readonly) in the create command. |
 ### Roles
 

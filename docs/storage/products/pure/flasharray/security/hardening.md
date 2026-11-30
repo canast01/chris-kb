@@ -87,7 +87,7 @@ Password changed successfully for oncall-storage
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: User s.jones already exists` | Check existing accounts with `pureadmin list --users` and use a different username or delete the existing account first. |
+    | `Error: User s.jones already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: Password does not meet complexity requirements (minimum 20 characters, must include uppercase, lowercase, number, and special character)` | Enter a password with at least 20 characters including uppercase, lowercase, numbers, and special characters at the prompt. |
     | `Error: Invalid role 'array_admin'. Valid roles are: array_admin, storage_admin, ops_admin, readonly_admin` | Verify the role name spelling matches one of the valid roles listed in the error message. |
 Store the `pureuser` credentials in the organisation's PAM vault (CyberArk, HashiCorp Vault, etc.) with access restricted to the on-call and emergency procedures. Document the vault path in the array's CMDB record.
@@ -390,7 +390,7 @@ legacy-trap-dest  10.45.120.50    legacy-snmp-ro       v2c      Enabled
     |---|---|
     | `Error: Auth passphrase must be at least 20 characters` | Ensure both `--auth-passphrase` and `--privacy-passphrase` values are exactly 20 or more characters long. |
     | `Error: Host 10.45.120.88 is unreachable` | Verify the NMS server IP is correct and reachable from the array management network before creating the trap destination. |
-    | `Error: User 'svc-snmp-monitor' already exists` | Delete the existing user with `puresnmp delete svc-snmp-monitor` before recreating it, or use a different username. |
+    | `Error: User 'svc-snmp-monitor' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
 Ensure no SNMPv1 or v2c communities exist: `puresnmp list` should show only v3 entries.
 
 ---

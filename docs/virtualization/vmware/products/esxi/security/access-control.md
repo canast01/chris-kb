@@ -108,7 +108,7 @@ esxcli system permission set -i "breakglass" -r Admin
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: The account already exists` | Delete the existing account with `esxcli system account remove -i "breakglass"` before recreating it. |
+    | `Error: The account already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: Password does not meet complexity requirements` | Use a password with at least 8 characters including uppercase, lowercase, numbers, and special characters. |
     | `Error: Unknown role name Admin` | Replace `Admin` with the correct role identifier `admin` (lowercase). |
 ### Delete an Unused Local Account

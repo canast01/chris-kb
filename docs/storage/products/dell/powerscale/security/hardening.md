@@ -315,7 +315,7 @@ SNMP v3 users:
     | Error | Fix |
     |---|---|
     | `Error: SNMP v1/v2c access cannot be disabled while SNMP v3 access is disabled` | Enable SNMP v3 access before disabling v1/v2c, or combine both modifications in a single command. |
-    | `Error: User 'monitoring-user' already exists` | Delete the existing user with `isi snmp v3users delete --name monitoring-user` before recreating it. |
+    | `Error: User 'monitoring-user' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: Authentication password must be at least 8 characters` | Ensure both `<auth_password>` and `<priv_password>` meet minimum length requirements (typically 8+ characters). |
 ### Audit Logging
 

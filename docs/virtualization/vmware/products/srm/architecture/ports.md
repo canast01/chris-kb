@@ -6,136 +6,93 @@ tags:
   - firewall
   - ports
   - dr
-description: "Firewall port reference for VMware Site Recovery Manager (SRM) and vSphere Replication (VR). The most critical firewall boundary is the inter-site link —..."
+description: "SRM network connections covered in the 9.0 guide, where to find the full port list, and how to change and check firewall rules safely."
 ---
 # SRM — Ports and Network Requirements
 
 <div class="kb-summary">
-Firewall port reference for VMware Site Recovery Manager (SRM) and vSphere Replication (VR). The most critical firewall boundary is the inter-site link — both SRM server pairs and vSphere Replication appliances must reach each other across the WAN or inter-site firewall.
+The Site Recovery Manager (SRM) network connections covered in Broadcom's 9.0 guide, where to find the full port list, and how to check firewall changes safely.
 
-*Applies to: SRM 8.x / vSphere Replication 8.x*
+*Applies to: VMware Live Site Recovery 9.0 (formerly SRM). Check the port list for your version.*
 </div>
-![SRM — Ports and Network Requirements](../../../../../assets/virtualization-vmware-srm-architecture-ports.svg)
+
+```d2
+direction: down
+
+s1: "Find your exact version" {shape: rectangle}
+s2: "Get the official port list" {shape: rectangle}
+s3: "Check source, target and direction" {shape: rectangle}
+s4: "Check old rules before removing them" {shape: rectangle}
+s5: "Check both sites" {shape: rectangle}
+
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
+```
 
 ## Before you begin
 
-- SRM requires firewall rules at two layers: within each site (SRM to vCenter) and across the inter-site link
-- vSphere Replication data (31031 TCP) flows from the source ESXi host to the destination ESXi host — ensure this port is open across the inter-site firewall on the ESXi management VMkernel
-- SRM server-to-server pairing (9086 TCP) must be bidirectional between both sites
+Broadcom's [Live Site Recovery 9.0 guide](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/live-recovery/live-recovery/live-site-recovery/vmware-live-site-recovery-installation-and-configuration.pdf) doesn't list every port. For SRM, it sends
+you to [VMware Ports and Protocols](https://ports.broadcom.com/). Choose your **exact
+product and version** there before you change a firewall.
 
----
+!!! warning "Don't reuse port rules from older versions of this page"
+    The 9.0 guide text we checked doesn't list SRM ports 9085, 9086 or 8095, but older
+    SRM versions may use other ports. **Check what uses a rule before you remove it.**
+    Removing one that's in use could break recovery.
 
-## Inbound — Client to SRM Server (Both Sites)
+## SRM Connections
 
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 443 | TCP | Admin workstations, vSphere Client plugin | SRM web API — used by vSphere Client SRM plugin |
-| 9085 | TCP | Admin workstations | SRM REST API (SRM 8.3+) |
-| 22 | TCP | Jump hosts | SRM Server SSH (appliance-based SRM 8.x) |
+The 9.0 guide covers these connections:
 
----
+| Connection | What the guide says |
+|---|---|
+| SRM appliance services | All run behind a reverse proxy on **port 443** |
+| Appliance Management Interface | **Port 5480** |
+| SRM → systems at its own site | vCenter, ESXi hosts and storage arrays. Get the ports from each product's list |
+| SRM → other site | The SRM server **and** vCenter there. Get the ports from Broadcom's list |
+| SRM → VMware cloud services | **HTTPS 443** to `console.cloud.vmware.com` and `api.ds.vmware.com`, to connect to VMware Live Recovery |
 
-## SRM Server Within Site
+The connection between the two sites **must be private**, such as a VPN. Only allow the
+systems that need each connection, and limit port 5480 to admin workstations.
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 443 | TCP | SRM Server | vCenter Server | SRM ↔ vCenter API (VM inventory, RPO, failover orchestration) |
-| 443 | TCP | SRM Server | VR Management Server / VR Appliance | SRM ↔ vSphere Replication coordination |
-| 8095 | TCP | SRM Server | VR Management Server | VR Management Server REST API |
+## vSphere Replication Connections
 
----
+The ports, hosts and direction depend on the replication mode. Use these guides:
 
-## SRM Server — Inter-Site (Cross the WAN Firewall)
+- [Replication traffic](../../vsphere-replication/architecture/ports.md#replication-traffic)
+- [Management traffic](../../vsphere-replication/architecture/ports.md#management-traffic)
 
-| Port | Protocol | Between | Purpose |
-|---|---|---|---|
-| 9086 | TCP | Protected SRM Server ↔ Recovery SRM Server | SRM site pair — control channel (bidirectional) |
-| 443 | TCP | Protected SRM Server → Recovery vCenter | SRM → remote vCenter (cross-site inventory, test failover) |
-| 443 | TCP | Protected SRM Server → Recovery SRM Server | REST API communication between sites |
+## Array-Based Replication
 
----
+SRM needs to reach the storage arrays at its own site. Get those ports from the
+**array vendor's SRA guide**. They may differ from the ports the arrays use to replicate
+between sites.
 
-## vSphere Replication Appliance (VR) — Within Site
+## Change Firewall Rules Safely
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 8043 | TCP | Admin workstations | VR Management Server | VR web management UI |
-| 443 | TCP | Admin workstations | VR Appliance | VR REST API |
-| 443 | TCP | VR Appliance | vCenter Server | VR ↔ vCenter (VM registration, replication policy) |
-| 31031 | TCP | VR Appliance | ESXi hosts | VR agent communication — appliance initiates connection |
-
----
-
-## vSphere Replication Appliance (VR) — Inter-Site (Cross the WAN Firewall)
-
-Management paths depend on your version. Use the
-[vSphere Replication port guide](../../vsphere-replication/architecture/ports.md#management-traffic)
-for each source, destination and direction. Don't use 44046 rules from old pages. It isn't in
-Broadcom's port list.
-
----
-
-## vSphere Replication Data Traffic (Cross the WAN Firewall)
-
-This is the actual replication data flow — highest bandwidth traffic in SRM.
-
-| Port | Protocol | Between | Purpose |
-|---|---|---|---|
-| 31031 and 32032 | TCP | Hosts running the replicated VMs → hosts in the cluster with the target datastore | **Enhanced** replication. Reprotect needs both ports in **both directions** |
-| 31031 | TCP | Source ESXi host → target vSphere Replication server | **Legacy** replication |
-| 32032 | TCP | Source ESXi host → target vSphere Replication server | **Encrypted legacy** replication |
-
----
-
-## Firewall Zone Summary
-
-| From | To | Ports | Notes |
-|---|---|---|---|
-| Admin clients | SRM Server (both sites) | 443, 9085 | SRM plugin and REST API |
-| SRM Server | Local vCenter | 443 | Required in both sites |
-| SRM Server | VR Appliance | 443, 8095 | Replication coordination |
-| Protected SRM | Recovery SRM | 9086, 443 | Inter-site pairing — must cross WAN firewall |
-| Source hosts and replication servers | Target hosts and replication servers | Depends on the mode | Use the table above and the [vSphere Replication port guide](../../vsphere-replication/architecture/ports.md#replication-traffic) |
-
----
+1. Make sure no recovery, test, cleanup or reprotect is running.
+2. Record the current rules, and get the change approved for **both sites**.
+3. Match the **exact source, destination, port and direction**. Add rules before you
+   remove old ones, and check what uses each old rule first.
+4. Write down how you'll undo the change.
 
 ## Verify
 
-```bash
-# From admin workstation — test SRM API
-curl -sk -o /dev/null -w "%{http_code}" https://<srm-server-ip>/api/rest/vr/v1/info
+Test each connection from the **system that uses it**, not just from your workstation. An
+open port doesn't prove that sign-in, certificates, the return path or recovery will work.
 
-# From SRM server — test inter-site SRM connectivity
-nc -zv <remote-srm-ip> 9086
+After a change, check:
 
-# From SRM server — test remote vCenter API
-nc -zv <remote-vcenter-ip> 443
+1. The site pair is connected when you view it from **both sites**.
+2. Both vCenter connections are working.
+3. The storage adapters and arrays, or vSphere Replication, show no new errors.
+4. Replication is up to date for the protected VMs.
 
-# From protected site ESXi — test replication data port to recovery ESXi
-nc -zv <recovery-esxi-ip> 31031
+Don't skip certificate checks to make a test pass. If you see a certificate error, find
+out why.
 
-# From VR Appliance — test inter-site VR pair
-nc -zv <remote-vr-appliance-ip> 10443
-
-# From vSphere Client — Validate SRM site pair
-# SRM → Configure → Site Pair — status should show "Connected"
-```
-
-
-```text title="Expected output"
-200
-Connection to 192.168.50.42 port 9086 [tcp/*] succeeded!
-Connection to 192.168.51.10 port 443 [tcp/https] succeeded!
-Connection to 192.168.52.15 port 31031 [tcp/*] succeeded!
-Connection to 192.168.51.20 port 10443 [tcp/*] succeeded!
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Connection to 192.168.50.42 port 9086 [tcp/*] failed: Connection refused` | Verify SRM service is running on the remote site with `systemctl status vmware-srm` and check firewall rules allow port 9086. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to curl to skip certificate verification, or import the SRM server's certificate into your admin workstation's certificate store. |
-    | `nc: getaddrinfo for host "192.168.51.10": Name or service not known` | Verify the IP address is correct and the remote host is reachable by testing with `ping` first, then confirm DNS resolution if using hostnames. |
 ---
 
 ## See also

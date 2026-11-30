@@ -3,16 +3,17 @@ tags:
   - architecture
   - srm
   - vmware
-description: "How It Works (VMware Platform) reference covering Site Topology, Test Failover Workflow, Planned Migration, Disaster Recovery Failover, Failback Process..."
+description: "How SRM protects VMs, and what happens during a test, planned migration, disaster recovery and reprotect."
 ---
 # SRM — How It Works (VMware Platform)
 
 <div class="kb-summary">
-How It Works (VMware Platform) reference covering Site Topology, Test Failover Workflow, Planned Migration, Disaster Recovery Failover, Failback Process and 2 more sections.
+How Site Recovery Manager (SRM) protects VMs, and what happens during a test, planned migration, disaster recovery and reprotect.
 
-*Applies to: SRM 8.x*
+*Applies to: VMware Live Site Recovery 9.0 (formerly SRM). Check the guide for your version.*
 </div>
-![SRM — How It Works (VMware Platform)](../../../../../assets/virtualization-vmware-srm-architecture-how-it-works.svg)
+
+The details come from Broadcom's [Live Site Recovery 9.0 guide](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/live-recovery/live-recovery/live-site-recovery/vmware-live-site-recovery-installation-and-configuration.pdf), unless another guide is linked.
 
 ## Site Topology
 
@@ -38,208 +39,101 @@ recovery: Recovery Site {
   srm_r -> placeholders
 }
 
-protected.srm_p -> recovery.srm_r: SRM pairing (TCP 443)
+protected.srm_p -> recovery.srm_r: SRM site pair
 protected.storage_p -> recovery.storage_r: Replication (SRA / vSphere Replication)
 ```
 
-SRM operates across two paired sites: a **protected site** (production) and a **recovery site** (DR). Each site requires:
+SRM connects two sites. The **protected site** runs the VMs, and the **recovery site** is
+where you recover them. Each site has its own vCenter and SRM server. Check the
+[ports page](ports.md) before you change a firewall.
 
-- vCenter Server
-- SRM Server (Windows-based installer pre-8.x, OVA appliance from 8.x+)
-- SRM Server registers as a vCenter extension and appears under **Site Recovery** in the vSphere Client
-
-The two SRM Servers form a **site pair**. Communication between them uses TCP 443 and TCP 9086. The pairing is authenticated via certificate thumbprint exchange — each site must trust the other's SSL certificate.
-
-Protected Site                        Recovery Site
-
-**Per-VM customization** — define exact IP, netmask, gateway, DNS per NIC per VM. Used when target IPs don't follow a simple subnet mapping.
-
-IP customization is applied using the Guest OS customization engine (VMware Tools required). If the VM does not have VMware Tools running, customization is skipped and the VM retains its protected-site IP (may cause routing issues at recovery site).
-
-### Custom Command Steps
-
-SRM can execute commands before or after powering on a VM:
-
-- **Script (on recovery site)** — runs a command/script on the SRM Server or on a VM (via VMware Tools `RunProgram`).
-- **Prompt** — pauses execution and waits for manual confirmation before proceeding. Used to gate critical steps.
-- **Call an Alarm** — triggers a vCenter alarm.
-
----
-
-## Test Failover Workflow
-
-A test leaves the protected VMs running, but **custom steps can still change production**. Follow the [safe test steps](../operations/procedures.md#safe-recovery-test). SRM powers on placeholder VMs in an isolated **bubble network**.
-
-### Test Failover Steps
-
-1. User initiates **Test** from the Recovery Plan in SRM UI.
-2. SRM creates a **snapshot** of the replicated datastore at recovery site (ABR: writable snapshot / VR: point-in-time copy).
-3. Placeholder VMs are reconfigured to use this test snapshot datastore (not the live replicated datastore).
-4. SRM connects each test VM to an **isolated test network** (port group with no uplink, or a dedicated VLAN).
-   - If you assign a test network, make sure it can't reach production.
-5. IP customization runs on the test VMs (they get recovery-site IPs but are isolated).
-6. VMs power on in priority order.
-7. Custom steps (pre/post power-on commands) execute as configured.
-8. Test result: pass / warning / error — each step logged with timestamp and outcome.
-
-### Test Cleanup
-
-After verifying the test:
-
-1. Initiate **Cleanup** from the Recovery Plan.
-2. SRM powers off test VMs.
-3. Snapshots created for the test are deleted.
-4. Placeholder VMs return to their pre-test state.
-5. Recovery Plan returns to **Ready** state.
-
-Test cleanup must complete before running a real failover or another test.
-
----
-
-## Planned Migration
-
-Used when both sites are operational (datacenter move, scheduled maintenance).
-
-1. SRM shuts down protected VMs gracefully (respects VM tools shutdown).
-2. Waits for final replication sync to complete — ensures RPO = 0.
-3. VMs power on at recovery site using the final synced data.
-4. IP customization is applied.
-5. VMs are now running at recovery site — protected site VMs are removed from inventory.
-
-Planned migration is fully reversible via **Failback** once you have re-protected (reversed replication).
-
----
-
-## Disaster Recovery Failover
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "SRM Admin" as Admin
-participant "SRM\n(Protected Site)" as SRM_P
-participant "SRM\n(Recovery Site)" as SRM_R
-participant "Storage SRA" as SRA
-participant "vCenter\n(Recovery)" as VC_R
-participant "Recovered VMs" as VMS
-
-Admin -> SRM_R: Execute Recovery Plan
-SRM_R -> SRM_P: Notify protected site (if reachable)
-SRM_R -> SRA: Invoke failover snapshot
-SRA --> SRM_R: Storage volumes ready
-SRM_R -> VC_R: Remove placeholder VMs
-SRM_R -> VC_R: Register recovered VMs (priority order)
-VC_R -> VMS: Power on — highest priority first
-VMS --> SRM_R: VM heartbeat OK
-SRM_R -> Admin: Recovery report (RPO achieved)
-@enduml
-```
-
-Used when the protected site is unavailable (power failure, network loss, site disaster).
-
-1. Operator initiates **Run** (Recovery) from the Recovery Plan.
-2. SRM **tries** to sync storage and shut down the protected VMs. If it can't shut them down, it **still starts their copies** at the recovery site, so both copies could be running.
-3. For ABR: SRA promotes replicated LUN to writable (may involve accepting a crash-consistent snapshot).
-4. For VR: VR appliance applies all received data up to the last sync point.
-5. VMs power on at recovery site.
-6. IP customization is applied.
-7. Recovery Plan history logs all steps with outcome.
-
-**Forced recovery** is a separate option that must be enabled first. With array-based replication, it can lose recent changes. Follow the [disaster recovery steps](../operations/procedures.md#run-a-disaster-recovery-protected-site-down).
-
----
-
-## Failback Process
-
-Failback returns VMs from the recovery site to the protected site after a recovery. Requires:
-
-1. Protected site is back online.
-2. **Re-protect** the VMs — reverses replication direction (recovery site → protected site).
-   - For VR: configure VR with new source = recovery site, new target = protected site.
-   - For ABR: SRA reverses the replication pair on the array.
-3. Create a new Recovery Plan (or use the original plan after re-pairing) in the opposite direction.
-4. Run **Planned Migration** or **DR** back to the original protected site.
-5. Re-protect again in the original direction to restore normal operations.
-
-Full failback cycle: `Recover → Re-protect → Failback → Re-protect`
-
----
+| Term | What it means |
+|---|---|
+| Site pair | The connected SRM servers at the two sites |
+| Protection group | VMs or storage that SRM protects together |
+| Recovery plan | The steps SRM follows to recover one or more protection groups |
+| Inventory mapping | Where recovered VMs go, such as their networks, folders and resources |
+| Array-based replication | The storage array copies the data. SRM uses a storage adapter (SRA) |
+| vSphere Replication | Copies individual VMs and doesn't need an SRA |
 
 ## Placeholder VMs
 
-Placeholder VMs are lightweight VM objects at the recovery site that represent protected VMs. They exist so that:
+For protection groups that use datastore groups, Virtual Volumes or vSphere Replication,
+SRM adds a small **placeholder** VM at the recovery site for each protected VM. It has **no
+disks** and isn't a full copy, but it reserves compute resources and a place in vCenter.
 
-- The recovery site vCenter knows about the VM before failover.
-- Network mappings and IP customization can be pre-configured and validated.
-- The Recovery Plan can reference the VMs for power-on ordering and dependencies.
-- Alarms and monitoring at the recovery site can be configured.
+- In most recoveries and tests, SRM replaces placeholders with the recovered VMs.
+  Array-based plans that use vMotion **live migrate the VMs and keep the placeholders**.
+- Cleanup after a test powers off the recovered VMs and restores the placeholders.
+- Planned migration and reprotect need a placeholder datastore at **both sites**.
 
-### What a Placeholder VM Contains
+!!! warning "Don't delete placeholders to clear an error"
+    Find the cause first. If reprotect says placeholders need repair, check that the hosts
+    can access the placeholder datastore. Fix it using the guide, then run reprotect again.
+    The guide only says to remove a leftover placeholder **after** its protection group and
+    recovery plan have **both** been deleted. See [known issues](../troubleshooting/known-issues.md).
 
-- VM configuration file (`.vmx`) with hardware configuration matching the protected VM.
-- No active VMDKs — disks are pointed at the replicated datastore (not yet promoted writable).
-- Not powered on — exists only in vCenter inventory in a suspended/unregistered state.
-- Network adapters assigned to recovery-site port groups (as per network mappings).
+## Recovery Types
 
-### Placeholder VM Problems
+| Type | What SRM does | Main risk |
+|---|---|---|
+| **Test** | Uses temporary storage snapshots and leaves the protected VMs running | **Custom steps can change production.** Plans can also suspend VMs at the recovery site |
+| **Planned migration** | Tries to shut down the protected VMs and does a final sync. Starts the VMs at the recovery site. **If there's an error, it stops** so you can fix it and run it again | This is a **real move** |
+| **Disaster recovery** | Tries to sync storage and shut down the protected VMs. **If it can't shut them down, it still starts their copies** | Both copies could be running, and recent changes could be lost |
 
-If a placeholder VM is missing or corrupt, SRM re-creates it automatically on the next **Configure All** or protection group reconfigure. If a placeholder VM shows errors, delete it manually from the recovery site vCenter and trigger a reconfigure on the Protection Group.
+Don't promise zero data loss. Check the replication status and the age of the recovered
+data. **Forced recovery** is a separate option with more risk, so see the
+[disaster recovery steps](../operations/procedures.md#run-a-disaster-recovery-protected-site-down).
+
+## Test and Cleanup
+
+Follow the [safe test steps](../operations/procedures.md#safe-recovery-test). An isolated
+network **doesn't stop custom steps from reaching production**. Broadcom's
+[custom steps guide](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/configuring-a-recovery-plan/creating-custom-recovery-steps.html)
+covers how they work. Make sure cleanup succeeds before another test or real recovery. It
+may not undo changes made by custom steps.
+
+## If Both Copies Are Running
+
+If the protected site comes back after a disaster recovery, production VMs could be running
+at **both sites**. This is called split-brain.
+
+1. Keep users and apps away from the old copies. Don't delete or power off VMs until your
+   incident lead has confirmed which copy has the right data.
+2. Follow the [disaster recovery steps](../operations/procedures.md#run-a-disaster-recovery-protected-site-down)
+   and the guide for your version. SRM detects split-brain. Running the plan again can
+   **power off the VMs at the protected site**, so get approval first.
+
+## Reprotect and Failback
+
+After a recovery, the VMs **aren't protected** until reprotect succeeds. Reprotect reverses
+the existing protection setup, so you don't rebuild the groups and plans by hand.
+
+1. Make sure the original site is working, and inventory mappings exist at **both sites**.
+2. After a **disaster recovery**, run a planned migration first. The old VMs must be off
+   and their datastores unmounted before you reverse protection.
+3. Only reprotect after a recovery finishes **with no errors**. Fix any errors and run the
+   recovery again first. Check which copies are running and get approval each time.
+4. Run reprotect, check that the data is in sync, then do a
+   [safe test](../operations/procedures.md#safe-recovery-test).
+5. To move back, run a **planned migration**, then reprotect again. Get approval for each
+   step.
+
+!!! warning "Don't resize a recovered VM's disks before reprotect"
+    If a VM uses vSphere Replication, changing its disk size after recovery makes
+    **reprotect fail**.
+
+Custom steps made for one site may be wrong after the direction changes. **Review them
+again after every reprotect.**
+
+## VMware Tools
+
+SRM uses VMware Tools to check that recovered VMs are running, and to shut down protected
+VMs cleanly. If a VM can't use VMware Tools, change its recovery settings first so SRM
+doesn't wait for it and **skips the guest shutdown**. Find out what that could do to its
+data.
 
 ---
-
-## SRM Inventory Mappings
-
-Before VMs can recover, SRM requires:
-
-| Mapping Type | Description |
-|---|---|
-| Network mappings | Map protected-site port group/vDS → recovery-site port group/vDS |
-| Folder mappings | Map VM folders at protected site → folders at recovery site |
-| Resource mappings | Map clusters/resource pools at protected site → at recovery site |
-| Storage policy mappings | Map VM storage policies (optional, affects datastore placement at recovery) |
-
-Network and folder mappings are bidirectional — configuring them in one direction auto-populates the reverse. Resource mappings define where recovered VMs are placed in the vCenter hierarchy.
-
-## Overview
-
-VMware Site Recovery Manager (SRM) is a DR orchestration platform deployed as a vCenter plugin on both the protected and recovery sites. It automates VM failover by coordinating storage presentation, VM registration, power-on sequencing, IP customisation, and custom scripts — without manual intervention at the storage or compute layer. SRM supports both array-based replication (via SRAs) and built-in vSphere Replication.
-
-## Topology
-
-![Topology](../../../../../assets/virtualization-vmware-srm-architecture-how-it-works-mermaid-svg.svg)
-
-## Recovery Plan Modes
-
-| Mode | Description |
-|---|---|
-| Test | SRM creates a temporary snapshot of R2/replica; powers on VMs in isolated network; production replication continues; test cleanup removes snapshot |
-| Planned migration | Orderly shutdown of protected VMs, final sync, then power-on at recovery site |
-| Unplanned failover | Protected site unavailable; SRM fails over using most recent replicated state |
-
-## Storage Replication Adapters (SRAs)
-
-| Vendor | SRA | Supported Replication |
-|---|---|---|
-| Dell EMC | Dell EMC SRA for PowerMax | SRDF/A, SRDF/S |
-| Pure Storage | Pure Storage SRA | ActiveCluster (sync), async replication |
-| NetApp | NetApp SRA for ONTAP | SnapMirror (async), SnapMirror Synchronous |
-
-SRAs must be installed on both sites and must match the same major version.
-
-## Protection Groups
-
-| Type | Granularity | Replication Backend |
-|---|---|---|
-| Array-based | Datastore (all VMs on the datastore) | SRA (vendor-specific) |
-| vSphere Replication | Per-VM | Built-in vSphere Replication appliance |
-
-## vSphere Replication
-
-- RPO: 5 minutes minimum (no lower)
-- Consistency: crash-consistent by default; application-consistent with quiescing enabled
-- Bandwidth: compressed and deduplicated; can be throttled per-VM
-- No SRA required — replication engine is embedded in the vSphere Replication appliance (one per site)
 
 ## See also
 

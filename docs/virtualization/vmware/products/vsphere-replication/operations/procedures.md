@@ -122,7 +122,8 @@ not only vSphere Replication:
    really suspended during the test. Get approval for that too.
 3. Give the tester only the **Test** permission. It's separate from the permission to run
    a real recovery.
-4. Check **every custom step** in the plan and on each VM. These steps **can change
+4. In Site Recovery, **select the global refresh icon first**. Custom steps can be missing
+   from the list and **still run**. Then check **every custom step** in the plan and on each VM. These steps **can change
    production during a test**, and Cleanup may not undo it. If a step could do that, or
    you're not sure, **don't start the test**. See Broadcom's [custom steps guide](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/configuring-a-recovery-plan/creating-custom-recovery-steps.html).
 5. Select the correct plan, then **Test**. Check the screen says it's a test before you

@@ -284,7 +284,8 @@ foreach ($plan in $plans) {
     **Custom steps can change live systems during a test**, even when the test VMs are
     isolated. Cleanup may not undo those changes.
 
-1. Check **every custom step**: the plan's **Test Steps** and **Recovery Steps**, and each
+1. **Select the global refresh icon first.** Custom steps can be missing from the list
+   and **still run**. Then check **every custom step**: the plan's **Test Steps** and **Recovery Steps**, and each
    VM's **Pre-Power On Steps** and **Post-Power On Steps**. Find out what each command
    changes, where it runs and which account it uses. **If a step could change production,
    or you're not sure, don't start the test.**

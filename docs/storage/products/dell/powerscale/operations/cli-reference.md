@@ -1632,7 +1632,7 @@ ID    Source        Target        Enabled
     | Error | Fix |
     |---|---|
     | `Error: Authentication provider 'corp-ad' not found` | Verify the provider name with `isi auth providers ad list` and ensure the domain is joined. |
-    | `Error: User 'username' already exists` | Choose a different username or delete the existing user first with `isi auth users delete <username>`. |
+    | `Error: User 'username' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: Failed to connect to Active Directory server` | Check network connectivity to the AD domain controller and verify credentials with `isi auth ads view <provider_name>`. |
 ---
 

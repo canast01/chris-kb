@@ -8,97 +8,40 @@ search:
 ---
 # VMware SRM — Common Issues
 
-*Applies to: VMware vSphere 7.x / 8.x*
-![VMware SRM — Common Issues](../../../../../assets/virtualization-vmware-srm-troubleshooting-common-issues.svg)
+<div class="kb-summary">
+What to check first when a Site Recovery Manager (SRM) recovery, test, reprotect or site connection has a problem.
 
-```python
-   Site Recovery → Storage → Array Pairs → [pair] → Configure Adapter
-   Test credentials against array directly:
-   curl -sk -H "x-auth-token: <api-token>" https://<flasharray-ip>/api/2.0/array
-   # Should return 200 OK
-   ```
-
-3. **Network connectivity from SRM Server to array management IP**:
-```powershell
-   Test-NetConnection <flasharray-ip> -Port 443
-   ```
-
----
+*Applies to: VMware Live Site Recovery 9.0 (formerly SRM). Check the guide for your version.*
+</div>
 
 ```d2
 direction: down
 
-symptom: Identify Symptom {shape: diamond}
-diagnostic_flow: "Diagnostic Flow" {shape: rectangle}
-recovery_plan_stuck_in_running: "Recovery Plan Stuck in 'Running'" {shape: rectangle}
-protection_group_shows_error: "Protection Group Shows Error" {shape: rectangle}
-test_failover_vms_fail_to_power_on: "Test Failover: VMs Fail to Power On" {shape: rectangle}
-failback_fails: "Failback Fails" {shape: rectangle}
-triage_decision_tree: "Triage Decision Tree" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+s1: "Test or real recovery?" {shape: rectangle}
+s2: "Check VM copies at both sites" {shape: rectangle}
+s3: "Find the exact error" {shape: rectangle}
+s4: "Get approval before a change" {shape: rectangle}
+s5: "Check the result safely" {shape: rectangle}
 
-symptom -> diagnostic_flow: investigate
-symptom -> recovery_plan_stuck_in_running: investigate
-symptom -> protection_group_shows_error: investigate
-symptom -> test_failover_vms_fail_to_power_on: investigate
-symptom -> failback_fails: investigate
-symptom -> triage_decision_tree: investigate
-diagnostic_flow -> resolution
-recovery_plan_stuck_in_running -> resolution
-protection_group_shows_error -> resolution
-test_failover_vms_fail_to_power_on -> resolution
-failback_fails -> resolution
-triage_decision_tree -> resolution
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
 ```
-
-## Diagnostic Flow
-
-```d2
-direction: right
-
-S: "What is the symptom?" {shape: rectangle}
-B1: "Protection group shows error" {shape: rectangle}
-B2: "Recovery plan stuck Running" {shape: rectangle}
-B3: "Test failover VMs fail to power on" {shape: rectangle}
-B4: "Site pair shows Error" {shape: rectangle}
-B5: "Failback fails" {shape: rectangle}
-B6: "RPO breach or replication lag" {shape: rectangle}
-D1: "D1" {shape: rectangle}
-R1: "Check Bandwidth · ESXi CPU · Storage I/O\n→ Protection Group Shows Error" {shape: rectangle}
-R2: "Re-discover Devices via Array Pairs\n→ Protection Group Shows Error" {shape: rectangle}
-D2: "D2" {shape: rectangle}
-R3: "Read the Prompt · Get Approval\n→ Recovery Plan Stuck in Running" {shape: rectangle}
-R4: "Check Recovery Site Resources · Script Exit Code\n→ Recovery Plan Stuck in Running" {shape: rectangle}
-R5: "Check Network Mapping · Placeholder VM\n→ Test Failover: VMs Fail to Power On" {shape: rectangle}
-R6: "Renew Cert · Re-enter Credentials · Check Port 9086\n→ Site Pair Shows Error" {shape: rectangle}
-R7: "Run Reprotect · Verify Protected Site Operational\n→ Failback Fails" {shape: rectangle}
-R8: "Check WAN Bandwidth · vSR Appliance · Disk Space\n→ Protection Group Shows Error" {shape: rectangle}
-
-S -> B1
-S -> B2
-S -> B3
-S -> B4
-S -> B5
-S -> B6
-D1 -> R1
-D1 -> R2
-D2 -> R3
-D2 -> R4
-B3 -> R5
-B4 -> R6
-B5 -> R7
-B6 -> R8
-```
-
----
 
 ## Before you begin
 
-- **Access:** SSH to vCenter Shell and ESXi hosts; vSphere Client read access
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+!!! danger "Don't retry a recovery until you know what's running"
+    Rerunning, canceling or cleaning up could start or stop the **wrong copy** of a VM.
+
+1. Find out whether it's a test or a real recovery. Check **both sites**.
+2. Save the exact error, time, plan and step, along with recent tasks and events.
+3. Check the [known issues](known-issues.md) and the release notes for your version.
+4. For a real recovery, or if you're unsure, follow the [escalation steps](escalation.md)
+   **before** you change anything.
+
+Product details come from Broadcom's [Live Site Recovery 9.0 guide](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/live-recovery/live-recovery/live-site-recovery/vmware-live-site-recovery-installation-and-configuration.pdf), unless another guide is linked. The rest is
+general safety advice.
 
 ---
 
@@ -123,164 +66,59 @@ See Broadcom's guides to [recovery plan steps](https://techdocs.broadcom.com/us/
 
 ## Protection Group Shows Error
 
-**Symptoms:** Protection Group status is "Error" or "Warning"
-
-1. **RPO lag exceeds configured RPO**: Replication is not keeping up
-```text
-   Site Recovery → Replication → vSphere Replication
-   Find the VMs in the PG → check "Lag" column
-   Investigate: network bandwidth, ESXi CPU on source host, source datastore I/O
-   ```
-
-2. **VM snapshot inconsistency** (for ABR protection groups):
-```text
-   Check storage array — verify snapshot exists for the replication group
-   SRA may need to re-discover: Site Recovery → Storage → Array Pairs → Discover Devices
-   ```
-
-3. **vSphere Replication appliance unreachable**:
-
-   Check the replication mode first. Then test each required port from the **right source to
-   the right target**, using the
-   [vSphere Replication port guide](../../vsphere-replication/architecture/ports.md#replication-traffic).
+1. Open the group and read the **exact error** for each VM or storage device.
+2. Find out whether it uses array-based replication or vSphere Replication.
+3. **vSphere Replication:** check its status, the latest replica time, the space at the
+   target and the [ports](../../vsphere-replication/architecture/ports.md).
+4. **Array-based replication:** ask the storage team to check the array, replication and
+   storage adapter (SRA). Use the vendor's guide for that array.
+5. Don't remove protection, delete replicas or change replication to clear the error.
 
 ---
 
-## Test Failover: VMs Fail to Power On
+## Test VMs Won't Power On
 
-**Symptoms:** Test recovery starts but VMs in isolated network fail to power on or get wrong IP
-
-1. **Network mapping missing**: The test network not mapped to an isolated portgroup
-   ```text
-   Site Recovery → Recovery Plans → [plan] → Test Networks
-   Map each protected network to an isolated portgroup at recovery site
-   ```
-
-2. **Placeholder VM stale**: Placeholder VM at recovery site has incorrect config
-```sql
-   # Delete placeholder VM from recovery site vCenter
-   # Site Recovery → Protection → [PG] → Configure → adds placeholder VMs back automatically
-   ```
-
-3. **Resource pool or datastore insufficient at recovery site**:
-```text
-   Check recovery site CPU/RAM/storage capacity before running test
-   Verify resource mappings in Site Recovery → Site Pair → Inventory Mappings
-   ```
+1. Keep the test VMs away from production. Check the exact error for each one.
+2. Check the recovery site's compute and storage space, then the VM's mappings.
+3. If the VM is encrypted, check that its [key is available](../security/encryption.md#encrypted-vms).
+4. Check whether a custom step failed. Don't run its command by hand, because **it could
+   change production**.
+5. **Don't delete its placeholder.** If cleanup is needed, check what's running first, and
+   make sure cleanup succeeds before another test.
 
 ---
 
-## Failback Fails
+## Failback or Reprotect Fails
 
-**Symptoms:** After recovery, re-protect or planned migration back fails
+1. Check which copies are running at **both sites**, and which has the right data.
+2. Make sure the last recovery finished **without errors**. After a disaster recovery, you
+   need a **planned migration before reprotect**.
+3. Check the site pair, mappings, placeholder datastores and replication at both sites.
+4. Check whether a vSphere Replication VM's disk was **resized after recovery**. That makes
+   reprotect fail.
+5. Follow [how reprotect works](../architecture/how-it-works.md#reprotect-and-failback).
+   **Never delete a leftover disk** to make it work.
 
-1. **VM not re-protected**: Must run "Reprotect" after DR before failback
-   ```text
-   Site Recovery → Protection → [PG] → Reprotect
-   Wait for initial sync to complete (status: OK)
-   Then run Planned Migration back to protected site
-   ```
+---
 
-2. **Protected site not fully restored**: Protected site vCenter or SRM not running
-```bash
-   Verify: vCenter at protected site is operational
-   Verify: SRM service running at protected site
-   Verify: site pairing is Connected
-   ```
+## Site Pair Shows an Error
 
-## Triage Decision Tree
+1. Check it from **both sites**. Note which SRM server or vCenter can't connect.
+2. Check DNS, the time, vCenter, and the [SRM ports](../architecture/ports.md) on each side.
+3. Check whether a [certificate](../security/encryption.md#certificates) changed or expired.
+   Don't accept a new one until you've confirmed it's the right one.
+4. Don't skip certificate checks, restart services, replace certificates or break the pair
+   to see if it helps. Make sure nothing is running, and use the guide for your version.
 
-Use this flowchart to quickly route to the correct troubleshooting section.
+---
 
-```d2
-direction: right
+## Array or Storage Adapter Error
 
-q1: "q1" {shape: rectangle}
-vmNotReady: "VM Not in PG\n/ Not Ready State" {shape: rectangle}
-sraFail: "SRA Communication\nFailure" {shape: rectangle}
-sitePair: "Site Pair Error\n(cert / connectivity" {shape: rectangle}
-planFailed: "planFailed" {shape: rectangle}
-netMap: "Recovery Plan\nNetwork Mapping step" {shape: rectangle}
-stuck: "Recovery Plan\nStuck Running" {shape: rectangle}
-vr: "Check vSphere Replication\nstatus + disk space + RPO" {shape: rectangle}
-sraLog: "Check SRA service\n+ array API reachability" {shape: rectangle}
-cert: "Check cert validity\n+ vCenter reachability port 443" {shape: rectangle}
-netCheck: "Verify all source networks\nhave target mappings" {shape: rectangle}
-script: "Check custom script\nexit code or VM power-on error" {shape: rectangle}
-start: "SRM alert or failure" {shape: oval}
-
-q1 -> vmNotReady
-q1 -> sraFail
-q1 -> sitePair
-planFailed -> netMap
-planFailed -> stuck
-vmNotReady -> vr
-sraFail -> sraLog
-sitePair -> cert
-netMap -> netCheck
-stuck -> script
-```
-
-
-```text title="Expected output"
-Verifying vCenter at protected site is operational...
-  vCenter: vcenter-protected.corp.local (192.168.10.50)
-  Status: RUNNING
-  Build: 7.0.3.00100
-  SSL Certificate: Valid (expires 2025-11-14)
-
-Verifying SRM service running at protected site...
-  SRM Service: RUNNING
-  Process ID: 4521
-  Memory Usage: 1.2 GB / 4.0 GB
-  Last Health Check: 2024-01-15 14:32:18 UTC
-
-Verifying site pairing is Connected...
-  Protected Site: site-a.srm.local
-  Recovery Site: site-b.srm.local
-  Pairing Status: CONNECTED
-  Last Sync: 2024-01-15 14:35:42 UTC
-  Replication Health: 98.5%
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `vCenter service unavailable: connection refused on port 443` | Verify vCenter is running with `systemctl status vmware-vpxd` and check firewall rules allow port 443 between SRM and vCenter. |
-    | `SRM service not running: failed to connect to localhost:13116` | Restart the SRM service with `systemctl restart vmware-srm` and check `/var/log/vmware/srm/srm.log` for startup errors. |
-    | `Site pairing status: DISCONNECTED - certificate validation failed` | Regenerate and re-import the SSL certificates on both sites, then re-pair the sites through the SRM UI. |
-1. SRM → Configure → Array Managers → check status
-2. Verify SRA service is running:
-   ```powershell
-   Get-Service vmware-sra-*   # Windows SRM
-   ```
-3. Re-test array credentials: Array Manager → Edit → Test Connection
-4. Check SRA log for specific error (Dell SRA logs: see above path)
-5. Verify Unisphere/FlashArray/ONTAP API is accessible from SRM server:
-   ```powershell
-   Invoke-WebRequest -Uri "https://<array-ip>/univmax/restapi/system/version" -SkipCertificateCheck
-   ```
-
-## Recovery Plan Stuck `Running`
-
-Follow the steps in [Recovery Plan Stuck in "Running"](#recovery-plan-stuck-in-running).
-
-## Site Pair Shows `Error`
-
-```text
-Cause: Certificate mismatch, vCenter connectivity, or credential expiry
-```
-
-1. From SRM server, verify vCenter is reachable:
-   ```powershell
-   Test-NetConnection -ComputerName <vcenter-fqdn> -Port 443
-   ```
-2. Check certificate validity:
-   ```powershell
-   $cert = [Net.ServicePointManager]::ServerCertificateValidationCallback
-   Invoke-WebRequest "https://<vcenter-fqdn>" -UseBasicParsing
-   ```
-3. Re-enter site pair credentials: SRM → Sites → Edit Credentials
+1. Make sure no recovery, test, cleanup or reprotect is running.
+2. Check that the array and the SRA are supported for your SRM version.
+3. Ask the storage team to check the array, its replication and the SRA account.
+4. Don't put passwords or API tokens in commands, and **don't delete the SRA account**.
+5. Use the vendor's guide for that array. Keep the SRA logs for support.
 
 ---
 
@@ -294,5 +132,5 @@ Cause: Certificate mismatch, vCenter connectivity, or credential expiry
 
 - **Alarms cleared:** Home → Alarms — the triggering alarm is no longer active
 - **Event log:** confirm no new related error events in the last 5 minutes
-- **Functional test:** perform the action that was failing (connect, vMotion, storage I/O) — confirm it succeeds
+- **Safe check:** check the status without changing anything. Don't repeat a recovery, failover, deletion or other live change just to prove the fix worked
 - **Monitor:** leave the vSphere Client open for 10 minutes and confirm the issue does not recur

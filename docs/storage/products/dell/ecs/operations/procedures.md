@@ -331,7 +331,7 @@ Secret key 7E6D5C4B3A2Z1Y0X deleted successfully
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: user 'svc-spark-prod' already exists in namespace 'analytics-prod'` | Use `ecscli user delete` to remove the existing user first, or choose a different username. |
+    | `Error: user 'svc-spark-prod' already exists in namespace 'analytics-prod'` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: secret key '<old-key-id>' not found for user 'svc-spark-prod'` | Verify the correct key ID using `ecscli user secret-key list` before attempting deletion. |
 ## Configuring Bucket Lifecycle Policies
 

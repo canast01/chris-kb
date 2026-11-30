@@ -159,7 +159,7 @@ UP
     |---|---|
     | `curl: (7) Failed to connect to localhost port 9100: Connection refused` | Wait 2–3 seconds after `systemctl enable --now node_exporter` for the service to start, then retry the curl command. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify Prometheus is running and accessible at `http://prometheus:9090`, and replace `<hostname>` with the actual node hostname (e.g., `web-server-01`). |
-    | `useradd: user 'node_exporter' already exists` | Remove the existing user with `userdel node_exporter` before re-running the installation, or skip the useradd step if upgrading. |
+    | `useradd: user 'node_exporter' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
 ## 4. Backup Configuration
 
 ```powershell

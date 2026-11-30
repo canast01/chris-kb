@@ -550,7 +550,7 @@ eyJhbGciOiJIUzI1NiIsImtpZCI6IjEyMzQ1Njc4OTBhYmNkZWYifQ.eyJpc3MiOiJrdWJlcm5ldGVzL
     | Error | Fix |
     |---|---|
     | `error: the server doesn't have a resource type "token"` | Upgrade to Kubernetes 1.24+ or use `kubectl get secret -n kube-system $(kubectl get secret -n kube-system | grep aria-ops-reader-token | awk '{print $1}') -o jsonpath='{.data.token}' | base64 -d` for older versions. |
-    | `Error from server (AlreadyExists): serviceaccounts "aria-ops-reader" already exists` | Delete the existing service account with `kubectl delete serviceaccount aria-ops-reader -n kube-system` before recreating it. |
+    | `Error from server (AlreadyExists): serviceaccounts "aria-ops-reader" already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
 Aria Operations collects: node CPU/memory/disk, pod status, PVC usage, K8s events, namespace resource consumption.
 
 ---

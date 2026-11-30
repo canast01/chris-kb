@@ -503,7 +503,7 @@ User 'backup_user' deleted successfully.
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: User 'backup_user' already exists` | Use `isi ndmp users delete backup_user` first, or choose a different username. |
+    | `Error: User 'backup_user' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: Invalid password. Password must be at least 8 characters` | Provide a password meeting minimum length and complexity requirements. |
     | `Error: User 'backup_user' is currently in use by an active NDMP session` | Wait for active backup jobs to complete or disconnect sessions before deleting the user. |
 ### NDMP Sessions and Diagnostics

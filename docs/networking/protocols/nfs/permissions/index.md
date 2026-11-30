@@ -61,7 +61,7 @@ uid=65534(nfsnobody) gid=65534(nfsnobody) groups=65534(nfsnobody)
     | Error | Fix |
     |---|---|
     | `getent passwd 1001: no such user` | The UID 1001 does not exist on the client; create it with `useradd -u 1001 -g 1001 -M -s /sbin/nologin nfsuser` to match the server. |
-    | `useradd: UID 1001 is already in use` | The UID already exists on the client with a different username; either use a different UID or delete the conflicting user first with `userdel`. |
+    | `useradd: UID 1001 is already in use` | Another account already uses this UID, so keep it. Choose a UID that's free on **every** system that uses the share, and check who owns the existing files first. |
     | `id: nfsnobody: no such user` | The nfsnobody user does not exist on this system; install the nfs-utils package or create it manually with `useradd -u 65534 -g 65534 -M nfsnobody`. |
 ## NFSv4 ID Mapping (idmapd)
 

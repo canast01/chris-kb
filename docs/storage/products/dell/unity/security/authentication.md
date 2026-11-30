@@ -351,7 +351,7 @@ Created:                           2023-06-10 11:22:33
     | Error | Fix |
     |---|---|
     | `Authentication failed` | Verify the management IP address is correct and the admin account credentials are valid. |
-    | `User 'operator01' already exists` | Use a different username or delete the existing user with `/user -name operator01 delete` before recreating it. |
+    | `User 'operator01' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Password does not meet complexity requirements` | Ensure the password contains at least 8 characters with uppercase, lowercase, numbers, and special characters. |
 ## Audit Logging
 

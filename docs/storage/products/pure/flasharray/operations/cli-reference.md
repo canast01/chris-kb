@@ -98,7 +98,7 @@ Lockout cleared for testuser
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: User 'testuser' already exists` | Use `pureadmin delete testuser` before recreating the user. |
+    | `Error: User 'testuser' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: API token not found for user 'testuser'` | Ensure the user was created with the `--api-token` flag; regenerate with `pureadmin create testuser --api-token`. |
     | `Error: Invalid role 'storage_admin' — valid roles are: array_admin, storage_admin, readonly` | Verify the role name matches one of the valid options listed in the error message. |
 ---

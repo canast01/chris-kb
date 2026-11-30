@@ -798,7 +798,7 @@ testuser : wheel adm
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `useradd: user 'testuser' already exists` | Use `userdel -r testuser` to remove the existing user first, or choose a different username. |
+    | `useradd: user 'testuser' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `usermod: user 'testuser' does not exist` | Ensure the `useradd -m` command completed successfully before running `usermod`. |
 Home directory is created automatically with `-m`; skeleton files from `/etc/skel` are copied in. On RHEL, `wheel` group members get sudo access by default.
 

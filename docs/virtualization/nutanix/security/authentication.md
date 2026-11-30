@@ -64,7 +64,7 @@ User Information
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: User 'admin' already exists` | Choose a different username or delete the existing user first with `ncli user delete name=admin`. |
+    | `Error: User 'admin' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
     | `Error: Current password is incorrect` | Verify the current password is correct and try the change-password command again. |
 ### Default Local Accounts
 
