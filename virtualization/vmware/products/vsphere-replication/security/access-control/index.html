@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Access Control reference covering vSphere Replication Uses vCenter RBAC, VR-Specific vCenter Privileges, Recommended Role Assignments, VRA Appliance Admin...">
+        <meta name="description" content="How to separate replication, testing and recovery access.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Replication — Access Control", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsphere-replication/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Access Control reference covering vSphere Replication Uses vCenter RBAC, VR-Specific vCenter Privileges, Recommended Role Assignments, VRA Appliance Admin...", "dateModified": "2026-07-13", "datePublished": "2026-05-16"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Replication — Access Control", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsphere-replication/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to separate replication, testing and recovery access.", "dateModified": "2026-11-30", "datePublished": "2026-05-16"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vSphere Replication — Access Control - Chris KB" />
-<meta property="og:description" content="Access Control reference covering vSphere Replication Uses vCenter RBAC, VR-Specific vCenter Privileges, Recommended Role Assignments, VRA Appliance Admin..." />
+<meta property="og:description" content="How to separate replication, testing and recovery access." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsphere-replication/security/access-control.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vsphere-replication/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vSphere Replication — Access Control - Chris KB" />
-<meta property="twitter:description" content="Access Control reference covering vSphere Replication Uses vCenter RBAC, VR-Specific vCenter Privileges, Recommended Role Assignments, VRA Appliance Admin..." />
+<meta property="twitter:description" content="How to separate replication, testing and recovery access." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsphere-replication/security/access-control.png" />
 </head>
   
@@ -2694,10 +2694,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vsphere-replication-uses-vcenter-rbac" class="md-nav__link">
+  <a href="#use-broadcoms-roles" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vSphere Replication Uses vCenter RBAC
+        Use Broadcom's Roles
       
     </span>
   </a>
@@ -2705,10 +2705,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vr-specific-vcenter-privileges" class="md-nav__link">
+  <a href="#keep-test-and-recovery-separate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VR-Specific vCenter Privileges
+        Keep Test and Recovery Separate
       
     </span>
   </a>
@@ -2716,10 +2716,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#recommended-role-assignments" class="md-nav__link">
+  <a href="#assign-and-review-access" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Recommended Role Assignments
+        Assign and Review Access
       
     </span>
   </a>
@@ -2727,43 +2727,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vra-appliance-admin-credentials" class="md-nav__link">
+  <a href="#protect-the-appliance" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VRA Appliance Admin Credentials
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#network-level-access-control" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Network-Level Access Control
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#srm-service-account-permissions-for-vr" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SRM Service Account Permissions for VR
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#audit-access-to-recovery-operations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Audit Access to Recovery Operations
+        Protect the Appliance
       
     </span>
   </a>
@@ -9127,163 +9094,80 @@
 
 <h1 id="vsphere-replication-access-control">vSphere Replication — Access Control<a class="headerlink" href="#vsphere-replication-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Access Control reference covering vSphere Replication Uses vCenter RBAC, VR-Specific vCenter Privileges, Recommended Role Assignments, VRA Appliance Admin Credentials, Network-Level Access Control and 2 more sections.
+How to separate replication, testing and recovery access.
 
-*Applies to: vSphere Replication 8.x*
+*Applies to: vSphere Replication 9.0.x*
 </div>
 <p><img alt="vSphere Replication — Access Control" src="../../../../../../assets/virtualization-vmware-vsphere-replication-security-access-co.svg" /></p>
-<p>vSphere Replication RBAC (via vCenter)</p>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> vCenter Administrator role</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Version:</strong> these steps were checked against the <strong>9.0</strong> guide. In 9.1, the separate
+  vSphere Replication appliance is <strong>deprecated</strong>, so check
+  <a href="../../release-notes/">Release Notes</a> before you install or upgrade</li>
+<li><strong>Site Recovery:</strong> safe recovery tests use a <strong>recovery plan</strong>, not vSphere
+  Replication's <strong>Recover</strong> button</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Changes:</strong> get approval, and check <strong>both sites</strong> before you change anything</li>
+<li><strong>Testing:</strong> these steps follow Broadcom's docs, but <strong>weren't run on real systems</strong></li>
 </ul>
-<hr />
-<h2 id="vsphere-replication-uses-vcenter-rbac">vSphere Replication Uses vCenter RBAC<a class="headerlink" href="#vsphere-replication-uses-vcenter-rbac" title="Permanent link">&para;</a></h2>
-<p>vSphere Replication has no separate user store. All access control is managed through vCenter permissions using VR-specific privileges.</p>
-<hr />
-<h2 id="vr-specific-vcenter-privileges">VR-Specific vCenter Privileges<a class="headerlink" href="#vr-specific-vcenter-privileges" title="Permanent link">&para;</a></h2>
+<h2 id="use-broadcoms-roles">Use Broadcom's Roles<a class="headerlink" href="#use-broadcoms-roles" title="Permanent link">&para;</a></h2>
+<p>vSphere Replication includes roles with specific permissions. Check the exact role and
+<strong>which objects it applies to</strong> at both sites:</p>
 <table>
 <thead>
 <tr>
-<th>Privilege Group</th>
-<th>Key Privileges</th>
+<th>Role</th>
+<th>Use</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>vSphere Replication → Monitor</td>
-<td>View replication status and history</td>
+<td>VRM replication viewer</td>
+<td>View replications</td>
 </tr>
 <tr>
-<td>vSphere Replication → Manage</td>
-<td>Configure/modify replications, pause/resume</td>
+<td>VRM virtual machine replication user</td>
+<td>Manage VM replications, with the matching target datastore access</td>
 </tr>
 <tr>
-<td>vSphere Replication → Recover</td>
-<td>Initiate recovery (failover) — highest privilege</td>
+<td>VRM target datastore user</td>
+<td>Use the target datastore for replication</td>
+</tr>
+<tr>
+<td>VRM virtual machine recovery user</td>
+<td>Recover VMs. <strong>Keep this separate from daily work</strong></td>
+</tr>
+<tr>
+<td>VRM diagnostics</td>
+<td>Collect support data</td>
+</tr>
+<tr>
+<td>VRM administrator</td>
+<td>Manage vSphere Replication</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="recommended-role-assignments">Recommended Role Assignments<a class="headerlink" href="#recommended-role-assignments" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>vCenter → Administration → Roles → Create Custom Role
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Role: VR-Operator
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  Privileges:
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    vSphere Replication → Monitor
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    vSphere Replication → Manage
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    Virtual machine → Inventory (view)
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    Datastore → Browse
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>Role: VR-Recovery
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>  Privileges (adds to VR-Operator):
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    vSphere Replication → Recover
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    Virtual machine → Provisioning → Deploy template
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    Virtual machine → Interaction → Power On
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="l l-Scalar l-Scalar-Plain">vCenter → Administration → Global Permissions → Add Permission</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">Group</span><span class="nt">: CORP\VR-Operators → Role</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">VR-Operator</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">Group</span><span class="nt">: CORP\DR-Recovery-Team → Role</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">VR-Recovery</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">Propagate</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Yes</span>
-</code></pre></div>
-<hr />
-<h2 id="vra-appliance-admin-credentials">VRA Appliance Admin Credentials<a class="headerlink" href="#vra-appliance-admin-credentials" title="Permanent link">&para;</a></h2>
-<p>The VRA appliance has its own local admin account, separate from vCenter:</p>
-<table>
-<thead>
-<tr>
-<th>Account</th>
-<th>Usage</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>admin</code></td>
-<td>VRA VAMI (web UI on port 5480) and REST API access</td>
-</tr>
-<tr>
-<td><code>root</code></td>
-<td>SSH access for deep debugging — restrict via firewall</td>
-</tr>
-</tbody>
-</table>
-<p>Change default admin password immediately after deployment:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>VRA VAMI → Administration → Change Admin Password
-</code></pre></div></p>
-<p>Restrict SSH access to VRA to jump host IPs only (see Hardening page).</p>
-<hr />
-<h2 id="network-level-access-control">Network-Level Access Control<a class="headerlink" href="#network-level-access-control" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Source</th>
-<th>Destination</th>
-<th>Port</th>
-<th>Protocol</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Management workstations</td>
-<td>VRA</td>
-<td>5480</td>
-<td>TCP</td>
-<td>VAMI admin UI</td>
-</tr>
-<tr>
-<td>Management workstations</td>
-<td>VRA</td>
-<td>443</td>
-<td>TCP</td>
-<td>VRA REST API</td>
-</tr>
-<tr>
-<td>ESXi hosts (source)</td>
-<td>VRA (target)</td>
-<td>31031</td>
-<td>TCP</td>
-<td>Replication data</td>
-</tr>
-<tr>
-<td>VRA (protected)</td>
-<td>VRA (recovery)</td>
-<td>44046</td>
-<td>TCP</td>
-<td>VRA-to-VRA management</td>
-</tr>
-<tr>
-<td>VRA</td>
-<td>vCenter</td>
-<td>443</td>
-<td>TCP</td>
-<td>vCenter registration</td>
-</tr>
-</tbody>
-</table>
-<p>Block direct access to port 31031 from any source other than source ESXi management IPs. This port receives replication data and should not be accessible from untrusted networks.</p>
-<hr />
-<h2 id="srm-service-account-permissions-for-vr">SRM Service Account Permissions for VR<a class="headerlink" href="#srm-service-account-permissions-for-vr" title="Permanent link">&para;</a></h2>
-<p>When using SRM to manage vSphere Replication-based protection groups, SRM needs these vCenter permissions:</p>
+<p>The role names alone don't show everything a user can do. Compare the privileges and scope
+with Broadcom's <a href="https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/vsphere-replication/9-0/vr-help-plug-in-9-0/vsphere-replication-roles-and-permissions/vsphere-replication-roles-reference.html">roles reference</a>.</p>
+<h2 id="keep-test-and-recovery-separate">Keep Test and Recovery Separate<a class="headerlink" href="#keep-test-and-recovery-separate" title="Permanent link">&para;</a></h2>
+<p>In Site Recovery, permission to <strong>test</strong> a plan doesn't give permission to <strong>run</strong> it. Give
+drill users only the Test permission, then check what they can do. vSphere Replication's
+<strong>Recover</strong> button is always a real recovery. Give that role only to trained people who need
+it. See <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/creating-testing-and-running-recovery-plans/differences-between-testing-and-running-a-recovery-plan.html">test compared with a real recovery</a>.</p>
+<h2 id="assign-and-review-access">Assign and Review Access<a class="headerlink" href="#assign-and-review-access" title="Permanent link">&para;</a></h2>
 <ul>
-<li>vSphere Replication → Monitor</li>
-<li>vSphere Replication → Manage  </li>
-<li>vSphere Replication → Recover</li>
+<li>Use named accounts and groups. Don't share admin accounts</li>
+<li>Limit each role to the sites, VMs, datastores and folders it needs</li>
+<li>Test what each role <strong>can and can't do</strong> in a lab</li>
+<li>Review recovery, stop replication, replica deletion and site pairing access regularly</li>
+<li>Remove temporary access, and check that monitoring still works</li>
 </ul>
-<p>These are in addition to SRM's standard vCenter privileges (documented in SRM installation guide).</p>
+<p>Don't copy custom privilege names from another version. If a role is missing a needed
+permission, check Broadcom's reference rather than adding Administrator access.</p>
+<h2 id="protect-the-appliance">Protect the Appliance<a class="headerlink" href="#protect-the-appliance" title="Permanent link">&para;</a></h2>
+<p>Limit the management page to approved admin computers. Keep SSH off unless an approved
+support task needs it. Keep passwords in a vault.</p>
 <hr />
-<h2 id="audit-access-to-recovery-operations">Audit Access to Recovery Operations<a class="headerlink" href="#audit-access-to-recovery-operations" title="Permanent link">&para;</a></h2>
-<p>All VR recovery operations are logged as vCenter events. Monitor:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>vCenter → Monitor → Events → filter by "vr." (vSphere Replication events prefix)
-</code></pre></div>
-<p>Key events to alert on:
-- Recovery initiated (especially outside of planned maintenance windows)
-- Replication removed from a protected VM
-- Site pairing configuration changed</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../authentication/">vSphere Replication — Authentication</a></li>
@@ -9311,7 +9195,7 @@ Access Control reference covering vSphere Replication Uses vCenter RBAC, VR-Spec
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 02:45:24 UTC"><span class="timeago" datetime="2026-11-30T02:45:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 02:45:24 UTC">2026-11-30</span>
   </span>
 
     

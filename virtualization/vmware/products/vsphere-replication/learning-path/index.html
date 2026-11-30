@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for VMware vSphere Replication. Follow these stages in order to build a complete mental model before working with it in...">
+        <meta name="description" content="A suggested order for learning vSphere Replication, from how data moves to safe recovery.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Replication — Learning Path", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsphere-replication/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for VMware vSphere Replication. Follow these stages in order to build a complete mental model before working with it in...", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Replication — Learning Path", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsphere-replication/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A suggested order for learning vSphere Replication, from how data moves to safe recovery.", "dateModified": "2026-11-30", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vSphere Replication — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for VMware vSphere Replication. Follow these stages in order to build a complete mental model before working with it in..." />
+<meta property="og:description" content="A suggested order for learning vSphere Replication, from how data moves to safe recovery." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsphere-replication/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vsphere-replication/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vSphere Replication — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for VMware vSphere Replication. Follow these stages in order to build a complete mental model before working with it in..." />
+<meta property="twitter:description" content="A suggested order for learning vSphere Replication, from how data moves to safe recovery." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsphere-replication/learning-path/index.png" />
 </head>
   
@@ -8864,52 +8864,52 @@
 
 <h1 id="vsphere-replication-learning-path">vSphere Replication — Learning Path<a class="headerlink" href="#vsphere-replication-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Recommended reading order for VMware vSphere Replication. Follow these stages in order to build a complete mental model before working with it in production.
+A suggested order for learning vSphere Replication, from how data moves to safe recovery.
 
-*Applies to: vSphere Replication 8.x*
+*Applies to: vSphere Replication 9.0.x*
 </div>
-<p><img alt="vSphere Replication — Learning Path" src="../../../../../assets/virtualization-vmware-vsphere-replication-learning-path-inde.svg" /></p>
+
 <p><img alt="vSphere Replication — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-3070ed01-b8fb-39d5-add4-fc104417d747.svg" /></p>
 <h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand how vSphere Replication transfers VM data at the hypervisor level to achieve RPO-based DR without array dependency.
+<p><strong>Goal</strong>: Understand how changes reach the target, and what that means for recovery.
 <strong>Read in this order</strong>:
-- <a href="../architecture/how-it-works/">How It Works</a> — VRA (vSphere Replication Appliance) agent on ESXi, VRS (vSphere Replication Server) at the recovery site, replication traffic path, RPO tracking, and replication seed usage for initial sync
-- <a href="../architecture/design-standards/">Design Standards</a> — RPO targets vs. network bandwidth requirements, VRS sizing per VM count, multi-site topology options, and replication seed strategies for large VMs
-- <a href="../architecture/integrations/">Integrations</a> — SRM integration (VRS as replication provider), vCenter inventory alignment across sites, and network requirements (ports, QoS) for replication traffic</p>
-<p><strong>Why first</strong>: vSphere Replication's RPO guarantees depend on available bandwidth and VRS capacity; understanding sizing requirements before enabling replication prevents RPO violations on heavily-written VMs.</p>
+- <a href="../architecture/how-it-works/">How It Works</a> — legacy and Enhanced data paths, RPOs and recovery points
+- <a href="../architecture/design-standards/">Design Standards</a> — limits, bandwidth, storage and recovery planning
+- <a href="../architecture/integrations/">Integrations</a> — vCenter, Site Recovery, storage and encryption</p>
+<p><strong>Why first</strong>: the data path, bandwidth and RPO decide what you can recover.</p>
 <hr />
 <h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Deploy VRA at the protected site and VRS at the recovery site, pair them with vCenter, and configure replication for a test VM.
+<p><strong>Goal</strong>: Set up both sites safely, then protect one test VM.
 <strong>Read</strong>:
-- <a href="../deploy/">Deploy</a> — VRA OVA deployment and vCenter registration, VRS deployment at recovery site, site pairing via vSphere Replication UI, and replication seed creation for large VMs
-- <a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — VRA and VRS upgrade sequence (recovery site first when SRM-integrated), post-upgrade replication health validation, and compatibility matrix with vCenter and SRM versions</p>
-<p><strong>Why second</strong>: VRA and VRS must be paired and network-validated before any VM is enabled for replication; enabling replication before validating connectivity wastes the initial full-sync window.</p>
+- <a href="../deploy/">Deploy</a> — planning, setting up both sites and testing safely
+- <a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — supported upgrades and the move to the 9.1 appliance</p>
+<p><strong>Why second</strong>: check both sites before you protect real VMs.</p>
 <hr />
 <h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Monitor RPO compliance, manage replication lifecycle, and execute non-disruptive test recoveries routinely.
+<p><strong>Goal</strong>: Check replication and test recovery <strong>without starting a real one</strong>.
 <strong>Read in this order</strong>:
-- <a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift
-- <a href="../operations/cli-reference/">CLI Reference</a> — vSphere Replication REST API and PowerCLI cmdlets for replication status, RPO lag queries, and recovery point listing
-- <a href="../operations/procedures/">Procedures</a> — enabling/disabling VM replication, RPO adjustment, test recovery execution (non-disruptive), planned failover sequence, and failback workflow
-- <a href="../operations/backup-restore/">Backup &amp; Restore</a> — VRA configuration backup, VRS database backup, and appliance restore for VRA failure scenarios
-- <a href="../operations/scripts/">Scripts</a> — PowerCLI scripts for bulk replication status reporting, RPO compliance dashboards, and automated test recovery scheduling</p>
-<p><strong>Why third</strong>: Test recovery is the primary validation mechanism; it must be performed routinely to confirm recovery points are consistent and recoverable before a real event.</p>
+- <a href="../operations/health-checks/">Health Checks</a> — checking every expected VM, RPO, replica and alert
+- <a href="../operations/cli-reference/">CLI Reference</a> — finding supported tools, and removing unsafe commands
+- <a href="../operations/procedures/">Procedures</a> — replication, <strong>safe recovery tests</strong>, real recovery and failback
+- <a href="../operations/backup-restore/">Backup &amp; Restore</a> — why replication isn't a backup, and how to plan recovery
+- <a href="../operations/scripts/">Scripts</a> — why the old scripts were removed, and how to check every VM</p>
+<p><strong>Why third</strong>: test recovery plans regularly, but <strong>never use Recover as the test</strong>.</p>
 <hr />
 <h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Encrypt replication traffic and restrict access to replication management to authorised DR operators.
+<p><strong>Goal</strong>: Protect replication and limit who can recover VMs.
 <strong>Read</strong>:
-- <a href="../security/access-control/">Access Control</a> — vCenter permissions required to configure replication, VRS management access scoping, and SRM role separation from replication operator roles
-- <a href="../security/authentication/">Authentication</a> — vCenter SSO for VRA management UI, service account credential requirements for site pairing, and certificate trust between VRA and VRS
-- <a href="../security/encryption/">Encryption</a> — replication traffic encryption option (AES-256 in-flight), VRA management TLS certificate rotation, and encrypted VM replication compatibility with vSAN encryption
-- <a href="../security/hardening/">Hardening</a> — restricting VRA and VRS management interfaces to management networks, disabling unused VRA services, and audit log configuration for replication operations</p>
-<p><strong>Why fourth</strong>: Replication traffic encryption adds CPU overhead to ESXi hosts; it must be evaluated against RPO requirements and host capacity before being enabled on high-change VMs.</p>
+- <a href="../security/access-control/">Access Control</a> — separate replication, testing and recovery roles
+- <a href="../security/authentication/">Authentication</a> — protecting accounts, site pairs, certificates and API access
+- <a href="../security/encryption/">Encryption</a> — replication encryption, keys, certificates and target storage
+- <a href="../security/hardening/">Hardening</a> — limiting access without blocking replication</p>
+<p><strong>Why fourth</strong>: replication needs the right access, certificates and keys at both sites.</p>
 <hr />
 <h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose RPO violations, replication sync failures, and test recovery errors before they become DR readiness gaps.
+<p><strong>Goal</strong>: Find the cause of replication problems without risking either copy.
 <strong>Read</strong>:
-- <a href="../troubleshooting/common-issues/">Common Issues</a> — RPO violation alerts, replication sync stuck in progress, VRA-VRS connectivity loss, test recovery snapshot cleanup failures, and seed import errors
-- <a href="../troubleshooting/diagnostics/">Diagnostics</a> — VRA and VRS log file locations, replication task event log in vSphere Client, and network throughput diagnostics for replication paths
-- <a href="../troubleshooting/escalation/">Escalation</a> — GSS data requirements for vSphere Replication SRs, VRA/VRS log bundle export, and SR classification for data-loss or persistent RPO violation scenarios</p>
+- <a href="../troubleshooting/common-issues/">Common Issues</a> — network, RPO, storage, replication and recovery problems
+- <a href="../troubleshooting/diagnostics/">Diagnostics</a> — checking both sites and collecting support bundles safely
+- <a href="../troubleshooting/escalation/">Escalation</a> — protecting both copies before you contact Broadcom</p>
 <p><strong>Why last</strong>: Troubleshooting makes most sense once you know the normal operating state.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -8940,7 +8940,7 @@ Recommended reading order for VMware vSphere Replication. Follow these stages in
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 02:45:24 UTC"><span class="timeago" datetime="2026-11-30T02:45:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 02:45:24 UTC">2026-11-30</span>
   </span>
 
     

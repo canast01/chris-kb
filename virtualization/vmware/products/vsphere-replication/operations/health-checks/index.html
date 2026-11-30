@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Health Checks reference covering VRA and Site Pairing Status, Check All Replications for RPO Violations, Verify VRA Disk Space, VRS Health (if deployed)...">
+        <meta name="description" content="How to check sites, replications, RPOs, storage, alerts and recovery readiness.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Replication — Health Checks", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsphere-replication/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health Checks reference covering VRA and Site Pairing Status, Check All Replications for RPO Violations, Verify VRA Disk Space, VRS Health (if deployed)...", "dateModified": "2026-07-13", "datePublished": "2026-05-16"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Replication — Health Checks", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsphere-replication/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to check sites, replications, RPOs, storage, alerts and recovery readiness.", "dateModified": "2026-11-30", "datePublished": "2026-05-16"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vSphere Replication — Health Checks - Chris KB" />
-<meta property="og:description" content="Health Checks reference covering VRA and Site Pairing Status, Check All Replications for RPO Violations, Verify VRA Disk Space, VRS Health (if deployed)..." />
+<meta property="og:description" content="How to check sites, replications, RPOs, storage, alerts and recovery readiness." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsphere-replication/operations/health-checks.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vsphere-replication/operations/health-checks/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vSphere Replication — Health Checks - Chris KB" />
-<meta property="twitter:description" content="Health Checks reference covering VRA and Site Pairing Status, Check All Replications for RPO Violations, Verify VRA Disk Space, VRS Health (if deployed)..." />
+<meta property="twitter:description" content="How to check sites, replications, RPOs, storage, alerts and recovery readiness." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsphere-replication/operations/health-checks.png" />
 </head>
   
@@ -2721,10 +2721,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vra-and-site-pairing-status" class="md-nav__link">
+  <a href="#site-and-appliance-status" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VRA and Site Pairing Status
+        Site and Appliance Status
       
     </span>
   </a>
@@ -2732,10 +2732,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#check-all-replications-for-rpo-violations" class="md-nav__link">
+  <a href="#replication-status" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Check All Replications for RPO Violations
+        Replication Status
       
     </span>
   </a>
@@ -2743,43 +2743,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
+  <a href="#target-storage" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#verify-vra-disk-space" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify VRA Disk Space
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#vrs-health-if-deployed" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        VRS Health (if deployed)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#verify-replication-files-on-target-datastore" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify Replication Files on Target Datastore
+        Target Storage
       
     </span>
   </a>
@@ -2798,10 +2765,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#monthly-dr-test-trigger" class="md-nav__link">
+  <a href="#recovery-test" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Monthly DR Test Trigger
+        Recovery Test
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -9222,150 +9211,103 @@
 
 <h1 id="vsphere-replication-health-checks">vSphere Replication — Health Checks<a class="headerlink" href="#vsphere-replication-health-checks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Health Checks reference covering VRA and Site Pairing Status, Check All Replications for RPO Violations, Verify VRA Disk Space, VRS Health (if deployed), Verify Replication Files on Target Datastore and 2 more sections.
+How to check sites, replications, RPOs, storage, alerts and recovery readiness.
 
-*Applies to: vSphere Replication 8.x*
+*Applies to: vSphere Replication 9.0.x*
 </div>
 
-<p>Health Check Chain</p>
+<p><img alt="vSphere Replication — Health Checks diagram: Check both sites, Check every expected VM, Check RPO and errors, Check target storage, Test with a recovery plan" src="kroki-generated-2f2f0dd7-d4ef-3d8b-93dc-8383cc3ab263.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> vCenter read-only minimum; Administrator role for remediation steps</li>
-<li><strong>Timing:</strong> safe to run during business hours unless a step is marked ⚠ (causes interruption)</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Version:</strong> these steps were checked against the <strong>9.0</strong> guide. In 9.1, the separate
+  vSphere Replication appliance is <strong>deprecated</strong>, so check
+  <a href="../../release-notes/">Release Notes</a> before you install or upgrade</li>
+<li><strong>Site Recovery:</strong> safe recovery tests use a <strong>recovery plan</strong>, not vSphere
+  Replication's <strong>Recover</strong> button</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Changes:</strong> get approval, and check <strong>both sites</strong> before you change anything</li>
+<li><strong>Testing:</strong> these steps follow Broadcom's docs, but <strong>weren't run on real systems</strong></li>
 </ul>
-<hr />
+<div class="admonition danger">
+<p class="admonition-title">Recover isn't a test</p>
+<p>vSphere Replication's <strong>Recover</strong> wizard offers two kinds of <strong>real recovery</strong>, and
+neither is a test. Don't use it for a drill. Use the
+<a href="../procedures/#safe-recovery-test">safe recovery test</a> instead.</p>
+</div>
 <h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
+<p>Compare the results with an approved list of VMs. <strong>A missing VM is a problem, and no
+results doesn't mean everything's healthy.</strong></p>
 <ol>
-<li><strong>VR appliance health</strong> — open the VAMI console and verify all services show running: <code>https://&lt;vr-appliance&gt;:5480</code> → Summary → check hms and vrms service status.</li>
-<li><strong>VRS (scale-out server) health</strong> — if VRS nodes are deployed, confirm each is registered and healthy: vCenter → Site Recovery → vSphere Replication → Replication Servers → all show Connected/Healthy.</li>
-<li><strong>Replication count and status</strong> — vSR UI → Monitor → Replication → note total active replication count and confirm no items show in Error state.</li>
-<li><strong>RPO violations</strong> — vSR UI → Monitor → Replication → filter by "RPO Violated" → investigate any flagged VMs; each violation needs a root-cause note before close of check.</li>
-<li><strong>Disk space on target datastores</strong> — verify all target datastores holding replica VMDKs have &gt;20% free headroom; use vCenter → Datastore → Summary for each target.</li>
-<li><strong>Network connectivity between VRAs</strong> — from the source VRA appliance shell, confirm round-trip reachability to the target VRA:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ping<span class="w"> </span>&lt;target-VRA-IP&gt;
-</code></pre></div></li>
-<li><strong>VRA-to-VRA data port reachability</strong> — verify TCP 31031 is open between source and target VRA appliances (this is the vSphere Replication data channel):
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;target-VRA-IP&gt;<span class="w"> </span><span class="m">31031</span>
-</code></pre></div></li>
-<li><strong>VRA registration with vCenter</strong> — vCenter → Site Recovery → vSphere Replication → Replication Appliances → confirm VRA shows Registered and Connected for both sites.</li>
-<li><strong>SRM integration check</strong> — if SRM is in use: SRM → Protection Groups → confirm no groups display "Replication Error"; expand any amber groups for detail.</li>
-<li><strong>Last successful sync timestamp</strong> — vSR UI → per-VM detail → review "Last Sync" field; flag any VM whose last sync is older than 2× its configured RPO interval.</li>
+<li>In <strong>Site Recovery</strong>, check that both sites and all required replication servers are
+   connected.</li>
+<li>Check every expected VM in <strong>Outgoing</strong> at the source and <strong>Incoming</strong> at the target.</li>
+<li>Review <strong>Site Pair → Issues</strong>, RPO violations, paused replications and recent errors.</li>
+<li>Check that the last replication meets the approved RPO. A copy can be <strong>too old</strong> even
+   if replication is running.</li>
+<li>Check target datastore access, free space, snapshots and alerts.</li>
+<li>Check certificates, time, DNS and network errors at both sites.</li>
+<li>Check recent app backups. <strong>Replication isn't a backup.</strong></li>
+<li>Check the last <strong>recovery plan test</strong> and cleanup. Use the
+   <a href="../procedures/#safe-recovery-test">safe test steps</a>.</li>
 </ol>
-<hr />
-<h2 id="vra-and-site-pairing-status">VRA and Site Pairing Status<a class="headerlink" href="#vra-and-site-pairing-status" title="Permanent link">&para;</a></h2>
-<p><img alt="VRA and Site Pairing Status" src="../../../../../../assets/virtualization-vmware-vsphere-replicatio-hc-vra-and-site-pairing-status.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>vCenter → Site Recovery → Sites
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  Both sites should show: Connected
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  VRA status: Healthy (green)
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>vCenter → Site Recovery → vSphere Replication
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  Replication Appliances tab: VRA status = OK, Connected
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># VRA health via API</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>https://vra-london.example.local/api/rest/vr/health<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Status should be "OK"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>{
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  "status": "OK",
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  "version": "8.7.0.21456",
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  "buildNumber": "21456",
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  "timestamp": "2024-01-15T14:32:18.742Z",
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  "components": {
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    "database": "OK",
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    "replication_engine": "OK",
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    "network": "OK",
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    "storage": "OK"
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>  },
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>  "uptime_seconds": 864000,
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>  "active_replications": 42,
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>  "pending_syncs": 3
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>If you can't check something, record it as <strong>UNKNOWN</strong>, not healthy. Don't start a recovery
+to find out whether replication works.</p>
+<h2 id="site-and-appliance-status">Site and Appliance Status<a class="headerlink" href="#site-and-appliance-status" title="Permanent link">&para;</a></h2>
+<p>Use the Site Recovery screen and the appliance management page
+(<code>https://&lt;appliance&gt;:5480</code>). Check both sites. Don't use <code>curl -k</code>, put a password in a
+command or rely on service names copied from another version.</p>
+<h2 id="replication-status">Replication Status<a class="headerlink" href="#replication-status" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Result</th>
+<th>What it means</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add the <code>-k</code> flag to skip certificate verification, or import the VRA's certificate into your system trust store.</td>
+<td>Expected VM missing</td>
+<td><strong>Problem or UNKNOWN.</strong> Find out whether replication is configured</td>
 </tr>
 <tr>
-<td><code>curl: (7) Failed to connect to vra-london.example.local port 443: Connection refused</code></td>
-<td>Verify the VRA appliance is running and the hostname/IP is correct; check firewall rules allowing HTTPS access to port 443.</td>
+<td>Paused, Not Active or Error</td>
+<td><strong>Problem.</strong> Find and fix the cause</td>
 </tr>
 <tr>
-<td><code>json.decoder.JSONDecodeError: Expecting value: line 1 column 1</code></td>
-<td>Confirm the VRA API service is fully started (may take 2-3 minutes after appliance boot) and the endpoint URL is correct.</td>
+<td>RPO Violation</td>
+<td>The available copy is older than the target allows</td>
+</tr>
+<tr>
+<td>Healthy, with a recent copy</td>
+<td>These checks passed, but the app might still not recover</td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="check-all-replications-for-rpo-violations">Check All Replications for RPO Violations<a class="headerlink" href="#check-all-replications-for-rpo-violations" title="Permanent link">&para;</a></h2>
-<p><img alt="Check All Replications for RPO Violations" src="../../../../../../assets/virtualization-vmware-vsphere-replicatio-hc-check-all-replications-for-rpo-v.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>vCenter → Site Recovery → Replications
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  Status column: Green = within RPO
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  Amber = approaching RPO limit (&gt;75% of RPO elapsed)
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  Red = RPO violation (replication lag &gt; configured RPO)
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>Any red VM: investigate immediately
+<p>For details, see <a href="https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/vsphere-replication/9-0/vr-help-plug-in-9-0/monitoring-and-managing-replication-in-vsphere-replication/monitor-replication-for-virtual-machines.html">monitoring a replication</a>.</p>
+<h2 id="target-storage">Target Storage<a class="headerlink" href="#target-storage" title="Permanent link">&para;</a></h2>
+<p>Use the vSphere Client to check every target datastore. Create alerts before it fills up.
+Don't judge replication by file names, and <strong>don't delete replica or snapshot files by
+hand</strong>.</p>
+<h2 id="certificate-expiry">Certificate Expiry<a class="headerlink" href="#certificate-expiry" title="Permanent link">&para;</a></h2>
+<p>This checks one appliance certificate from your computer. Replace the name with the one
+users connect to, and use your company's CA file:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;appliance-name&gt;:5480<span class="w"> </span>-servername<span class="w"> </span>&lt;appliance-name&gt;<span class="w"> </span>-CAfile<span class="w"> </span>&lt;company-ca.pem&gt;<span class="w"> </span>-verify_return_error<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer<span class="w"> </span>-enddate
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Via REST API — list replications with lag</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-sk<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="s2">"https://vra-london.example.local/api/rest/vr/authentication/token"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"username":"admin","password":"&lt;password&gt;"}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import json,sys; print(json.load(sys.stdin)['token'])"</span><span class="k">)</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">  </span><span class="s2">"https://vra-london.example.local/api/rest/vr/replications"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="s2">import json, sys</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="s2">reps = json.load(sys.stdin)</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="s2">for r in reps.get('list', []):</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="s2">    state = r.get('overallStatus', '')</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="s2">    name = r.get('name', '?')</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="s2">    if state != 'OK':</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="s2">        print(f'[{state}] {name}')</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="s2">"</span>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/vsphere-replication/9-0/vr-help-plug-in-9-0/troubleshooting-vsphere-replication/generate-vsphere-replication-support-bundle.html
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>[LAGGING] prod-db-vm-01
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>[LAGGING] web-cluster-02
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>[SYNCING] app-tier-backup
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add <code>-k</code> flag to curl (already present) or import the vRA certificate into your system CA bundle.</td>
-</tr>
-<tr>
-<td><code>json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</code></td>
-<td>Verify the vRA API endpoint is reachable and responding; check credentials and ensure the authentication token endpoint is correct.</td>
-</tr>
-<tr>
-<td><code>curl: (7) Failed to connect to vra-london.example.local port 443: Connection refused</code></td>
-<td>Confirm the vRA appliance hostname/IP is correct and the API service is running (<code>systemctl status vmware-vra</code> on the appliance).</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>If it can't verify the certificate, don't ignore the error. This checks only <strong>one</strong>
+certificate. Check the other site and other components too.</p>
+<h2 id="recovery-test">Recovery Test<a class="headerlink" href="#recovery-test" title="Permanent link">&para;</a></h2>
+<p>Use <strong>Test</strong>, followed by <strong>Cleanup</strong>, on a Site Recovery plan. Follow the
+<a href="../procedures/#safe-recovery-test">safe test steps</a>. Record the plan, recovery point, network checks, app results
+and cleanup result.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Every expected VM is accounted for, with a recent replica</li>
+<li>There are no unreviewed errors, full datastores or certificate warnings</li>
+<li><code>UNKNOWN</code> results have an owner and a date to check them again</li>
+<li>The latest test and cleanup worked</li>
+</ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9373,231 +9315,6 @@ Health Checks reference covering VRA and Site Pairing Status, Check All Replicat
 <li><a href="../procedures/">vSphere Replication — Procedures</a></li>
 <li><a href="../cli-reference/">vSphere Replication — CLI Reference</a></li>
 </ul>
-<h2 id="verify-vra-disk-space">Verify VRA Disk Space<a class="headerlink" href="#verify-vra-disk-space" title="Permanent link">&para;</a></h2>
-<p><img alt="Verify VRA Disk Space" src="../../../../../../assets/virtualization-vmware-vsphere-replicatio-hc-verify-vra-disk-space.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>ssh<span class="w"> </span>admin@vra-london.example.local
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>df<span class="w"> </span>-h
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Monitor /opt and /var partitions</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># VRA appliance disk: should have &gt;20% free</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>admin@vra-london.example.local's password: 
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>Filesystem      Size  Used Avail Use% Mounted on
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>/dev/sda1       100G   72G   23G  75% /
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>/dev/sda2       200G  156G   38G  79% /opt
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>/dev/sda3       150G  118G   28G  80% /var
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>/dev/sda4        50G   8G   39G  17% /tmp
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>tmpfs           16G      0   16G   0% /dev/shm
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ssh: Could not resolve hostname vra-london.example.local: Name or service not known</code></td>
-<td>Verify the hostname is correct and resolvable in DNS, or use the IP address directly instead.</td>
-</tr>
-<tr>
-<td><code>Permission denied (publickey,password).</code></td>
-<td>Confirm the admin account credentials are correct and the SSH key or password is valid for this VRA appliance.</td>
-</tr>
-<tr>
-<td><code>Warning: Permanently added 'vra-london.example.local' (ECDSA) to the list of known hosts.</code></td>
-<td>This is informational; press Enter to continue, or add the host key to ~/.ssh/known_hosts beforehand with <code>ssh-keyscan</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Target-site datastore containing replica VMDKs:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>vCenter<span class="w"> </span><span class="o">(</span>Target<span class="w"> </span>Site<span class="o">)</span><span class="w"> </span>→<span class="w"> </span>Datastore<span class="w"> </span>→<span class="w"> </span>check<span class="w"> </span>%<span class="w"> </span>used
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1"># Keep below 80% — VRA stops writing when datastore fills up</span>
-</code></pre></div></p>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Datastore: ds-replication-01
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>  Capacity: 2.0 TB
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>  Used: 1.52 TB (76%)
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>  Free: 480 GB
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>  Status: Normal
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>Datastore: ds-replication-02
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>  Capacity: 1.5 TB
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>  Used: 1.35 TB (90%)
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>  Free: 150 GB
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>  Status: Warning — approaching capacity limit
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>Datastore: ds-replication-03
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>  Capacity: 3.0 TB
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>  Used: 1.8 TB (60%)
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>  Free: 1.2 TB
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>  Status: Normal
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Datastore capacity at 95% — replication writes suspended</code></td>
-<td>Immediately migrate or delete non-critical VMs, or add storage capacity to the datastore.</td>
-</tr>
-<tr>
-<td><code>Permission denied: cannot access datastore inventory</code></td>
-<td>Verify your vCenter user account has Datastore.Browse and Datastore.FileManagement privileges on the target site.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="vrs-health-if-deployed">VRS Health (if deployed)<a class="headerlink" href="#vrs-health-if-deployed" title="Permanent link">&para;</a></h2>
-<p><img alt="VRS Health (if deployed)" src="../../../../../../assets/virtualization-vmware-vsphere-replicatio-hc-vrs-health-if-deployed.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>vCenter → Site Recovery → vSphere Replication → Replication Servers
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>  Each VRS should show: Connected, Healthy
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>  VMs assigned to each VRS: should be balanced
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>ssh<span class="w"> </span>admin@vrs-london-01.example.local
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>hms
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>admin@vrs-london-01.example.local's password: 
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>● hms.service - VMware vSphere Replication Management Service
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>     Loaded: loaded (/etc/systemd/system/hms.service; enabled; vendor preset: enabled)
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>     Active: active (running) since Mon 2024-01-15 09:42:17 UTC; 3 days ago
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>       Docs: man:hms(8)
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>   Main PID: 2847 (java)
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>      Tasks: 24 (limit: 4915)
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>     Memory: 487.3M
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>        CPU: 2h 14m 32s
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>     CGroup: /system.slice/hms.service
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>             └─2847 /usr/lib/jvm/java-11-openjdk-11.0.18.0.10-1.el7_9.x86_64/bin/java -Xmx1024m -Xms512m -Dcom.vmware.hms.home=/opt/vmware/hms
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ssh: Could not resolve hostname vrs-london-01.example.local: Name or service not known</code></td>
-<td>Verify the hostname is correct and DNS resolution is working with <code>nslookup vrs-london-01.example.local</code> or update your <code>/etc/hosts</code> file.</td>
-</tr>
-<tr>
-<td><code>Unit hms.service could not be found.</code></td>
-<td>Confirm vSphere Replication is installed on this host; if recently installed, reload systemd with <code>systemctl daemon-reload</code>.</td>
-</tr>
-<tr>
-<td><code>Permission denied (publickey,password).</code></td>
-<td>Verify the admin account credentials and ensure SSH key-based authentication is configured, or use <code>ssh -v</code> to debug the connection.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="verify-replication-files-on-target-datastore">Verify Replication Files on Target Datastore<a class="headerlink" href="#verify-replication-files-on-target-datastore" title="Permanent link">&para;</a></h2>
-<p><img alt="Verify Replication Files on Target Datastore" src="../../../../../../assets/virtualization-vmware-vsphere-replicatio-hc-verify-replication-files-on-targ.svg" /></p>
-<p>Replication data is stored as <code>.vrepl</code> and <code>.hbr</code> files:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># SSH to ESXi host on target site</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>ls<span class="w"> </span>/vmfs/volumes/&lt;target-datastore&gt;/&lt;VM-folder&gt;/
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="c1"># You should see: *.vmdk, *.vmx, *.vrepl, *.hbr files</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="c1"># .vrepl = replica disk</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="c1"># .hbr = replication control file</span>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="c1"># No .vrepl files = replication not established or recovery was completed</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>drwxr-xr-x    1 root     root          4096 Nov 15 10:42 .
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>drwxr-xr-x    1 root     root          4096 Nov 14 09:18 ..
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>-rw-------    1 root     root    107374182400 Nov 15 10:45 web-app-prod-000001.vmdk
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>-rw-------    1 root     root       2097152 Nov 15 10:42 web-app-prod.vmdk
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>-rw-------    1 root     root        8192 Nov 15 10:45 web-app-prod.vmx
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>-rw-------    1 root     root      16777216 Nov 15 10:44 web-app-prod.vrepl
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>-rw-------    1 root     root        4096 Nov 15 10:42 web-app-prod.hbr
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>-rw-------    1 root     root        1024 Nov 15 10:42 web-app-prod.nvram
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ls: /vmfs/volumes/&lt;target-datastore&gt;/&lt;VM-folder&gt;/: No such file or directory</code></td>
-<td>Verify the datastore name and VM folder path are correct, and that the target ESXi host has the datastore mounted.</td>
-</tr>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Ensure you are connected via SSH as root or a user with sufficient privileges to access /vmfs/volumes.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="certificate-expiry">Certificate Expiry<a class="headerlink" href="#certificate-expiry" title="Permanent link">&para;</a></h2>
-<p><img alt="Certificate Expiry" src="../../../../../../assets/virtualization-vmware-vsphere-replicatio-hc-certificate-expiry.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Check VRA management certificate</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>vra-london.example.local:443<span class="w"> </span>-servername<span class="w"> </span>vra-london.example.local<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="c1"># Check VRA-to-VRA port (44046)</span>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>vra-amsterdam.example.local:44046<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>notBefore=Jan 15 10:23:45 2023 GMT
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>notAfter=Jan 15 10:23:45 2026 GMT
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>notBefore=Feb 3 14:57:12 2024 GMT
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>notAfter=Feb 3 14:57:12 2027 GMT
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>connect: Connection refused</code></td>
-<td>Verify the VRA service is running with <code>systemctl status vmware-vra</code> and check firewall rules allow inbound on port 443 or 44046.</td>
-</tr>
-<tr>
-<td><code>depth=0 self signed certificate</code></td>
-<td>This is expected for self-signed VRA certificates; add <code>-showcerts</code> to the command if you need to inspect the full chain.</td>
-</tr>
-<tr>
-<td><code>unable to load certificate</code></td>
-<td>Ensure OpenSSL can reach the host; test basic connectivity first with <code>ping vra-london.example.local</code> and verify DNS resolution.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="monthly-dr-test-trigger">Monthly DR Test Trigger<a class="headerlink" href="#monthly-dr-test-trigger" title="Permanent link">&para;</a></h2>
-<p><img alt="Monthly DR Test Trigger" src="../../../../../../assets/virtualization-vmware-vsphere-replicatio-hc-monthly-dr-test-trigger.svg" /></p>
-<p>Run a test recovery on at least one VR-protected VM monthly. For VMs managed by SRM:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>SRM → Recovery Plans → [plan] → Test
-</code></pre></div></p>
-<p>For standalone VR (without SRM):
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>vCenter → Site Recovery → Replications → [VM] → Recover
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>  Mode: Test (isolated network)
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>  After test: Delete the recovered test VM (do not clean up the replication)
-</code></pre></div></p>
-<p>Document test results — record which VMs were tested, the RPO at time of recovery, and any issues found.</p>
 
 
 
@@ -9620,7 +9337,7 @@ Health Checks reference covering VRA and Site Pairing Status, Check All Replicat
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 02:45:24 UTC"><span class="timeago" datetime="2026-11-30T02:45:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 02:45:24 UTC">2026-11-30</span>
   </span>
 
     

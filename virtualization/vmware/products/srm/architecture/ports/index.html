@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRM — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/srm/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for VMware Site Recovery Manager (SRM) and vSphere Replication (VR). The most critical firewall boundary is the inter-site link —...", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRM — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/srm/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for VMware Site Recovery Manager (SRM) and vSphere Replication (VR). The most critical firewall boundary is the inter-site link —...", "dateModified": "2026-11-30", "datePublished": "2026-06-14"}</script>
   
 
   
@@ -2201,10 +2201,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vsphere-replication-data-traffic-esxi-to-esxi-cross-the-wan-firewall" class="md-nav__link">
+  <a href="#vsphere-replication-data-traffic-cross-the-wan-firewall" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vSphere Replication Data Traffic (ESXi to ESXi — Cross the WAN Firewall)
+        vSphere Replication Data Traffic (Cross the WAN Firewall)
       
     </span>
   </a>
@@ -9315,32 +9315,12 @@ Firewall port reference for VMware Site Recovery Manager (SRM) and vSphere Repli
 </table>
 <hr />
 <h2 id="vsphere-replication-appliance-vr-inter-site-cross-the-wan-firewall">vSphere Replication Appliance (VR) — Inter-Site (Cross the WAN Firewall)<a class="headerlink" href="#vsphere-replication-appliance-vr-inter-site-cross-the-wan-firewall" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>10443</td>
-<td>TCP</td>
-<td>Protected VR Appliance ↔ Recovery VR Appliance</td>
-<td>VR site pair — management channel</td>
-</tr>
-<tr>
-<td>44046</td>
-<td>TCP</td>
-<td>Protected VR Appliance ↔ Recovery VR Appliance</td>
-<td>VR site pair — alternate management port</td>
-</tr>
-</tbody>
-</table>
+<p>Management paths depend on your version. Use the
+<a href="../../../vsphere-replication/architecture/ports/#management-traffic">vSphere Replication port guide</a>
+for each source, destination and direction. Don't use 44046 rules from old pages. It isn't in
+Broadcom's port list.</p>
 <hr />
-<h2 id="vsphere-replication-data-traffic-esxi-to-esxi-cross-the-wan-firewall">vSphere Replication Data Traffic (ESXi to ESXi — Cross the WAN Firewall)<a class="headerlink" href="#vsphere-replication-data-traffic-esxi-to-esxi-cross-the-wan-firewall" title="Permanent link">&para;</a></h2>
+<h2 id="vsphere-replication-data-traffic-cross-the-wan-firewall">vSphere Replication Data Traffic (Cross the WAN Firewall)<a class="headerlink" href="#vsphere-replication-data-traffic-cross-the-wan-firewall" title="Permanent link">&para;</a></h2>
 <p>This is the actual replication data flow — highest bandwidth traffic in SRM.</p>
 <table>
 <thead>
@@ -9353,16 +9333,22 @@ Firewall port reference for VMware Site Recovery Manager (SRM) and vSphere Repli
 </thead>
 <tbody>
 <tr>
-<td>31031</td>
+<td>31031 and 32032</td>
 <td>TCP</td>
-<td>Protected ESXi host (management vmk) → Recovery ESXi host</td>
-<td>vSphere Replication data transfer</td>
+<td>Hosts running the replicated VMs → hosts in the cluster with the target datastore</td>
+<td><strong>Enhanced</strong> replication. Reprotect needs both ports in <strong>both directions</strong></td>
 </tr>
 <tr>
-<td>44046</td>
+<td>31031</td>
 <td>TCP</td>
-<td>Protected ESXi host → Recovery ESXi host</td>
-<td>vSphere Replication fallback data port</td>
+<td>Source ESXi host → target vSphere Replication server</td>
+<td><strong>Legacy</strong> replication</td>
+</tr>
+<tr>
+<td>32032</td>
+<td>TCP</td>
+<td>Source ESXi host → target vSphere Replication server</td>
+<td><strong>Encrypted legacy</strong> replication</td>
 </tr>
 </tbody>
 </table>
@@ -9403,16 +9389,10 @@ Firewall port reference for VMware Site Recovery Manager (SRM) and vSphere Repli
 <td>Inter-site pairing — must cross WAN firewall</td>
 </tr>
 <tr>
-<td>Protected VR</td>
-<td>Recovery VR</td>
-<td>10443, 44046</td>
-<td>VR inter-site management</td>
-</tr>
-<tr>
-<td>Protected ESXi</td>
-<td>Recovery ESXi</td>
-<td>31031, 44046</td>
-<td>Replication data — open on WAN firewall; plan for bandwidth</td>
+<td>Source hosts and replication servers</td>
+<td>Target hosts and replication servers</td>
+<td>Depends on the mode</td>
+<td>Use the table above and the <a href="../../../vsphere-replication/architecture/ports/#replication-traffic">vSphere Replication port guide</a></td>
 </tr>
 </tbody>
 </table>
@@ -9498,7 +9478,7 @@ Firewall port reference for VMware Site Recovery Manager (SRM) and vSphere Repli
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 02:45:24 UTC"><span class="timeago" datetime="2026-11-30T02:45:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 02:45:24 UTC">2026-11-30</span>
   </span>
 
     

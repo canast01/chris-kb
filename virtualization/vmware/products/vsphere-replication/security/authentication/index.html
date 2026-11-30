@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Authentication reference covering VRA Registered with vCenter SSO, Site Pairing Authentication (Certificate-Based), VRA Admin Account, REST API...">
+        <meta name="description" content="How to protect vSphere Replication accounts, site connections and certificates.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Replication — Authentication", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsphere-replication/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication reference covering VRA Registered with vCenter SSO, Site Pairing Authentication (Certificate-Based), VRA Admin Account, REST API...", "dateModified": "2026-07-13", "datePublished": "2026-05-16"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Replication — Authentication", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsphere-replication/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to protect vSphere Replication accounts, site connections and certificates.", "dateModified": "2026-11-30", "datePublished": "2026-05-16"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vSphere Replication — Authentication - Chris KB" />
-<meta property="og:description" content="Authentication reference covering VRA Registered with vCenter SSO, Site Pairing Authentication (Certificate-Based), VRA Admin Account, REST API..." />
+<meta property="og:description" content="How to protect vSphere Replication accounts, site connections and certificates." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsphere-replication/security/authentication.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vsphere-replication/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vSphere Replication — Authentication - Chris KB" />
-<meta property="twitter:description" content="Authentication reference covering VRA Registered with vCenter SSO, Site Pairing Authentication (Certificate-Based), VRA Admin Account, REST API..." />
+<meta property="twitter:description" content="How to protect vSphere Replication accounts, site connections and certificates." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsphere-replication/security/authentication.png" />
 </head>
   
@@ -2722,10 +2722,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vra-registered-with-vcenter-sso" class="md-nav__link">
+  <a href="#user-sign-in" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VRA Registered with vCenter SSO
+        User Sign-In
       
     </span>
   </a>
@@ -2733,10 +2733,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#site-pairing-authentication-certificate-based" class="md-nav__link">
+  <a href="#site-connections" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Site Pairing Authentication (Certificate-Based)
+        Site Connections
       
     </span>
   </a>
@@ -2744,10 +2744,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vra-admin-account" class="md-nav__link">
+  <a href="#replication-certificates" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VRA Admin Account
+        Replication Certificates
       
     </span>
   </a>
@@ -2755,10 +2755,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#rest-api-authentication" class="md-nav__link">
+  <a href="#rest-api-sign-in" class="md-nav__link">
     <span class="md-ellipsis">
       
-        REST API Authentication
+        REST API Sign-In
       
     </span>
   </a>
@@ -2766,43 +2766,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vcenter-certificate-replacement-impact" class="md-nav__link">
+  <a href="#after-a-vcenter-change" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vCenter Certificate Replacement Impact
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#esxi-hbrsvc-authentication" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ESXi hbrsvc Authentication
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#session-security" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Session Security
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#related-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Related Reference
+        After a vCenter Change
       
     </span>
   </a>
@@ -9138,186 +9105,47 @@
 
 <h1 id="vsphere-replication-authentication">vSphere Replication — Authentication<a class="headerlink" href="#vsphere-replication-authentication" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Authentication reference covering VRA Registered with vCenter SSO, Site Pairing Authentication (Certificate-Based), VRA Admin Account, REST API Authentication, vCenter Certificate Replacement Impact and 3 more sections.
+How to protect vSphere Replication accounts, site connections and certificates.
 
-*Applies to: vSphere Replication 8.x*
+*Applies to: vSphere Replication 9.0.x*
 </div>
 <p><img alt="vSphere Replication — Authentication" src="../../../../../../assets/virtualization-vmware-vsphere-replication-security-authentic.svg" /></p>
-<p>VR Authentication Architecture</p>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> vCenter Administrator role</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Version:</strong> these steps were checked against the <strong>9.0</strong> guide. In 9.1, the separate
+  vSphere Replication appliance is <strong>deprecated</strong>, so check
+  <a href="../../release-notes/">Release Notes</a> before you install or upgrade</li>
+<li><strong>Site Recovery:</strong> safe recovery tests use a <strong>recovery plan</strong>, not vSphere
+  Replication's <strong>Recover</strong> button</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Changes:</strong> get approval, and check <strong>both sites</strong> before you change anything</li>
+<li><strong>Testing:</strong> these steps follow Broadcom's docs, but <strong>weren't run on real systems</strong></li>
 </ul>
+<h2 id="user-sign-in">User Sign-In<a class="headerlink" href="#user-sign-in" title="Permanent link">&para;</a></h2>
+<p>Use each user's vCenter account with the right replication role. Don't use or share
+<code>administrator@vsphere.local</code> for daily work. Keep the appliance's admin account separate,
+protect it in a vault and change its password using your version's steps.</p>
+<h2 id="site-connections">Site Connections<a class="headerlink" href="#site-connections" title="Permanent link">&para;</a></h2>
+<p>Before you approve a site connection, compare <strong>certificate fingerprints through a second,
+trusted channel</strong>. Don't accept a changed certificate just to make an error disappear. A
+new certificate, name or account can affect the connection, so test after each change.</p>
+<p>Don't break and recreate the site pair as the first fix. Save the settings and errors, check
+the current guide, and ask Broadcom Support if you're unsure. Recreating a pair can affect
+replications and recovery plans.</p>
+<h2 id="replication-certificates">Replication Certificates<a class="headerlink" href="#replication-certificates" title="Permanent link">&para;</a></h2>
+<p>With network encryption on, vSphere Replication uses TLS 1.2 and <strong>mutual certificate
+authentication</strong>. Keep the certificates valid and the ports open. Check every replication
+after a change. Don't turn off checks on either side. See
+<a href="https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/vsphere-replication/9-0/vr-help-plug-in-9-0/replicating-virtual-machines/network-encryption-of-replication-traffic.html">network encryption</a>.</p>
+<h2 id="rest-api-sign-in">REST API Sign-In<a class="headerlink" href="#rest-api-sign-in" title="Permanent link">&para;</a></h2>
+<p>Use the sign-in method in the <strong>API reference for your version</strong>, with a limited account and a
+valid certificate. The old <code>/authentication/token</code> address and token timeout had no
+confirmed source. Don't put passwords or tokens in commands, scripts or logs.</p>
+<h2 id="after-a-vcenter-change">After a vCenter Change<a class="headerlink" href="#after-a-vcenter-change" title="Permanent link">&para;</a></h2>
+<p>Before you change the vCenter name, IP address or certificate, check the <strong>vSphere
+Replication and Site Recovery</strong> steps too. Plan downtime, use the supported order and check
+both site connections afterwards. Don't keep re-registering appliances to see what works.</p>
 <hr />
-<h2 id="vra-registered-with-vcenter-sso">VRA Registered with vCenter SSO<a class="headerlink" href="#vra-registered-with-vcenter-sso" title="Permanent link">&para;</a></h2>
-<p>VRA authenticates to vCenter using vCenter SSO credentials provided during initial registration. End-users authenticate to VR features through vCenter — no separate VR login.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="l l-Scalar l-Scalar-Plain">VRA VAMI → Configuration → vCenter Server</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">vCenter</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">vcenter-london.example.local</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">Username</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">administrator@vsphere.local</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">Password</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;password&gt;</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">→ Register</span>
-</code></pre></div>
-<p>If vCenter SSO credentials change, update VRA registration with new credentials.</p>
-<hr />
-<h2 id="site-pairing-authentication-certificate-based">Site Pairing Authentication (Certificate-Based)<a class="headerlink" href="#site-pairing-authentication-certificate-based" title="Permanent link">&para;</a></h2>
-<p>VRA appliances authenticate to each other using their SSL certificates. When pairing sites:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>vCenter → Site Recovery → New Site Pair
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  → Presents remote VRA certificate thumbprint for acceptance
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  Accept thumbprint → stored in local vCenter database
-</code></pre></div>
-<p>If either VRA certificate is replaced after pairing, the pairing must be updated:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Site<span class="w"> </span>Recovery<span class="w"> </span>→<span class="w"> </span>Sites<span class="w"> </span>→<span class="w"> </span><span class="o">[</span>pair<span class="o">]</span><span class="w"> </span>→<span class="w"> </span>Edit<span class="w"> </span>→<span class="w"> </span>Refresh<span class="w"> </span>Thumbprints
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># OR: delete and re-create the site pair</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>SSL certificate verification failed: certificate has expired</code></td>
-<td>Regenerate the SSL certificates on both vSphere Replication servers and re-pair the sites.</td>
-</tr>
-<tr>
-<td><code>Thumbprint mismatch detected between sites</code></td>
-<td>Verify network connectivity between replication servers and ensure both are running the same vSphere Replication version before refreshing thumbprints.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="vra-admin-account">VRA Admin Account<a class="headerlink" href="#vra-admin-account" title="Permanent link">&para;</a></h2>
-<p>The VRA VAMI admin account is local to the appliance, separate from vCenter SSO:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>VRA VAMI (https://vra-london.example.local:5480)
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  Username: admin
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  Password: set during OVA deployment
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>Change password:
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  VAMI → Administration → Change Admin Password
-</code></pre></div>
-<hr />
-<h2 id="rest-api-authentication">REST API Authentication<a class="headerlink" href="#rest-api-authentication" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Get session token</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="s2">"https://vra-london.example.local/api/rest/vr/authentication/token"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"username": "admin", "password": "&lt;password&gt;"}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import json,sys; print(json.load(sys.stdin)['token'])"</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># Token usage</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer &lt;token&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span><span class="s2">"https://vra-london.example.local/api/rest/vr/replications"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImlhdCI6MTcwOTMxNjgwMCwiZXhwIjoxNzA5MzIwNDAwfQ.kX9mPq2rL8vN5oW3jQ6sT1uY4zX7aB9cD2eF5gH8iJ0
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>{
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>  "replications": [
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    {
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>      "id": "replication-001",
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>      "sourceVm": "prod-db-01.example.local",
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>      "targetSite": "london-dr",
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>      "status": "ACTIVE",
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>      "rpo": 300,
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>      "lastSync": "2024-03-01T14:32:15Z"
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>    },
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>    {
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>      "id": "replication-002",
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>      "sourceVm": "prod-web-02.example.local",
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>      "targetSite": "london-dr",
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>      "status": "ACTIVE",
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>      "rpo": 600,
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>      "lastSync": "2024-03-01T14:28:42Z"
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>    }
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>  ],
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>  "totalCount": 2
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add <code>-k</code> flag to skip certificate verification (already present in example, but verify <code>-sk</code> flags are both included).</td>
-</tr>
-<tr>
-<td><code>KeyError: 'token'</code></td>
-<td>Verify the authentication credentials are correct and the VRA server is responding with a valid JSON token object; check server logs for authentication failures.</td>
-</tr>
-<tr>
-<td><code>curl: (7) Failed to connect to vra-london.example.local port 443: Connection refused</code></td>
-<td>Confirm the VRA hostname is resolvable and the API service is running on the target host using <code>curl -v</code> for detailed connection diagnostics.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Token TTL: default 300 seconds — request a new token for longer-running scripts.</p>
-<hr />
-<h2 id="vcenter-certificate-replacement-impact">vCenter Certificate Replacement Impact<a class="headerlink" href="#vcenter-certificate-replacement-impact" title="Permanent link">&para;</a></h2>
-<p>When vCenter's SSL certificate is replaced:
-- VRA must re-register with vCenter to accept the new certificate:
-<code>text
-  VRA VAMI → Configuration → vCenter Server → Reconnect or Re-register</code>
-- Site pairing thumbprints should be verified:
-  <code>text
-  Site Recovery → Sites → [pair] → verify Connected status</code></p>
-<hr />
-<h2 id="esxi-hbrsvc-authentication">ESXi hbrsvc Authentication<a class="headerlink" href="#esxi-hbrsvc-authentication" title="Permanent link">&para;</a></h2>
-<p>The ESXi replication service (hbrsvc) authenticates to the target VRA to establish replication sessions. This authentication is managed automatically by vSphere — no manual credential configuration is needed. It uses certificates managed by vCenter.</p>
-<hr />
-<h2 id="session-security">Session Security<a class="headerlink" href="#session-security" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Setting</th>
-<th>Default</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VRA VAMI session timeout</td>
-<td>30 minutes</td>
-<td>Cannot be configured</td>
-</tr>
-<tr>
-<td>REST API token TTL</td>
-<td>300 seconds</td>
-<td>Request new token for long-running scripts</td>
-</tr>
-<tr>
-<td>VRA SSH login</td>
-<td>Key or password</td>
-<td>Restrict to key-based only (see Hardening)</td>
-</tr>
-<tr>
-<td>---</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="related-reference">Related Reference<a class="headerlink" href="#related-reference" title="Permanent link">&para;</a></h2>
-<ul>
-<li><a href="../../../../../../security/saml-configuration/">Standard SAML Configuration</a> — SP/IdP setup, Azure AD and Okta steps, attribute mapping, and security requirements</li>
-</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../access-control/">vSphere Replication — Access Control</a></li>
@@ -9345,7 +9173,7 @@ Authentication reference covering VRA Registered with vCenter SSO, Site Pairing 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 02:45:24 UTC"><span class="timeago" datetime="2026-11-30T02:45:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 02:45:24 UTC">2026-11-30</span>
   </span>
 
     

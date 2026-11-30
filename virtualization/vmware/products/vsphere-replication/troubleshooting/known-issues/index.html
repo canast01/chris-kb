@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Catalog of known vSphere Replication bugs, error codes, and workarounds covering replication configuration, RPO violations, and appliance issues.">
+        <meta name="description" content="Replication symptoms to check, without unsafe fixes or unsupported commands.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware vSphere Replication — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsphere-replication/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Catalog of known vSphere Replication bugs, error codes, and workarounds covering replication configuration, RPO violations, and appliance issues.", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware vSphere Replication — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsphere-replication/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Replication symptoms to check, without unsafe fixes or unsupported commands.", "dateModified": "2026-11-30", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="VMware vSphere Replication — Known Issues and Error Codes - Chris KB" />
-<meta property="og:description" content="Catalog of known vSphere Replication bugs, error codes, and workarounds covering replication configuration, RPO violations, and appliance issues." />
+<meta property="og:description" content="Replication symptoms to check, without unsafe fixes or unsupported commands." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsphere-replication/troubleshooting/known-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vsphere-replication/troubleshooting/known-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="VMware vSphere Replication — Known Issues and Error Codes - Chris KB" />
-<meta property="twitter:description" content="Catalog of known vSphere Replication bugs, error codes, and workarounds covering replication configuration, RPO violations, and appliance issues." />
+<meta property="twitter:description" content="Replication symptoms to check, without unsafe fixes or unsupported commands." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsphere-replication/troubleshooting/known-issues.png" />
 </head>
   
@@ -2846,10 +2846,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#replication-configuration" class="md-nav__link">
+  <a href="#replication" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Replication Configuration
+        Replication
       
     </span>
   </a>
@@ -2857,21 +2857,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#rpo-and-sync" class="md-nav__link">
+  <a href="#appliance-and-site-pair" class="md-nav__link">
     <span class="md-ellipsis">
       
-        RPO and Sync
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#appliance" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Appliance
+        Appliance and Site Pair
       
     </span>
   </a>
@@ -9090,111 +9079,89 @@
 
 <h1 id="vmware-vsphere-replication-known-issues-and-error-codes">VMware vSphere Replication — Known Issues and Error Codes<a class="headerlink" href="#vmware-vsphere-replication-known-issues-and-error-codes" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Catalog of known vSphere Replication bugs, error codes, and workarounds covering replication configuration, RPO violations, and appliance issues.
+Replication symptoms to check, without unsafe fixes or unsupported commands.
 
-*Applies to: vSphere Replication 8.x*
+*Applies to: vSphere Replication 9.0.x*
 </div>
 <p><img alt="VMware vSphere Replication — Known Issues and Error Codes" src="../../../../../../assets/virtualization-vmware-vsphere-replication-troubleshooting-kn.svg" /></p>
-<p><img alt="VMware vSphere Replication — Known Issues and Error Codes diagram: Replication Configuration, RPO and Sync, Appliance" src="kroki-generated-b9194d6f-3ac0-3077-b09a-0c49fd1f796a.svg" /></p>
+<p><img alt="VMware vSphere Replication — Known Issues and Error Codes diagram: Record the error, Check version and mode, Check known issues, Find the cause" src="kroki-generated-57268fe6-52a0-3ea5-86a8-2650e9de2c06.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>vSphere Replication errors appear in the vSphere Client under <code>vSphere Replication → VMs</code> — expand the replication entry for status.</li>
-<li>Collect logs from the VRMS (vSphere Replication Management Server) appliance at <code>/opt/vmware/hms/logs/</code>.</li>
+<li><strong>Version:</strong> these steps were checked against the <strong>9.0</strong> guide. In 9.1, the separate
+  vSphere Replication appliance is <strong>deprecated</strong>, so check
+  <a href="../../release-notes/">Release Notes</a> before you install or upgrade</li>
+<li><strong>Site Recovery:</strong> safe recovery tests use a <strong>recovery plan</strong>, not vSphere
+  Replication's <strong>Recover</strong> button</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Changes:</strong> get approval, and check <strong>both sites</strong> before you change anything</li>
+<li><strong>Testing:</strong> these steps follow Broadcom's docs, but <strong>weren't run on real systems</strong></li>
 </ul>
-<h2 id="replication-configuration">Replication Configuration<a class="headerlink" href="#replication-configuration" title="Permanent link">&para;</a></h2>
+<p>These are symptoms, <strong>not confirmed product bugs</strong>. Check your exact version's release notes
+and known issues. For 9.1.2, start with
+<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/release-notes/protection-and-recovery-9120-release-notes.html">Broadcom's release notes</a>.</p>
+<h2 id="replication">Replication<a class="headerlink" href="#replication" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Symptom</th>
+<th>What to check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Cannot configure replication — target datastore full</code></td>
-<td>VR 8.x</td>
-<td>Insufficient space on target for seed/full sync</td>
-<td>Free space or select different target datastore; enable thin provisioning</td>
-<td>N/A</td>
+<td>Target datastore full</td>
+<td>Free space, replicas, other VMs and alerts. <strong>Don't delete files by hand</strong></td>
 </tr>
 <tr>
-<td><code>Replication seed failed</code> for large VMs (&gt;2 TB)</td>
-<td>VR 8.x</td>
-<td>Seed copy times out during low-bandwidth window</td>
-<td>Use offline seed (export/import VMDK manually); configure replication after seed in place</td>
-<td>N/A</td>
+<td>Seed disk error</td>
+<td>The source and seed UUIDs, storage access and version requirements. The source VM must be off while its disk files are copied</td>
 </tr>
 <tr>
-<td><code>Replication paused — quiesce failed</code> on Windows VM</td>
-<td>VR 8.x</td>
-<td>VSS quiesce failing due to VSS writer error in guest</td>
-<td>Disable application quiescing in replication settings; investigate VSS error in guest Windows Event Log</td>
-<td>N/A</td>
+<td>Quiescing problem</td>
+<td>Guest OS support, VMware Tools, app logs, backup jobs and a supported RPO</td>
+</tr>
+<tr>
+<td>RPO alert</td>
+<td>Latest replica time, changed data, bandwidth and storage</td>
+</tr>
+<tr>
+<td>Replication stuck</td>
+<td>Site pair, mode, network, storage, VM changes and the exact error. <strong>Don't reset CBT</strong></td>
 </tr>
 </tbody>
 </table>
-<h2 id="rpo-and-sync">RPO and Sync<a class="headerlink" href="#rpo-and-sync" title="Permanent link">&para;</a></h2>
+<h2 id="appliance-and-site-pair">Appliance and Site Pair<a class="headerlink" href="#appliance-and-site-pair" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Symptom</th>
+<th>What to check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>RPO alarm despite recent successful sync</td>
-<td>VR 8.x</td>
-<td>RPO calculation includes quiesce time; large VMs exceed window</td>
-<td>Increase RPO target; reduce VM change rate or quiesce timeout</td>
-<td>N/A</td>
+<td>Management page unavailable</td>
+<td>Name, DNS, time, certificate, port and appliance health. Don't restart an unknown service</td>
 </tr>
 <tr>
-<td>Replication stalled at 0% delta</td>
-<td>VR 8.x</td>
-<td>ESXi changed block tracking (CBT) reset</td>
-<td>Reset CBT: power off VM, disable CBT, re-enable CBT, power on; replication resumes</td>
-<td>N/A</td>
+<td>Site not connected after a certificate or vCenter change</td>
+<td>Supported steps for both products, certificate fingerprints and compatibility</td>
+</tr>
+<tr>
+<td>Replication fails after moving to 9.0.3 or later</td>
+<td>Whether <strong>both sites</strong> are ready for Enhanced replication</td>
+</tr>
+<tr>
+<td>Errors after an appliance IP changes during convergence</td>
+<td>The release notes and exact upgrade steps. Don't remove replications as a fix</td>
 </tr>
 </tbody>
 </table>
-<h2 id="appliance">Appliance<a class="headerlink" href="#appliance" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VRMS UI unavailable — <code>Connection Refused</code> on port 8043</td>
-<td>VR 8.x</td>
-<td><code>hms</code> service crashed (OOM or cert issue)</td>
-<td>SSH to VRMS; restart: <code>service hms restart</code></td>
-<td>N/A</td>
-</tr>
-<tr>
-<td>VRMS registration lost after VCSA certificate replacement</td>
-<td>VR 8.x</td>
-<td>VRMS extension certificate trust invalidated</td>
-<td>Re-register VRMS extension in vCenter via VRMS VAMI → Configuration</td>
-<td>N/A</td>
-</tr>
-</tbody>
-</table>
+<p>Broadcom lists issues by version. A symptom here doesn't mean you have the same issue.</p>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../common-issues/">VMware vSphere Replication — Common Issues</a></li>
+<li><a href="../common-issues/">vSphere Replication — Common Issues</a></li>
 <li><a href="../../../srm/troubleshooting/known-issues/">VMware SRM — Known Issues</a></li>
 <li><a href="../../../vcenter/troubleshooting/known-issues/">VMware vCenter — Known Issues</a></li>
 </ul>
@@ -9220,7 +9187,7 @@ Catalog of known vSphere Replication bugs, error codes, and workarounds covering
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 02:45:24 UTC"><span class="timeago" datetime="2026-11-30T02:45:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 02:45:24 UTC">2026-11-30</span>
   </span>
 
     

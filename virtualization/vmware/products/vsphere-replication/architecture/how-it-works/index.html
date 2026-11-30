@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How It Works reference covering Replication Engine — ESXi Kernel Module, Data Flow, RPO Mechanics, VRA Role — vSphere Replication Appliance, VRS — vSphere...">
+        <meta name="description" content="How legacy and Enhanced vSphere Replication move changes and create recovery points.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Replication — How It Works", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsphere-replication/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How It Works reference covering Replication Engine — ESXi Kernel Module, Data Flow, RPO Mechanics, VRA Role — vSphere Replication Appliance, VRS — vSphere...", "dateModified": "2026-07-13", "datePublished": "2026-05-15"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Replication — How It Works", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsphere-replication/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How legacy and Enhanced vSphere Replication move changes and create recovery points.", "dateModified": "2026-11-30", "datePublished": "2026-05-15"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vSphere Replication — How It Works - Chris KB" />
-<meta property="og:description" content="How It Works reference covering Replication Engine — ESXi Kernel Module, Data Flow, RPO Mechanics, VRA Role — vSphere Replication Appliance, VRS — vSphere..." />
+<meta property="og:description" content="How legacy and Enhanced vSphere Replication move changes and create recovery points." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsphere-replication/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vsphere-replication/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vSphere Replication — How It Works - Chris KB" />
-<meta property="twitter:description" content="How It Works reference covering Replication Engine — ESXi Kernel Module, Data Flow, RPO Mechanics, VRA Role — vSphere Replication Appliance, VRS — vSphere..." />
+<meta property="twitter:description" content="How legacy and Enhanced vSphere Replication move changes and create recovery points." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsphere-replication/architecture/how-it-works.png" />
 </head>
   
@@ -2449,205 +2449,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#replication-engine-esxi-kernel-module" class="md-nav__link">
+  <a href="#components" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Replication Engine — ESXi Kernel Module
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Replication Engine — ESXi Kernel Module">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#hbrsvc-the-replication-daemon" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        hbrsvc — The Replication Daemon
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#changed-block-tracking-vs-hbr-bitmap" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Changed Block Tracking vs hbr Bitmap
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#data-flow" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Data Flow
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Data Flow">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#port-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Port Reference
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#rpo-mechanics" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        RPO Mechanics
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="RPO Mechanics">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#how-rpo-is-met" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        How RPO Is Met
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#delta-calculation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Delta Calculation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#rpo-compliance-states" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        RPO Compliance States
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#vra-role-vsphere-replication-appliance" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        VRA Role — vSphere Replication Appliance
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="VRA Role — vSphere Replication Appliance">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#recovery-point-instances" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Recovery Point Instances
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#vra-services-management" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        VRA Services Management
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#vrs-vsphere-replication-server-scale-out" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        VRS — vSphere Replication Server (Scale-Out)
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="VRS — vSphere Replication Server (Scale-Out)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#when-to-deploy-vrs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        When to Deploy VRS
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#vrs-architecture" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        VRS Architecture
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#consistency-groups" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Consistency Groups
+        Components
       
     </span>
   </a>
@@ -2655,10 +2460,54 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#integration-with-srm" class="md-nav__link">
+  <a href="#how-data-moves" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Integration with SRM
+        How Data Moves
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#first-copy-and-later-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        First Copy and Later Changes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rpo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RPO
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recovery-points" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recovery Points
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recovery
       
     </span>
   </a>
@@ -9256,509 +9105,85 @@
 
 <h1 id="vsphere-replication-how-it-works">vSphere Replication — How It Works<a class="headerlink" href="#vsphere-replication-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-How It Works reference covering Replication Engine — ESXi Kernel Module, Data Flow, RPO Mechanics, VRA Role — vSphere Replication Appliance, VRS — vSphere Replication Server (Scale-Out) and 2 more sections.
+How legacy and Enhanced vSphere Replication move changes and create recovery points.
 
-*Applies to: vSphere Replication 8.x*
+*Applies to: vSphere Replication 9.0.x*
 </div>
 <p><img alt="vSphere Replication — How It Works" src="../../../../../../assets/virtualization-vmware-vsphere-replication-architecture-how-i.svg" /></p>
-<p><img alt="vSphere Replication — How It Works diagram: Source VM (protected site), ESXi hbr kernel module + hbrsvc (source host), Network (TCP 31031)" src="kroki-generated-f10da7f0-e13a-3238-a4b9-24d77a22e4b5.svg" /></p>
-<h2 id="replication-engine-esxi-kernel-module">Replication Engine — ESXi Kernel Module<a class="headerlink" href="#replication-engine-esxi-kernel-module" title="Permanent link">&para;</a></h2>
-<p>vSphere Replication operates at the hypervisor level using a kernel module (<code>hbr</code> — Host-Based Replication) loaded on each ESXi host. This module intercepts write I/Os to VM virtual disks and tracks which disk blocks have changed since the last replication cycle — functionally equivalent to Changed Block Tracking (CBT) but implemented as a separate subsystem within the VMkernel.</p>
-<p>The tracking is per-VMDK. When a VM disk write occurs, the kernel module marks the corresponding block in a bitmap. At the end of each replication cycle, changed blocks are read from the source datastore and transmitted to the target VRA. This approach is storage-agnostic — it does not rely on array-level snapshotting or replication, and works with any datastore type: VMFS, NFS, vSAN.</p>
-<p>Key distinction from CBT: CBT (used by backup tools) is VMware-managed and exposed via the VDDK API. The hbr tracking is internal to the replication subsystem and cannot be queried via the backup APIs. Both can run simultaneously without conflict.</p>
-<h3 id="hbrsvc-the-replication-daemon">hbrsvc — The Replication Daemon<a class="headerlink" href="#hbrsvc-the-replication-daemon" title="Permanent link">&para;</a></h3>
-<p>The <code>hbrsvc</code> service runs on each ESXi host that has VMs configured for replication. It is responsible for:</p>
-<ul>
-<li>Maintaining the changed-block bitmap for each replicated VMDK</li>
-<li>Managing the TCP connection from the source ESXi host to the target VRA on port 31031</li>
-<li>Executing the data transfer at each replication cycle end</li>
-<li>Reporting replication status back to the vSphere Replication Management Server (VRMS) on the VRA</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check hbrsvc status on ESXi host (via SSH to ESXi)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>/etc/init.d/hbrsvc<span class="w"> </span>status
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># List active replication tasks on the host</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>esxcli<span class="w"> </span>hbr<span class="w"> </span>replication<span class="w"> </span>list
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Show detailed replication state for all VMs on this host</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>esxcli<span class="w"> </span>hbr<span class="w"> </span>replication<span class="w"> </span>getstate
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># View hbrsvc log on ESXi</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>tail<span class="w"> </span>-f<span class="w"> </span>/var/log/hbr.log
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Check if hbr kernel module is loaded</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>vmkload_mod<span class="w"> </span>-l<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>hbr
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Show hbr replication stats for a specific VM (by moref or VM ID)</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>esxcli<span class="w"> </span>hbr<span class="w"> </span>replication<span class="w"> </span>getstate<span class="w"> </span>-i<span class="w"> </span>&lt;vmid&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>hbrsvc is running.
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>VM-1234 (prod-web-01): Replication State: Active, RPO: 5 minutes, Last sync: 2024-01-15 14:32:18 UTC
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>VM-5678 (prod-db-02): Replication State: Active, RPO: 15 minutes, Last sync: 2024-01-15 14:31:45 UTC
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>VM-9012 (dev-app-03): Replication State: Paused, RPO: N/A, Last sync: 2024-01-15 13:22:10 UTC
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>VM-1234 (prod-web-01):
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  State: Active
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  RPO: 5 minutes
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  Checkpoint: 2024-01-15 14:32:18.123456 UTC
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>  Replicated Data: 45.2 GB
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  Network Throughput: 12.5 Mbps
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>2024-01-15T14:35:22.456Z [hbrsvc] Replication checkpoint completed for VM-1234
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>2024-01-15T14:35:45.789Z [hbrsvc] Syncing VM-5678 checkpoint data
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>2024-01-15T14:36:01.234Z [hbrsvc] Network latency detected: 125ms to replication server
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>2024-01-15T14:36:15.567Z [hbrsvc] Checkpoint VM-9012 paused by user request
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>hbr 1.0.0 loaded
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h2 id="components">Components<a class="headerlink" href="#components" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Component</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>hbrsvc is stopped.</code></td>
-<td>Run <code>service hbrsvc start</code> or <code>/etc/init.d/hbrsvc start</code> to restart the replication service.</td>
-</tr>
-<tr>
-<td><code>Error: Unknown command or invalid option</code></td>
-<td>Verify the ESXi version supports the <code>esxcli hbr</code> command (requires vSphere Replication 8.0+) and check command syntax against your version's documentation.</td>
-</tr>
-<tr>
-<td><code>No replication tasks found</code></td>
-<td>Confirm that replication is configured for VMs on this host by checking the vSphere Replication appliance management interface and verifying target site connectivity.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="changed-block-tracking-vs-hbr-bitmap">Changed Block Tracking vs hbr Bitmap<a class="headerlink" href="#changed-block-tracking-vs-hbr-bitmap" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Property</th>
-<th>CBT (Backup)</th>
-<th>hbr (VR)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Scope</td>
-<td>Per-VMDK snapshot delta</td>
-<td>Per-VMDK continuous write tracking</td>
-</tr>
-<tr>
-<td>Reset trigger</td>
-<td>Snapshot create/delete</td>
-<td>RPO cycle completion</td>
-</tr>
-<tr>
-<td>API exposure</td>
-<td>VDDK QueryChangedDiskAreas</td>
-<td>Internal — not externally queryable</td>
-</tr>
-<tr>
-<td>Storage dependency</td>
-<td>None</td>
-<td>None</td>
-</tr>
-<tr>
-<td>Simultaneous operation</td>
-<td>Compatible</td>
-<td>Can run alongside CBT</td>
-</tr>
-<tr>
-<td>Consistency model</td>
-<td>Crash-consistent (or quiesced)</td>
-<td>Crash-consistent (or quiesced with VMware Tools)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="data-flow">Data Flow<a class="headerlink" href="#data-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Data Flow" src="../../../../../../assets/virtualization-vmware-vsphere-replication-architecture-how-it-works-mermaid-svg.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Source Site                                    Target Site
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>-----------                                    -----------
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>VM VMDK Write
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>     |
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>ESXi hbr kernel module
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  (tracks changed blocks in bitmap)
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>     |
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>  [RPO cycle expires]
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>     |
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>hbrsvc reads changed blocks
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>  from source datastore
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>     |
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>TCP 31031 ──────────────────────────────────► VRA HMS
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>                                               (target site)
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>                                                    |
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>                                              Write changed blocks
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>                                              to replica VMDK
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>                                              on target datastore
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>                                                    |
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>                                              Update recovery point
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>                                              instance (snapshot)
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>                                                    |
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>                                              VRMS updates replication
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>                                              status in vCenter DB
-</code></pre></div>
-<p>The source VRA (VRMS) handles management and scheduling only. Replication data does NOT route through the source-site VRA — it flows directly from the ESXi host running the VM to the target-site VRA's HMS service.</p>
-<h3 id="port-reference">Port Reference<a class="headerlink" href="#port-reference" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Direction</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>31031</td>
-<td>TCP</td>
-<td>Source ESXi → Target VRA</td>
-<td>Replication data stream</td>
-</tr>
-<tr>
-<td>44046</td>
-<td>TCP</td>
-<td>VRA ↔ VRA</td>
-<td>VRA-to-VRA management (pairing, control)</td>
-</tr>
-<tr>
-<td>443</td>
-<td>HTTPS</td>
-<td>VRA → vCenter</td>
-<td>VRA registration and vCenter API calls</td>
-</tr>
-<tr>
-<td>8043</td>
-<td>HTTPS</td>
-<td>vCenter → VRA</td>
-<td>vCenter plugin calling VR management API</td>
-</tr>
-<tr>
-<td>5480</td>
-<td>HTTPS</td>
-<td>Admin → VRA</td>
-<td>VAMI appliance management UI</td>
-</tr>
-<tr>
-<td>22</td>
-<td>SSH</td>
-<td>Admin → VRA</td>
-<td>Appliance CLI access</td>
-</tr>
-<tr>
-<td>9086</td>
-<td>TCP (TLS)</td>
-<td>SRM Server ↔ SRM Server</td>
-<td>SRM-to-SRM pairing and orchestration API — only relevant when SRM sits on top of VR (see Integrations); not a VR-specific port</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="rpo-mechanics">RPO Mechanics<a class="headerlink" href="#rpo-mechanics" title="Permanent link">&para;</a></h2>
-<p>RPO (Recovery Point Objective) is configured per VM and specifies the maximum acceptable data loss window. Supported range: <strong>5 minutes to 24 hours</strong> (in 5-minute increments up to 1 hour, then in 1-hour increments up to 24 hours).</p>
-<h3 id="how-rpo-is-met">How RPO Is Met<a class="headerlink" href="#how-rpo-is-met" title="Permanent link">&para;</a></h3>
-<p>vSphere Replication uses a continuous-tracking model within each RPO window — not a scheduled snapshot-then-transfer approach:</p>
-<ol>
-<li>The hbr module tracks every write to the VMDK continuously from the moment replication is configured</li>
-<li>When the RPO timer elapses, hbrsvc transmits the accumulated changed blocks to the target VRA</li>
-<li>The VRA at the target site writes these blocks into the replica VMDK</li>
-<li>A new recovery point instance is created at the target site</li>
-<li>The RPO timer resets and tracking continues</li>
-</ol>
-<p>If the data transfer completes before the RPO timer expires, the system is ahead of its RPO — actual recovery point age will be less than the configured value. If the transfer takes longer than the RPO window (insufficient bandwidth or excessive change rate), the VM enters RPO violation.</p>
-<h3 id="delta-calculation">Delta Calculation<a class="headerlink" href="#delta-calculation" title="Permanent link">&para;</a></h3>
-<p>The replication engine does not diff full disk images each cycle. The hbr bitmap accumulated during the previous RPO window defines exactly which blocks changed. Only those blocks are read from the source datastore and transmitted. Transfer size is proportional to the VM's write I/O rate, not its total disk size.</p>
-<p>Example:
-- VM total disk: 500 GB
-- Write rate: 10 GB/day
-- RPO: 1 hour
-- Transfer per cycle: <code>10 GB ÷ 24 hours ≈ 416 MB per cycle</code></p>
-<h3 id="rpo-compliance-states">RPO Compliance States<a class="headerlink" href="#rpo-compliance-states" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Status</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>OK (green)</td>
-<td>Last successful sync completed within configured RPO window</td>
-</tr>
-<tr>
-<td>Warning (yellow)</td>
-<td>Replication lag approaching RPO threshold (&gt;80% of RPO elapsed)</td>
-</tr>
-<tr>
-<td>Error (red)</td>
-<td>No successful sync within the RPO window — recovery point is stale</td>
-</tr>
-<tr>
-<td>Not started</td>
-<td>Initial full sync in progress — no recovery point available yet</td>
-</tr>
-<tr>
-<td>Paused</td>
-<td>Replication manually paused — RPO compliance suspended</td>
-</tr>
-</tbody>
-</table>
-<p>A VM in RPO violation cannot be recovered to a point within the configured RPO window. The most recent recovery point may be older than the RPO specifies.</p>
-<hr />
-<h2 id="vra-role-vsphere-replication-appliance">VRA Role — vSphere Replication Appliance<a class="headerlink" href="#vra-role-vsphere-replication-appliance" title="Permanent link">&para;</a></h2>
-<p>The VRA is a Linux-based virtual appliance deployed at each site. It runs two primary services:</p>
-<table>
-<thead>
-<tr>
-<th>Service</th>
-<th>Systemd Name</th>
-<th>Function</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>HMS</td>
-<td><code>hms</code></td>
-<td>Host Management Service — receives replication data from source ESXi hbrsvc, writes to target datastore, manages recovery point instances</td>
+<td>vSphere Replication appliance</td>
+<td>Manages replication and connects to vCenter. It also includes a replication server</td>
 </tr>
 <tr>
 <td>VRMS</td>
-<td><code>vrms</code></td>
-<td>vSphere Replication Management Server — registers with vCenter as extension, exposes VR plugin UI, manages site pairing and replication configuration</td>
+<td>The vSphere Replication Management Server, which manages the replications</td>
+</tr>
+<tr>
+<td>Replication server</td>
+<td>Receives <strong>legacy</strong> replication at the target. You can add more servers</td>
+</tr>
+<tr>
+<td>ESXi hosts</td>
+<td>Send changes. With <strong>Enhanced</strong> replication, target hosts receive them</td>
 </tr>
 </tbody>
 </table>
-<h3 id="recovery-point-instances">Recovery Point Instances<a class="headerlink" href="#recovery-point-instances" title="Permanent link">&para;</a></h3>
-<p>At the target site, the VRA maintains multiple recovery point instances per VM. Each instance represents a consistent state of the VM's disks at a specific point in time, implemented as VMDK snapshots on the target datastore.</p>
-<ul>
-<li>Default: 3 recovery point instances per VM</li>
-<li>Configurable range: 1–24 instances</li>
-<li>Storage overhead: base replica VMDK + (N × average changed data per cycle)</li>
-<li>Instances are managed as a ring buffer — oldest is discarded when a new one is created and the max count is reached</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Target Datastore Layout (per replicated VM):
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  &lt;VM-name&gt;/
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    &lt;VM-name&gt;.vmdk          ← base replica disk (merged latest state)
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    &lt;VM-name&gt;-000001.vmdk   ← delta disk for recovery point N-2
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    &lt;VM-name&gt;-000002.vmdk   ← delta disk for recovery point N-1
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    &lt;VM-name&gt;-000003.vmdk   ← delta disk for recovery point N (most recent)
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    &lt;VM-name&gt;.hbr           ← replication metadata
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    &lt;VM-name&gt;.vrepl         ← replication state file
-</code></pre></div>
-<h3 id="vra-services-management">VRA Services Management<a class="headerlink" href="#vra-services-management" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># SSH to VRA appliance</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ssh<span class="w"> </span>admin@&lt;VRA-FQDN&gt;
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Check HMS service (replication data reception)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>systemctl<span class="w"> </span>status<span class="w"> </span>hms
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Check VRMS service (management/UI layer)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>systemctl<span class="w"> </span>status<span class="w"> </span>vrms
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Restart HMS — interrupts active data transfer momentarily</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>hms
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># Restart VRMS — reloads management layer; does not interrupt data plane</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>vrms
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="c1"># Tail HMS log</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>tail<span class="w"> </span>-f<span class="w"> </span>/var/log/vmware/hms/hms.log
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="c1"># Tail VRMS log</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>tail<span class="w"> </span>-f<span class="w"> </span>/var/log/vmware/vrms/vrms.log
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="c1"># List all VR-related services</span>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>systemctl<span class="w"> </span>list-units<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'hms|vrms|lighttpd'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>admin@vra-prod-01.corp.local's password: 
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>● hms.service - VMware vSphere Replication HMS
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>     Loaded: loaded (/etc/systemd/system/hms.service; enabled; vendor preset: enabled)
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>     Active: active (running) since Wed 2024-01-17 14:32:18 UTC; 2 days ago
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>   Main PID: 2847 (java)
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>      Tasks: 47 (limit: 4915)
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>     Memory: 512.3M
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>        CPU: 2h 14m 32s
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>● vrms.service - VMware vSphere Replication VRMS
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>     Loaded: loaded (/etc/systemd/system/vrms.service; enabled; vendor preset: enabled)
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>     Active: active (running) since Wed 2024-01-17 14:32:25 UTC; 2 days ago
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>   Main PID: 3156 (java)
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>      Tasks: 52 (limit: 4915)
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>     Memory: 768.1M
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>        CPU: 3h 8m 19s
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>=== HMS restart ===
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>2024-01-17T14:45:22.891Z INFO [HMS-Bootstrap] Initializing replication data receiver on port 44046
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>2024-01-17T14:45:23.156Z INFO [HMS-Bootstrap] HMS service started successfully
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>=== VRMS restart ===
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>2024-01-17T14:45:31.402Z INFO [VRMS-UI] Management layer reloaded
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>2024-01-17T14:45:31.598Z INFO [VRMS-UI] Web console available at https://vra-prod-01.corp.local:5480
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>=== HMS log tail ===
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>2024-01-17T14:45:22.891Z INFO Replication queue depth: 847 objects
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>2024-01-17T14:45:23.156Z INFO Data transfer rate: 156.2 MB/s
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>2024-01-17T14:45:24.203Z WARN Incoming replication from site-b delayed by 2.3s
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>=== VRMS log tail ===
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>2024-01-17T14:45:31.402Z INFO UI session established for user admin
-<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a>2024-01-17T14:45:31.598Z INFO vSphere Replication dashboard loaded
-<a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a>=== Service list ===
-<a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a>hms.service                                    loaded active running   VMware vSphere Replication HMS
-<a id="__codelineno-5-31" name="__codelineno-5-31" href="#__codelineno-5-31"></a>vrms.service                                   loaded active running   VMware vSphere Replication VRMS
-<a id="__codelineno-5-32" name="__codelineno-5-32" href="#__codelineno-5-32"></a>lighttpd.service                               loaded active running   Lightweight HTTP Server
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>In 9.1, the separate appliance is replaced by the combined <strong>Protection and Recovery</strong>
+appliance. See <a href="../../release-notes/">release notes</a>.</p>
+<h2 id="how-data-moves">How Data Moves<a class="headerlink" href="#how-data-moves" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Mode</th>
+<th>Data path</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Connection refused</code></td>
-<td>Verify the VRA appliance hostname/IP is correct and SSH port 22 is accessible from your management network.</td>
+<td>Legacy</td>
+<td>Source ESXi host → target replication server → target storage</td>
 </tr>
 <tr>
-<td><code>Unit hms.service not found</code></td>
-<td>Confirm you are connected to a valid VRA appliance; this service only exists on vSphere Replication Appliance instances.</td>
-</tr>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Use <code>sudo systemctl restart hms</code> or ensure the admin account has passwordless sudo configured in <code>/etc/sudoers.d/</code>.</td>
+<td>Enhanced</td>
+<td>Source ESXi host → target ESXi host → target storage</td>
 </tr>
 </tbody>
 </table>
-</div>
+<p>Enhanced spreads VMs across available target hosts and rebalances them every <strong>30 minutes</strong>.
+Version 9.0.3 and later <strong>only support Enhanced</strong>. See
+<a href="https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/vsphere-replication/9-0/vr-help-plug-in-9-0/replicating-virtual-machines/enhanced-vsphere-replication.html">Enhanced replication</a>.</p>
+<h2 id="first-copy-and-later-changes">First Copy and Later Changes<a class="headerlink" href="#first-copy-and-later-changes" title="Permanent link">&para;</a></h2>
+<p>The first copy can take time and use a lot of bandwidth. Later syncs send changed blocks.
+After a long first copy, the next sync can also be large, so there may be RPO violations
+while it catches up. <a href="../../operations/procedures/#use-seed-disks">Seed disks</a> can reduce
+the first copy <strong>only if they meet Broadcom's requirements</strong>.</p>
+<p>Don't reset a VM's changed block tracking (CBT) to fix vSphere Replication. Use the actual
+error and the guide for your version.</p>
+<h2 id="rpo">RPO<a class="headerlink" href="#rpo" title="Permanent link">&para;</a></h2>
+<p>The RPO is how old the latest usable replica is allowed to be. It isn't a promise that
+replication will run at exact times. The network, change rate, storage, first copy and
+quiescing can all delay it. See <a href="https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/vsphere-replication/9-0/vr-help-plug-in-9-0/replicating-virtual-machines/how-the-recovery-point-objective-affects-replication-scheduling.html">RPO scheduling</a>.</p>
+<h2 id="recovery-points">Recovery Points<a class="headerlink" href="#recovery-points" title="Permanent link">&para;</a></h2>
+<p>You can keep up to 24 recovery points with the right retention and RPO settings. After
+recovery, they become snapshots <strong>without memory</strong>. <strong>9.1.x is the final release with this
+feature</strong> for vSphere Replication.</p>
+<h2 id="recovery">Recovery<a class="headerlink" href="#recovery" title="Permanent link">&para;</a></h2>
+<p>Recover starts a <strong>real recovery</strong>. It can copy the latest changes from a powered-off
+source, or use the latest data already at the target. To test safely, use a Site Recovery
+plan. See <a href="../../operations/procedures/#safe-recovery-test">Safe Recovery Test</a>.</p>
+<p>vSphere Replication recovers <strong>one VM at a time</strong>. Use Site Recovery to coordinate several
+VMs, their startup order and networks. Replication alone <strong>doesn't prove that the whole app
+will work</strong>.</p>
 <hr />
-<h2 id="vrs-vsphere-replication-server-scale-out">VRS — vSphere Replication Server (Scale-Out)<a class="headerlink" href="#vrs-vsphere-replication-server-scale-out" title="Permanent link">&para;</a></h2>
-<p>The VRS is an optional scale-out component deployed when VM count exceeds single-VRA capacity. VRS instances run only the HMS service (replication data reception) — VRMS runs only on the VRA.</p>
-<h3 id="when-to-deploy-vrs">When to Deploy VRS<a class="headerlink" href="#when-to-deploy-vrs" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Small VRA handles up to ~500 concurrent replication streams</li>
-<li>Each VRS handles approximately 1000 additional streams</li>
-<li>VRS instances register with the primary VRA and are assigned replication streams by the VRA's scheduler</li>
-<li>Source ESXi hosts send data directly to the assigned VRS instance, bypassing the VRA data plane</li>
-</ul>
-<h3 id="vrs-architecture">VRS Architecture<a class="headerlink" href="#vrs-architecture" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Source Site ESXi Hosts
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>        |
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>        | TCP 31031 (replication data)
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>        |
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>        ├─────────────────► Target VRA (HMS)
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>        |                    manages first ~500 streams
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>        |
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>        ├─────────────────► VRS-1 (HMS scale-out)
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>        |                    handles next ~1000 streams
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>        |
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>        └─────────────────► VRS-2 (HMS scale-out)
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>                             handles next ~1000 streams
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>Target VRA (VRMS) coordinates all VRS assignments
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># On VRA: list registered VRS instances via REST API</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>curl<span class="w"> </span>-k<span class="w"> </span>-u<span class="w"> </span>admin:&lt;password&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span>https://&lt;VRA-FQDN&gt;:8043/api/vrs/instances
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># On a VRS appliance: check HMS service</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>ssh<span class="w"> </span>admin@&lt;VRS-FQDN&gt;
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>systemctl<span class="w"> </span>status<span class="w"> </span>hms
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c1"># Check VRS log</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>tail<span class="w"> </span>-f<span class="w"> </span>/var/log/vmware/hms/hms.log
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>[
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>  {
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    "id": "vrs-prod-01",
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    "hostname": "vrs-prod-01.corp.local",
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>    "ipAddress": "192.168.10.45",
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>    "version": "8.7.0.1",
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>    "status": "REGISTERED",
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>    "lastHeartbeat": "2024-01-15T14:32:18Z"
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>  },
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>  {
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>    "id": "vrs-prod-02",
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>    "hostname": "vrs-prod-02.corp.local",
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>    "ipAddress": "192.168.10.46",
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>    "version": "8.7.0.1",
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>    "status": "REGISTERED",
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>    "lastHeartbeat": "2024-01-15T14:31:52Z"
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>  }
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>]
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>● hms.service - VMware vSphere Replication HMS Service
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>     Loaded: loaded (/etc/systemd/system/hms.service; enabled; vendor preset: enabled)
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a>     Active: active (running) since Mon 2024-01-15 14:28:33 UTC; 3h 47min ago
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>       Docs: man:hms(8)
-<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a>   Main PID: 2847 (java)
-<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a>      Tasks: 42 (limit: 4915)
-<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a>     Memory: 487.3M
-<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a>        CPU: 2min 14.328s
-<a id="__codelineno-8-28" name="__codelineno-8-28" href="#__codelineno-8-28"></a>     CGroup: /system.slice/hms.service
-<a id="__codelineno-8-29" name="__codelineno-8-29" href="#__codelineno-8-29"></a>             └─2847 /usr/lib/jvm/java-11-openjdk-amd64/bin/java -Xmx1024m...
-<a id="__codelineno-8-30" name="__codelineno-8-30" href="#__codelineno-8-30"></a>
-<a id="__codelineno-8-31" name="__codelineno-8-31" href="#__codelineno-8-31"></a>2024-01-15 14:32:41,203 [main] INFO  com.vmware.hms.replication - Replication task completed for VM: prod-web-01 (uuid: 50186e42-a1b2-4c3d-8e9f-2b7a4c8d9e1f)
-<a id="__codelineno-8-32" name="__codelineno-8-32" href="#__codelineno-8-32"></a>2024-01-15 14:32:38,891 [pool-12-thread-4] DEBUG com.vmware.hms.transport - Heartbeat received from VRA: vra-prod.corp.local
-<a id="__codelineno-8-33" name="__codelineno-8-33" href="#__codelineno-8-33"></a>2024-01-15 14:32:35,445 [pool-8-thread-2] INFO  com.vmware.hms.sync - Synchronizing 3 pending recovery points
-<a id="__codelineno-8-34" name="__codelineno-8-34" href="#__codelineno-8-34"></a>2024-01-15 14:32:22,156 [main] WARN  com.vmware.hms.network - Network latency detected: 145ms to source site
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add <code>-k</code> flag to skip certificate verification, or import the VRA's CA certificate into your system trust store.</td>
-</tr>
-<tr>
-<td><code>ssh: connect to host &lt;VRS-FQDN&gt; port 22 refused</code></td>
-<td>Verify the VRS appliance is powered on and SSH is enabled; check firewall rules between your admin host and the VRS management network.</td>
-</tr>
-<tr>
-<td><code>tail: cannot open '/var/log/vmware/hms/hms.log' for reading: Permission denied</code></td>
-<td>Run the tail command with <code>sudo</code> or ensure your user account has read permissions on the HMS log directory.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="consistency-groups">Consistency Groups<a class="headerlink" href="#consistency-groups" title="Permanent link">&para;</a></h2>
-<p>vSphere Replication standalone does not provide native consistency groups. Each VM is replicated independently. Multi-VM applications requiring crash-consistent recovery across all tiers simultaneously cannot guarantee this with standalone VR alone.</p>
-<p><strong>SRM provides the equivalent</strong> via Protection Groups: all VMs in an SRM protection group are recovered together in a coordinated workflow. SRM enforces VM recovery ordering (boot sequence, inter-VM dependencies) and uses VR API to trigger recovery of all group members atomically.</p>
-<p>For standalone VR deployments without SRM:
-- Schedule a maintenance window to pause and force-sync all related VMs simultaneously
-- Use VMware Tools guest quiescing (<code>vmware-tools-daemon --quiesce</code>) before initiating a sync for application-consistent instances
-- Document VM groupings manually for recovery runbook sequencing</p>
-<hr />
-<h2 id="integration-with-srm">Integration with SRM<a class="headerlink" href="#integration-with-srm" title="Permanent link">&para;</a></h2>
-<p>When SRM is deployed, it orchestrates vSphere Replication through the VR API. SRM does not replace VR — the VR data plane continues to operate identically.</p>
-<p>Interaction model:
-- VR handles ongoing replication (unchanged when SRM is present)
-- SRM uses VR protection groups configured in the SRM UI (VMs must already be replicated via VR)
-- During a test or live recovery, SRM calls the VR API to:
-  1. Select the recovery point instance to promote
-  2. Promote the replica VMDK to a usable VM at the target site (unmount snapshot chain, make disk writable)
-  3. Register and power on the VM according to recovery plan boot order
-- After a test, SRM calls the VR API to revert the test VM and resume replication from the current production state</p>
-<p>The VR API endpoint consumed by SRM: <code>https://&lt;VRA-FQDN&gt;:8043/api/</code></p>
-<p>SRM requires:
-- VRA at both sites reachable and paired
-- VR extension registered in both source and target vCenter
-- All VMs in an SRM protection group must be actively replicating via VR (green status) before a recovery plan can execute</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../design-standards/">vSphere Replication — Design Standards</a></li>
@@ -9787,7 +9212,7 @@ How It Works reference covering Replication Engine — ESXi Kernel Module, Data 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 02:45:24 UTC"><span class="timeago" datetime="2026-11-30T02:45:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 02:45:24 UTC">2026-11-30</span>
   </span>
 
     
