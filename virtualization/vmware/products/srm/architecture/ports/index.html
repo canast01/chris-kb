@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for VMware Site Recovery Manager (SRM) and vSphere Replication (VR). The most critical firewall boundary is the inter-site link —...">
+        <meta name="description" content="SRM network connections covered in the 9.0 guide, where to find the full port list, and how to change and check firewall rules safely.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRM — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/srm/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for VMware Site Recovery Manager (SRM) and vSphere Replication (VR). The most critical firewall boundary is the inter-site link —...", "dateModified": "2026-11-30", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRM — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/srm/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SRM network connections covered in the 9.0 guide, where to find the full port list, and how to change and check firewall rules safely.", "dateModified": "2026-11-30", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SRM — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for VMware Site Recovery Manager (SRM) and vSphere Replication (VR). The most critical firewall boundary is the inter-site link —..." />
+<meta property="og:description" content="SRM network connections covered in the 9.0 guide, where to find the full port list, and how to change and check firewall rules safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/srm/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/srm/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SRM — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for VMware Site Recovery Manager (SRM) and vSphere Replication (VR). The most critical firewall boundary is the inter-site link —..." />
+<meta property="twitter:description" content="SRM network connections covered in the 9.0 guide, where to find the full port list, and how to change and check firewall rules safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/srm/architecture/ports.png" />
 </head>
   
@@ -2146,10 +2146,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#inbound-client-to-srm-server-both-sites" class="md-nav__link">
+  <a href="#srm-connections" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Inbound — Client to SRM Server (Both Sites)
+        SRM Connections
       
     </span>
   </a>
@@ -2157,10 +2157,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#srm-server-within-site" class="md-nav__link">
+  <a href="#vsphere-replication-connections" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SRM Server Within Site
+        vSphere Replication Connections
       
     </span>
   </a>
@@ -2168,10 +2168,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#srm-server-inter-site-cross-the-wan-firewall" class="md-nav__link">
+  <a href="#array-based-replication" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SRM Server — Inter-Site (Cross the WAN Firewall)
+        Array-Based Replication
       
     </span>
   </a>
@@ -2179,43 +2179,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vsphere-replication-appliance-vr-within-site" class="md-nav__link">
+  <a href="#change-firewall-rules-safely" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vSphere Replication Appliance (VR) — Within Site
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#vsphere-replication-appliance-vr-inter-site-cross-the-wan-firewall" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        vSphere Replication Appliance (VR) — Inter-Site (Cross the WAN Firewall)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#vsphere-replication-data-traffic-cross-the-wan-firewall" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        vSphere Replication Data Traffic (Cross the WAN Firewall)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
+        Change Firewall Rules Safely
       
     </span>
   </a>
@@ -9159,294 +9126,86 @@
 
 <h1 id="srm-ports-and-network-requirements">SRM — Ports and Network Requirements<a class="headerlink" href="#srm-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Firewall port reference for VMware Site Recovery Manager (SRM) and vSphere Replication (VR). The most critical firewall boundary is the inter-site link — both SRM server pairs and vSphere Replication appliances must reach each other across the WAN or inter-site firewall.
+The Site Recovery Manager (SRM) network connections covered in Broadcom's 9.0 guide, where to find the full port list, and how to check firewall changes safely.
 
-*Applies to: SRM 8.x / vSphere Replication 8.x*
+*Applies to: VMware Live Site Recovery 9.0 (formerly SRM). Check the port list for your version.*
 </div>
-<p><img alt="SRM — Ports and Network Requirements" src="../../../../../../assets/virtualization-vmware-srm-architecture-ports.svg" /></p>
+
+<p><img alt="SRM — Ports and Network Requirements diagram: Find your exact version, Get the official port list, Check source, target and direction" src="kroki-generated-b9b5c525-60a4-35f4-bb35-99a03e1cbd89.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li>SRM requires firewall rules at two layers: within each site (SRM to vCenter) and across the inter-site link</li>
-<li>vSphere Replication data (31031 TCP) flows from the source ESXi host to the destination ESXi host — ensure this port is open across the inter-site firewall on the ESXi management VMkernel</li>
-<li>SRM server-to-server pairing (9086 TCP) must be bidirectional between both sites</li>
-</ul>
-<hr />
-<h2 id="inbound-client-to-srm-server-both-sites">Inbound — Client to SRM Server (Both Sites)<a class="headerlink" href="#inbound-client-to-srm-server-both-sites" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Admin workstations, vSphere Client plugin</td>
-<td>SRM web API — used by vSphere Client SRM plugin</td>
-</tr>
-<tr>
-<td>9085</td>
-<td>TCP</td>
-<td>Admin workstations</td>
-<td>SRM REST API (SRM 8.3+)</td>
-</tr>
-<tr>
-<td>22</td>
-<td>TCP</td>
-<td>Jump hosts</td>
-<td>SRM Server SSH (appliance-based SRM 8.x)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="srm-server-within-site">SRM Server Within Site<a class="headerlink" href="#srm-server-within-site" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>SRM Server</td>
-<td>vCenter Server</td>
-<td>SRM ↔ vCenter API (VM inventory, RPO, failover orchestration)</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>SRM Server</td>
-<td>VR Management Server / VR Appliance</td>
-<td>SRM ↔ vSphere Replication coordination</td>
-</tr>
-<tr>
-<td>8095</td>
-<td>TCP</td>
-<td>SRM Server</td>
-<td>VR Management Server</td>
-<td>VR Management Server REST API</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="srm-server-inter-site-cross-the-wan-firewall">SRM Server — Inter-Site (Cross the WAN Firewall)<a class="headerlink" href="#srm-server-inter-site-cross-the-wan-firewall" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>9086</td>
-<td>TCP</td>
-<td>Protected SRM Server ↔ Recovery SRM Server</td>
-<td>SRM site pair — control channel (bidirectional)</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Protected SRM Server → Recovery vCenter</td>
-<td>SRM → remote vCenter (cross-site inventory, test failover)</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Protected SRM Server → Recovery SRM Server</td>
-<td>REST API communication between sites</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="vsphere-replication-appliance-vr-within-site">vSphere Replication Appliance (VR) — Within Site<a class="headerlink" href="#vsphere-replication-appliance-vr-within-site" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>8043</td>
-<td>TCP</td>
-<td>Admin workstations</td>
-<td>VR Management Server</td>
-<td>VR web management UI</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Admin workstations</td>
-<td>VR Appliance</td>
-<td>VR REST API</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>VR Appliance</td>
-<td>vCenter Server</td>
-<td>VR ↔ vCenter (VM registration, replication policy)</td>
-</tr>
-<tr>
-<td>31031</td>
-<td>TCP</td>
-<td>VR Appliance</td>
-<td>ESXi hosts</td>
-<td>VR agent communication — appliance initiates connection</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="vsphere-replication-appliance-vr-inter-site-cross-the-wan-firewall">vSphere Replication Appliance (VR) — Inter-Site (Cross the WAN Firewall)<a class="headerlink" href="#vsphere-replication-appliance-vr-inter-site-cross-the-wan-firewall" title="Permanent link">&para;</a></h2>
-<p>Management paths depend on your version. Use the
-<a href="../../../vsphere-replication/architecture/ports/#management-traffic">vSphere Replication port guide</a>
-for each source, destination and direction. Don't use 44046 rules from old pages. It isn't in
-Broadcom's port list.</p>
-<hr />
-<h2 id="vsphere-replication-data-traffic-cross-the-wan-firewall">vSphere Replication Data Traffic (Cross the WAN Firewall)<a class="headerlink" href="#vsphere-replication-data-traffic-cross-the-wan-firewall" title="Permanent link">&para;</a></h2>
-<p>This is the actual replication data flow — highest bandwidth traffic in SRM.</p>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>31031 and 32032</td>
-<td>TCP</td>
-<td>Hosts running the replicated VMs → hosts in the cluster with the target datastore</td>
-<td><strong>Enhanced</strong> replication. Reprotect needs both ports in <strong>both directions</strong></td>
-</tr>
-<tr>
-<td>31031</td>
-<td>TCP</td>
-<td>Source ESXi host → target vSphere Replication server</td>
-<td><strong>Legacy</strong> replication</td>
-</tr>
-<tr>
-<td>32032</td>
-<td>TCP</td>
-<td>Source ESXi host → target vSphere Replication server</td>
-<td><strong>Encrypted legacy</strong> replication</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>From</th>
-<th>To</th>
-<th>Ports</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Admin clients</td>
-<td>SRM Server (both sites)</td>
-<td>443, 9085</td>
-<td>SRM plugin and REST API</td>
-</tr>
-<tr>
-<td>SRM Server</td>
-<td>Local vCenter</td>
-<td>443</td>
-<td>Required in both sites</td>
-</tr>
-<tr>
-<td>SRM Server</td>
-<td>VR Appliance</td>
-<td>443, 8095</td>
-<td>Replication coordination</td>
-</tr>
-<tr>
-<td>Protected SRM</td>
-<td>Recovery SRM</td>
-<td>9086, 443</td>
-<td>Inter-site pairing — must cross WAN firewall</td>
-</tr>
-<tr>
-<td>Source hosts and replication servers</td>
-<td>Target hosts and replication servers</td>
-<td>Depends on the mode</td>
-<td>Use the table above and the <a href="../../../vsphere-replication/architecture/ports/#replication-traffic">vSphere Replication port guide</a></td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From admin workstation — test SRM API</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://&lt;srm-server-ip&gt;/api/rest/vr/v1/info
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># From SRM server — test inter-site SRM connectivity</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;remote-srm-ip&gt;<span class="w"> </span><span class="m">9086</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># From SRM server — test remote vCenter API</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;remote-vcenter-ip&gt;<span class="w"> </span><span class="m">443</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># From protected site ESXi — test replication data port to recovery ESXi</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;recovery-esxi-ip&gt;<span class="w"> </span><span class="m">31031</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># From VR Appliance — test inter-site VR pair</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;remote-vr-appliance-ip&gt;<span class="w"> </span><span class="m">10443</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># From vSphere Client — Validate SRM site pair</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># SRM → Configure → Site Pair — status should show "Connected"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>200
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Connection to 192.168.50.42 port 9086 [tcp/*] succeeded!
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Connection to 192.168.51.10 port 443 [tcp/https] succeeded!
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Connection to 192.168.52.15 port 31031 [tcp/*] succeeded!
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Connection to 192.168.51.20 port 10443 [tcp/*] succeeded!
-</code></pre></div>
+<p>Broadcom's <a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/live-recovery/live-recovery/live-site-recovery/vmware-live-site-recovery-installation-and-configuration.pdf">Live Site Recovery 9.0 guide</a> doesn't list every port. For SRM, it sends
+you to <a href="https://ports.broadcom.com/">VMware Ports and Protocols</a>. Choose your <strong>exact
+product and version</strong> there before you change a firewall.</p>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p class="admonition-title">Don't reuse port rules from older versions of this page</p>
+<p>The 9.0 guide text we checked doesn't list SRM ports 9085, 9086 or 8095, but older
+SRM versions may use other ports. <strong>Check what uses a rule before you remove it.</strong>
+Removing one that's in use could break recovery.</p>
+</div>
+<h2 id="srm-connections">SRM Connections<a class="headerlink" href="#srm-connections" title="Permanent link">&para;</a></h2>
+<p>The 9.0 guide covers these connections:</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Connection</th>
+<th>What the guide says</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Connection to 192.168.50.42 port 9086 [tcp/*] failed: Connection refused</code></td>
-<td>Verify SRM service is running on the remote site with <code>systemctl status vmware-srm</code> and check firewall rules allow port 9086.</td>
+<td>SRM appliance services</td>
+<td>All run behind a reverse proxy on <strong>port 443</strong></td>
 </tr>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add the <code>-k</code> flag to curl to skip certificate verification, or import the SRM server's certificate into your admin workstation's certificate store.</td>
+<td>Appliance Management Interface</td>
+<td><strong>Port 5480</strong></td>
 </tr>
 <tr>
-<td><code>nc: getaddrinfo for host "192.168.51.10": Name or service not known</code></td>
-<td>Verify the IP address is correct and the remote host is reachable by testing with <code>ping</code> first, then confirm DNS resolution if using hostnames.</td>
+<td>SRM → systems at its own site</td>
+<td>vCenter, ESXi hosts and storage arrays. Get the ports from each product's list</td>
+</tr>
+<tr>
+<td>SRM → other site</td>
+<td>The SRM server <strong>and</strong> vCenter there. Get the ports from Broadcom's list</td>
+</tr>
+<tr>
+<td>SRM → VMware cloud services</td>
+<td><strong>HTTPS 443</strong> to <code>console.cloud.vmware.com</code> and <code>api.ds.vmware.com</code>, to connect to VMware Live Recovery</td>
 </tr>
 </tbody>
 </table>
-</div>
+<p>The connection between the two sites <strong>must be private</strong>, such as a VPN. Only allow the
+systems that need each connection, and limit port 5480 to admin workstations.</p>
+<h2 id="vsphere-replication-connections">vSphere Replication Connections<a class="headerlink" href="#vsphere-replication-connections" title="Permanent link">&para;</a></h2>
+<p>The ports, hosts and direction depend on the replication mode. Use these guides:</p>
+<ul>
+<li><a href="../../../vsphere-replication/architecture/ports/#replication-traffic">Replication traffic</a></li>
+<li><a href="../../../vsphere-replication/architecture/ports/#management-traffic">Management traffic</a></li>
+</ul>
+<h2 id="array-based-replication">Array-Based Replication<a class="headerlink" href="#array-based-replication" title="Permanent link">&para;</a></h2>
+<p>SRM needs to reach the storage arrays at its own site. Get those ports from the
+<strong>array vendor's SRA guide</strong>. They may differ from the ports the arrays use to replicate
+between sites.</p>
+<h2 id="change-firewall-rules-safely">Change Firewall Rules Safely<a class="headerlink" href="#change-firewall-rules-safely" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Make sure no recovery, test, cleanup or reprotect is running.</li>
+<li>Record the current rules, and get the change approved for <strong>both sites</strong>.</li>
+<li>Match the <strong>exact source, destination, port and direction</strong>. Add rules before you
+   remove old ones, and check what uses each old rule first.</li>
+<li>Write down how you'll undo the change.</li>
+</ol>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>Test each connection from the <strong>system that uses it</strong>, not just from your workstation. An
+open port doesn't prove that sign-in, certificates, the return path or recovery will work.</p>
+<p>After a change, check:</p>
+<ol>
+<li>The site pair is connected when you view it from <strong>both sites</strong>.</li>
+<li>Both vCenter connections are working.</li>
+<li>The storage adapters and arrays, or vSphere Replication, show no new errors.</li>
+<li>Replication is up to date for the protected VMs.</li>
+</ol>
+<p>Don't skip certificate checks to make a test pass. If you see a certificate error, find
+out why.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9478,7 +9237,7 @@ Broadcom's port list.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 02:45:24 UTC"><span class="timeago" datetime="2026-11-30T02:45:24+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 02:45:24 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 05:23:46 UTC"><span class="timeago" datetime="2026-11-30T05:23:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 05:23:46 UTC">2026-11-30</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Hardening reference covering Least-Privilege SRA Service Accounts, Rotate SRA Credentials, Test Recovery Plans Regularly, Restrict Who Can Execute...">
+        <meta name="description" content="How to protect the SRM appliance, its accounts and its recovery plans.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRM — Hardening", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/srm/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Hardening reference covering Least-Privilege SRA Service Accounts, Rotate SRA Credentials, Test Recovery Plans Regularly, Restrict Who Can Execute...", "dateModified": "2026-07-13", "datePublished": "2026-05-16"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRM — Hardening", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/srm/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to protect the SRM appliance, its accounts and its recovery plans.", "dateModified": "2026-11-30", "datePublished": "2026-05-16"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SRM — Hardening - Chris KB" />
-<meta property="og:description" content="Hardening reference covering Least-Privilege SRA Service Accounts, Rotate SRA Credentials, Test Recovery Plans Regularly, Restrict Who Can Execute..." />
+<meta property="og:description" content="How to protect the SRM appliance, its accounts and its recovery plans." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/srm/security/hardening.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/srm/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SRM — Hardening - Chris KB" />
-<meta property="twitter:description" content="Hardening reference covering Least-Privilege SRA Service Accounts, Rotate SRA Credentials, Test Recovery Plans Regularly, Restrict Who Can Execute..." />
+<meta property="twitter:description" content="How to protect the SRM appliance, its accounts and its recovery plans." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/srm/security/hardening.png" />
 </head>
   
@@ -2401,6 +2401,50 @@
     <span class="md-ellipsis">
       
         Before you begin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#protect-the-appliance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Protect the Appliance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dont-edit-protected-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Don't Edit Protected Files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#protect-recovery-plans" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Protect Recovery Plans
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#logs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Logs
       
     </span>
   </a>
@@ -9050,19 +9094,66 @@
 
 <h1 id="srm-hardening">SRM — Hardening<a class="headerlink" href="#srm-hardening" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Hardening reference covering Least-Privilege SRA Service Accounts, Rotate SRA Credentials, Test Recovery Plans Regularly, Restrict Who Can Execute Recovery, Secure Recovery Site Network Design and 3 more sections.
+How to protect the SRM appliance, its accounts and its recovery plans.
 
-*Applies to: SRM 8.x / 9.x*
+*Applies to: VMware Live Site Recovery 9.0 (formerly SRM). Check the guide for your version.*
 </div>
-<p><img alt="SRM — Hardening" src="../../../../../../assets/virtualization-vmware-srm-security-hardening.svg" /></p>
-<p>SRM Hardening Controls</p>
+
+<p><img alt="SRM — Hardening diagram: Install security updates, Limit administrators, Check firewall rules, Protect files and recovery plans" src="kroki-generated-b9ebe4d1-4d14-359e-ab43-1c413e075648.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> vCenter Administrator role</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
-</ul>
+<p>Each section says whether its advice comes from Broadcom's <a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/live-recovery/live-recovery/live-site-recovery/vmware-live-site-recovery-installation-and-configuration.pdf">Live Site Recovery 9.0 guide</a> or is extra recovery safety
+advice. Get approval for changes, and don't make them during a recovery, test, cleanup or
+reprotect.</p>
+<h2 id="protect-the-appliance">Protect the Appliance<a class="headerlink" href="#protect-the-appliance" title="Permanent link">&para;</a></h2>
+<p>Broadcom recommends these steps:</p>
+<ol>
+<li>Install the latest SRM updates and security patches.</li>
+<li>Only let administrators access the server, and keep the number of accounts small.</li>
+<li>Use a firewall to protect the server. Check the <a href="../../architecture/ports/">SRM ports</a>.</li>
+<li>Follow the VM security advice in the vSphere Security guide.</li>
+</ol>
+<p>Security patches are installed by <strong>updating the appliance</strong>. Follow the update guide for
+your version.</p>
+<h2 id="dont-edit-protected-files">Don't Edit Protected Files<a class="headerlink" href="#dont-edit-protected-files" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Location</th>
+<th>What the guide says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/opt/vmware/srm/conf/extension.xml</code></td>
+<td>Don't change it. It defines the default roles</td>
+</tr>
+<tr>
+<td><code>/var/lib/srmdb/</code></td>
+<td>Don't change its configuration files</td>
+</tr>
+<tr>
+<td><code>/opt/vmware/srm/conf/vmware-dr.xml</code></td>
+<td>Use <strong>Advanced Settings</strong> on the <strong>Site Pair</strong> tab to change system settings</td>
+</tr>
+</tbody>
+</table>
+<p>Don't move or delete <strong>any</strong> SRM configuration file. Treat the
+<a href="../authentication/#stored-credentials">credential files</a> as secrets.</p>
+<h2 id="protect-recovery-plans">Protect Recovery Plans<a class="headerlink" href="#protect-recovery-plans" title="Permanent link">&para;</a></h2>
+<p>This is extra safety advice, not from the guide's hardening list:</p>
+<ol>
+<li>Limit who can <a href="../access-control/#assign-roles">run or test recoveries</a>.</li>
+<li>Review custom steps whenever a plan or script changes, and before every test. They can
+   change production.</li>
+<li>Check <a href="../../architecture/integrations/#networks-and-nsx">network mappings and firewall rules</a>
+   at both sites.</li>
+<li>Check <a href="../encryption/">encryption keys and certificates</a> at both sites.</li>
+</ol>
+<h2 id="logs">Logs<a class="headerlink" href="#logs" title="Permanent link">&para;</a></h2>
+<p>The main SRM logs are in <code>/var/log/vmware/srm/</code>. The guide says the <code>vmware-dr</code> log
+<strong>doesn't include security messages</strong> about sign-ins or connections to the other site, so
+don't rely on it for a security review. The guide also says the audit service, <code>auditd</code>, is
+<strong>off by default</strong>. Ask Broadcom Support before you turn it on.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9092,7 +9183,7 @@ Hardening reference covering Least-Privilege SRA Service Accounts, Rotate SRA Cr
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 05:23:46 UTC"><span class="timeago" datetime="2026-11-30T05:23:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 05:23:46 UTC">2026-11-30</span>
   </span>
 
     

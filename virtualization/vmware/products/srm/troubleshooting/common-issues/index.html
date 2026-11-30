@@ -2381,17 +2381,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#diagnostic-flow" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnostic Flow
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2425,10 +2414,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#recovery-plan-stuck-running" class="md-nav__link">
+  <a href="#test-vms-wont-power-on" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Recovery Plan Stuck Running
+        Test VMs Won't Power On
       
     </span>
   </a>
@@ -2436,10 +2425,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#site-pair-shows-error" class="md-nav__link">
+  <a href="#failback-or-reprotect-fails" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Site Pair Shows Error
+        Failback or Reprotect Fails
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#site-pair-shows-an-error" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Site Pair Shows an Error
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#array-or-storage-adapter-error" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Array or Storage Adapter Error
       
     </span>
   </a>
@@ -9115,57 +9126,27 @@
 
 
 <h1 id="vmware-srm-common-issues">VMware SRM — Common Issues<a class="headerlink" href="#vmware-srm-common-issues" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: VMware vSphere 7.x / 8.x</em>
-<img alt="VMware SRM — Common Issues" src="../../../../../../assets/virtualization-vmware-srm-troubleshooting-common-issues.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>   <span class="n">Site</span> <span class="n">Recovery</span> <span class="err">→</span> <span class="n">Storage</span> <span class="err">→</span> <span class="n">Array</span> <span class="n">Pairs</span> <span class="err">→</span> <span class="p">[</span><span class="n">pair</span><span class="p">]</span> <span class="err">→</span> <span class="n">Configure</span> <span class="n">Adapter</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>   <span class="n">Test</span> <span class="n">credentials</span> <span class="n">against</span> <span class="n">array</span> <span class="n">directly</span><span class="p">:</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>   <span class="n">curl</span> <span class="o">-</span><span class="n">sk</span> <span class="o">-</span><span class="n">H</span> <span class="s2">"x-auth-token: &lt;api-token&gt;"</span> <span class="n">https</span><span class="p">:</span><span class="o">//&lt;</span><span class="n">flasharray</span><span class="o">-</span><span class="n">ip</span><span class="o">&gt;/</span><span class="n">api</span><span class="o">/</span><span class="mf">2.0</span><span class="o">/</span><span class="n">array</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>   <span class="c1"># Should return 200 OK</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>   <span class="err">```</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="mf">3.</span> <span class="o">**</span><span class="n">Network</span> <span class="n">connectivity</span> <span class="kn">from</span><span class="w"> </span><span class="nn">SRM</span> <span class="n">Server</span> <span class="n">to</span> <span class="n">array</span> <span class="n">management</span> <span class="n">IP</span><span class="o">**</span><span class="p">:</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="err">```</span><span class="n">powershell</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>   <span class="n">Test</span><span class="o">-</span><span class="n">NetConnection</span> <span class="o">&lt;</span><span class="n">flasharray</span><span class="o">-</span><span class="n">ip</span><span class="o">&gt;</span> <span class="o">-</span><span class="n">Port</span> <span class="mi">443</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>   <span class="err">```</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="o">---</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="err">```</span><span class="n">d2</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">direction</span><span class="p">:</span> <span class="n">down</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">symptom</span><span class="p">:</span> <span class="n">Identify</span> <span class="n">Symptom</span> <span class="p">{</span><span class="n">shape</span><span class="p">:</span> <span class="n">diamond</span><span class="p">}</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">diagnostic_flow</span><span class="p">:</span> <span class="s2">"Diagnostic Flow"</span> <span class="p">{</span><span class="n">shape</span><span class="p">:</span> <span class="n">rectangle</span><span class="p">}</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">recovery_plan_stuck_in_running</span><span class="p">:</span> <span class="s2">"Recovery Plan Stuck in 'Running'"</span> <span class="p">{</span><span class="n">shape</span><span class="p">:</span> <span class="n">rectangle</span><span class="p">}</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">protection_group_shows_error</span><span class="p">:</span> <span class="s2">"Protection Group Shows Error"</span> <span class="p">{</span><span class="n">shape</span><span class="p">:</span> <span class="n">rectangle</span><span class="p">}</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">test_failover_vms_fail_to_power_on</span><span class="p">:</span> <span class="s2">"Test Failover: VMs Fail to Power On"</span> <span class="p">{</span><span class="n">shape</span><span class="p">:</span> <span class="n">rectangle</span><span class="p">}</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">failback_fails</span><span class="p">:</span> <span class="s2">"Failback Fails"</span> <span class="p">{</span><span class="n">shape</span><span class="p">:</span> <span class="n">rectangle</span><span class="p">}</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">triage_decision_tree</span><span class="p">:</span> <span class="s2">"Triage Decision Tree"</span> <span class="p">{</span><span class="n">shape</span><span class="p">:</span> <span class="n">rectangle</span><span class="p">}</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">resolution</span><span class="p">:</span> <span class="n">Resolve</span> <span class="ow">or</span> <span class="n">Escalate</span> <span class="p">{</span><span class="n">shape</span><span class="p">:</span> <span class="n">oval</span><span class="p">}</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="n">symptom</span> <span class="o">-&gt;</span> <span class="n">diagnostic_flow</span><span class="p">:</span> <span class="n">investigate</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="n">symptom</span> <span class="o">-&gt;</span> <span class="n">recovery_plan_stuck_in_running</span><span class="p">:</span> <span class="n">investigate</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="n">symptom</span> <span class="o">-&gt;</span> <span class="n">protection_group_shows_error</span><span class="p">:</span> <span class="n">investigate</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="n">symptom</span> <span class="o">-&gt;</span> <span class="n">test_failover_vms_fail_to_power_on</span><span class="p">:</span> <span class="n">investigate</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="n">symptom</span> <span class="o">-&gt;</span> <span class="n">failback_fails</span><span class="p">:</span> <span class="n">investigate</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="n">symptom</span> <span class="o">-&gt;</span> <span class="n">triage_decision_tree</span><span class="p">:</span> <span class="n">investigate</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="n">diagnostic_flow</span> <span class="o">-&gt;</span> <span class="n">resolution</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="n">recovery_plan_stuck_in_running</span> <span class="o">-&gt;</span> <span class="n">resolution</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="n">protection_group_shows_error</span> <span class="o">-&gt;</span> <span class="n">resolution</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="n">test_failover_vms_fail_to_power_on</span> <span class="o">-&gt;</span> <span class="n">resolution</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="n">failback_fails</span> <span class="o">-&gt;</span> <span class="n">resolution</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="n">triage_decision_tree</span> <span class="o">-&gt;</span> <span class="n">resolution</span>
-</code></pre></div>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="VMware SRM — Common Issues diagram" src="kroki-generated-b59693c3-5a9a-33f0-a1ad-89e798a4c9da.svg" /></p>
-<hr />
+<div class="kb-summary">
+What to check first when a Site Recovery Manager (SRM) recovery, test, reprotect or site connection has a problem.
+
+*Applies to: VMware Live Site Recovery 9.0 (formerly SRM). Check the guide for your version.*
+</div>
+
+<p><img alt="VMware SRM — Common Issues diagram: Test or real recovery?, Check VM copies at both sites, Find the exact error, Get approval before a change" src="kroki-generated-b68d0d54-7471-35e3-af57-670260c1b056.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> SSH to vCenter Shell and ESXi hosts; vSphere Client read access</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
-</ul>
+<div class="admonition danger">
+<p class="admonition-title">Don't retry a recovery until you know what's running</p>
+<p>Rerunning, canceling or cleaning up could start or stop the <strong>wrong copy</strong> of a VM.</p>
+</div>
+<ol>
+<li>Find out whether it's a test or a real recovery. Check <strong>both sites</strong>.</li>
+<li>Save the exact error, time, plan and step, along with recent tasks and events.</li>
+<li>Check the <a href="../known-issues/">known issues</a> and the release notes for your version.</li>
+<li>For a real recovery, or if you're unsure, follow the <a href="../escalation/">escalation steps</a>
+   <strong>before</strong> you change anything.</li>
+</ol>
+<p>Product details come from Broadcom's <a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/live-recovery/live-recovery/live-site-recovery/vmware-live-site-recovery-installation-and-configuration.pdf">Live Site Recovery 9.0 guide</a>, unless another guide is linked. The rest is
+general safety advice.</p>
 <hr />
 <h2 id="recovery-plan-stuck-in-running">Recovery Plan Stuck in "Running"<a class="headerlink" href="#recovery-plan-stuck-in-running" title="Permanent link">&para;</a></h2>
 <p><strong>Symptoms:</strong> Recovery Plan is running but no progress for &gt;10 minutes; one step shows in-progress indefinitely</p>
@@ -9183,172 +9164,56 @@ seems slow. Canceling can leave it half-finished.</p>
 <p>See Broadcom's guides to <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/configuring-a-recovery-plan/recovery-plan-steps.html">recovery plan steps</a> and <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/configuring-a-recovery-plan/creating-custom-recovery-steps/how-srm-handles-custom-recovery-steps.html">custom step failures</a>.</p>
 <hr />
 <h2 id="protection-group-shows-error">Protection Group Shows Error<a class="headerlink" href="#protection-group-shows-error" title="Permanent link">&para;</a></h2>
-<p><strong>Symptoms:</strong> Protection Group status is "Error" or "Warning"</p>
 <ol>
-<li><strong>RPO lag exceeds configured RPO</strong>: Replication is not keeping up
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>   Site Recovery → Replication → vSphere Replication
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>   Find the VMs in the PG → check "Lag" column
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>   Investigate: network bandwidth, ESXi CPU on source host, source datastore I/O
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>   ```
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>2. **VM snapshot inconsistency** (for ABR protection groups):
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>```text
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>   Check storage array — verify snapshot exists for the replication group
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>   SRA may need to re-discover: Site Recovery → Storage → Array Pairs → Discover Devices
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>   ```
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>3. **vSphere Replication appliance unreachable**:
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>   Check the replication mode first. Then test each required port from the **right source to
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>   the right target**, using the
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>   [vSphere Replication port guide](../../vsphere-replication/architecture/ports.md#replication-traffic).
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>---
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>## Test Failover: VMs Fail to Power On
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>**Symptoms:** Test recovery starts but VMs in isolated network fail to power on or get wrong IP
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>1. **Network mapping missing**: The test network not mapped to an isolated portgroup
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>   ```text
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>   Site Recovery → Recovery Plans → [plan] → Test Networks
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>   Map each protected network to an isolated portgroup at recovery site
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>   ```
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>2. **Placeholder VM stale**: Placeholder VM at recovery site has incorrect config
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>```sql
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>   # Delete placeholder VM from recovery site vCenter
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>   # Site Recovery → Protection → [PG] → Configure → adds placeholder VMs back automatically
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>   ```
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>3. **Resource pool or datastore insufficient at recovery site**:
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>```text
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>   Check recovery site CPU/RAM/storage capacity before running test
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>   Verify resource mappings in Site Recovery → Site Pair → Inventory Mappings
-<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>   ```
-<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>
-<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>---
-<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>
-<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>## Failback Fails
-<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>
-<a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>**Symptoms:** After recovery, re-protect or planned migration back fails
-<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>
-<a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>1. **VM not re-protected**: Must run "Reprotect" after DR before failback
-<a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a>   ```text
-<a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a>   Site Recovery → Protection → [PG] → Reprotect
-<a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a>   Wait for initial sync to complete (status: OK)
-<a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a>   Then run Planned Migration back to protected site
-<a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a>   ```
-<a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a>
-<a id="__codelineno-1-55" name="__codelineno-1-55" href="#__codelineno-1-55"></a>2. **Protected site not fully restored**: Protected site vCenter or SRM not running
-<a id="__codelineno-1-56" name="__codelineno-1-56" href="#__codelineno-1-56"></a>```bash
-<a id="__codelineno-1-57" name="__codelineno-1-57" href="#__codelineno-1-57"></a>   Verify: vCenter at protected site is operational
-<a id="__codelineno-1-58" name="__codelineno-1-58" href="#__codelineno-1-58"></a>   Verify: SRM service running at protected site
-<a id="__codelineno-1-59" name="__codelineno-1-59" href="#__codelineno-1-59"></a>   Verify: site pairing is Connected
-<a id="__codelineno-1-60" name="__codelineno-1-60" href="#__codelineno-1-60"></a>   ```
-<a id="__codelineno-1-61" name="__codelineno-1-61" href="#__codelineno-1-61"></a>
-<a id="__codelineno-1-62" name="__codelineno-1-62" href="#__codelineno-1-62"></a>## Triage Decision Tree
-<a id="__codelineno-1-63" name="__codelineno-1-63" href="#__codelineno-1-63"></a>
-<a id="__codelineno-1-64" name="__codelineno-1-64" href="#__codelineno-1-64"></a>Use this flowchart to quickly route to the correct troubleshooting section.
-<a id="__codelineno-1-65" name="__codelineno-1-65" href="#__codelineno-1-65"></a>
-<a id="__codelineno-1-66" name="__codelineno-1-66" href="#__codelineno-1-66"></a>```d2
-<a id="__codelineno-1-67" name="__codelineno-1-67" href="#__codelineno-1-67"></a>direction: right
-<a id="__codelineno-1-68" name="__codelineno-1-68" href="#__codelineno-1-68"></a>
-<a id="__codelineno-1-69" name="__codelineno-1-69" href="#__codelineno-1-69"></a>q1: "q1" {shape: rectangle}
-<a id="__codelineno-1-70" name="__codelineno-1-70" href="#__codelineno-1-70"></a>vmNotReady: "VM Not in PG\n/ Not Ready State" {shape: rectangle}
-<a id="__codelineno-1-71" name="__codelineno-1-71" href="#__codelineno-1-71"></a>sraFail: "SRA Communication\nFailure" {shape: rectangle}
-<a id="__codelineno-1-72" name="__codelineno-1-72" href="#__codelineno-1-72"></a>sitePair: "Site Pair Error\n(cert / connectivity" {shape: rectangle}
-<a id="__codelineno-1-73" name="__codelineno-1-73" href="#__codelineno-1-73"></a>planFailed: "planFailed" {shape: rectangle}
-<a id="__codelineno-1-74" name="__codelineno-1-74" href="#__codelineno-1-74"></a>netMap: "Recovery Plan\nNetwork Mapping step" {shape: rectangle}
-<a id="__codelineno-1-75" name="__codelineno-1-75" href="#__codelineno-1-75"></a>stuck: "Recovery Plan\nStuck Running" {shape: rectangle}
-<a id="__codelineno-1-76" name="__codelineno-1-76" href="#__codelineno-1-76"></a>vr: "Check vSphere Replication\nstatus + disk space + RPO" {shape: rectangle}
-<a id="__codelineno-1-77" name="__codelineno-1-77" href="#__codelineno-1-77"></a>sraLog: "Check SRA service\n+ array API reachability" {shape: rectangle}
-<a id="__codelineno-1-78" name="__codelineno-1-78" href="#__codelineno-1-78"></a>cert: "Check cert validity\n+ vCenter reachability port 443" {shape: rectangle}
-<a id="__codelineno-1-79" name="__codelineno-1-79" href="#__codelineno-1-79"></a>netCheck: "Verify all source networks\nhave target mappings" {shape: rectangle}
-<a id="__codelineno-1-80" name="__codelineno-1-80" href="#__codelineno-1-80"></a>script: "Check custom script\nexit code or VM power-on error" {shape: rectangle}
-<a id="__codelineno-1-81" name="__codelineno-1-81" href="#__codelineno-1-81"></a>start: "SRM alert or failure" {shape: oval}
-<a id="__codelineno-1-82" name="__codelineno-1-82" href="#__codelineno-1-82"></a>
-<a id="__codelineno-1-83" name="__codelineno-1-83" href="#__codelineno-1-83"></a>q1 -&gt; vmNotReady
-<a id="__codelineno-1-84" name="__codelineno-1-84" href="#__codelineno-1-84"></a>q1 -&gt; sraFail
-<a id="__codelineno-1-85" name="__codelineno-1-85" href="#__codelineno-1-85"></a>q1 -&gt; sitePair
-<a id="__codelineno-1-86" name="__codelineno-1-86" href="#__codelineno-1-86"></a>planFailed -&gt; netMap
-<a id="__codelineno-1-87" name="__codelineno-1-87" href="#__codelineno-1-87"></a>planFailed -&gt; stuck
-<a id="__codelineno-1-88" name="__codelineno-1-88" href="#__codelineno-1-88"></a>vmNotReady -&gt; vr
-<a id="__codelineno-1-89" name="__codelineno-1-89" href="#__codelineno-1-89"></a>sraFail -&gt; sraLog
-<a id="__codelineno-1-90" name="__codelineno-1-90" href="#__codelineno-1-90"></a>sitePair -&gt; cert
-<a id="__codelineno-1-91" name="__codelineno-1-91" href="#__codelineno-1-91"></a>netMap -&gt; netCheck
-<a id="__codelineno-1-92" name="__codelineno-1-92" href="#__codelineno-1-92"></a>stuck -&gt; script
-</code></pre></div></li>
+<li>Open the group and read the <strong>exact error</strong> for each VM or storage device.</li>
+<li>Find out whether it uses array-based replication or vSphere Replication.</li>
+<li><strong>vSphere Replication:</strong> check its status, the latest replica time, the space at the
+   target and the <a href="../../../vsphere-replication/architecture/ports/">ports</a>.</li>
+<li><strong>Array-based replication:</strong> ask the storage team to check the array, replication and
+   storage adapter (SRA). Use the vendor's guide for that array.</li>
+<li>Don't remove protection, delete replicas or change replication to clear the error.</li>
 </ol>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Verifying vCenter at protected site is operational...
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  vCenter: vcenter-protected.corp.local (192.168.10.50)
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  Status: RUNNING
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  Build: 7.0.3.00100
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  SSL Certificate: Valid (expires 2025-11-14)
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>Verifying SRM service running at protected site...
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>  SRM Service: RUNNING
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>  Process ID: 4521
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>  Memory Usage: 1.2 GB / 4.0 GB
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>  Last Health Check: 2024-01-15 14:32:18 UTC
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>Verifying site pairing is Connected...
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>  Protected Site: site-a.srm.local
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>  Recovery Site: site-b.srm.local
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>  Pairing Status: CONNECTED
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>  Last Sync: 2024-01-15 14:35:42 UTC
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>  Replication Health: 98.5%
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>vCenter service unavailable: connection refused on port 443</code></td>
-<td>Verify vCenter is running with <code>systemctl status vmware-vpxd</code> and check firewall rules allow port 443 between SRM and vCenter.</td>
-</tr>
-<tr>
-<td><code>SRM service not running: failed to connect to localhost:13116</code></td>
-<td>Restart the SRM service with <code>systemctl restart vmware-srm</code> and check <code>/var/log/vmware/srm/srm.log</code> for startup errors.</td>
-</tr>
-<tr>
-<td><code>Site pairing status: DISCONNECTED - certificate validation failed</code></td>
-<td>Regenerate and re-import the SSL certificates on both sites, then re-pair the sites through the SRM UI.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<hr />
+<h2 id="test-vms-wont-power-on">Test VMs Won't Power On<a class="headerlink" href="#test-vms-wont-power-on" title="Permanent link">&para;</a></h2>
 <ol>
-<li>SRM → Configure → Array Managers → check status</li>
-<li>Verify SRA service is running:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Get-Service</span> <span class="n">vmware-sra</span><span class="p">-*</span>   <span class="c"># Windows SRM</span>
-</code></pre></div></li>
-<li>Re-test array credentials: Array Manager → Edit → Test Connection</li>
-<li>Check SRA log for specific error (Dell SRA logs: see above path)</li>
-<li>Verify Unisphere/FlashArray/ONTAP API is accessible from SRM server:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Invoke-WebRequest</span> <span class="n">-Uri</span> <span class="s2">"https://&lt;array-ip&gt;/univmax/restapi/system/version"</span> <span class="n">-SkipCertificateCheck</span>
-</code></pre></div></li>
+<li>Keep the test VMs away from production. Check the exact error for each one.</li>
+<li>Check the recovery site's compute and storage space, then the VM's mappings.</li>
+<li>If the VM is encrypted, check that its <a href="../../security/encryption/#encrypted-vms">key is available</a>.</li>
+<li>Check whether a custom step failed. Don't run its command by hand, because <strong>it could
+   change production</strong>.</li>
+<li><strong>Don't delete its placeholder.</strong> If cleanup is needed, check what's running first, and
+   make sure cleanup succeeds before another test.</li>
 </ol>
-<h2 id="recovery-plan-stuck-running">Recovery Plan Stuck <code>Running</code><a class="headerlink" href="#recovery-plan-stuck-running" title="Permanent link">&para;</a></h2>
-<p>Follow the steps in <a href="#recovery-plan-stuck-in-running">Recovery Plan Stuck in "Running"</a>.</p>
-<h2 id="site-pair-shows-error">Site Pair Shows <code>Error</code><a class="headerlink" href="#site-pair-shows-error" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Cause: Certificate mismatch, vCenter connectivity, or credential expiry
-</code></pre></div>
+<hr />
+<h2 id="failback-or-reprotect-fails">Failback or Reprotect Fails<a class="headerlink" href="#failback-or-reprotect-fails" title="Permanent link">&para;</a></h2>
 <ol>
-<li>From SRM server, verify vCenter is reachable:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">vcenter-fqdn</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">443</span>
-</code></pre></div></li>
-<li>Check certificate validity:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nv">$cert</span> <span class="p">=</span> <span class="no">[Net.ServicePointManager]</span><span class="p">::</span><span class="n">ServerCertificateValidationCallback</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">Invoke-WebRequest</span> <span class="s2">"https://&lt;vcenter-fqdn&gt;"</span> <span class="n">-UseBasicParsing</span>
-</code></pre></div></li>
-<li>Re-enter site pair credentials: SRM → Sites → Edit Credentials</li>
+<li>Check which copies are running at <strong>both sites</strong>, and which has the right data.</li>
+<li>Make sure the last recovery finished <strong>without errors</strong>. After a disaster recovery, you
+   need a <strong>planned migration before reprotect</strong>.</li>
+<li>Check the site pair, mappings, placeholder datastores and replication at both sites.</li>
+<li>Check whether a vSphere Replication VM's disk was <strong>resized after recovery</strong>. That makes
+   reprotect fail.</li>
+<li>Follow <a href="../../architecture/how-it-works/#reprotect-and-failback">how reprotect works</a>.
+   <strong>Never delete a leftover disk</strong> to make it work.</li>
+</ol>
+<hr />
+<h2 id="site-pair-shows-an-error">Site Pair Shows an Error<a class="headerlink" href="#site-pair-shows-an-error" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Check it from <strong>both sites</strong>. Note which SRM server or vCenter can't connect.</li>
+<li>Check DNS, the time, vCenter, and the <a href="../../architecture/ports/">SRM ports</a> on each side.</li>
+<li>Check whether a <a href="../../security/encryption/#certificates">certificate</a> changed or expired.
+   Don't accept a new one until you've confirmed it's the right one.</li>
+<li>Don't skip certificate checks, restart services, replace certificates or break the pair
+   to see if it helps. Make sure nothing is running, and use the guide for your version.</li>
+</ol>
+<hr />
+<h2 id="array-or-storage-adapter-error">Array or Storage Adapter Error<a class="headerlink" href="#array-or-storage-adapter-error" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Make sure no recovery, test, cleanup or reprotect is running.</li>
+<li>Check that the array and the SRA are supported for your SRM version.</li>
+<li>Ask the storage team to check the array, its replication and the SRA account.</li>
+<li>Don't put passwords or API tokens in commands, and <strong>don't delete the SRA account</strong>.</li>
+<li>Use the vendor's guide for that array. Keep the SRA logs for support.</li>
 </ol>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9361,7 +9226,7 @@ seems slow. Canceling can leave it half-finished.</p>
 <ul>
 <li><strong>Alarms cleared:</strong> Home → Alarms — the triggering alarm is no longer active</li>
 <li><strong>Event log:</strong> confirm no new related error events in the last 5 minutes</li>
-<li><strong>Functional test:</strong> perform the action that was failing (connect, vMotion, storage I/O) — confirm it succeeds</li>
+<li><strong>Safe check:</strong> check the status without changing anything. Don't repeat a recovery, failover, deletion or other live change just to prove the fix worked</li>
 <li><strong>Monitor:</strong> leave the vSphere Client open for 10 minutes and confirm the issue does not recur</li>
 </ul>
 
@@ -9386,7 +9251,7 @@ seems slow. Canceling can leave it half-finished.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 04:09:01 UTC"><span class="timeago" datetime="2026-11-30T04:09:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 04:09:01 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 05:23:46 UTC"><span class="timeago" datetime="2026-11-30T05:23:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 05:23:46 UTC">2026-11-30</span>
   </span>
 
     

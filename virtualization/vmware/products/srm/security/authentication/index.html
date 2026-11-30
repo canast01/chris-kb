@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Authentication reference covering Site Pairing Authentication (Certificate-Based), SRA Authentication to Storage Array, REST API Authentication, vSphere...">
+        <meta name="description" content="How SRM signs in to vCenter and the other site, and where it keeps its credentials.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRM — Authentication", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/srm/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication reference covering Site Pairing Authentication (Certificate-Based), SRA Authentication to Storage Array, REST API Authentication, vSphere...", "dateModified": "2026-07-13", "datePublished": "2026-05-16"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRM — Authentication", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/srm/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How SRM signs in to vCenter and the other site, and where it keeps its credentials.", "dateModified": "2026-11-30", "datePublished": "2026-05-16"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SRM — Authentication - Chris KB" />
-<meta property="og:description" content="Authentication reference covering Site Pairing Authentication (Certificate-Based), SRA Authentication to Storage Array, REST API Authentication, vSphere..." />
+<meta property="og:description" content="How SRM signs in to vCenter and the other site, and where it keeps its credentials." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/srm/security/authentication.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/srm/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SRM — Authentication - Chris KB" />
-<meta property="twitter:description" content="Authentication reference covering Site Pairing Authentication (Certificate-Based), SRA Authentication to Storage Array, REST API Authentication, vSphere..." />
+<meta property="twitter:description" content="How SRM signs in to vCenter and the other site, and where it keeps its credentials." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/srm/security/authentication.png" />
 </head>
   
@@ -2345,6 +2345,39 @@
     <span class="md-ellipsis">
       
         Before you begin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-srm-signs-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How SRM Signs In
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#site-pairing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Site Pairing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stored-credentials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stored Credentials
       
     </span>
   </a>
@@ -9050,19 +9083,53 @@
 
 <h1 id="srm-authentication">SRM — Authentication<a class="headerlink" href="#srm-authentication" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Authentication reference covering Site Pairing Authentication (Certificate-Based), SRA Authentication to Storage Array, REST API Authentication, vSphere Replication Authentication, Break-Glass Access to SRM and 1 more sections.
+How SRM signs in to vCenter and the other site, and where it keeps its credentials.
 
-*Applies to: SRM 8.x / 9.x*
+*Applies to: VMware Live Site Recovery 9.0 (formerly SRM). Check the guide for your version.*
 </div>
-<p><img alt="SRM — Authentication" src="../../../../../../assets/virtualization-vmware-srm-security-authentication.svg" /></p>
-<p>SRM Authentication Chain</p>
+
+<p><img alt="SRM — Authentication diagram: User or SRM service account, vCenter Single Sign-On, Secure TLS connection, SRM or vCenter" src="kroki-generated-aca96fc1-aecf-3692-9c2e-c06566635cfb.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>These details come from Broadcom's <a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/live-recovery/live-recovery/live-site-recovery/vmware-live-site-recovery-installation-and-configuration.pdf">Live Site Recovery 9.0 guide</a>.</p>
+<h2 id="how-srm-signs-in">How SRM Signs In<a class="headerlink" href="#how-srm-signs-in" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> vCenter Administrator role</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Users</strong> need vCenter administrator credentials the first time they sign in after
+  installation. Administrators can then give other users access in the vSphere Client.</li>
+<li><strong>SRM and vCenter</strong> use vCenter Single Sign-On (SSO), and their connections use TLS.</li>
+<li><strong>SRM service accounts</strong> get a signed token from vCenter SSO to prove who they are to
+  other services.</li>
 </ul>
+<h2 id="site-pairing">Site Pairing<a class="headerlink" href="#site-pairing" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>vCenter setup</th>
+<th>Account used by the remote site</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Without</strong> Enhanced Linked Mode</td>
+<td>Pairing creates an extra service account at each site</td>
+</tr>
+<tr>
+<td><strong>With</strong> Enhanced Linked Mode</td>
+<td>The remote site uses the same service account</td>
+</tr>
+</tbody>
+</table>
+<p><a href="../access-control/#service-accounts">Don't change these accounts</a>.</p>
+<h2 id="stored-credentials">Stored Credentials<a class="headerlink" href="#stored-credentials" title="Permanent link">&para;</a></h2>
+<p>The appliance keeps its database, storage adapter (SRA) and service account credentials in
+<code>/opt/vmware/srm/conf/</code>.</p>
+<div class="admonition danger">
+<p class="admonition-title">Treat these files as secrets</p>
+<p>Don't open, copy, share, move or delete them. Limit who can access the appliance, its
+backups and its VM files.</p>
+</div>
+<p>Before you change an SRA password, find everything that uses the account. Follow the array
+vendor's SRA guide, then check the array connection at <strong>both sites</strong>. Don't do this during
+a recovery, test, cleanup or reprotect.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9091,7 +9158,7 @@ Authentication reference covering Site Pairing Authentication (Certificate-Based
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 05:23:46 UTC"><span class="timeago" datetime="2026-11-30T05:23:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 05:23:46 UTC">2026-11-30</span>
   </span>
 
     

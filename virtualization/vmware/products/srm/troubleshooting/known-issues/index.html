@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Catalog of known SRM bugs, error codes, and workarounds covering protection groups, recovery plans, and vSphere Replication integration.">
+        <meta name="description" content="Known SRM problems from the Broadcom 9.0 guide, with what to check before you change anything.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware Site Recovery Manager — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/srm/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Catalog of known SRM bugs, error codes, and workarounds covering protection groups, recovery plans, and vSphere Replication integration.", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware Site Recovery Manager — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/srm/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Known SRM problems from the Broadcom 9.0 guide, with what to check before you change anything.", "dateModified": "2026-11-30", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="VMware Site Recovery Manager — Known Issues and Error Codes - Chris KB" />
-<meta property="og:description" content="Catalog of known SRM bugs, error codes, and workarounds covering protection groups, recovery plans, and vSphere Replication integration." />
+<meta property="og:description" content="Known SRM problems from the Broadcom 9.0 guide, with what to check before you change anything." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/srm/troubleshooting/known-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/srm/troubleshooting/known-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="VMware Site Recovery Manager — Known Issues and Error Codes - Chris KB" />
-<meta property="twitter:description" content="Catalog of known SRM bugs, error codes, and workarounds covering protection groups, recovery plans, and vSphere Replication integration." />
+<meta property="twitter:description" content="Known SRM problems from the Broadcom 9.0 guide, with what to check before you change anything." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/srm/troubleshooting/known-issues.png" />
 </head>
   
@@ -2476,10 +2476,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#recovery-plan-failures" class="md-nav__link">
+  <a href="#recovery-and-reprotect" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Recovery Plan Failures
+        Recovery and Reprotect
       
     </span>
   </a>
@@ -2487,21 +2487,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vsphere-replication-integration" class="md-nav__link">
+  <a href="#display-problems" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vSphere Replication Integration
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#site-pairing" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Site Pairing
+        Display Problems
       
     </span>
   </a>
@@ -9090,19 +9079,28 @@
 
 <h1 id="vmware-site-recovery-manager-known-issues-and-error-codes">VMware Site Recovery Manager — Known Issues and Error Codes<a class="headerlink" href="#vmware-site-recovery-manager-known-issues-and-error-codes" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Catalog of known SRM bugs, error codes, and workarounds covering protection groups, recovery plans, and vSphere Replication integration.
+Known Site Recovery Manager (SRM) problems from Broadcom's 9.0 guide, and what to check before you change anything.
 
-*Applies to: SRM 8.x / 9.x*
+*Applies to: VMware Live Site Recovery 9.0 (formerly SRM). Check the guide for your version.*
 </div>
-<p><img alt="VMware Site Recovery Manager — Known Issues and Error Codes" src="../../../../../../assets/virtualization-vmware-srm-troubleshooting-known-issues.svg" /></p>
-<p><img alt="VMware Site Recovery Manager — Known Issues and Error Codes diagram: Recovery Plan Failures, vSphere Replication Integration, Site Pairing" src="kroki-generated-fcab27fc-72cd-3395-953b-3e5092c473bb.svg" /></p>
+
+<p><img alt="VMware Site Recovery Manager — Known Issues and Error Codes diagram: Test or real recovery?, Check VM copies at both sites, Save the exact error, Get approval" src="kroki-generated-6d5ba95f-07ed-337b-bb81-1c220e78c71d.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li>SRM error codes appear in <code>Recovery Plan History</code> → view steps; expand failed step for detail.</li>
-<li>Collect <code>vmware-dr.log</code> from the SRM appliance for support escalation.</li>
-<li>Most recovery plan failures trace to network mapping, datastore mapping, or placeholder VM issues — check these before assuming a bug.</li>
-</ul>
-<h2 id="recovery-plan-failures">Recovery Plan Failures<a class="headerlink" href="#recovery-plan-failures" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Never delete a disk to clear an error</p>
+<p>It could be the <strong>only good copy</strong> of a VM. Find out which VM and replication use it,
+and which copy has the right data. Contact Broadcom Support before you remove it.</p>
+</div>
+<ol>
+<li>Find out whether this is a <strong>test or a real recovery</strong>, and which VM copies are running
+   at <strong>both sites</strong>.</li>
+<li>Save the exact error, time, plan and step. Don't rerun, cancel or clean up anything yet.</li>
+<li>For a real recovery, contact your incident lead and Broadcom Support first. "Run it
+   again" in the guide <strong>doesn't mean it's safe in your situation</strong>. Get approval first.</li>
+</ol>
+<h2 id="recovery-and-reprotect">Recovery and Reprotect<a class="headerlink" href="#recovery-and-reprotect" title="Permanent link">&para;</a></h2>
+<p>These come from Broadcom's <a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/live-recovery/live-recovery/live-site-recovery/vmware-live-site-recovery-installation-and-configuration.pdf">Live Site Recovery 9.0 guide</a>. "Not listed" means its troubleshooting entry doesn't name
+the version.</p>
 <table>
 <thead>
 <tr>
@@ -9115,36 +9113,57 @@ Catalog of known SRM bugs, error codes, and workarounds covering protection grou
 </thead>
 <tbody>
 <tr>
-<td><code>Error: Cannot power on VM — network not found</code></td>
-<td>SRM 8.x</td>
-<td>Network mapping not configured for recovery network</td>
-<td>Configure network mappings in SRM → Mappings → Network Mappings</td>
-<td>N/A</td>
+<td>Reprotect shows <code>Operation timed out: 1080 seconds</code></td>
+<td>Not listed</td>
+<td>Finding the storage devices takes too long, so the sync can't finish in time</td>
+<td>Wait for both to finish. The guide then says to run a test. Use the <a href="../../operations/procedures/#safe-recovery-test">safe test steps</a></td>
+<td>Not listed</td>
 </tr>
 <tr>
-<td>Recovery plan stuck at <code>Waiting for storage systems to complete failover</code></td>
-<td>SRM 8.x</td>
-<td>Array-based replication (ABR) storage provider unresponsive</td>
-<td>Check storage provider health; retest storage provider in SRM UI</td>
-<td>N/A</td>
+<td>Reprotect says placeholders need repair</td>
+<td>Not listed</td>
+<td>A host may not be able to see the placeholder datastore</td>
+<td>Fix the placeholder datastore, get approval, then run reprotect again</td>
+<td>Not listed</td>
 </tr>
 <tr>
-<td><code>Placeholder VM not found</code> during recovery</td>
-<td>SRM 8.x</td>
-<td>Placeholder VM deleted or orphaned on recovery site vCenter</td>
-<td>Re-synchronize protection group; placeholders are auto-recreated</td>
-<td>N/A</td>
+<td>An encrypted VM won't power on</td>
+<td>Not listed</td>
+<td>Its key isn't available at the recovery site</td>
+<td>Check the <a href="../../security/encryption/#encrypted-vms">encryption requirements</a>, then follow the guide's full steps. They remove the VM from the inventory and register it again, so get approval</td>
+<td>Not listed</td>
 </tr>
 <tr>
-<td>Reprotect fails: <code>Cannot replicate — disk already exists</code></td>
-<td>SRM 8.x</td>
-<td>Residual VMDK from previous failover test not cleaned up</td>
-<td>Delete residual disk from recovery datastore manually; retry reprotect</td>
-<td>N/A</td>
+<td>Cleanup fails just after hosts leave maintenance mode following a restart</td>
+<td>Not listed</td>
+<td>Cleanup was tried within 10 minutes of restarting the recovery site hosts</td>
+<td>Wait at least 10 minutes. Check the hosts and test VMs before you try again</td>
+<td>Not listed</td>
+</tr>
+<tr>
+<td>Canceling a plan seems stuck</td>
+<td>Not listed</td>
+<td>Canceling waits for the sync to finish or time out. The default limit is 60 minutes</td>
+<td>Waiting is one of the guide's options. The other pauses replication, so get approval and Support's advice first</td>
+<td>Not listed</td>
+</tr>
+<tr>
+<td>IP changes fail during a test</td>
+<td>Not listed</td>
+<td>The recovery plan's name has special characters</td>
+<td>Remove them from the plan name</td>
+<td>Not listed</td>
+</tr>
+<tr>
+<td>A placeholder is left after its protection group <strong>and</strong> recovery plan are both deleted</td>
+<td>Not listed</td>
+<td>It can become orphaned and stop you creating a new group</td>
+<td>Make sure <strong>both</strong> are gone and it really is a placeholder. Only then follow the guide's cleanup steps</td>
+<td>Not listed</td>
 </tr>
 </tbody>
 </table>
-<h2 id="vsphere-replication-integration">vSphere Replication Integration<a class="headerlink" href="#vsphere-replication-integration" title="Permanent link">&para;</a></h2>
+<h2 id="display-problems">Display Problems<a class="headerlink" href="#display-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -9157,49 +9176,23 @@ Catalog of known SRM bugs, error codes, and workarounds covering protection grou
 </thead>
 <tbody>
 <tr>
-<td>vSphere Replication RPO alarm despite healthy sync</td>
-<td>SRM 8.x</td>
-<td>vSphere Replication lag metric includes quiesce time for large VMs</td>
-<td>Tune RPO threshold; or disable quiescing for high-change VMs</td>
-<td>N/A</td>
+<td><strong>Custom steps disappear from the list</strong></td>
+<td>Not listed</td>
+<td>This can happen after you edit a step in test view. <strong>The steps still run</strong></td>
+<td>Select the global refresh icon, then check every step <strong>before</strong> any test or recovery</td>
+<td>Not listed</td>
 </tr>
 <tr>
-<td><code>VR appliance pairing failed — certificate mismatch</code></td>
-<td>SRM 8.x</td>
-<td>VRMS certificates not trusted between sites</td>
-<td>Resubmit VRMS certificate to vCenter trust on both sites</td>
-<td>N/A</td>
+<td>Steps still show <code>Running</code> after the plan has finished</td>
+<td>Not listed</td>
+<td>The page shows an old status</td>
+<td>Select the global refresh icon. Check the plan, tasks and VMs, because a step may really be running</td>
+<td>Not listed</td>
 </tr>
 </tbody>
 </table>
-<h2 id="site-pairing">Site Pairing<a class="headerlink" href="#site-pairing" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Site pairing fails: <code>SSL certificate verification failed</code></td>
-<td>SRM 8.x</td>
-<td>Remote SRM appliance certificate not trusted</td>
-<td>Accept remote site certificate in SRM Site Pairing wizard</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td><code>Lost connection to remote site</code> after network change</td>
-<td>SRM 8.x</td>
-<td>SRM inter-site port 9086 blocked after firewall change</td>
-<td>Verify TCP 9086 open between both SRM appliances</td>
-<td>N/A</td>
-</tr>
-</tbody>
-</table>
+<p>Check the release notes for your <strong>exact version</strong> too. This isn't a full list.</p>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../common-issues/">VMware SRM — Common Issues</a></li>
@@ -9228,7 +9221,7 @@ Catalog of known SRM bugs, error codes, and workarounds covering protection grou
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 05:23:46 UTC"><span class="timeago" datetime="2026-11-30T05:23:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 05:23:46 UTC">2026-11-30</span>
   </span>
 
     

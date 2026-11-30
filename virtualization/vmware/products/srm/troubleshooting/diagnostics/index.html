@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SRM diagnostic commands: collect the SRM support bundle, parse vmware-dr-*.log for plan execution errors, check vSphere Replication appliance logs, verify...">
+        <meta name="description" content="How to collect Site Recovery Manager (SRM) evidence from both sites without making a failed recovery worse.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRM — Diagnostics", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/srm/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SRM diagnostic commands: collect the SRM support bundle, parse vmware-dr-*.log for plan execution errors, check vSphere Replication appliance logs, verify...", "dateModified": "2026-07-13", "datePublished": "2026-05-16"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRM — Diagnostics", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/srm/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to collect Site Recovery Manager (SRM) evidence from both sites without making a failed recovery worse.", "dateModified": "2026-11-30", "datePublished": "2026-05-16"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SRM — Diagnostics - Chris KB" />
-<meta property="og:description" content="SRM diagnostic commands: collect the SRM support bundle, parse vmware-dr-*.log for plan execution errors, check vSphere Replication appliance logs, verify..." />
+<meta property="og:description" content="How to collect Site Recovery Manager (SRM) evidence from both sites without making a failed recovery worse." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/srm/troubleshooting/diagnostics.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/srm/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SRM — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="SRM diagnostic commands: collect the SRM support bundle, parse vmware-dr-*.log for plan execution errors, check vSphere Replication appliance logs, verify..." />
+<meta property="twitter:description" content="How to collect Site Recovery Manager (SRM) evidence from both sites without making a failed recovery worse." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/srm/troubleshooting/diagnostics.png" />
 </head>
   
@@ -2420,10 +2420,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-1-collect-the-srm-support-bundle" class="md-nav__link">
+  <a href="#step-1-record-what-happened" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 1 — Collect the SRM support bundle
+        Step 1: Record What Happened
       
     </span>
   </a>
@@ -2431,10 +2431,38 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-2-parse-the-srm-main-log-for-plan-failures" class="md-nav__link">
+  <a href="#step-2-collect-logs-from-both-sites" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 2 — Parse the SRM main log for plan failures
+        Step 2: Collect Logs from Both Sites
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Step 2: Collect Logs from Both Sites">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#if-you-cant-use-the-vsphere-client" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If You Can't Use the vSphere Client
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-3-find-the-right-log" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3: Find the Right Log
       
     </span>
   </a>
@@ -2442,10 +2470,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-3-check-vsphere-replication-appliance-logs" class="md-nav__link">
+  <a href="#step-4-check-replication" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 3 — Check vSphere Replication appliance logs
+        Step 4: Check Replication
       
     </span>
   </a>
@@ -2453,32 +2481,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-4-check-sra-and-array-side-replication" class="md-nav__link">
+  <a href="#step-5-check-the-site-pair" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 4 — Check SRA and array-side replication
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-5-verify-site-pairing-and-service-health" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 5 — Verify site pairing and service health
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#log-locations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Log locations
+        Step 5: Check the Site Pair
       
     </span>
   </a>
@@ -9127,255 +9133,117 @@
 
 <h1 id="srm-diagnostics">SRM — Diagnostics<a class="headerlink" href="#srm-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-SRM diagnostic commands: collect the SRM support bundle, parse vmware-dr-*.log for plan execution errors, check vSphere Replication appliance logs, verify site pairing and SRA connectivity, and trace recovery plan failures step by step.
+How to collect Site Recovery Manager (SRM) evidence from both sites without making a failed recovery worse.
 
-*Applies to: VMware Site Recovery Manager 8.x / 9.x*
+*Applies to: VMware Live Site Recovery 9.0 (formerly SRM). Check the guide for your version.*
 </div>
-<p><img alt="SRM — Diagnostics" src="../../../../../../assets/virtualization-vmware-srm-troubleshooting-diagnostics.svg" /></p>
-<p><img alt="SRM — Diagnostics diagram: SRM Issue, Collect SRM support bundle SRM UI → Admin → Support, Parse vmware-dr-.log Find failed STEP + error" src="kroki-generated-22a472cc-b962-3dd4-88b0-4f8cf4786e9b.svg" /></p>
-<p><img alt="SRM — Diagnostics diagram: Step 1 — Collect the SRM support bundle, Step 2 — Parse the SRM main log for plan failures" src="kroki-generated-18f419ee-2b06-3913-a17e-62008e374516.svg" /></p>
+
+<p><img alt="SRM — Diagnostics diagram: Record the failure, Collect logs from both sites, Check replication, Check the site pair, Ask for help before a live change" src="kroki-generated-f247505b-4754-3851-8c95-513f05c893ac.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Collect evidence before you change anything</p>
+<p>Don't rerun, cancel, clean up or reprotect a failed recovery until you know which VM
+copies are running at <strong>both sites</strong>. For a real recovery, contact your incident lead
+and follow the <a href="../escalation/">escalation steps</a> first.</p>
+</div>
+<p>These steps come from Broadcom's <a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/live-recovery/live-recovery/live-site-recovery/vmware-live-site-recovery-installation-and-configuration.pdf">Live Site Recovery 9.0 guide</a>, unless another guide is linked. They're for the
+<strong>Linux appliance</strong>, so don't use Windows paths or services from old pages.</p>
+<h2 id="step-1-record-what-happened">Step 1: Record What Happened<a class="headerlink" href="#step-1-record-what-happened" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Write down the plan, whether it was a test or a real recovery, the failed step, the
+   exact error and the time.</li>
+<li>Check recent tasks at <strong>both sites</strong>. The guide says to check the logs at both, too.</li>
+<li>Record the SRM, vCenter and replication versions. For arrays, also record the array
+   and storage adapter (SRA) versions.</li>
+</ol>
+<h2 id="step-2-collect-logs-from-both-sites">Step 2: Collect Logs from Both Sites<a class="headerlink" href="#step-2-collect-logs-from-both-sites" title="Permanent link">&para;</a></h2>
+<ol>
+<li>In the vSphere Client, select <strong>Site Recovery</strong> &gt; <strong>Open Site Recovery</strong>.</li>
+<li>Select the site pair, then <strong>View Details</strong>.</li>
+<li>On the <strong>Site Pair</strong> tab, select <strong>Summary</strong>. In the Live Site Recovery box, select
+   <strong>Actions</strong>.</li>
+<li>Select a server and <strong>Export Logs</strong>, then <strong>Download</strong>. Do this for <strong>each site</strong>.</li>
+</ol>
+<p>The server bundle includes system information and reports for the latest recovery plans.
+<strong>Store it securely.</strong> Check it for sensitive details, and only share it with Support.</p>
+<h3 id="if-you-cant-use-the-vsphere-client">If You Can't Use the vSphere Client<a class="headerlink" href="#if-you-cant-use-the-vsphere-client" title="Permanent link">&para;</a></h3>
+<p>On the SRM appliance, go to <code>/opt/vmware/dr/bin/</code> and run the command for your account:</p>
+<table>
+<thead>
+<tr>
+<th>Account</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>admin</code></td>
+<td><code>sudo ./dr-support-linux.sh</code></td>
+</tr>
+<tr>
+<td><code>root</code></td>
+<td><code>./dr-support-linux.sh</code></td>
+</tr>
+</tbody>
+</table>
+<p>The guide gives two places for the bundle, so check both:
+<code>/opt/vmware/support/logs/Support</code> and <code>/var/log/vmware/Support/</code>. Check its time and size
+before you copy it.</p>
+<h2 id="step-3-find-the-right-log">Step 3: Find the Right Log<a class="headerlink" href="#step-3-find-the-right-log" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What you need</th>
+<th>Where to look</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Main SRM server log</td>
+<td><code>/var/log/vmware/srm/</code>, in the latest <code>vmware-dr</code> log</td>
+</tr>
+<tr>
+<td>SRM web interface</td>
+<td><code>/var/log/vmware/dr-client/</code>, in <code>dr.log</code></td>
+</tr>
+<tr>
+<td>Appliance management page</td>
+<td><code>/var/log/vmware/drconfigui/</code>, in <code>drconfigui.log</code></td>
+</tr>
+<tr>
+<td>SRA logs</td>
+<td>In the collected log bundle</td>
+</tr>
+<tr>
+<td>vCenter and ESXi</td>
+<td>Their logs may help too. Check both sites</td>
+</tr>
+</tbody>
+</table>
+<p>Use the time of the failure to find the right entries. Finding no errors <strong>doesn't prove</strong>
+that SRM is healthy. The main log also has <strong>no security messages</strong> about sign-ins or
+connections to the other site.</p>
+<p>Don't change log levels during a recovery. Ask Broadcom Support first, because the most
+detailed level noticeably slows SRM down.</p>
+<h2 id="step-4-check-replication">Step 4: Check Replication<a class="headerlink" href="#step-4-check-replication" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> SRM Administrator role in vSphere Client (SRM plugin); RDP or local access to the SRM Server Windows VM</li>
-<li><strong>Gather first:</strong> the recovery plan name, which step failed (shown in SRM UI), the exact error message, and whether this is a test run or an actual failover</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single protection group, all protection groups, or the site pairing itself</li>
-<li><strong>Do not re-run a failed failover:</strong> if an actual failover (not test) failed mid-plan, do not re-run without first understanding what step failed and confirming the state is consistent</li>
-<li><strong>Logging:</strong> the <code>vmware-dr-*.log</code> file contains the complete step-by-step execution trace — always collect it before troubleshooting or calling VMware support</li>
+<li><strong>vSphere Replication:</strong> collect its
+  <a href="https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/vsphere-replication/9-0/vr-help-plug-in-9-0/troubleshooting-vsphere-replication/generate-vsphere-replication-support-bundle.html">support bundle</a>. Check its status and the latest replica time.</li>
+<li><strong>Array-based replication:</strong> ask the storage team to collect the array and SRA logs
+  using the vendor's guide. Don't restart services, change replication or make a replica
+  writable.</li>
 </ul>
-<hr />
-<h2 id="step-1-collect-the-srm-support-bundle">Step 1 — Collect the SRM support bundle<a class="headerlink" href="#step-1-collect-the-srm-support-bundle" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Method 1: SRM vSphere Client Plugin (recommended)
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  1. Open vSphere Client → Site Recovery → Administration
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  2. Select your SRM site → click "Export Support Bundle"
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  3. The wizard creates a ZIP containing:
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>     - vmware-dr-*.log (main log — all plan execution detail)
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>     - vmware-srmserver-*.log (service-level log)
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>     - SRA adapter logs
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>     - SRM configuration and extension data
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>  4. Download and save: srm-bundle-&lt;site&gt;-&lt;date&gt;.zip
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>Method 2: Directly from SRM Server file system
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>  (Use this if the SRM UI is inaccessible)
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  - RDP to the SRM Windows Server
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>  - Log directory: C:\ProgramData\VMware\VMware vCenter SRM\Logs\
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  - Copy the entire Logs\ folder to retrieve all log files
-</code></pre></div>
-<hr />
-<h2 id="step-2-parse-the-srm-main-log-for-plan-failures">Step 2 — Parse the SRM main log for plan failures<a class="headerlink" href="#step-2-parse-the-srm-main-log-for-plan-failures" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># On the SRM Windows Server (RDP)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">$logDir</span> <span class="p">=</span> <span class="s2">"C:\ProgramData\VMware\VMware vCenter SRM\Logs"</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Show the most recently modified logs</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Get-ChildItem</span> <span class="nv">$logDir</span> <span class="n">-Filter</span> <span class="s2">"*.log"</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">LastWriteTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">5</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># Search for errors in the main DR log (replace * with actual filename timestamp)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">Select-String</span> <span class="n">-Path</span> <span class="s2">"$logDir\vmware-dr-*.log"</span> <span class="p">`</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  <span class="n">-Pattern</span> <span class="s2">"error|fail|exception|timeout"</span> <span class="o">-CaseSensitive</span><span class="p">:</span><span class="nv">$false</span> <span class="p">|</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>  <span class="nb">Select-Object</span> <span class="n">-Last</span> <span class="n">100</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c"># Find the specific plan step that failed</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="nb">Select-String</span> <span class="n">-Path</span> <span class="s2">"$logDir\vmware-dr-*.log"</span> <span class="p">`</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>  <span class="n">-Pattern</span> <span class="s2">"STEP|Step|ExecuteStep|Failed|Error"</span> <span class="p">|</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>  <span class="nb">Select-Object</span> <span class="n">-Last</span> <span class="n">50</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="c"># Extract lines around a specific error (e.g., "replicated disks are not ready")</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="nb">Select-String</span> <span class="n">-Path</span> <span class="s2">"$logDir\vmware-dr-*.log"</span> <span class="p">`</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>  <span class="n">-Pattern</span> <span class="s2">"replicated disks"</span> <span class="n">-Context</span> <span class="n">5</span><span class="p">,</span> <span class="n">5</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="c"># Check service-level log for SRM application errors</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="nb">Select-String</span> <span class="n">-Path</span> <span class="s2">"$logDir\vmware-srmserver-*.log"</span> <span class="p">`</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>  <span class="n">-Pattern</span> <span class="s2">"error|exception"</span> <span class="o">-CaseSensitive</span><span class="p">:</span><span class="nv">$false</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-Last</span> <span class="n">50</span>
-</code></pre></div>
-<p><strong>Common log patterns and their meaning:</strong>
-- <code>"Waiting for replicated disks"</code> followed by timeout → vSphere Replication has not synced the VM within the timeout; check <code>hbrsrv.log</code>
-- <code>"SRA error: array not found"</code> → SRA cannot discover the array at the recovery site; check SRA logs and array credentials
-- <code>"Cannot connect to peer site"</code> → site pairing connectivity issue; check TCP 443 between vCenters
-- <code>"Certificate validation failed"</code> → site pairing certificate is expired or untrusted; re-configure site pairing</p>
-<hr />
-<h2 id="step-3-check-vsphere-replication-appliance-logs">Step 3 — Check vSphere Replication appliance logs<a class="headerlink" href="#step-3-check-vsphere-replication-appliance-logs" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># SSH to the vSphere Replication appliance</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ssh<span class="w"> </span>admin@&lt;vr-appliance-ip&gt;
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Check vSphere Replication server log</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>tail<span class="w"> </span>-200<span class="w"> </span>/var/log/vmware/hbrsrv.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|fail\|warn"</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Expected healthy: "Replication state: running" entries; no timeout/error patterns</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Check I/O filter log (per-VM replication filter)</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>tail<span class="w"> </span>-200<span class="w"> </span>/var/log/vmware/hbrfilter.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|fail"</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Check overall vRA service status</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>systemctl<span class="w"> </span>status<span class="w"> </span>vmware-hbrsrv
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Expected: active (running)</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c1"># List all replication configurations seen by the VR appliance</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>cat<span class="w"> </span>/var/log/vmware/hbrsrv.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"ReplicationConfig\|vmId\|rpoSla"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>admin@vr-appliance-01:~$ tail -200 /var/log/vmware/hbrsrv.log | grep -i "error\|fail\|warn"
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>2024-01-15T09:42:33.847Z warn [hbrsrv] Replication state: running for vm-245 (RPO: 300s)
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>2024-01-15T09:43:12.521Z warn [hbrsrv] Network latency detected: 45ms to recovery site
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>2024-01-15T09:44:01.634Z info [hbrsrv] Replication state: running for vm-512 (RPO: 600s)
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>admin@vr-appliance-01:~$ tail -200 /var/log/vmware/hbrfilter.log | grep -i "error\|fail"
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>(no output — command completes silently)
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>admin@vr-appliance-01:~$ systemctl status vmware-hbrsrv
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>● vmware-hbrsrv.service - VMware vSphere Replication Server
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>   Loaded: loaded (/etc/systemd/system/vmware-hbrsrv.service; enabled; vendor preset: enabled)
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>   Active: active (running) since Mon 2024-01-15 09:30:22 UTC; 14min ago
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>   Process: 2847 ExecStart=/usr/lib/vmware-hbrsrv/bin/hbrsrv (code=exited, status=0/SUCCESS)
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>   Main PID: 2851 (hbrsrv)
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>   Tasks: 12 (limit: 4096)
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>   Memory: 487.3M
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>   CGroup: /systemd/system.slice/vmware-hbrsrv.service
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>admin@vr-appliance-01:~$ cat /var/log/vmware/hbrsrv.log | grep "ReplicationConfig\|vmId\|rpoSla" | tail -50
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>2024-01-15T09:15:44.221Z info ReplicationConfig loaded: vmId=vm-245, rpoSla=300, target=10.50.12.88
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>2024-01-15T09:16:22.445Z info ReplicationConfig loaded: vmId=vm-512, rpoSla=600, target=10.50.12.88
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>2024-01-15T09:17:05.889Z info ReplicationConfig loaded: vmId=vm-789, rpoSla=1800, target=10.50.12.89
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>2024-01-15T09:18:33.112Z info ReplicationConfig synced: 3 active replications, 0 paused
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>2024-01-15T09:42:15.667Z info vmId=vm-245 checkpoint created, bytes transferred: 2.4GB
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Permission denied (publickey,password)</code></td>
-<td>Verify SSH credentials and that the admin user exists on the VR appliance; check <code>/etc/ssh/sshd_config</code> allows password authentication.</td>
-</tr>
-<tr>
-<td><code>No such file or directory: /var/log/vmware/hbrsrv.log</code></td>
-<td>Confirm the vSphere Replication server is installed and has started at least once; check <code>/var/log/vmware/</code></td>
-</tr>
-</tbody>
-</table>
+<h2 id="step-5-check-the-site-pair">Step 5: Check the Site Pair<a class="headerlink" href="#step-5-check-the-site-pair" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Check the connection from <strong>both sites</strong>.</li>
+<li>Check DNS, the time, vCenter and the <a href="../../architecture/ports/">ports</a>.</li>
+<li>Check the <a href="../../security/encryption/#certificates">certificates</a>.</li>
+</ol>
+<div class="admonition danger">
+<p class="admonition-title">Don't accept a certificate you haven't checked</p>
+<p>Confirm its thumbprint with the system's owner <strong>in another way</strong>, such as a phone
+call. If it changed unexpectedly, stop and contact your security team.</p>
 </div>
-<p><strong>If hbrsrv.log shows replication is behind:</strong>
-1. Check network bandwidth between production and recovery site (VR uses HTTPS/TCP 443 and TCP 31031)
-2. Check ESXi host disk I/O on the production side — heavy I/O increases data to replicate
-3. Verify the vRA appliance has adequate resources (vCPU, RAM, network interface)</p>
-<hr />
-<h2 id="step-4-check-sra-and-array-side-replication">Step 4 — Check SRA and array-side replication<a class="headerlink" href="#step-4-check-sra-and-array-side-replication" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># SRA log location (on the SRM Windows Server)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># C:\ProgramData\VMware\VMware vCenter SRM\Logs\SRA\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Log file name depends on the array vendor adapter</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Dell SRDF SRA</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nv">$sraLog</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"C:\ProgramData\VMware\VMware vCenter SRM\Logs\SRA\srdf-*.log"</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>Select-String<span class="w"> </span>-Path<span class="w"> </span><span class="nv">$sraLog</span><span class="w"> </span>-Pattern<span class="w"> </span><span class="s2">"error|fail"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select-Object<span class="w"> </span>-Last<span class="w"> </span><span class="m">50</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># NetApp SRA</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="nv">$sraLog</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"C:\ProgramData\VMware\VMware vCenter SRM\Logs\SRA\netapp-*.log"</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>Select-String<span class="w"> </span>-Path<span class="w"> </span><span class="nv">$sraLog</span><span class="w"> </span>-Pattern<span class="w"> </span><span class="s2">"error|fail"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select-Object<span class="w"> </span>-Last<span class="w"> </span><span class="m">50</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># Check SRA command output (SRM calls SRA commands; each call is logged)</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1"># Look for: discoverArrays, discoverDevices, testFailoverStart errors</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>C:\ProgramData\VMware\VMware vCenter SRM\Logs\SRA\srdf-2024-01-15.log:142:2024-01-15T08:23:45.123Z ERROR [SRA-Worker-12] Failed to query array symmetrix ID SYM-123456789
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>C:\ProgramData\VMware\VMware vCenter SRM\Logs\SRA\srdf-2024-01-15.log:187:2024-01-15T08:24:12.456Z WARN [SRA-Worker-12] RDF link latency exceeded threshold: 245ms
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>C:\ProgramData\VMware\VMware vCenter SRM\Logs\SRA\srdf-2024-01-15.log:203:2024-01-15T08:25:03.789Z ERROR [SRA-Worker-15] discoverArrays command timeout after 30s
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>C:\ProgramData\VMware\VMware vCenter SRM\Logs\SRA\srdf-2024-01-15.log:251:2024-01-15T08:26:44.012Z ERROR [SRA-Worker-15] Connection refused to array management port 4443
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>C:\ProgramData\VMware\VMware vCenter SRM\Logs\SRA\netapp-2024-01-15.log:89:2024-01-15T08:27:15.334Z ERROR [SRA-Worker-8] testFailoverStart failed: SnapMirror relationship not initialized
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>C:\ProgramData\VMware\VMware vCenter SRM\Logs\SRA\netapp-2024-01-15.log:156:2024-01-15T08:28:22.567Z WARN [SRA-Worker-8] discoverDevices returned 0 LUNs from vserver prod-svm-01
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Select-String : Cannot find path 'C:\ProgramData\VMware\VMware vCenter SRM\Logs\SRA\srdf-*.log' because it does not exist.</code></td>
-<td>Verify SRM is installed on this Windows Server and check the actual log directory path with <code>dir "C:\ProgramData\VMware\VMware vCenter SRM\Logs\SRA\"</code>.</td>
-</tr>
-<tr>
-<td><code>ERROR [SRA-Worker] Connection refused to array management port</code></td>
-<td>Confirm the SRA array management IP/hostname is reachable and the SRA credentials configured in SRM are correct by testing connectivity from the SRM server.</td>
-</tr>
-<tr>
-<td><code>ERROR [SRA-Worker] discoverArrays command timeout after 30s</code></td>
-<td>Increase SRA command timeout in the SRM configuration or check array responsiveness; if the array is slow, restart the SRA service on the array management appliance.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>SRA error patterns:</strong>
-- <code>"discoverArrays failed"</code> → SRA cannot authenticate to the array; verify SRA credentials in SRM UI
-- <code>"testFailoverStart timeout"</code> → array is not responding to the SRA failover command; check array replication state
-- <code>"Inconsistent state"</code> → array reports replication is not ready; check array-side replication health</p>
-<hr />
-<h2 id="step-5-verify-site-pairing-and-service-health">Step 5 — Verify site pairing and service health<a class="headerlink" href="#step-5-verify-site-pairing-and-service-health" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># Check SRM service on the SRM Windows Server</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">Get-Service</span> <span class="s2">"VMware Site Recovery Manager Server"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Status</span><span class="p">,</span> <span class="n">StartType</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c"># Test network connectivity to the remote site vCenter (TCP 443)</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">remote-vcenter-fqdn</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">443</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c"># Expected: TcpTestSucceeded = True</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c"># Test SRM extension port between sites (TCP 8095 — SRM API)</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">remote-srm-server-fqdn</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">8095</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c"># View vCenter events related to SRM (from the local vCenter)</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c"># vSphere Client → Monitor → Events → filter by: Component = Site Recovery Manager</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c"># Look for: "Site pairing connection failed", "Certificate error"</span>
-</code></pre></div>
-<p><strong>Re-pairing sites if certificate trust is broken:</strong>
-1. SRM vSphere Client plugin → Administration → Sites → select the paired site
-2. Click "Reconfigure" → re-enter the remote site credentials
-3. Accept any certificate thumbprint prompts — if the certificate changed (vCenter re-install), the thumbprint will differ</p>
-<hr />
-<h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Path</th>
-<th>Key file</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>SRM main log</td>
-<td><code>C:\ProgramData\VMware\VMware vCenter SRM\Logs\</code></td>
-<td><code>vmware-dr-*.log</code></td>
-</tr>
-<tr>
-<td>SRM service log</td>
-<td><code>C:\ProgramData\VMware\VMware vCenter SRM\Logs\</code></td>
-<td><code>vmware-srmserver-*.log</code></td>
-</tr>
-<tr>
-<td>vSphere Rep server</td>
-<td>SSH to vRA: <code>/var/log/vmware/</code></td>
-<td><code>hbrsrv.log</code></td>
-</tr>
-<tr>
-<td>vSphere Rep I/O filter</td>
-<td>SSH to vRA: <code>/var/log/vmware/</code></td>
-<td><code>hbrfilter.log</code></td>
-</tr>
-<tr>
-<td>SRA adapter</td>
-<td><code>C:\ProgramData\VMware\VMware vCenter SRM\Logs\SRA\</code></td>
-<td>Vendor-specific log</td>
-</tr>
-<tr>
-<td>Windows Event log</td>
-<td>Application log on SRM Server</td>
-<td>Source: VMware Site Recovery Manager</td>
-</tr>
-</tbody>
-</table>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9384,11 +9252,12 @@ SRM diagnostic commands: collect the SRM support bundle, parse vmware-dr-*.log f
 </ul>
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Recovery plan test completes successfully with <code>Test Status = Success</code> in SRM UI</li>
-<li><code>vmware-dr-*.log</code> shows no errors in the most recent plan execution</li>
-<li>All protection groups show <code>Status = OK</code> in SRM → Protection Groups</li>
-<li>vSphere Replication shows all configured VMs in <code>Replicating</code> state with lag within RPO</li>
-<li>Site pairing status shows <code>Connected</code> in SRM → Sites</li>
+<li>The incident lead has confirmed which VM copies are in use, and the old ones can't be used by mistake</li>
+<li>Both sites show the site pair connected, with no new errors</li>
+<li>Replication is healthy, and the latest replica time is acceptable</li>
+<li>App owners have checked their apps and data</li>
+<li>Protection is working in the right direction</li>
+<li>If a test is approved, it follows the <a href="../../operations/procedures/#safe-recovery-test">safe test steps</a>. Don't start a test or recovery just to prove that a fix worked</li>
 </ul>
 
 
@@ -9412,7 +9281,7 @@ SRM diagnostic commands: collect the SRM support bundle, parse vmware-dr-*.log f
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 05:23:46 UTC"><span class="timeago" datetime="2026-11-30T05:23:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 05:23:46 UTC">2026-11-30</span>
   </span>
 
     
