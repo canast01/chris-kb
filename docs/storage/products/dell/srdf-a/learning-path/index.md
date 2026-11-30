@@ -9,13 +9,8 @@ description: "Recommended reading order for Dell SRDF/A. Follow these stages in 
 <div class="kb-summary">
 Recommended reading order for Dell SRDF/A. Follow these stages in order to build a complete mental model before working with it in production.
 
-*Applies to: SRDF/A*
+*Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
-
-!!! danger "Don't use SRDF commands from this page"
-    **This page still needs a full safety review.** Commands in its text or tables could
-    overwrite the newest data. Follow the [SRDF safety steps](../operations/procedures.md#before-any-srdf-change) and Dell's guide for
-    your version.
 
 ```d2
 direction: right
@@ -32,65 +27,64 @@ S3 -> S4
 S4 -> S5
 ```
 
-## Stage 1 — Architecture
-**Goal**: Understand how SRDF/A buffers writes into delta sets, transmits them on a configurable cycle, and maintains consistency across RDF groups.
+## Stage 1: Architecture
 
-**Read in this order**:
-- [How It Works](../architecture/how-it-works/) — Delta set mechanism: writes accumulate in one delta set while the previous delta set transmits asynchronously; cycle time configuration; adaptive copy write mode for WAN congestion; and how RDF groups pair source and target volumes on separate PowerMax arrays.
-- [Design Standards](../architecture/design-standards/) — Cycle time tuning (RPO trade-off), delta set buffer sizing, WAN bandwidth requirements, consistency group membership rules, SRDF witness placement for automated failover, and multi-hop SRDF topologies.
-- [Integrations](../architecture/integrations/) — Unisphere for PowerMax replication dashboard, Solutions Enabler (SYMCLI) for scripted failover, SRDF/A and RecoverPoint co-existence, and integration with VPLEX for metro+async three-site designs.
+**Goal:** explain how SRDF/A copies data, and what its status can miss.
 
-**Why first**: SRDF/A's delta set model is the key to understanding both its RPO characteristics and its failure modes. Without it, cycle time decisions and witness configuration are guesswork.
+1. [How It Works](../architecture/how-it-works.md): cycles, consistency and DSE
+2. [Design Standards](../architecture/design-standards.md): recovery and growth
+3. [Ports](../architecture/ports.md) and [Integrations](../architecture/integrations.md): safe connections
 
----
-
-## Stage 2 — Deployment
-**Goal**: Create RDF groups, pair volumes, and validate asynchronous replication is tracking before handing to operations.
-
-**Read**:
-- [Deploy](../deploy/) — RDF group creation (director port pairs, RDF type selection), volume pairing (symrdf establish), cycle time configuration, witness host configuration, and first-sync validation.
-- [Install & Upgrade](../operations/install-upgrade/) — HYPERMAX OS upgrades across an active SRDF/A pair (non-disruptive sequence), director firmware updates, and post-upgrade SRDF pair re-validation.
-
-**Why second**: RDF group director port selection determines available bandwidth and path redundancy. Changing this post-production requires suspending replication.
+**Check yourself:** what can `Consistent` miss?
 
 ---
 
-## Stage 3 — Operations
-**Goal**: Monitor delta set lag, manage planned failovers, and recover from link failures without data loss beyond agreed RPO.
+## Stage 2: Deploy
 
-**Read in this order**:
-- [Health Checks](../operations/health-checks/) — run the routine first on every shift; covers SRDF pair state (Synchronized, SyncInProg, Suspended), cycle time achieved vs configured, delta set transmit queue depth, and WAN link error rate.
-- [CLI Reference](../operations/cli-reference/) — SYMCLI commands: symrdf query, symrdf failover, symrdf restore, symrdf resume, and Unisphere REST API equivalents for automation.
-- [Procedures](../operations/procedures/) — Planned failover (symrdf failover -establish), failback, SRDF/A suspend and resume during planned maintenance, adding volumes to an existing consistency group, and adaptive copy write enable/disable.
-- [Backup & Restore](../operations/backup-restore/) — TimeFinder SnapVX on the SRDF/A target (R2) for non-invasive backup copies, and coordinating snapshot timing with delta set cycle completion.
-- [Scripts](../operations/scripts/) — Automation: SRDF pair state health polling, cycle time alerting, and automated failover scripting with pre/post application quiesce hooks.
+**Goal:** set up pairs without erasing the wrong data.
 
-**Why third**: SRDF/A failover is not instantaneous — the transmitting delta set must complete. Operators who do not monitor cycle state can initiate failover with data still in transit.
+1. [Deploy](../deploy/index.md): check every source and target
+2. [Install and Upgrade](../operations/install-upgrade.md): check the whole path
+
+**Check yourself:** what must you prove about R2 before its first copy?
 
 ---
 
-## Stage 4 — Security
-**Goal**: Restrict SRDF operations to authorised personnel and secure the RDF replication channel.
+## Stage 3: Operations
 
-**Read**:
-- [Access Control](../security/access-control/) — Solutions Enabler gatekeeper LUN permissions, Unisphere for PowerMax RBAC roles for replication operations, and lockdown of SRDF failover commands to senior operators only.
-- [Authentication](../security/authentication/) — SYMAPI authentication, Unisphere user account management, and certificate management for REST API clients.
-- [Encryption](../security/encryption/) — RDF link encryption (requires compatible director ports), key exchange process, and performance impact assessment of link encryption at high cycle rates.
-- [Hardening](../security/hardening/) — Audit logging for all SRDF state-change operations, SYMCLI command audit trail, and change control gate for RDF group modifications.
+**Goal:** check replication and protect the right copy.
 
-**Why fourth**: SRDF failover is a high-impact operation. Access controls must be in place before the platform is operationally mature.
+1. [Health Checks](../operations/health-checks.md): check every pair
+2. [Procedures](../operations/procedures.md): learn the safety steps first
+3. [Backup and Restore](../operations/backup-restore.md): protect R2 before a resync
+4. [CLI Reference](../operations/cli-reference.md) and [Scripts](../operations/scripts.md): avoid false passes
+
+**Check yourself:** why can failover leave R1 writable in a disaster?
 
 ---
 
-## Stage 5 — Troubleshooting
-**Goal**: Diagnose suspended SRDF/A pairs, delta set overflow, WAN link saturation, and witness connectivity failures.
+## Stage 4: Security
 
-**Read**:
-- [Common Issues](../troubleshooting/common-issues/) — SRDF/A pair in Suspended state, delta set overflow causing RPO breach, WAN bandwidth insufficient for configured cycle time, and witness host unreachable blocking auto-failover.
-- [Diagnostics](../troubleshooting/diagnostics/) — symrdf query -v output analysis, Solutions Enabler log review, Unisphere performance data for RDF group throughput, and WAN path diagnostics.
-- [Escalation](../troubleshooting/escalation/) — When to engage Dell support, required SYMAPI log bundles, and escalation path for director port or RDF group hardware issues.
+**Goal:** limit who can change SRDF without losing emergency access.
 
-**Why last**: Troubleshooting makes most sense once you know the normal operating state.
+1. [Access Control](../security/access-control.md) and [Authentication](../security/authentication.md)
+2. [Encryption](../security/encryption.md) and [Hardening](../security/hardening.md)
+
+**Check yourself:** why isn't access to all of `symrdf` read-only?
+
+---
+
+## Stage 5: Troubleshoot
+
+**Goal:** protect every copy while you find the problem.
+
+1. [Common Issues](../troubleshooting/common-issues.md) and [Known Issues](../troubleshooting/known-issues.md)
+2. [Diagnostics](../troubleshooting/diagnostics.md) and [Escalation](../troubleshooting/escalation.md)
+
+**Check yourself:** the link works again. What must you check before you resume?
+
+This path builds working knowledge. **It doesn't cover every exam topic.** Use Dell's
+official exam guide and hands-on practice too.
 
 ---
 

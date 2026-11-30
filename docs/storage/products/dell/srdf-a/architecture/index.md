@@ -2,32 +2,38 @@
 tags:
   - architecture
   - dell
-description: "Dell PowerMax SRDF/A asynchronous replication — delta set cycle model buffers writes and transmits to R2 on a ~30-second cycle; RPO equals the last..."
+description: "How SRDF/A works, how to plan it, and what its pair states can miss."
 ---
 # SRDF/A — Architecture
 
 <div class="kb-summary">
-Dell PowerMax SRDF/A asynchronous replication — delta set cycle model buffers writes and transmits to R2 on a ~30-second cycle; RPO equals the last completed cycle.
+How SRDF/A works, how to plan it, and what its pair states can miss.
 
-*Applies to: SRDF/A*
+*Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
 
-![SRDF/A — Architecture — Diagram](../../../../../assets/storage-dell-srdf-a-architecture-diagram.svg)
+```d2
+direction: down
 
+s1: "Host writes to R1" {shape: rectangle}
+s2: "SRDF/A groups writes into cycles" {shape: rectangle}
+s3: "Cycles are sent to R2" {shape: rectangle}
+s4: "Protect R2 before a resync" {shape: rectangle}
 
-![SRDF/A Architecture](../../../../../assets/srdf-a-architecture-overview.svg)
+s1 -> s2
+s2 -> s3
+s3 -> s4
+```
 
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Delta set mechanics, SRDF group design, pair states, SYMCLI commands, and bandwidth sizing.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>SRM, Solutions Enabler, and TimeFinder/SnapVX for backup offload.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>SRDF group naming, cycle time standards, lag thresholds, and DSE sizing.</span></a>
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Cycles, consistency, DSE and resync risks.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Safe use of recovery, copy and monitoring tools.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Planning for busy times, outages and recovery.</span></a>
 </div>
 
-| State | Meaning | Normal? |
-|---|---|---|
-| Consistent | R2 is consistent and receiving cycles | Yes — normal SRDF/A state |
-| SyncInProg | Synchronisation in progress after resume | Transient |
-| Transmit Idle | No data being transmitted | Investigate if unexpected |
-| Suspended | Replication manually suspended | Expected for maintenance |
-| Failed Over | R1 read-only; R2 writable | Active failover underway |
+## Pair States
+
+A state doesn't show **which copy has the right data**. `Consistent` can miss changes that R1
+still needs from R2. `Suspended` isn't always planned, and `Failed Over` **doesn't prove that
+R1 is blocked**. Use the [health checks](../operations/health-checks.md) on both sides.
 

@@ -2,52 +2,24 @@
 tags:
   - dell
   - operations
-description: "SRDF/A CLI reference: symrdf list, symrdf query, symrdf establish, symrdf resume, symrdf suspend, and cycle time monitoring commands."
+description: "Read-only SRDF/A queries, what they can miss, and where to find steps for changes."
 ---
 # SRDF/A — CLI Reference
 
 <div class="kb-summary">
-SRDF/A CLI reference: `symrdf list`, `symrdf query`, `symrdf establish`, `symrdf resume`, `symrdf suspend`, and cycle time monitoring commands.
+Read-only SRDF/A queries, what they can miss, and where to find steps for changes.
 
-*Applies to: SRDF/A*
+*Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
-
-!!! danger "Don't use SRDF commands from this page"
-    **This page still needs a full safety review.** Commands in its text or tables could
-    overwrite the newest data. Follow the [SRDF safety steps](procedures.md#before-any-srdf-change) and Dell's guide for
-    your version.
-
-![SRDF/A — CLI Reference](../../../../../assets/storage-dell-srdf-a-operations-cli-reference.svg)
-
----
-
-## Before you begin
-
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
-
-## Overview
-
-SRDF/A (Asynchronous) is managed via SYMCLI on a Solutions Enabler (SE) host that has access to the PowerMax/VMAX gatekeeper devices. All commands require `-sid <SymmID>` and typically `-rdfg <rdfg_number>`.
-
-Run `symcfg list` to identify your SID. Run `symrdf -sid <sid> list` to identify RDF group numbers.
-
----
-
-## SRDF/A Command Decision Map
 
 ```d2
 direction: down
 
-s1: "Stop and check both arrays" {shape: rectangle}
-s2: "Find the copy with the right data" {shape: rectangle}
-s3: "Block writes to the other copy" {shape: rectangle}
-s4: "Check the copy direction" {shape: rectangle}
-s5: "Get approval and expert help" {shape: rectangle}
+s1: "Choose a read-only query" {shape: rectangle}
+s2: "Check the exact group" {shape: rectangle}
+s3: "Read every pair on both arrays" {shape: rectangle}
+s4: "Check for missing results" {shape: rectangle}
+s5: "Use the safety steps for changes" {shape: rectangle}
 
 s1 -> s2
 s2 -> s3
@@ -55,258 +27,66 @@ s3 -> s4
 s4 -> s5
 ```
 
----
+## Before you begin
 
-## Device-Level Operations
+SRDF details come from Dell's **Solutions Enabler 10.4 SRDF CLI guide (April 2026)**. Get the
+guides for your version from the [PowerMax Info Hub](https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos). The rest is general safety
+advice. Nothing here was run on real arrays. **SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.**
 
-For per-device inspection or scripted operations:
+!!! danger "Don't use commands from old versions of this page"
+    Some weren't in Dell's 10.4 guide, such as `queryall`, `showperf`, `verifylink`,
+    `addpair` and `-type RDF/A`. Others could overwrite data. Old API examples also turned
+    off certificate checks and put a password in a command.
 
-```bash
-# List devices in an RDF group with their state
-symdev -sid 000123456789 list -rdfg 10 -rdf
+## Read-Only Queries
 
-# Show specific device SRDF/A detail
-symdev -sid 000123456789 show 00B5 -rdf
+These formats are in Dell's 10.4 guide. Replace `DgName` or `CgName` with the **exact
+approved group**. Check that they work with your version and setup.
 
-# Query a specific device pair
-symrdf -sid 000123456789 -rdfg 10 query dev 00B5
-
-# Verify device states match expected (exits non-zero on mismatch)
-symrdf -sid 000123456789 -rdfg 10 verify dev 00B5
-
-# Device group operations (legacy — prefer SG-based operations above)
-symdg show cg_oracle_prod
-symrdf -g cg_oracle_prod -sid 000123456789 query
+```text
+symrdf -g DgName query
+symrdf -g DgName query -rdfa
+symrdf -g DgName query -summary
+symrdf -cg CgName query
 ```
 
+A summary can hide the details of one pair. **Read every pair on both arrays**, and compare
+them with your approved list. An error, empty result or missing pair doesn't mean it's
+healthy.
 
-```text title="Expected output"
-Symmetrix ID: 000123456789
+## Check a Pair's Status
 
-Device        Sym       Cap(MB) Ident       RDF State  RDF Type
---------      ---       ------- -----       ---------  --------
-00B5          0001      102400 RDF1A       Ready      SRDF/A
-00B6          0002      102400 RDF1A       Ready      SRDF/A
-00B7          0003      102400 RDF1A       Ready      SRDF/A
-00B8          0004      102400 RDF1A       Ready      SRDF/A
-00B9          0005      102400 RDF1A       Ready      SRDF/A
+- For a device group, `verify -synchronized` checks whether **any** device is synchronized.
+- `verify -consistent` can miss changes that R1 still needs from R2.
+- `verify -consistent -noinvalids` also checks for invalid tracks on R1 and R2.
 
-Symmetrix ID: 000123456789
-Device Name:                    00B5
-Identifier:                     RDF1A
-RDF Group Number:               10
-RDF Type:                       SRDF/A
-RDF State:                      Ready
-Mirror State:                   Synchronized
-Pair State:                     Synchronized
-Remote Symmetrix:               000987654321
-Remote Device:                  00B5
+Get the full command and its result rules from Dell's guide. Then follow the [health
+checks](health-checks.md#run-this-routine). **None of these show which copy has the right
+data.**
 
-Symmetrix ID: 000123456789
-RDF Group:    10
-Device Pair:  00B5 <-> 00B5 (Remote SID: 000987654321)
-State:        Synchronized
-Link State:   Online
-Hop ID:       1
-Last Update:  2024-01-15 14:32:18
+## Options That Can Cause Harm
 
-Verify Device Pair: 00B5
-State Check:        PASS
-Consistency Check:  PASS
-Link Verification:  PASS
+| Option | Risk |
+|---|---|
+| `-noprompt` | Skips a final check |
+| `-force` | Can allow risky actions. With failback and update, it can **overwrite changes on R1** |
+| `-symforce` | Dell says it could cause **data loss or corruption**. It isn't recommended except in an emergency |
+| `-immediate` | Drops the SRDF/A session without waiting for the cycle. It can leave invalid tracks on **both sides** |
 
-Device Group: cg_oracle_prod
-Symmetrix ID: 000123456789
-Type:         Consistency Group
-Devices:      12
-RDF State:    Ready
+**Don't use these to save time or clear an error.**
 
-Symmetrix ID: 000123456789
-RDF Group:    10
-Group State:  Synchronized
-Device Count: 12
-```
+## Make Changes
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMCLI_ERROR: Device 00B5 not found in RDF group 10` | Verify the RDF group number with `symrdf -sid 000123456789 list` and confirm the device is enrolled in that group. |
-    | `SYMCLI_ERROR: Verify failed — State mismatch detected on device 00B5` | Check remote array connectivity with `symrdf -sid 000123456789 -rdfg 10 query dev 00B5` and resynchronize if needed using `symrdf -sid 000123456789 -rdfg 10 set -dev 00B5 -state synchronized`. |
----
+There are **no commands for changes here**. Use the [SRDF safety
+steps](procedures.md#before-any-srdf-change), Dell's guide and an approved plan for your
+exact setup.
 
-## SRDF/A Consistency Protection
+## REST API
 
-SRDF/A uses transmit idle to ensure consistency. Monitor with:
-
-```bash
-# Show SRDF/A consistency state per group
-symrdf -sid 000123456789 -rdfg 10 list -v | grep -E "Consistency|SRDF/A|Mode"
-
-# Check if any devices are in "Not Ready" or "Failed Over" state
-symrdf -sid 000123456789 -rdfg 10 queryall | grep -v "Synchronized\|SyncInProg"
-```
-
-
-```text title="Expected output"
-Consistency State: Synchronized
-SRDF/A Mode: Synchronous
-RDF Group: 10
-Device: 000123456789_000F_00001 Consistency: Synchronized
-Device: 000123456789_000F_00002 Consistency: Synchronized
-Device: 000123456789_000F_00003 Consistency: Synchronized
-
-RDF Group 10 - Device Status:
-Device: 000123456789_000F_00004 State: Not Ready (Pending)
-Device: 000123456789_000F_00005 State: SyncInProg (85%)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMAPI Error: Could not connect to the Symmetrix` | Verify the Symmetrix SID is correct and the SYMAPI daemon is running on the local host. |
-    | `Error: RDF Group 10 not found` | Confirm the RDF group number exists on the array using `symrdf -sid 000123456789 list`. |
----
-
-## Unisphere REST API
-
-Base URL: `https://<unisphere-host>:8443/univmax/restapi`  
-Authentication: HTTP Basic.
-
-```bash
-UNISPHERE="https://unisphere.example.com:8443/univmax/restapi"
-SID="000123456789"
-AUTH="-u smc:password --insecure"
-
-# List all RDF groups for an array
-curl -s $AUTH "$UNISPHERE/100/replication/symmetrix/${SID}/rdf_group" | \
-  python3 -m json.tool
-
-# Get details of a specific RDF group
-RDFG=10
-curl -s $AUTH "$UNISPHERE/100/replication/symmetrix/${SID}/rdf_group/${RDFG}" | \
-  python3 -m json.tool
-
-# List replication volumes (SRDF device pairs) in a group
-curl -s $AUTH "$UNISPHERE/100/replication/symmetrix/${SID}/rdf_group/${RDFG}/volume" | \
-  python3 -m json.tool
-
-# SRDF/A group state summary
-curl -s $AUTH "$UNISPHERE/100/replication/symmetrix/${SID}/rdf_group/${RDFG}" | \
-  python3 -c "
-import sys, json
-data = json.load(sys.stdin)
-print('Mode:        ', data.get('remoteSymmetrix','?'))
-print('SRDF/A State:', data.get('states','?'))
-print('Label:       ', data.get('label','?'))
-"
-
-# StorageGroup-level replication details
-SG="sg_oracle_prod"
-curl -s $AUTH "$UNISPHERE/100/replication/symmetrix/${SID}/storagegroup/${SG}/rdf_group" | \
-  python3 -m json.tool
-
-# Performance metrics for an RDF group (KPIs)
-curl -s $AUTH "$UNISPHERE/performance/RDFGroup/metrics" \
-  -H "Content-Type: application/json" \
-  -d "{
-    \"symmetrixId\": \"${SID}\",
-    \"rdfgNumber\": ${RDFG},
-    \"dataFormat\": \"Average\",
-    \"metrics\": [\"MBSentPerSec\",\"MBReceivedPerSec\",\"AvgCycleTime\",\"CyclesPerSec\"]
-  }" | python3 -m json.tool
-```
-
-
-```text title="Expected output"
-{
-  "rdf_group_list": [
-    {
-      "rdfGroupNumber": 10,
-      "label": "SRDF-A-Primary",
-      "remoteSymmetrix": "000987654321",
-      "states": [
-        "Synchronized"
-      ]
-    },
-    {
-      "rdfGroupNumber": 11,
-      "label": "SRDF-A-Secondary",
-      "remoteSymmetrix": "000987654321",
-      "states": [
-        "Synchronized"
-      ]
-    }
-  ]
-}
-{
-  "rdfGroupNumber": 10,
-  "label": "SRDF-A-Primary",
-  "remoteSymmetrix": "000987654321",
-  "states": [
-    "Synchronized"
-  ],
-  "type": "RDF1",
-  "numDevices": 24,
-  "reserved": false
-}
-{
-  "volume_list": [
-    {
-      "volumeId": "00ABC",
-      "rdfpairstate": "Synchronized",
-      "localRdfGroupNumber": 10,
-      "remoteRdfGroupNumber": 10,
-      "remoteVolume": "00ABC"
-    },
-    {
-      "volumeId": "00ABD",
-      "rdfpairstate": "Synchronized",
-      "localRdfGroupNumber": 10,
-      "remoteRdfGroupNumber": 10,
-      "remoteVolume": "00ABD"
-    }
-  ]
-}
-Mode:         000987654321
-SRDF/A State: ['Synchronized']
-Label:        SRDF-A-Primary
-{
-  "rdf_group_list": [
-    {
-      "rdfGroupNumber": 10,
-      "storageGroupName": "sg_oracle_prod",
-      "pairCount": 24
-    }
-  ]
-}
-{
-  "resultList": {
-    "result": [
-      {
-        "timestamp": 1704067200000,
-        "MBSentPerSec": 245.67,
-        "MBReceivedPerSec": 243.12,
-        "AvgCycleTime": 18.4,
-        "CyclesPerSec": 156
-      }
-    ]
-  }
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Remove the `--insecure` flag only if using a valid CA-signed certificate, or ensure the Unisphere server certificate is trusted by the system. |
-    | `HTTP/1.1 401 Unauthorized` | Verify the SMC credentials in the `AUTH` variable are correct and the user has REST API permissions in Unisphere. |
-    | `jq: command not found` or `ModuleNotFoundError: No module named 'json'` | Install Python 3 with the json module (standard library) or use `jq` instead of `python3 -m json.tool` for JSON formatting. |
----
-
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+Use Dell's API guide for your **exact version**, with trusted certificates and the least
+access you need. Don't put passwords in commands. Treat a failed, empty or partial response
+as **unknown**.
 
 ---
 
@@ -315,3 +95,10 @@ Label:        SRDF-A-Primary
 - [Srdf A — Procedures](../procedures/)
 - [Srdf A — Scripts](../scripts/)
 - [Srdf A — Health Checks](../health-checks/)
+
+## Verify
+
+- **Every pair** was checked on both arrays, and no check failed or left anything out
+- Each host can only write to the right copy
+- Invalid tracks were checked on **both sides**
+- The app owners have checked their data

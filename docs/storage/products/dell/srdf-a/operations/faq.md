@@ -3,62 +3,101 @@ tags:
   - dell-srdf-a
   - faq
   - operations
-description: "Common questions about Dell SRDF/A (Asynchronous Replication) operations, configuration, and troubleshooting. For step-by-step procedures, see the..."
+description: "Answers to common SRDF/A questions about status, failover, resync and data loss."
 ---
 # Dell SRDF/A (Asynchronous Replication) — Frequently Asked Questions
 
-*Applies to: Dell EMC Storage*
-
 <div class="kb-summary">
-Common questions about Dell SRDF/A (Asynchronous Replication) operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Answers to common SRDF/A questions about status, failover, resync and data loss.
+
+*Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
 
-!!! danger "Don't use SRDF commands from this page"
-    **This page still needs a full safety review.** Commands in its text or tables could
-    overwrite the newest data. Follow the [SRDF safety steps](procedures.md#before-any-srdf-change) and Dell's guide for
-    your version.
+```d2
+direction: down
 
-![Dell SRDF/A (Asynchronous Replication) — Frequently Asked Questions](../../../../../assets/storage-dell-srdf-a-operations-faq.svg)
+s1: "Find your question" {shape: rectangle}
+s2: "Check your exact version and setup" {shape: rectangle}
+s3: "Follow the safety steps" {shape: rectangle}
+s4: "Get help before a change" {shape: rectangle}
+
+s1 -> s2
+s2 -> s3
+s3 -> s4
+```
+
+## Before you begin
+
+SRDF details come from Dell's **Solutions Enabler 10.4 SRDF CLI guide (April 2026)**. Get the
+guides for your version from the [PowerMax Info Hub](https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos). The rest is general safety
+advice. Nothing here was run on real arrays. **SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.**
 
 ## General
 
-**Q: How do I check the SRDF/A replication status on PowerMax?**
-A: Via Unisphere: Storage → SRDF → SRDF Groups. Check pair state (Synchronized, SyncInProg, Suspended). Via SYMCLI: `symrdf -g <rdf_group> query`. Current lag is shown as RPO in seconds.
+**Q: Does `Consistent` mean that both sides match?**
 
-**Q: How do I check the current Dell SRDF/A (Asynchronous Replication) version?**
-A: `symrdf -g <rdf_group> query`
+A: **No.** R2 is normally behind R1. It can also miss changes that R1 still needs from R2.
+Check invalid tracks on **both sides**.
+
+**Q: Does the cycle time tell me how much data I could lose?**
+
+A: **No.** Several cycles can be waiting. Check how much hasn't reached R2, when it was last
+up to date, and what the app needs.
 
 ## Configuration
 
-**Q: What is the default SRDF/A cycle time and when should it change?**
-A: Default cycle time is 30 seconds (minimum). Increase to 60-300 seconds for WAN links with limited bandwidth — longer cycles allow more compression before transmission. Shorter cycles reduce RPO but increase bandwidth consumption.
+**Q: What does DSE mean?**
 
-**Q: How do I enable SRDF/A STAR (Three-Site Replication)?**
-A: Configure a three-hop SRDF group (SRDF/S from site A to site B, SRDF/A from site B to site C). Requires SRDF STAR licence. Configure via Unisphere or SYMCLI. All three arrays must be registered in Unisphere.
+A: **Delta Set Extension.** It moves some SRDF/A cycle data from cache to pool storage. It
+doesn't fix a link that's always too slow.
+
+**Q: Does SRDF/A use a journal?**
+
+A: Dell's 10.4 guide doesn't mention one. Check **cache, DSE and its pool**, using the guide
+for your version.
 
 ## Operations
 
-**Q: How do I suspend and resume SRDF/A replication during array maintenance?**
-A: Suspend: `symrdf -g <rdf_group> suspend`. Perform maintenance. Resume: `symrdf -g <rdf_group> resume`. During suspension, the journal accumulates changes. Monitor journal capacity — if full during suspend, a full copy is needed on resume.
+**Q: Can I fail over just some of an app's devices?**
 
-**Q: What is the correct procedure to add a new volume to an existing SRDF/A group?**
-A: Add volume to the storage group. In SYMCLI: `symrdf -g <rdf_group> addpair -dev <devid> -rdfg <rdf_group> -type async`. Initial copy begins automatically. Monitor with `symrdf -g <rdf_group> query`.
+A: **Don't.** Its data could come from different points in time. Use a plan that protects
+**everything the app needs** together, and get help from Dell Support.
+
+**Q: Can I use `-immediate` if an action seems stuck?**
+
+A: **Don't use it just to save time.** It drops the SRDF/A session without waiting for the
+current cycle, and can leave invalid tracks on **both sides**. Contact Dell Support first.
+
+**Q: Does a split permanently break replication?**
+
+A: Not by itself. It suspends the links and lets hosts write to R2. **Both sides can then
+change**, so choosing the wrong resync direction can destroy data.
 
 ## Troubleshooting
 
-**Q: SRDF/A shows 'R2 out of sync'. What does it mean?**
-A: The replica (R2) is not receiving updates from the source (R1). Check WAN connectivity and SRDF port health with `symrdf -g <rdf_group> verify`. If the link is restored, SRDF/A will automatically re-sync within the journal window.
+**Q: The link is working again. Should I resume replication?**
 
-**Q: SRDF/A RPO is consistently above target — where do I start?**
-A: Check WAN bandwidth utilisation. Enable SRDF/A compression if not already enabled. Increase cycle time to reduce overhead. Review which volumes are generating the most delta using `symrdf -g <rdf_group> list -v`.
+A: **Not yet.** Find out why it stopped. Check both arrays, which copy is right, invalid
+tracks and the copy direction. **Protect R2 first.**
+
+**Q: A check returned nothing. Is everything OK?**
+
+A: **No.** It may have failed. **That side's state is unknown.**
 
 ## Backup and Recovery
 
-**Q: How often should I back up SRDF/A configuration?**
-A: Weekly SYMCLI export of RDF group configuration. Back up before any microcode upgrade or RDF group modification. Configuration restore requires both source and target arrays to be available.
+**Q: Does SRDF/A replace a backup?**
 
-**Q: Can I perform a partial failover of selected volumes in an SRDF/A group?**
-A: Yes — use consistent failover per device: `symrdf -g <rdf_group> -dev <devlist> failover`. However, for transactionally consistent recovery, fail over the entire consistency group rather than individual volumes.
+A: **No.** It can copy deleted or damaged data. Keep a separate, protected backup and test
+restoring the whole app.
+
+**Q: Why protect R2 before a resync?**
+
+A: R2 might not be consistent until the resync finishes. If R1 fails before then, the
+**protected copy may be your only good one**.
+
+---
 
 ## See Also
 

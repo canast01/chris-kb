@@ -2,89 +2,73 @@
 tags:
   - architecture
   - dell
-description: "How It Works reference covering Overview, Delta Set Mechanics, Lag Reference, Connectivity."
+description: "How SRDF/A copies data, and why its status alone doesn't show which copy is right."
 ---
 # SRDF/A — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Overview, Delta Set Mechanics, Lag Reference, Connectivity.
+How SRDF/A copies data, and why its status alone doesn't show which copy is right.
 
-*Applies to: SRDF/A*
+*Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
-![SRDF/A — How It Works](../../../../../assets/storage-dell-srdf-a-architecture-how-it-works.svg)
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-participant "Host Write" as HOST
-participant "R1 Volume\n(source)" as R1
-participant "SRDF/A Cycle\nBuffer" as BUF
-participant "RDF Link\n(IP / FC)" as RDF
-participant "R2 Volume\n(target)" as R2
-
-HOST -> R1: Write I/O (acked immediately)
-R1 -> BUF: Accumulate cycle (default 30s)
-BUF -> RDF: Transmit cycle delta (compressed)
-RDF -> R2: Apply cycle in order
-R2 --> BUF: Cycle confirmed
-
-note over BUF,R2
-  Delta sets maintain write-order fidelity.
-  RPO = transmission lag + 1 cycle.
-end note
-@enduml
-```
-
-## Overview
-
-SRDF/A (Asynchronous) replicates data from a source PowerMax to a target PowerMax by capturing writes into time-bounded delta sets (cycles) and transmitting them in order. The source array acknowledges writes to the host before transmission — host write latency is not affected by WAN latency. RPO is determined by cycle time (default 30 seconds). R1 is the source (production); R2 is the target (DR).
-
-## Delta Set Mechanics
-
-1. Host writes to R1 go into the **active delta set** for the current cycle.
-2. At the end of the cycle interval, the active delta set is **closed** and queued for transmission.
-3. A new delta set opens for the next cycle.
-4. The closed delta set is transmitted to R2 in sequence — each delta set applied in order, maintaining consistency.
-5. When R2 confirms receipt, the cycle is complete and RPO resets.
 
 ```d2
-direction: right
+direction: down
 
-hostWrite: "Host Write to R1" {shape: rectangle}
-activeDeltaSet: "Active Delta Set\n(accumulating writes" {shape: rectangle}
-closeDeltaSet: "closeDeltaSet" {shape: rectangle}
-newActive: "New Active Delta Set\nOpens for Next Cycle" {shape: rectangle}
-transmit: "Transmit Delta Set\n→ WAN → R2" {shape: rectangle}
-rpoReset: "RPO Resets\nCycle Complete" {shape: rectangle}
-dse: "DSE Overflow Device\nActivated" {shape: rectangle}
+s1: "Host writes to R1" {shape: rectangle}
+s2: "R1 collects writes in a cycle" {shape: rectangle}
+s3: "The cycle waits to be sent" {shape: rectangle}
+s4: "SRDF/A sends it to R2" {shape: rectangle}
+s5: "R2 commits the cycle" {shape: rectangle}
 
-hostWrite -> activeDeltaSet
-closeDeltaSet -> newActive
-closeDeltaSet -> transmit
-transmit -> rpoReset
-transmit -> dse
-dse -> transmit
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
 ```
 
-## Lag Reference
+## Before you begin
 
-| Lag Range | Assessment | Action |
-|---|---|---|
-| ≤ configured cycle time | Healthy — RPO is met | None — monitor |
-| 2–5× cycle time | Warning — investigate link or write rate | Check link utilization and write rate |
-| > 5× cycle time | Critical — RPO SLA breached | Immediate escalation; consider suspending non-critical groups |
+SRDF details come from Dell's **Solutions Enabler 10.4 SRDF CLI guide (April 2026)**. Get the
+guides for your version from the [PowerMax Info Hub](https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos). The rest is general safety
+advice. Nothing here was run on real arrays. **SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.**
 
-## Connectivity
+## How SRDF/A Copies Data
 
-| Link Type | Use Case |
-|---|---|
-| FCIP (FC over IP) | Most common — FC-to-IP gateway over WAN |
-| Dark fibre (FC) | Short distances only — adds no additional latency |
-| iSLR (IP Short Range) | Newer PowerMax connectivity via IP directors |
+SRDF/A is **asynchronous**, so R2 is normally behind R1.
 
-**Bandwidth sizing:** Required bandwidth = peak_change_rate_MB_per_cycle / cycle_time_s × 1.20 (20% headroom).
+1. SRDF/A collects new writes on R1 during a **capture cycle**.
+2. After the minimum cycle time, it adds the cycle to a queue to send.
+3. It sends the cycle to R2, then commits it there.
+
+R1 can have **two or more cycles**, so one cycle time **doesn't tell you how much data you
+could lose**. Check how much hasn't reached R2 and when it was last up to date.
+
+## Consistency
+
+With consistency protection **on**, if data can't be copied from R1 to R2, **every device
+in the group** becomes not ready on the links. With it **off**, only the devices with the
+problem stop, and **the rest carry on**. An app's data on R2 could then come from different
+points in time. Check that **every device the app uses** is protected together.
+
+!!! danger "`Consistent` doesn't mean both sides are up to date"
+    It can miss changes that **R1 still needs from R2**. Check invalid tracks on **both
+    sides**, and check the data with the app owners. Follow the
+    [health checks](../operations/health-checks.md).
+
+## Cache and Delta Set Extension
+
+SRDF/A holds cycle data in **cache**. **Delta Set Extension (DSE)** can move some of it to
+pool storage. DSE helps with short problems, but **doesn't fix a link that's always too
+slow**. Don't follow old SRDF/A journal advice. Dell's guide doesn't mention an SRDF/A
+journal.
+
+## Resync
+
+While a resync is running, **R2 might not be consistent**. Dell recommends protecting a
+consistent copy of R2 first. If R1 fails during the resync, that copy may be your **only
+good one**. Follow the [SRDF safety steps](../operations/procedures.md#before-any-srdf-change).
 
 ---
 

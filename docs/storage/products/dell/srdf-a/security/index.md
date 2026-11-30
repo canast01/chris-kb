@@ -2,14 +2,14 @@
 tags:
   - dell
   - security
-description: "SRDF/A security controls — management access restrictions, SRDF encryption, and Unisphere for PowerMax hardening."
+description: "How to protect SRDF/A access, accounts, encryption and management systems."
 ---
 # SRDF/A — Security
 
 <div class="kb-summary">
-SRDF/A security controls — management access restrictions, SRDF encryption, and Unisphere for PowerMax hardening.
+How to protect SRDF/A access, accounts, encryption and management systems.
 
-*Applies to: SRDF/A*
+*Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
 
 <div class="kb-grid kb-grid-3">
@@ -21,17 +21,17 @@ SRDF/A security controls — management access restrictions, SRDF encryption, an
 
 <a class="kb-card" href="access-control/">
   <strong>Access Control</strong>
-  <span>RBAC roles, scope restrictions, and preventing accidental resync.</span>
+  <span>Separate viewing from changes, and protect emergency access.</span>
 </a>
 
 <a class="kb-card" href="encryption/">
   <strong>Encryption</strong>
-  <span>SRDF/E in-flight encryption with AES-256 and verification commands.</span>
+  <span>Check the whole path, keys and certificates.</span>
 </a>
 
 <a class="kb-card" href="hardening/">
   <strong>Hardening</strong>
-  <span>Network port requirements, firewall rules, audit logging, and SIEM integration.</span>
+  <span>Protect management systems and watch for risky changes.</span>
 </a>
 
 </div>

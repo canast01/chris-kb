@@ -4,31 +4,31 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Diagnosing SRDF/A cycle failures, delta set overflow, link errors, and async RPO violations."
+description: "How to protect every SRDF/A copy while you find a problem and get help."
 ---
 # SRDF/A — Troubleshooting
 
 <div class="kb-summary">
-Diagnosing SRDF/A cycle failures, delta set overflow, link errors, and async RPO violations.
+How to protect every SRDF/A copy while you find a problem and get help.
 
-*Applies to: SRDF/A*
+*Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="common-issues/">
   <strong>Common Issues</strong>
-  <span>Link down, cycle time growth, suspended groups, capacity mismatches, and invalid pair state.</span>
+  <span>What to check when SRDF/A is behind, suspended or split.</span>
 </a>
 
 <a class="kb-card" href="diagnostics/">
   <strong>Diagnostics</strong>
-  <span>On-call triage steps, lag alert response, and diagnostic command reference.</span>
+  <span>Collect evidence without changing replication.</span>
 </a>
 
 <a class="kb-card" href="escalation/">
   <strong>Escalation</strong>
-  <span>Opening Dell support cases, required diagnostics, and SLA tiers.</span>
+  <span>Contact Dell, and know what not to change.</span>
 </a>
 
 </div>

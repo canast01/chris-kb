@@ -2,67 +2,70 @@
 tags:
   - architecture
   - dell
+description: "How to plan SRDF/A for busy times, outages, consistency and safe recovery."
 ---
 # SRDF/A — Design Standards
 
-*Applies to: Dell EMC Storage*
-![SRDF/A — Design Standards](../../../../../assets/storage-dell-srdf-a-architecture-design-standards.svg)
+<div class="kb-summary">
+How to plan SRDF/A for busy times, outages, consistency and safe recovery.
 
-```bash
-symrdf -g <rdfg> query -v | grep "Minimum Cycle Time"
-```
+*Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
+</div>
 
-
-```text title="Expected output"
-Minimum Cycle Time (ms): 3
-Minimum Cycle Time (ms): 3
-Minimum Cycle Time (ms): 3
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `symrdf: Command not found` | Ensure the EMC Solutions Enabler package is installed and the symcli binaries are in your PATH. |
-    | `Error: RDF group <rdfg> not found` | Replace `<rdfg>` with a valid RDF group name; verify with `symrdf list`. |
-```bash
-symrdf -g <rdfg> query -v | grep "MBs Written"
-```
-
-```text title="Expected output"
-MBs Written:                                    1048576
-MBs Written:                                    2097152
-MBs Written:                                    524288
-MBs Written:                                    3145728
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `symrdf: Command not found` | Ensure the EMC Solutions Enabler package is installed and the symrdf binary is in your PATH, or use the full path `/opt/emc/SYMCLI/bin/symrdf`. |
-    | `SYMAPI Error: Could not connect to the Symmetrix` | Verify the Symmetrix array is reachable, check network connectivity to the array, and confirm the SYMAPI server is running with `symcfg list`. |
-    | `Error: Invalid RDF group <rdfg>` | Replace `<rdfg>` with a valid RDF group number (e.g., `0`, `1`) and verify it exists with `symrdf list`. |
-```bash
-symdev show -sid <target_SID> <dev_id> | grep -E "Size|Track"
-```
 ```d2
-direction: right
+direction: down
 
-measureWrite: "Measure Peak Write Rate\nsymrdf -g rdfg query -v | grep MBs Written" {shape: rectangle}
-calcBW: "Calculate Required Bandwidth\npeak_rate x 1.20 headroom" {shape: rectangle}
-checkLink: "Compare Against Current\nSRDF Link Capacity" {shape: rectangle}
-sufficient: "sufficient" {shape: rectangle}
-ok: "OK — proceed with\ncurrent link provisioning" {shape: rectangle}
-upgrade: "Engage Network Team\nIncrease WAN Capacity\nor adjust cycle time" {shape: rectangle}
-monitorCycle: "Monitor Cycle Completion Rate\nfor 30 days after change" {shape: rectangle}
+s1: "Check both arrays" {shape: rectangle}
+s2: "Find the copy with the right data" {shape: rectangle}
+s3: "Check which hosts can write" {shape: rectangle}
+s4: "Get approval before a change" {shape: rectangle}
+s5: "Check every pair and the app" {shape: rectangle}
 
-measureWrite -> calcBW
-calcBW -> checkLink
-checkLink -> sufficient
-sufficient -> ok
-sufficient -> upgrade
-ok -> monitorCycle
-upgrade -> monitorCycle
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
 ```
+
+## Before you begin
+
+SRDF details come from Dell's **Solutions Enabler 10.4 SRDF CLI guide (April 2026)**. Get the
+guides for your version from the [PowerMax Info Hub](https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos). The rest is general safety
+advice. Nothing here was run on real arrays. **SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.**
+
+## Agree the Targets
+
+1. Ask each app owner how much data they can afford to lose, and how long the app can be
+   down. **Don't promise that the cycle time is the most you could lose.**
+2. List **every device** each app uses, including logs and other systems it needs. Protect
+   them together.
+3. Agree who decides which copy is right, and who can approve a failover.
+
+## Plan the Link and Cache
+
+- Measure writes over time, **including the busiest periods**. Don't use fixed bandwidth
+  formulas or lag limits from old pages.
+- Plan for a slow or failed link, catching up, a resync, and growth. Test it with Dell's
+  sizing tools.
+- Choose cycle, priority, pacing, cache, DSE and pool settings with Dell's guide. **Changing
+  one can affect other groups or host performance.**
+- Watch R1, R2, the links, cache, and DSE pools. Set alerts that leave time to act.
+
+## Plan Recovery
+
+1. Keep a separate, protected backup. **Replication can copy deleted or damaged data.**
+2. Plan how you'll protect a **consistent R2 copy before a resync**. Make sure there's space,
+   and that people know what it's for.
+3. Plan how to **block one site** when you can't reach it.
+4. Write down every pair, role, host and copy direction. Roles can change after a swap.
+5. Practice away from production, then use an approved test plan. **Don't use a real
+   failover as a test.**
+
+## Use Clear Names
+
+Include the site, app and group in names. **A name doesn't prove which copy is right**, so
+always check the array IDs, devices, roles and hosts.
 
 ---
 
@@ -71,3 +74,10 @@ upgrade -> monitorCycle
 - [Srdf A — How It Works](../how-it-works/)
 - [Srdf A — Integrations](../integrations/)
 - [Srdf A — Deploy](../../deploy/)
+
+## Verify
+
+- **Every pair** was checked on both arrays, and no check failed or left anything out
+- Each host can only write to the right copy
+- Invalid tracks were checked on **both sides**
+- The app owners have checked their data

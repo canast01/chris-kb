@@ -7372,7 +7372,18 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     Configuration Guide), REST API content (needs its guide), Gen 3 models, exam pages
     (Phase C: thin clones, quotas, NDMP, vMotion) and the 4.3.0.0 known issues.
 - [ ] storage/products/dell/recoverpoint
-- [ ] storage/products/dell/srdf-a
+- [x] storage/products/dell/srdf-a
+  - B1 (2026-11-30): read and replaced all 27 pages using the Solutions Enabler 10.4 SRDF
+    Family CLI guide (April 2026, Rev. 01, the user's PDF; the parts used) and general
+    safety advice. Dell pages were NOT fetched. Shipped in four parts (c7f4f84563,
+    3ba49ec853, 06fd204c86 and this commit). Worst problems: a dd zero-write to R2 after a
+    failover; restore then establish with -noprompt in one block; forced actions; four
+    scripts that passed with no connection, one of which also passed when every pair was
+    Inconsistent; commands not in the guide; Consistent treated as proof; partial
+    failover; no R2 protection before a resync; and journal advice. One read-only query
+    check was tested with a fake symrdf. **Nothing was run on real arrays.** Follow-up:
+    link ports, encryption and role details (need the array and security guides),
+    TimeFinder steps (with powermax), verify result rules, and other SRDF setups.
 - [ ] storage/products/dell/srdf-s
 - [ ] storage/products/dell/unity
 - [ ] storage/products/dell/vplex

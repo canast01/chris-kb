@@ -1,21 +1,21 @@
 ---
 tags:
   - dell
-description: "Dell PowerMax SRDF/A asynchronous replication — delta set cycle model buffers host writes and transmits to the R2 target on ~30-second cycles; RPO equals..."
+description: "How to design, set up, check and recover SRDF/A without overwriting the right copy."
 ---
 # SRDF/A
 
 <div class="kb-summary">
-Dell PowerMax SRDF/A asynchronous replication — delta set cycle model buffers host writes and transmits to the R2 target on ~30-second cycles; RPO equals the last completed cycle.
+How to design, set up, check and recover SRDF/A without overwriting the right copy.
 
-*Applies to: SRDF/A*
+*Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="architecture/">
   <strong>Architecture</strong>
-  <span>Delta set mechanics, dual-site topology, pair states, SYMCLI commands, and bandwidth sizing.</span>
+  <span>How SRDF/A works, and how to plan for outages.</span>
 </a>
 
 <a class="kb-card" href="deploy/">
@@ -25,7 +25,7 @@ Dell PowerMax SRDF/A asynchronous replication — delta set cycle model buffers 
 
 <a class="kb-card" href="operations/">
   <strong>Operations</strong>
-  <span>CLI reference, health checks, procedures, lifecycle, and scripts.</span>
+  <span>Safety steps, health checks and recovery.</span>
 </a>
 
 <a class="kb-card" href="security/">

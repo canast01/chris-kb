@@ -1,32 +1,32 @@
 ---
 tags:
   - dell
-description: "Version history and release notes for Dell SRDF/A."
+description: "Where to find the right release notes for your SRDF/A setup."
 ---
 # Dell SRDF/A — Release Notes
 
-*Applies to: Dell EMC Storage*
+*Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
 
 <div class="kb-summary">
-Version history and release notes for Dell SRDF/A.
+Where to find the right release notes for your SRDF/A setup.
 </div>
 
 ![Release Notes](../../../../assets/srdf-a-release-notes.svg)
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+SRDF/A is part of PowerMax and Solutions Enabler. **Don't rely on separate SRDF/A versions
+from old pages.** Their dates and features weren't verified, so they've been removed.
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 10.1 | 2024-Q3 | SRDF/A 10.1 — PowerMax 350F support | Not yet verified |
-| 10.0 | 2023-Q3 | SRDF/A 10.0 — cycle time tuning improvements | Not yet verified |
-| 9.2 | 2022-Q3 | SRDF/A 9.2 — consistency group scale | Not yet verified |
-| 9.1 | 2021-Q4 | SRDF/A 9.1 — adaptive copy enhancements | Not yet verified |
-| 9.0 | 2021-Q1 | SRDF/A 9.0 — write pacing algorithm update | Not yet verified |
+Check the release notes for each of these in Dell's [PowerMax Info Hub](https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos):
+
+1. The PowerMax model and PowerMaxOS version at **both sites**
+2. Solutions Enabler and Unisphere on every management system
+3. Your hosts, recovery tools and SRDF setup
+
+These pages use the **Solutions Enabler 10.4 SRDF CLI guide (April 2026)**. That doesn't mean
+10.4 is the right version for you. **Make sure the whole setup works together** before an
+upgrade.
 
 ## Key Terminology
 

@@ -2,143 +2,79 @@
 tags:
   - dell
   - operations
+description: "How to protect SRDF/A data before a resync, and recover without overwriting the right copy."
 ---
 # SRDF/A — Backup & Restore
 
-!!! danger "Don't use SRDF commands from this page"
-    **This page still needs a full safety review.** Commands in its text or tables could
-    overwrite the newest data. Follow the [SRDF safety steps](procedures.md#before-any-srdf-change) and Dell's guide for
-    your version.
+<div class="kb-summary">
+How to protect SRDF/A data before a resync, and recover without overwriting the right copy.
 
-*Applies to: Dell EMC Storage*
-![SRDF/A — Backup & Restore](../../../../../assets/storage-dell-srdf-a-operations-backup-restore.svg)
-
-```bash
-# Set the Symmetrix/VMAX SID (array serial number)
-export SYMCLI_SID=000123456789
-
-# Or use -sid flag on each command
-symrdf -sid 000123456789 query -g <rdf_group>
-```
-
-
-```text title="Expected output"
-Symmetrix ID: 000123456789
-Symmetrix Model: VMAX 450F
-Local Director: 4e
-Remote Director: 5e
-RDF Group: 001
-RDF Mode: Synchronous
-Link Status: Ready
-Pair State: Synchronized
-SRDF/A Status: Active
-Last Sync Time: 2024-01-15 14:32:18
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMCLI_SID not set or invalid` | Export the correct Symmetrix SID with `export SYMCLI_SID=000123456789` before running symrdf commands. |
-    | `RDF group <rdf_group> not found` | Verify the RDF group number exists on the array by running `symrdf -sid 000123456789 list` to display all configured groups. |
-    | `Cannot connect to Symmetrix 000123456789` | Ensure the Solutions Enabler daemon is running with `sudo /opt/emc/SYMCLI/bin/stordaemon start` and the array is reachable. |
-
-!!! danger "SRDF command removed"
-    It could overwrite the newest data, let both sites write, or stop replication. **Use the
-    [SRDF safety steps](procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
-
-!!! danger "SRDF command removed"
-    It could overwrite the newest data, let both sites write, or stop replication. **Use the
-    [SRDF safety steps](procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
-
-!!! danger "SRDF command removed"
-    It could overwrite the newest data, let both sites write, or stop replication. **Use the
-    [SRDF safety steps](procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
+*Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
+</div>
 
 ```d2
 direction: down
 
-s1: "Stop and check both arrays" {shape: rectangle}
-s2: "Find the copy with the right data" {shape: rectangle}
-s3: "Block writes to the other copy" {shape: rectangle}
-s4: "Check the copy direction" {shape: rectangle}
-s5: "Get approval and expert help" {shape: rectangle}
+s1: "Find the copy with the right data" {shape: rectangle}
+s2: "Protect a consistent R2 copy" {shape: rectangle}
+s3: "Check every device and its time" {shape: rectangle}
+s4: "Get approval before a resync" {shape: rectangle}
+s5: "Keep the copy until the app is checked" {shape: rectangle}
 
 s1 -> s2
 s2 -> s3
 s3 -> s4
 s4 -> s5
 ```
-```bash
-# Detailed query — shows RPO, link state, device state
-symrdf query -g PROD_RDF_GROUP -detail
 
-# Check RDF group information
-symrdf list -rdfg <rdfg_number> -detail
-
-# Verify RDF director status on the array
-symcfg list -rdfg all
-
-# Check RPO for async groups
-symrdf -g PROD_RDF_GROUP verify -consistent
-
-# Alert if RPO exceeds threshold
-symrdf -g PROD_RDF_GROUP query | grep -E "RPO|Mode"
-```
-
-
-```text title="Expected output"
-Symmetrix ID: 000123456789012
-RDF Group Number: 1
-RDF Mode: Asynchronous
-Link State: Ready
-Device State: Synchronized
-RPO (minutes): 2.5
-Pair State: Synchronized
-SRDF/A Consistency Group: PROD_RDF_GROUP
-Remote Symmetrix ID: 000987654321098
-
-Symmetrix ID: 000123456789012
-RDF Group: 1
-RDF Mode: Asynchronous
-Local Director: 4e
-Remote Director: 4e
-Link State: Ready
-Capacity (GB): 2048.5
-
-RDF Group: 1, Link State: Ready, Device State: Synchronized
-RDF Group: 2, Link State: Ready, Device State: Synchronized
-
-Consistency Check Completed Successfully
-Devices Verified: 45
-Inconsistent Devices: 0
-Last Verification: 2024-01-15 14:32:18
-
-RPO: 2.5 minutes
-Mode: Asynchronous
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `symrdf: Command not found` | Ensure the EMC Solutions Enabler package is installed and the PATH includes the Symmetrix CLI bin directory. |
-    | `PROD_RDF_GROUP: Invalid RDF group name` | Verify the RDF group name exists by running `symrdf list` and use the correct group identifier. |
-    | `Error: Array not responding` | Check network connectivity to the Symmetrix array and confirm the SYMCLI_CONNECT environment variable is set correctly. |
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+SRDF details come from Dell's **Solutions Enabler 10.4 SRDF CLI guide (April 2026)**. Get the
+guides for your version from the [PowerMax Info Hub](https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos). The rest is general safety
+advice. Nothing here was run on real arrays. **SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.**
 
----
+!!! danger "SRDF/A doesn't replace a backup"
+    It can copy deleted, damaged or encrypted data to R2. Keep a separate, protected backup,
+    and test restoring the **whole app**.
 
----
+## Protect R2 Before a Resync
 
-## Verify
+While a resync is running, **R2 might not be consistent**. Dell recommends protecting a
+consistent copy of R2 first.
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+1. With the app owner and Dell Support, check that R2 has **usable data**. Record how old
+   it is.
+2. Choose a supported method that protects **every device the app uses together**. Check
+   that it has enough space and won't affect SRDF.
+3. Check the source, target and copy direction. **Never use a target that has data you
+   need.**
+4. Get approval, then follow the guide for your version. Check that **every device** worked,
+   and that all the copies are from the same point in time.
+5. Keep the copy from being changed, expiring or being deleted. Don't use it up with a test.
+   Test a separate copy of it if you can.
+6. Don't start the resync until the owners have accepted the copy. Keep it until the
+   **resync is complete and the app has been checked**.
+
+Creating a copy **doesn't prove** that the app can be recovered.
+
+## Recover Data
+
+1. Protect **every copy**, and stop automatic cleanup safely.
+2. Find out which copy is right, how old it is, and what could be lost. If it might be an
+   attack, involve your security team.
+3. Restore to a separate place if you can, **away from production**. Then check the whole
+   app.
+4. If you need an SRDF action, follow the [SRDF safety
+   steps](procedures.md#before-any-srdf-change). There are **no restore commands to copy
+   here**.
+5. Before users return, check the data, hosts, replication and protection.
+
+## Keep Recovery Records
+
+Keep a protected record of every array, group, pair, role, device, host, setting and owner.
+Make sure people can get it if either site is down. **It's not a data backup**, and it
+doesn't prove which copy is right today.
 
 ---
 
@@ -147,3 +83,10 @@ Mode: Asynchronous
 - [Srdf A — Procedures](../procedures/)
 - [Srdf A — Health Checks](../health-checks/)
 - [Srdf A — Common Issues](../../troubleshooting/common-issues/)
+
+## Verify
+
+- **Every pair** was checked on both arrays, and no check failed or left anything out
+- Each host can only write to the right copy
+- Invalid tracks were checked on **both sides**
+- The app owners have checked their data

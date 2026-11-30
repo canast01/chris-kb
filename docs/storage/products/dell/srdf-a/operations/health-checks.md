@@ -2,127 +2,111 @@
 tags:
   - dell
   - operations
+description: "Read-only SRDF/A checks that help you find failed queries, missing pairs and hidden risks."
 ---
 # SRDF/A — Health Checks
 
-*Applies to: Dell EMC Storage*
+<div class="kb-summary">
+Read-only SRDF/A checks that help you find failed queries, missing pairs and hidden risks.
 
-```bash
-# Show cycle state and lag for all devices in group 20
-symrdf -g 20 -type A query -detail
+*Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
+</div>
 
-# Quick summary — look for Consistent state on all devices
-symrdf -g 20 -type A query
+```d2
+direction: down
 
-# Check lag value specifically
-symrdf -g 20 -type A query -detail | grep -E "Lag|Cycle Age"
+s1: "Query both sites" {shape: rectangle}
+s2: "Compare every pair" {shape: rectangle}
+s3: "Check invalid tracks on both sides" {shape: rectangle}
+s4: "Check hosts, links and recovery copies" {shape: rectangle}
+s5: "Record and assign each problem" {shape: rectangle}
 
-# Compare lag against SLA threshold (example: alert if > 60 seconds)
-LAG=$(symrdf -g 20 -type A query -detail | grep "Lag" | awk '{print $NF}')
-echo "Current lag: ${LAG} seconds"
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
 ```
 
-
-```text title="Expected output"
-Symmetrix ID: 000123456789012
-Group Number: 20
-SRDF/A Pair Information
-===============================================
-Dev  Sym ID         State           Lag(ms)  Cycle Age(s)
----  -------        -----           -------  -----------
-000  000123456789   Consistent      45       120
-001  000123456789   Consistent      42       120
-002  000123456789   Consistent      48       120
-003  000123456789   Consistent      46       120
-...
-
-Current lag: 48 seconds
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `symrdf: Command not found` | Ensure the Symmetrix management tools are installed and the PATH includes the bin directory (typically `/opt/emc/SYMCLI/bin`). |
-    | `SRDF group 20 not found` | Verify the group number exists with `symrdf list` and confirm the local Symmetrix is the source array for that group. |
-    | `Lag: N/A` | The SRDF pair may be in a non-replicating state (Paused, Failed, or Idle); check full state with `symrdf -g 20 -type A query -detail` and resume replication if needed. |
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+SRDF details come from Dell's **Solutions Enabler 10.4 SRDF CLI guide (April 2026)**. Get the
+guides for your version from the [PowerMax Info Hub](https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos). The rest is general safety
+advice. Nothing here was run on real arrays. **SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.**
 
----
+!!! danger "No errors doesn't mean healthy"
+    A query can fail, leave pairs out, or report just one good pair. **Read every pair on
+    both arrays.** If you can't check one side, its state is unknown.
 
 ## Run This Routine
 
-1. **SRDF group state:** `symrdf -g <group> query` — all pairs should show RDF State: Synchronized or Consistent
-2. **Cycle time:** `symrdf -g <group> query -detail | grep -i cycle` — verify within RPO target
-3. **Delta sets:** `symrdf -g <group> dset show` — check no delta set is accumulating unexpectedly
-4. **Link health:** `symrdf -g <group> verifylink` — verify physical paths are all healthy
-5. **DSE (Dynamic Synchronization Enabler) status:** `symrdf -g <group> dse query` — check DSE mode active if configured
-6. **WAN latency impact:** `symrdf -g <group> perf` — check cycle time trend vs WAN latency
-7. **SRDF director health:** `symmaskdb -sid <array-sid> list -dir` — all RDF directors should show Status: Online
-8. **Emulation (if synchronous fallback configured):** `symrdf -g <group> query | grep -i mode` — note current mode
-9. **Consistency protection:** `symrdf -g <group> query | grep -i protect` — verify consistency protection active
-10. **Open replication tracks:** `symrdf -g <group> query | grep -i tracks` — should approach 0 for healthy async
+1. Check the array IDs, SRDF group, device group and setup on **both sides**.
+2. Run the query below at each site. **If it says `CHECK FAILED`, find out why.** Don't
+   change replication to fix the check.
+3. Compare **every pair** with your approved list. Check its role, mode, state and links,
+   and investigate any missing or extra pair.
+4. Check the tracks that haven't reached R2 and the invalid tracks on **both sides**. Use
+   the guide for your version. `Consistent` **isn't enough on its own**.
+5. Check whether consistency protection is on, and covers **every device the app uses**.
+   Don't turn it on or off during a check.
+6. Check the cycles, links, cache, DSE and its pool against your normal levels. **Don't use
+   lag limits from old pages.**
+7. Check which hosts can write to each copy, and all their storage paths.
+8. Check that R2 can be protected before a resync. Make sure there's a recent, tested backup
+   on another system.
+9. Check that alerts are sent for **failed queries, missing pairs and old data**. Record
+   each problem, who owns it, and when it's due.
+
+## Query an SRDF/A Group
 
 ```bash
-# Full health check — save output with timestamp
-symrdf -g 20 -type A query -detail > /tmp/srdf_a_health_$(date +%Y%m%d_%H%M%S).txt
-
-# Check for any non-Consistent devices
-symrdf -g 20 -type A query | grep -iv "consistent\|transmitting\|await"
-
-# Check cycle completion statistics across all type-A groups
-for rdfg in 20 21 22; do
-  echo "=== RDFG ${rdfg} ===" 
-  symrdf -g ${rdfg} -type A query | tail -5
-done
-```
-```d2
-direction: right
-
-startCheck: "Daily Health Check Start" {shape: rectangle}
-checkPairState: "Check Pair States\nsymrdf -g 20 -type A query" {shape: rectangle}
-allConsistent: "allConsistent" {shape: rectangle}
-checkLag: "Check Lag Value\nsymrdf -g 20 -type A query -detail | grep Lag" {shape: rectangle}
-investigatePair: "Investigate Pair State\nCheck for link/network issues" {shape: rectangle}
-escalate: "Escalate to Storage / Network Team" {shape: rectangle}
-lagOk: "lagOk" {shape: rectangle}
-checkDSE: "Check DSE Utilization\nsymstat -rdf -g 20 | grep DSE" {shape: rectangle}
-investigateLag: "Investigate Lag Growth\nCheck write rate and link utilization" {shape: rectangle}
-dseOk: "dseOk" {shape: rectangle}
-checkLink: "Check RDF Link\nsymcfg list -rdfg 20 -detail" {shape: rectangle}
-investigateDSE: "Investigate DSE\nCheck for write burst or undersized DSE device" {shape: rectangle}
-linkOnline: "linkOnline" {shape: rectangle}
-allHealthy: "All Checks Passed\nDocument in log" {shape: rectangle}
-
-startCheck -> checkPairState
-checkPairState -> allConsistent
-allConsistent -> checkLag
-allConsistent -> investigatePair
-investigatePair -> escalate
-checkLag -> lagOk
-lagOk -> checkDSE
-lagOk -> investigateLag
-investigateLag -> escalate
-checkDSE -> dseOk
-dseOk -> checkLink
-dseOk -> investigateDSE
-investigateDSE -> escalate
-checkLink -> linkOnline
-linkOnline -> allHealthy
-linkOnline -> escalate
+# Read-only. Use the approved device group name, and run this at each site.
+group="REPLACE_WITH_APPROVED_GROUP"
+if [ "$group" = "REPLACE_WITH_APPROVED_GROUP" ]; then
+  echo "CHECK FAILED: set the approved group name first"
+elif ! result=$(symrdf -g "$group" query -rdfa); then
+  echo "CHECK FAILED: the query didn't work. This side's state is unknown."
+elif [ -z "$result" ]; then
+  echo "CHECK FAILED: the query returned nothing. This side's state is unknown."
+else
+  printf '%s\n' "$result"
+  echo "Query worked. Read every pair and compare it with the approved list."
+  echo "This doesn't prove that a change or failover is safe."
+fi
 ```
 
----
+```text title="Expected output"
+Example of the last lines. Your pair details appear above them:
+Query worked. Read every pair and compare it with the approved list.
+This doesn't prove that a change or failover is safe.
+```
 
-## Verify
+| Result | What to do |
+|---|---|
+| `Query worked` | **Read every pair.** This isn't a health result |
+| `CHECK FAILED` | Find out why. **That side's state is unknown** |
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+This query only covers one device group. **Check that it includes every pair**, then check
+any other groups. If you use another type of group, get its read-only query from Dell's
+guide. The script's logic was tested with a fake `symrdf` command, **not on real arrays**.
+
+## Understand `verify`
+
+| Check | What Dell's guide says |
+|---|---|
+| `verify -synchronized` for a device group | Checks whether **any** device is synchronized |
+| `verify -consistent` | Can miss changes R1 still needs from R2 |
+| `verify -consistent -noinvalids` | Also checks for invalid tracks on R1 and R2 |
+
+Use the full command and its result rules from Dell's guide. **Don't use one result as proof
+for every pair**, or as approval for a change.
+
+## If You Find a Problem
+
+Save the results from both arrays, if you can reach them. Protect every copy, then contact
+the incident lead and Dell Support. **Don't resume, resync, split, swap, fail over or fail
+back to see if it helps.** Use the [SRDF safety
+steps](procedures.md#before-any-srdf-change).
 
 ---
 
@@ -131,3 +115,10 @@ linkOnline -> escalate
 - [Srdf A — Procedures](../procedures/)
 - [Srdf A — CLI Reference](../cli-reference/)
 - [Srdf A — Common Issues](../../troubleshooting/common-issues/)
+
+## Verify
+
+- **Every pair** was checked on both arrays, and no check failed or left anything out
+- Each host can only write to the right copy
+- Invalid tracks were checked on **both sides**
+- The app owners have checked their data

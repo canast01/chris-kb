@@ -8,76 +8,74 @@ tags:
   - firewall
   - ports
   - replication
-description: "Firewall port reference for Dell SRDF/A (Symmetrix Remote Data Facility / Asynchronous). SRDF replicates data between PowerMax/VMAX arrays. FC-based SRDF..."
+description: "How to plan and check SRDF/A networks without relying on unchecked port lists."
 ---
 # Dell SRDF/A — Ports and Network Requirements
 
 <div class="kb-summary">
-Firewall port reference for Dell SRDF/A (Symmetrix Remote Data Facility / Asynchronous). SRDF replicates data between PowerMax/VMAX arrays. FC-based SRDF uses the FC fabric (no IP ports). IP-based SRDF/A uses iSCSI or GigE ports on the array.
+How to plan and check SRDF/A networks without relying on unchecked port lists.
 
-*Applies to: PowerMax SRDF/A with GigE / iSCSI links*
+*Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
-![Dell SRDF/A — Ports and Network Requirements](../../../../../assets/storage-dell-srdf-a-architecture-ports.svg)
 
-## SRDF Data Path — FC (No IP Rules Needed)
+```d2
+direction: down
 
-When SRDF uses Fibre Channel ISL links between arrays (most common), no IP firewall rules are required. FC traffic flows through the FC fabric zoning.
+s1: "Find your exact hardware and version" {shape: rectangle}
+s2: "Get the official port list" {shape: rectangle}
+s3: "Check every source and target" {shape: rectangle}
+s4: "Check both arrays before a change" {shape: rectangle}
+s5: "Check every path and pair" {shape: rectangle}
 
-## SRDF Data Path — IP (GigE / iSCSI Links)
-
-For SRDF/A configured over IP links between PowerMax arrays:
-
-| Port | Protocol | Between | Purpose |
-|---|---|---|---|
-| 3260 | TCP | Source PowerMax GigE port ↔ Target PowerMax GigE port | SRDF/A asynchronous replication over iSCSI/IP |
-
-The specific port may vary depending on the GigE director configuration on the array — confirm with `symcfg list -rdfg all` output.
-
-## Unisphere Management
-
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 8443 | TCP | Admin workstations | Unisphere for PowerMax — SRDF configuration and monitoring |
-
-## Firewall Zone Summary
-
-| From | To | Ports | Notes |
-|---|---|---|---|
-| PowerMax GigE port (source) | PowerMax GigE port (target) | 3260 | IP-based SRDF only; FC-based needs no IP rules |
-| Admin clients | PowerMax mgmt | 8443 | SRDF group management |
-
-## Verify
-
-```bash
-# From admin workstation — test Unisphere
-curl -sk -o /dev/null -w "%{http_code}" https://<powermax-ip>:8443/univmax/restapi/version
-
-# Check SRDF group replication status via symcli
-symrdf -g <rdfg-number> query
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
 ```
 
+## Before you begin
 
-```text title="Expected output"
-200
-Symmetrix ID: 000296802151
-RDF Group Number: 4
-Local Director: 4e
-Remote Director: 5e
-SRDF Mode: Synchronous
-RDF Link Status: Ready
-Local RA Port: 4e.0
-Remote RA Port: 5e.0
-Replication Status: Synchronized
-Write Pending (tracks): 0
-```
+SRDF details come from Dell's **Solutions Enabler 10.4 SRDF CLI guide (April 2026)**. Get the
+guides for your version from the [PowerMax Info Hub](https://www.dell.com/support/kbdoc/en-us/000189115/powermax-info-hub-product-documentation-videos). The rest is general safety
+advice. Nothing here was run on real arrays. **SRDF/Metro, Star, Smart DR, cascaded and
+concurrent setups can work differently.**
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or import the PowerMax certificate into your system's CA bundle. |
-    | `symcli error: (0x00000001) SYMAPI_C_PROC_FAILURE - Could not connect to the Symmetrix` | Verify the Symmetrix ID is correct, the SYMAPI daemon is running on the admin workstation, and network connectivity exists to the PowerMax management interface. |
+!!! warning "Don't use port numbers from old pages"
+    They weren't checked for your setup, and the old test turned off certificate checks.
+    Find out what uses a rule **before you remove it**.
+
+## Plan Each Connection
+
+| Connection | What to check |
+|---|---|
+| **SRDF over Fibre Channel** | Director ports, zoning and **every path**. Any link that uses IP between the sites also needs network checks |
+| **SRDF over IP** | Source, target, direction, packet size, loss, bandwidth and firewall rules, using the guide for your hardware |
+| **Management** | Each approved Solutions Enabler or Unisphere system, and the array it connects to |
+| **Other systems** | DNS, time, logs, alerts and sign-in, if you use them |
+
+Get the official ports from the guides for your **exact hardware and version**. If one isn't
+clear, ask Dell Support. Don't assume that a link is encrypted just because it's private.
+
+## Change a Network Safely
+
+1. Check both arrays, **every pair**, and the copy with the right data. Follow the [SRDF
+   safety steps](../operations/procedures.md#before-any-srdf-change).
+2. Find out what else uses the same links. Plan for lost paths, and for what happens when
+   they come back.
+3. Save the current settings. Get approval at both sites, and agree when you'll stop.
+4. Change one thing at a time. If anything unexpected happens, **stop**. Don't resume or
+   resync replication to see if it helps.
+
+---
+
 ## See also
 
 - [Dell SRDF/A — Architecture](../how-it-works/)
 - [Dell SRDF/S — Ports](../../srdf-s/architecture/ports.md)
 - [Dell PowerMax — Ports](../../powermax/architecture/ports.md)
+
+## Verify
+
+- Every planned path works **in the right direction**, and other systems can't connect
+- **Every pair** was checked on both arrays. An open port doesn't prove replication works
+- Alerts are sent for failed paths and missing data
