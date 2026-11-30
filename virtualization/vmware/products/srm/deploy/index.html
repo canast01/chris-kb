@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRM — Deploy", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/srm/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "End-to-end deployment guide for VMware Site Recovery Manager DR orchestration. Phases 1–2 establish prerequisites and deploy SRM at both the protected and...", "dateModified": "2026-07-13", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRM — Deploy", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/srm/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "End-to-end deployment guide for VMware Site Recovery Manager DR orchestration. Phases 1–2 establish prerequisites and deploy SRM at both the protected and...", "dateModified": "2026-11-30", "datePublished": "2026-06-03"}</script>
   
 
   
@@ -9140,36 +9140,21 @@ End-to-end deployment guide for VMware Site Recovery Manager DR orchestration. P
 <a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a>      Prompt: "Verify application health before continuing"
 </code></pre></div>
 <h3 id="run-test-failover">Run Test Failover<a class="headerlink" href="#run-test-failover" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Site Recovery → Recovery Plans → RP-AppTier-Failover → Test
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>  Confirm: production VMs remain running during test
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>  SRM creates snapshot of replicated datastores at recovery site
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>  VMs power on in isolated bubble network (PG-DR-Test-Bubble)
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>  IP customisation applies recovery-site IPs
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>  Record start time → measure per-priority-group boot time
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c"># Monitor test via PowerCLI</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="nv">$srm</span> <span class="p">=</span> <span class="nb">Connect-SrmServer</span> <span class="n">-SrmServerAddress</span> <span class="n">srm-protected</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">local</span>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="nv">$plan</span> <span class="p">=</span> <span class="nv">$srm</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Recovery</span><span class="p">.</span><span class="n">ListPlans</span><span class="p">()</span> <span class="p">|</span>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>    <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span> <span class="o">-eq</span> <span class="s2">"RP-AppTier-Failover"</span> <span class="p">}</span>
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="nv">$srm</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Recovery</span><span class="p">.</span><span class="n">GetHistory</span><span class="p">(</span><span class="nv">$plan</span><span class="p">.</span><span class="n">MoRef</span><span class="p">)</span> <span class="p">|</span>
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>    <span class="nb">Select-Object</span> <span class="n">StartTime</span><span class="p">,</span> <span class="n">EndTime</span><span class="p">,</span> <span class="n">ResultState</span><span class="p">,</span> <span class="n">Error</span>
-</code></pre></div>
+<p>Follow the <a href="../operations/procedures/#safe-recovery-test">safe test steps</a>. Check <strong>every custom step</strong> first, because it could
+change production during a test. Record the start time and how long each group takes.</p>
 <h3 id="verify-recovery-plan-test-results">Verify Recovery Plan Test Results<a class="headerlink" href="#verify-recovery-plan-test-results" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="c"># Run a pre-check only (no actual power-on) at any time</span>
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="nv">$srm</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Recovery</span><span class="p">.</span><span class="n">Start</span><span class="p">(</span><span class="nv">$plan</span><span class="p">.</span><span class="n">MoRef</span><span class="p">,</span> <span class="s2">"PRECHECK_ONLY"</span><span class="p">)</span>
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="c"># Check plan history for last test outcome</span>
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="nv">$history</span> <span class="p">=</span> <span class="nv">$srm</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Recovery</span><span class="p">.</span><span class="n">GetHistory</span><span class="p">(</span><span class="nv">$plan</span><span class="p">.</span><span class="n">MoRef</span><span class="p">)</span>
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="nv">$history</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">StartTime</span><span class="p">,</span> <span class="n">ResultState</span>
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="c"># Expected: ResultState = Success (or Warning with acceptable warnings)</span>
-</code></pre></div>
-<p>Measure RTO from test records: time from plan start to last VM in Priority 3 booted. Document against agreed RTO target.</p>
+<div class="admonition danger">
+<p class="admonition-title">Don't run the old pre-check</p>
+<p>It tried to <strong>start the recovery plan</strong> with a mode that wasn't verified.</p>
+</div>
+<p>Check every step and warning in the plan's history. Compare the test time with your RTO,
+but remember that a real recovery can take longer.</p>
 <h3 id="test-cleanup">Test Cleanup<a class="headerlink" href="#test-cleanup" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>Site Recovery → Recovery Plans → RP-AppTier-Failover → Cleanup
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>  SRM powers off test VMs
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>  Test snapshots deleted
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>  Placeholder VMs restored to pre-test state
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>  Plan returns to Ready state
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Site Recovery → Recovery Plans → RP-AppTier-Failover → Cleanup
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>  SRM powers off test VMs
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>  Test snapshots deleted
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>  Placeholder VMs restored to pre-test state
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>  Plan returns to Ready state
 </code></pre></div>
 <h3 id="post-deployment-checklist">Post-Deployment Checklist<a class="headerlink" href="#post-deployment-checklist" title="Permanent link">&para;</a></h3>
 <table>
@@ -9212,9 +9197,9 @@ End-to-end deployment guide for VMware Site Recovery Manager DR orchestration. P
 <td>No lag &gt; RPO target</td>
 </tr>
 <tr>
-<td>Recovery plan pre-check</td>
-<td><code>Recovery.Start(plan, "PRECHECK_ONLY")</code></td>
-<td>No critical errors</td>
+<td>Custom steps</td>
+<td>Recovery plan and VM recovery settings</td>
+<td>Every step is safe to run during a test</td>
 </tr>
 <tr>
 <td>Test failover</td>
@@ -9341,7 +9326,7 @@ End-to-end deployment guide for VMware Site Recovery Manager DR orchestration. P
 <ol>
 <li>SRM UI (protected site) → <strong>Configure → Network Mappings → Add Mapping</strong>.</li>
 <li>Map each production port group to the corresponding DR port group at the recovery site.</li>
-<li>Add a <strong>Test Network</strong> mapping: each production port group → isolated bubble network (used during test runs only — prevents test VMs from reaching production).</li>
+<li>Add a <strong>Test Network</strong> mapping: each production port group → isolated bubble network (used during tests; make sure it can't reach production).</li>
 </ol>
 <p><strong>Resource Mappings:</strong></p>
 <ol>
@@ -9385,29 +9370,15 @@ End-to-end deployment guide for VMware Site Recovery Manager DR orchestration. P
 <li><strong>Priority 3:</strong> non-critical workloads</li>
 <li>Within each priority, set per-VM startup delay and IP customisation if performing real failover (not required for test)</li>
 <li>Add custom recovery steps as needed:</li>
-<li>Pre-power-on scripts (e.g., mount NFS exports, update DNS)</li>
-<li>Post-power-on scripts (e.g., notify monitoring, send alert)</li>
+<li>These can change production <strong>even during a test</strong>. Check the <a href="../operations/procedures/#add-custom-steps-to-a-recovery-plan">custom step rules</a> first</li>
 <li>Configure IP property mappings if VMs need different IPs at the recovery site (SRM → <strong>Configure → IP Address Mappings</strong>).</li>
 <li>Click <strong>Finish</strong> → SRM validates the plan.</li>
 <li>Resolve all validation errors before proceeding. Warnings should be reviewed but do not block testing.</li>
 </ol>
 <hr />
 <h2 id="test-the-recovery-plan">Test the Recovery Plan<a class="headerlink" href="#test-the-recovery-plan" title="Permanent link">&para;</a></h2>
-<p>Testing runs recovery in an isolated bubble network and is non-disruptive to production. It is the only way to confirm the plan works.</p>
-<ol>
-<li>SRM UI → <strong>Recovery Plans</strong> → select the plan.</li>
-<li>Click <strong>Test</strong> → confirm the test network mappings are in place → <strong>Next → Finish</strong>.</li>
-<li>Monitor execution in the <strong>Steps</strong> panel:</li>
-<li>Storage: test snapshots created from replicated data</li>
-<li>VMs: powered on at recovery site on isolated test networks</li>
-<li>Custom steps: scripts execute in configured order</li>
-<li>Verify each VM powers on and the OS boots correctly:</li>
-<li>Check vCenter at recovery site → confirm VMs visible in test state</li>
-<li>RDP or SSH into test VMs if accessible from the isolated network to verify application health</li>
-<li>Review the SRM test report: <strong>Recovery Plans → History → view last run</strong> — check for step failures or warnings.</li>
-<li>Click <strong>Cleanup</strong> when testing is complete — SRM powers off test VMs, removes test snapshots, and resets protection group state to <strong>Protected</strong>.</li>
-<li>Document the test result: date, plan name, steps executed, any failures and resolution, tester sign-off.</li>
-</ol>
+<p>Follow the <a href="../operations/procedures/#safe-recovery-test">safe test steps</a>. <strong>A test can still change production</strong> through custom
+steps, so check them all first.</p>
 <p>Regular testing cadence recommendation: full test every 90 days, partial validation monthly.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9444,7 +9415,7 @@ End-to-end deployment guide for VMware Site Recovery Manager DR orchestration. P
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 04:09:01 UTC"><span class="timeago" datetime="2026-11-30T04:09:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 04:09:01 UTC">2026-11-30</span>
   </span>
 
     
