@@ -71,29 +71,8 @@ VMware Horizon is a broker-based VDI and published application delivery platform
    (UAG acts as a Blast/PCoIP proxy — client never directly reaches internal VM)
 ```
 
-```d2
-direction: right
-
-EP: "EP" {shape: rectangle}
-UAG: "UAG" {shape: rectangle}
-CS: "CS" {shape: rectangle}
-AD: "AD" {shape: rectangle}
-VC: "VC" {shape: rectangle}
-ESX: "ESX" {shape: rectangle}
-DVM: "DVM" {shape: rectangle}
-AVM: "AVM" {shape: rectangle}
-
-EP -> UAG
-UAG -> CS
-CS -> AD
-CS -> UAG
-UAG -> EP
-CS -> VC
-VC -> ESX
-ESX -> DVM
-UAG -> DVM
-DVM -> AVM
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 **Ports summary:**
 

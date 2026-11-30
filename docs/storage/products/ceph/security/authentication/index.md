@@ -90,24 +90,8 @@ Key terms:
   auth DB        = MON-maintained key-value store mapping identity names to keys and capabilities
 ```
 
-```d2
-direction: right
-
-A: "Generate new key\nceph auth get-or-create" {shape: rectangle}
-B: "Add entity to MON\nadd new caps if changed" {shape: rectangle}
-C: "Export new keyring\nceph auth export" {shape: rectangle}
-D: "Distribute keyring file\nto client hosts" {shape: rectangle}
-E: "Verify connectivity\nceph --id name -s" {shape: rectangle}
-H: "Revoke old key\nceph auth del old-entity" {shape: rectangle}
-I: "Verify with\nnew key only" {shape: rectangle}
-G: "Old key active\nduring migration" {shape: rectangle}
-
-A -> B
-B -> C
-C -> D
-D -> E
-H -> I
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ## Key Distribution
 

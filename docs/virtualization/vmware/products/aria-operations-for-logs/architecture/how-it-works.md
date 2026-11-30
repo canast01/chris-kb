@@ -44,22 +44,8 @@ Aria Operations for Logs (formerly vRealize Log Insight) collects, indexes, and 
 
 ## Log Pipeline Architecture
 
-```d2
-direction: right
-
-SRC1: "ESXi / vCenter syslog" {shape: rectangle}
-SRC2: "NSX / VMs syslog" {shape: rectangle}
-SRC3: "Linux / Windows agent" {shape: rectangle}
-VRLI: "Aria Operations for Logs\n(Log Intelligence cluster" {shape: rectangle}
-IDX: "Log Index\nhot + warm retention" {shape: rectangle}
-ADMIN: "Operator" {shape: rectangle}
-
-SRC1 -> SRC2
-SRC2 -> SRC3
-SRC3 -> VRLI
-VRLI -> IDX
-ADMIN -> VRLI
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ## See also
 

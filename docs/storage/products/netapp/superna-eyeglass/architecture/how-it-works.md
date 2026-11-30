@@ -43,21 +43,8 @@ Superna Eyeglass is a DR orchestration platform purpose-built for NetApp PowerSc
 
 ## Component Topology
 
-```d2
-direction: right
-
-PS_A: "PowerScale Cluster A\n(production" {shape: rectangle}
-PS_B: "PowerScale Cluster B\n(DR" {shape: rectangle}
-EG: "Superna Eyeglass\nDR Assistant" {shape: rectangle}
-ADMIN: "Admin" {shape: rectangle}
-DNS: "DNS / AD\naccess zone cutover" {shape: rectangle}
-
-PS_A -> PS_B
-EG -> PS_A
-EG -> PS_B
-ADMIN -> EG
-DNS -> EG
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ## Sizing
 

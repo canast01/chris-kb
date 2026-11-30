@@ -72,36 +72,8 @@ Run these checks after any change to confirm the Unity is healthy and host conne
 
 LUN lifecycle management on Dell Unity — create, map, expand, and manage snapshots.
 
-```d2
-direction: right
-
-CHK: "CHK" {shape: rectangle}
-FIX: "Resolve faults\nbefore proceeding" {shape: rectangle}
-POOL: "POOL" {shape: rectangle}
-EXP: "Expand pool\nor free space" {shape: rectangle}
-CREATE: "uemcli /stor/config/lun create\n-name -pool -size" {shape: rectangle}
-MAP: "uemcli /stor/config/lunacl create\n-lun -host" {shape: rectangle}
-FC: "FC" {shape: rectangle}
-ZONE: "Verify FC zone contains\nhost HBA WWN + Unity port WWN" {shape: rectangle}
-IQN: "Verify host IQN registered\nin Unisphere > Hosts" {shape: rectangle}
-HOST: "Rescan HBAs on host\n(multipath -ll" {shape: rectangle}
-SNAP: "Create snapshot schedule\n(optional" {shape: rectangle}
-DONE: "LUN ready for use" {shape: rectangle}
-START: "Create LUN request" {shape: rectangle}
-
-CHK -> FIX
-FIX -> CHK
-POOL -> EXP
-EXP -> POOL
-POOL -> CREATE
-CREATE -> MAP
-FC -> ZONE
-FC -> IQN
-ZONE -> IQN
-IQN -> HOST
-HOST -> SNAP
-SNAP -> DONE
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ### LUN Overview
 

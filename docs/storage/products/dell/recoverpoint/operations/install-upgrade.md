@@ -77,18 +77,8 @@ The array firmware natively splits writes inside the storage controller. No host
 
 Used when hosts access storage through VPLEX (the VPLEX director intercepts the write and forwards a copy to the RPA cluster).
 
-```d2
-direction: right
-
-HOST: "Host\n(ESXi / Physical" {shape: rectangle}
-VPLEX: "VPLEX Director\n(Splitter embedded" {shape: rectangle}
-RPA: "RPA Cluster" {shape: rectangle}
-PMAX: "PowerMax\nBackend" {shape: rectangle}
-
-HOST -> VPLEX
-VPLEX -> RPA
-VPLEX -> PMAX
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 Key VPLEX splitter requirements:
 

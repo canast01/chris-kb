@@ -44,38 +44,8 @@ Verify these items before performing any change on a PowerScale cluster — node
 
 ## Maintenance Window
 
-```d2
-direction: right
-
-A: "Start Maintenance" {shape: rectangle}
-B: "Notify NFS/SMB client teams" {shape: rectangle}
-C: "isi status clean?" {shape: rectangle}
-D: "Resolve faults first" {shape: rectangle}
-E: "Pause SyncIQ policies" {shape: rectangle}
-F: "Check capacity headroom\n< 80% in isi storagepool" {shape: rectangle}
-G: "Need node maintenance?" {shape: rectangle}
-H: "Contact Dell Support\nDon't SmartFail a node just to service it" {shape: rectangle}
-I: "Perform change per runbook" {shape: rectangle}
-J: "isi status — all nodes ONLINE?" {shape: rectangle}
-K: "K" {shape: rectangle}
-L: "Re-enable SyncIQ policies\nTrigger manual run → confirm SUCCESS" {shape: rectangle}
-M: "Close Window" {shape: rectangle}
-
-A -> B
-B -> C
-C -> D
-D -> C
-C -> E
-E -> F
-F -> G
-G -> H
-G -> I
-H -> I
-I -> J
-K -> J
-J -> L
-L -> M
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 Steps for planned maintenance on a PowerScale cluster, such as a OneFS upgrade or network change. **SmartFail isn't a routine maintenance step.**
 

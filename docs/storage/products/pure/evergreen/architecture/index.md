@@ -28,15 +28,6 @@ Architecture reference for Pure Storage Evergreen. Covers the non-disruptive con
 | Evergreen//Flex | Adds non-disruptive capacity and blade swap flexibility for FlashBlade |
 | Evergreen//One | STaaS consumption model — Pure owns the hardware; covered separately |
 
-```d2
-direction: right
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
-A: "FlashArray Gen N\n(current" {shape: rectangle}
-B: "FlashArray Gen N+1\n(upgraded controllers" {shape: rectangle}
-C: "FlashArray Gen N+2" {shape: rectangle}
-DATA: "Data — always online\nno migration required" {shape: rectangle}
-
-A -> B
-B -> C
-C -> DATA
-```

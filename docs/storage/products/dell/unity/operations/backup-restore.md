@@ -37,30 +37,8 @@ Dell Unity provides multiple data protection mechanisms that can be used indepen
 
 ## Protection Method Selection
 
-```d2
-direction: right
-
-TYPE: "TYPE" {shape: rectangle}
-SNAP: "Native Snapshot\nRPO = last snap · RTO minutes" {shape: rectangle}
-VBR: "Veeam Storage Snapshot\nintegration" {shape: rectangle}
-NDMP: "NDMP to tape / object" {shape: rectangle}
-REP: "REP" {shape: rectangle}
-SYNC: "Synchronous Replication\nRPO = 0" {shape: rectangle}
-ASYNC: "Asynchronous Replication\nRPO = configurable" {shape: rectangle}
-DONE: "Recovery complete" {shape: rectangle}
-FAULT: "Recovery scenario" {shape: rectangle}
-
-TYPE -> SNAP
-TYPE -> VBR
-TYPE -> NDMP
-REP -> SYNC
-REP -> ASYNC
-SNAP -> SYNC
-SYNC -> ASYNC
-ASYNC -> VBR
-VBR -> NDMP
-NDMP -> DONE
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ## Native Snapshots
 

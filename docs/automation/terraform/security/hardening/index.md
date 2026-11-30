@@ -34,30 +34,8 @@ dependency_and_provider_security -> hardening_checklist: hardens
 
 ## Security Scanning Pipeline
 
-```d2
-direction: right
-
-prOpen: "Pull Request\nopened" {shape: rectangle}
-tfFmt: "terraform fmt -check\n(formatting" {shape: rectangle}
-tfValidate: "terraform validate\n(syntax" {shape: rectangle}
-tfsec: "tfsec .\n(misconfig scan" {shape: rectangle}
-checkov: "checkov -d .\n(policy-as-code" {shape: rectangle}
-tfPlan: "terraform plan\n-out=tfplan" {shape: rectangle}
-sentinel: "Sentinel / OPA\npolicy evaluation" {shape: rectangle}
-reviewGate: "Human Review\n(plan output in PR" {shape: rectangle}
-tfApply: "terraform apply\n(main branch only" {shape: rectangle}
-
-prOpen -> tfFmt
-tfFmt -> tfValidate
-tfValidate -> tfsec
-tfsec -> checkov
-checkov -> tfPlan
-tfPlan -> sentinel
-sentinel -> reviewGate
-sentinel -> prOpen
-reviewGate -> tfApply
-reviewGate -> prOpen
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ## Dependency and Provider Security
 

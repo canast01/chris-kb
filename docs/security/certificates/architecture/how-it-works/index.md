@@ -25,52 +25,15 @@ Certificate infrastructure follows a three-tier PKI hierarchy: an offline, air-g
 
 ## PKI Hierarchy
 
-```d2
-direction: right
-
-ROOT: "Root CA\n(offline — HSM" {shape: rectangle}
-INT1: "Intermediate CA 1\nInternal Issuing CA" {shape: rectangle}
-INT2: "Intermediate CA 2\nPublic / External CA" {shape: rectangle}
-CERT1: "Server Certificate" {shape: rectangle}
-CERT2: "Client Certificate" {shape: rectangle}
-CERT3: "Publicly Trusted Cert" {shape: rectangle}
-
-ROOT -> INT1
-ROOT -> INT2
-INT1 -> CERT1
-INT1 -> CERT2
-INT2 -> CERT3
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ---
 
 ## Certificate Lifecycle Flow
 
-```d2
-direction: right
-
-csrGen: "CSR Generation\n(key pair on target host / HSM" {shape: rectangle}
-submit: "Submit CSR to CA\n(ADCS / DigiCert / Venafi" {shape: rectangle}
-caSign: "CA validates and signs\n(issues certificate" {shape: rectangle}
-deploy: "Deploy to target service\n(nginx / IIS / F5 / Java keystore" {shape: rectangle}
-monitor: "Continuous expiry monitoring\n(Venafi / openssl / Prometheus" {shape: rectangle}
-renewWindow: "Within renewal\nwindow?" {shape: rectangle}
-renewDecision: "Automated\nrenewal?" {shape: rectangle}
-manualRenew: "Manual renewal procedure\n(owner notified" {shape: rectangle}
-revoke: "Revoke via CA\nPublish CRL + OCSP update" {shape: rectangle}
-
-csrGen -> submit
-submit -> caSign
-caSign -> deploy
-deploy -> monitor
-monitor -> renewWindow
-renewWindow -> renewDecision
-renewWindow -> monitor
-renewDecision -> csrGen
-renewDecision -> manualRenew
-manualRenew -> csrGen
-monitor -> revoke
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ---
 

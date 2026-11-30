@@ -51,24 +51,8 @@ Aria Automation (formerly vRealize Automation) is available as a **SaaS offering
 
 ## Cluster Topology
 
-```d2
-direction: right
-
-CAT: "Service Catalog\n(consumer portal" {shape: rectangle}
-ORCH: "Aria Automation Orchestrator\n(workflow engine" {shape: rectangle}
-IAAS: "IaaS Service\n(compute engine" {shape: rectangle}
-VCTR: "vCenter\n(VM provisioning" {shape: rectangle}
-NSX_T: "NSX\n(network provisioning" {shape: rectangle}
-CLOUDS: "Public Cloud\nAWS · Azure · GCP" {shape: rectangle}
-ADMIN: "Cloud Admin" {shape: rectangle}
-
-CAT -> ORCH
-ORCH -> IAAS
-IAAS -> VCTR
-IAAS -> NSX_T
-IAAS -> CLOUDS
-ADMIN -> CAT
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ## Cloud Account Types
 

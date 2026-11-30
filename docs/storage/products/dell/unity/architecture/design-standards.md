@@ -15,26 +15,8 @@ Standards reference covering Pool Design Decision Tree, Sizing Guidelines, Namin
 
 ## Pool Design Decision Tree
 
-```d2
-direction: right
-
-WL: "WL" {shape: rectangle}
-CAP: "RAID-5 (8+1" {shape: rectangle}
-PERF: "PERF" {shape: rectangle}
-AFF: "All-Flash RAID-5\nNVMe · data reduction ON" {shape: rectangle}
-HYB: "Hybrid RAID-10\n10K SAS + FAST Cache" {shape: rectangle}
-ALERT: "Set pool alert\nat 70% and 80%" {shape: rectangle}
-DONE: "Pool ready for LUN/FS provisioning" {shape: rectangle}
-START: "New Pool Required" {shape: rectangle}
-
-WL -> CAP
-PERF -> AFF
-PERF -> HYB
-AFF -> ALERT
-HYB -> ALERT
-CAP -> ALERT
-ALERT -> DONE
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ## Sizing Guidelines
 

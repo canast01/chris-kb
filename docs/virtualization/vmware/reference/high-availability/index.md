@@ -152,27 +152,8 @@ Separate traffic types onto dedicated VMkernel ports with dedicated uplinks:
 
 ### Dual Top-of-Rack Topology
 
-```d2
-direction: right
-
-Core_A: "Core Switch A\n(Cisco Nexus 9504" {shape: rectangle}
-ToR_A: "ToR Switch A\n(Nexus 93180YC-FX" {shape: rectangle}
-ToR_B: "ToR Switch B\n(Nexus 93180YC-FX" {shape: rectangle}
-Core_B: "Core Switch B\n(Cisco Nexus 9504" {shape: rectangle}
-H1: "ESXi Host 1\n2×25GbE" {shape: rectangle}
-H2: "ESXi Host 2\n2×25GbE" {shape: rectangle}
-H3: "ESXi Host 3\n2×25GbE" {shape: rectangle}
-
-Core_A -> ToR_A
-ToR_A -> ToR_B
-Core_B -> ToR_A
-H1 -> ToR_A
-H1 -> ToR_B
-H2 -> ToR_A
-H2 -> ToR_B
-H3 -> ToR_A
-H3 -> ToR_B
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 Cisco vPC (Virtual Port Channel) enables both ToR switches to present a single logical port channel to each host, eliminating Spanning Tree blocking. Both uplinks carry traffic simultaneously.
 

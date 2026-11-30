@@ -12,29 +12,8 @@ Ceph encryption: OSD-level dmcrypt for data at rest, RBD image encryption per-im
 *Applies to: Ceph Reef / Squid*
 </div>
 
-```d2
-direction: right
-
-A: "OSD at-rest\ndm-crypt / LUKS" {shape: rectangle}
-B: "Key stored in\nMON KV store" {shape: rectangle}
-C: "cephadm generates\nrandom LUKS key per OSD" {shape: rectangle}
-D: "In-transit\nmsgr2 secure mode" {shape: rectangle}
-E: "AES-GCM encryption\nall daemon connections" {shape: rectangle}
-F: "Enable: ms_cluster_mode secure\nms_service_mode secure" {shape: rectangle}
-H: "H" {shape: rectangle}
-I: "SSE-S3\nCeph-managed keys" {shape: rectangle}
-J: "SSE-KMS\nHashiCorp Vault" {shape: rectangle}
-K: "SSE-C\nClient-provided key" {shape: rectangle}
-G: "RGW SSE\nObject-level encryption" {shape: rectangle}
-
-A -> B
-B -> C
-D -> E
-E -> F
-H -> I
-H -> J
-H -> K
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ```d2
 direction: down

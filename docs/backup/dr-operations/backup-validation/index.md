@@ -143,32 +143,8 @@ The recommended approach is **automated validation for every backup job** combin
 
 ## Validation Workflow
 
-```d2
-direction: right
-
-E: "E" {shape: rectangle}
-F: "Checksum / Hash Verify" {shape: rectangle}
-H: "VM Boot Test\nSureBackup / DataLabs" {shape: rectangle}
-G: "G" {shape: rectangle}
-I: "I" {shape: rectangle}
-N: "Manual Restore Procedure" {shape: rectangle}
-O: "Application Verification" {shape: rectangle}
-P: "Test Report Generated" {shape: rectangle}
-M: "Done — Await Next Job" {shape: rectangle}
-A: "Backup Job Completes" {shape: rectangle}
-C: "Alert: Backup Failure\nTicket Created" {shape: rectangle}
-D: "Automated Validation Triggered" {shape: rectangle}
-J: "Alert: Validation Failure\nEscalate to Backup Admin" {shape: rectangle}
-K: "Validation Record Written" {shape: rectangle}
-
-E -> F
-E -> H
-G -> I
-H -> I
-N -> O
-O -> P
-P -> M
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 Expected output columns: `Name` (VM name), `Status` (Success / Warning / Failed), timing. Any `Failed` row requires immediate investigation and re-run after remediation.
 

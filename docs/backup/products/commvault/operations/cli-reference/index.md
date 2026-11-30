@@ -53,34 +53,8 @@ sequenceDiagram
 
 ### Restore Workflow Decision Tree
 
-```d2
-direction: right
-
-q1: "q1" {shape: rectangle}
-volumeRestore: "Volume-level restore\nrestore XML via\nqoperation execute -af" {shape: rectangle}
-vmRestore: "Full VM restore\n(VSA subclient" {shape: rectangle}
-appRestore: "Application-aware restore\nPoint-in-time log replay\nor granular item restore" {shape: rectangle}
-q2: "q2" {shape: rectangle}
-winFlr: "File-level restore\nbrowse from catalog\nrestore XML via qoperation execute" {shape: rectangle}
-linFlr: "File-level restore\nbrowse from catalog\nrestore XML via qoperation execute" {shape: rectangle}
-verifyDest: "Verify destination\nhas sufficient space" {shape: rectangle}
-execute: "Execute restore\nMonitor in Job Controller" {shape: rectangle}
-validate: "Validate restored\ndata integrity" {shape: rectangle}
-restoreStart: "Restore request received" {shape: rectangle}
-
-q1 -> volumeRestore
-q1 -> vmRestore
-q1 -> appRestore
-q2 -> winFlr
-q2 -> linFlr
-volumeRestore -> verifyDest
-vmRestore -> verifyDest
-appRestore -> verifyDest
-winFlr -> verifyDest
-linFlr -> verifyDest
-verifyDest -> execute
-execute -> validate
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 Always verify destination and time range before executing a restore.
 

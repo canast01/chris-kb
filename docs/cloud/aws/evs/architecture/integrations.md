@@ -13,26 +13,8 @@ EVS integration with on-premises infrastructure via HCX and Direct Connect, AWS 
 </div>
 ![Amazon EVS — Integrations](../../../../assets/cloud-aws-evs-architecture-integrations.svg)
 
-```d2
-direction: right
-
-ONPREM: "ONPREM" {shape: rectangle}
-DX: "DX" {shape: rectangle}
-TGW: "TGW" {shape: rectangle}
-EVSVPC: "EVSVPC" {shape: rectangle}
-SPOKEVPC: "SPOKEVPC" {shape: rectangle}
-S3: "S3" {shape: rectangle}
-R53: "R53" {shape: rectangle}
-CW: "CW" {shape: rectangle}
-
-ONPREM -> DX
-DX -> TGW
-TGW -> EVSVPC
-TGW -> SPOKEVPC
-EVSVPC -> S3
-EVSVPC -> R53
-EVSVPC -> CW
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ## HCX (VMware Hybrid Cloud Extension)
 

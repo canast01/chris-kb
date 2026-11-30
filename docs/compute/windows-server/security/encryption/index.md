@@ -44,32 +44,8 @@ BitLocker provides full-volume encryption for OS and data drives. On servers, it
 
 ### BitLocker Unlock Flow
 
-```d2
-direction: right
-
-powerOn: "Server Powers On\nUEFI POST" {shape: rectangle}
-tpmCheck: "tpmCheck" {shape: rectangle}
-pcrMeasure: "TPM measures boot components\nUEFI · MBR · bootloader · BCD" {shape: rectangle}
-pcrMatch: "pcrMatch" {shape: rectangle}
-pinEntry: "Prompt for\nStartup PIN" {shape: rectangle}
-networkUnlock: "networkUnlock" {shape: rectangle}
-wdsUnlock: "WDS server provides\nNetwork Unlock key" {shape: rectangle}
-vmkRelease: "TPM releases\nVolume Master Key (VMK" {shape: rectangle}
-fvekDecrypt: "VMK decrypts\nFull Volume Encryption Key (FVEK" {shape: rectangle}
-driveUnlocked: "Drive Unlocked\nOS boots normally" {shape: rectangle}
-recoveryPrompt: "BitLocker Recovery\nPrompt for 48-digit key" {shape: rectangle}
-adEscrow: "Retrieve key from\nActive Directory" {shape: rectangle}
-pinPrompt: "pinPrompt" {shape: rectangle}
-
-powerOn -> tpmCheck
-pcrMeasure -> pcrMatch
-pinEntry -> networkUnlock
-wdsUnlock -> vmkRelease
-vmkRelease -> fvekDecrypt
-fvekDecrypt -> driveUnlocked
-recoveryPrompt -> adEscrow
-adEscrow -> driveUnlocked
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ### Enable BitLocker on Data Drives
 

@@ -18,25 +18,8 @@ Commvault provides enterprise backup, recovery, replication, archive, and data p
 
 ## Component Topology
 
-```d2
-direction: right
-
-MA1: "Media Agent 1\n(data mover" {shape: rectangle}
-MA2: "Media Agent 2" {shape: rectangle}
-CS: "CS" {shape: rectangle}
-SRC: "Source — VMs / DBs / Files" {shape: rectangle}
-DISK: "Disk Library\nDDB dedup" {shape: rectangle}
-TAPE: "Tape / Object\nlong-term retention" {shape: rectangle}
-ADMIN: "Backup Admin" {shape: rectangle}
-WEBCON: "WEBCON" {shape: rectangle}
-
-MA1 -> MA2
-MA2 -> CS
-SRC -> MA1
-MA2 -> DISK
-DISK -> TAPE
-ADMIN -> WEBCON
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 MediaAgent best practices:
 - Deploy one MediaAgent per site for local backups

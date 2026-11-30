@@ -15,18 +15,8 @@ How It Works reference covering STaaS Delivery Model, Components, HA Topology, C
 
 ## STaaS Delivery Model
 
-```d2
-direction: right
-
-FA: "FlashArray / FlashBlade\n(on-premises" {shape: rectangle}
-PURE1: "Pure1 Cloud\n(subscription management" {shape: rectangle}
-ADMIN: "Storage Admin" {shape: rectangle}
-
-FA -> PURE1
-PURE1 -> FA
-ADMIN -> PURE1
-PURE1 -> ADMIN
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ## Components
 

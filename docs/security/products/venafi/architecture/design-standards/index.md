@@ -122,31 +122,8 @@ Wildcard approval process (external):
 
 ### Certificate Request Decision Flow
 
-```d2
-direction: right
-
-csrSubmit: "Requestor submits CSR\n(UI / vcert / REST API" {shape: rectangle}
-folderPolicy: "Venafi policy\nvalidation" {shape: rectangle}
-policyFail: "Reject — policy violation\nMessage returned to requestor" {shape: rectangle}
-autoIssue: "Auto-issue\nenabled?" {shape: rectangle}
-manualApproval: "Enter Approval Queue" {shape: rectangle}
-caConnector: "Submit to CA connector\n(ADCS / DigiCert" {shape: rectangle}
-secReview: "Security team\nreview" {shape: rectangle}
-caIssues: "CA issues certificate" {shape: rectangle}
-tppStores: "Venafi stores + notifies requestor" {shape: rectangle}
-
-csrSubmit -> folderPolicy
-folderPolicy -> policyFail
-folderPolicy -> autoIssue
-folderPolicy -> manualApproval
-autoIssue -> caConnector
-autoIssue -> manualApproval
-manualApproval -> secReview
-secReview -> caConnector
-secReview -> policyFail
-caConnector -> caIssues
-caIssues -> tppStores
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ### Internal Production (Auto-Issue)
 

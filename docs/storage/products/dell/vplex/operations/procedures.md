@@ -25,30 +25,8 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 
 Verify these items before performing any VPLEX change — GeoSynchrony upgrades, director replacements, back-end storage changes, or storage view modifications.
 
-```d2
-direction: right
-
-startChange: "Maintenance window requested" {shape: rectangle}
-ddCheck: "ll /distributed-storage/distributed-\ndevices/*/health-indications/\nAll devices health-state: ok?" {shape: rectangle}
-witnessChk: "ll /metro-node/*/witness/\nWitness connected from both clusters?" {shape: rectangle}
-cgChk: "ll /distributed-storage/consistency-groups/\nAll CGs operational-status: ok?" {shape: rectangle}
-hostPathChk: "powermt display dev=all\nmultipath -ll\nHost path counts match baseline?" {shape: rectangle}
-arrayChk: "Back-end array health check\nPowerMax / Unity" {shape: rectangle}
-vmsBackup: "VMS VM backup\ncurrent snapshot taken?" {shape: rectangle}
-proceed: "proceed" {shape: rectangle}
-holdChange: "Do not proceed\nResolve issues first" {shape: rectangle}
-doChange: "Execute maintenance\nprocedure" {shape: rectangle}
-
-startChange -> ddCheck
-ddCheck -> witnessChk
-witnessChk -> cgChk
-cgChk -> hostPathChk
-hostPathChk -> arrayChk
-arrayChk -> vmsBackup
-vmsBackup -> proceed
-proceed -> holdChange
-proceed -> doChange
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 - [ ] `ll /distributed-storage/distributed-devices/*/health-indications/` — all distributed devices show `health-state: ok`; do not start a change with any device out-of-sync
 - [ ] Witness is reachable from both Metro clusters: `ll /metro-node/*/witness/` — loss of Witness during a change that takes a cluster offline will suspend I/O on consistency group volumes

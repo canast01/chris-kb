@@ -119,31 +119,8 @@ Change risk is assessed using ServiceNow's **Change Risk Assessment** questionna
 
 ## Change Advisory Board (CAB) Workflow
 
-```d2
-direction: right
-
-A: "Change Request Submitted\n(Normal or Emergency" {shape: rectangle}
-B: "Risk Assessment\nCompleted by Submitter" {shape: rectangle}
-C: "C" {shape: rectangle}
-D: "Low / Medium:\nDelegate Approval\n(Change Manager" {shape: rectangle}
-H: "Approved:\nSchedule Implementation" {shape: rectangle}
-E: "High / Critical:\nCAB Review Queue" {shape: rectangle}
-F: "CAB Meeting\n(Weekly - Wednesday 14:00" {shape: rectangle}
-G: "G" {shape: rectangle}
-J: "Emergency:\nECAB Chair + 2 Members\n(async approval" {shape: rectangle}
-K: "Implementation\nin Change Window" {shape: rectangle}
-L: "Post-Implementation Review\n(PIR within 5 business days" {shape: rectangle}
-I: "Rejected / Deferred:\nReturn to Submitter" {shape: rectangle}
-
-A -> B
-B -> C
-D -> H
-E -> F
-F -> G
-J -> G
-H -> K
-K -> L
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 | Token | Values | Example |
 |---|---|---|

@@ -26,43 +26,8 @@ FabricOS authentication: RADIUS and LDAP server configuration with `aaaconfig`, 
 
 ## Authentication Flow
 
-```d2
-direction: right
-
-loginAttempt: "SSH / HTTPS login attempt" {shape: rectangle}
-ipCheck: "IPfilter\nsource IP permitted?" {shape: rectangle}
-reject: "Connection refused" {shape: rectangle}
-authOrder: "Auth order\nRADIUS first?" {shape: rectangle}
-radiusReach: "RADIUS server\nreachable?" {shape: rectangle}
-localFallback: "Fallback to LOCAL\naccounts on switch" {shape: rectangle}
-radiusAuth: "RADIUS\nauthentication?" {shape: rectangle}
-reject2: "Login denied\n(no local fallback if\nLOCAL not in authorder" {shape: rectangle}
-vsaRole: "Map VSA attribute\nto FabricOS role" {shape: rectangle}
-tacacsAuth: "TACACS+\nauthentication?" {shape: rectangle}
-tacacsRole: "Role from TACACS+\nper-command authz available" {shape: rectangle}
-localAuth: "Local account\nvalid credentials?" {shape: rectangle}
-localRole: "Assign local role" {shape: rectangle}
-reject3: "Login denied" {shape: rectangle}
-session: "CLI / Web session\nopened with assigned role" {shape: rectangle}
-
-loginAttempt -> ipCheck
-ipCheck -> reject
-ipCheck -> authOrder
-authOrder -> radiusReach
-radiusReach -> localFallback
-radiusReach -> radiusAuth
-radiusAuth -> reject2
-radiusAuth -> vsaRole
-authOrder -> tacacsAuth
-tacacsAuth -> tacacsRole
-tacacsAuth -> localFallback
-localFallback -> localAuth
-localAuth -> localRole
-localAuth -> reject3
-vsaRole -> tacacsRole
-tacacsRole -> localRole
-localRole -> session
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 If RADIUS authentication fails, the fallback to `LOCAL` authentication ensures break-glass access remains available. Always test RADIUS before relying on it.
 

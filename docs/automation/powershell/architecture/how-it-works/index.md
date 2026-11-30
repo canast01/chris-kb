@@ -34,32 +34,8 @@ Always target PowerShell 7 for new automation unless a dependency is hard-bound 
 
 The PowerShell execution engine processes input through the **parser** → **AST (Abstract Syntax Tree)** → **runtime** against the active **runspace**.
 
-```d2
-direction: right
-
-B: "B" {shape: rectangle}
-C: "AST\nAbstract Syntax Tree" {shape: rectangle}
-D: "Binder\nType resolution" {shape: rectangle}
-E: "Compiled Script Block" {shape: rectangle}
-F: "F" {shape: rectangle}
-G: "Command Discovery\nAlias → Function → Cmdlet → Native" {shape: rectangle}
-H: "Parameter Binding" {shape: rectangle}
-I: "Pipeline Processor" {shape: rectangle}
-J: "Output / Objects" {shape: rectangle}
-K: "stdout / next cmdlet / \$null" {shape: rectangle}
-L: "Error Stream\n\$Error / Write-Error" {shape: rectangle}
-A: "Input · stdin / script / command" {shape: rectangle}
-
-B -> C
-C -> D
-D -> E
-F -> G
-G -> H
-H -> I
-I -> J
-J -> K
-I -> L
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ---
 

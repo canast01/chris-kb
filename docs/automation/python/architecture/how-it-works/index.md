@@ -16,33 +16,8 @@ Python is the dominant language for infrastructure automation, data pipelines, a
 
 ## Architecture Model
 
-```d2
-direction: right
-
-A: "Script / Service entrypoint" {shape: rectangle}
-B: "Virtual Environment\nvenv / poetry / pipenv" {shape: rectangle}
-C: "Application Code" {shape: rectangle}
-D: "Standard Library\nos, pathlib, subprocess, logging" {shape: rectangle}
-E: "Third-Party Libraries\nrequests, boto3, paramiko, pydantic" {shape: rectangle}
-F: "Internal Packages\nshared utilities, config loaders" {shape: rectangle}
-G: "G" {shape: rectangle}
-H: "Cloud APIs\nAWS / Azure / GCP" {shape: rectangle}
-I: "Infrastructure APIs\nvSphere / NetBox / Vault" {shape: rectangle}
-J: "Databases\nPostgreSQL / SQLite / Redis" {shape: rectangle}
-L: "Remote Hosts\nSSH via paramiko / fabric" {shape: rectangle}
-
-A -> B
-B -> C
-C -> D
-C -> E
-C -> F
-D -> E
-E -> F
-G -> H
-G -> I
-G -> J
-G -> L
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ---
 

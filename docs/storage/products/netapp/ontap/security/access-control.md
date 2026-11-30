@@ -24,32 +24,8 @@ Access Control reference covering RBAC Scope Model, RBAC, Custom Roles, User Log
 
 ## RBAC Scope Model
 
-```d2
-direction: right
-
-cluster: "Cluster\n(admin SVM" {shape: rectangle}
-clusterAdmin: "Full cluster\nadministration" {shape: rectangle}
-clusterRO: "Read-only\ncluster view" {shape: rectangle}
-svm1: "SVM: prod-nas" {shape: rectangle}
-svmFull: "Full SVM admin\n(protocols, volumes, LIFs" {shape: rectangle}
-svmBackup: "Snapshot + SnapMirror\nonly" {shape: rectangle}
-svmRO: "Read-only\nSVM view" {shape: rectangle}
-svm2: "SVM: prod-san" {shape: rectangle}
-customRole: "Minimum privilege\nservice account\n(monitoring, backup" {shape: rectangle}
-user1: "admin account" {shape: rectangle}
-user2: "vsadmin / svc account" {shape: rectangle}
-note: "Custom roles override built-in roles\nAlways apply least-privilege principle" {shape: rectangle}
-
-cluster -> clusterAdmin
-cluster -> clusterRO
-svm1 -> svmFull
-svm1 -> svmBackup
-svm1 -> svmRO
-svm2 -> customRole
-user1 -> cluster
-user2 -> svm1
-svm1 -> svm2
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ## RBAC
 

@@ -24,19 +24,8 @@ Authentication reference covering Privileged Access and Kerberos Security Flow, 
 
 ## Privileged Access and Kerberos Security Flow
 
-```d2
-direction: right
-
-userTier0: "Tier 0 Admin\n(adm0-jsmith" {shape: rectangle}
-paw: "Tier 0 PAW\n(AppLocker + BitLocker + no internet" {shape: rectangle}
-kdc: "KDC\n(Domain Controller" {shape: rectangle}
-tier0Sys: "Tier 0 Systems" {shape: rectangle}
-
-userTier0 -> paw
-paw -> kdc
-kdc -> paw
-paw -> tier0Sys
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ## Privileged Access Workstations (PAWs)
 

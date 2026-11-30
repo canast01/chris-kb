@@ -14,19 +14,9 @@ Consumption-based capacity model on PowerMax, PowerStore, and PowerScale. Additi
 
 ![Flex on Demand — Architecture — Diagram](../../../../../assets/storage-dell-fod-architecture-diagram.svg)
 
-```d2
-direction: right
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
-ARRAY: "Dell Array\nPowerMax / PowerStore / PowerScale" {shape: rectangle}
-SCG: "Secure Connect Gateway" {shape: rectangle}
-CLOUDIQ: "CLOUDIQ" {shape: rectangle}
-BILL: "APEX Console\nMonthly billing" {shape: rectangle}
-ADMIN: "Storage Admin" {shape: rectangle}
-
-ARRAY -> SCG
-CLOUDIQ -> BILL
-ADMIN -> CLOUDIQ
-```
 ![Flex on Demand Architecture](../../../../../assets/fod-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">

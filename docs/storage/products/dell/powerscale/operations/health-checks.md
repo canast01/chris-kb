@@ -37,42 +37,8 @@ Health Checks reference covering Daily Checks, Health Check, Cluster Health Comm
 
 ![Daily Checks](../../../../../assets/storage-dell-powerscale-hc-daily-checks.svg)
 
-```d2
-direction: right
-
-A: "Daily Health Check" {shape: rectangle}
-B: "isi status\nAll nodes ONLINE?" {shape: rectangle}
-C: "SMARTFAIL\nor DOWN node?" {shape: rectangle}
-D: "Do NOT remove manually\nMonitor Restripe job\nOpen Dell support case" {shape: rectangle}
-E: "isi storagepool list\nCapacity < 80%?" {shape: rectangle}
-F: "Pool > 80%?" {shape: rectangle}
-G: "Identify top consumers\nisi quota quotas list\nPlan expansion or cleanup" {shape: rectangle}
-H: "isi sync policies list\nSyncIQ all SUCCESS?" {shape: rectangle}
-I: "Policy FAILED\nor OVERDUE?" {shape: rectangle}
-J: "isi sync reports list\nInvestigate error\nRestart if needed" {shape: rectangle}
-K: "isi event list --limit 20\nCRITICAL events?" {shape: rectangle}
-L: "Unack" {shape: rectangle}
-M: "Triage event code\nEscalate if hardware" {shape: rectangle}
-N: "Checks passed" {shape: rectangle}
-
-A -> B
-B -> C
-C -> D
-C -> E
-E -> F
-F -> G
-F -> H
-H -> I
-I -> J
-I -> K
-K -> L
-L -> M
-L -> N
-D -> G
-G -> J
-J -> M
-M -> N
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 | Check | Command | Notes |
 |---|---|---|

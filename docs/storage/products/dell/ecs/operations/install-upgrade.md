@@ -116,29 +116,8 @@ curl -sk -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/vdc/alerts"   | python3 -m json.too
 
 ECS upgrades are rolling — the cluster remains online throughout. The ECS Portal handles upgrade orchestration; each node is upgraded sequentially with automatic health validation between each node.
 
-```d2
-direction: right
-
-PRE: "Pre-upgrade checks pass" {shape: rectangle}
-UPLOAD: "Upload bundle to\nECS Portal → Software Update" {shape: rectangle}
-START: "Start Upgrade\n(portal orchestrates" {shape: rectangle}
-NODE1: "Upgrade Node 1\n(~15–30 min reboot" {shape: rectangle}
-CHK1: "CHK1" {shape: rectangle}
-HALT: "STOP — do not\ncontinue; investigate\ncall Dell support" {shape: rectangle}
-NEXT: "Upgrade next node\n(repeat per node" {shape: rectangle}
-ALLDONE: "ALLDONE" {shape: rectangle}
-POSTVAL: "Post-upgrade validation:\nGET /vdc/nodes · /vdc/version\ngeo-rep lag at zero\nS3 functional test" {shape: rectangle}
-DONE: "Change record closed" {shape: rectangle}
-
-PRE -> UPLOAD
-UPLOAD -> START
-START -> NODE1
-CHK1 -> HALT
-CHK1 -> NEXT
-ALLDONE -> NEXT
-ALLDONE -> POSTVAL
-POSTVAL -> DONE
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 **Upgrade procedure:**
 
@@ -267,28 +246,8 @@ Adding nodes expands cluster capacity and compute. ECS rebalances erasure coding
 
 When a disk fails, ECS marks it as `FAILED` and begins automatic rebuild. The disk should be physically replaced promptly to restore full redundancy.
 
-```d2
-direction: right
-
-DISK_FAIL: "Disk shows FAILED\nin ECS Portal" {shape: rectangle}
-IDENT: "Portal → Hardware → Disks\nNote: node + slot + LED indicator" {shape: rectangle}
-BEGIN: "Begin Replacement\n(portal guided procedure" {shape: rectangle}
-SWAP: "Hot-swap disk\n(supported hardware" {shape: rectangle}
-AUTO: "ECS auto-detects new disk\nRebuild begins: REBUILDING" {shape: rectangle}
-PROG: "Monitor progress:\nPortal → Hardware → Disks" {shape: rectangle}
-REBUILT: "REBUILT" {shape: rectangle}
-WAIT: "Continue monitoring\nDo not replace additional\ndisks during rebuild" {shape: rectangle}
-CLEAR: "Redundancy restored" {shape: rectangle}
-
-DISK_FAIL -> IDENT
-IDENT -> BEGIN
-BEGIN -> SWAP
-SWAP -> AUTO
-AUTO -> PROG
-REBUILT -> WAIT
-WAIT -> PROG
-REBUILT -> CLEAR
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 **Procedure:**
 

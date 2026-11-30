@@ -14,18 +14,9 @@ Evergreen//One is Pure's Storage-as-a-Service model. Pure owns and manages the h
 
 ![Evergreen//One — Architecture — Diagram](../../../../../assets/storage-pure-evergreen-one-architecture-diagram.svg)
 
-```d2
-direction: right
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
-FA: "FlashArray / FlashBlade\n(on-premises" {shape: rectangle}
-PURE1: "Pure1 Cloud\n(subscription management" {shape: rectangle}
-ADMIN: "Storage Admin" {shape: rectangle}
-
-FA -> PURE1
-PURE1 -> FA
-ADMIN -> PURE1
-PURE1 -> ADMIN
-```
 ![Evergreen//One Architecture](../../../../../assets/evergreen-one-architecture-overview.svg)
 
 Unlike Evergreen//Forever — where the customer owns the subscription and hardware is refreshed in place — Evergreen//One means Pure owns and manages the physical hardware for the duration of the service term.

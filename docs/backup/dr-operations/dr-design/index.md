@@ -37,29 +37,9 @@ These targets drive technology selection. An RTO of 15 minutes with RPO=0 mandat
 
 Four canonical DR strategies exist, differing in cost, complexity, and recovery speed. Selecting the wrong strategy is the most common DR design error.
 
-```d2
-direction: right
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
-C: "C" {shape: rectangle}
-D: "Active-Active\n(sync replication, both sites serve traffic" {shape: rectangle}
-E: "Warm Standby with sync replication\nor vSAN Stretched Cluster" {shape: rectangle}
-G: "G" {shape: rectangle}
-H: "Warm Standby\n(async replication, pre-powered VMs" {shape: rectangle}
-I: "Pilot Light\n(infra ready, VMs/data replicated but off" {shape: rectangle}
-J: "J" {shape: rectangle}
-K: "Pilot Light\n(scale up on failover" {shape: rectangle}
-L: "Backup-Restore\n(periodic backup, manual restore process" {shape: rectangle}
-A: "What is the RTO?" {shape: rectangle}
-B: "B" {shape: rectangle}
-F: "F" {shape: rectangle}
-
-C -> D
-C -> E
-G -> H
-G -> I
-J -> K
-J -> L
-```
 ![Disaster Recovery Design — Diagram](../../../assets/backup-dr-operations-dr-design-diagram.svg)
 
 **Design decisions for DR site topology:**

@@ -70,34 +70,8 @@ Run these checks after any change to confirm the ECS cluster is healthy and obje
 
 ## Provisioning Flow: Namespace → Bucket → IAM User
 
-```d2
-direction: right
-
-START: "New application storage request" {shape: rectangle}
-NS: "Create Namespace\necscli namespace create\n+ replication group + hard quota" {shape: rectangle}
-BKT: "Create Bucket\nS3 name rules · versioning off by default" {shape: rectangle}
-LOCK: "LOCK" {shape: rectangle}
-OBJ: "Enable Object Lock at\nbucket creation (cannot add later" {shape: rectangle}
-USR: "Create Object User\necscli user create\n--namespace --name svc-<app>-<env>" {shape: rectangle}
-KEY: "Generate Access Key + Secret Key\n(shown once — store in vault immediately" {shape: rectangle}
-POL: "Apply Bucket Policy\nleast-privilege s3 actions only" {shape: rectangle}
-LC: "LC" {shape: rectangle}
-LCP: "Add lifecycle policy\nNoncurrentVersionExpiration + MPU abort" {shape: rectangle}
-TEST: "Functional test:\naws s3 ls s3://bucket --endpoint-url ..." {shape: rectangle}
-DONE: "Bucket ready for application" {shape: rectangle}
-
-START -> NS
-NS -> BKT
-LOCK -> OBJ
-LOCK -> USR
-OBJ -> USR
-USR -> KEY
-KEY -> POL
-LC -> LCP
-LC -> TEST
-LCP -> TEST
-TEST -> DONE
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ## Creating a Namespace
 

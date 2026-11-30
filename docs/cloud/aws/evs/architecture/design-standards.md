@@ -13,18 +13,8 @@ EVS cluster sizing, AZ placement, CIDR planning, Direct Connect bandwidth requir
 </div>
 ![Amazon EVS — Design Standards](../../../../assets/cloud-aws-evs-architecture-design-standards.svg)
 
-```d2
-direction: right
-
-DEV: "DEV" {shape: rectangle}
-MIN: "MIN" {shape: rectangle}
-PROD: "PROD" {shape: rectangle}
-STR: "STR" {shape: rectangle}
-
-DEV -> MIN
-MIN -> PROD
-PROD -> STR
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ## Host Type Selection
 

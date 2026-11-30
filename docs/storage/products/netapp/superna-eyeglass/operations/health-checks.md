@@ -50,19 +50,8 @@ Eyeglass health checks cover the Eyeglass appliance itself, PowerScale cluster c
 | paused | Policy is paused | Confirm intentional; resume if not |
 | disabled | Policy is disabled | Confirm intentional; enable if DR policy |
 
-```d2
-direction: right
-
-prodCluster: "Production PowerScale\nCluster" {shape: rectangle}
-drCluster: "DR PowerScale\nCluster" {shape: rectangle}
-egApp: "Eyeglass Appliance\negcli drpolicy status" {shape: rectangle}
-alert: "SNMP / Email\nAlert" {shape: rectangle}
-
-prodCluster -> drCluster
-egApp -> prodCluster
-egApp -> drCluster
-egApp -> alert
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ---
 

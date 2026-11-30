@@ -36,32 +36,8 @@ RecoverPoint management interfaces:
 
 ## Image Access Flow
 
-```d2
-direction: right
-
-drTestStart: "DR Test or Recovery Initiated" {shape: rectangle}
-listCGs: "List CG State\ngroupsStatus" {shape: rectangle}
-cgHealthy: "cgHealthy" {shape: rectangle}
-createBookmark: "Create Pre-Test Bookmark\ngroup create_bookmark --gname cgname\n--name dr-test-date" {shape: rectangle}
-abortTest: "Do Not Proceed\nResolve CG issues first" {shape: rectangle}
-enableAccess: "Enable Image Access\ngroup enable-image-access\n--copy DR_Copy --image latest --access-mode virtual" {shape: rectangle}
-confirmAccess: "Confirm ImageAccess State\ngroup status --gname cgname" {shape: rectangle}
-mountVolumes: "Mount DR Volumes at DR Site\n(SAN / vSphere step" {shape: rectangle}
-validate: "Validate Application Data\n(app team confirms" {shape: rectangle}
-disableAccess: "Disable Image Access\ngroup disable-image-access --gname cgname" {shape: rectangle}
-confirmActive: "Confirm CG ACTIVE\ngroups status" {shape: rectangle}
-
-drTestStart -> listCGs
-listCGs -> cgHealthy
-cgHealthy -> createBookmark
-cgHealthy -> abortTest
-createBookmark -> enableAccess
-enableAccess -> confirmAccess
-confirmAccess -> mountVolumes
-mountVolumes -> validate
-validate -> disableAccess
-disableAccess -> confirmActive
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ### Image Access (CG Operations)
 

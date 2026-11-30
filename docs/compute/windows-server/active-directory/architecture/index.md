@@ -14,24 +14,9 @@ Windows Server Active Directory forest with multi-site domain controllers, Kerbe
 
 ![Active Directory — Architecture — Diagram](../../../../assets/compute-windows-server-active-directory-architecture-diagram.svg)
 
-```d2
-direction: right
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
-FOREST: "AD Forest\n(security boundary" {shape: rectangle}
-ROOT: "Forest Root Domain\ncorp.example.com" {shape: rectangle}
-DC1: "DC-01 Site A\nPDC · RID · Infra Master" {shape: rectangle}
-DC2: "DC-02 Site A\nGlobal Catalog" {shape: rectangle}
-DC3: "DC-03 · DC-04\nSite B — replica DCs" {shape: rectangle}
-CHILD: "Child Domain\ndivision.corp.example.com" {shape: rectangle}
-CDC: "Child DC" {shape: rectangle}
-
-FOREST -> ROOT
-ROOT -> DC1
-ROOT -> DC2
-ROOT -> DC3
-ROOT -> CHILD
-CHILD -> CDC
-```
 ![Active Directory Architecture](../../../../assets/active-directory-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">

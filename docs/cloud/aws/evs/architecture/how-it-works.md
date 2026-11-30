@@ -13,26 +13,8 @@ Amazon EVS runs VMware Cloud Foundation on dedicated bare-metal EC2 instances in
 </div>
 ![Amazon EVS — How It Works](../../../../assets/cloud-aws-evs-architecture-how-it-works.svg)
 
-```d2
-direction: right
-
-ONPREM: "ONPREM" {shape: rectangle}
-DX: "DX" {shape: rectangle}
-VPC: "VPC" {shape: rectangle}
-MGMT: "MGMT" {shape: rectangle}
-VTEP: "VTEP" {shape: rectangle}
-T0: "T0" {shape: rectangle}
-T1: "T1" {shape: rectangle}
-WL: "WL" {shape: rectangle}
-
-ONPREM -> DX
-DX -> VPC
-VPC -> MGMT
-VPC -> VTEP
-VPC -> T0
-T0 -> T1
-T1 -> WL
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ```plantuml
 @startuml

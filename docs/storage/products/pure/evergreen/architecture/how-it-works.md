@@ -52,18 +52,8 @@ Evergreen//One (STaaS consumption model) is covered in a separate section.
 
 ## Controller Refresh Model
 
-```d2
-direction: right
-
-A: "FlashArray Gen N\n(current" {shape: rectangle}
-B: "FlashArray Gen N+1\n(upgraded controllers" {shape: rectangle}
-C: "FlashArray Gen N+2" {shape: rectangle}
-DATA: "Data — always online\nno migration required" {shape: rectangle}
-
-A -> B
-B -> C
-C -> DATA
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ## HA Topology
 

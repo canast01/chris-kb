@@ -67,29 +67,9 @@ The storage access protocol determines how hosts communicate with the storage ar
 
 **Protocol selection decision guide:**
 
-```d2
-direction: right
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
-C: "C" {shape: rectangle}
-D: "Fibre Channel (FC" {shape: rectangle}
-E: "E" {shape: rectangle}
-F: "FC — leverage\nexisting SAN fabric" {shape: rectangle}
-G: "iSCSI on dedicated\n10/25 GbE storage VLAN" {shape: rectangle}
-H: "H" {shape: rectangle}
-I: "SMB 3.x (CIFS" {shape: rectangle}
-J: "NFS v3 or v4.1\non NAS" {shape: rectangle}
-K: "K" {shape: rectangle}
-L: "S3 Object Storage\n(Dell ECS, AWS S3, Azure Blob" {shape: rectangle}
-A: "What is the workload?" {shape: rectangle}
-B: "B" {shape: rectangle}
-
-C -> D
-E -> F
-E -> G
-H -> I
-H -> J
-K -> L
-```
 ![Storage Design — Diagram](../../assets/storage-storage-design-diagram.svg)
 
 Where:

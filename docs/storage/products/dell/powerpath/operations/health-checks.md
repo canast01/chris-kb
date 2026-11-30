@@ -37,36 +37,8 @@ Health Checks reference covering Daily Health Check, Pre-Maintenance Health Chec
 
 ![Daily Health Check](../../../../../assets/storage-dell-powerpath-hc-daily-health-check.svg)
 
-```d2
-direction: right
-
-A: "Daily Health Check" {shape: rectangle}
-B: "powermt display dev=all\nScan for dead paths" {shape: rectangle}
-C: "Any dead paths?" {shape: rectangle}
-D: "Verify policy = CLAROpt\npowermt display options" {shape: rectangle}
-E: "powermt restore\nForce path retry" {shape: rectangle}
-F: "Paths recovered?" {shape: rectangle}
-G: "powermt save\nPersist state" {shape: rectangle}
-H: "HBA port\ndead?" {shape: rectangle}
-I: "Check SAN switch port\nCheck cable/SFP" {shape: rectangle}
-J: "Check array FA port\nVerify LUN masking" {shape: rectangle}
-K: "Escalate to SAN/Storage team" {shape: rectangle}
-Z: "Check complete" {shape: rectangle}
-
-A -> B
-B -> C
-C -> D
-C -> E
-E -> F
-F -> G
-F -> H
-H -> I
-H -> J
-I -> J
-J -> K
-D -> G
-G -> Z
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 | Check | Command | Notes |
 |---|---|---|

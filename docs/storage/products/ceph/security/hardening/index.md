@@ -12,24 +12,8 @@ Ceph security hardening: network isolation, msgr2 encryption, cephx least-privil
 *Applies to: Ceph Reef / Squid*
 </div>
 
-```d2
-direction: right
-
-A: "Network isolation\ncluster / public separation" {shape: rectangle}
-B: "msgr2 secure mode\nin-transit encryption" {shape: rectangle}
-C: "CephX auth\nper-entity keys + caps" {shape: rectangle}
-D: "OSD encryption\ndm-crypt at rest" {shape: rectangle}
-E: "RGW HTTPS / TLS\nobject gateway hardening" {shape: rectangle}
-F: "Dashboard TLS + MFA\nrestrict admin access" {shape: rectangle}
-G: "Audit logging\nauth_debug + ops log" {shape: rectangle}
-
-A -> B
-B -> C
-C -> D
-D -> E
-E -> F
-F -> G
-```
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ```d2
 direction: down

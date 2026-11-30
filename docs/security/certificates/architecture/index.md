@@ -45,19 +45,6 @@ Three-tier PKI hierarchy with offline Root CA, ADCS-backed Issuing CA, and comme
 
 ## PKI Hierarchy
 
-```d2
-direction: right
+!!! warning "Diagram removed: don't use old copies"
+    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
-ROOT: "Root CA\n(offline — HSM" {shape: rectangle}
-INT1: "Intermediate CA 1\nInternal Issuing CA" {shape: rectangle}
-INT2: "Intermediate CA 2\nPublic / External CA" {shape: rectangle}
-CERT1: "Server Certificate" {shape: rectangle}
-CERT2: "Client Certificate" {shape: rectangle}
-CERT3: "Publicly Trusted Cert" {shape: rectangle}
-
-ROOT -> INT1
-ROOT -> INT2
-INT1 -> CERT1
-INT1 -> CERT2
-INT2 -> CERT3
-```
