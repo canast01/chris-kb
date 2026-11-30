@@ -2,63 +2,57 @@
 tags:
   - architecture
   - dell
-description: "Dell PowerStore is a mid-range all-flash platform with an active-active dual-node appliance architecture built on an NVMe internal fabric. It runs..."
+description: "How PowerStore works, how to design it safely, and what to check before you connect it to other systems."
 ---
 # PowerStore — Architecture
 
 <div class="kb-summary">
-Dell PowerStore is a mid-range all-flash platform with an active-active dual-node appliance architecture built on an NVMe internal fabric. It runs PowerStoreOS (microservices-based) and supports Metro Volume for zero-RPO synchronous replication.
+How PowerStore works, how to design it safely, and what to check before you connect it to other systems.
 
-*Applies to: PowerStore 3.x*
+*Applies to: PowerStore T, Q and X models. Features depend on the model and version.*
 </div>
 
-![PowerStore — Architecture — Diagram](../../../../../assets/storage-dell-powerstore-architecture-diagram.svg)
-
 ```d2
-direction: right
+direction: down
 
-HA: "FC / iSCSI / NVMe-oF Hosts" {shape: rectangle}
-IOM_A: "I/O Module\nNode A" {shape: rectangle}
-IOM_B: "I/O Module\nNode B" {shape: rectangle}
-NVMe: "NVMe SSDs\nRAID 5/6" {shape: rectangle}
-NVDIMM: "NVDIMM\nWrite Cache\n(power-safe" {shape: rectangle}
-MGR: "PowerStore Manager\n(HTTPS" {shape: rectangle}
+s1: "Hosts" {shape: rectangle}
+s2: "Two nodes in each appliance" {shape: rectangle}
+s3: "PowerStore storage" {shape: rectangle}
+s4: "Snapshots and replication" {shape: rectangle}
+s5: "A separate, tested backup" {shape: rectangle}
 
-HA -> IOM_A
-HA -> IOM_B
-IOM_A -> IOM_B
-IOM_B -> NVMe
-IOM_B -> NVDIMM
-MGR -> IOM_A
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
 ```
-![PowerStore Architecture](../../../../../assets/powerstore-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">
   <a class="kb-card" href="how-it-works/">
     <div class="kb-card-icon">⚙️</div>
     <div class="kb-card-title">How It Works</div>
-    <div class="kb-card-desc">Dual-node active-active architecture, NVDIMM write cache, Metro Volume sync replication, inline dedup/compression, and REST API.</div>
+    <div class="kb-card-desc">Nodes, appliances, copies and Metro, and what they can't protect you from.</div>
   </a>
   <a class="kb-card" href="integrations/">
     <div class="kb-card-icon">🔗</div>
     <div class="kb-card-title">Integrations</div>
-    <div class="kb-card-desc">vSphere vVols/VASA, Kubernetes CSI, CloudIQ SaaS analytics, and VMware AppsOn (X-series).</div>
+    <div class="kb-card-desc">How to connect VMware, backup, monitoring and automation tools safely.</div>
   </a>
   <a class="kb-card" href="design-standards/">
     <div class="kb-card-icon">📐</div>
     <div class="kb-card-title">Design Standards</div>
-    <div class="kb-card-desc">T vs X family selection, Metro Volume Mediator placement, iSCSI jumbo frame requirements, and protection policy design.</div>
+    <div class="kb-card-desc">Choose supported versions, and plan for failures, growth and recovery.</div>
   </a>
 </div>
 
-## Families
+## Models
 
-| Family | Models | Key Differentiator |
-|---|---|---|
-| PowerStore T | 500T–9000T | Scale-out up to 4 appliances; block, file, vVols |
-| PowerStore X | 500X–9000X | AppsOn: runs vSphere VMs directly on array nodes |
+| Models | What to know |
+|---|---|
+| **T** | Use the [T and Q upgrade paths](../operations/install-upgrade.md#t-and-q-models) |
+| **Q** | Need PowerStoreOS **4.0 or later** |
+| **X** | **Don't support PowerStoreOS 3.5 or later**. Use the [X upgrade paths](../operations/install-upgrade.md#x-models) |
 
-Both families use the same NVMe-based architecture and PowerStoreOS. X-series does not support cluster scale-out.
-
-## Topology
-
+For **newer models**, use the Info Hub. Don't assume that models with similar names have the
+same features or limits. **Don't use the 500X model from old pages.** It isn't in the
+matrix.

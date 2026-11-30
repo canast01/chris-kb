@@ -4,14 +4,14 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Diagnosing PowerStore replication failures, host connectivity issues, provisioning errors, and performance degradation."
+description: "What to check before you change PowerStore, how to collect evidence, and how to get help."
 ---
 # PowerStore — Troubleshooting
 
 <div class="kb-summary">
-Diagnosing PowerStore replication failures, host connectivity issues, provisioning errors, and performance degradation.
+What to check before you change PowerStore, how to collect evidence, and how to get help.
 
-*Applies to: PowerStore 3.x*
+*Applies to: PowerStore T, Q and X models. Features depend on the model and version.*
 </div>
 
 <div class="kb-grid kb-grid-3">

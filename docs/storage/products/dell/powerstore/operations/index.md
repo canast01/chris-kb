@@ -2,21 +2,21 @@
 tags:
   - dell
   - operations
-description: "PowerStore day-to-day operations — volume/file provisioning, native replication, snapshots, and host connectivity."
+description: "How to check, change, upgrade, protect and recover PowerStore safely."
 ---
 # PowerStore — Operations
 
 <div class="kb-summary">
-PowerStore day-to-day operations — volume/file provisioning, native replication, snapshots, and host connectivity.
+How to check, change, upgrade, protect and recover PowerStore safely.
 
-*Applies to: PowerStore 3.x*
+*Applies to: PowerStore T, Q and X models. Features depend on the model and version.*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="cli-reference/">
   <strong>CLI Reference</strong>
-  <span>PowerStore CLI command reference with syntax and examples.</span>
+  <span>Command format and read-only checks.</span>
 </a>
 
 <a class="kb-card" href="health-checks/">
@@ -26,7 +26,7 @@ PowerStore day-to-day operations — volume/file provisioning, native replicatio
 
 <a class="kb-card" href="procedures/">
   <strong>Procedures</strong>
-  <span>Change readiness, maintenance windows, and provisioning.</span>
+  <span>Safe steps for storage, replication and recovery.</span>
 </a>
 
 <a class="kb-card" href="install-upgrade/">
@@ -41,7 +41,7 @@ PowerStore day-to-day operations — volume/file provisioning, native replicatio
 
 <a class="kb-card" href="scripts/">
   <strong>Scripts</strong>
-  <span>Automation scripts for health checks and operations.</span>
+  <span>How to make scripts fail safely.</span>
 </a>
 
   <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>

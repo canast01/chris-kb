@@ -53,8 +53,11 @@ in scripts. Use a read-only account if your version supports one.
    `None`. Check whether it's still active, and what it affects.
 4. Compare the appliances, nodes and drives with your approved list. **Investigate anything
    missing.**
-5. Check every replication and Metro session on **all arrays involved**. Check the age of
-   each copy, the direction and any witness. `Paused`, `System_Paused` or `Fractured` needs
+5. Check every replication and Metro session on **all arrays involved**. Check the
+   direction and any witness. For asynchronous block replication, check the age of each
+   copy. **Don't judge Metro by its last sync time**, because it only updates during
+   asynchronous copy phases. Check its state and data transfer state. NAS replication
+   doesn't support the last sync time field, so use the guide for your version. `Paused`, `System_Paused` or `Fractured` needs
    action, even if it was planned.
 6. On **every host**, check that it has the paths it should to both nodes, and that they
    all work.

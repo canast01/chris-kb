@@ -2,21 +2,21 @@
 tags:
   - dell
   - security
-description: "PowerStore hardening — RBAC, local user management, encryption key management, and management interface security."
+description: "How to protect PowerStore access, sign-in, encryption keys and networks without locking people out."
 ---
 # PowerStore — Security
 
 <div class="kb-summary">
-PowerStore hardening — RBAC, local user management, encryption key management, and management interface security.
+How to protect PowerStore access, sign-in, encryption keys and networks without locking people out.
 
-*Applies to: PowerStore 3.x*
+*Applies to: PowerStore T, Q and X models. Features depend on the model and version.*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="authentication/">
   <strong>Authentication</strong>
-  <span>SSO, LDAP, local accounts, and identity sources.</span>
+  <span>Sign-in options, lockout risks and emergency access.</span>
 </a>
 
 <a class="kb-card" href="access-control/">
@@ -26,12 +26,12 @@ PowerStore hardening — RBAC, local user management, encryption key management,
 
 <a class="kb-card" href="encryption/">
   <strong>Encryption</strong>
-  <span>Data-at-rest encryption and secure communication.</span>
+  <span>Keystore backups, key servers, certificates and safe erasing.</span>
 </a>
 
 <a class="kb-card" href="hardening/">
   <strong>Hardening</strong>
-  <span>Security baselines and compliance configuration.</span>
+  <span>Safer networks, updates, logs and support access.</span>
 </a>
 
 </div>

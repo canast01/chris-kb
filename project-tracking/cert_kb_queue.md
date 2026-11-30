@@ -7355,7 +7355,22 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
 - [ ] storage/products/dell/powermax
 - [ ] storage/products/dell/powerpath
 - [ ] storage/products/dell/powerscale
-- [ ] storage/products/dell/powerstore
+- [x] storage/products/dell/powerstore
+  - B1 (2026-11-30): read and updated all 27 pages using the Dell PDFs the user
+    downloaded: CLI Reference 5.x (Rev. A14) and CLI User Guide 5.x (Rev. A11) (the parts
+    used), the PowerStoreOS matrix (KB 000175213, 20 Nov 2026) and the 4.3.0.0 and 4.3.1.x
+    release notes (the parts used), plus general safety advice. Dell pages were NOT
+    fetched. Shipped in three parts (dbe99e89d9, c7f4f84563 and this commit). Worst
+    problems: a dd zero-write "test", "snapshots persist independently of volume
+    deletion" (Dell deletes them), X models sent to 3.5/4.x, an invented 4.5, a
+    pre-change script that passed with no data (confirmed with a fake array), Metro
+    promotes without blocking the other site, a resync action that doesn't exist,
+    invented roles, "no native MFA" (CAC/PIV can't be turned off), no keystore warning
+    (rotation makes old archives useless), and "PowerMax import not supported".
+    The new status check was tested with fake responses only. **Nothing was run on a
+    real array.** Follow-up: the full port list and role permissions (needs the Security
+    Configuration Guide), REST API content (needs its guide), Gen 3 models, exam pages
+    (Phase C: thin clones, quotas, NDMP, vMotion) and the 4.3.0.0 known issues.
 - [ ] storage/products/dell/recoverpoint
 - [ ] storage/products/dell/srdf-a
 - [ ] storage/products/dell/srdf-s

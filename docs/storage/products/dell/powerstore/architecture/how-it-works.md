@@ -2,130 +2,95 @@
 tags:
   - architecture
   - dell
-description: "How It Works reference covering Overview, Architecture, Appliance Architecture, Hardware Models, Components and 4 more sections."
+description: "How PowerStore nodes, appliances, snapshots, replication and Metro work, and what they cannot protect you from."
 ---
 # PowerStore — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Overview, Architecture, Appliance Architecture, Hardware Models, Components and 4 more sections.
+How PowerStore nodes, appliances, snapshots, replication and Metro work, and what they cannot protect you from.
 
-*Applies to: PowerStore 3.x*
+*Applies to: PowerStore T, Q and X models. Features depend on the model and version.*
 </div>
-![PowerStore — How It Works](../../../../../assets/storage-dell-powerstore-architecture-how-it-works.svg)
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-participant "Host\n(FC / iSCSI / NVMe-oF)" as HOST
-participant "Front-End\nDirectors" as FE
-participant "NVRAM\n(write cache)" as NV
-participant "Back-End\nDirectors" as BE
-participant "NVMe Flash\n(appliance nodes)" as FLASH
-participant "PowerStore Manager\n(Kubernetes-based)" as MGR
-
-HOST -> FE: Write I/O
-FE -> NV: Stage write (mirrored NVRAM)
-NV --> FE: Ack to host
-FE -> BE: Destage to flash
-BE -> FLASH: NVMe write
-FLASH --> BE: Confirmed
-MGR -> FLASH: Automated tiering + compression
-MGR --> FE: Telemetry + alert
-@enduml
-```
-
-## Overview
-
-Dell PowerStore is a mid-range all-flash platform built on an active-active appliance architecture with an NVMe-based internal fabric. It runs **PowerStoreOS (PSTROS)** — a microservices-based OS with containerised workloads. Two families: PowerStore **T** (scale-out capable) and PowerStore **X** (includes AppsOn — embedded vSphere).
-
-## Architecture
 
 ```d2
-direction: right
+direction: down
 
-HA: "FC / iSCSI / NVMe-oF Hosts" {shape: rectangle}
-IOM_A: "I/O Module\nNode A" {shape: rectangle}
-IOM_B: "I/O Module\nNode B" {shape: rectangle}
-NVMe: "NVMe SSDs\nRAID 5/6" {shape: rectangle}
-NVDIMM: "NVDIMM\nWrite Cache\n(power-safe" {shape: rectangle}
-MGR: "PowerStore Manager\n(HTTPS" {shape: rectangle}
+s1: "Hosts use more than one path" {shape: rectangle}
+s2: "Two nodes in each appliance serve data" {shape: rectangle}
+s3: "Volumes and files are stored on the appliance" {shape: rectangle}
+s4: "Snapshots and replication make more copies" {shape: rectangle}
+s5: "A separate backup protects against bigger losses" {shape: rectangle}
 
-HA -> IOM_A
-HA -> IOM_B
-IOM_A -> IOM_B
-IOM_B -> NVMe
-IOM_B -> NVDIMM
-MGR -> IOM_A
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
 ```
 
-## Appliance Architecture
+## Before you begin
 
-Each PowerStore system has one or more **appliances**, each containing:
+Product details come from Dell's **5.x CLI guides**, the **4.3.0.0 release notes** and the
+[PowerStoreOS matrix](https://www.dell.com/support/kbdoc/en-us/000175213). Get the guides for your model and version from the
+[Info Hub](https://www.dell.com/support/kbdoc/en-us/000130110/powerstore-info-hub-product-documentation-videos). The rest is general safety advice. Nothing here was run on a real array.
 
-- Two storage nodes (Node A and Node B) — active-active; both serve I/O simultaneously
-- NVMe storage enclosure with SSDs only — no spinning disk in any configuration
-- Field-replaceable front-end I/O modules (FC, iSCSI, NVMe-oF/RoCE)
-- Internal NVMe PCIe fabric connecting nodes to drives
+## Main Parts
 
-PowerStore T supports up to 4 appliances in a cluster with unified management. PowerStore X does not support cluster scale-out — designed for single-appliance with AppsOn workloads.
-
-## Hardware Models
-
-| Family | Models | Key Differentiator |
-|---|---|---|
-| PowerStore T | 500T–9000T | Scale-out; standard appliance; block, file, vVols |
-| PowerStore X | 500X–9000X | AppsOn: runs vSphere VMs directly on array nodes |
-
-## Components
-
-| Component | Description |
+| Part | What it does |
 |---|---|
-| Storage Nodes (A/B) | Dual Intel Xeon nodes; active-active; distributed NVMe volume ownership |
-| NVDIMM | Non-volatile DIMM write buffer per node; writes acknowledged after NVDIMM, destaged async to NVMe |
-| NVMe SSDs | Performance (TLC) and capacity (QLC) drives; all hot-swap; RAID 5 (3+1) or RAID 6 (4+2) |
-| PowerStore Manager | HTTPS web UI served from management IP; all provisioning and monitoring |
-| REST API | `https://<mgmt-ip>/api/rest/`; same API used internally by the UI |
-| pstcli | CLI binary (installed on management host); wraps REST API for scripting |
-| VASA Provider | Embedded in PowerStoreOS; enables vVols and VM Storage Policy enforcement in vCenter |
+| **Node** | Runs PowerStoreOS and serves storage. An appliance has two |
+| **Appliance** | Has two nodes and the storage they use. Dell describes it as active/active |
+| **Cluster** | One or more appliances managed together. The 4.3 notes say **up to four**, but check your model |
+| **Volume** | Block storage that you attach to a host or host group |
+| **NAS server and file system** | Share files with NFS or SMB, if your model supports it |
+| **PowerStore Manager, `pstcli` and REST API** | Ways to manage the array. **Check which array you're using** |
 
-## Data Services
+**One appliance can't replace another if it fails.** Being in the same cluster doesn't mean
+each volume has a copy on another appliance.
 
-| Service | Notes |
+## Models
+
+| Models | What to know |
 |---|---|
-| Inline compression | Always enabled; LZ algorithm optimised for NVMe latency |
-| Deduplication | Pool-wide, block-level; on by default; disable per volume group for pre-encrypted data |
-| Snapshots | Block and file; schedule + retention via protection policies |
-| Async replication | Session-based; configurable RPO (5 min to 1 day) |
-| Metro Volume | Synchronous (zero RPO); Mediator VM at third site for split-brain arbitration; ≤5ms RTT / ≤100km |
+| **T** | Use the [T and Q upgrade paths](../operations/install-upgrade.md#t-and-q-models) |
+| **Q** | Need PowerStoreOS **4.0 or later** |
+| **X** | **Don't support PowerStoreOS 3.5 or later**. Use the [X upgrade paths](../operations/install-upgrade.md#x-models) |
 
-## Metro Volume
+For **newer models**, use the Info Hub. Don't assume that models with similar names have the
+same features or limits. **Don't use the 500X model from old pages.** It isn't in the
+matrix.
 
-Metro Volume provides zero-RPO synchronous replication:
+## Host Paths
 
-- Both sites maintain an active copy; primary site replicates synchronously before ACK
-- **Mediator** (lightweight VM at a third site or Dell-hosted cloud instance) grants quorum on link failure
-- Automatic failover: secondary site assumes I/O within seconds when primary loses connectivity
-- Mediator communicates on TCP port 6666
+Each host needs working paths to **both nodes**. If it doesn't, a node restart could cut
+off its storage. Follow the host and multipath guides, and check **every path**. Seeing a
+disk doesn't prove that all its paths work.
 
-## Management Interfaces
+## Data Reduction
 
-| Interface | Access | Purpose |
-|---|---|---|
-| PowerStore Manager | HTTPS on management IP | Primary web UI |
-| REST API | `https://<mgmt-ip>/api/rest/` | Full automation |
-| pstcli | Binary on management host | Scripted CLI |
-| vSphere Plugin | vCenter extension | VM-centric provisioning |
-| CloudIQ | SaaS via SCG | Predictive analytics, capacity forecasting |
+The 4.3 notes list inline compression and deduplication. How much space they save **depends
+on your data**. Encrypted or compressed data may save little. **Don't plan for a fixed
+saving.** Check what you really use, and leave room for growth and unexpected changes.
 
-## Connectivity
+## Copies and Recovery
 
-| Protocol | Speed | Notes |
-|---|---|---|
-| Fibre Channel | 32 Gb / 16 Gb per port | FC or FC-NVMe |
-| iSCSI | 10/25/100 GbE | Jumbo frames (MTU 9000) recommended |
-| NVMe-oF (RoCE) | 25/100 GbE | Requires PFC/ECN-enabled lossless switches |
+| Feature | What it can't do |
+|---|---|
+| **Snapshot** | Replace a separate backup. Deleting a volume **also deletes its snapshots** |
+| **Asynchronous replication** | Guarantee the latest changes. Check the age of the copy |
+| **Synchronous replication or Metro** | Stop bad changes, or protect you if the **wrong copy** is used |
+| **Recycle Bin** | Replace a backup. It can be set to **keep nothing** |
+
+Keep a tested backup **on another system**. See
+[backup and restore](../operations/backup-restore.md).
+
+## Metro
+
+Metro uses two arrays and can use a **witness**. If both sites can write after a failure,
+their data can split. **Block the other site before you promote one.** Don't promise zero
+data loss. Follow [Metro failures](../operations/procedures.md#metro-failures).
+
+Metro's last sync time only updates during **asynchronous copy phases**. Check its state
+and data transfer state too.
 
 ---
 

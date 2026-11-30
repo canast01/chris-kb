@@ -1,14 +1,14 @@
 ---
 tags:
   - dell
-description: "Mid-range all-flash platform with active-active dual-node appliance architecture — inline dedup/compression, Metro Volume zero-RPO sync replication..."
+description: "How to design, set up, run, protect and troubleshoot PowerStore safely."
 ---
 # PowerStore
 
 <div class="kb-summary">
-Mid-range all-flash platform with active-active dual-node appliance architecture — inline dedup/compression, Metro Volume zero-RPO sync replication, NVMe-oF, vVols, and AppsOn (X-series).
+How to design, set up, run, protect and troubleshoot PowerStore safely.
 
-*Applies to: PowerStore 3.x*
+*Applies to: PowerStore T, Q and X models. Features depend on the model and version.*
 </div>
 
 <div class="kb-grid kb-grid-3">
@@ -25,7 +25,7 @@ Mid-range all-flash platform with active-active dual-node appliance architecture
 
 <a class="kb-card" href="operations/">
   <strong>Operations</strong>
-  <span>CLI reference, health checks, procedures, lifecycle, and scripts.</span>
+  <span>Safe procedures, health checks, upgrades, backups and CLI help.</span>
 </a>
 
 <a class="kb-card" href="security/">
