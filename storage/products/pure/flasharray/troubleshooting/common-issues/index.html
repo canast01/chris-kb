@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FlashArray — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/pure/flasharray/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Detailed resolution procedures for the most frequently encountered FlashArray issues. Each section includes diagnostic commands, root cause...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FlashArray — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/pure/flasharray/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Detailed resolution procedures for the most frequently encountered FlashArray issues. Each section includes diagnostic commands, root cause...", "dateModified": "2026-11-30", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -9521,7 +9521,7 @@ Detailed resolution procedures for the most frequently encountered FlashArray is
 </tr>
 <tr>
 <td>No expiry on manual snapshots</td>
-<td>Manually eradicate old on-demand snapshots: <code>puresnap eradicate &lt;snap&gt;</code></td>
+<td>Check each one's owner, legal holds and whether it's needed for recovery. Agree an expiry with the owner. <strong>Don't eradicate snapshots just to free space</strong></td>
 </tr>
 <tr>
 <td>Volume thin-provisioning consuming more than expected</td>
@@ -9534,51 +9534,12 @@ Detailed resolution procedures for the most frequently encountered FlashArray is
 </tbody>
 </table>
 <p><strong>Eradicating old snapshots:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># Eradicate a specific snapshot (destructive — cannot undo)</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>puresnap<span class="w"> </span>eradicate<span class="w"> </span>prod-oracle-pg.premigration-20250101
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="c1"># List all pending (destroyed but not yet eradicated) snapshots</span>
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>puresnap<span class="w"> </span>list<span class="w"> </span>--pending
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="c1"># Eradicate all pending snapshots (use with caution)</span>
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>puresnap<span class="w"> </span>eradicate<span class="w"> </span>--all
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>Eradicating snapshot prod-oracle-pg.premigration-20250101...
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>Snapshot eradicated successfully. Space reclaimed: 847.3 GB
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>Pending snapshots:
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>Name                                    Created              Destroyed            Space
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>prod-oracle-pg.premigration-20241215    2024-12-15 14:22:10  2025-01-08 09:15:33  156.2 GB
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>prod-oracle-pg.premigration-20241220    2024-12-20 11:45:22  2025-01-09 16:42:18  203.8 GB
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>prod-mysql-backup.old-restore-20241201  2024-12-01 08:30:15  2025-01-07 13:20:44  89.5 GB
-<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>
-<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a>Eradicating all pending snapshots...
-<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a>Eradicated 3 snapshots. Total space reclaimed: 449.5 GB
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Snapshot not found: prod-oracle-pg.premigration-20250101</code></td>
-<td>Verify the snapshot name with <code>puresnap list</code> and confirm it exists before eradication.</td>
-</tr>
-<tr>
-<td><code>Permission denied: insufficient privileges to eradicate snapshots</code></td>
-<td>Ensure your user account has array administrator or snapshot eradication role assigned.</td>
-</tr>
-<tr>
-<td><code>Cannot eradicate snapshot: in use by replication or clone</code></td>
-<td>Wait for any active replication jobs to complete or delete dependent clones before attempting eradication.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Permanent deletion command removed</p>
+<p><strong>Eradicated Pure data can't be recovered from the array.</strong> Don't do this to prepare for
+an upgrade or free space. Check the exact item, its owner, legal holds, replicas and
+SafeMode. Make sure there's a tested backup, and get approval. If you need space, contact
+Pure Support before you delete anything.</p>
 </div>
 <hr />
 <h2 id="purity-upgrade-hangs-or-fails">Purity Upgrade Hangs or Fails<a class="headerlink" href="#purity-upgrade-hangs-or-fails" title="Permanent link">&para;</a></h2>
@@ -9589,42 +9550,42 @@ Detailed resolution procedures for the most frequently encountered FlashArray is
 <li><code>purealert list</code> shows an upgrade-related alert</li>
 </ul>
 <h3 id="diagnosis_6">Diagnosis<a class="headerlink" href="#diagnosis_6" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="c1"># Check upgrade status</span>
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>purearray<span class="w"> </span>upgrade<span class="w"> </span>--status
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="c1"># Check if both controllers are running the same version</span>
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>purearray<span class="w"> </span>list<span class="w"> </span>--controller
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="c1"># Check for active alerts that may be blocking upgrade</span>
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>purealert<span class="w"> </span>list
-<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a>
-<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a><span class="c1"># Check drive health — drive rebuilds during upgrade can cause delays</span>
-<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a>puredrive<span class="w"> </span>list
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># Check upgrade status</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>purearray<span class="w"> </span>upgrade<span class="w"> </span>--status
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="c1"># Check if both controllers are running the same version</span>
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>purearray<span class="w"> </span>list<span class="w"> </span>--controller
+<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>
+<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="c1"># Check for active alerts that may be blocking upgrade</span>
+<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>purealert<span class="w"> </span>list
+<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>
+<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a><span class="c1"># Check drive health — drive rebuilds during upgrade can cause delays</span>
+<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>puredrive<span class="w"> </span>list
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>=== Upgrade Status ===
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>Upgrade Status: IDLE
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>Current Version: 6.4.2
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>Target Version: 6.4.2
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>Last Upgrade: 2024-01-15 03:22:14 PST
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>Upgrade Progress: 100%
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>
-<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>=== Controller Status ===
-<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a>Name          Version    Status    Model
-<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a>controller-0  6.4.2      OK        FA-m70
-<a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a>controller-1  6.4.2      OK        FA-m70
-<a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a>
-<a id="__codelineno-22-13" name="__codelineno-22-13" href="#__codelineno-22-13"></a>=== Active Alerts ===
-<a id="__codelineno-22-14" name="__codelineno-22-14" href="#__codelineno-22-14"></a>Severity  Code    Message                              Timestamp
-<a id="__codelineno-22-15" name="__codelineno-22-15" href="#__codelineno-22-15"></a>warning   PUR-1847 Drive bay 2.3 temperature elevated  2024-01-18 14:32:01
-<a id="__codelineno-22-16" name="__codelineno-22-16" href="#__codelineno-22-16"></a>info      PUR-2104 Snapshot retention policy updated   2024-01-18 10:15:22
-<a id="__codelineno-22-17" name="__codelineno-22-17" href="#__codelineno-22-17"></a>
-<a id="__codelineno-22-18" name="__codelineno-22-18" href="#__codelineno-22-18"></a>=== Drive Health ===
-<a id="__codelineno-22-19" name="__codelineno-22-19" href="#__codelineno-22-19"></a>Bay       Serial          Capacity  Status    Rebuild%
-<a id="__codelineno-22-20" name="__codelineno-22-20" href="#__codelineno-22-20"></a>1.1       SN-FA-8K2L9P    1.92TB    OK        —
-<a id="__codelineno-22-21" name="__codelineno-22-21" href="#__codelineno-22-21"></a>1.2       SN-FA-7M4Q1R    1.92TB    OK        —
-<a id="__codelineno-22-22" name="__codelineno-22-22" href="#__codelineno-22-22"></a>2.3       SN-FA-9N5X2T    1.92TB    REBUILDING 67
-<a id="__codelineno-22-23" name="__codelineno-22-23" href="#__codelineno-22-23"></a>3.1       SN-FA-6K8P3W    1.92TB    OK        —
-<a id="__codelineno-22-24" name="__codelineno-22-24" href="#__codelineno-22-24"></a>...
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>=== Upgrade Status ===
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>Upgrade Status: IDLE
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>Current Version: 6.4.2
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>Target Version: 6.4.2
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>Last Upgrade: 2024-01-15 03:22:14 PST
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>Upgrade Progress: 100%
+<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>
+<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>=== Controller Status ===
+<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>Name          Version    Status    Model
+<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a>controller-0  6.4.2      OK        FA-m70
+<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a>controller-1  6.4.2      OK        FA-m70
+<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a>
+<a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a>=== Active Alerts ===
+<a id="__codelineno-20-14" name="__codelineno-20-14" href="#__codelineno-20-14"></a>Severity  Code    Message                              Timestamp
+<a id="__codelineno-20-15" name="__codelineno-20-15" href="#__codelineno-20-15"></a>warning   PUR-1847 Drive bay 2.3 temperature elevated  2024-01-18 14:32:01
+<a id="__codelineno-20-16" name="__codelineno-20-16" href="#__codelineno-20-16"></a>info      PUR-2104 Snapshot retention policy updated   2024-01-18 10:15:22
+<a id="__codelineno-20-17" name="__codelineno-20-17" href="#__codelineno-20-17"></a>
+<a id="__codelineno-20-18" name="__codelineno-20-18" href="#__codelineno-20-18"></a>=== Drive Health ===
+<a id="__codelineno-20-19" name="__codelineno-20-19" href="#__codelineno-20-19"></a>Bay       Serial          Capacity  Status    Rebuild%
+<a id="__codelineno-20-20" name="__codelineno-20-20" href="#__codelineno-20-20"></a>1.1       SN-FA-8K2L9P    1.92TB    OK        —
+<a id="__codelineno-20-21" name="__codelineno-20-21" href="#__codelineno-20-21"></a>1.2       SN-FA-7M4Q1R    1.92TB    OK        —
+<a id="__codelineno-20-22" name="__codelineno-20-22" href="#__codelineno-20-22"></a>2.3       SN-FA-9N5X2T    1.92TB    REBUILDING 67
+<a id="__codelineno-20-23" name="__codelineno-20-23" href="#__codelineno-20-23"></a>3.1       SN-FA-6K8P3W    1.92TB    OK        —
+<a id="__codelineno-20-24" name="__codelineno-20-24" href="#__codelineno-20-24"></a>...
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9666,40 +9627,40 @@ Detailed resolution procedures for the most frequently encountered FlashArray is
 <li>Multipath driver does not show the new LUN</li>
 </ul>
 <h3 id="diagnosis_7">Diagnosis<a class="headerlink" href="#diagnosis_7" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="c1"># Verify the volume exists and is not in destroyed state</span>
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>purevol<span class="w"> </span>list<span class="w"> </span>prod-new-vol-01
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="c1"># Verify the volume is connected to the host or host group</span>
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>purehost<span class="w"> </span>list<span class="w"> </span>prod-oracle-01<span class="w"> </span>--connection
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>purehgroup<span class="w"> </span>list<span class="w"> </span>prod-oracle-cluster<span class="w"> </span>--connection
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>
-<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a><span class="c1"># Verify the host WWN/IQN is registered on the array</span>
-<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a>purehost<span class="w"> </span>list<span class="w"> </span>prod-oracle-01<span class="w"> </span>--wwn<span class="w">   </span><span class="c1"># for FC</span>
-<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a>purehost<span class="w"> </span>list<span class="w"> </span>prod-oracle-01<span class="w"> </span>--iqn<span class="w">   </span><span class="c1"># for iSCSI</span>
-<a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a>
-<a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a><span class="c1"># Confirm the host is in the correct host group</span>
-<a id="__codelineno-23-13" name="__codelineno-23-13" href="#__codelineno-23-13"></a>purehgroup<span class="w"> </span>list<span class="w"> </span>prod-oracle-cluster
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="c1"># Verify the volume exists and is not in destroyed state</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>purevol<span class="w"> </span>list<span class="w"> </span>prod-new-vol-01
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="c1"># Verify the volume is connected to the host or host group</span>
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>purehost<span class="w"> </span>list<span class="w"> </span>prod-oracle-01<span class="w"> </span>--connection
+<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>purehgroup<span class="w"> </span>list<span class="w"> </span>prod-oracle-cluster<span class="w"> </span>--connection
+<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>
+<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a><span class="c1"># Verify the host WWN/IQN is registered on the array</span>
+<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a>purehost<span class="w"> </span>list<span class="w"> </span>prod-oracle-01<span class="w"> </span>--wwn<span class="w">   </span><span class="c1"># for FC</span>
+<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a>purehost<span class="w"> </span>list<span class="w"> </span>prod-oracle-01<span class="w"> </span>--iqn<span class="w">   </span><span class="c1"># for iSCSI</span>
+<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a>
+<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a><span class="c1"># Confirm the host is in the correct host group</span>
+<a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a>purehgroup<span class="w"> </span>list<span class="w"> </span>prod-oracle-cluster
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>Name                  Size      Source  Provisioned  Snapshots  Hosts  
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>prod-new-vol-01       1.0T      -       847.3G       0          1      
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>Host: prod-oracle-01
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>  Connection: prod-oracle-cluster
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>  Volume: prod-new-vol-01 (connected)
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a>
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>Host Group: prod-oracle-cluster
-<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>  Hosts: prod-oracle-01, prod-oracle-02, prod-oracle-03
-<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a>  Volumes: prod-new-vol-01, prod-new-vol-02
-<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>
-<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a>Host: prod-oracle-01
-<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a>  WWN: 50:00:14:40:12:a8:c0:01
-<a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a>
-<a id="__codelineno-24-15" name="__codelineno-24-15" href="#__codelineno-24-15"></a>Host: prod-oracle-01
-<a id="__codelineno-24-16" name="__codelineno-24-16" href="#__codelineno-24-16"></a>  IQN: iqn.1991-05.com.example:prod-oracle-01.storage
-<a id="__codelineno-24-17" name="__codelineno-24-17" href="#__codelineno-24-17"></a>
-<a id="__codelineno-24-18" name="__codelineno-24-18" href="#__codelineno-24-18"></a>Host Group: prod-oracle-cluster
-<a id="__codelineno-24-19" name="__codelineno-24-19" href="#__codelineno-24-19"></a>  Members: prod-oracle-01, prod-oracle-02, prod-oracle-03
-<a id="__codelineno-24-20" name="__codelineno-24-20" href="#__codelineno-24-20"></a>  Connected Volumes: 3
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>Name                  Size      Source  Provisioned  Snapshots  Hosts  
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>prod-new-vol-01       1.0T      -       847.3G       0          1      
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>Host: prod-oracle-01
+<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>  Connection: prod-oracle-cluster
+<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>  Volume: prod-new-vol-01 (connected)
+<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>
+<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>Host Group: prod-oracle-cluster
+<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a>  Hosts: prod-oracle-01, prod-oracle-02, prod-oracle-03
+<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a>  Volumes: prod-new-vol-01, prod-new-vol-02
+<a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a>
+<a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a>Host: prod-oracle-01
+<a id="__codelineno-22-13" name="__codelineno-22-13" href="#__codelineno-22-13"></a>  WWN: 50:00:14:40:12:a8:c0:01
+<a id="__codelineno-22-14" name="__codelineno-22-14" href="#__codelineno-22-14"></a>
+<a id="__codelineno-22-15" name="__codelineno-22-15" href="#__codelineno-22-15"></a>Host: prod-oracle-01
+<a id="__codelineno-22-16" name="__codelineno-22-16" href="#__codelineno-22-16"></a>  IQN: iqn.1991-05.com.example:prod-oracle-01.storage
+<a id="__codelineno-22-17" name="__codelineno-22-17" href="#__codelineno-22-17"></a>
+<a id="__codelineno-22-18" name="__codelineno-22-18" href="#__codelineno-22-18"></a>Host Group: prod-oracle-cluster
+<a id="__codelineno-22-19" name="__codelineno-22-19" href="#__codelineno-22-19"></a>  Members: prod-oracle-01, prod-oracle-02, prod-oracle-03
+<a id="__codelineno-22-20" name="__codelineno-22-20" href="#__codelineno-22-20"></a>  Connected Volumes: 3
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9730,7 +9691,7 @@ Detailed resolution procedures for the most frequently encountered FlashArray is
 <ol>
 <li>
 <p>Confirm volume is connected: <code>purehost list &lt;host&gt; --connection</code> — if not listed, connect it:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>purehgroup<span class="w"> </span>connect<span class="w"> </span>prod-oracle-cluster<span class="w"> </span>--vol<span class="w"> </span>prod-new-vol-01
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>purehgroup<span class="w"> </span>connect<span class="w"> </span>prod-oracle-cluster<span class="w"> </span>--vol<span class="w"> </span>prod-new-vol-01
 </code></pre></div></p>
 </li>
 <li>
@@ -9764,50 +9725,50 @@ Detailed resolution procedures for the most frequently encountered FlashArray is
 <li><code>purealert list</code> may show a performance alert</li>
 </ul>
 <h3 id="diagnosis_8">Diagnosis<a class="headerlink" href="#diagnosis_8" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># Real-time performance snapshot</span>
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>purearray<span class="w"> </span>monitor
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>purearray<span class="w"> </span>monitor<span class="w"> </span>--latency
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a>purearray<span class="w"> </span>monitor<span class="w"> </span>--iops
-<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>
-<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a><span class="c1"># Identify top volume consumers</span>
-<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a>purevol<span class="w"> </span>monitor<span class="w"> </span>--latency
-<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>purevol<span class="w"> </span>monitor<span class="w"> </span>--iops
-<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>
-<a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a><span class="c1"># Check for drive rebuilds consuming controller resources</span>
-<a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a>puredrive<span class="w"> </span>list
-<a id="__codelineno-26-12" name="__codelineno-26-12" href="#__codelineno-26-12"></a>puredrive<span class="w"> </span>list<span class="w"> </span>--progress
-<a id="__codelineno-26-13" name="__codelineno-26-13" href="#__codelineno-26-13"></a>
-<a id="__codelineno-26-14" name="__codelineno-26-14" href="#__codelineno-26-14"></a><span class="c1"># Check array capacity (high capacity &gt; 90% increases write amplification)</span>
-<a id="__codelineno-26-15" name="__codelineno-26-15" href="#__codelineno-26-15"></a>purearray<span class="w"> </span>list<span class="w"> </span>--space
-<a id="__codelineno-26-16" name="__codelineno-26-16" href="#__codelineno-26-16"></a>
-<a id="__codelineno-26-17" name="__codelineno-26-17" href="#__codelineno-26-17"></a><span class="c1"># Check for active QoS limits that may be creating queue depth</span>
-<a id="__codelineno-26-18" name="__codelineno-26-18" href="#__codelineno-26-18"></a>purevol<span class="w"> </span>list<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>--space<span class="w">   </span><span class="c1"># check bw_limit and iops_limit fields</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Real-time performance snapshot</span>
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>purearray<span class="w"> </span>monitor
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>purearray<span class="w"> </span>monitor<span class="w"> </span>--latency
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>purearray<span class="w"> </span>monitor<span class="w"> </span>--iops
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>
+<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a><span class="c1"># Identify top volume consumers</span>
+<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a>purevol<span class="w"> </span>monitor<span class="w"> </span>--latency
+<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>purevol<span class="w"> </span>monitor<span class="w"> </span>--iops
+<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>
+<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a><span class="c1"># Check for drive rebuilds consuming controller resources</span>
+<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>puredrive<span class="w"> </span>list
+<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a>puredrive<span class="w"> </span>list<span class="w"> </span>--progress
+<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a>
+<a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a><span class="c1"># Check array capacity (high capacity &gt; 90% increases write amplification)</span>
+<a id="__codelineno-24-15" name="__codelineno-24-15" href="#__codelineno-24-15"></a>purearray<span class="w"> </span>list<span class="w"> </span>--space
+<a id="__codelineno-24-16" name="__codelineno-24-16" href="#__codelineno-24-16"></a>
+<a id="__codelineno-24-17" name="__codelineno-24-17" href="#__codelineno-24-17"></a><span class="c1"># Check for active QoS limits that may be creating queue depth</span>
+<a id="__codelineno-24-18" name="__codelineno-24-18" href="#__codelineno-24-18"></a>purevol<span class="w"> </span>list<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>--space<span class="w">   </span><span class="c1"># check bw_limit and iops_limit fields</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>=== Array Performance ===
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>Name          Latency(ms)  Read_IOPS  Write_IOPS  Total_IOPS
-<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>flasharray-1  2.3          45821      28934       74755
-<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>Latency_P99:  8.7ms
-<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a>
-<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a>=== Volume Latency ===
-<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a>Name                Latency(ms)  Read_Lat  Write_Lat
-<a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a>prod-db-01          1.8          1.2       2.4
-<a id="__codelineno-27-9" name="__codelineno-27-9" href="#__codelineno-27-9"></a>prod-db-02          3.2          2.1       4.8
-<a id="__codelineno-27-10" name="__codelineno-27-10" href="#__codelineno-27-10"></a>backup-tier-03      0.9          0.6       1.3
-<a id="__codelineno-27-11" name="__codelineno-27-11" href="#__codelineno-27-11"></a>
-<a id="__codelineno-27-12" name="__codelineno-27-12" href="#__codelineno-27-12"></a>=== Drive Status ===
-<a id="__codelineno-27-13" name="__codelineno-27-13" href="#__codelineno-27-13"></a>Name     Serial         Capacity  Status    Progress
-<a id="__codelineno-27-14" name="__codelineno-27-14" href="#__codelineno-27-14"></a>SSD.1    PFE2A1B2C3D4E  1.92TB    healthy   —
-<a id="__codelineno-27-15" name="__codelineno-27-15" href="#__codelineno-27-15"></a>SSD.2    PFE2A1B2C3F5G  1.92TB    rebuilding 34%
-<a id="__codelineno-27-16" name="__codelineno-27-16" href="#__codelineno-27-16"></a>SSD.3    PFE2A1B2C3H6I  1.92TB    healthy   —
-<a id="__codelineno-27-17" name="__codelineno-27-17" href="#__codelineno-27-17"></a>
-<a id="__codelineno-27-18" name="__codelineno-27-18" href="#__codelineno-27-18"></a>=== Array Capacity ===
-<a id="__codelineno-27-19" name="__codelineno-27-19" href="#__codelineno-27-19"></a>Name          Total(TB)  Used(TB)  Available(TB)  Used%
-<a id="__codelineno-27-20" name="__codelineno-27-20" href="#__codelineno-27-20"></a>flasharray-1  50.0       47.2      2.8            94.4%
-<a id="__codelineno-27-21" name="__codelineno-27-21" href="#__codelineno-27-21"></a>
-<a id="__codelineno-27-22" name="__codelineno-27-22" href="#__codelineno-27-22"></a>=== Volume QoS Limits ===
-<a id="__codelineno-27-23" name="__codelineno-27-23" href="#__codelineno-27-23"></a>Name         Capacity  bw_limit(MB/s)  iops_limit  Status
-<a id="__codelineno-27-24" name="__codelineno-27-24" href="#__codelineno-27-24"></a>prod-db-01   2.0TB     500             10000       active
-<a id="__codelineno-27-25" name="__codelineno-27-25" href="#__codelineno-27-25"></a>prod-db-02   1.5TB     unlimited       unlimited   —
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>=== Array Performance ===
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>Name          Latency(ms)  Read_IOPS  Write_IOPS  Total_IOPS
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>flasharray-1  2.3          45821      28934       74755
+<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>Latency_P99:  8.7ms
+<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>
+<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>=== Volume Latency ===
+<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>Name                Latency(ms)  Read_Lat  Write_Lat
+<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>prod-db-01          1.8          1.2       2.4
+<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a>prod-db-02          3.2          2.1       4.8
+<a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a>backup-tier-03      0.9          0.6       1.3
+<a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a>
+<a id="__codelineno-25-12" name="__codelineno-25-12" href="#__codelineno-25-12"></a>=== Drive Status ===
+<a id="__codelineno-25-13" name="__codelineno-25-13" href="#__codelineno-25-13"></a>Name     Serial         Capacity  Status    Progress
+<a id="__codelineno-25-14" name="__codelineno-25-14" href="#__codelineno-25-14"></a>SSD.1    PFE2A1B2C3D4E  1.92TB    healthy   —
+<a id="__codelineno-25-15" name="__codelineno-25-15" href="#__codelineno-25-15"></a>SSD.2    PFE2A1B2C3F5G  1.92TB    rebuilding 34%
+<a id="__codelineno-25-16" name="__codelineno-25-16" href="#__codelineno-25-16"></a>SSD.3    PFE2A1B2C3H6I  1.92TB    healthy   —
+<a id="__codelineno-25-17" name="__codelineno-25-17" href="#__codelineno-25-17"></a>
+<a id="__codelineno-25-18" name="__codelineno-25-18" href="#__codelineno-25-18"></a>=== Array Capacity ===
+<a id="__codelineno-25-19" name="__codelineno-25-19" href="#__codelineno-25-19"></a>Name          Total(TB)  Used(TB)  Available(TB)  Used%
+<a id="__codelineno-25-20" name="__codelineno-25-20" href="#__codelineno-25-20"></a>flasharray-1  50.0       47.2      2.8            94.4%
+<a id="__codelineno-25-21" name="__codelineno-25-21" href="#__codelineno-25-21"></a>
+<a id="__codelineno-25-22" name="__codelineno-25-22" href="#__codelineno-25-22"></a>=== Volume QoS Limits ===
+<a id="__codelineno-25-23" name="__codelineno-25-23" href="#__codelineno-25-23"></a>Name         Capacity  bw_limit(MB/s)  iops_limit  Status
+<a id="__codelineno-25-24" name="__codelineno-25-24" href="#__codelineno-25-24"></a>prod-db-01   2.0TB     500             10000       active
+<a id="__codelineno-25-25" name="__codelineno-25-25" href="#__codelineno-25-25"></a>prod-db-02   1.5TB     unlimited       unlimited   —
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9874,29 +9835,29 @@ Detailed resolution procedures for the most frequently encountered FlashArray is
 <li>This is a P1 incident</li>
 </ul>
 <h3 id="immediate-actions">Immediate Actions<a class="headerlink" href="#immediate-actions" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="c1"># Confirm which controller is affected and current role distribution</span>
-<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>purearray<span class="w"> </span>list<span class="w"> </span>--controller
-<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>
-<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="c1"># Confirm surviving controller is serving I/O (check for active alerts)</span>
-<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>purealert<span class="w"> </span>list<span class="w"> </span>--filter<span class="w"> </span><span class="s2">"severity='error'"</span>
-<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a>
-<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a><span class="c1"># Check volume access from the host side — are hosts still serving I/O?</span>
-<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a>purehost<span class="w"> </span>list<span class="w"> </span>--connection
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># Confirm which controller is affected and current role distribution</span>
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>purearray<span class="w"> </span>list<span class="w"> </span>--controller
+<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>
+<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="c1"># Confirm surviving controller is serving I/O (check for active alerts)</span>
+<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>purealert<span class="w"> </span>list<span class="w"> </span>--filter<span class="w"> </span><span class="s2">"severity='error'"</span>
+<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>
+<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a><span class="c1"># Check volume access from the host side — are hosts still serving I/O?</span>
+<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>purehost<span class="w"> </span>list<span class="w"> </span>--connection
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>Name          Status    Mode      Version       
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>controller-0  Online    Primary   6.4.2.1234    
-<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>controller-1  Online    Secondary 6.4.2.1234    
-<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>
-<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>id     object_type  severity  code              message                                    created_at            
-<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a>1847   array        error     CTRL_FAILOVER     Controller 0 experienced unplanned failover 2024-01-15T09:23:14Z  
-<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a>2156   array        error     CACHE_DEGRADED    Write cache operating in degraded mode     2024-01-15T09:23:45Z  
-<a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a>
-<a id="__codelineno-29-9" name="__codelineno-29-9" href="#__codelineno-29-9"></a>Name           Address          Status    I/O_Ops  Latency_ms  Connected_Volumes
-<a id="__codelineno-29-10" name="__codelineno-29-10" href="#__codelineno-29-10"></a>host-prod-01  192.168.1.45     Connected 8542     2.3         vol-db-01, vol-db-02
-<a id="__codelineno-29-11" name="__codelineno-29-11" href="#__codelineno-29-11"></a>host-prod-02  192.168.1.46     Connected 12104    1.8         vol-app-01, vol-app-02
-<a id="__codelineno-29-12" name="__codelineno-29-12" href="#__codelineno-29-12"></a>host-backup   192.168.1.50     Connected 342      4.1         vol-backup-01
-<a id="__codelineno-29-13" name="__codelineno-29-13" href="#__codelineno-29-13"></a>host-dev-01   192.168.1.55     Disconnected 0      —           —
-<a id="__codelineno-29-14" name="__codelineno-29-14" href="#__codelineno-29-14"></a>...
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>Name          Status    Mode      Version       
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>controller-0  Online    Primary   6.4.2.1234    
+<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>controller-1  Online    Secondary 6.4.2.1234    
+<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>
+<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a>id     object_type  severity  code              message                                    created_at            
+<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a>1847   array        error     CTRL_FAILOVER     Controller 0 experienced unplanned failover 2024-01-15T09:23:14Z  
+<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a>2156   array        error     CACHE_DEGRADED    Write cache operating in degraded mode     2024-01-15T09:23:45Z  
+<a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a>
+<a id="__codelineno-27-9" name="__codelineno-27-9" href="#__codelineno-27-9"></a>Name           Address          Status    I/O_Ops  Latency_ms  Connected_Volumes
+<a id="__codelineno-27-10" name="__codelineno-27-10" href="#__codelineno-27-10"></a>host-prod-01  192.168.1.45     Connected 8542     2.3         vol-db-01, vol-db-02
+<a id="__codelineno-27-11" name="__codelineno-27-11" href="#__codelineno-27-11"></a>host-prod-02  192.168.1.46     Connected 12104    1.8         vol-app-01, vol-app-02
+<a id="__codelineno-27-12" name="__codelineno-27-12" href="#__codelineno-27-12"></a>host-backup   192.168.1.50     Connected 342      4.1         vol-backup-01
+<a id="__codelineno-27-13" name="__codelineno-27-13" href="#__codelineno-27-13"></a>host-dev-01   192.168.1.55     Disconnected 0      —           —
+<a id="__codelineno-27-14" name="__codelineno-27-14" href="#__codelineno-27-14"></a>...
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9969,7 +9930,7 @@ Detailed resolution procedures for the most frequently encountered FlashArray is
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 10:28:18 UTC"><span class="timeago" datetime="2026-11-30T10:28:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 10:28:18 UTC">2026-11-30</span>
   </span>
 
     

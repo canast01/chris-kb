@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerScale — Procedures", "url": "https://chrisanastasiadis.com/storage/products/dell/powerscale/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PowerScale (Isilon) procedures — NFS export and SMB share management, snapshot operations, quota management, SmartConnect zone configuration, replication...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerScale — Procedures", "url": "https://chrisanastasiadis.com/storage/products/dell/powerscale/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PowerScale (Isilon) procedures — NFS export and SMB share management, snapshot operations, quota management, SmartConnect zone configuration, replication...", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -9354,14 +9354,14 @@ PowerScale (Isilon) procedures — NFS export and SMB share management, snapshot
 </tbody>
 </table>
 <h2 id="maintenance-window">Maintenance Window<a class="headerlink" href="#maintenance-window" title="Permanent link">&para;</a></h2>
-<p><img alt="Maintenance Window diagram: Start Maintenance, Notify NFS/SMB client teams, isi status clean?, Resolve faults first, Pause SyncIQ policies" src="kroki-generated-f4a59d10-b068-3872-ab26-f609ceaa099e.svg" /></p>
-<p>Steps for planned maintenance on a PowerScale cluster — node SmartFail, OneFS upgrade, or network reconfiguration.</p>
+<p><img alt="Maintenance Window diagram: Start Maintenance, Notify NFS/SMB client teams, isi status clean?, Resolve faults first, Pause SyncIQ policies" src="kroki-generated-5cdcfc97-7d0c-39cb-a6be-8460b2ac5044.svg" /></p>
+<p>Steps for planned maintenance on a PowerScale cluster, such as a OneFS upgrade or network change. <strong>SmartFail isn't a routine maintenance step.</strong></p>
 <ol>
 <li>Notify NFS and SMB client teams; confirm the maintenance window and coordinate any application quiesce if node-level work is planned</li>
 <li>Confirm <code>isi status</code> is clean — no SMARTFAIL, no DOWN nodes, no unresolved drive faults before starting</li>
 <li>Pause all SyncIQ scheduled policies to prevent replication from running during the change: <code>isi sync policies modify &lt;name&gt; --enabled false</code> for each active policy</li>
 <li>If adding or removing a node, confirm the cluster has sufficient capacity headroom in <code>isi storagepool list</code> to absorb the restripe without crossing 80% used</li>
-<li>To SmartFail a node for planned maintenance: <code>isi devices node smartfail &lt;node-lnn&gt;</code> — monitor Restripe job progress in <code>isi job list</code> until complete before physically servicing the node</li>
+<li><strong>Don't SmartFail a node just to service it.</strong> SmartFail moves its data so that it can be removed from the cluster, and can put the cluster at risk. Use Dell's maintenance steps for your exact model and OneFS version, and contact Dell Support first</li>
 <li>Perform the change per the approved runbook</li>
 <li>After the change, run <code>isi status</code> to confirm all nodes are back ONLINE and drive health is clean</li>
 <li>Re-enable SyncIQ policies: <code>isi sync policies modify &lt;name&gt; --enabled true</code>; trigger a manual run with <code>isi sync policies run &lt;name&gt;</code> and confirm SUCCESS before closing the window</li>
@@ -10251,7 +10251,7 @@ PowerScale (Isilon) procedures — NFS export and SMB share management, snapshot
 </tr>
 <tr>
 <td><code>Error: Policy 'DR-Policy' already exists</code></td>
-<td>Use a unique policy name or delete the existing policy with <code>isi sync policies delete DR-Policy</code> before recreating it.</td>
+<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
 </tr>
 </tbody>
 </table>
@@ -10464,7 +10464,7 @@ PowerScale (Isilon) procedures — NFS export and SMB share management, snapshot
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 10:28:18 UTC"><span class="timeago" datetime="2026-11-30T10:28:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 10:28:18 UTC">2026-11-30</span>
   </span>
 
     

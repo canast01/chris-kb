@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FlashArray — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/storage/products/pure/flasharray/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Backup & Restore reference covering Protection Group Snapshot Configuration, Restore Procedures, Backup Validation, Snapshot Capacity Management, Backup...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FlashArray — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/storage/products/pure/flasharray/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Backup & Restore reference covering Protection Group Snapshot Configuration, Restore Procedures, Backup Validation, Snapshot Capacity Management, Backup...", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -8697,7 +8697,7 @@ Backup & Restore reference covering Protection Group Snapshot Configuration, Res
 <tbody>
 <tr>
 <td><code>Error: Protection group 'prod-oracle-pg' already exists</code></td>
-<td>Use <code>purepgroup list</code> to verify existing groups, or delete the group first with <code>purepgroup destroy prod-oracle-pg</code>.</td>
+<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
 </tr>
 <tr>
 <td><code>Error: Volume 'prod-oracle-data-02' not found or not available</code></td>
@@ -8860,7 +8860,7 @@ Backup & Restore reference covering Protection Group Snapshot Configuration, Res
 </tr>
 <tr>
 <td><code>Error: Insufficient space to create snapshot</code></td>
-<td>Check available capacity with <code>purearray list --space</code> and delete old snapshots or add capacity if needed.</td>
+<td><strong>Don't delete snapshots or backups just to free space.</strong> One might be your only recovery copy. Find out what's using the space and who owns it. Add space, or get approval for a safe cleanup.</td>
 </tr>
 </tbody>
 </table>
@@ -9107,7 +9107,7 @@ Backup & Restore reference covering Protection Group Snapshot Configuration, Res
 </tr>
 <tr>
 <td><code>Error: Volume dr-restore-oracle-data-01 already exists</code></td>
-<td>Use a unique volume name or delete the existing volume with <code>purevol destroy dr-restore-oracle-data-01</code> before retrying the copy command.</td>
+<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
 </tr>
 <tr>
 <td><code>Error: Host dr-oracle-01 not found on array</code></td>
@@ -9294,72 +9294,12 @@ Backup & Restore reference covering Protection Group Snapshot Configuration, Res
 <hr />
 <h2 id="snapshot-capacity-management">Snapshot Capacity Management<a class="headerlink" href="#snapshot-capacity-management" title="Permanent link">&para;</a></h2>
 <p>Snapshots consume capacity proportional to the changed data between the snapshot and the current volume state (space-efficient / redirect-on-write). Uncontrolled snapshot retention causes unexpected capacity growth.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># List all snapshots with space usage (sorted by size, largest first)</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>puresnap<span class="w"> </span>list<span class="w"> </span>--space<span class="w"> </span>--sort<span class="w"> </span>size-
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="c1"># Check total snapshot space consumption</span>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>purearray<span class="w"> </span>list<span class="w"> </span>--space
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="c1"># Review the 'snapshot' field in the space output</span>
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>
-<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a><span class="c1"># Check protection group schedule and retention</span>
-<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a>purepgroup<span class="w"> </span>list<span class="w"> </span>--schedule
-<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a>
-<a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a><span class="c1"># Eradicate snapshots that are past retention and no longer needed</span>
-<a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a><span class="c1"># (Snapshots past their expiry are deleted automatically by the schedule)</span>
-<a id="__codelineno-22-13" name="__codelineno-22-13" href="#__codelineno-22-13"></a><span class="c1"># To manually eradicate a specific snapshot:</span>
-<a id="__codelineno-22-14" name="__codelineno-22-14" href="#__codelineno-22-14"></a>puresnap<span class="w"> </span>eradicate<span class="w"> </span>prod-oracle-pg.old-snapshot-20250101
-<a id="__codelineno-22-15" name="__codelineno-22-15" href="#__codelineno-22-15"></a>
-<a id="__codelineno-22-16" name="__codelineno-22-16" href="#__codelineno-22-16"></a><span class="c1"># Eradicate all pending snapshots (use with caution)</span>
-<a id="__codelineno-22-17" name="__codelineno-22-17" href="#__codelineno-22-17"></a>puresnap<span class="w"> </span>eradicate<span class="w"> </span>--all
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Name                                    Size      Provisioned   Snapshots
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>prod-oracle-pg                          2.3T      5.0T          847.2G
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>prod-mysql-pg                           1.8T      3.5T          612.4G
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>prod-app-pg                             950G      2.0T          284.1G
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>dev-test-pg                             420G      1.0T          156.3G
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>...
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>Total snapshot space: 1.9T
-<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>
-<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a>Array Name          Capacity      Used          Snapshots         Data Reduction
-<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a>flasharray-01       100T          67.3T         1.9T              3.2x
-<a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a>...
-<a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a>
-<a id="__codelineno-23-13" name="__codelineno-23-13" href="#__codelineno-23-13"></a>Name                                    Enabled   Frequency   Retention
-<a id="__codelineno-23-14" name="__codelineno-23-14" href="#__codelineno-23-14"></a>prod-oracle-pg                          Yes       hourly      7 days
-<a id="__codelineno-23-15" name="__codelineno-23-15" href="#__codelineno-23-15"></a>prod-mysql-pg                           Yes       daily       30 days
-<a id="__codelineno-23-16" name="__codelineno-23-16" href="#__codelineno-23-16"></a>prod-app-pg                             Yes       4-hourly    14 days
-<a id="__codelineno-23-17" name="__codelineno-23-17" href="#__codelineno-23-17"></a>dev-test-pg                             Yes       weekly      90 days
-<a id="__codelineno-23-18" name="__codelineno-23-18" href="#__codelineno-23-18"></a>
-<a id="__codelineno-23-19" name="__codelineno-23-19" href="#__codelineno-23-19"></a>Eradicated snapshot: prod-oracle-pg.old-snapshot-20250101
-<a id="__codelineno-23-20" name="__codelineno-23-20" href="#__codelineno-23-20"></a>
-<a id="__codelineno-23-21" name="__codelineno-23-21" href="#__codelineno-23-21"></a>WARNING: Eradicating all pending snapshots. This action cannot be undone.
-<a id="__codelineno-23-22" name="__codelineno-23-22" href="#__codelineno-23-22"></a>Proceed? [y/N]: y
-<a id="__codelineno-23-23" name="__codelineno-23-23" href="#__codelineno-23-23"></a>Eradicated 23 snapshots (847.2G freed)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Array connection failed. Check credentials and array IP.</code></td>
-<td>Verify the Pure array hostname/IP is reachable and credentials are configured in <code>~/.purerc</code> or environment variables.</td>
-</tr>
-<tr>
-<td><code>Error: Snapshot 'prod-oracle-pg.old-snapshot-20250101' not found or already eradicated.</code></td>
-<td>Confirm the snapshot name exists using <code>puresnap list</code> before attempting eradication.</td>
-</tr>
-<tr>
-<td><code>Error: Cannot eradicate snapshot—still referenced by active replication or clone.</code></td>
-<td>Wait for dependent clones/replicas to complete or break the relationship before eradicating the source snapshot.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Permanent deletion command removed</p>
+<p><strong>Eradicated Pure data can't be recovered from the array.</strong> Don't do this to prepare for
+an upgrade or free space. Check the exact item, its owner, legal holds, replicas and
+SafeMode. Make sure there's a tested backup, and get approval. If you need space, contact
+Pure Support before you delete anything.</p>
 </div>
 <p><strong>Capacity thresholds:</strong></p>
 <table>
@@ -9396,21 +9336,21 @@ Backup & Restore reference covering Protection Group Snapshot Configuration, Res
 <li>Veeam creates a FlashArray snapshot before the backup job, mounts it on a proxy server, and backs up from the snapshot rather than live data</li>
 </ol>
 <p><strong>Verify Veeam snapshot jobs from the array:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Snapshots created by Veeam appear with a 'VEEAM' suffix in the name</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>puresnap<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>veeam
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="c1"># Check protection groups Veeam is managing</span>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>purepgroup<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>veeam
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># Snapshots created by Veeam appear with a 'VEEAM' suffix in the name</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>puresnap<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>veeam
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="c1"># Check protection groups Veeam is managing</span>
+<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>purepgroup<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>veeam
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>Name                                    Source                          Created
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>veeam-db-prod-backup.1                  veeam-db-prod-backup            2024-01-15 14:32:18 PST
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>veeam-exchange-daily.2                  veeam-exchange-daily            2024-01-15 09:15:42 PST
-<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>veeam-fileserver-hourly.5               veeam-fileserver-hourly         2024-01-15 16:45:03 PST
-<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>veeam-sql-incremental.3                 veeam-sql-incremental           2024-01-15 13:22:17 PST
-<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>
-<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>Name                                    Hosts
-<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>veeam-protection-group-01               host-esx-01, host-esx-02, host-esx-03
-<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a>veeam-protection-group-02               host-hyperv-04, host-hyperv-05
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Name                                    Source                          Created
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>veeam-db-prod-backup.1                  veeam-db-prod-backup            2024-01-15 14:32:18 PST
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>veeam-exchange-daily.2                  veeam-exchange-daily            2024-01-15 09:15:42 PST
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>veeam-fileserver-hourly.5               veeam-fileserver-hourly         2024-01-15 16:45:03 PST
+<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>veeam-sql-incremental.3                 veeam-sql-incremental           2024-01-15 13:22:17 PST
+<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>
+<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>Name                                    Hosts
+<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>veeam-protection-group-01               host-esx-01, host-esx-02, host-esx-03
+<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a>veeam-protection-group-02               host-hyperv-04, host-hyperv-05
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9472,7 +9412,7 @@ Backup & Restore reference covering Protection Group Snapshot Configuration, Res
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 10:28:18 UTC"><span class="timeago" datetime="2026-11-30T10:28:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 10:28:18 UTC">2026-11-30</span>
   </span>
 
     

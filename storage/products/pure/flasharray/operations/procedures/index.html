@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FlashArray — Procedures", "url": "https://chrisanastasiadis.com/storage/products/pure/flasharray/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "FlashArray operational procedures — host and volume provisioning, snapshot and replication management, pod and ActiveCluster operations, capacity...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FlashArray — Procedures", "url": "https://chrisanastasiadis.com/storage/products/pure/flasharray/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "FlashArray operational procedures — host and volume provisioning, snapshot and replication management, pod and ActiveCluster operations, capacity...", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -9272,7 +9272,7 @@ FlashArray operational procedures — host and volume provisioning, snapshot and
 </tr>
 <tr>
 <td><code>Error: volume &lt;volume_name&gt; already exists</code></td>
-<td>Choose a unique volume name or delete the existing volume with <code>purevol destroy &lt;volume_name&gt;</code> before recreating it.</td>
+<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
 </tr>
 <tr>
 <td><code>Error: insufficient space</code></td>
@@ -9387,7 +9387,7 @@ FlashArray operational procedures — host and volume provisioning, snapshot and
 </tr>
 <tr>
 <td><code>Error: Insufficient space for snapshot</code></td>
-<td>Check available capacity on the array with <code>purearray list --space</code> and delete old snapshots if needed.</td>
+<td><strong>Don't delete snapshots or backups just to free space.</strong> One might be your only recovery copy. Find out what's using the space and who owns it. Add space, or get approval for a safe cleanup.</td>
 </tr>
 </tbody>
 </table>
@@ -9456,53 +9456,30 @@ FlashArray operational procedures — host and volume provisioning, snapshot and
 </tr>
 <tr>
 <td><code>Error: Clone name '&lt;clone_name&gt;' already exists</code></td>
-<td>Choose a unique clone name or delete the existing clone with <code>purevol destroy &lt;clone_name&gt;</code> first.</td>
+<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
 </tr>
 </tbody>
 </table>
 </div>
 <h3 id="delete-a-volume">Delete a Volume<a class="headerlink" href="#delete-a-volume" title="Permanent link">&para;</a></h3>
 <p><img alt="Delete a Volume" src="../../../../../../assets/flasharray-proc-delete-a-volume.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="c1"># Volumes go to the destroyed state first (recoverable for 24 hours)</span>
-<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>purevol<span class="w"> </span>destroy<span class="w"> </span>&lt;volume_name&gt;
-<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>
-<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="c1"># Permanently delete (eradicate)</span>
-<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>purevol<span class="w"> </span>eradicate<span class="w"> </span>&lt;volume_name&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>Volume destroyed: volume-prod-db-01
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>Volume eradicated: volume-prod-db-01
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Volume 'volume-prod-db-01' not found</code></td>
-<td>Verify the volume name is correct and exists on the array using <code>purevol list</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Volume 'volume-prod-db-01' is not in destroyed state</code></td>
-<td>Run <code>purevol destroy &lt;volume_name&gt;</code> first before attempting to eradicate, or wait for the 24-hour recovery window to pass.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Permanent deletion command removed</p>
+<p><strong>Eradicated Pure data can't be recovered from the array.</strong> Don't do this to prepare for
+an upgrade or free space. Check the exact item, its owner, legal holds, replicas and
+SafeMode. Make sure there's a tested backup, and get approval. If you need space, contact
+Pure Support before you delete anything.</p>
 </div>
 <h3 id="recover-a-destroyed-volume">Recover a Destroyed Volume<a class="headerlink" href="#recover-a-destroyed-volume" title="Permanent link">&para;</a></h3>
 <p><img alt="Recover a Destroyed Volume" src="../../../../../../assets/flasharray-proc-recover-a-destroyed-volume.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>purevol<span class="w"> </span>recover<span class="w"> </span>&lt;volume_name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>purevol<span class="w"> </span>recover<span class="w"> </span>&lt;volume_name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>Recovering volume 'prod-db-01'...
-<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>Volume 'prod-db-01' (3.2TB) recovery initiated
-<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>Recovery progress: 45%
-<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a>Recovery progress: 89%
-<a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a>Volume 'prod-db-01' recovered successfully
-<a id="__codelineno-31-6" name="__codelineno-31-6" href="#__codelineno-31-6"></a>Recovery completed in 2m 34s
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>Recovering volume 'prod-db-01'...
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>Volume 'prod-db-01' (3.2TB) recovery initiated
+<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>Recovery progress: 45%
+<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>Recovery progress: 89%
+<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>Volume 'prod-db-01' recovered successfully
+<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a>Recovery completed in 2m 34s
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9531,21 +9508,21 @@ FlashArray operational procedures — host and volume provisioning, snapshot and
 </div>
 <h3 id="volume-tags">Volume Tags<a class="headerlink" href="#volume-tags" title="Permanent link">&para;</a></h3>
 <p><img alt="Volume Tags diagram: Volume, Tag key=value" src="kroki-generated-6c5ad24b-d35c-31c2-9b17-ddafa2216312.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="c1"># Set a tag on a volume</span>
-<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>purevol<span class="w"> </span>settag<span class="w"> </span>&lt;volume_name&gt;<span class="w"> </span>--tag-name<span class="w"> </span>&lt;key&gt;<span class="w"> </span>--tag-value<span class="w"> </span>&lt;value&gt;
-<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>
-<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a><span class="c1"># List tags</span>
-<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a>purevol<span class="w"> </span>listtags<span class="w"> </span>&lt;volume_name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="c1"># Set a tag on a volume</span>
+<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>purevol<span class="w"> </span>settag<span class="w"> </span>&lt;volume_name&gt;<span class="w"> </span>--tag-name<span class="w"> </span>&lt;key&gt;<span class="w"> </span>--tag-value<span class="w"> </span>&lt;value&gt;
+<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>
+<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a><span class="c1"># List tags</span>
+<a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a>purevol<span class="w"> </span>listtags<span class="w"> </span>&lt;volume_name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>Setting tag on volume prod-db-01...
-<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>Tag 'environment' set to 'production' on volume prod-db-01
-<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>Tag 'cost-center' set to 'cc-4521' on volume prod-db-01
-<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a>
-<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a>Volume: prod-db-01
-<a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a>  environment: production
-<a id="__codelineno-33-7" name="__codelineno-33-7" href="#__codelineno-33-7"></a>  cost-center: cc-4521
-<a id="__codelineno-33-8" name="__codelineno-33-8" href="#__codelineno-33-8"></a>  backup-policy: daily
-<a id="__codelineno-33-9" name="__codelineno-33-9" href="#__codelineno-33-9"></a>  tier: premium
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>Setting tag on volume prod-db-01...
+<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>Tag 'environment' set to 'production' on volume prod-db-01
+<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>Tag 'cost-center' set to 'cc-4521' on volume prod-db-01
+<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a>
+<a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a>Volume: prod-db-01
+<a id="__codelineno-31-6" name="__codelineno-31-6" href="#__codelineno-31-6"></a>  environment: production
+<a id="__codelineno-31-7" name="__codelineno-31-7" href="#__codelineno-31-7"></a>  cost-center: cc-4521
+<a id="__codelineno-31-8" name="__codelineno-31-8" href="#__codelineno-31-8"></a>  backup-policy: daily
+<a id="__codelineno-31-9" name="__codelineno-31-9" href="#__codelineno-31-9"></a>  tier: premium
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9606,30 +9583,30 @@ FlashArray operational procedures — host and volume provisioning, snapshot and
 <p>Protection groups (pgroups) define sets of volumes for consistent snapshot and replication operations.</p>
 <h3 id="list-protection-groups">List Protection Groups<a class="headerlink" href="#list-protection-groups" title="Permanent link">&para;</a></h3>
 <p><img alt="List Protection Groups" src="../../../../../../assets/flasharray-proc-list-protection-groups.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>purepgroup<span class="w"> </span>list
-<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>purepgroup<span class="w"> </span>list<span class="w"> </span>--schedule
-<a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a>purepgroup<span class="w"> </span>list<span class="w"> </span>--space
+<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>purepgroup<span class="w"> </span>list
+<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>purepgroup<span class="w"> </span>list<span class="w"> </span>--schedule
+<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>purepgroup<span class="w"> </span>list<span class="w"> </span>--space
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>Name                          Source
-<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>pgroup-prod-daily             -
-<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>pgroup-backup-hourly          -
-<a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a>pgroup-archive-weekly         -
-<a id="__codelineno-35-5" name="__codelineno-35-5" href="#__codelineno-35-5"></a>pgroup-test-sync              -
-<a id="__codelineno-35-6" name="__codelineno-35-6" href="#__codelineno-35-6"></a>pgroup-dr-replication         -
-<a id="__codelineno-35-7" name="__codelineno-35-7" href="#__codelineno-35-7"></a>
-<a id="__codelineno-35-8" name="__codelineno-35-8" href="#__codelineno-35-8"></a>Name                          Repeat      Snapshots   Enabled
-<a id="__codelineno-35-9" name="__codelineno-35-9" href="#__codelineno-35-9"></a>pgroup-prod-daily             1d          8           True
-<a id="__codelineno-35-10" name="__codelineno-35-10" href="#__codelineno-35-10"></a>pgroup-backup-hourly          1h          24          True
-<a id="__codelineno-35-11" name="__codelineno-35-11" href="#__codelineno-35-11"></a>pgroup-archive-weekly         7d          4           True
-<a id="__codelineno-35-12" name="__codelineno-35-12" href="#__codelineno-35-12"></a>pgroup-test-sync              12h         6           False
-<a id="__codelineno-35-13" name="__codelineno-35-13" href="#__codelineno-35-13"></a>pgroup-dr-replication         6h          12          True
-<a id="__codelineno-35-14" name="__codelineno-35-14" href="#__codelineno-35-14"></a>
-<a id="__codelineno-35-15" name="__codelineno-35-15" href="#__codelineno-35-15"></a>Name                          Physical (GB)  Virtual (GB)  Snapshots (GB)
-<a id="__codelineno-35-16" name="__codelineno-35-16" href="#__codelineno-35-16"></a>pgroup-prod-daily             2048.5         5120.3        512.1
-<a id="__codelineno-35-17" name="__codelineno-35-17" href="#__codelineno-35-17"></a>pgroup-backup-hourly          1024.2         2560.8        256.4
-<a id="__codelineno-35-18" name="__codelineno-35-18" href="#__codelineno-35-18"></a>pgroup-archive-weekly         4096.0         8192.5        1024.2
-<a id="__codelineno-35-19" name="__codelineno-35-19" href="#__codelineno-35-19"></a>pgroup-test-sync              512.3          1024.1        128.5
-<a id="__codelineno-35-20" name="__codelineno-35-20" href="#__codelineno-35-20"></a>pgroup-dr-replication         3072.1         6144.2        768.3
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>Name                          Source
+<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>pgroup-prod-daily             -
+<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>pgroup-backup-hourly          -
+<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a>pgroup-archive-weekly         -
+<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a>pgroup-test-sync              -
+<a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a>pgroup-dr-replication         -
+<a id="__codelineno-33-7" name="__codelineno-33-7" href="#__codelineno-33-7"></a>
+<a id="__codelineno-33-8" name="__codelineno-33-8" href="#__codelineno-33-8"></a>Name                          Repeat      Snapshots   Enabled
+<a id="__codelineno-33-9" name="__codelineno-33-9" href="#__codelineno-33-9"></a>pgroup-prod-daily             1d          8           True
+<a id="__codelineno-33-10" name="__codelineno-33-10" href="#__codelineno-33-10"></a>pgroup-backup-hourly          1h          24          True
+<a id="__codelineno-33-11" name="__codelineno-33-11" href="#__codelineno-33-11"></a>pgroup-archive-weekly         7d          4           True
+<a id="__codelineno-33-12" name="__codelineno-33-12" href="#__codelineno-33-12"></a>pgroup-test-sync              12h         6           False
+<a id="__codelineno-33-13" name="__codelineno-33-13" href="#__codelineno-33-13"></a>pgroup-dr-replication         6h          12          True
+<a id="__codelineno-33-14" name="__codelineno-33-14" href="#__codelineno-33-14"></a>
+<a id="__codelineno-33-15" name="__codelineno-33-15" href="#__codelineno-33-15"></a>Name                          Physical (GB)  Virtual (GB)  Snapshots (GB)
+<a id="__codelineno-33-16" name="__codelineno-33-16" href="#__codelineno-33-16"></a>pgroup-prod-daily             2048.5         5120.3        512.1
+<a id="__codelineno-33-17" name="__codelineno-33-17" href="#__codelineno-33-17"></a>pgroup-backup-hourly          1024.2         2560.8        256.4
+<a id="__codelineno-33-18" name="__codelineno-33-18" href="#__codelineno-33-18"></a>pgroup-archive-weekly         4096.0         8192.5        1024.2
+<a id="__codelineno-33-19" name="__codelineno-33-19" href="#__codelineno-33-19"></a>pgroup-test-sync              512.3          1024.1        128.5
+<a id="__codelineno-33-20" name="__codelineno-33-20" href="#__codelineno-33-20"></a>pgroup-dr-replication         3072.1         6144.2        768.3
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9654,14 +9631,14 @@ FlashArray operational procedures — host and volume provisioning, snapshot and
 </div>
 <h3 id="view-protection-group-members">View Protection Group Members<a class="headerlink" href="#view-protection-group-members" title="Permanent link">&para;</a></h3>
 <p><img alt="View Protection Group Members" src="../../../../../../assets/flasharray-proc-view-protection-group-members.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>purepgroup<span class="w"> </span>listobj<span class="w"> </span>&lt;pg_name&gt;<span class="w"> </span>--member-type<span class="w"> </span>volume
+<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>purepgroup<span class="w"> </span>listobj<span class="w"> </span>&lt;pg_name&gt;<span class="w"> </span>--member-type<span class="w"> </span>volume
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>Name                          Serial                        Bandwidth      Latency
-<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>prod-db-vol-01                1e348f92-a1c2-4d3e-9f2b-7c5a1b9d2e4f  2.3GB/s        0.8ms
-<a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a>prod-db-vol-02                2f459g03-b2d3-5e4f-0g3c-8d6b2c0e3f5g  1.9GB/s        1.2ms
-<a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a>backup-archive-vol            3g56ah14-c3e4-6f5g-1h4d-9e7c3d1f4g6h  0.4GB/s        2.1ms
-<a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a>cache-tier-vol                4h67bi25-d4f5-7g6h-2i5e-0f8d4e2g5h7i  3.1GB/s        0.6ms
-<a id="__codelineno-37-6" name="__codelineno-37-6" href="#__codelineno-37-6"></a>repl-target-vol               5i78cj36-e5g6-8h7i-3j6f-1g9e5f3h6i8j  1.5GB/s        1.8ms
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>Name                          Serial                        Bandwidth      Latency
+<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>prod-db-vol-01                1e348f92-a1c2-4d3e-9f2b-7c5a1b9d2e4f  2.3GB/s        0.8ms
+<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>prod-db-vol-02                2f459g03-b2d3-5e4f-0g3c-8d6b2c0e3f5g  1.9GB/s        1.2ms
+<a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a>backup-archive-vol            3g56ah14-c3e4-6f5g-1h4d-9e7c3d1f4g6h  0.4GB/s        2.1ms
+<a id="__codelineno-35-5" name="__codelineno-35-5" href="#__codelineno-35-5"></a>cache-tier-vol                4h67bi25-d4f5-7g6h-2i5e-0f8d4e2g5h7i  3.1GB/s        0.6ms
+<a id="__codelineno-35-6" name="__codelineno-35-6" href="#__codelineno-35-6"></a>repl-target-vol               5i78cj36-e5g6-8h7i-3j6f-1g9e5f3h6i8j  1.5GB/s        1.8ms
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9686,9 +9663,9 @@ FlashArray operational procedures — host and volume provisioning, snapshot and
 </div>
 <h3 id="create-a-protection-group">Create a Protection Group<a class="headerlink" href="#create-a-protection-group" title="Permanent link">&para;</a></h3>
 <p><img alt="Create a Protection Group" src="../../../../../../assets/flasharray-proc-create-a-protection-group.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>purepgroup<span class="w"> </span>create<span class="w"> </span>&lt;pg_name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>purepgroup<span class="w"> </span>create<span class="w"> </span>&lt;pg_name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>Created protection group &lt;pg_name&gt;
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>Created protection group &lt;pg_name&gt;
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9702,7 +9679,7 @@ FlashArray operational procedures — host and volume provisioning, snapshot and
 <tbody>
 <tr>
 <td><code>Error: Protection group &lt;pg_name&gt; already exists</code></td>
-<td>Use a unique protection group name or delete the existing group with <code>purepgroup destroy &lt;pg_name&gt;</code> first.</td>
+<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
 </tr>
 <tr>
 <td><code>Error: Command requires authentication</code></td>
@@ -9713,12 +9690,12 @@ FlashArray operational procedures — host and volume provisioning, snapshot and
 </div>
 <h3 id="add-volumes-to-a-protection-group">Add Volumes to a Protection Group<a class="headerlink" href="#add-volumes-to-a-protection-group" title="Permanent link">&para;</a></h3>
 <p><img alt="Add Volumes to a Protection Group" src="../../../../../../assets/flasharray-proc-add-volumes-to-a-protection-group.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a>purepgroup<span class="w"> </span>addvollist<span class="w"> </span>&lt;pg_name&gt;<span class="w"> </span>--vollist<span class="w"> </span>&lt;vol1&gt;,&lt;vol2&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>purepgroup<span class="w"> </span>addvollist<span class="w"> </span>&lt;pg_name&gt;<span class="w"> </span>--vollist<span class="w"> </span>&lt;vol1&gt;,&lt;vol2&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a>Volume group 'production-pg' successfully created
-<a id="__codelineno-41-2" name="__codelineno-41-2" href="#__codelineno-41-2"></a>Added volumes: vol1, vol2
-<a id="__codelineno-41-3" name="__codelineno-41-3" href="#__codelineno-41-3"></a>Total volumes in group: 2
-<a id="__codelineno-41-4" name="__codelineno-41-4" href="#__codelineno-41-4"></a>Replication enabled: yes
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>Volume group 'production-pg' successfully created
+<a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>Added volumes: vol1, vol2
+<a id="__codelineno-39-3" name="__codelineno-39-3" href="#__codelineno-39-3"></a>Total volumes in group: 2
+<a id="__codelineno-39-4" name="__codelineno-39-4" href="#__codelineno-39-4"></a>Replication enabled: yes
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9732,7 +9709,7 @@ FlashArray operational procedures — host and volume provisioning, snapshot and
 <tbody>
 <tr>
 <td><code>Error: Volume group '&lt;pg_name&gt;' already exists</code></td>
-<td>Use a different protection group name or delete the existing group with <code>purepgroup destroy &lt;pg_name&gt;</code> first.</td>
+<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
 </tr>
 <tr>
 <td><code>Error: Volume '&lt;vol1&gt;' not found</code></td>
@@ -9747,21 +9724,21 @@ FlashArray operational procedures — host and volume provisioning, snapshot and
 </div>
 <h3 id="configure-snapshot-schedule">Configure Snapshot Schedule<a class="headerlink" href="#configure-snapshot-schedule" title="Permanent link">&para;</a></h3>
 <p><img alt="Configure Snapshot Schedule" src="../../../../../../assets/flasharray-proc-configure-snapshot-schedule.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a><span class="c1"># Set snapshot schedule (every 1 hour, retain 24 per day, 7 days)</span>
-<a id="__codelineno-42-2" name="__codelineno-42-2" href="#__codelineno-42-2"></a>purepgroup<span class="w"> </span>schedule<span class="w"> </span>&lt;pg_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-42-3" name="__codelineno-42-3" href="#__codelineno-42-3"></a><span class="w">    </span>--snap-enabled<span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-42-4" name="__codelineno-42-4" href="#__codelineno-42-4"></a><span class="w">    </span>--snap-frequency<span class="w"> </span><span class="m">3600</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-42-5" name="__codelineno-42-5" href="#__codelineno-42-5"></a><span class="w">    </span>--snap-per-day<span class="w"> </span><span class="m">24</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-42-6" name="__codelineno-42-6" href="#__codelineno-42-6"></a><span class="w">    </span>--snap-for-days<span class="w"> </span><span class="m">7</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a><span class="c1"># Set snapshot schedule (every 1 hour, retain 24 per day, 7 days)</span>
+<a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a>purepgroup<span class="w"> </span>schedule<span class="w"> </span>&lt;pg_name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-40-3" name="__codelineno-40-3" href="#__codelineno-40-3"></a><span class="w">    </span>--snap-enabled<span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-40-4" name="__codelineno-40-4" href="#__codelineno-40-4"></a><span class="w">    </span>--snap-frequency<span class="w"> </span><span class="m">3600</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-40-5" name="__codelineno-40-5" href="#__codelineno-40-5"></a><span class="w">    </span>--snap-per-day<span class="w"> </span><span class="m">24</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-40-6" name="__codelineno-40-6" href="#__codelineno-40-6"></a><span class="w">    </span>--snap-for-days<span class="w"> </span><span class="m">7</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a>Snapshot schedule for protection group 'prod-db-pg' configured successfully.
-<a id="__codelineno-43-2" name="__codelineno-43-2" href="#__codelineno-43-2"></a>Schedule Details:
-<a id="__codelineno-43-3" name="__codelineno-43-3" href="#__codelineno-43-3"></a>  Enabled: true
-<a id="__codelineno-43-4" name="__codelineno-43-4" href="#__codelineno-43-4"></a>  Frequency: 3600 seconds (1 hour)
-<a id="__codelineno-43-5" name="__codelineno-43-5" href="#__codelineno-43-5"></a>  Snapshots per day: 24
-<a id="__codelineno-43-6" name="__codelineno-43-6" href="#__codelineno-43-6"></a>  Retention days: 7
-<a id="__codelineno-43-7" name="__codelineno-43-7" href="#__codelineno-43-7"></a>  Total snapshots retained: 168
-<a id="__codelineno-43-8" name="__codelineno-43-8" href="#__codelineno-43-8"></a>  Next snapshot: 2024-01-15T14:00:00Z
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a>Snapshot schedule for protection group 'prod-db-pg' configured successfully.
+<a id="__codelineno-41-2" name="__codelineno-41-2" href="#__codelineno-41-2"></a>Schedule Details:
+<a id="__codelineno-41-3" name="__codelineno-41-3" href="#__codelineno-41-3"></a>  Enabled: true
+<a id="__codelineno-41-4" name="__codelineno-41-4" href="#__codelineno-41-4"></a>  Frequency: 3600 seconds (1 hour)
+<a id="__codelineno-41-5" name="__codelineno-41-5" href="#__codelineno-41-5"></a>  Snapshots per day: 24
+<a id="__codelineno-41-6" name="__codelineno-41-6" href="#__codelineno-41-6"></a>  Retention days: 7
+<a id="__codelineno-41-7" name="__codelineno-41-7" href="#__codelineno-41-7"></a>  Total snapshots retained: 168
+<a id="__codelineno-41-8" name="__codelineno-41-8" href="#__codelineno-41-8"></a>  Next snapshot: 2024-01-15T14:00:00Z
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9786,21 +9763,21 @@ FlashArray operational procedures — host and volume provisioning, snapshot and
 </div>
 <h3 id="configure-replication-schedule-async-to-remote">Configure Replication Schedule (Async to Remote)<a class="headerlink" href="#configure-replication-schedule-async-to-remote" title="Permanent link">&para;</a></h3>
 <p><img alt="Configure Replication Schedule (Async to Remote)" src="../../../../../../assets/flasharray-proc-configure-replication-schedule-async-to-remote.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a><span class="c1"># Enable replication target</span>
-<a id="__codelineno-44-2" name="__codelineno-44-2" href="#__codelineno-44-2"></a>purepgroup<span class="w"> </span>connect<span class="w"> </span>&lt;pg_name&gt;<span class="w"> </span>--target<span class="w"> </span>&lt;remote_array_name&gt;
-<a id="__codelineno-44-3" name="__codelineno-44-3" href="#__codelineno-44-3"></a>
-<a id="__codelineno-44-4" name="__codelineno-44-4" href="#__codelineno-44-4"></a><span class="c1"># Set replication schedule</span>
-<a id="__codelineno-44-5" name="__codelineno-44-5" href="#__codelineno-44-5"></a>purepgroup<span class="w"> </span>schedule<span class="w"> </span>&lt;pg_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-44-6" name="__codelineno-44-6" href="#__codelineno-44-6"></a><span class="w">    </span>--replicate-enabled<span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-44-7" name="__codelineno-44-7" href="#__codelineno-44-7"></a><span class="w">    </span>--replicate-frequency<span class="w"> </span><span class="m">3600</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a><span class="c1"># Enable replication target</span>
+<a id="__codelineno-42-2" name="__codelineno-42-2" href="#__codelineno-42-2"></a>purepgroup<span class="w"> </span>connect<span class="w"> </span>&lt;pg_name&gt;<span class="w"> </span>--target<span class="w"> </span>&lt;remote_array_name&gt;
+<a id="__codelineno-42-3" name="__codelineno-42-3" href="#__codelineno-42-3"></a>
+<a id="__codelineno-42-4" name="__codelineno-42-4" href="#__codelineno-42-4"></a><span class="c1"># Set replication schedule</span>
+<a id="__codelineno-42-5" name="__codelineno-42-5" href="#__codelineno-42-5"></a>purepgroup<span class="w"> </span>schedule<span class="w"> </span>&lt;pg_name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-42-6" name="__codelineno-42-6" href="#__codelineno-42-6"></a><span class="w">    </span>--replicate-enabled<span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-42-7" name="__codelineno-42-7" href="#__codelineno-42-7"></a><span class="w">    </span>--replicate-frequency<span class="w"> </span><span class="m">3600</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a>Connecting protection group 'prod-db-pg' to remote array 'flasharray-dr'...
-<a id="__codelineno-45-2" name="__codelineno-45-2" href="#__codelineno-45-2"></a>Connection established successfully.
-<a id="__codelineno-45-3" name="__codelineno-45-3" href="#__codelineno-45-3"></a>Replication target: flasharray-dr (192.168.1.50)
-<a id="__codelineno-45-4" name="__codelineno-45-4" href="#__codelineno-45-4"></a>Protection group 'prod-db-pg' replication schedule updated.
-<a id="__codelineno-45-5" name="__codelineno-45-5" href="#__codelineno-45-5"></a>Replication frequency: 3600 seconds (1 hour)
-<a id="__codelineno-45-6" name="__codelineno-45-6" href="#__codelineno-45-6"></a>Replication enabled: true
-<a id="__codelineno-45-7" name="__codelineno-45-7" href="#__codelineno-45-7"></a>Next scheduled replication: 2024-01-15 14:32:18 UTC
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a>Connecting protection group 'prod-db-pg' to remote array 'flasharray-dr'...
+<a id="__codelineno-43-2" name="__codelineno-43-2" href="#__codelineno-43-2"></a>Connection established successfully.
+<a id="__codelineno-43-3" name="__codelineno-43-3" href="#__codelineno-43-3"></a>Replication target: flasharray-dr (192.168.1.50)
+<a id="__codelineno-43-4" name="__codelineno-43-4" href="#__codelineno-43-4"></a>Protection group 'prod-db-pg' replication schedule updated.
+<a id="__codelineno-43-5" name="__codelineno-43-5" href="#__codelineno-43-5"></a>Replication frequency: 3600 seconds (1 hour)
+<a id="__codelineno-43-6" name="__codelineno-43-6" href="#__codelineno-43-6"></a>Replication enabled: true
+<a id="__codelineno-43-7" name="__codelineno-43-7" href="#__codelineno-43-7"></a>Next scheduled replication: 2024-01-15 14:32:18 UTC
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9829,14 +9806,14 @@ FlashArray operational procedures — host and volume provisioning, snapshot and
 </div>
 <h3 id="take-a-manual-snapshot">Take a Manual Snapshot<a class="headerlink" href="#take-a-manual-snapshot" title="Permanent link">&para;</a></h3>
 <p><img alt="Take a Manual Snapshot" src="../../../../../../assets/flasharray-proc-take-a-manual-snapshot.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a>purepgroup<span class="w"> </span>snap<span class="w"> </span>--pgroup<span class="w"> </span>&lt;pg_name&gt;<span class="w"> </span>--suffix<span class="w"> </span>&lt;snap_name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a>purepgroup<span class="w"> </span>snap<span class="w"> </span>--pgroup<span class="w"> </span>&lt;pg_name&gt;<span class="w"> </span>--suffix<span class="w"> </span>&lt;snap_name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-47-1" name="__codelineno-47-1" href="#__codelineno-47-1"></a>Created protection group snapshot: pg-prod-01.pg-prod-01--backup-20240115
-<a id="__codelineno-47-2" name="__codelineno-47-2" href="#__codelineno-47-2"></a>Snapshot UUID: 8f4c2e91-7a3f-4d8b-9c1a-5e6f2b3d4a9c
-<a id="__codelineno-47-3" name="__codelineno-47-3" href="#__codelineno-47-3"></a>Size: 2.3 TB
-<a id="__codelineno-47-4" name="__codelineno-47-4" href="#__codelineno-47-4"></a>Created: 2024-01-15T14:32:47Z
-<a id="__codelineno-47-5" name="__codelineno-47-5" href="#__codelineno-47-5"></a>Source Protection Group: pg-prod-01
-<a id="__codelineno-47-6" name="__codelineno-47-6" href="#__codelineno-47-6"></a>Replication Status: Synced
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a>Created protection group snapshot: pg-prod-01.pg-prod-01--backup-20240115
+<a id="__codelineno-45-2" name="__codelineno-45-2" href="#__codelineno-45-2"></a>Snapshot UUID: 8f4c2e91-7a3f-4d8b-9c1a-5e6f2b3d4a9c
+<a id="__codelineno-45-3" name="__codelineno-45-3" href="#__codelineno-45-3"></a>Size: 2.3 TB
+<a id="__codelineno-45-4" name="__codelineno-45-4" href="#__codelineno-45-4"></a>Created: 2024-01-15T14:32:47Z
+<a id="__codelineno-45-5" name="__codelineno-45-5" href="#__codelineno-45-5"></a>Source Protection Group: pg-prod-01
+<a id="__codelineno-45-6" name="__codelineno-45-6" href="#__codelineno-45-6"></a>Replication Status: Synced
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9854,7 +9831,7 @@ FlashArray operational procedures — host and volume provisioning, snapshot and
 </tr>
 <tr>
 <td><code>Error: Insufficient space for snapshot (required: 500GB, available: 120GB)</code></td>
-<td>Free up space on the array or delete older snapshots before creating new ones.</td>
+<td><strong>Don't delete snapshots or backups just to free space.</strong> One might be your only recovery copy. Find out what's using the space and who owns it. Add space, or get approval for a safe cleanup.</td>
 </tr>
 <tr>
 <td><code>Error: Protection group 'pg-prod-01' is in replication, cannot snapshot</code></td>
@@ -9865,15 +9842,15 @@ FlashArray operational procedures — host and volume provisioning, snapshot and
 </div>
 <h3 id="list-snapshots">List Snapshots<a class="headerlink" href="#list-snapshots" title="Permanent link">&para;</a></h3>
 <p><img alt="List Snapshots" src="../../../../../../assets/flasharray-proc-list-snapshots.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-48-1" name="__codelineno-48-1" href="#__codelineno-48-1"></a>purepgroup<span class="w"> </span>listsnaps<span class="w"> </span>&lt;pg_name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a>purepgroup<span class="w"> </span>listsnaps<span class="w"> </span>&lt;pg_name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-49-1" name="__codelineno-49-1" href="#__codelineno-49-1"></a>Name                                             Created                 Size      Source
-<a id="__codelineno-49-2" name="__codelineno-49-2" href="#__codelineno-49-2"></a>pg-prod-01.2024-01-15-14:30:22                   2024-01-15 14:30:22    2.3 TB    pg-prod-01
-<a id="__codelineno-49-3" name="__codelineno-49-3" href="#__codelineno-49-3"></a>pg-prod-01.2024-01-15-10:15:08                   2024-01-15 10:15:08    2.3 TB    pg-prod-01
-<a id="__codelineno-49-4" name="__codelineno-49-4" href="#__codelineno-49-4"></a>pg-prod-01.2024-01-14-22:45:33                   2024-01-14 22:45:33    2.3 TB    pg-prod-01
-<a id="__codelineno-49-5" name="__codelineno-49-5" href="#__codelineno-49-5"></a>pg-prod-01.2024-01-14-18:20:11                   2024-01-14 18:20:11    2.3 TB    pg-prod-01
-<a id="__codelineno-49-6" name="__codelineno-49-6" href="#__codelineno-49-6"></a>pg-prod-01.2024-01-14-14:05:47                   2024-01-14 14:05:47    2.3 TB    pg-prod-01
-<a id="__codelineno-49-7" name="__codelineno-49-7" href="#__codelineno-49-7"></a>...
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-47-1" name="__codelineno-47-1" href="#__codelineno-47-1"></a>Name                                             Created                 Size      Source
+<a id="__codelineno-47-2" name="__codelineno-47-2" href="#__codelineno-47-2"></a>pg-prod-01.2024-01-15-14:30:22                   2024-01-15 14:30:22    2.3 TB    pg-prod-01
+<a id="__codelineno-47-3" name="__codelineno-47-3" href="#__codelineno-47-3"></a>pg-prod-01.2024-01-15-10:15:08                   2024-01-15 10:15:08    2.3 TB    pg-prod-01
+<a id="__codelineno-47-4" name="__codelineno-47-4" href="#__codelineno-47-4"></a>pg-prod-01.2024-01-14-22:45:33                   2024-01-14 22:45:33    2.3 TB    pg-prod-01
+<a id="__codelineno-47-5" name="__codelineno-47-5" href="#__codelineno-47-5"></a>pg-prod-01.2024-01-14-18:20:11                   2024-01-14 18:20:11    2.3 TB    pg-prod-01
+<a id="__codelineno-47-6" name="__codelineno-47-6" href="#__codelineno-47-6"></a>pg-prod-01.2024-01-14-14:05:47                   2024-01-14 14:05:47    2.3 TB    pg-prod-01
+<a id="__codelineno-47-7" name="__codelineno-47-7" href="#__codelineno-47-7"></a>...
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9898,38 +9875,12 @@ FlashArray operational procedures — host and volume provisioning, snapshot and
 </div>
 <h3 id="delete-a-protection-group">Delete a Protection Group<a class="headerlink" href="#delete-a-protection-group" title="Permanent link">&para;</a></h3>
 <p><img alt="Delete a Protection Group" src="../../../../../../assets/flasharray-proc-delete-a-protection-group.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-50-1" name="__codelineno-50-1" href="#__codelineno-50-1"></a>purepgroup<span class="w"> </span>destroy<span class="w"> </span>&lt;pg_name&gt;
-<a id="__codelineno-50-2" name="__codelineno-50-2" href="#__codelineno-50-2"></a>purepgroup<span class="w"> </span>eradicate<span class="w"> </span>&lt;pg_name&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-51-1" name="__codelineno-51-1" href="#__codelineno-51-1"></a>Destroying protection group 'prod-db-pg'...
-<a id="__codelineno-51-2" name="__codelineno-51-2" href="#__codelineno-51-2"></a>Protection group 'prod-db-pg' destroyed successfully.
-<a id="__codelineno-51-3" name="__codelineno-51-3" href="#__codelineno-51-3"></a>Eradicating protection group 'prod-db-pg'...
-<a id="__codelineno-51-4" name="__codelineno-51-4" href="#__codelineno-51-4"></a>Protection group 'prod-db-pg' eradicated successfully.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Protection group 'prod-db-pg' not found</code></td>
-<td>Verify the protection group name exists with <code>purepgroup list</code> before attempting destruction.</td>
-</tr>
-<tr>
-<td><code>Error: Cannot destroy protection group with active snapshots</code></td>
-<td>Delete all snapshots in the protection group using <code>purepgsnap destroy</code> before destroying the group.</td>
-</tr>
-<tr>
-<td><code>Error: Permission denied</code></td>
-<td>Ensure your Pure Storage user account has admin or appropriate role privileges to destroy protection groups.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Permanent deletion command removed</p>
+<p><strong>Eradicated Pure data can't be recovered from the array.</strong> Don't do this to prepare for
+an upgrade or free space. Check the exact item, its owner, legal holds, replicas and
+SafeMode. Make sure there's a tested backup, and get approval. If you need space, contact
+Pure Support before you delete anything.</p>
 </div>
 <h3 id="protection-group-common-issues">Protection Group Common Issues<a class="headerlink" href="#protection-group-common-issues" title="Permanent link">&para;</a></h3>
 <p><img alt="Protection Group Common Issues" src="../../../../../../assets/flasharray-proc-protection-group-common-issues.svg" /></p>
@@ -10000,7 +9951,7 @@ FlashArray operational procedures — host and volume provisioning, snapshot and
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 10:28:18 UTC"><span class="timeago" datetime="2026-11-30T10:28:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 10:28:18 UTC">2026-11-30</span>
   </span>
 
     
