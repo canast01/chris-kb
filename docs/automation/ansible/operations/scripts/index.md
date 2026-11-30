@@ -1009,100 +1009,61 @@ Pre-check complete: 0 failure(s)
 
 ## Post-Change Validation Script
 
-Run after a playbook completes to verify key outcomes using Ansible modules against target hosts.
+!!! danger "Don't use the old validation script"
+    In a test with fake results, it said **4 PASS, 0 FAIL** when sshd wasn't running on one
+    server and its config file was missing. **If it was used to approve a change, check the
+    servers again.**
+
+This read-only replacement fails if a command fails, a server can't be reached, or the
+number of servers is wrong. Its logic was tested with a fake `ansible` command, **not with
+real Ansible or servers**. Test it in your own test environment first. Set `EXPECTED_HOSTS`
+from your **approved list**, not the inventory you're checking. The right number of servers
+doesn't prove they're the **right ones**, so compare the names too. Keep SSH host key checks
+on.
 
 ```bash
 #!/bin/bash
-# ansible_post_validate.sh — Post-change validation using Ansible ad-hoc commands
-INVENTORY="${INVENTORY_FILE:-/etc/ansible/hosts}"
-FAIL=0
-PASS=0
+# Read-only checks. Set the inventory file and the exact number of servers you expect.
+inventory="${INVENTORY_FILE:?Set INVENTORY_FILE}"
+expected="${EXPECTED_HOSTS:?Set EXPECTED_HOSTS to your approved server count}"
+failed=0
 
-result() {
-  local status="$1" label="$2"
-  if [[ "$status" == "0" ]]; then
-    echo "[PASS] $label"; PASS=$((PASS+1))
+[[ "$expected" =~ ^[1-9][0-9]*$ ]] || { echo "CHECK FAILED: EXPECTED_HOSTS must be a whole number above 0"; exit 2; }
+if ! list=$(ansible all -i "$inventory" --list-hosts); then
+  echo "CHECK FAILED: couldn't read the inventory"; exit 2
+fi
+count=$(sed -n 's/^ *hosts (\([0-9][0-9]*\)):.*/\1/p' <<< "$list")
+if [[ "$count" != "$expected" ]]; then
+  echo "CHECK FAILED: expected $expected servers, found ${count:-none}"; exit 2
+fi
+
+run_check() {
+  local label="$1"; shift
+  if ansible all -i "$inventory" -m command -a "$*"; then
+    echo "[OK] $label"
   else
-    echo "[FAIL] $label"; FAIL=$((FAIL+1))
+    echo "[CHECK FAILED] $label"; failed=1
   fi
 }
 
-echo "=== Ansible Post-Change Validation — $(date) ==="
-echo ""
+run_check "sshd is active" systemctl is-active sshd
+run_check "systemd reports a running system" systemctl is-system-running
 
-echo "--- File Exists: /etc/ansible/ansible.cfg ---"
-ansible all -i "$INVENTORY" -m stat \
-  -a "path=/etc/ansible/ansible.cfg" --one-line 2>/dev/null \
-  | grep -q '"exists": true' \
-  && result 0 "Config file /etc/ansible/ansible.cfg exists on all hosts" \
-  || result 1 "Config file /etc/ansible/ansible.cfg missing on one or more hosts"
-
-echo ""
-echo "--- Service Running: sshd ---"
-ansible all -i "$INVENTORY" -m service \
-  -a "name=sshd state=started" --check --one-line 2>/dev/null \
-  | grep -qv "FAILED" \
-  && result 0 "sshd running on all hosts" \
-  || result 1 "sshd not running on one or more hosts"
-
-echo ""
-echo "--- Python3 Available ---"
-ansible all -i "$INVENTORY" -m command \
-  -a "python3 --version" --one-line 2>/dev/null \
-  | grep -qv "FAILED" \
-  && result 0 "python3 available on all hosts" \
-  || result 1 "python3 missing on one or more hosts"
-
-echo ""
-echo "--- No Failed Systemd Services ---"
-FAILED_SVCS=$(ansible all -i "$INVENTORY" -m command \
-  -a "systemctl list-units --state=failed --no-legend --no-pager" \
-  --one-line 2>/dev/null | grep -v "^$" | grep -v "SUCCESS" | grep -c "." || true)
-result "$([[ $FAILED_SVCS -eq 0 ]] && echo 0 || echo 1)" \
-  "No failed systemd units ($FAILED_SVCS host(s) reported failures)"
-
-echo ""
-echo "Post-change validation: $PASS PASS  |  $FAIL FAIL"
-[[ $FAIL -gt 0 ]] && exit 2 || exit 0
+if [[ "$failed" -ne 0 ]]; then
+  echo "CHECKS FAILED: review every server above."; exit 1
+fi
+echo "All commands worked on $count servers. Check the apps separately."
 ```
-
 
 ```text title="Expected output"
-=== Ansible Post-Change Validation — Wed Jan 15 14:32:18 UTC 2025 ===
-
---- File Exists: /etc/ansible/ansible.cfg ---
-web-01.prod | SUCCESS => {"stat": {"exists": true, "isdir": false, "size": 2847}}
-web-02.prod | SUCCESS => {"stat": {"exists": true, "isdir": false, "size": 2847}}
-db-01.prod | SUCCESS => {"stat": {"exists": true, "isdir": false, "size": 2847}}
-[PASS] Config file /etc/ansible/ansible.cfg exists on all hosts
-
---- Service Running: sshd ---
-web-01.prod | SUCCESS => {"changed": false, "status": {"ActiveState": "active"}}
-web-02.prod | SUCCESS => {"changed": false, "status": {"ActiveState": "active"}}
-db-01.prod | SUCCESS => {"changed": false, "status": {"ActiveState": "active"}}
-[PASS] sshd running on all hosts
-
---- Python3 Available ---
-web-01.prod | SUCCESS | rc=0 >> Python 3.9.18
-web-02.prod | SUCCESS | rc=0 >> Python 3.9.18
-db-01.prod | SUCCESS | rc=0 >> Python 3.9.18
-[PASS] python3 available on all hosts
-
---- No Failed Systemd Services ---
-web-01.prod | SUCCESS | rc=0 >>
-web-02.prod | SUCCESS | rc=0 >>
-db-01.prod | SUCCESS | rc=0 >>
-[PASS] No failed systemd units (0 host(s) reported failures)
-
-Post-change validation: 4 PASS  |  0 FAIL
+Example of the last line. Results for each server appear above it:
+All commands worked on 2 servers. Check the apps separately.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `[Errno 2] No such file or directory: '/etc/ansible/hosts'` | Set the INVENTORY_FILE environment variable or verify the inventory path exists with `ls -la /etc/ansible/hosts`. |
-    | `fatal: [web-01.prod]: UNREACHABLE! => {"msg": "Failed to connect to the host via ssh: Permission denied (publickey)."}` | Ensure SSH keys are properly configured and the ansible_user has passwordless SSH access to all inventory hosts. |
-    | `ERROR! Unexpected Exception: No inventory was parsed` | Verify the inventory file format is valid YAML/INI and contains at least one host or group definition. |
+Change `sshd` if your servers use another service name. They also need to use systemd.
+`is-system-running` can also fail if a server is still starting or in maintenance, so
+**find out why before you go on**. This doesn't prove that apps or the whole change worked.
+
 ---
 
 ## Health Check Script

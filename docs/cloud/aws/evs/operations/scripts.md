@@ -24,81 +24,27 @@ Operational scripts for EVS: daily health check, host add/remove workflow, vSAN 
 
 ## health-check.sh
 
-```bash
-#!/bin/bash
-set -euo pipefail
+!!! danger "Don't use the old health check"
+    In a test with fake **healthy** results, it crashed before it finished its checks. It
+    also skipped certificate checks for NSX and put the password in the command. If the
+    password may have been exposed, have it replaced. The script has been removed, and
+    **there's no tested replacement yet**.
 
-ENV_ID="${EVS_ENV_ID:?Set EVS_ENV_ID}"
-VCENTER="${VCENTER_HOST:?Set VCENTER_HOST}"
-VCENTER_PASS="${VCENTER_PASSWORD:?Set VCENTER_PASSWORD}"
-NSX_URL="${NSX_MANAGER_URL:?Set NSX_MANAGER_URL}"
-NSX_PASS="${NSX_PASSWORD:?Set NSX_PASSWORD}"
+Sign in with approved read-only access, check the AWS account and Region, then run:
 
-PASS=0; FAIL=0
-
-check() {
-  local name="$1"; shift
-  if eval "$@" &>/dev/null; then
-    echo "  [OK]  $name"
-    ((PASS++))
-  else
-    echo "  [FAIL] $name"
-    ((FAIL++))
-  fi
-}
-
-echo "=== EVS Health Check $(date +%F) ==="
-
-echo ""
-echo "[AWS EVS Cluster]"
-STATE=$(aws evs get-environment --environment-id "$ENV_ID" \
-  --query 'environment.environmentState' --output text 2>/dev/null)
-[[ "$STATE" == "CREATED" ]] && echo "  [OK]  Cluster state: $STATE" \
-  || echo "  [FAIL] Cluster state: $STATE (expected CREATED)"; ((STATE == "CREATED")) && PASS++ || FAIL++
-
-HOST_STATES=$(aws evs list-environment-hosts --environment-id "$ENV_ID" \
-  --query 'environmentHosts[*].hostState' --output text 2>/dev/null)
-FAILED_HOSTS=$(echo "$HOST_STATES" | tr ' ' '\n' | grep -cv "^CREATED$" || true)
-[[ "$FAILED_HOSTS" -eq 0 ]] && echo "  [OK]  All hosts CREATED" \
-  || echo "  [FAIL] $FAILED_HOSTS host(s) not in CREATED state"
-PASS=$((PASS + (FAILED_HOSTS == 0))); FAIL=$((FAIL + (FAILED_HOSTS > 0)))
-
-echo ""
-echo "[NSX-T Manager]"
-NSX_STATUS=$(curl -sk -u "admin:$NSX_PASS" "$NSX_URL/api/v1/cluster/status" \
-  --connect-timeout 5 | python3 -c \
-  "import sys,json; print(json.load(sys.stdin).get('control_cluster_status',{}).get('status','UNKNOWN'))" 2>/dev/null)
-[[ "$NSX_STATUS" == "STABLE" ]] && echo "  [OK]  NSX control cluster: $NSX_STATUS" \
-  || echo "  [FAIL] NSX control cluster: $NSX_STATUS (expected STABLE)"
-PASS=$((PASS + (NSX_STATUS == "STABLE"))); FAIL=$((FAIL + (NSX_STATUS != "STABLE")))
-
-echo ""
-echo "[Summary]"
-echo "  PASSED: $PASS  FAILED: $FAIL"
-[[ "$FAIL" -eq 0 ]] && exit 0 || exit 1
+```text
+aws evs get-environment --environment-id <environment-id>
+aws evs list-environment-hosts --environment-id <environment-id>
 ```
 
+1. Check that both commands worked, and that you're looking at the **right environment**.
+2. Compare **every host** with your approved list. **An error, empty list or missing host
+   doesn't mean healthy.** Check that nothing was cut short.
+3. Check vCenter, vSAN and NSX with the guides for your versions. **AWS status alone
+   doesn't prove they're healthy.**
+4. Keep certificate checks on. Don't put passwords in commands.
+5. If you can't check something, **don't approve the change**.
 
-```text title="Expected output"
-=== EVS Health Check 2024-01-15 ===
-
-[AWS EVS Cluster]
-  [OK]  Cluster state: CREATED
-  [OK]  All hosts CREATED
-
-[NSX-T Manager]
-  [OK]  NSX control cluster: STABLE
-
-[Summary]
-  PASSED: 3  FAILED: 0
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Set EVS_ENV_ID` | Export the required environment variable with `export EVS_ENV_ID=<your-environment-id>` before running the script. |
-    | `curl: (7) Failed to connect to <NSX_MANAGER_URL> port 443: Connection timed out` | Verify NSX Manager is reachable and the NSX_MANAGER_URL is correct, then check network/firewall connectivity with `curl -v -k https://<NSX_MANAGER_URL>/api/v1/cluster/status`. |
-    | `jq: parse error: Invalid JSON` | Ensure NSX Manager credentials are correct and the API endpoint is responding with valid JSON by testing `curl -sk -u admin:$NSX_PASS "$NSX_URL/api/v1/cluster/status"` directly. |
 ## vsan-capacity.ps1
 
 ```powershell

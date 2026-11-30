@@ -1271,161 +1271,40 @@ Report generated: 2024-01-15 14:32:18 UTC
 
 ## Daily Check Script (Bash/SSH)
 
-Runs all standard ONTAP daily checks over SSH in sequence: cluster health, aggregate state and capacity, offline volumes, interface status, and system health alerts.
+!!! danger "Don't use the old daily, pre-change or post-change scripts"
+    In fake cluster tests, the old pre-change script said **`PRE-CHECK PASSED — safe to
+    proceed with maintenance`** when:
 
-```bash
-#!/bin/bash
-# ontap_daily_check.sh — ONTAP daily operations check via SSH
-# Usage: ONTAP_HOST=cluster1 ONTAP_USER=admin ONTAP_PASS=secret ./ontap_daily_check.sh
-# Requires: sshpass (brew install sshpass / apt install sshpass)
+    - Four of its status checks **couldn't connect**
+    - A volume called `volume_prod` was **offline**
 
-set -euo pipefail
-CLUSTER="${ONTAP_HOST:?Set ONTAP_HOST}"
-USER="${ONTAP_USER:?Set ONTAP_USER}"
-PASS="${ONTAP_PASS:?Set ONTAP_PASS}"
-VOL_WARN_PCT="${VOL_WARN_PCT:-80}"
-AGG_WARN_PCT="${AGG_WARN_PCT:-80}"
+    The three scripts shared risky code, so **all of them were removed**. They also put
+    passwords in commands and skipped the SSH host key check. **If one was used to approve
+    a change, check the cluster again.** If a password may have been exposed, have it
+    replaced.
 
-if ! command -v sshpass &>/dev/null; then
-  echo "ERROR: sshpass is required. Install with: apt install sshpass / brew install sshpass" >&2
-  exit 3
-fi
+The other scripts on this page **haven't had these failure tests**. Don't use their results
+to approve a change. First, test what happens if a connection fails after sign-in, and if
+results are empty or incomplete.
 
-PASS_CNT=0; FAIL_CNT=0; WARN_CNT=0
-GRN='\033[0;32m'; YEL='\033[0;33m'; RED='\033[0;31m'; NC='\033[0m'
+Until there's a tested replacement, sign in to the right cluster with a read-only account.
+Check its SSH host key, then run these commands and **read all the results**:
 
-ssh_cmd() {
-  sshpass -p "$PASS" ssh -q -o StrictHostKeyChecking=no -o BatchMode=no \
-    "${USER}@${CLUSTER}" "$1" 2>/dev/null
-}
-
-ok()   { echo -e "${GRN}[PASS]${NC} $1"; PASS_CNT=$((PASS_CNT+1)); }
-fail() { echo -e "${RED}[FAIL]${NC} $1"; FAIL_CNT=$((FAIL_CNT+1)); }
-warn() { echo -e "${YEL}[WARN]${NC} $1"; WARN_CNT=$((WARN_CNT+1)); }
-
-echo "=== ONTAP Daily Check: $CLUSTER — $(date) ==="
-echo ""
-
-# Cluster health
-echo "--- Cluster Health ---"
-CLUSTER_OUT=$(ssh_cmd "cluster show -fields health" 2>/dev/null)
-echo "$CLUSTER_OUT"
-if echo "$CLUSTER_OUT" | grep -qiE 'false|unhealthy'; then
-  fail "Cluster reports unhealthy state"
-else
-  ok "Cluster health OK"
-fi
-echo ""
-
-# Aggregate state and capacity
-echo "--- Aggregate Status ---"
-AGG_OUT=$(ssh_cmd "storage aggregate show -fields aggregate,state,used-percent -root false" 2>/dev/null)
-echo "$AGG_OUT"
-DEGRADED_AGGS=$(echo "$AGG_OUT" | grep -v 'aggregate\|entries\|^$' | awk '$2 != "online" {print $1}' | grep -c '.' || true)
-OVER_THRESHOLD=$(echo "$AGG_OUT" | grep -v 'aggregate\|entries\|^$' | awk -v t="$AGG_WARN_PCT" '$3+0 >= t {print $1}' | grep -c '.' || true)
-[[ "$DEGRADED_AGGS" -gt 0 ]] && fail "$DEGRADED_AGGS aggregate(s) not online" || ok "All aggregates online"
-[[ "$OVER_THRESHOLD" -gt 0 ]] && warn "$OVER_THRESHOLD aggregate(s) above ${AGG_WARN_PCT}% used" || ok "Aggregate capacity within threshold"
-echo ""
-
-# Volumes — offline and over threshold
-echo "--- Offline Volumes ---"
-OFFLINE_VOLS=$(ssh_cmd "volume show -state offline -fields vserver,volume,state" 2>/dev/null)
-echo "$OFFLINE_VOLS"
-OFFLINE_CNT=$(echo "$OFFLINE_VOLS" | grep -v 'vserver\|entries\|^$' | grep -c '.' || true)
-[[ "$OFFLINE_CNT" -gt 0 ]] && fail "$OFFLINE_CNT offline volume(s)" || ok "No offline volumes"
-
-echo ""
-echo "--- Volume Capacity (above ${VOL_WARN_PCT}%) ---"
-OVER_VOLS=$(ssh_cmd "volume show -fields vserver,volume,percent-used,state" 2>/dev/null | \
-  awk -v t="$VOL_WARN_PCT" 'NR>1 && $3+0 >= t && $3 ~ /^[0-9]+$/ {print}')
-if [[ -n "$OVER_VOLS" ]]; then
-  echo "$OVER_VOLS"
-  warn "$(echo "$OVER_VOLS" | grep -c '.' || true) volume(s) above ${VOL_WARN_PCT}%"
-else
-  ok "All volumes below ${VOL_WARN_PCT}% used"
-fi
-echo ""
-
-# Network interfaces — down
-echo "--- Network Interfaces (down) ---"
-IFACE_DOWN=$(ssh_cmd "network interface show -status-oper down -fields vserver,lif,status-oper" 2>/dev/null)
-echo "$IFACE_DOWN"
-DOWN_CNT=$(echo "$IFACE_DOWN" | grep -v 'vserver\|entries\|^$' | grep -c '.' || true)
-[[ "$DOWN_CNT" -gt 0 ]] && fail "$DOWN_CNT interface(s) operationally down" || ok "All interfaces up"
-echo ""
-
-# Health alerts
-echo "--- System Health Alerts ---"
-HEALTH_OUT=$(ssh_cmd "system health alert show -fields node,monitor,alert-id,severity" 2>/dev/null)
-echo "$HEALTH_OUT"
-ALERT_CNT=$(echo "$HEALTH_OUT" | grep -v 'node\|entries\|^$' | grep -c '.' || true)
-[[ "$ALERT_CNT" -gt 0 ]] && fail "$ALERT_CNT active health alert(s)" || ok "No active health alerts"
-
-echo ""
-echo "=== Daily check complete — $PASS_CNT passed, $WARN_CNT warned, $FAIL_CNT failed ==="
-[[ $FAIL_CNT -gt 0 ]] && exit 2 || exit 0
+```text
+cluster show
+storage failover show
+storage aggregate show -fields aggregate,state,used-percent
+volume show -fields vserver,volume,state
+network interface show -fields vserver,lif,status-oper
+system health alert show
+snapmirror show -fields source-path,destination-path,healthy,state
 ```
 
+**An error or empty list doesn't mean healthy.** Compare the results with your approved list
+of nodes, aggregates, volumes, network interfaces and SnapMirror relationships. Check that
+all of each list was shown, and investigate anything missing. Record each problem and who's
+fixing it.
 
-```text title="Expected output"
-=== ONTAP Daily Check: cluster1 — Thu Jan 16 09:42:15 UTC 2025 ===
-
---- Cluster Health ---
-cluster1::*> cluster show -fields health
-Node            Health
---------------- ------
-cluster1-01     true
-cluster1-02     true
-2 entries were displayed.
-[PASS] Cluster health OK
-
---- Aggregate Status ---
-cluster1::*> storage aggregate show -fields aggregate,state,used-percent -root false
-Aggregate       State  Used%
---------------- ------ -----
-aggr_ssd_01     online 72
-aggr_ssd_02     online 85
-aggr_sas_01     online 68
-3 entries were displayed.
-[PASS] All aggregates online
-[WARN] 1 aggregate(s) above 80% used
-
---- Offline Volumes ---
-cluster1::*> volume show -state offline -fields vserver,volume,state
-vserver         volume          state
---------------- --------------- -------
-0 entries were displayed.
-[PASS] No offline volumes
-
---- Volume Capacity (above 80%) ---
-cluster1::*> volume show -fields vserver,volume,percent-used,state
-svm_prod        vol_db_01       82      online
-svm_prod        vol_archive_02  91      online
-[WARN] 2 volume(s) above 80%
-
---- Network Interfaces (down) ---
-cluster1::*> network interface show -status-oper down -fields vserver,lif,status-oper
-vserver         lif             status-oper
---------------- --------------- -----------
-0 entries were displayed.
-[PASS] All interfaces up
-
---- System Health Alerts ---
-cluster1::*> system health alert show -fields node,monitor,alert-id,severity
-node            monitor         alert-id        severity
---------------- --------------- --------------- --------
-0 entries were displayed.
-[PASS] No active health alerts
-
-=== Daily check complete — 5 passed, 2 warned, 0 failed ===
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `sshpass: command not found` | Install sshpass with `apt install sshpass` on Linux or `brew install sshpass` on macOS before running the script. |
-    | `Permission denied (publickey,password)` | Verify ONTAP_USER and ONTAP_PASS environment variables are set correctly and the user has SSH access to the cluster. |
-    | `ssh: Could not resolve hostname cluster1: Name or service not known` | Ensure ONTAP_HOST is set to a valid resolvable hostname or IP address of the ONTAP cluster. |
 ---
 
 ## Incident Triage Script (Bash/SSH)
@@ -1579,193 +1458,28 @@ s
 
 ## Change Pre-Check Script (Bash/SSH)
 
-Confirms ONTAP cluster readiness before a maintenance window. Verifies cluster health, no offline volumes, all aggregates online, all network interfaces up, and no active critical health alerts.
+**There's no script here that can approve a change.** Before you start:
 
-```bash
-#!/bin/bash
-# ontap_precheck.sh — ONTAP pre-change validation via SSH
-# Usage: ONTAP_HOST=cluster1 ONTAP_USER=admin ONTAP_PASS=secret ./ontap_precheck.sh
+1. Run **every** [read-only command](#daily-check-script-bashssh) and check the results.
+2. Check host paths, backups and replication separately. Use NetApp's steps for your
+   **exact change and ONTAP version**.
+3. **Stop if a check fails, is empty when it shouldn't be, or leaves something out.**
+4. Have a second person review the results, then get approval.
 
-set -euo pipefail
-CLUSTER="${ONTAP_HOST:?Set ONTAP_HOST}"
-USER="${ONTAP_USER:?Set ONTAP_USER}"
-PASS="${ONTAP_PASS:?Set ONTAP_PASS}"
-
-if ! command -v sshpass &>/dev/null; then
-  echo "ERROR: sshpass required. Install: apt install sshpass / brew install sshpass" >&2
-  exit 3
-fi
-
-FAIL=0
-GRN='\033[0;32m'; RED='\033[0;31m'; NC='\033[0m'
-
-ssh_cmd() {
-  sshpass -p "$PASS" ssh -q -o StrictHostKeyChecking=no -o BatchMode=no \
-    "${USER}@${CLUSTER}" "$1" 2>/dev/null
-}
-
-ok()   { echo -e "${GRN}[OK]${NC}   $1"; }
-fail() { echo -e "${RED}[FAIL]${NC} $1"; FAIL=$((FAIL+1)); }
-
-echo "=== ONTAP Pre-Change Check: $CLUSTER — $(date) ==="
-echo ""
-
-CLUSTER_HEALTH=$(ssh_cmd "cluster show -fields health" 2>/dev/null)
-if echo "$CLUSTER_HEALTH" | grep -qiE 'false|unhealthy'; then
-  fail "Cluster not fully healthy — review 'cluster show'"
-else
-  ok "Cluster health: OK"
-fi
-
-OFFLINE=$(ssh_cmd "volume show -state offline -fields volume" 2>/dev/null | grep -v 'volume\|entries\|^$' | grep -c '.' || true)
-[[ "$OFFLINE" -gt 0 ]] && fail "$OFFLINE offline volume(s) detected" || ok "No offline volumes"
-
-DEGRADED_AGGS=$(ssh_cmd "storage aggregate show -fields aggregate,state -root false" 2>/dev/null | \
-  grep -v 'aggregate\|entries\|^$' | awk '$2 != "online" {print}' | grep -c '.' || true)
-[[ "$DEGRADED_AGGS" -gt 0 ]] && fail "$DEGRADED_AGGS aggregate(s) not online" || ok "All aggregates online"
-
-DOWN_IF=$(ssh_cmd "network interface show -status-oper down -fields lif" 2>/dev/null | \
-  grep -v 'lif\|entries\|^$' | grep -c '.' || true)
-[[ "$DOWN_IF" -gt 0 ]] && fail "$DOWN_IF network interface(s) operationally down" || ok "All network interfaces up"
-
-ALERTS=$(ssh_cmd "system health alert show -fields alert-id,severity" 2>/dev/null | \
-  grep -v 'alert-id\|entries\|^$' | grep -c '.' || true)
-[[ "$ALERTS" -gt 0 ]] && fail "$ALERTS active health alert(s)" || ok "No active health alerts"
-
-SFO=$(ssh_cmd "storage failover show -fields node,enabled,state" 2>/dev/null)
-if echo "$SFO" | grep -qiE 'false|not.*connected|takeover'; then
-  fail "Storage failover issue detected — review HA state"
-else
-  ok "Storage failover (HA) healthy"
-fi
-
-echo ""
-if [[ $FAIL -gt 0 ]]; then
-  echo -e "${RED}PRE-CHECK FAILED: $FAIL issue(s) found — do NOT proceed with the change.${NC}"
-  exit 2
-fi
-echo -e "${GRN}PRE-CHECK PASSED — safe to proceed with maintenance.${NC}"
-```
-
-
-```text title="Expected output"
-=== ONTAP Pre-Change Check: cluster1 — Wed Mar 13 14:22:47 UTC 2024 ===
-
-[OK]   Cluster health: OK
-[OK]   No offline volumes
-[OK]   All aggregates online
-[OK]   All network interfaces up
-[OK]   No active health alerts
-[OK]   Storage failover (HA) healthy
-
-PRE-CHECK PASSED — safe to proceed with maintenance.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR: sshpass required. Install: apt install sshpass / brew install sshpass` | Install sshpass using your system package manager (apt/brew/yum depending on OS). |
-    | `Permission denied (publickey,password).` | Verify ONTAP_USER and ONTAP_PASS environment variables are set correctly and the user has SSH access to the cluster. |
-    | `ssh: Could not resolve hostname cluster1: Name or service not known` | Ensure ONTAP_HOST is set to a valid resolvable hostname or IP address of the ONTAP cluster management interface. |
 ---
 
 ## Post-Change Validation Script (Bash/SSH)
 
-Confirms ONTAP health after a maintenance window. Runs the same checks as the pre-check script plus verifies that SnapMirror relationships are healthy and confirms no new health events were raised during the change window.
+**There's no script here that can prove a change worked.** After the change:
 
-```bash
-#!/bin/bash
-# ontap_postcheck.sh — ONTAP post-change validation via SSH
-# Usage: ONTAP_HOST=cluster1 ONTAP_USER=admin ONTAP_PASS=secret ./ontap_postcheck.sh
+1. Run the same [read-only commands](#daily-check-script-bashssh), and compare **every
+   result** with the ones from before.
+2. Check every host path, SnapMirror relationship and alert, then make sure backups still
+   work.
+3. Ask app owners to check their apps and data.
+4. **If you can't check something, the change isn't confirmed.** Follow your rollback or
+   support plan.
 
-set -euo pipefail
-CLUSTER="${ONTAP_HOST:?Set ONTAP_HOST}"
-USER="${ONTAP_USER:?Set ONTAP_USER}"
-PASS="${ONTAP_PASS:?Set ONTAP_PASS}"
-
-if ! command -v sshpass &>/dev/null; then
-  echo "ERROR: sshpass required. Install: apt install sshpass / brew install sshpass" >&2
-  exit 3
-fi
-
-FAIL=0
-GRN='\033[0;32m'; RED='\033[0;31m'; YEL='\033[0;33m'; NC='\033[0m'
-
-ssh_cmd() {
-  sshpass -p "$PASS" ssh -q -o StrictHostKeyChecking=no -o BatchMode=no \
-    "${USER}@${CLUSTER}" "$1" 2>/dev/null
-}
-
-ok()   { echo -e "${GRN}[OK]${NC}   $1"; }
-fail() { echo -e "${RED}[FAIL]${NC} $1"; FAIL=$((FAIL+1)); }
-warn() { echo -e "${YEL}[WARN]${NC} $1"; }
-
-echo "=== ONTAP Post-Change Check: $CLUSTER — $(date) ==="
-echo ""
-
-CLUSTER_HEALTH=$(ssh_cmd "cluster show -fields health" 2>/dev/null)
-if echo "$CLUSTER_HEALTH" | grep -qiE 'false|unhealthy'; then
-  fail "Cluster not fully healthy — review 'cluster show'"
-else
-  ok "Cluster health: OK"
-fi
-
-OFFLINE=$(ssh_cmd "volume show -state offline -fields volume" 2>/dev/null | grep -v 'volume\|entries\|^$' | grep -c '.' || true)
-[[ "$OFFLINE" -gt 0 ]] && fail "$OFFLINE offline volume(s)" || ok "No offline volumes"
-
-DEGRADED_AGGS=$(ssh_cmd "storage aggregate show -fields aggregate,state -root false" 2>/dev/null | \
-  grep -v 'aggregate\|entries\|^$' | awk '$2 != "online" {print}' | grep -c '.' || true)
-[[ "$DEGRADED_AGGS" -gt 0 ]] && fail "$DEGRADED_AGGS aggregate(s) not online" || ok "All aggregates online"
-
-DOWN_IF=$(ssh_cmd "network interface show -status-oper down -fields lif" 2>/dev/null | \
-  grep -v 'lif\|entries\|^$' | grep -c '.' || true)
-[[ "$DOWN_IF" -gt 0 ]] && fail "$DOWN_IF network interface(s) down" || ok "All network interfaces up"
-
-ALERTS=$(ssh_cmd "system health alert show -fields alert-id,severity" 2>/dev/null | \
-  grep -v 'alert-id\|entries\|^$' | grep -c '.' || true)
-[[ "$ALERTS" -gt 0 ]] && fail "$ALERTS active health alert(s)" || ok "No active health alerts"
-
-echo ""
-echo "--- SnapMirror Relationship Health ---"
-SM_OUT=$(ssh_cmd "snapmirror show -fields source-path,destination-path,healthy,state" 2>/dev/null)
-echo "$SM_OUT"
-UNHEALTHY_SM=$(echo "$SM_OUT" | grep -v 'source-path\|entries\|^$' | awk '$3 == "false" {print}' | grep -c '.' || true)
-[[ "$UNHEALTHY_SM" -gt 0 ]] && fail "$UNHEALTHY_SM unhealthy SnapMirror relationship(s)" || ok "All SnapMirror relationships healthy"
-
-echo ""
-if [[ $FAIL -gt 0 ]]; then
-  echo -e "${RED}POST-CHECK FAILED: $FAIL issue(s) — investigate before closing change.${NC}"
-  exit 2
-fi
-echo -e "${GRN}POST-CHECK PASSED — change completed successfully.${NC}"
-```
-
-
-```text title="Expected output"
-=== ONTAP Post-Change Check: cluster1 — Wed Jan 15 14:32:47 UTC 2025 ===
-
-[OK]   Cluster health: OK
-[OK]   No offline volumes
-[OK]   All aggregates online
-[OK]   All network interfaces up
-[OK]   No active health alerts
-
---- SnapMirror Relationship Health ---
-source-path            destination-path       healthy state
-cluster1:vol_prod      cluster2:vol_prod_dr   true    snapmirrored
-cluster1:vol_backup    cluster3:vol_backup    true    snapmirrored
-2 entries were displayed.
-
-[OK]   All SnapMirror relationships healthy
-POST-CHECK PASSED — change completed successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR: sshpass required. Install: apt install sshpass / brew install sshpass` | Install sshpass using your system package manager (apt/brew/yum) before running the script. |
-    | `Permission denied (publickey,password).` | Verify ONTAP_USER and ONTAP_PASS environment variables are set correctly and the user has SSH access to the cluster. |
-    | `ssh: Could not resolve hostname cluster1: Name or service not known` | Ensure ONTAP_HOST is set to a valid resolvable hostname or IP address and the cluster is reachable on the network. |
 ---
 
 ## Health Check Script (Python)
