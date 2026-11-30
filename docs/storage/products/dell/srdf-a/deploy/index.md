@@ -44,6 +44,11 @@ verify_initial_sync -> validate
 
 # SRDF/A — Initial Deployment
 
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 ## Prerequisites
 
 Two PowerMax/VMAX arrays at separate sites, Fibre Channel or IP connectivity between arrays (SRDF WAN links), SRDF licences on both arrays, matching SRDF group numbers agreed between sites, Solutions Enabler or Unisphere for PowerMax on both sites.

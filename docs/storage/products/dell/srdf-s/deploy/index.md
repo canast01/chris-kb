@@ -38,6 +38,11 @@ verify_synchronization -> validate
 
 # SRDF/S — Initial Deployment
 
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 ## Prerequisites
 
 Two PowerMax/VMAX arrays within low-latency WAN (<10ms RTT between SRDF ports), Fibre Channel or IP SRDF links, SRDF synchronous licence on both arrays, capacity on R2 equal to R1 devices being protected.

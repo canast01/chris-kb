@@ -11,6 +11,12 @@ SRDF/S CLI reference: `symrdf establish`, `symrdf query -synchronous`, `symrdf s
 
 *Applies to: SRDF/S*
 </div>
+
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 ![SRDF/S — CLI Reference](../../../../../assets/storage-dell-srdf-s-operations-cli-reference.svg)
 
 > Part of the [SRDF/S Operations](index.md) reference.
@@ -29,30 +35,18 @@ All SRDF/S management is performed via SYMCLI (Solutions Enabler). Commands requ
 ## SRDF/S Operation Decision Map
 
 ```d2
-direction: right
+direction: down
 
-goal: "What do you need to do?" {shape: rectangle}
-monitor: "Monitor pair health\nand link state" {shape: rectangle}
-maintenance: "Planned maintenance\n(suspend replication" {shape: rectangle}
-drTest: "DR test\n(non-disruptive" {shape: rectangle}
-failover: "Actual failover\n(production use of R2" {shape: rectangle}
-failback: "Return to normal\nafter failover" {shape: rectangle}
-cmdQuery: "symrdf -sid sid -g grp query\nsymcfg -sid sid list -rdfg\nsymstat -rdf" {shape: rectangle}
-cmdSuspend: "symrdf -sid sid -g grp suspend -noprompt\n(then resume after maintenance" {shape: rectangle}
-cmdSplit: "symrdf -sid sid -g grp split -noprompt\n(R2 accessible for testing" {shape: rectangle}
-cmdFailover: "symrdf -sid sid -g grp failover -noprompt" {shape: rectangle}
-cmdFailback: "symrdf -sid sid -g grp failback -noprompt\nor: restore → establish" {shape: rectangle}
+s1: "Stop and check both arrays" {shape: rectangle}
+s2: "Find the copy with the right data" {shape: rectangle}
+s3: "Block writes to the other copy" {shape: rectangle}
+s4: "Check the copy direction" {shape: rectangle}
+s5: "Get approval and expert help" {shape: rectangle}
 
-goal -> monitor
-goal -> maintenance
-goal -> drTest
-goal -> failover
-goal -> failback
-monitor -> cmdQuery
-maintenance -> cmdSuspend
-drTest -> cmdSplit
-failover -> cmdFailover
-failback -> cmdFailback
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
 ```
 
 ---
@@ -61,102 +55,20 @@ failback -> cmdFailback
 
 Failover makes R2 the new production side. Always run in a maintenance window except during a real DR event.
 
-```bash
-# Planned failover (splits pairs, R2 becomes R/W)
-symrdf -sid <sid> -g <group> failover -noprompt
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-# Verify R2 is now active
-symrdf -sid <sid> -g <group> query
-
-# Failback to original R1 (after restoring R1 site)
-symrdf -sid <sid> -g <group> failback -noprompt
-
-# Resynchronise after failover or split
-symrdf -sid <sid> -g <group> resync -noprompt
-```
-
-
-```text title="Expected output"
-Symmetrix ID: 000123456789012
-Director: 4e
-RDF group: 001
-Local device: 000AA
-Remote device: 000BB
-Pair state: Synchronized
-RDF mode: Synchronous
-Failover completed successfully.
-R2 (Remote) is now Read/Write.
-R1 (Local) is now Read-Only.
-
-Pair state: Failed Over
-R2 state: R/W
-R1 state: R/O
-Last update: 2024-01-15 14:32:18
-
-Failback initiated for group 001.
-R1 resuming R/W role.
-R2 reverting to R/O.
-Failback completed successfully.
-
-Resynchronization started for group 001.
-Synchronizing 2 pairs...
-Progress: 100%
-Resynchronization completed successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `RDF pair not in a valid state for failover` | Verify pair state is Synchronized using `symrdf -sid <sid> -g <group> query` before attempting failover. |
-    | `RDF group <group> not found for Symmetrix <sid>` | Confirm the correct SID and group number with `symrdf -sid <sid> list` and verify RDF licensing is enabled. |
-    | `Cannot failback: R1 site is not accessible` | Ensure R1 array is online and network connectivity between sites is restored before issuing failback. |
 ---
 
 ## Swap & Metro Operations
 
 For SRDF/Metro or swap operations on bidirectional configurations.
 
-```bash
-# Swap R1/R2 roles
-symrdf -sid <sid> -g <group> swap -noprompt
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-# Set SRDF mode to synchronous
-symrdf -sid <sid> -g <group> setmode -sync -noprompt
-
-# Set SRDF mode to asynchronous (temporary degraded mode)
-symrdf -sid <sid> -g <group> setmode -acp_disk -noprompt
-```
-
-
-```text title="Expected output"
-Swap R1/R2 roles
-Swap operation initiated for group SRDF_GRP_001 on array 000123456789
-Current R1: DF-SYS-PROD-01 (IP: 10.45.120.15)
-Current R2: DF-SYS-DR-01 (IP: 10.45.120.45)
-Swap completed successfully in 47 seconds
-RDF link status: SYNCED
-
-Set SRDF mode to synchronous
-Mode change initiated for group SRDF_GRP_001
-Previous mode: Asynchronous (ACP_DISK)
-New mode: Synchronous
-Mode transition completed in 12 seconds
-All RDF pairs now in SYNCED state
-
-Set SRDF mode to asynchronous (temporary degraded mode)
-Mode change initiated for group SRDF_GRP_001
-Previous mode: Synchronous
-New mode: Asynchronous (ACP_DISK)
-Mode transition completed in 8 seconds
-RDF link latency: 45ms
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SRDF group SRDF_GRP_001 not found on array 000123456789` | Verify the group name with `symrdf -sid <sid> list` and confirm the SID matches your target array. |
-    | `RDF link is not READY — cannot perform swap operation` | Check RDF link status with `symrdf -sid <sid> -g <group> query` and wait for SYNCED state before retrying. |
-    | `User does not have privilege to execute SRDF operations` | Ensure your Symmetrix user account has SRDF admin privileges in Solutions Enabler or contact your storage administrator. |
 ---
 
 ## Common Health Check Sequence

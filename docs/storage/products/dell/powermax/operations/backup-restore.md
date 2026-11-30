@@ -11,6 +11,12 @@ Backup & Restore reference covering Overview, SnapVX Architecture, Creating and 
 
 *Applies to: PowerMax 2500 / 8500*
 </div>
+
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 ![PowerMax — Backup & Restore](../../../../../assets/storage-dell-powermax-operations-backup-restore.svg)
 
 ```vegalite
@@ -628,41 +634,10 @@ An advanced pattern for combined DR and backup is to use SRDF/A to replicate to 
 - RPO = SRDF/A cycle time (typically 10–30 seconds)
 - Local recovery at DR site without repatriation
 
-```bash
-# On R1 (production) side — confirm SRDF/A is consistent
-symrdf -sid <R1_SID> -sg MY_PROD_SG query | grep -i "Consistent\|Transmitting"
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-# On R2 (DR) side — split R2 for snapshot (briefly suspends replication)
-symrdf -sid <R2_SID> -sg MY_PROD_SG split -noprompt
-
-# Establish SnapVX snapshot on R2 devices
-symsnapvx -sid <R2_SID> snap -sg MY_PROD_SG -name DR_SNAP_$(date +%Y%m%d) establish -noprompt
-
-# Resume SRDF/A replication from R1 to R2
-symrdf -sid <R2_SID> -sg MY_PROD_SG resume -noprompt
-
-# Verify SRDF/A is resynchronizing
-symrdf -sid <R2_SID> -sg MY_PROD_SG query | grep -i "Transmitting\|Consistent"
-```
-
-
-```text title="Expected output"
-Consistent                                    
-Transmitting                                  
-Split completed successfully for SG MY_PROD_SG
-Establishing snapshot DR_SNAP_20240315...
-Snapshot DR_SNAP_20240315 established successfully on 12 devices
-Resume completed successfully for SG MY_PROD_SG
-Transmitting                                  
-RDF Link (1): Mirror consistent, link ready
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SRDF group MY_PROD_SG is not in a valid state for split` | Verify the group is in Consistent or Transmitting state with `symrdf -sid <R2_SID> -sg MY_PROD_SG query` before attempting split. |
-    | `Snapshot DR_SNAP_20240315 already exists` | Use a unique snapshot name or remove the existing snapshot with `symsnapvx -sid <R2_SID> snap -sg MY_PROD_SG -name DR_SNAP_20240315 delete` before re-establishing. |
-    | `Cannot resume: RDF link is not ready` | Wait 30–60 seconds after split completes for link stabilization, then retry the resume command. |
 The split window is typically 2–5 seconds for a consistent delta set handoff. SRDF/A will resynchronize after `resume` by transmitting the delta tracks accumulated during the split.
 
 ---

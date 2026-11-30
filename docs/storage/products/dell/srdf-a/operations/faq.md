@@ -12,6 +12,12 @@ description: "Common questions about Dell SRDF/A (Asynchronous Replication) oper
 <div class="kb-summary">
 Common questions about Dell SRDF/A (Asynchronous Replication) operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
 </div>
+
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 ![Dell SRDF/A (Asynchronous Replication) — Frequently Asked Questions](../../../../../assets/storage-dell-srdf-a-operations-faq.svg)
 
 ## General

@@ -11,6 +11,11 @@ DR failover procedure: verify backup schedule currency and RPO compliance before
 *Applies to: all products with DR replication*
 </div>
 
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../../../../storage/products/dell/srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 ```bash
 symrdf -g <rdfgroup> query
 # Confirm R2 volumes are Synchronized or Consistent before failing over

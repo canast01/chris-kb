@@ -13,6 +13,12 @@ How to escalate Dell SRDF/S (Symmetrix Remote Data Facility Synchronous) replica
 
 *Applies to: SRDF/S (Metro) on PowerMax 2500 / 8500 running PowerMaxOS 10.x*
 </div>
+
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 ![SRDF/S — Escalation](../../../../../assets/storage-dell-srdf-s-troubleshooting-escalation.svg)
 
 
@@ -243,28 +249,10 @@ grep -iE "SRDF|RDF|partition|fault|link" /tmp/srdf-s-events-r1-$(date +%Y%m%d).t
     | `ERROR: Invalid SID <R1-SID>` | Replace `<R1-SID>` and `<R2-SID>` with actual Symmetrix array serial numbers (e.g., `000123456789`). |
 ### 5. Write the timeline
 
-```text
-R1 array: PowerMax 8500, SID: 000XXXXXXXXXX (production, Site A — primary data center)
-R2 array: PowerMax 2500, SID: 000YYYYYYYYYY (DR, Site B — DR site; 50 km apart)
-PowerMaxOS: 10.1.0.2 (both)
-Solutions Enabler: 10.1.0.18
-SRDF configuration: SRDF/S synchronous (zero RPO); 1 RDF group (Group 5: 400 devices)
-Link: Dark fiber 10 Gbps; normal latency 0.3 ms round-trip
-Host connectivity: 48 production hosts connected to R1 via FC
-Issue first observed: 2026-06-15 11:30 UTC
-Last confirmed Synchronized state: 2026-06-15 11:25 UTC
-Changes in 24h before the issue:
-  - 11:25: Network team patched fiber amplifier on the dark fiber link
-  - 11:30: symdf list: Group 5 transitions to "Partitioned" state
-  - 11:32: Production hosts: SCSI I/O latency increase from 0.4 ms to 45 ms (SRDF/S holding writes)
-  - 11:35: SRDF Adaptive Copy NOT enabled; hosts now queueing I/O; some applications timing out
-Steps already taken:
-  - Did NOT run symrdf failover
-  - Did NOT enable Adaptive Copy
-  - Fiber team: investigating if amplifier patch caused link instability
-  - symrdf query -g 5: Pair state = Partitioned; R1 = Ready; R2 = WriteDisabled
-Blast radius: 48 production hosts experiencing I/O delays (holding writes pending R2 ACK); applications queuing
-```
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
+
 
 ---
 

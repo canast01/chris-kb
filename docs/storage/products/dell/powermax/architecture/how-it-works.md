@@ -12,6 +12,12 @@ Internal architecture and data-path reference: Director architecture, Global Cac
 
 *Applies to: PowerMax 2500 / 8500*
 </div>
+
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 ![Dell PowerMax — How It Works](../../../../../assets/storage-dell-powermax-architecture-how-it-works.svg)
 
 

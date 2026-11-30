@@ -11,6 +11,12 @@ Dell PowerMax (formerly VMAX) is Dell's enterprise all-flash storage platform. T
 
 *Applies to: PowerMax 2500 / 8500*
 </div>
+
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 ![PowerMax — CLI Reference (SYMCLI)](../../../../../assets/storage-dell-powermax-operations-cli-reference.svg)
 
  Run `symcfg list` first to identify your SID.
@@ -463,77 +469,10 @@ SRDF (Symmetrix Remote Data Facility) replicates data between PowerMax arrays.
 | SRDF/A (Asynchronous) | Writes batched in cycles | Seconds to minutes |
 | SRDF/Metro | Active-active with automatic failover | Zero |
 
-```bash
-# List SRDF groups and status
-symrdf -sid <sid> list
-symrdf -sid <sid> -rdfg <rdfg_num> list
-symrdf -sid <sid> -rdfg <rdfg_num> query
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-# Storage group operations
-symrdf -sid <sid> -sg <sg_name> query        # current state
-symrdf -sid <sid> -sg <sg_name> establish    # start replication
-symrdf -sid <sid> -sg <sg_name> split        # make R2 writable for testing
-symrdf -sid <sid> -sg <sg_name> suspend      # pause replication
-symrdf -sid <sid> -sg <sg_name> resume       # resume after suspend
-symrdf -sid <sid> -sg <sg_name> update       # force delta resync
-symrdf -sid <sid> -sg <sg_name> failover     # planned failover (R2 becomes primary)
-symrdf -sid <sid> -sg <sg_name> failback     # failback to original R1
-symrdf -sid <sid> -sg <sg_name> swap         # swap R1/R2 roles
-symrdf -sid <sid> -sg <sg_name> verify
-
-# SRDF/A specific
-symrdf -sid <sid> -sg <sg_name> query -srdf_a
-symrdf -sid <sid> -rdfg <rdfg_num> verify -srdf_a
-symrdf -sid <sid> -rdfg <rdfg_num> list -v
-```
-
-
-```text title="Expected output"
-Symmetrix ID: 000123456789012
-
-RDF Group Information:
-RDF Group #  Type  Local RA  Remote RA  Remote Symmetrix  Status
-1            SRDF  FA-1e    FA-2e      000987654321098   Ready
-2            SRDF  FA-3e    FA-4e      000555444333222   Ready
-
-RDF Group 1 Information:
-RDF Group #  Type  Local RA  Remote RA  Remote Symmetrix  Status
-1            SRDF  FA-1e    FA-2e      000987654321098   Ready
-
-Storage Group: prod_db_sg
-  Replication Status: Synchronized
-  SRDF State: Ready
-  RDF Group: 1
-  Mode: Synchronous
-  Last Update: 2024-01-15 14:32:18
-
-Storage Group: prod_db_sg
-  Current State: Synchronized
-  Pair State: Synchronized
-  RDF Group: 1
-  Devices: 12
-  Capacity: 2.5 TB
-
-Storage Group: prod_db_sg
-  SRDF/A Enabled: Yes
-  Replication Mode: Asynchronous
-  Consistency Group: cg_prod_001
-  Status: Synchronized
-  Last Sync Time: 2024-01-15 14:31:45
-
-RDF Group 1 Verification:
-  Status: Passed
-  Devices Verified: 12/12
-  Mismatches: 0
-  Verification Time: 45 seconds
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `symrdf: Command not found` | Ensure the Symmetrix CLI tools are installed and the PATH includes the installation directory (typically `/opt/emc/SYMCLI/bin`). |
-    | `Error: Invalid SID <sid>` | Replace `<sid>` with the actual Symmetrix ID from `symcfg list` output. |
-    | `Error: Storage group <sg_name> not found` | Verify the storage group name exists with `symacl list -sg` and confirm it is SRDF-enabled. |
 ## SnapVX — Snapshots
 
 SnapVX provides near-instantaneous space-efficient snapshots of storage groups.
@@ -761,65 +700,10 @@ Timestamp            User         Action      Object                  Status
 
 Device groups are the legacy SYMCLI grouping mechanism (pre-Unisphere for PowerMax). For current deployments, use storage groups via `symsg`. Device groups remain relevant for SRDF scripts and older Solutions Enabler workflows.
 
-```bash
-# List and inspect
-symdg list -sid <sid>
-symdg list -sid <sid> -v
-symdg show <dg_name> -sid <sid>
-symdg show <dg_name> -sid <sid> -v
-symdg list -dev <devname> -sid <sid>
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-# Create
-symdg create <dg_name> -type regular -sid <sid>
-symdg create <dg_name> -type RDF1 -sid <sid>   # R1 side
-symdg create <dg_name> -type RDF2 -sid <sid>   # R2 side
-symdg delete <dg_name> -sid <sid>
-
-# Add and remove devices
-symdg -g <dg_name> add dev <devname> -sid <sid>
-symdg -g <dg_name> add dev <start_dev>:<end_dev> -sid <sid>
-symdg -g <dg_name> remove dev <devname> -sid <sid>
-symdev list -g <dg_name> -sid <sid>
-
-# SRDF operations via device group
-symrdf -g <dg_name> -sid <sid> query
-symrdf -g <dg_name> -sid <sid> suspend -noprompt
-symrdf -g <dg_name> -sid <sid> establish -noprompt
-symrdf -g <dg_name> -sid <sid> failover -noprompt
-symrdf -g <dg_name> -sid <sid> restore -noprompt
-```
-
-
-```text title="Expected output"
-Symmetrix ID: 000297123456789
-
-Device Group: prod_db_01
-Type: Regular
-Symmetrix ID: 000297123456789
-Number of Devices: 24
-Number of GKs: 0
-
-Device Name    Cap(MB) Attr    Ckd_Trk  Num_Trks  Phys_Trk  Bind_Resource
-000AA          10240   RW      N        5120      5120      RAID5 (7+1)
-000AB          10240   RW      N        5120      5120      RAID5 (7+1)
-000AC          10240   RW      N        5120      5120      RAID5 (7+1)
-...
-000AX          10240   RW      N        5120      5120      RAID5 (7+1)
-
-Device Group: prod_db_01
-R1 Symmetrix ID: 000297123456789
-R2 Symmetrix ID: 000297987654321
-SRDF Status: Synchronized
-Link Rate: 8 Gbps
-RDF Mode: Synchronous
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMCLI_ERROR: Device group <dg_name> does not exist` | Verify the device group name with `symdg list -sid <sid>` and confirm it exists on the target array. |
-    | `SYMCLI_ERROR: Device <devname> is already in a device group` | Remove the device from its current group with `symdg -g <current_dg> remove dev <devname> -sid <sid>` before adding it to a new group. |
-    | `SYMCLI_ERROR: Cannot suspend SRDF pair — pair is not in Synchronized state` | Check pair status with `symrdf -g <dg_name> -sid <sid> query` and resolve any pending operations before retrying the suspend. |
 ---
 
 ## Verify

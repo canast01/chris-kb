@@ -11,6 +11,12 @@ Encryption reference covering Overview, Data at Rest Encryption (D@RE), Data in 
 
 *Applies to: PowerMax 2500 / 8500*
 </div>
+
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 ![PowerMax — Encryption](../../../../../assets/storage-dell-powermax-security-encryption.svg)
 
 ## Before you begin
@@ -180,53 +186,10 @@ SRDF replication traffic traverses WAN links (dark fibre, DWDM, or IP) between s
 
 ### SRDF Encryption Configuration
 
-```bash
-# Check current encryption state for an RDF group
-symrdf -sid <SID> -rdfg <rdfg_id> list -v | grep -i "encrypt"
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-# Enable SRDF encryption on an RDF group (both arrays must be at compatible code level)
-# This is a disruptive operation — suspend SRDF first
-symrdf -sid <SID> -rdfg <rdfg_id> suspend -noprompt
-
-# Configure encryption via Unisphere:
-# SRDF → RDF Groups → select RDFG → Edit → Enable Encryption
-
-# Or via SYMCLI:
-symrdf -sid <SID> -rdfg <rdfg_id> set -encrypt enable -noprompt
-
-# Resume replication after enabling encryption
-symrdf -sid <SID> -rdfg <rdfg_id> resume -noprompt
-
-# Verify encryption is active
-symrdf -sid <SID> -rdfg <rdfg_id> list -v | grep -i "encrypt"
-```
-
-
-```text title="Expected output"
-RDF Group ID: 001, Symmetrix ID: 000123456789012
-    Encryption: Disabled
-    Encryption Cipher: AES
-    Encryption Key Server: Not Configured
-
-RDF Group 001 suspended successfully.
-
-(no output — command completes silently)
-
-RDF Group 001 resumed successfully.
-
-RDF Group ID: 001, Symmetrix ID: 000123456789012
-    Encryption: Enabled
-    Encryption Cipher: AES
-    Encryption Key Server: 10.50.20.15:5696
-    Encryption Status: Active
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMCLI ERROR: RDF group 001 is not in a valid state for this operation` | Suspend the RDF group with `symrdf -sid <SID> -rdfg <rdfg_id> suspend -noprompt` before attempting to enable encryption. |
-    | `SYMCLI ERROR: Remote array code level incompatible for encryption` | Upgrade both the local and remote array to the same compatible firmware level before enabling SRDF encryption. |
-    | `SYMCLI ERROR: Encryption key server unreachable or not configured` | Configure a valid KMIP key server in Unisphere under System → Security → Key Servers before enabling encryption. |
 ### SRDF Encryption Scope
 
 | SRDF Mode | Encryption Support | Notes |

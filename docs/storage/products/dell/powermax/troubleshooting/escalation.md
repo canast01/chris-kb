@@ -13,6 +13,12 @@ How to escalate Dell PowerMax issues to Dell Technologies support: what data to 
 
 *Applies to: PowerMax 2500 / 8500 running PowerMaxOS 10.x*
 </div>
+
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 ![PowerMax — Escalation](../../../../../assets/storage-dell-powermax-troubleshooting-escalation.svg)
 
 

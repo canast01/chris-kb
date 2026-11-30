@@ -13,6 +13,12 @@ SRDF/A troubleshooting: DSE overflow, cycle time violations, SRDF/A suspended du
 
 *Applies to: SRDF/A*
 </div>
+
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 ![SRDF/A — Common Issues](../../../../../assets/storage-dell-srdf-a-troubleshooting-common-issues.svg)
 
 > Part of the [SRDF/A](../index.md) reference.
@@ -99,44 +105,18 @@ D5 -> R10
 ## Lag Alert Triage Decision Tree
 
 ```d2
-direction: right
+direction: down
 
-lagAlert: "Lag Alert Fires\n(RPO threshold breached" {shape: rectangle}
-checkPairState: "Check Pair State\nsymrdf -g grp -sid sid query" {shape: rectangle}
-pairState: "pairState" {shape: rectangle}
-transmitIdle: "Transmit Idle\n→ Link saturation" {shape: rectangle}
-suspended: "Suspended\n→ Manual or auto-suspend" {shape: rectangle}
-inconsistent: "Inconsistent\n→ Data consistency issue" {shape: rectangle}
-transmitting: "Transmitting / Awaiting Cycle\n→ Transient or write burst" {shape: rectangle}
-checkDSE: "Check DSE Utilization\nsymrdf -g 20 -type A query -detail | grep DSE" {shape: rectangle}
-dseHigh: "dseHigh" {shape: rectangle}
-throttleIO: "Throttle R1 Write I/O\nIdentify high-write workload" {shape: rectangle}
-checkLinkBW: "Check Link Bandwidth\nsymstat -rdf -dir RF-2F -i 5 -c 3" {shape: rectangle}
-linkSaturated: "linkSaturated" {shape: rectangle}
-checkNetOps: "Check Network with Network Team\nFCIP tunnel state, WAN QoS" {shape: rectangle}
-monitorRecovery: "Monitor Lag Recovery\nevery 5 minutes" {shape: rectangle}
-checkSuspendReason: "Check Suspend Reason\nsymevent -sid sid list -last 30 | grep SRDF" {shape: rectangle}
-resumeReplication: "Resume Replication\nsymrdf -g grp -sid sid resume -noprompt" {shape: rectangle}
-doNotActivateR2: "Do NOT Activate R2\nEngage Dell Support" {shape: rectangle}
+s1: "Stop and check both arrays" {shape: rectangle}
+s2: "Find the copy with the right data" {shape: rectangle}
+s3: "Block writes to the other copy" {shape: rectangle}
+s4: "Check the copy direction" {shape: rectangle}
+s5: "Get approval and expert help" {shape: rectangle}
 
-lagAlert -> checkPairState
-checkPairState -> pairState
-pairState -> transmitIdle
-pairState -> suspended
-pairState -> inconsistent
-pairState -> transmitting
-transmitIdle -> checkDSE
-checkDSE -> dseHigh
-dseHigh -> throttleIO
-dseHigh -> checkLinkBW
-checkLinkBW -> linkSaturated
-linkSaturated -> checkNetOps
-linkSaturated -> monitorRecovery
-suspended -> checkSuspendReason
-checkSuspendReason -> resumeReplication
-resumeReplication -> monitorRecovery
-inconsistent -> doNotActivateR2
-transmitting -> monitorRecovery
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
 ```
 
 **Root causes:**
@@ -201,36 +181,10 @@ Event ID: 12844 | Timestamp: 2024-01-15 14:31:42 | Heartbeat Lost | Remote Symme
 1. Identify and resolve the cause (WAN congestion, write storm) before resuming.
 2. If the cause is resolved, resume and monitor cycle time closely:
 
-```bash
-symrdf -g <dgname> -sid <r1_sid> resume -noprompt
-symrdf -g <dgname> -sid <r1_sid> query
-# Watch for immediate re-suspension — if it re-suspends, the root cause is not resolved
-```
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-
-```text title="Expected output"
-Resuming Replication for group <dgname> on array <r1_sid>...
-Resume completed successfully.
-
-Group Name:           <dgname>
-R1 SID:               <r1_sid>
-R2 SID:               <r2_sid>
-Replication State:    Synchronized
-Link State:           OK
-Last Update:          2024-01-15 14:32:18
-RDF Mode:             Synchronous
-Pairs:                12
-Synchronized Pairs:   12
-Suspended Pairs:      0
-Failed Pairs:         0
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMRDF ERROR: Group <dgname> not found on array <r1_sid>` | Verify the device group name and R1 array SID are correct with `symcfg list -g`. |
-    | `SYMRDF ERROR: Group <dgname> is already in the Synchronized state` | The group is already active; check if it re-suspended immediately by running `symrdf -g <dgname> -sid <r1_sid> query` again within 30 seconds. |
-    | `SYMRDF ERROR: Cannot resume group — link state is FAILED` | Verify network connectivity between R1 and R2 arrays and check `symrdf -g <dgname> -sid <r1_sid> query` for link errors before retrying. |
 ---
 
 ## Target Volume Capacity Mismatch / Thin Pool Exhaustion
@@ -276,38 +230,10 @@ Pool                                         SRDF_POOL_02
 
 This typically follows an unclean failover, a host that wrote to both R1 and R2 simultaneously (split scenario), or a prior `symrdf split` that was not properly resolved.
 
-```bash
-# Identify which pairs are in Invalid state
-symrdf -g <dgname> -sid <r1_sid> query | grep Invalid
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-# Check which side has the authoritative data
-# If R1 is authoritative (normal scenario — no actual failover occurred)
-symrdf -g <dgname> -sid <r1_sid> resync -noprompt
-# This pushes R1 data to R2 and re-establishes replication
-
-# If R2 has the latest data (after a real failover — confirm with the application team)
-symrdf -g <dgname> -sid <r2_sid> failback -noprompt
-```
-
-
-```text title="Expected output"
-Pair Name                               R1 State    R2 State    RDF Mode    Consistency
-PAIR_001                               Invalid     Ready       Synchronous Consistent
-PAIR_002                               Invalid     Ready       Synchronous Consistent
-PAIR_003                               Ready       Ready       Synchronous Consistent
-
-Resynchronizing SRDF pair PAIR_001...
-Resynchronizing SRDF pair PAIR_002...
-Resynchronizing SRDF pair PAIR_003...
-Resync completed successfully for group DG_PROD_01
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMRDF Error (0): The specified device group <dgname> does not exist` | Verify the device group name matches exactly with `symcfg list -g` output and confirm you are on the correct Symmetrix. |
-    | `SYMRDF Error (1): Not authorized to perform this operation` | Ensure your user account has SRDF administrator privileges and the Symmetrix is not in a locked state; check with `symacl show -user <username>`. |
-    | `SYMRDF Error (2): Cannot resync — pair is in a transitional state` | Wait 30–60 seconds for the pair state to stabilize, then retry the resync command. |
 **Do not run `resync` or `restore` without confirming which side has the correct data.** An incorrect resync will overwrite valid data on the target side.
 
 ---

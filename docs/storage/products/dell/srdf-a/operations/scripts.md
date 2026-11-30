@@ -5,6 +5,11 @@ tags:
 ---
 # SRDF/A — Scripts
 
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 *Applies to: Dell EMC Storage*
 ![SRDF/A — Scripts](../../../../../assets/storage-dell-srdf-a-operations-scripts.svg)
 
@@ -111,137 +116,11 @@ Last 10 samples (from /tmp/srdf_cycle_trend_000296802151_3.log):
     | `ERROR: symrdf command failed: symrdf: Command not found` | Ensure EMC Solutions Enabler is installed and `symrdf` is in PATH, or source the appropriate environment setup script (typically `/opt/emc/SYMCLI/bin/setenv.sh`). |
     | `SID (Symmetrix serial) is required` | Export the SID variable before running the script: `export SID=000296802151 RDF_GROUP=3 && ./srdf-cycle-time-monitor.sh`. |
     | `bc: command not found` | Install `bc` package (`apt-get install bc` on Debian/Ubuntu or `yum install bc` on RHEL/CentOS) for floating-point threshold comparisons. |
-```bash
-#!/usr/bin/env bash
-# srdf-resync-after-dr-test.sh
-# Usage: SID=<sid> RDF_GROUP=<rdfg> CG_NAME=<cg> ./srdf-resync-after-dr-test.sh
-#
-# Run ONLY after DR hosts have confirmed they have stopped I/O and unmounted R2 volumes.
 
-set -euo pipefail
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-SID="${SID:?SID is required}"
-RDF_GROUP="${RDF_GROUP:?RDF_GROUP is required}"
-CG_NAME="${CG_NAME:?CG_NAME is required}"
-MODE="${MODE:-cg}"
-LOGFILE="/var/log/srdf-resync-$(date +%Y%m%d-%H%M%S).log"
-SYNC_POLL_INTERVAL=30
-SYNC_TIMEOUT=3600
-
-log() {
-    local msg="[$(date '+%Y-%m-%d %H:%M:%S')] $*"
-    echo "${msg}"
-    echo "${msg}" >> "${LOGFILE}"
-}
-
-run_cmd() {
-    log "CMD: $*"
-    "$@" 2>&1 | tee -a "${LOGFILE}"
-}
-
-log "=== SRDF Resync After DR Test ==="
-log "SID=${SID}  RDFG=${RDF_GROUP}  CG=${CG_NAME}  MODE=${MODE}"
-
-# --- Step 1: Confirm host acknowledgement ---
-log "Step 1: Verifying preconditions..."
-echo ""
-echo "IMPORTANT: This script will re-establish SRDF replication."
-echo "           R2 volumes will become READ-ONLY / Write Disabled."
-echo ""
-read -r -p "Confirm DR hosts have stopped I/O and unmounted R2 LUNs? [yes/no]: " CONFIRM
-if [[ "${CONFIRM}" != "yes" ]]; then
-    log "Aborted by operator. Please ensure DR hosts are off R2 volumes before resyncing."
-    exit 1
-fi
-
-# --- Step 2: Establish SRDF relationships ---
-log "Step 2: Establishing SRDF relationships (R1->R2 direction)..."
-if [[ "${MODE}" == "cg" ]]; then
-    run_cmd symrdf -sid "${SID}" -rdfg "${RDF_GROUP}" -cg "${CG_NAME}" establish -noprompt
-else
-    run_cmd symrdf -sid "${SID}" -rdfg "${RDF_GROUP}" establish -noprompt
-fi
-
-log "Establish command submitted. Starting sync progress monitor..."
-
-# --- Step 3: Wait for sync to complete ---
-ELAPSED=0
-while [[ $ELAPSED -lt $SYNC_TIMEOUT ]]; do
-    SYNC_STATUS=$(symrdf query -sid "${SID}" -rdfg "${RDF_GROUP}" 2>&1)
-
-    SYNC_COUNT=$(echo "${SYNC_STATUS}" | grep -c "Synchronized" || true)
-    SYNCING_COUNT=$(echo "${SYNC_STATUS}" | grep -c "Syncing" || true)
-    TOTAL=$(echo "${SYNC_STATUS}" | grep -cE "^[0-9A-Fa-f]{4}" || true)
-
-    log "Progress: ${SYNC_COUNT}/${TOTAL} Synchronized, ${SYNCING_COUNT} still Syncing..."
-
-    if [[ "${SYNCING_COUNT}" -eq 0 ]] && [[ "${SYNC_COUNT}" -gt 0 ]]; then
-        log "All devices appear Synchronized."
-        break
-    fi
-
-    sleep "${SYNC_POLL_INTERVAL}"
-    ELAPSED=$((ELAPSED + SYNC_POLL_INTERVAL))
-done
-
-if [[ $ELAPSED -ge $SYNC_TIMEOUT ]]; then
-    log "WARNING: Sync timed out after ${SYNC_TIMEOUT}s. Check manually with:"
-    log "  symrdf query -sid ${SID} -rdfg ${RDF_GROUP}"
-    exit 1
-fi
-
-# --- Step 4: Final state verification ---
-log "Step 4: Final state verification..."
-FINAL_STATE=$(symrdf query -sid "${SID}" -rdfg "${RDF_GROUP}" 2>&1 | \
-    grep -E "Synchronized|Consistent" | wc -l || true)
-
-if [[ "${FINAL_STATE}" -eq 0 ]]; then
-    log "WARNING: Final verification failed — no Synchronized devices found."
-    log "Review output of: symrdf query -sid ${SID} -rdfg ${RDF_GROUP}"
-    exit 1
-fi
-
-log "Step 4: Verified. ${FINAL_STATE} device pair(s) confirmed Synchronized."
-
-log ""
-log "=== RESYNC COMPLETE ==="
-log "Production SRDF replication is restored."
-log "Log: ${LOGFILE}"
-```
-
-```text title="Expected output"
-[2024-01-15 14:32:18] === SRDF Resync After DR Test ===
-[2024-01-15 14:32:18] SID=PROD01  RDFG=3  CG=PROD_CG_001  MODE=cg
-
-Step 1: Verifying preconditions...
-
-IMPORTANT: This script will re-establish SRDF replication.
-           R2 volumes will become READ-ONLY / Write Disabled.
-
-Confirm DR hosts have stopped I/O and unmounted R2 LUNs? [yes/no]: yes
-[2024-01-15 14:32:25] Step 2: Establishing SRDF relationships (R1->R2 direction)...
-[2024-01-15 14:32:25] CMD: symrdf -sid PROD01 -rdfg 3 -cg PROD_CG_001 establish -noprompt
-Establish command submitted. Starting sync progress monitor...
-[2024-01-15 14:32:45] Progress: 0/48 Synchronized, 48 still Syncing...
-[2024-01-15 14:33:15] Progress: 12/48 Synchronized, 36 still Syncing...
-[2024-01-15 14:33:45] Progress: 28/48 Synchronized, 20 still Syncing...
-[2024-01-15 14:34:15] Progress: 42/48 Synchronized, 6 still Syncing...
-[2024-01-15 14:34:45] Progress: 48/48 Synchronized, 0 still Syncing...
-[2024-01-15 14:34:45] All devices appear Synchronized.
-[2024-01-15 14:34:45] Step 4: Final state verification...
-[2024-01-15 14:34:46] Step 4: Verified. 48 device pair(s) confirmed Synchronized.
-[2024-01-15 14:34:46] 
-[2024-01-15 14:34:46] === RESYNC COMPLETE ===
-[2024-01-15 14:34:46] Production SRDF replication is restored.
-[2024-01-15 14:34:46] Log: /var/log/srdf-resync-20240115-143218.log
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `symrdf: Error: RDF group 3 not found for SID PROD01` | Verify the RDF_GROUP value matches the configured group number with `symrdf query -sid <SID>` and re-run with correct RDF_GROUP parameter. |
-    | `WARNING: Sync timed out after 3600s` | Increase SYNC_TIMEOUT environment variable (e.g., `SYNC_TIMEOUT=7200 ./srdf-resync-after-dr-test.sh`) or investigate replication delays on the array with `symrdf query -sid <SID> -rdfg <RDF_GROUP> -detail`. |
-    | `Aborted by operator. Please ensure DR hosts are off R2 volumes before resyncing.` | Confirm that all I/O has stopped and R2 volumes are unmounted on DR hosts, then re-run the script and respond with yes at the confirmation prompt. |
 ```bash
 chmod +x srdf-resync-after-dr-test.sh
 SID=000123456789 RDF_GROUP=1 CG_NAME=MyAppCG ./srdf-resync-after-dr-test.sh

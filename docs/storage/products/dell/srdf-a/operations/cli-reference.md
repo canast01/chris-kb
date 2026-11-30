@@ -11,6 +11,12 @@ SRDF/A CLI reference: `symrdf list`, `symrdf query`, `symrdf establish`, `symrdf
 
 *Applies to: SRDF/A*
 </div>
+
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 ![SRDF/A — CLI Reference](../../../../../assets/storage-dell-srdf-a-operations-cli-reference.svg)
 
 ---
@@ -35,30 +41,18 @@ Run `symcfg list` to identify your SID. Run `symrdf -sid <sid> list` to identify
 ## SRDF/A Command Decision Map
 
 ```d2
-direction: right
+direction: down
 
-need: "What do you need?" {shape: rectangle}
-checkHealth: "Check health / pair state" {shape: rectangle}
-checkLag: "Check lag / cycle time" {shape: rectangle}
-maintain: "Planned maintenance" {shape: rectangle}
-drOps: "DR failover / failback" {shape: rectangle}
-addRemove: "Add or remove devices" {shape: rectangle}
-cmdHealth: "symrdf -sid sid -rdfg rdfg list -type srdf_a\nsymrdf -sid sid -rdfg rdfg queryall\nsymcfg -sid sid list -rdfgrp" {shape: rectangle}
-cmdLag: "symrdf -sid sid -rdfg rdfg list -delta\nsymstat -sid sid -type rdfg -rdfg rdfg" {shape: rectangle}
-cmdSuspend: "symrdf -sid sid -rdfg rdfg -cg cg suspend\n(then resume after maintenance" {shape: rectangle}
-cmdFailover: "symrdf -sid sid -rdfg rdfg -cg cg failover\nor failover -nop for unplanned" {shape: rectangle}
-cmdEstablish: "symrdf -g dgname -sid sid establish -noprompt\nMonitor SyncInProg → Consistent" {shape: rectangle}
+s1: "Stop and check both arrays" {shape: rectangle}
+s2: "Find the copy with the right data" {shape: rectangle}
+s3: "Block writes to the other copy" {shape: rectangle}
+s4: "Check the copy direction" {shape: rectangle}
+s5: "Get approval and expert help" {shape: rectangle}
 
-need -> checkHealth
-need -> checkLag
-need -> maintain
-need -> drOps
-need -> addRemove
-checkHealth -> cmdHealth
-checkLag -> cmdLag
-maintain -> cmdSuspend
-drOps -> cmdFailover
-addRemove -> cmdEstablish
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
 ```
 
 ---

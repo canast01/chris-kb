@@ -13,6 +13,12 @@ Catalog of known SRDF/S (Synchronous) bugs, error codes, and workarounds. SRDF/S
 
 *Applies to: PowerMax SRDF/S*
 </div>
+
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 ![Dell SRDF/S — Known Issues and Error Codes](../../../../../assets/storage-dell-srdf-s-troubleshooting-known-issues.svg)
 
 

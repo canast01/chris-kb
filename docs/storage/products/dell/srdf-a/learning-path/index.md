@@ -12,6 +12,11 @@ Recommended reading order for Dell SRDF/A. Follow these stages in order to build
 *Applies to: SRDF/A*
 </div>
 
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 ```d2
 direction: right
 

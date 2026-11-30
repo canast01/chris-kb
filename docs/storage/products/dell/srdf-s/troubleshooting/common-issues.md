@@ -13,6 +13,12 @@ SRDF/S troubleshooting: synchronous link failures, invalid track accumulation, h
 
 *Applies to: SRDF/S*
 </div>
+
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 ![SRDF/S — Common Issues](../../../../../assets/storage-dell-srdf-s-troubleshooting-common-issues.svg)
 
 > Part of the [SRDF/S Troubleshooting](index.md) reference.
@@ -101,46 +107,18 @@ D5 -> R10
 ## Link-Down Recovery Decision Tree
 
 ```d2
-direction: right
+direction: down
 
-linkAlert: "Alert: SRDF/S Link Down\nor Pairs not Synchronized" {shape: rectangle}
-checkPairState: "Check Pair State\nsymrdf -g dgname -sid sid query" {shape: rectangle}
-pairStateVal: "pairStateVal" {shape: rectangle}
-writeDisabled: "Write Disabled\n→ Array stopped writes\nto protect consistency" {shape: rectangle}
-invalidState: "Invalid State\n→ Possible data divergence" {shape: rectangle}
-suspended: "Suspended\n→ Link dropped or manual suspend" {shape: rectangle}
-partitioned: "Partitioned\n→ Link interrupted mid-transfer" {shape: rectangle}
-checkPhysLink: "Check Physical Link\nFCIP tunnel / dark fibre state" {shape: rectangle}
-linkUp: "linkUp" {shape: rectangle}
-checkRTT: "Check RTT\nping -c 20 dr-site-ip" {shape: rectangle}
-escalateNet: "Escalate to Network Team\nRTT still elevated" {shape: rectangle}
-rttNormal: "rttNormal" {shape: rectangle}
-resyncPair: "Resync Pair\nsymrdf -g dgname -sid sid resync -noprompt" {shape: rectangle}
-resumePair: "Resume Pair\nsymrdf -g dgname -sid sid resume -noprompt" {shape: rectangle}
-monitorSync: "Monitor SyncInProg\nuntil Synchronized" {shape: rectangle}
-checkDataAuth: "Identify Authoritative Side\nDo NOT resync without confirming" {shape: rectangle}
-engageSupport: "Engage Dell Support\nData consistency risk" {shape: rectangle}
+s1: "Stop and check both arrays" {shape: rectangle}
+s2: "Find the copy with the right data" {shape: rectangle}
+s3: "Block writes to the other copy" {shape: rectangle}
+s4: "Check the copy direction" {shape: rectangle}
+s5: "Get approval and expert help" {shape: rectangle}
 
-linkAlert -> checkPairState
-checkPairState -> pairStateVal
-pairStateVal -> writeDisabled
-pairStateVal -> invalidState
-pairStateVal -> suspended
-pairStateVal -> partitioned
-writeDisabled -> checkPhysLink
-suspended -> checkPhysLink
-partitioned -> checkPhysLink
-checkPhysLink -> linkUp
-linkUp -> checkRTT
-linkUp -> escalateNet
-checkRTT -> rttNormal
-rttNormal -> resyncPair
-rttNormal -> resumePair
-rttNormal -> escalateNet
-resyncPair -> monitorSync
-resumePair -> monitorSync
-invalidState -> checkDataAuth
-checkDataAuth -> engageSupport
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
 ```
 
 ---
@@ -172,64 +150,16 @@ Event ID    Timestamp            Severity  Message
     | `grep: (standard input) is empty` | Run `symevent -sid <r1_sid> list -last 100` without grep first to confirm events exist in the log. |
 **Resolution (R1 is authoritative — no real failover occurred):**
 
-```bash
-symrdf -g <dgname> -sid <r1_sid> resync -noprompt
-# Pushes R1 data to R2 and re-establishes sync
-```
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-
-```text title="Expected output"
-Symmetrix ID: 000123456789012
-Director: 4e
-RDF Group: 001
-Local RA Port: 4e.0
-Remote RA Port: 5e.0
-RDF Mode: Synchronous
-Resync Operation: STARTED
-Resync Progress: 100%
-Resync Status: COMPLETED
-Consistency State: Synchronized
-Last Update Time: 2024-01-15 14:32:47
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMRDF ERROR: RDF group <dgname> not found` | Verify the RDF group name matches the output of `symrdf list -g all` and check spelling. |
-    | `SYMRDF ERROR: Symmetrix <r1_sid> is not available` | Confirm the R1 Symmetrix ID is correct and the array is online with `symcfg list -v`. |
-    | `SYMRDF ERROR: RDF link is not in a valid state for resync` | Check RDF link status with `symrdf -g <dgname> -sid <r1_sid> query` and resolve any link failures before retrying. |
 **Resolution (R2 has the latest data — a real failover occurred):**
 
-```bash
-# Confirm with application team that R2 has the correct data
-# Then fail back to R1
-symrdf -g <dgname> -sid <r2_sid> failback -noprompt
-```
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-
-```text title="Expected output"
-Symmetrix ID: 000123456789012
-Director: 4e
-Initiator: 4e:0
-Target: 5e:0
-RA port: SE-4E:0
-Symmetrix ID: 000198765432109
-Director: 4e
-Initiator: 4e:0
-Target: 5e:0
-RA port: SE-4E:0
-
-Failback operation initiated.
-Failback completed successfully.
-RDF group 0 is now in Synchronized state.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMRDF Error (4) : RDF group is not in a valid state for failback` | Verify the RDF group is in Consistent or Synchronized state using `symrdf -g <dgname> query` before attempting failback. |
-    | `SYMRDF Error (2) : Invalid Symmetrix ID <r2_sid>` | Confirm the R2 Symmetrix ID is correct and matches the remote array in the RDF pair using `symcfg list -v`. |
-    | `SYMRDF Error (6) : RDF link is not ready` | Check RDF link connectivity and ensure both arrays are online using `symrdf -g <dgname> query` and verify network paths are active. |
 **Do not resync or restore without first confirming which side has the authoritative data.** An incorrect resync will permanently overwrite data.
 
 ---
@@ -324,38 +254,10 @@ portName=4,2  portState=Offline portSpeed=16Gb
     | `portState=Offline` | Verify the physical cable is connected, the remote director port is online, and check for link errors with `portcfgshow` to identify speed/duplex mismatches. |
 **Recovery after link restoration:**
 
-```bash
-# Pair should auto-resume once link is restored (depending on configuration)
-# If pairs remain Suspended, manually resume:
-symrdf -g <dgname> -sid <r1_sid> resume -noprompt
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-# Verify Synchronized state is reached (may take time to fully sync)
-symrdf -g <dgname> -sid <r1_sid> query
-```
-
-
-```text title="Expected output"
-Resuming SRDF pair for group PROD_DG on SID 000123456789...
-SRDF pair resumed successfully.
-
-Symmetrix ID: 000123456789
-Group Name: PROD_DG
-Local RA Port: SE-4E
-Remote RA Port: SE-4E
-SRDF Mode: Synchronous
-Pair State: Synchronized
-Link State: Online
-RDF Group Number: 1
-Hop ID: 1
-Consistency State: Consistent
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SRDF pair is not in a valid state for resume operation` | Verify the pair is in Suspended state using `symrdf -g <dgname> -sid <r1_sid> query` before attempting resume. |
-    | `RDF link is offline or unavailable` | Check physical RDF link connectivity and confirm remote array is reachable with `symrdf -g <dgname> -sid <r1_sid> query`. |
-    | `Invalid device group name or SID` | Confirm the device group exists and SID is correct by running `symcfg list -g` to list all configured groups. |
 ---
 
 ## Unintended Failover During Maintenance
@@ -364,52 +266,10 @@ Consistency State: Consistent
 
 **Prevention:**
 
-```bash
-# Before any maintenance that touches SRDF links, directors, or the arrays:
-# Step 1 — Suspend SRDF/S pair (converts to async temporarily)
-symrdf -g <dgname> -sid <r1_sid> suspend -noprompt
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-# Step 2 — Disable SRDF health monitoring alerts in the monitoring platform for the duration
-
-# Step 3 — Perform maintenance
-
-# Step 4 — Resume and verify Synchronized state before re-enabling monitoring
-symrdf -g <dgname> -sid <r1_sid> resume -noprompt
-symrdf -g <dgname> -sid <r1_sid> query
-```
-
-
-```text title="Expected output"
-Symmetrix ID: 000123456789012
-Director: SE-4E
-Group Name: prod_srdf_grp
-SRDF/S Pair Information
-=======================
-R1 (Local):  000123456789012
-R2 (Remote): 000987654321098
-Link: SE-4E <-> RF-5F
-State: Suspended
-Mode: Asynchronous
-(no output — command completes silently)
-(maintenance steps performed)
-Symmetrix ID: 000123456789012
-Director: SE-4E
-Group Name: prod_srdf_grp
-SRDF/S Pair Information
-=======================
-R1 (Local):  000123456789012
-R2 (Remote): 000987654321098
-Link: SE-4E <-> RF-5F
-State: Synchronized
-Mode: Synchronous
-RDF Health: Optimal
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SRDF pair is not in a valid state for this operation` | Verify the pair is not already in a transitional state by running `symrdf -g <dgname> -sid <r1_sid> query` and wait for any pending operations to complete. |
-    | `Cannot connect to remote array <r2_sid>` | Confirm network connectivity between the SRDF directors and that the remote array is online using `symcfg -sid <r2_sid> list -v`. |
 ---
 
 ## Verify resolution

@@ -11,6 +11,12 @@ Hardening reference covering Management API Security, Operational Hardening Chec
 
 *Applies to: SRDF/S*
 </div>
+
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 ![SRDF/S — Hardening](../../../../../assets/storage-dell-srdf-s-security-hardening.svg)
 
 ---

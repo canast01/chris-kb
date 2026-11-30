@@ -12,6 +12,11 @@ Procedures reference covering Change Readiness, Maintenance Window, Post-Change 
 *Applies to: PowerMax 2500 / 8500*
 </div>
 
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 ## Before you begin
 
 - **Access:** Storage admin credentials (cluster admin or equivalent)
@@ -889,69 +894,10 @@ The target SG must already exist. Linked snapshots can be used for data validati
 
 SRDF failover moves production access from the source (R1) site to the target (R2) site. Use for DR testing or an actual site failure. Always confirm SRDF state before and after each step.
 
-```bash
-# Confirm SRDF pair state before failover
-symrdf query -sid <sid> -rdfg <group>
-# Expected: Synchronized (SRDF/S) or Consistent (SRDF/A)
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-# Step 1 — Perform failover (R2 devices become read/write)
-symrdf -sid <sid> -rdfg <group> failover
-
-# Verify R2 is now active
-symrdf query -sid <sid> -rdfg <group>
-# Expected: Partitioned or Failed Over — R2 devices active
-
-# Step 2 — When ready to return to production, perform failback
-symrdf -sid <sid> -rdfg <group> failback
-
-# Verify the pair has returned to synchronized state
-symrdf query -sid <sid> -rdfg <group>
-# Expected: Synchronized or Consistent
-```
-
-
-```text title="Expected output"
-RDF Pair Information
-====================
-Symmetrix ID: 000297900001
-RDF Group: 001
-Local (R1) Device: 0001
-Remote (R2) Device: 0001
-RDF Mode: SRDF/S
-State: Synchronized
-Link State: OK
-Last Update: 2024-01-15 14:32:18
-
-Performing failover on RDF group 001...
-Failover completed successfully.
-RDF Pair Information
-====================
-Symmetrix ID: 000297900001
-RDF Group: 001
-Local (R1) Device: 0001
-Remote (R2) Device: 0001
-RDF Mode: SRDF/S
-State: Failed Over
-Link State: OK
-R2 Devices: Active (Read/Write)
-
-Performing failback on RDF group 001...
-Failback completed successfully.
-RDF Pair Information
-====================
-Symmetrix ID: 000297900001
-RDF Group: 001
-State: Synchronized
-Link State: OK
-Last Update: 2024-01-15 14:35:42
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SRDF pair is not in Synchronized or Consistent state` | Verify link connectivity and wait for synchronization to complete before attempting failover using `symrdf query`. |
-    | `Failover failed: RDF link down` | Check network connectivity between R1 and R2 arrays and confirm the SRDF link status with `symrdf query -sid <sid> -rdfg <group>`. |
-    | `Cannot perform failback: pair not in Failed Over state` | Ensure the previous failover completed successfully and the pair is in the correct state before retrying failback. |
 For SRDF/A (asynchronous), allow time after failback for the delta to resync before confirming the pair as fully consistent. Monitor resync progress with `symrdf list -sid <sid> -rdfg <group>`.
 
 ---

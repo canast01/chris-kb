@@ -5,7 +5,29 @@ tags:
 ---
 # SRDF/S — Procedures
 
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 *Applies to: Dell EMC Storage*
+
+```d2
+direction: down
+
+s1: "Stop and check both arrays" {shape: rectangle}
+s2: "Find the copy with the right data" {shape: rectangle}
+s3: "Block writes to the other copy" {shape: rectangle}
+s4: "Check the copy direction for every pair" {shape: rectangle}
+s5: "Get approval for one action" {shape: rectangle}
+s6: "Check the result before the next action" {shape: rectangle}
+
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
+s5 -> s6
+```
 
 ```bash
 # Capture baseline state before the window
@@ -45,133 +67,29 @@ Baseline captured at Wed Jan 15 14:32:18 UTC 2025
     | `symrdf: Command not found` | Ensure EMC Solutions Enabler (SE) is installed and the `$SYMCLI_DIR/bin` directory is in your PATH. |
     | `Error: Invalid RDF group number <rdf_group_number>` | Replace `<rdf_group_number>` with an actual RDF group number (e.g., 005) that exists on the R1 Symmetrix array. |
     | `Permission denied writing to /tmp/srdf_s_prechange_*.txt` | Verify the user running the script has write permissions to `/tmp` or redirect output to a writable directory like `/var/tmp`. |
-```bash
-# Planned failover (site still accessible — reverses replication after split)
-symrdf -g 10 -type S failover -establish -noprompt
 
-# Failover a single device instead of the full group
-symrdf -sid 0001 -dev 0A1 failover -noprompt
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-# Verify R2 devices are now in Failed Over state
-symrdf -g 10 query
-```
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-```text title="Expected output"
-Performing failover for group 10...
-Failover completed successfully.
-Group 10 failover established.
+**After a failover, check these without changing anything:**
 
-Performing failover for device 0A1 on SID 0001...
-Device 0A1 failover completed successfully.
+- If you can reach them, check **every device pair** on both arrays, and read the full
+  results. **An error, empty result or missing pair doesn't mean healthy.** If you can't
+  check one side, its state is unknown.
+- Check that hosts **can't write to the other copy**, in a way you can prove.
+- Match each disk's WWN and size, and check that every expected path works.
+- Have the app owners check their data. **Being able to read a disk doesn't prove that the
+  data is right.**
 
-Group Name:           10
-SID:                  0001
-Symmetrix ID:         000123456789ABC
-R1 (Local) State:     Failed Over
-R2 (Remote) State:    Failed Over
-Replication Mode:     Synchronous
-RDF Link:             Online
-Last Update:          2024-01-15 14:32:18
-Devices in Group:     8
-Failed Over Devices:  8
-```
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMRDF ERROR (0x00000001): RDF link is not online` | Verify RDF connectivity between arrays using `symrdf -g 10 check` before attempting failover. |
-    | `SYMRDF ERROR (0x00000004): Group 10 is not in a valid state for failover` | Ensure the group is in Synchronized or Consistent state by running `symrdf -g 10 query` to check current replication status. |
-    | `SYMRDF ERROR (0x00000009): Device 0A1 not found in group 10` | Confirm the device exists in the group with `symrdf -g 10 query` and use the correct device address. |
-```bash
-# Step 1: Confirm primary site is unreachable and an outage decision has been made
-# -- Management authorisation required before proceeding --
-
-# Step 2: From the DR site SE host, check R2 pair state
-symrdf query -g <dgname> -sid <r2_sid>
-
-# Expected state: Invalid or Suspended (link dropped; R2 data is consistent)
-
-# Step 3: Initiate failover from R2 side (force flag required without R1 connectivity)
-symrdf -sid <r2_sid> -rdfg <rdf_group_number> -g <dgname> failover -force
-
-# Step 4: Confirm R2 pairs are now Write Disabled → R2 side should be writable
-symrdf -sid <r2_sid> -rdfg <rdf_group_number> query -g <dgname>
-
-# Step 5: Present R2 volumes to DR hosts and start applications
-# -- Storage and application teams confirm --
-
-# Step 6: Document the failover time, last known sync state, and any data exposure window
-```
-
-```text title="Expected output"
-Symmetrix ID: 000123456789012
-RDF Group: 1
-SRDF/S Pair Information
-===============================================
-PairName    State         RDF Mode  Consistency
-vol_001     Invalid       Sync      Consistent
-vol_002     Invalid       Sync      Consistent
-vol_003     Suspended     Sync      Consistent
-vol_004     Invalid       Sync      Consistent
-...
-(8 pairs shown)
-
-Initiating failover on RDF group 1...
-Failover completed successfully.
-Time: 2024-01-15 14:32:47 UTC
-
-Symmetrix ID: 000123456789012
-RDF Group: 1
-SRDF/S Pair Information
-===============================================
-PairName    State         RDF Mode  Consistency
-vol_001     Write Disabled Sync      Consistent
-vol_002     Write Disabled Sync      Consistent
-vol_003     Write Disabled Sync      Consistent
-vol_004     Write Disabled Sync      Consistent
-...
-(8 pairs shown)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMAPI Error: Cannot connect to Symmetrix 000123456789012` | Verify the R2 SE host has network connectivity to the R2 array and that the Symmetrix ID is correct. |
-    | `Error: RDF group 1 is in Synchronized state - failover requires -force flag or link must be down` | Confirm the R1-R2 link is actually down before retrying with `-force`, or use `symrdf -sid <r2_sid> -rdfg <rdf_group_number> -g <dgname> failover -force` to override. |
-    | `Error: Pair vol_001 is not in a valid state for failover (state: Synchronized)` | Wait for the pair state to transition to Invalid or Suspended, or force the failover with the `-force` flag if R1 is confirmed unreachable. |
-```bash
-# Confirm Failed Over state on all devices
-symrdf -g 10 query | grep -E "R2|Pair State"
-
-# Check for any devices still in inconsistent state
-symrdf -g 10 query | grep -iv "Failed Over"
-
-# Confirm no residual tracks needing flush
-symrdf -g 10 query -detail | grep "Tracks"
-
-# Verify host I/O at DR site (run from DR host)
-dd if=/dev/sdX of=/dev/null bs=1M count=100 iflag=direct
-```
-```mermaid
-sequenceDiagram
-    participant ops as Operations Team
-    participant r1 as PowerMax R1
-    participant r2 as PowerMax R2
-    participant app as Application
-
-    ops->>r1: verify -synchronized (confirm zero tracks)
-    r1-->>ops: All pairs Synchronized
-    ops->>r1: symrdf suspend (pause replication)
-    r1-->>r2: Replication suspended
-    r2-->>ops: State: Suspended
-    Note over r1,r2: Maintenance window — R1 accepts writes, R2 is stale
-    ops->>r1: symrdf resume (restart replication)
-    r1->>r2: Send dirty tracks (incremental resync)
-    Note over r1,r2: SyncInProg — tracks flushing to R2
-    r2-->>r1: All tracks applied
-    r1-->>ops: State: Synchronized
-    ops->>app: Maintenance window closed
-```
 ```bash
 # Confirm current pair state before deciding resync direction
 symrdf -g 10 query -detail
@@ -223,50 +141,11 @@ Interval 2:
     | `symrdf: Command not found` | Verify SymCLI is installed and the bin directory is in your PATH: `export PATH=$PATH:/opt/emc/SYMCLI/bin` |
     | `RDF Group 10 not found` | Confirm the group number exists with `symcfg list -rdfg all` and verify you have read permissions on the RDF configuration. |
     | `Link State: Offline` | Check physical connectivity and SAN fabric status with `symcfg list -rdfg 10 -detail` and contact network operations if the link remains down. |
-```bash
-# Resume from Suspended (incremental resync R1 -> R2)
-symrdf -g 10 -type S resume -noprompt
 
-# Establish from Split or after manual intervention (R1 -> R2 full/incremental)
-symrdf -g 10 -type S establish -noprompt
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-# Restore after Failed Over (copy R2 data back to R1)
-symrdf -g 10 -type S restore -noprompt
-
-# Monitor resync progress in real time
-watch -n 10 'symrdf -g 10 query -detail | grep -E "Pair State|Tracks|SyncInProg"'
-
-# Resume a single device rather than the full group
-symrdf -sid 0001 -dev 0A1 -type S resume -noprompt
-```
-
-```text title="Expected output"
-Establishing SRDF/S group 10...
-Group 10: SRDF/S Establish in progress
-Pair State: Establishing
-Tracks Remaining: 2847
-SyncInProg: Yes
-
-Every 10.0s: symrdf -g 10 query -detail | grep -E "Pair State|Tracks|SyncInProg"
-
-Pair State: Synchronized
-Tracks Remaining: 0
-SyncInProg: No
-
-Pair State: Synchronized
-Tracks Remaining: 0
-SyncInProg: No
-
-Resuming device 0A1 on SID 0001...
-Device 0A1: Resume completed successfully
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SRDF group 10 not found` | Verify the group number with `symrdf -list` and confirm the RDF director is online. |
-    | `Pair State: Failed Over - cannot resume` | Execute `symrdf -g 10 -type S restore -noprompt` first to restore R2 data to R1 before resuming. |
-    | `Device 0A1 is not a member of group 10` | Check device membership with `symrdf -sid 0001 -dev 0A1 query` and use the correct device address. |
 ```bash
 # Poll pair state until all pairs show Synchronized
 symrdf -g 10 query | grep -v Synchronized
@@ -311,397 +190,35 @@ Invalid Tracks: 0
     | `symrdf: Command not found` | Verify Symmetrix CLI is installed and the $PATH includes the bin directory (typically `/opt/emc/SYMCLI/bin`). |
     | `SYMID not found in configuration` | Confirm the array ID is correct and the Symmetrix is discovered by running `symcfg list` first. |
     | `RDF group 10 not found` | Check that RDF group 10 exists on this array using `symrdf -g all query` to list all configured groups. |
-```bash
-# Step 1: Confirm R1 is the current active side and both arrays are accessible
-symcfg list
-symrdf query -g <dgname>
 
-# Step 2: Initiate resync (re-establish synchronous pairing from R1 to R2)
-symrdf -sid <r1_sid> -rdfg <rdf_group_number> -g <dgname> establish
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-# Alternative if pairs are in Split state:
-symrdf -sid <r1_sid> -rdfg <rdf_group_number> -g <dgname> resume
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-# Step 3: Monitor progress — pairs will show SyncInProg until dirty tracks are cleared
-watch -n 30 'symrdf query -g <dgname>'
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-# Check the number of invalid tracks remaining (decreasing count = progress)
-symrdf -sid <r1_sid> -rdfg <rdf_group_number> list -v | grep -i "invalid\|track"
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-# Step 4: Confirm all pairs are Synchronized
-symrdf -sid <r1_sid> -rdfg <rdf_group_number> verify -synchronized
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-# Step 5: Record resync completion time in the change ticket
-echo "Resync completed at $(date)"
-```
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-```text title="Expected output"
-Symmetrix ID: 000123456789
-Symmetrix ID: 000987654321
-Symmetrix ID: 000555666777
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-RDF Group #0 (R1 <-> R2):
-  Pair Count: 48
-  State: Synchronized
-  Mode: Synchronous
-  R1 (000123456789): READY
-  R2 (000987654321): READY
-
-RDF Group #0 (R1 <-> R2):
-  Pair Count: 48
-  State: Synchronized
-  Mode: Synchronous
-  R1 (000123456789): READY
-  R2 (000987654321): READY
-
-Establishing RDF pairs...
-RDF pairs established successfully.
-
-Every 30.0s: symrdf query -g prod_dg_01
-
-RDF Group #0 (R1 <-> R2):
-  Pair Count: 48
-  State: SyncInProg
-  Mode: Synchronous
-  Invalid Tracks: 12847
-  R1 (000123456789): READY
-  R2 (000987654321): READY
-
-Invalid Tracks: 12847
-Invalid Tracks: 8934
-Invalid Tracks: 3421
-Invalid Tracks: 156
-Invalid Tracks: 0
-
-Verifying synchronized state...
-All 48 pairs are Synchronized.
-
-Resync completed at Wed Jan 15 14:32:18 UTC 2025
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `symrdf: CLI0001: Could not connect to the Symmetrix array` | Verify both R1 and R2 arrays are online and reachable; check network connectivity and Symmetrix credentials. |
-    | `symrdf: CLI0018: RDF group is in Split state and cannot establish` | Run `symrdf -sid <r1_sid> -rdfg <rdf_group_number> -g <dgname> resume` instead of establish. |
-    | `symrdf: CLI0042: Verify failed — pairs not in Synchronized state` | Wait for SyncInProg to complete (invalid track count must reach 0) before verifying; rerun the verify command after 5–10 minutes. |
-```bash
-# Step 1: Confirm all pairs are Synchronized before suspending
-symrdf -sid <r1_sid> -rdfg <rdf_group_number> verify -synchronized
-
-# Step 2: Suspend SRDF/S replication for the device group
-symrdf -sid <r1_sid> -rdfg <rdf_group_number> -g <dgname> suspend
-
-# Confirm pairs are now Suspended (R1 continues I/O; R2 is held)
-symrdf query -g <dgname>
-
-# -- Perform maintenance --
-
-# Step 3: Resume replication after maintenance
-symrdf -sid <r1_sid> -rdfg <rdf_group_number> -g <dgname> resume
-
-# Step 4: Monitor resync — SyncInProg expected; watch until Synchronized
-watch -n 30 'symrdf query -g <dgname>'
-
-# Step 5: Verify full synchronisation before closing the change ticket
-symrdf -sid <r1_sid> -rdfg <rdf_group_number> verify -synchronized
-```
-
-```text title="Expected output"
-Step 1: Confirm all pairs are Synchronized before suspending
-Symmetrix ID: 000296802151
-RDF Group: 3
-Pair State: Synchronized
-Device Count: 24
-All pairs synchronized successfully.
-
-Step 2: Suspend SRDF/S replication for the device group
-Symmetrix ID: 000296802151
-RDF Group: 3
-Device Group: prod_db_dg
-Suspend operation completed successfully.
-
-Step 3: Query device group status
-Symmetrix ID: 000296802151
-Device Group: prod_db_dg
-RDF Group: 3
-Pair State: Suspended
-R1 I/O Status: Enabled
-R2 I/O Status: Held
-Device Count: 24
-
-Step 4: Resume replication after maintenance
-Symmetrix ID: 000296802151
-RDF Group: 3
-Device Group: prod_db_dg
-Resume operation completed successfully.
-
-Step 5: Monitor resync (watching every 30 seconds)
-Every 30.0s: symrdf query -g prod_db_dg
-Pair State: SyncInProg (23/24 devices synced)
-Bytes Remaining: 2147483648
-Estimated Time: 8 minutes
-
-[After ~10 minutes]
-Pair State: Synchronized
-Device Count: 24
-All pairs synchronized successfully.
-
-Step 6: Final verification
-Symmetrix ID: 000296802151
-RDF Group: 3
-Pair State: Synchronized
-Device Count: 24
-All pairs verified synchronized.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `symrdf: Error: RDF group <rdf_group_number> not found on Symmetrix <r1_sid>` | Verify the correct Symmetrix ID and RDF group number using `symcfg list -rdf`. |
-    | `symrdf: Error: Device group <dgname> is not in Suspended state` | Ensure the suspend command completed successfully before attempting resume; check status with `symrdf query -g <dgname>`. |
-    | `symrdf: Error: Pair state is not Synchronized; cannot verify` | Wait for resync to complete by monitoring with `watch -n 30 'symrdf query -g <dgname>'` until all devices reach Synchronized state. |
-```bash
-# Step 1: Confirm current mode and capture baseline
-symcfg -sid <r1_sid> show -rdfgrp <rdf_group_number>
-
-# Step 2: Suspend the SRDF group cleanly before mode change
-symrdf -sid <r1_sid> -rdfg <rdf_group_number> -g <dgname> suspend
-
-# Confirm pairs are Suspended
-symrdf query -g <dgname>
-
-# Step 3: Set the RDF group mode to Asynchronous (SRDF/A)
-# Note: mode change is performed via Unisphere GUI or SE set command
-# Via SYMCLI (SE 9.x+):
-symrdf -sid <r1_sid> -rdfg <rdf_group_number> set mode async
-
-# Step 4: Resume replication in async mode
-symrdf -sid <r1_sid> -rdfg <rdf_group_number> -g <dgname> resume
-
-# Confirm pairs are now replicating in Asynchronous mode
-symcfg -sid <r1_sid> show -rdfgrp <rdf_group_number> | grep -i mode
-symrdf query -g <dgname>
-```
-
-```text title="Expected output"
-R1 Symmetrix ID: 000123456789
-RDF Group: 001
-Mode: Synchronous
-State: Ready
-Pair Count: 12
-
-RDF Group 001 has been suspended.
-
-Pairs in group <dgname>:
-  DEV001: Suspended
-  DEV002: Suspended
-  DEV003: Suspended
-  ...
-
-RDF Group 001 mode changed to Asynchronous.
-
-RDF Group 001 has been resumed.
-
-Mode: Asynchronous
-State: Ready
-Pair Count: 12
-  DEV001: Replicating
-  DEV002: Replicating
-  DEV003: Replicating
-  ...
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMCLI ERROR: Could not connect to the Symmetrix` | Verify the R1 SID is correct and the Symmetrix is reachable via `symcfg list`. |
-    | `SYMCLI ERROR: RDF group <rdf_group_number> is not in a valid state for this operation` | Ensure all pairs are in Suspended state before attempting mode change using `symrdf query -g <dgname>`. |
-    | `SYMCLI ERROR: mode change not supported in current environment` | Confirm SYMCLI version is 9.x or later and the array firmware supports async mode changes via `symcfg -version`. |
-```bash
-# Step 1: Suspend async replication cleanly
-symrdf -sid <r1_sid> -rdfg <rdf_group_number> -g <dgname> suspend
-
-# Step 2: Set mode back to Synchronous (SRDF/S)
-symrdf -sid <r1_sid> -rdfg <rdf_group_number> set mode sync
-
-# Step 3: Resume — replication will resync and return to Synchronized state
-symrdf -sid <r1_sid> -rdfg <rdf_group_number> -g <dgname> resume
-
-# Step 4: Monitor resync progress (SyncInProg is expected until complete)
-watch -n 30 'symrdf query -g <dgname> | grep -v Synchronized'
-
-# Step 5: Confirm all pairs are Synchronized before declaring maintenance complete
-symrdf -sid <r1_sid> -rdfg <rdf_group_number> verify -synchronized
-```
-
-```text title="Expected output"
-Suspending SRDF/S replication for RDF group 3...
-Suspend completed successfully.
-
-Setting replication mode to Synchronous...
-Mode set to sync for RDF group 3.
-
-Resuming replication...
-Resume completed successfully.
-
-Every 30s: symrdf query -g proddb_dg | grep -v Synchronized    Mon Jan 15 14:32:18 2024
-
-R1 (000123456789ABCD):  Synchronized
-R2 (000123456789ABCE):  SyncInProg (98% complete)
-R1 (000123456789ABCF):  SyncInProg (87% complete)
-R2 (000123456789ABD0):  Synchronized
-
-Verifying synchronized state...
-All pairs verified as Synchronized.
-Verification completed successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMAPI_C_ARRAY_ERROR: The specified array is not available` | Verify the R1 SID with `symcfg list` and confirm the array is online and accessible. |
-    | `SYMRDF_E_RDF_GROUP_NOT_FOUND: RDF group <rdf_group_number> not found` | Confirm the RDF group number matches the configured group with `symrdf -sid <r1_sid> query`. |
-    | `SYMRDF_E_INVALID_STATE: Cannot resume from current state` | Ensure the RDF group is in Suspended state before resume; check status with `symrdf query -g <dgname>`. |
-```bash
-# Step 1: Quiesce DR site applications
-# -- DR application team confirms quiesce --
-
-# Step 2: From DR SE host — confirm current pair state (should be Failed Over)
-symrdf -sid <r2_sid> -rdfg <rdf_group_number> query -g <dgname>
-
-# Step 3: Initiate failback (resync R1 from R2, then restore original direction)
-symrdf -sid <r2_sid> -rdfg <rdf_group_number> -g <dgname> failback
-
-# Step 4: Monitor until pairs reach Synchronized state in original direction
-watch -n 30 'symrdf query -g <dgname> -sid <r1_sid>'
-
-# Step 5: Confirm R1 is now the active R1 side (Synchronized, not Write Disabled)
-symrdf -sid <r1_sid> -rdfg <rdf_group_number> verify -synchronized
-
-# Step 6: Re-present R1 volumes to primary site hosts and restart applications
-# -- Application team confirms production is running at primary site --
-
-# Step 7: Confirm R2 is again the synchronous DR target (Write Disabled on R2)
-symrdf query -g <dgname> -sid <r2_sid>
-```
-
-```text title="Expected output"
-Symmetrix ID: 000296802151
-RDF Group: 3
-Device Group: prod_dg_01
-
-                                    SYNCED  WRITE  CONS  DISK  LINK  REMOTE
-Pair                 State          (MB)    DIS   STATE  STATE STATE  STATE
--------------------  --------  ----------  -----  -----  -----  -----  -----
-dev001               Synchronized      0    No    Yes    Ready  Ready  Ready
-dev002               Synchronized      0    No    Yes    Ready  Ready  Ready
-dev003               Synchronized      0    No    Yes    Ready  Ready  Ready
-dev004               Synchronized      0    No    Yes    Ready  Ready  Ready
-
-Failback initiated successfully for RDF Group 3
-Monitoring resync progress...
-Every 30.0s: symrdf query -g prod_dg_01 -sid 000296802151
-dev001  Synchronized  0  No  Yes  Ready  Ready  Ready
-dev002  Synchronized  0  No  Yes  Ready  Ready  Ready
-dev003  Synchronized  0  No  Yes  Ready  Ready  Ready
-dev004  Synchronized  0  No  Yes  Ready  Ready  Ready
-
-All pairs verified synchronized on R1 side.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMRDF Error (5) : RDF pair is not in a valid state for failback` | Confirm all pairs are in Failed Over state before initiating failback; check with `symrdf query` first. |
-    | `SYMRDF Error (22) : Cannot connect to remote Symmetrix` | Verify network connectivity and SRDF links between sites; check `symrdf -sid <r2_sid> query -link` for link status. |
-    | `SYMRDF Error (1) : Invalid device group name` | Verify the device group name matches exactly (case-sensitive) with `symdevice list -g`. |
-```bash
-# After primary site recovery: restore R1 devices (accepts R2 data back)
-symrdf -g 10 -type S restore -noprompt
-
-# Confirm Synchronized state restored
-symrdf -g 10 query
-
-# Switch back to R1 (optional planned failback)
-symrdf -g 10 -type S failover -establish -noprompt
-```
-
-```text title="Expected output"
-Executing Restore for group 10
-Restore completed successfully.
-Group 10 restored to R1 primary role.
-
-Symmetrix ID: 000123456789012
-Group Number: 10
-SRDF Mode: Synchronous
-R1 (Primary):
-  Sym ID: 000123456789012
-  Dev: 0001-0010
-  State: Synchronized
-R2 (Secondary):
-  Sym ID: 000987654321098
-  Dev: 0001-0010
-  State: Synchronized
-
-Executing Failover for group 10
-Failover completed successfully.
-R1 established as primary.
-R2 established as secondary.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SRDF group 10 not in Valid state for Restore` | Verify the group is in a recoverable state using `symrdf -g 10 query` and check for pending I/O or link failures. |
-    | `Symmetrix array 000123456789012 not responding` | Confirm network connectivity to the primary array and verify SRDF links are online with `symrdf -g 10 -type S check`. |
-    | `Cannot establish failover: R1 and R2 not Synchronized` | Wait for full synchronization to complete before failover; check replication lag with `symrdf -g 10 -type S query -i`. |
-```bash
-# 1. Failover SRDF/S group
-symrdf -sid <r1_sid> -rdfg <rdf_group_number> -g <dgname> failover
-
-# 2. Present R2 LUNs to ESXi hosts at DR site (zoning / masking)
-# -- Storage team action --
-
-# 3. Resignature VMFS datastores at DR site (if not SRM-managed)
-# esxcli storage vmfs snapshot list
-# esxcli storage vmfs snapshot resignature -l <label>
-
-# 4. Register and power on VMs manually in vCenter at DR site
-# -- VMware team action --
-```
-
-```text title="Expected output"
-Executing Failover for SRDF/S group 000 on array 000111222333...
-
-Failover completed successfully.
-  RDF Group: 000
-  R1 (Local): VMAX-01 (SID: 000111222333)
-  R2 (Remote): VMAX-02 (SID: 000444555666)
-  Status: FAILED OVER
-  Timestamp: 2024-01-15 14:32:47 UTC
-
-Verifying SRDF/S pair status...
-  Pair State: Failed Over
-  R1 Role: R2 (Remote)
-  R2 Role: R1 (Local)
-  Link Status: OK
-
-esxcli storage vmfs snapshot list
-Volume Name              VMFS UUID                            Snapshot UUID
-prod-datastore-01        52e4c8a2-a1b2c3d4-5e6f-7g8h9i0j    52e4c8a2-a1b2c3d4-5e6f-7g8h9i0k
-prod-datastore-02        52e4c8a2-a1b2c3d4-5e6f-7g8h9i0l    52e4c8a2-a1b2c3d4-5e6f-7g8h9i0m
-
-Resignature completed for prod-datastore-01
-Resignature completed for prod-datastore-02
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMCLI_C_ARRAY_COMMUNICATION_ERROR: Cannot communicate with array <r1_sid>` | Verify array connectivity and ensure the Symmetrix management port is reachable from the host running symrdf. |
-    | `esxcli error: The object or item could not be found on the object's container` | Confirm the snapshot label matches exactly (case-sensitive) and that the VMFS snapshot exists using `esxcli storage vmfs snapshot list` first. |
-    | `Failover failed: RDF pair is not in a valid state for failover` | Check pair synchronization status with `symrdf -sid <r1_sid> -rdfg <rdf_group_number> query` and ensure the pair is in Synchronized or Consistent state before attempting failover. |
 ```bash
 # Step 1: Identify current pair states
 symrdf query -g <dgname>
@@ -880,131 +397,34 @@ Verification completed successfully.
 
 `symrdf -sid <sid> -rdfg <group> failover` — suspends writes to R1, finalizes R2, makes R2 read-write. Used for planned maintenance.
 
-```bash
-symrdf -sid <sid> -rdfg <group> failover
-```
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-
-```text title="Expected output"
-Executing Failover for RDF group 000 on Symmetrix ID 000123456789012
-Failover Operation in progress...
-RDF group 000 failover completed successfully
-New R1 (Primary) Device: 0001
-New R2 (Secondary) Device: 0002
-Failover Time: 2024-01-15 14:32:47
-Replication Status: Synchronized
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `symrdf: Cannot open Symmetrix ID <sid>` | Verify the Symmetrix ID is correct and the array is accessible via the management network. |
-    | `symrdf: RDF group <group> does not exist` | Confirm the RDF group number is valid using `symrdf -sid <sid> list`. |
-    | `symrdf: RDF group is not in a valid state for failover` | Check RDF group status with `symrdf -sid <sid> -rdfg <group> query` and ensure it is Synchronized before attempting failover. |
 ## Perform a Disaster Recovery Failover (Failover Force)
 
-`symrdf -sid <sid> -rdfg <group> failover -force` — forces R2 to become R/W without R1 acknowledgement. Use when R1 is unavailable.
+**Don't force a failover just because R1 can't be reached.** Its hosts could still be writing, so both copies could change. Contact Dell Support, and block R1 in a way you can check.
 
-```bash
-symrdf -sid <sid> -rdfg <group> failover -force
-```
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-
-```text title="Expected output"
-Executing failover for RDF group 2 on array 000123456789...
-Failover operation initiated.
-RDF group 2 failover in progress...
-Waiting for R2 to assume primary role...
-RDF group 2 failover completed successfully.
-R2 is now Primary
-R1 is now Secondary
-Symmetrix ID: 000123456789
-RDF Group: 2
-Local Director: 4e
-Remote Director: 5e
-Link Status: Ready
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `symrdf: Cannot find Symmetrix array <sid>` | Verify the array SID with `symcfg list` and ensure the Symmetrix is properly discovered. |
-    | `symrdf: RDF group <group> does not exist` | Confirm the RDF group number exists on the array using `symrdf -sid <sid> list`. |
-    | `symrdf: RDF group <group> is not in a valid state for failover` | Check RDF group status with `symrdf -sid <sid> -rdfg <group> query` and wait for synchronization to complete before retrying. |
 ## Fail Back After Recovery
 
 `symrdf -sid <sid> -rdfg <group> failback` — re-synchronizes from R2 back to R1 and resumes normal synchronous replication.
 
-```bash
-symrdf -sid <sid> -rdfg <group> failback
-```
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-
-```text title="Expected output"
-Executing Failback for SRDF/S pair...
-
-Failback operation initiated for:
-  Source Symmetrix ID: 000296701234
-  RDF Group: 001
-  Mode: Synchronous
-
-Current SRDF/S State:
-  R1 (Source): Ready
-  R2 (Target): Ready
-  Link State: Optimal
-  Pending I/O: 0
-
-Failback Progress:
-  [████████████████████] 100%
-  Synchronized Tracks: 1,048,576 / 1,048,576
-
-Failback completed successfully.
-  New Source: 000296701234
-  New Target: 000296705678
-  Consistency Group: PROD_DB_01
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMRDF ERROR: RDF group <group> is not in a valid state for failback` | Verify the RDF pair is in a synchronized state using `symrdf -sid <sid> -rdfg <group> query` before attempting failback. |
-    | `SYMRDF ERROR: Symmetrix ID <sid> is not accessible` | Confirm the Symmetrix is online and the SYMCLI environment variables are correctly configured with `symcfg list`. |
-    | `SYMRDF ERROR: RDF group <group> does not exist` | Verify the correct RDF group number using `symrdf -sid <sid> list` to display all configured groups. |
 ## Suspend Replication (Planned Maintenance)
 
 `symrdf -sid <sid> -rdfg <group> suspend` — temporarily halts replication while keeping pairs intact. Resume with `symrdf resume`.
 
-```bash
-# Suspend
-symrdf -sid <sid> -rdfg <group> suspend
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-# Resume after maintenance
-symrdf -sid <sid> -rdfg <group> resume
-```
-
-
-```text title="Expected output"
-Retrieving RDF group information...
-RDF Group 0: SUSPENDED
-  Local Device: 000AA (STD: ON)
-  Remote Device: 000AB (STD: ON)
-  Link Status: DOWN
-  Last Update: 2024-01-15 14:32:18
-
-Retrieving RDF group information...
-RDF Group 0: RESUMED
-  Local Device: 000AA (STD: ON)
-  Remote Device: 000AB (STD: ON)
-  Link Status: UP
-  Last Update: 2024-01-15 14:35:42
-  Synchronization: In Progress (87%)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMAPI_C_DEVICE_IN_USE` | Ensure no active I/O or snapshots are using the RDF group before suspending. |
-    | `SYMAPI_C_INVALID_RDF_GROUP` | Verify the RDF group number exists with `symrdf -sid <sid> list` before running the command. |
 ## Check Bias Setting
 
 `symrdf -sid <sid> -rdfg <group> query | grep -i bias` — identifies which site has preferred access during a split-brain scenario.
@@ -1036,58 +456,18 @@ Bias State: Active
 
 `symrdf addpair -sid <source-sid> -rdfg <group> -dev <new-R1-devices> -remote_dev <new-R2-devices>` then `symrdf establish` for the new pairs.
 
-```bash
-symrdf addpair -sid <source-sid> -rdfg <group> -dev <new-R1-devices> -remote_dev <new-R2-devices>
-symrdf -sid <source-sid> -rdfg <group> -dev <new-R1-devices> establish
-```
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-
-```text title="Expected output"
-Establishing SRDF/S pair...
-Symmetrix ID: 000123456789
-RDF Group: 2
-R1 Devices: 0001:0002:0003
-R2 Devices: 0101:0102:0103
-Remote Symmetrix ID: 000987654321
-Pair State: Synchronized
-Link State: Optimal
-Establishing RDF link...
-RDF link established successfully
-SRDF pair establishment completed
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMAPI_C_DEVICE_IN_USE (7) - Device is already in use` | Verify the R1 and R2 devices are not already part of another SRDF pair using `symrdf list -sid <source-sid>`. |
-    | `SYMAPI_C_INVALID_SYMMETRIX (5) - Invalid Symmetrix ID` | Confirm the source and remote Symmetrix IDs are correct and the arrays are reachable via `symcfg list -remote`. |
-    | `SYMAPI_C_INVALID_RDF_GROUP (11) - RDF group does not exist` | Create the RDF group first using `symrdf creategroup -sid <source-sid> -rdfg <group> -type <type>` before adding pairs. |
 ## Remove Devices from SRDF/S Group
 
 `symrdf deletepair -sid <sid> -rdfg <group> -dev <devices>` — removes pair relationship. Data on R2 becomes independent.
 
-```bash
-symrdf deletepair -sid <sid> -rdfg <group> -dev <devices>
-```
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-
-```text title="Expected output"
-Symmetrix ID: 000123456789ABC
-RDF Group: 001
-Deleting RDF pair(s)...
-Device 00AB: Pair deleted successfully
-Device 00AC: Pair deleted successfully
-Device 00AD: Pair deleted successfully
-3 RDF pair(s) deleted
-Operation completed successfully
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMAPI Error: Device <device> is not in RDF group <group>` | Verify the device exists in the specified RDF group using `symrdf query -sid <sid> -rdfg <group>`. |
-    | `SYMAPI Error: RDF group <group> is not in a valid state for this operation` | Ensure the RDF group is in a consistent state (not syncing or failing) before attempting deletion. |
-    | `SYMAPI Error: Insufficient privileges to execute command` | Run the command with appropriate credentials or ensure your user account has RDF management permissions in Solutions Enabler. |
 ## Collect SRDF Performance Metrics
 
 `symstat -sid <sid> -rdfg <group> -type rdf` — shows throughput, write pending count, and latency metrics for capacity planning.

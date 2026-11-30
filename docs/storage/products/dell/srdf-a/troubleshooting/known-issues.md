@@ -13,6 +13,12 @@ Catalog of known SRDF/A (Asynchronous) bugs, error codes, and workarounds coveri
 
 *Applies to: PowerMax SRDF/A*
 </div>
+
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 ![Dell SRDF/A — Known Issues and Error Codes](../../../../../assets/storage-dell-srdf-a-troubleshooting-known-issues.svg)
 
 
@@ -53,7 +59,7 @@ performance -> resolution
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| `Failover not allowed — R2 not ready` | PowerMax | Journal not flushed; destination not consistent | Wait for journal apply; or use `symrdf -g <dg> failover -force` for emergency (potential data loss) | N/A |
+| `Failover not allowed — R2 not ready` | Not verified | Not verified | **Stop. Don't force it.** Contact Dell Support and follow the [SRDF safety steps](../operations/procedures.md#before-any-srdf-change) | N/A |
 | Applications show data inconsistency after SRDF/A failover | PowerMax | Normal behavior — async gap depends on last committed cycle | Use SRDF/S for zero-RPO; SRDF/A has seconds to minutes of potential data loss | N/A |
 
 ## Performance

@@ -11,6 +11,11 @@ description: "Replication Failures Troubleshooting reference covering Overview, 
 Replication Failures Troubleshooting reference covering Overview, Replication Technology Classification, Diagnostic Flowchart, ONTAP SnapMirror Troubleshooting, RecoverPoint Troubleshooting and 5 more sections.
 </div>
 
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../../products/dell/srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 ## Before you begin
 
 - **Access:** Storage admin credentials (cluster admin or equivalent)
@@ -43,30 +48,18 @@ Replication failures degrade DR readiness and can result in RPO breaches. Each r
 ## Diagnostic Flowchart
 
 ```d2
-direction: right
+direction: down
 
-Z: "Get-VBRJob type Replica\nCheck last session result" {shape: rectangle}
-AA: "Review session log\nCheck network path to replica host" {shape: rectangle}
-A: "Replication Failure / Lag Alert" {shape: rectangle}
-C: "symrdf -g RDF_GRP query\nCheck PAIR STATE" {shape: rectangle}
-E: "Check link errors\nsymrdf -g RDF_GRP verify" {shape: rectangle}
-G: "Engage network team\nCheck SRDF port stats: symrdf -g RDF_GRP -type\nRDFA list" {shape: rectangle}
-H: "Check RDF group config\nresume if safe: symrdf -g RDF_GRP resume -nop" {shape: rectangle}
-I: "CRITICAL: failover state\nDo NOT resume without DR assessment" {shape: rectangle}
-J: "Check lag: symrdf -g RDF_GRP query\nRW state = consistent but R1 writing" {shape: rectangle}
-K: "snapmirror show -fields lag-time,health" {shape: rectangle}
-M: "snapmirror show -instance\nReview last-transfer-error" {shape: rectangle}
-O: "ping -c4 intercluster-LIF\nCheck intercluster routes" {shape: rectangle}
-P: "snapmirror abort\nsnapmirror resync" {shape: rectangle}
-Q: "Check destination volume space\ndf -A" {shape: rectangle}
-R: "snapmirror show -fields last-transfer-duration\nCheck bandwidth utilisation" {shape: rectangle}
-S: "get_group_status\nCheck journal fullness" {shape: rectangle}
-U: "Identify cause of high write rate\nExpand journal or reduce retention" {shape: rectangle}
-V: "Check link status\nrpa_mgmt_cli: get_system_status" {shape: rectangle}
-W: "vCenter: Monitor → vSphere Replication\nCheck VM replication status" {shape: rectangle}
-Y: "Reconfigure replication\nCheck VR appliance health" {shape: rectangle}
+s1: "Stop and check both arrays" {shape: rectangle}
+s2: "Find the copy with the right data" {shape: rectangle}
+s3: "Block writes to the other copy" {shape: rectangle}
+s4: "Check the copy direction" {shape: rectangle}
+s5: "Get approval and expert help" {shape: rectangle}
 
-Z -> AA
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
 ```
 
 ### SRDF Error Codes

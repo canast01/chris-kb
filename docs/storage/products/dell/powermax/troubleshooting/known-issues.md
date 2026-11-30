@@ -13,6 +13,12 @@ Catalog of known PowerMax bugs, error codes, and workarounds covering Unisphere,
 
 *Applies to: PowerMax 2000/8000, Unisphere 10.x, SE 10.x*
 </div>
+
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 ![Dell PowerMax — Known Issues and Error Codes](../../../../../assets/storage-dell-powermax-troubleshooting-known-issues.svg)
 
 

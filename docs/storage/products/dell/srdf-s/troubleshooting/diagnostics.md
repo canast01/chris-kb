@@ -13,40 +13,27 @@ SRDF/S diagnostic commands: check pair state and link health with symrdf, measur
 
 *Applies to: Dell PowerMax / SRDF/S (Synchronous)*
 </div>
+
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 ![SRDF/S — Diagnostics](../../../../../assets/storage-dell-srdf-s-troubleshooting-diagnostics.svg)
 
 ```d2
-direction: right
+direction: down
 
-A: "SRDF/S Issue" {shape: rectangle}
-B: "symrdf query -g group -v\nCheck pair state" {shape: rectangle}
-C: "C" {shape: rectangle}
-D: "Latency complaint\nMeasure WAN RTT" {shape: rectangle}
-E: "symevent list -type rdf\nFind interruption event" {shape: rectangle}
-F: "Check RF ports\nsymcfg list -rdfg all" {shape: rectangle}
-G: "ping -c 20 dr-site-ip\nAverage RTT × 2 = host write latency added" {shape: rectangle}
-H: "H" {shape: rectangle}
-I: "Notify network team\nRTT exceeds SRDF/S budget" {shape: rectangle}
-J: "symstat -type rdf -v\nCheck link utilization" {shape: rectangle}
-K: "Fix network issue\nThen symrdf establish" {shape: rectangle}
-L: "symcfg -sid -rdfg n -v\nCheck port and speed" {shape: rectangle}
-M: "Collect diagnostics\nBundle for Dell SR" {shape: rectangle}
-N: "Open Dell TAC SR\nsupport.dell.com" {shape: rectangle}
+s1: "Stop and check both arrays" {shape: rectangle}
+s2: "Find the copy with the right data" {shape: rectangle}
+s3: "Block writes to the other copy" {shape: rectangle}
+s4: "Check the copy direction" {shape: rectangle}
+s5: "Get approval and expert help" {shape: rectangle}
 
-A -> B
-C -> D
-C -> E
-C -> F
-D -> G
-H -> I
-H -> J
-E -> K
-F -> L
-I -> M
-J -> M
-K -> M
-L -> M
-M -> N
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
 ```
 
 ```d2

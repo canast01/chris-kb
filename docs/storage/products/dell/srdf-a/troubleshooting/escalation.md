@@ -13,6 +13,12 @@ How to escalate Dell SRDF/A (Symmetrix Remote Data Facility Asynchronous) replic
 
 *Applies to: SRDF/A on PowerMax 2500 / 8500 running PowerMaxOS 10.x*
 </div>
+
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 ![SRDF/A — Escalation](../../../../../assets/storage-dell-srdf-a-troubleshooting-escalation.svg)
 
 
@@ -236,28 +242,10 @@ FA-2E   Online      FCIP      192.168.100.46  Active
     | `No matching records found` | Ensure SRDF/A is configured and the RDF group is in a valid state; check with `symrdf list -v` to confirm group existence. |
 ### 5. Write the timeline
 
-```text
-R1 array: PowerMax 8500, SID: 000XXXXXXXXXX (production, Site A)
-R2 array: PowerMax 2500, SID: 000YYYYYYYYYY (DR, Site B)
-PowerMaxOS: 10.1.0.2 (both)
-Solutions Enabler: 10.1.0.18
-SRDF configuration: SRDF/A async; 3 RDF groups (Group 1: Oracle, Group 2: SAP, Group 3: SQL)
-Cycle time: 30 seconds; expected RPO: < 60 seconds
-SRDF link: FCIP 10 Gbps over MPLS between Site A and Site B
-Issue first observed: 2026-06-15 11:00 UTC
-Last confirmed sync cycle: 2026-06-15 10:30 UTC (30-minute gap so far)
-Changes in 24h before the issue:
-  - 10:30: MPLS circuit maintenance; brief interruption
-  - 11:00: symdf list: all 3 SRDF groups now show "Suspended"
-  - 11:05: Unisphere alert: "SRDF Group 1: link error — cycle abandoned"
-  - 11:10: R2 array read-write disabled on all SRDF devices; DR inaccessible
-Steps already taken:
-  - Did NOT run symrdf failover
-  - Did NOT run symrdf establish (resync)
-  - MPLS circuit restored at 10:45 but groups remain Suspended
-  - symrdf query -g 1: Pair state = Suspended; R1 state = Ready; R2 state = WriteDisabled
-Blast radius: DR completely unavailable; R2 volumes not accepting writes; RPO growing (currently ~30 min)
-```
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
+
 
 ---
 

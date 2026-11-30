@@ -5,6 +5,11 @@ tags:
 ---
 # SRDF/S — Install & Upgrade
 
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 *Applies to: Dell EMC Storage*
 ![SRDF/S — Install & Upgrade](../../../../../assets/storage-dell-srdf-s-operations-install-upgrade.svg)
 
@@ -13,26 +18,18 @@ symcfg list -v | grep "Microcode"
 ```
 
 ```d2
-direction: right
+direction: down
 
-preCheck: "Verify All Pairs Synchronized\nsymrdf -g rdfg query | grep -v Synchronized" {shape: rectangle}
-notifyApps: "Notify Application Teams\nTemporary RPO degradation during window" {shape: rectangle}
-convertAsync: "Convert to SRDF/A\nsymrdf -g rdfg set mode async" {shape: rectangle}
-nduSource: "NDU on Source Array\n(Dell NDU runbook" {shape: rectangle}
-nduTarget: "NDU on Target Array" {shape: rectangle}
-convertSync: "Re-establish Synchronous Mode\nsymrdf -g rdfg set mode sync" {shape: rectangle}
-waitResync: "Wait for Synchronized State\n(SyncInProg expected" {shape: rectangle}
-postValidate: "Post-Upgrade Validation\nAll pairs Synchronized within 30 min" {shape: rectangle}
-closeChange: "Close Change Ticket" {shape: rectangle}
+s1: "Stop and check both arrays" {shape: rectangle}
+s2: "Find the copy with the right data" {shape: rectangle}
+s3: "Block writes to the other copy" {shape: rectangle}
+s4: "Check the copy direction" {shape: rectangle}
+s5: "Get approval and expert help" {shape: rectangle}
 
-preCheck -> notifyApps
-notifyApps -> convertAsync
-convertAsync -> nduSource
-nduSource -> nduTarget
-nduTarget -> convertSync
-convertSync -> waitResync
-waitResync -> postValidate
-postValidate -> closeChange
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
 ```
 
 ## Before you begin

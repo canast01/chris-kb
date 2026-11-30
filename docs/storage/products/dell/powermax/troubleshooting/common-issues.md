@@ -13,6 +13,12 @@ Common Issues reference covering Common Issues, Incident Triage.
 
 *Applies to: PowerMax 2500 / 8500*
 </div>
+
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 ![PowerMax — Common Issues](../../../../../assets/storage-dell-powermax-troubleshooting-common-issues.svg)
 
 ```d2

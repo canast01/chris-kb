@@ -44,6 +44,11 @@ create_first_storage_group_and_maski -> validate
 
 # Dell PowerMax — Initial Deployment
 
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 This guide walks through deploying a Dell PowerMax array from physical installation through validated host connectivity. Steps apply to PowerMax 2000 and 8000 series running Enginuity/PowerMaxOS.
 
 ---
@@ -496,78 +501,22 @@ Remote RA Port: SE-4E:1
     | `SYMCFG_ERROR: Cannot connect to the Symmetrix` | Confirm the Solutions Enabler daemon is running with `sudo /opt/emc/SYMCLI/bin/stordaemon start` and check network connectivity to the array. |
 2. Create an SRDF group (RDF group) that links local RA ports to remote RA ports:
 
-```bash
-symrdf -sid <local_sid> create rdfg <group_number> -remote_sid <remote_sid> -lp <local_port_list> -rp <remote_port_list>
-```
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-
-```text title="Expected output"
-Creating RDF group 000...
-RDF group 000 created successfully.
-Local SID: 000123456789
-Remote SID: 000987654321
-Local ports: FA-1E:0, FA-1E:1, FA-1E:2, FA-1E:3
-Remote ports: FA-2E:0, FA-2E:1, FA-2E:2, FA-2E:3
-RDF link status: Ready
-Replication mode: Synchronous
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMRDF ERROR (0x71000001): RDF group already exists` | Verify the group number is not in use with `symrdf -sid <local_sid> list` before creation. |
-    | `SYMRDF ERROR (0x71000004): Invalid port specification` | Ensure port lists match the format `FA-xE:y` and correspond to actual Fibre Channel ports on both arrays. |
-    | `SYMRDF ERROR (0x71000007): Remote SID unreachable` | Confirm network connectivity between arrays and that the remote SID is correctly specified and online. |
 3. Add a device to an SRDF/S (synchronous) pair:
 
-```bash
-symrdf -sid <local_sid> -rdfg <group_number> addpair -local_dev <local_devid> -remote_dev <remote_devid> -type S
-```
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-
-```text title="Expected output"
-Symmetrix ID: 000297123456789
-RDF Group: 001
-Local Device: 0001
-Remote Device: 0002
-RDF Mode: Synchronous
-RDF Link: Ready
-Pair State: Synchronized
-Remote Symmetrix ID: 000297987654321
-Command completed successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMRDF ERROR (0x0000): RDF pair already exists` | Verify the device pair is not already configured with `symrdf -sid <local_sid> -rdfg <group_number> query`. |
-    | `SYMRDF ERROR (0x0001): Invalid device ID <local_devid>` | Confirm the device exists on the local array using `symdev -sid <local_sid> list | grep <local_devid>`. |
-    | `SYMRDF ERROR (0x0002): RDF group <group_number> not configured` | Create the RDF group first with `symrdf -sid <local_sid> -rdfg <group_number> create`. |
 4. Establish the pair (starts initial copy):
 
-```bash
-symrdf -sid <local_sid> -rdfg <group_number> establish -dev <local_devid>
-```
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-
-```text title="Expected output"
-Establishing RDF link for group 1...
-RDF link established successfully.
-Local SID: 000123456789
-Local Device ID: 0001
-Remote SID: 000987654321
-Remote Device ID: 0001
-RDF Group: 1
-Link Status: Ready
-Synchronization State: Synchronized
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `symrdf: Could not connect to the Symmetrix` | Verify the Symmetrix engine is running and accessible via `symcfg list` before attempting RDF establishment. |
-    | `symrdf: RDF group <group_number> does not exist` | Create the RDF group first using `symrdf -sid <local_sid> -rdfg <group_number> create` before establishing the link. |
-    | `symrdf: Device <local_devid> is not in the RDF group` | Add the device to the RDF group using `symrdf -sid <local_sid> -rdfg <group_number> adddev -dev <local_devid>` before establishing. |
 5. Monitor sync status:
 
 ```bash

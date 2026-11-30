@@ -12,6 +12,11 @@ SRDF/S health checks: `symrdf query -synchronous` link status, invalid track cou
 *Applies to: SRDF/S*
 </div>
 
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 > Part of the [SRDF/S Operations](index.md) reference.
 
 Regular health checks on SRDF/S replication confirm that all device pairs are synchronized, RDF directors and links are operational, and no track backlogs exist. These checks should run daily as part of infrastructure monitoring and immediately before any planned failover or maintenance activity.
@@ -462,49 +467,10 @@ SRDF Mode                                     Synchronous
 
 A non-disruptive test verifies that the failover command succeeds without actually transferring production I/O. Use `symrdf -testmode` where available, or perform a suspend/resume cycle to confirm link responsiveness:
 
-```bash
-# Suspend all pairs (simulates loss of sync link — non-destructive)
-symrdf -g 10 -type S suspend -noprompt
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-# Confirm Suspended state
-symrdf -g 10 query
-
-# Resume and verify re-synchronization completes
-symrdf -g 10 -type S resume -noprompt
-
-# Wait for Synchronized and confirm 0 tracks
-symrdf -g 10 query -detail | grep "Invalid Tracks"
-```
-
-
-```text title="Expected output"
-Suspend all pairs (simulates loss of sync link — non-destructive)
-Suspending RDF pair(s)...
-RDF pair(s) successfully suspended.
-
-Confirm Suspended state
-Group Number: 10
-   Pair#  LocalDev   RemoteDev  Status      RDF Mode  Tracks
-   0      000EF     000EF      Suspended   Synchronous  0
-   1      000F0     000F0      Suspended   Synchronous  0
-   2      000F1     000F1      Suspended   Synchronous  0
-
-Resume and verify re-synchronization completes
-Resuming RDF pair(s)...
-RDF pair(s) successfully resumed.
-
-Wait for Synchronized and confirm 0 tracks
-   Invalid Tracks: 0
-   Invalid Tracks: 0
-   Invalid Tracks: 0
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SYMAPI_C_PROC_FAILURE (29) — Symmetrix device not responding` | Verify the Symmetrix array is online and accessible via `symcfg list -v`, and confirm network connectivity to the array. |
-    | `RDF pair(s) could not be suspended — Pair(s) in Invalid state` | Check pair status with `symrdf -g 10 query` and resolve any failed pairs before attempting suspend operations. |
-    | `symrdf: Command authorization failed` | Ensure your user account has appropriate SYMAPI permissions; contact your storage administrator to grant RDF management privileges. |
 For a full DR test failover, follow the DR test runbook and use the SRM test failover workflow to isolate impact to the test bubble network.
 
 ### Post-Change Validation
@@ -579,7 +545,7 @@ OLPAIRS Consistency: Maintained
 - **Validation script shows false positives during scheduled snapshots**: TimeFinder/SnapVX operations on R1 devices can briefly increase track counts. Schedule validation runs outside snapshot windows.
 - **Device count mismatch between arrays**: If R1 and R2 show different device counts, the RDFG was likely modified on one array without the corresponding change on the other. Open a Dell support case immediately — do not attempt manual corrections.
 - **SRDF mode shows "Adaptive Copy" instead of "Synchronous"**: This indicates the array temporarily switched to adaptive copy mode due to link congestion. Review link utilization history and correct mode with `symrdf -g <rdfg> -type S set mode synchronous`.
-- **Post-DR-test validation shows Suspended pairs**: SRM test failover with array-based replication uses a test bubble snapshot, not a real failover. If pairs appear Suspended after cleanup, run `symrdf -g <rdfg> -type S resume -noprompt` and verify they return to Synchronized.
+- **Pairs are suspended after a disaster recovery test**: **don't resume them yet.** Check both arrays, the test cleanup, which copy has the right data and the copy direction. Then follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change).
 
 ---
 

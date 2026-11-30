@@ -212,30 +212,22 @@ Symmetrix ID           Symmetrix Version  Local Dir Version
     | `Permission denied: /var/symapi/config/netcnfg` | Run the command with appropriate privileges (`sudo symcfg discover`) or verify the file permissions with `ls -l /var/symapi/config/netcnfg`. |
 ### Sudo Configuration for SYMCLI
 
-On multi-user management hosts, restrict SYMCLI execution using sudo:
+!!! danger "Don't use the old sudo rules"
+    They gave people broad access to SYMCLI **without a password**. The NOC rule was labelled
+    read-only, but **it wasn't**. It allowed every `symrdf`, `symsg` and `symcfg` action that
+    account could do, possibly including SRDF failover or restore. Find out if these rules
+    are in use.
 
-```bash
-# /etc/sudoers.d/powermax-symcli
-# Allow storage engineers to run SYMCLI as the storadm service account
-%storage-engineers  ALL=(storadm) NOPASSWD: /usr/symcli/bin/sym*
+1. Don't allow `sym*`, or a whole tool such as `symrdf`. **The same tool can read and
+   change data.**
+2. Don't rely on blocking a few commands. It's easy to miss one, or a way around the rule.
+3. With your security and storage teams, use approved roles on the array. Give each person
+   their own account, with the least access they need.
+4. For read-only access, use a limited method that has been tested. Check that **every
+   other action is refused**. Never test this on production storage.
+5. Replace old rules safely, without cutting off emergency access. Check what was run, and
+   keep the logs. For SRDF, use the [safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change).
 
-# Allow NOC to run read-only SYMCLI commands only
-%noc-team ALL=(storadm) NOPASSWD: /usr/symcli/bin/symcfg, /usr/symcli/bin/symsg, /usr/symcli/bin/symrdf
-
-# Deny destructive commands for all non-admins
-%storage-engineers ALL=(storadm) !/usr/symcli/bin/symconfigure
-```
-
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `sudoers: parse error near line 7` | Check for trailing whitespace or missing newline at end of file, and ensure each line uses tabs (not spaces) for indentation between fields. |
-    | `user is not in the sudoers file. This incident will be reported.` | Verify the user's group membership with `id username` and confirm the group name in the sudoers file matches exactly (groups are case-sensitive). |
 ## Data Plane Access Control — Masking Views
 
 LUN visibility is controlled by **masking views**. A host can only read or write to a device if that device's storage group is part of a masking view that includes the host's initiator (WWN or IQN) and an appropriate array port. No masking view = no LUN visibility, regardless of physical connectivity.

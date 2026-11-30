@@ -11,6 +11,12 @@ Scripts reference covering SRDF State Monitor, Array Health Check, SRDF Planned 
 
 *Applies to: PowerMax 2500 / 8500*
 </div>
+
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 ![PowerMax — Scripts](../../../../../assets/storage-dell-powermax-operations-scripts.svg)
 
 ## Before you begin
@@ -238,146 +244,10 @@ Timestamp              Read MB/s  Write MB/s  Read IOs/s  Write IOs/s
 
 Orchestrates a planned SRDF DR failover: suspends the consistency group, verifies the suspended state, splits the pair, activates the R2 side, and prints a summary. Each destructive step requires interactive confirmation.
 
-```bash
-#!/bin/bash
-# powermax_srdf_failover.sh — Planned SRDF failover for Dell PowerMax
-# Usage: SID=000123456789 RDF_GROUP=1 CG_NAME=prod-cg ./powermax_srdf_failover.sh
-# WARNING: This script performs a DISRUPTIVE failover. Use only during DR tests or actual DR events.
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-set -euo pipefail
-
-SID="${SID:-}"
-RDF_GROUP="${RDF_GROUP:-}"
-CG_NAME="${CG_NAME:-}"
-SYMCLI_PATH="${SYMCLI_PATH:-/usr/symcli/bin}"
-SYMRDF="$SYMCLI_PATH/symrdf"
-
-if [[ -z "$SID" || -z "$RDF_GROUP" || -z "$CG_NAME" ]]; then
-  echo "ERROR: SID, RDF_GROUP, and CG_NAME must all be set." >&2
-  exit 1
-fi
-
-confirm() {
-  local msg="$1"
-  echo ""
-  echo ">>> CONFIRM: $msg"
-  read -rp "    Type YES to proceed: " answer
-  if [[ "$answer" != "YES" ]]; then
-    echo "    Aborted by user."
-    exit 1
-  fi
-}
-
-check_state() {
-  local expected="$1"
-  echo "  Checking SRDF state (expecting: $expected)..."
-  local state
-  state=$("$SYMRDF" -sid "$SID" -rdfg "$RDF_GROUP" -cg "$CG_NAME" query \
-    | grep -iE "R1 State|R2 State|State" | head -5 || true)
-  echo "$state"
-  if ! echo "$state" | grep -qi "$expected"; then
-    echo "ERROR: Expected state '$expected' not confirmed. Aborting."
-    exit 1
-  fi
-}
-
-echo ""
-echo "########################################"
-echo "  PowerMax SRDF Planned Failover"
-echo "  SID       : $SID"
-echo "  RDF Group : $RDF_GROUP"
-echo "  CG Name   : $CG_NAME"
-echo "  $(date '+%Y-%m-%d %H:%M:%S')"
-echo "########################################"
-
-confirm "STEP 1 — Suspend consistency group '${CG_NAME}' (quiesce I/O)."
-echo "  Suspending consistency group..."
-"$SYMRDF" -sid "$SID" -rdfg "$RDF_GROUP" -cg "$CG_NAME" suspend -force
-check_state "Suspended"
-echo "  Consistency group suspended successfully."
-
-confirm "STEP 2 — Split SRDF pair for consistency group '${CG_NAME}'."
-echo "  Splitting SRDF pair..."
-"$SYMRDF" -sid "$SID" -rdfg "$RDF_GROUP" -cg "$CG_NAME" split -force
-check_state "Split"
-echo "  SRDF pair split successfully."
-
-confirm "STEP 3 — Activate R2 devices (failover). Hosts at R2 site will gain write access."
-echo "  Activating R2 devices via failover..."
-"$SYMRDF" -sid "$SID" -rdfg "$RDF_GROUP" -cg "$CG_NAME" failover -force
-echo "  Failover command issued."
-
-echo ""
-echo "========================================"
-echo "  FAILOVER SUMMARY"
-echo "========================================"
-"$SYMRDF" -sid "$SID" -rdfg "$RDF_GROUP" -cg "$CG_NAME" query || true
-echo ""
-echo "  Planned failover complete — $(date '+%Y-%m-%d %H:%M:%S')"
-echo "  Next steps:"
-echo "    1. Confirm R2 hosts can see and mount the failed-over devices."
-echo "    2. Validate application recovery at the DR site."
-echo "    3. When ready to fail back, use: symrdf ... restore"
-echo "========================================"
-```
-
-
-```text title="Expected output"
-########################################
-  PowerMax SRDF Planned Failover
-  SID       : 000123456789
-  RDF Group : 1
-  CG Name   : prod-cg
-  2024-01-15 14:32:18
-########################################
-
->>> CONFIRM: STEP 1 — Suspend consistency group 'prod-cg' (quiesce I/O).
-    Type YES to proceed: YES
-  Suspending consistency group...
-  Consistency group suspended successfully.
-  Checking SRDF state (expecting: Suspended)...
-  R1 State: Suspended
-  R2 State: Suspended
-  Consistency group suspended successfully.
-
->>> CONFIRM: STEP 2 — Split SRDF pair for consistency group 'prod-cg'.
-    Type YES to proceed: YES
-  Splitting SRDF pair...
-  SRDF pair split successfully.
-  Checking SRDF state (expecting: Split)...
-  R1 State: Split
-  R2 State: Split
-  SRDF pair split successfully.
-
->>> CONFIRM: STEP 3 — Activate R2 devices (failover). Hosts at R2 site will gain write access.
-    Type YES to proceed: YES
-  Activating R2 devices via failover...
-  Failover command issued.
-
-========================================
-  FAILOVER SUMMARY
-========================================
-Symmetrix ID: 000123456789
-RDF Group: 1
-Consistency Group: prod-cg
-R1 State: Failed Over
-R2 State: Active
-Last Update: 2024-01-15 14:32:47
-
-  Planned failover complete — 2024-01-15 14:32:47
-  Next steps:
-    1. Confirm R2 hosts can see and mount the failed-over devices.
-    2. Validate application recovery at the DR site.
-    3. When ready to fail back, use: symrdf ... restore
-========================================
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR: SID, RDF_GROUP, and CG_NAME must all be set.` | Export all three required environment variables before running the script: `export SID=000123456789 RDF_GROUP=1 CG_NAME=prod-cg`. |
-    | `ERROR: Expected state 'Suspended' not confirmed. Aborting.` | Verify the consistency group exists and is in the correct state with `symrdf -sid $SID -rdfg $RDF_GROUP -cg $CG_NAME query` before retrying. |
-    | `symrdf: Command not found` | Ensure the SYMCLI package is installed and set `SYMCLI_PATH` to the correct installation directory, or verify `/usr/symcli/bin` exists in your PATH. |
 **Usage**: `SID=000123456789 RDF_GROUP=1 CG_NAME=prod-cg ./powermax_srdf_failover.sh`
 
 ---

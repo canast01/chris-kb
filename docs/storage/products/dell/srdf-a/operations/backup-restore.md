@@ -5,6 +5,11 @@ tags:
 ---
 # SRDF/A — Backup & Restore
 
+!!! danger "Don't use SRDF commands from this page"
+    **This page still needs a full safety review.** Commands in its text or tables could
+    overwrite the newest data. Follow the [SRDF safety steps](procedures.md#before-any-srdf-change) and Dell's guide for
+    your version.
+
 *Applies to: Dell EMC Storage*
 ![SRDF/A — Backup & Restore](../../../../../assets/storage-dell-srdf-a-operations-backup-restore.svg)
 
@@ -36,125 +41,32 @@ Last Sync Time: 2024-01-15 14:32:18
     | `SYMCLI_SID not set or invalid` | Export the correct Symmetrix SID with `export SYMCLI_SID=000123456789` before running symrdf commands. |
     | `RDF group <rdf_group> not found` | Verify the RDF group number exists on the array by running `symrdf -sid 000123456789 list` to display all configured groups. |
     | `Cannot connect to Symmetrix 000123456789` | Ensure the Solutions Enabler daemon is running with `sudo /opt/emc/SYMCLI/bin/stordaemon start` and the array is reachable. |
-```bash
-# Re-establish SRDF from R2 (current production) back to R1 (recovered site)
-# This syncs changes made on R2 back to R1
-symrdf -g PROD_RDF_GROUP establish -force
 
-# Monitor sync state
-symrdf query -g PROD_RDF_GROUP
-# Wait until: R1 St = WD, R2 St = WD (synchronized)
-```
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-```text title="Expected output"
-Establishing SRDF link for group PROD_RDF_GROUP...
-SRDF Establish operation initiated.
-Job ID: 12847392
-Status: In Progress
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-Symmetrix ID: 000296802151
-Group Name: PROD_RDF_GROUP
-R1 (Local) Symm ID: 000296802151
-R2 (Remote) Symm ID: 000296802152
+!!! danger "SRDF command removed"
+    It could overwrite the newest data, let both sites write, or stop replication. **Use the
+    [SRDF safety steps](procedures.md#before-any-srdf-change) and Dell's guide for your version** instead.
 
-R1 State: SY
-R2 State: SY
-R1 Link State: OK
-R2 Link State: OK
-Sync Progress: 87%
-Estimated Time Remaining: 2m 14s
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `SRDF group PROD_RDF_GROUP is not in a valid state for establish operation` | Verify the group is in Suspended or Failed state using `symrdf query -g PROD_RDF_GROUP` before attempting establish. |
-    | `Cannot establish: R2 is currently in Write Disabled (WD) mode` | Add the `-force` flag to the establish command to override write protection, or manually enable writes on R2 first with `symrdf set -g PROD_RDF_GROUP -writeenabled`. |
-```bash
-# Restore re-syncs R1 from R2 in full
-symrdf -g PROD_RDF_GROUP restore -force
-
-# Monitor
-symrdf query -g PROD_RDF_GROUP
-```
-
-```text title="Expected output"
-Restore operation initiated for group PROD_RDF_GROUP
-Restore will proceed in full mode
-WARNING: This operation will overwrite all data on the R1 device
-Proceeding with restore...
-Restore completed successfully
-
-PROD_RDF_GROUP                          RDF1
-R1 Device                               R2 Device
-000000000000000001                      000000000000000002
-State                                   Synchronized
-Mode                                    Synchronous
-RAID Type                               RAID-1 (3+1)
-Percent Complete                        100%
-Last Update                             2024-01-15 14:32:18
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `symrdf: Cannot perform restore while RDF pair is in Synchronized state` | Issue a `symrdf -g PROD_RDF_GROUP query` first to verify the pair is in a restorable state (Consistent or Failed); if synchronized, break the link with `symrdf -g PROD_RDF_GROUP break -force` before restoring. |
-    | `symrdf: RDF group PROD_RDF_GROUP not found` | Verify the group name matches your Symmetrix configuration by running `symrdf list` to display all available RDF groups. |
-    | `symrdf: Insufficient privileges to execute restore operation` | Run the command with root privileges or ensure your user account has RDF administrative rights in the Symmetrix access control list. |
-```bash
-# 1. Ensure R1 site volumes are accessible and array is healthy
-# 2. Perform a 'failover' back in the original direction (now R2→R1)
-symrdf -g PROD_RDF_GROUP failover -force
-
-# 3. Flip replication direction so R1 is again the source
-symrdf -g PROD_RDF_GROUP establish
-
-# 4. Monitor until synchronized
-symrdf query -g PROD_RDF_GROUP
-```
 ```d2
-direction: right
+direction: down
 
-B: "B" {shape: rectangle}
-C: "Planned Failover\nNo -force needed" {shape: rectangle}
-D: "Unplanned Failover\nRequires -force" {shape: rectangle}
-E: "symrdf -g <group> failover" {shape: rectangle}
-F: "symrdf -g <group> failover -force" {shape: rectangle}
-G: "Verify R2 devices state = RW" {shape: rectangle}
-H: "Present R2 volumes\nto DR hosts" {shape: rectangle}
-I: "Start workloads on DR site" {shape: rectangle}
-J: "DR Site Running — Monitor RPO/RTO" {shape: rectangle}
-K: "K" {shape: rectangle}
-L: "Decide failback strategy" {shape: rectangle}
-M: "M" {shape: rectangle}
-N: "symrdf establish -force" {shape: rectangle}
-O: "symrdf restore -force" {shape: rectangle}
-P: "Monitor sync progress" {shape: rectangle}
-Q: "Q" {shape: rectangle}
-R: "Fail workloads back\nto R1 site" {shape: rectangle}
-S: "Verify SRDF replication\nresumed in normal direction" {shape: rectangle}
-T: "Operations Restored" {shape: rectangle}
-A: "R1 Site Incident Detected" {shape: rectangle}
+s1: "Stop and check both arrays" {shape: rectangle}
+s2: "Find the copy with the right data" {shape: rectangle}
+s3: "Block writes to the other copy" {shape: rectangle}
+s4: "Check the copy direction" {shape: rectangle}
+s5: "Get approval and expert help" {shape: rectangle}
 
-B -> C
-B -> D
-C -> E
-D -> F
-E -> G
-F -> G
-G -> H
-H -> I
-I -> J
-K -> J
-K -> L
-M -> N
-M -> O
-N -> P
-O -> P
-Q -> P
-Q -> R
-R -> S
-S -> T
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
 ```
 ```bash
 # Detailed query — shows RPO, link state, device state
