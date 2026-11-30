@@ -8,53 +8,31 @@ tags:
 *Applies to: Brocade FOS 9.x*
 ![Brocade SANnav — Encryption](../../../../assets/san-brocade-sannav-security-encryption.svg)
 
-```bash
-ssh admin@sannav-dc1.corp.example.com
+## Replace a Certificate Safely
 
-# Generate a 4096-bit RSA key and CSR
-openssl req -new -newkey rsa:4096 -nodes \
-  -keyout /tmp/sannav.key \
-  -out /tmp/sannav.csr \
-  -subj "/CN=sannav-dc1.corp.example.com/OU=Infrastructure/O=Corp/C=AU" \
-  -addext "subjectAltName=DNS:sannav-dc1.corp.example.com,IP:10.10.5.20"
+**Don't use the old certificate example.** It saved an unencrypted private key in `/tmp`. It also said that the reload wouldn't interrupt the service, but **that wasn't checked**.
 
-# Submit /tmp/sannav.csr to your CA
-# After receiving sannav.crt (and any intermediate certs):
+1. Use Broadcom's guide for your **exact version**. If it can create the key and request
+   itself, use that so the key doesn't need to be copied.
+2. If you have to create the key elsewhere, use your security team's approved tool. Keep the
+   key in a **protected place that only approved people can open**. Don't put it in `/tmp`,
+   email, chat or a ticket.
+3. **Don't put key or keystore passwords in commands, scripts or logs.**
+4. Check that the key and certificate match. Check every name people and tools use to
+   connect, the whole certificate chain and the dates. **Don't turn off certificate
+   checks.**
+5. Back up the current setup safely, **including its key**. Plan how to undo the change if
+   the new certificate doesn't work. Find out which monitoring, backup and recovery tools
+   connect.
+6. Get approval for a maintenance window, because the service may need to restart. Keep
+   another way to sign in, and follow the product's steps.
+7. Afterwards, check the certificate and every tool that connects. Remove any extra copies
+   of the key safely, using your security team's rules.
 
-cat sannav.crt intermediate-ca.crt > /tmp/sannav-bundle.crt
+If you used the old example with a real key or password, **tell your security team**. They
+can decide whether to replace the certificate and key, and how to do it without stopping
+other tools.
 
-sudo install -m 640 /tmp/sannav.key    /opt/sannav/conf/ssl/server.key
-sudo install -m 644 /tmp/sannav-bundle.crt /opt/sannav/conf/ssl/server.crt
-
-# Reload NGINX without service interruption
-sudo systemctl reload nginx
-
-# Verify the new certificate is served
-openssl s_client -connect sannav-dc1.corp.example.com:443 -servername sannav-dc1.corp.example.com \
-  </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates
-```
-
-
-```text title="Expected output"
-admin@sannav-dc1.corp.example.com's password: 
-Generating a 4096 bit RSA private key
-.....................................................................++
-.....................................................................++
-writing new request to /tmp/sannav.csr
-subject=C = AU, O = Corp, OU = Infrastructure, CN = sannav-dc1.corp.example.com
-
-subject=C = AU, O = Corp, OU = Infrastructure, CN = sannav-dc1.corp.example.com
-issuer=C = AU, O = Corp, CN = Corp Intermediate CA
-notBefore=Jan 15 10:23:45 2025 GMT
-notAfter=Jan 15 10:23:45 2026 GMT
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `sudo: no tty present and no askpass program specified` | Run `ssh -t admin@sannav-dc1.corp.example.com` to allocate a pseudo-terminal for sudo commands. |
-    | `cat: sannav.crt: No such file or directory` | Ensure the CA-signed certificate file is in the current working directory or provide the full path to the certificate. |
-    | `openssl s_client: connect: Connection refused` | Verify NGINX reloaded successfully with `sudo systemctl status nginx` and confirm port 443 is listening with `sudo netstat -tlnp | grep 443`. |
 ## Before you begin
 
 - **Access:** Storage admin credentials (cluster admin or equivalent)

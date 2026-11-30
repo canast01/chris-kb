@@ -153,53 +153,29 @@ Nmap done at 2024-01-15 14:32:18 UTC; 1 IP address (1 host up) scanned in 3.12 s
     | `Nmap done; 0 hosts up` | Ensure the Unisphere host is online and firewall rules permit outbound connections to port 8443 from your scanning host. |
 ### Certificate Hardening
 
-Replace the factory-installed self-signed certificate before going into production:
+**Don't use the old certificate example.** It saved an unencrypted private key in `/tmp`.
 
-```bash
-# Step 1: Generate a private key and CSR on the Unisphere vApp
-openssl req -new -newkey rsa:4096 -nodes \
-  -keyout /tmp/unisphere.key \
-  -out /tmp/unisphere.csr \
-  -subj "/C=GB/ST=London/O=Example Corp/OU=Storage/CN=unisphere.corp.example.com" \
-  -addext "subjectAltName=DNS:unisphere.corp.example.com,IP:192.168.1.100"
+1. Use Dell's guide for your **exact version**. If it can create the key and request
+   itself, use that so the key doesn't need to be copied.
+2. If you have to create the key elsewhere, use your security team's approved tool. Keep the
+   key in a **protected place that only approved people can open**. Don't put it in `/tmp`,
+   email, chat or a ticket.
+3. **Don't put key or keystore passwords in commands, scripts or logs.**
+4. Check that the key and certificate match. Check every name people and tools use to
+   connect, the whole certificate chain and the dates. **Don't turn off certificate
+   checks.**
+5. Back up the current setup safely, **including its key**. Plan how to undo the change if
+   the new certificate doesn't work. Find out which monitoring, backup and recovery tools
+   connect.
+6. Get approval for a maintenance window, because the service may need to restart. Keep
+   another way to sign in, and follow the product's steps.
+7. Afterwards, check the certificate and every tool that connects. Remove any extra copies
+   of the key safely, using your security team's rules.
 
-# Step 2: Submit CSR to internal CA; receive signed certificate chain
+If you used the old example with a real key or password, **tell your security team**. They
+can decide whether to replace the certificate and key, and how to do it without stopping
+other tools.
 
-# Step 3: Import into Unisphere
-# Settings → Security → Certificates → Import Certificate
-# Upload: signed certificate + private key + CA chain
-
-# Step 4: Restart Unisphere web service (may happen automatically after import)
-systemctl restart dell-unisphere    # or equivalent on the vApp OS
-
-# Step 5: Verify new certificate is in use
-echo | openssl s_client -connect <unisphere-host>:8443 2>/dev/null \
-  | openssl x509 -noout -issuer -subject -dates
-```
-
-
-```text title="Expected output"
-Generating RSA private key, 4096 bit long modulus (2 primes)
-.....................................................................+++++
-.......................................................................+++++
-e is 65537 (0x010001)
-
-Redirecting to /bin/systemctl restart dell-unisphere
-dell-unisphere.service: Stopped.
-dell-unisphere.service: Started.
-
-subject=C = GB, ST = London, O = Example Corp, OU = Storage, CN = unisphere.corp.example.com
-issuer=C = GB, O = Example Corp, CN = Example Corp Root CA
-notBefore=Jan 15 10:23:45 2025 GMT
-notAfter=Jan 15 10:23:45 2026 GMT
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error: /tmp/unisphere.key: No such file or directory` | Ensure /tmp has write permissions and sufficient disk space; run `ls -ld /tmp` to verify. |
-    | `unable to load certificate` | Verify the certificate file is in PEM format and the CA chain is appended in correct order (leaf → intermediate → root) using `openssl x509 -in <cert> -text -noout`. |
-    | `Connection refused` | Wait 30–60 seconds after service restart for Unisphere to fully initialize, then retry the s_client command. |
 | Certificate Parameter | Requirement |
 |---|---|
 | Key size | RSA 4096 or ECDSA P-256/P-384 |
@@ -210,117 +186,48 @@ notAfter=Jan 15 10:23:45 2026 GMT
 
 ### Network Access Hardening
 
-Restrict access to the Unisphere management port (8443) at the network level:
+!!! danger "Don't use the old firewall example"
+    It could have blocked port 8443 for **everyone in that zone, including admins**. It
+    accepted one network and dropped all others, without setting a rule priority. At
+    firewalld's default priority of 0, **drop rules are checked before accept rules**. See
+    [firewalld's rule order](https://firewalld.org/documentation/man-pages/firewalld.richlanguage.html).
 
-```bash
-# Firewall rules — limit Unisphere access to management subnet only
-# Example: Linux firewalld on the Unisphere host
-firewall-cmd --zone=public --add-rich-rule=\
-  'rule family="ipv4" source address="192.168.10.0/24" port protocol="tcp" port="8443" accept' --permanent
-firewall-cmd --zone=public --add-rich-rule=\
-  'rule family="ipv4" port protocol="tcp" port="8443" drop' --permanent
-firewall-cmd --reload
+1. Find out every admin, monitoring, backup and recovery tool that needs access. Check the
+   right ports in Dell's guide for your version.
+2. Check whether you're allowed to change the server's firewall. If it's a Dell appliance,
+   **ask Dell first**. It may be safer to limit access on a network firewall.
+3. Save the current rules and **every** zone's settings. Check what else uses the zone.
+4. Keep a second way in, such as the server console. Test how to undo the change **without
+   using the network**.
+5. Try the rules away from production. Add only the access you need, and check the rule
+   order. **Don't assume an accept rule comes before a drop rule.**
+6. Test from approved systems, and from a system you're allowed to test that **should be
+   blocked**. Then check that the rules still work after a restart. **Don't make the change
+   permanent until the tests pass.**
 
-# Verify only management hosts can reach port 8443
-nc -zv <management-host-ip> 8443   # should succeed
-nc -zv <untrusted-host-ip> 8443    # should fail/timeout
-```
-
-
-```text title="Expected output"
-success
-success
-success
-Connection to 192.168.10.45 8443 port [tcp/https] succeeded!
-nc: connect to 192.168.10.200 port 8443 (tcp) failed: Connection refused
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: INVALID_RULE` | Verify the rich rule syntax matches firewalld XML format and escape special characters correctly with backslashes. |
-    | `nc: connect to <management-host-ip> port 8443 (tcp) failed: Connection refused` | Confirm Unisphere service is running on the target host with `systemctl status unisphere` and that port 8443 is listening via `netstat -tlnp | grep 8443`. |
 ## Solutions Enabler Hardening
 
 ### SYMAPI Daemon Hardening
 
-```bash
-# 1. Restrict daemon access to management hosts only
-# /var/symapi/config/netcnfg — use SECURE flag and limit by SID
-cat > /var/symapi/config/netcnfg <<'EOF'
-SYMAPI_SERVER - 192.168.1.10 - 000123456789 - 2707 SECURE
-SYMAPI_SERVER - 192.168.1.11 - 000987654321 - 2707 SECURE
-EOF
+!!! danger "Don't use the old file or permission commands"
+    They **replaced all of** `netcnfg` and `daemon_users`, and changed access to every SYMCLI
+    program. That could stop backup, monitoring or recovery tools. They also gave file
+    formats and roles that **haven't been checked**. Dell's 10.5 array guide lists different
+    Solutions Enabler roles.
 
-# 2. Restrict daemon_users to named accounts only — no wildcards for admin
-cat > /var/symapi/config/daemon_users <<'EOF'
-storadm      StorageAdmin   192.168.10.0/24
-secadm       SecurityAdmin  192.168.10.0/24
-monitor_svc  Monitor        192.168.20.50
-root         Administrator  127.0.0.1
-EOF
+1. Find out what uses Solutions Enabler at **every site**, including scheduled jobs and
+   recovery tools.
+2. Check the file formats, roles and access settings in Dell's installation and security
+   guides for your **exact version**. `daemon_users` **isn't the only access control**.
+3. Save the current files, owners and permissions. Plan how to restore them, and keep
+   emergency access.
+4. Change **one entry at a time** away from production. **Never replace the whole file** with
+   an example from a website.
+5. Dell says to protect `daemon_users` so that **only privileged admins can change it**.
+   Don't change every SYMCLI program's owner or permissions. Use Dell's supported settings.
+6. Find out what a daemon restart would affect, and get approval first. Then check every tool
+   and **emergency access**. Don't start a storage action as a test.
 
-# 3. Remove 'any' / '*' entries for powerful roles
-grep -E "Administrator|StorageAdmin" /var/symapi/config/daemon_users | grep '\*'
-# If this returns entries, replace '*' with specific IP ranges
-
-# 4. Restart SE daemon after changes
-systemctl restart storsrvd
-
-# 5. Verify daemon is listening only on expected interfaces
-netstat -tlnp | grep 2707
-```
-
-
-```text title="Expected output"
-SYMAPI_SERVER - 192.168.1.10 - 000123456789 - 2707 SECURE
-SYMAPI_SERVER - 192.168.1.11 - 000987654321 - 2707 SECURE
-tcp        0      0 192.168.1.10:2707      0.0.0.0:*               LISTEN      4521/storsrvd
-tcp        0      0 192.168.1.11:2707      0.0.0.0:*               LISTEN      4521/storsrvd
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `grep: /var/symapi/config/daemon_users: No such file or directory` | Ensure the netcnfg file is written first and the /var/symapi/config directory exists; create it with `mkdir -p /var/symapi/config` if needed. |
-    | `Failed to restart storsrvd: Unit storsrvd.service not found.` | Verify the correct daemon name with `systemctl list-units | grep stor` and use the actual service name (may be `Symmetrix` or `emc-storsrvd` depending on version). |
-    | `netstat: command not found` | Install net-tools with `apt-get install net-tools` or use `ss -tlnp | grep 2707` as a modern alternative. |
-### SE Host OS Hardening
-
-The Solutions Enabler host (typically a Linux VM) requires its own OS hardening:
-
-```bash
-# Lock down SE installation directory permissions
-chmod 750 /usr/symcli/bin
-chmod 750 /var/symapi/config
-chmod 640 /var/symapi/config/daemon_users
-chmod 640 /var/symapi/config/netcnfg
-chown root:storadm /var/symapi/config/daemon_users
-chown root:storadm /var/symapi/config/netcnfg
-
-# Restrict SYMCLI binaries — only the storadm service account should execute them
-chown root:storadm /usr/symcli/bin/sym*
-chmod 750 /usr/symcli/bin/sym*
-
-# Audit who has access to SYMCLI
-grep -E "storadm|symcli" /etc/sudoers /etc/sudoers.d/*
-```
-
-
-```text title="Expected output"
-/etc/sudoers:storadm ALL=(ALL) NOPASSWD: /usr/symcli/bin/symcli
-/etc/sudoers.d/powermax-admin:storadm ALL=(ALL) NOPASSWD: /usr/symcli/bin/sym*
-/etc/sudoers.d/powermax-admin:%storadm ALL=(ALL) NOPASSWD: /usr/symcli/bin/symacl
-/etc/sudoers.d/powermax-admin:%storadm ALL=(ALL) NOPASSWD: /usr/symcli/bin/symdev
-/etc/sudoers.d/powermax-admin:%storadm ALL=(ALL) NOPASSWD: /usr/symcli/bin/symrdf
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `grep: /etc/sudoers.d/*: No such file or directory` | Create the `/etc/sudoers.d/` directory with `mkdir -p /etc/sudoers.d/` if it does not exist, or adjust the grep pattern to `grep -r "storadm\|symcli" /etc/sudoers* 2>/dev/null`. |
-    | `chown: changing ownership of '/usr/symcli/bin/sym*': No such file or directory` | Verify the SYMCLI package is installed with `rpm -qa | grep symcli` and install it if missing before applying ownership changes. |
-    | `chmod: cannot access '/var/symapi/config/daemon_users': No such file or directory` | Ensure the Symmetrix SE daemon is installed and initialized with `symcfg discover` to create the required configuration files. |
 ### Logging and Audit on SE Host
 
 ```bash

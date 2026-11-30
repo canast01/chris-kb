@@ -8,89 +8,33 @@ tags:
 *Applies to: Cisco MDS / NX-OS*
 ![Cisco DCNM — Encryption](../../../../assets/san-cisco-cisco-dcnm-security-encryption.svg)
 
-```bash
-ssh root@dcnm-dc1.corp.example.com
+## Replace a Certificate Safely
 
-# Generate private key and CSR
-openssl req -new -newkey rsa:4096 -nodes \
-  -keyout /tmp/dcnm.key \
-  -out /tmp/dcnm.csr \
-  -subj "/CN=dcnm-dc1.corp.example.com/O=Corp/C=AU" \
-  -addext "subjectAltName=DNS:dcnm-dc1.corp.example.com"
+**Don't use the old certificate example.** It saved an unencrypted private key in `/tmp`. It also put keystore passwords in commands, then restarted DCNM with no plan to undo the change.
 
-# After CA returns signed certificate:
-# Create PKCS12 bundle
-openssl pkcs12 -export \
-  -in dcnm.crt \
-  -inkey /tmp/dcnm.key \
-  -certfile intermediate-ca.crt \
-  -name "dcnm" \
-  -out /tmp/dcnm.p12 -passout pass:keystorepass
+1. Use Cisco's guide for your **exact version**. If it can create the key and request
+   itself, use that so the key doesn't need to be copied.
+2. If you have to create the key elsewhere, use your security team's approved tool. Keep the
+   key in a **protected place that only approved people can open**. Don't put it in `/tmp`,
+   email, chat or a ticket.
+3. **Don't put key or keystore passwords in commands, scripts or logs.**
+4. Check that the key and certificate match. Check every name people and tools use to
+   connect, the whole certificate chain and the dates. **Don't turn off certificate
+   checks.**
+5. Back up the current setup safely, **including its key**. Plan how to undo the change if
+   the new certificate doesn't work. Find out which monitoring, backup and recovery tools
+   connect.
+6. Get approval for a maintenance window, because the service may need to restart. Keep
+   another way to sign in, and follow the product's steps.
+7. Afterwards, check the certificate and every tool that connects. Remove any extra copies
+   of the key safely, using your security team's rules.
 
-# Import into DCNM Java keystore
-KEYSTORE="/usr/local/cisco/dcm/dcnm/conf/.dcnmkeystore"
-keytool -importkeystore \
-  -srckeystore /tmp/dcnm.p12 -srcstoretype pkcs12 -srcstorepass keystorepass \
-  -destkeystore "${KEYSTORE}" -deststoretype jks \
-  -deststorepass <keystore-password> -alias dcnm -noprompt
+If you used the old example with a real key or password, **tell your security team**. They
+can decide whether to replace the certificate and key, and how to do it without stopping
+other tools.
 
-# Restart DCNM
-/usr/local/cisco/dcm/dcnm/sbin/dcnm-server restart
+## Encrypt a Backup
 
-# Verify certificate
-openssl s_client -connect dcnm-dc1.corp.example.com:443 \
-  -servername dcnm-dc1.corp.example.com </dev/null 2>/dev/null \
-  | openssl x509 -noout -subject -issuer -enddate
-```
-
-
-```text title="Expected output"
-root@dcnm-dc1:~# openssl req -new -newkey rsa:4096 -nodes \
->   -keyout /tmp/dcnm.key \
->   -out /tmp/dcnm.csr \
->   -subj "/CN=dcnm-dc1.corp.example.com/O=Corp/C=AU" \
->   -addext "subjectAltName=DNS:dcnm-dc1.corp.example.com"
-Generating a RSA private key
-.....................................................................++++
-.....................................................................++++
-writing new private key to '/tmp/dcnm.key'
------
-
-root@dcnm-dc1:~# openssl pkcs12 -export \
->   -in dcnm.crt \
->   -inkey /tmp/dcnm.key \
->   -certfile intermediate-ca.crt \
->   -name "dcnm" \
->   -out /tmp/dcnm.p12 -passout pass:keystorepass
-(no output — command completes silently)
-
-root@dcnm-dc1:~# keytool -importkeystore \
->   -srckeystore /tmp/dcnm.p12 -srcstoretype pkcs12 -srcstorepass keystorepass \
->   -destkeystore "/usr/local/cisco/dcm/dcnm/conf/.dcnmkeystore" -deststoretype jks \
->   -deststorepass <keystore-password> -alias dcnm -noprompt
-Importing keystore /tmp/dcnm.p12 to /usr/local/cisco/dcm/dcnm/conf/.dcnmkeystore...
-The srcKeystore /tmp/dcnm.p12 is imported successfully.
-
-root@dcnm-dc1:~# /usr/local/cisco/dcm/dcnm/sbin/dcnm-server restart
-Stopping DCNM...
-DCNM stopped successfully
-Starting DCNM...
-DCNM started successfully
-
-root@dcnm-dc1:~# openssl s_client -connect dcnm-dc1.corp.example.com:443 \
->   -servername dcnm-dc1.corp.example.com </dev/null 2>/dev/null \
->   | openssl x509 -noout -subject -issuer -enddate
-subject=CN = dcnm-dc1.corp.example.com, O = Corp, C = AU
-issuer=C = AU, O = Corp, CN = Corp Intermediate CA
-notAfter=Dec 15 09:47:32 2026 GMT
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `unable to load certificate` | Verify the dcnm.crt file path is correct and the certificate was successfully returned from the CA before running the pkcs12 command. |
-    | `Keystore was tampered with, or password was incorrect` | Ensure the deststorepass value matches the actual DCNM keystore password and that the keystore file has not been corrupted. |
-    | `Connection refused` | Wait 30-60 seconds after the restart command completes for DCNM to fully initialize before running the verification command. |
 Make the backup with Cisco's `appmgr backup` first. Then encrypt the finished file:
 
 ```bash

@@ -485,45 +485,29 @@ Successfully installed PyU4V-9.2.1.0
     | `ModuleNotFoundError: No module named 'PyU4V'` | Install PyU4V in the correct Python environment using `pip3 install PyU4V` or ensure the virtual environment is activated before running the script. |
 ## Certificate Management
 
-Unisphere uses TLS certificates for HTTPS. Replacing the default self-signed certificate with a CA-signed certificate is required for production environments.
+**Don't use the old certificate example.** It saved an unencrypted private key in `/tmp`.
 
-```bash
-# Generate a CSR from the Unisphere host (Linux vApp)
-openssl req -new -newkey rsa:4096 -nodes \
-  -keyout /tmp/unisphere.key \
-  -out /tmp/unisphere.csr \
-  -subj "/C=GB/O=Example Corp/CN=unisphere.corp.example.com"
+1. Use Dell's guide for your **exact version**. If it can create the key and request
+   itself, use that so the key doesn't need to be copied.
+2. If you have to create the key elsewhere, use your security team's approved tool. Keep the
+   key in a **protected place that only approved people can open**. Don't put it in `/tmp`,
+   email, chat or a ticket.
+3. **Don't put key or keystore passwords in commands, scripts or logs.**
+4. Check that the key and certificate match. Check every name people and tools use to
+   connect, the whole certificate chain and the dates. **Don't turn off certificate
+   checks.**
+5. Back up the current setup safely, **including its key**. Plan how to undo the change if
+   the new certificate doesn't work. Find out which monitoring, backup and recovery tools
+   connect.
+6. Get approval for a maintenance window, because the service may need to restart. Keep
+   another way to sign in, and follow the product's steps.
+7. Afterwards, check the certificate and every tool that connects. Remove any extra copies
+   of the key safely, using your security team's rules.
 
-# Submit CSR to internal CA; receive signed certificate (unisphere.crt)
+If you used the old example with a real key or password, **tell your security team**. They
+can decide whether to replace the certificate and key, and how to do it without stopping
+other tools.
 
-# Import certificate into Unisphere:
-# Unisphere → Settings → Security → Certificates → Import Certificate
-# Upload: unisphere.crt (signed cert) + unisphere.key (private key)
-# Unisphere service restarts automatically after import
-```
-
-
-```text title="Expected output"
-Generating a 4096 bit RSA private key
-.....................................................................++
-.....................................................................++
-writing new certificate request to /tmp/unisphere.csr
------BEGIN CERTIFICATE REQUEST-----
-MIIEnjCCAoUCAQAwXjELMAkGA1UEBhMCR0IxFjAUBgNVBAoTDUV4YW1wbGUgQ29y
-cDElMCMGA1UEAxMcdW5pc3BoZXJlLmNvcnAuZXhhbXBsZS5jb20wggIiMA0GCSqG
-...
------END CERTIFICATE REQUEST-----
-
-Certificate request successfully created at /tmp/unisphere.csr
-Private key successfully created at /tmp/unisphere.key
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `unable to load Private Key` | Verify the private key file exists at `/tmp/unisphere.key` and has read permissions (chmod 600 /tmp/unisphere.key). |
-    | `error on line 1 of /tmp/unisphere.csr` | Ensure the CSR file was generated successfully and is not corrupted; regenerate if necessary using the same openssl command. |
-    | `[Unisphere UI] Certificate import failed: Key and certificate do not match` | Confirm that the unisphere.crt and unisphere.key files were generated as a matched pair from the same CSR. |
 | Certificate | Renewal Trigger | Notes |
 |---|---|---|
 | Unisphere HTTPS certificate | 30 days before expiry | Monitor expiry with `openssl s_client` or a cert monitoring tool |
