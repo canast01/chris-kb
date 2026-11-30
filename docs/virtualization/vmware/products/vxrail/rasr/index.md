@@ -106,17 +106,17 @@ Before starting RASR:
   - Navigate to: `dell.com/support` → Product → VxRail → Drivers & Downloads → RASR ISO
 - Write the ISO to a USB drive (≥16 GB, USB 3.0 recommended):
 
-  !!! danger "This erases the whole target disk"
-      Choosing the wrong disk can **wipe the computer**. Check disk names, sizes and serial
-      numbers before and after you plug in the USB drive. Make sure it's the right drive, not
-      mounted, and has no data you need. Have a second person check it. **If you're not sure,
-      stop.** Never guess what to put in place of `/dev/sdX`. Device names can change, so check
-      again just before you run the command.
+    !!! danger "This erases the whole target disk"
+        Choosing the wrong disk can **wipe the computer**. Check disk names, sizes and serial
+        numbers before and after you plug in the USB drive. Make sure it's the right drive, not
+        mounted, and has no data you need. Have a second person check it. **If you're not sure,
+        stop.** Never guess what to put in place of `/dev/sdX`. Device names can change, so check
+        again just before you run the command.
 
-  ```bash
-  # Linux/macOS workstation
-  sudo dd if=VxRail_RASR_<version>.iso of=/dev/sdX bs=4M status=progress oflag=sync
-  ```
+    ```bash
+    # Linux/macOS workstation
+    sudo dd if=VxRail_RASR_<version>.iso of=/dev/sdX bs=4M status=progress oflag=sync
+    ```
 - Alternatively, mount the ISO as virtual media via iDRAC:
   - iDRAC UI → Configuration → Virtual Media → Connect Virtual Media → attach ISO file.
 

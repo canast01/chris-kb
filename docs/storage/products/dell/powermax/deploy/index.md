@@ -596,14 +596,14 @@ size=2.0T features='1 queue_if_no_path' hwhandler='1 alua' wp=rw
 4. From Unisphere, navigate to **Storage > Masking Views** and confirm the host's initiator WWNs appear as logged-in under the masking view.
 5. Check the disk without writing to it:
 
-   !!! danger "Don't write to a disk to test it"
-       `dd` can overwrite live data, including the partition table and file system. Don't
-       use the old write test.
+    !!! danger "Don't write to a disk to test it"
+        `dd` can overwrite live data, including the partition table and file system. Don't
+        use the old write test.
 
-   Match the disk's **WWN and size** with the array. Check that **every expected path**
-   works, then check the host and array logs. Only test performance on an approved test
-   volume **with no data you need**. If the old test was run, **stop using that disk**,
-   don't repair or format it, and contact its owner and Support.
+    Match the disk's **WWN and size** with the array. Check that **every expected path**
+    works, then check the host and array logs. Only test performance on an approved test
+    volume **with no data you need**. If the old test was run, **stop using that disk**,
+    don't repair or format it, and contact its owner and Support.
 
 6. Verify no I/O errors in `/var/log/messages` and no SCSI sense codes reported against the PowerMax in Unisphere alerts.
 

@@ -340,14 +340,14 @@ size=2.0T features='0' hwhandler='1 alua' wp=rw
     | `mpatha (dm-0) status: faulty` | **Don't remove the map or rebuild it.** It may be in use. Match the disk's WWN, check every path and save the logs. Contact Pure Support. |
 3. Check the disk without writing to it:
 
-   !!! danger "Don't write to a disk to test it"
-       `dd` can overwrite live data, including the partition table and file system. Don't
-       use the old write test.
+    !!! danger "Don't write to a disk to test it"
+        `dd` can overwrite live data, including the partition table and file system. Don't
+        use the old write test.
 
-   Match the disk's **WWN and size** with the array. Check that **every expected path**
-   works, then check the host and array logs. Only test performance on an approved test
-   volume **with no data you need**. If the old test was run, **stop using that disk**,
-   don't repair or format it, and contact its owner and Support.
+    Match the disk's **WWN and size** with the array. Check that **every expected path**
+    works, then check the host and array logs. Only test performance on an approved test
+    volume **with no data you need**. If the old test was run, **stop using that disk**,
+    don't repair or format it, and contact its owner and Support.
 
 4. Check no errors in `/var/log/messages` or the multipath log.
 5. Verify the protection group snapshot schedule is running: navigate to **Storage > Snapshots** and confirm hourly snapshots are being created.

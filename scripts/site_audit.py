@@ -1712,6 +1712,13 @@ if _compiled73:
                 if _rx.search(_line):
                     warn(issues, f'{_rel}:{_n}: {_r["wrong"]} -> {_r["right"]}')
 
+# Found 2026-11-30: an unclosed kb-summary div turned off Markdown for a whole page
+# (its headings, warnings and tables showed as plain text). A line rule can't see this.
+for _p in all_md():
+    _m = re.search(r'<div class="kb-summary">(.*?)(?=\n#|\Z)', open(_p, encoding='utf-8').read(), re.S)
+    if _m and '</div>' not in _m.group(1):
+        warn(issues, f'{os.path.relpath(_p, DOCS)}: kb-summary box is never closed before the next heading -> add </div>')
+
 
 # ── Check 72: stale public TLS certificate lifetime ──────────────────────────
 # Found 2026-11-25: pages stated the 397/398-day public TLS maximum as current.
