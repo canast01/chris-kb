@@ -329,7 +329,7 @@ No snapshots found.
     |---|---|
     | `Could not find the file /vmfs/volumes/<ds>/<vm>/<vm>.vmdk` | Replace `<ds>` and `<vm>` placeholders with actual datastore and VM folder names, or verify the VM exists with `vim-cmd vmsvc/getallvms`. |
     | `The specified datastore is not mounted or does not exist` | Verify the datastore label with `esxcli storage vmfs extent list` before running unmount or resignature operations. |
-    | `Cannot open the disk '/vmfs/volumes/<ds>/<vm>/<vm>.vmdk' : The file is in use` | Power off the VM or ensure no snapshots are being created before attempting vmkfstools operations on the VMDK. |
+    | `Cannot open the disk '/vmfs/volumes/<ds>/<vm>/<vm>.vmdk' : The file is in use` | **Stop.** Find out which VM, host, backup or snapshot task is using the disk. Don't power off a VM or remove a lock just to clear the error. Check with the VM's owner, then use Broadcom's steps for the task. |
 ## SAN Connectivity (iSCSI / FC)
 
 ```bash

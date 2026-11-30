@@ -2,32 +2,36 @@
 tags:
   - srm
   - vmware
-description: "Version history and release notes for VMware SRM."
+description: "Live Site Recovery (formerly SRM) 9.0 release dates and builds, from the Broadcom guide."
 ---
 # VMware SRM — Release Notes
 
-*Applies to: VMware vSphere 7.x / 8.x*
+*Applies to: VMware Live Site Recovery 9.0 (formerly SRM). Check the guide for your version.*
 
 <div class="kb-summary">
-Version history and release notes for VMware SRM.
+Live Site Recovery (formerly SRM) 9.0 release dates and builds, from the Broadcom guide.
 </div>
 
 ![Release Notes](../../../../assets/srm-release-notes.svg)
 
 ## Version History
 
-!!! warning "Unverified version history"
-    This table has not yet been checked against the vendor's official release
-    notes. Treat the versions, dates and summaries below as unconfirmed until
-    they are verified.
+These dates and builds are from Broadcom's 9.0 guide. **Newer releases may be out**, and 9.1 is in
+the [Protection and Recovery guide](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1.html).
+This list doesn't tell you which version to use.
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 9.0 | 2024-Q2 | SRM 9.0 — vSphere 8 native, REST-only management | Not yet verified |
-| 8.8 | 2023-Q4 | SRM 8.8 — vSAN stretched cluster DR improvements | Not yet verified |
-| 8.7 | 2023-Q1 | SRM 8.7 — policy-based protection groups | Not yet verified |
-| 8.6 | 2022-Q3 | SRM 8.6 — vSphere Replication 8.6 alignment | Not yet verified |
-| 8.5 | 2022-Q1 | SRM 8.5 — NFS array-based replication expansion | Not yet verified |
+| Version | Released | Build | Summary |
+|---|---|---|---|
+| [9.0.2.4](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/live-recovery/live-recovery/live-site-recovery/vmware-live-site-recovery-installation-and-configuration.pdf) | 20 April 2026 | 25343257 | Updated digital license file. See KB 437266 |
+| [9.0.2.3](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/live-recovery/live-recovery/live-site-recovery/vmware-live-site-recovery-installation-and-configuration.pdf) | 28 November 2025 | 25068549 | Security and bug fixes, plus Photon OS updates |
+| [9.0.2.2](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/live-recovery/live-recovery/live-site-recovery/vmware-live-site-recovery-installation-and-configuration.pdf) | 19 March 2025 | 24639343 | Security and bug fixes, plus Photon OS updates |
+| [9.0.2.1](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/live-recovery/live-recovery/live-site-recovery/vmware-live-site-recovery-installation-and-configuration.pdf) | 4 December 2024 | 24401766 | See the guide |
+| [9.0.2](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/live-recovery/live-recovery/live-site-recovery/vmware-live-site-recovery-installation-and-configuration.pdf) | 8 August 2024 | 24170540 | See the guide |
+| [9.0.1](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/live-recovery/live-recovery/live-site-recovery/vmware-live-site-recovery-installation-and-configuration.pdf) | 25 June 2024 | 24035875 | See the guide |
+| [9.0](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/live-recovery/live-recovery/live-site-recovery/vmware-live-site-recovery-installation-and-configuration.pdf) | 19 March 2024 | 23464738 | See the guide |
+
+If your vCenters use Enhanced Linked Mode, the vCenters at the two sites must be **direct
+replication partners**, or the upgrade might fail. Follow the [upgrade steps](operations/install-upgrade.md).
 
 ## Key Terminology
 

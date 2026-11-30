@@ -26,7 +26,18 @@ rsync -a ${LINK_DEST[@]+"${LINK_DEST[@]}"} \
   --exclude "*.pyc" \
   --exclude ".DS_Store" \
   --exclude "/.git/sg-inflight-*" \
+  --exclude "/.git/objects/pack/" \
   "$ROOT_DIR/" "$DEST/"
+
+# Git updates the dates on its pack files, so --link-dest would copy the whole
+# 1.8 GB pack on every commit. Clone the packs instead: APFS clones share disk
+# space. cp -c makes a normal copy if it can't clone a file. Packs are copied after
+# rsync, so objects that move from loose files into a pack are still included.
+if [ -d "$ROOT_DIR/.git/objects/pack" ]; then
+  mkdir -p "$DEST/.git/objects/pack"
+  find "$ROOT_DIR/.git/objects/pack" -maxdepth 1 -type f ! -name 'tmp_*' \
+    -exec cp -cp {} "$DEST/.git/objects/pack/" \;
+fi
 
 cat > "$DEST/backup-info.txt" <<INFO
 Backup created: $READABLE_TIME

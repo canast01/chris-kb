@@ -257,9 +257,9 @@ Check: NSX Manager → **System** → **Fabric** — both sites' transport nodes
 
 ## 8. Run an SRM Test Recovery to Validate RPO Is Met
 
-After resolving the lag, validate with a non-disruptive test: SRM → **Recovery Plans** → select the plan → **Test**.
-
-SRM powers on DR replicas in an isolated bubble network — no production traffic is affected.
+First, check the latest replica time for **every** affected VM. Don't start a test just to
+clear an RPO alarm. If a test is approved, follow the [safe test steps](../../products/srm/operations/procedures.md#safe-recovery-test).
+**Custom steps can change production**, even when the test VMs are on an isolated network.
 
 Look for: all VMs powering on, RPO status **Met**, and application connectivity confirmed inside the bubble.
 
@@ -299,8 +299,8 @@ After validation run **Cleanup Test** immediately — leaving test replicas runn
 | Changed block tracking | The vSphere mechanism that records which disk sectors have been written since the last replication sync; allows vSR to send only the delta rather than the full disk each cycle |
 | Sync interval | The configured frequency at which vSphere Replication performs a changed-block transfer; must be equal to or shorter than the VM's RPO target |
 | Replication lag | The time gap between the last completed sync and the current time; exceeds RPO when bandwidth, change rate, or appliance health prevents syncs from completing on schedule |
-| Test recovery | An SRM operation that powers on DR replicas in an isolated bubble network without impacting production; used to validate that recovery plans and RPO are working correctly |
-| Bubble network | The isolated network created by SRM during a test recovery; DR replicas communicate only within this network so production traffic is unaffected |
+| Test recovery | A check of a recovery plan that leaves the protected VMs running. **Its custom steps can still change production**, and it doesn't prove that the RPO is being met |
+| Bubble network | The isolated network created by SRM during a test recovery; check that it can't reach production. **It doesn't stop custom steps from changing live systems** |
 | Failback | The process of replicating VMs back from the DR site to the production site after a failover; requires re-enabling vSphere Replication in the reverse direction |
 | Reprotect | The SRM operation that reverses the replication direction after a failover — makes the DR site the new source and the original production site the new DR target |
 

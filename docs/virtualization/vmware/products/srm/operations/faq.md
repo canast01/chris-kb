@@ -3,56 +3,114 @@ tags:
   - srm
   - faq
   - operations
-description: "Common questions about VMware Site Recovery Manager operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations..."
+description: "Answers to common Site Recovery Manager (SRM) questions about tests, upgrades, backups and recovery."
 ---
 # VMware Site Recovery Manager — Frequently Asked Questions
 
-*Applies to: VMware vSphere 7.x / 8.x*
-
 <div class="kb-summary">
-Common questions about VMware Site Recovery Manager operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Answers to common Site Recovery Manager (SRM) questions about tests, upgrades, backups and recovery.
+
+*Applies to: VMware Live Site Recovery 9.0 (formerly SRM). Check the guide for your version.*
 </div>
-![VMware Site Recovery Manager — Frequently Asked Questions](../../../../../assets/virtualization-vmware-srm-operations-faq.svg)
+
+```d2
+direction: down
+
+s1: "Find your question" {shape: rectangle}
+s2: "Check your exact version" {shape: rectangle}
+s3: "Follow the linked steps" {shape: rectangle}
+s4: "Get approval before a change" {shape: rectangle}
+
+s1 -> s2
+s2 -> s3
+s3 -> s4
+```
+
+Product details come from Broadcom's [Live Site Recovery 9.0 guide](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/live-recovery/live-recovery/live-site-recovery/vmware-live-site-recovery-installation-and-configuration.pdf) unless another guide is linked. For
+step-by-step tasks, see [Procedures](procedures.md).
 
 ## General
 
-**Q: What SRM version is recommended?**
-A: SRM 8.8.x is the current recommendation. Check: SRM UI → Help → About. SRM version must be compatible with the paired vCenter versions. Check the VMware Product Interoperability Matrix.
+**Q: Which SRM version should I use?**
 
-**Q: How do I check the current VMware Site Recovery Manager version?**
-A: `SRM UI → Help → About`
+A: Choose a supported version that works with your vCenter, ESXi and replication versions.
+Check the [Interoperability Matrix](https://interopmatrix.vmware.com/Interoperability).
+Don't rely on a version listed on an old page.
+
+**Q: Is SRM the same as Live Site Recovery?**
+
+A: Live Site Recovery is the newer name for SRM. The 9.0 guide uses both names. In 9.1, the
+information is in the Protection and Recovery guide.
 
 ## Configuration
 
-**Q: What are the protection group types and when to use each?**
-A: Two types: vSphere Replication (RPO: 5 minutes to 24 hours, no shared storage needed) and Array-Based Replication (RPO depends on array, requires supported storage array). Use array-based for zero or near-zero RPO; vSphere Replication for cost-effective DR.
+**Q: What's the difference between the replication types?**
 
-**Q: How do I enable IP customisation rules for network reconfiguration during failover?**
-A: In SRM, go to Recovery Plans → select plan → IP Customization Rules. Map source-site IP ranges to recovery-site ranges. SRM applies these rules automatically during failover to update guest IP addresses using VMware Tools.
+A: vSphere Replication copies individual VMs and doesn't need a storage adapter (SRA).
+Array-based replication is done by the storage array and needs an SRA. The least data you
+could lose depends on the product, version and setup, so **don't promise zero data loss**.
+
+**Q: Can I use array-based replication with vSAN?**
+
+A: No. The 9.0 guide says vSAN can be used with vSphere Replication, but not array-based
+replication.
+
+**Q: What do encrypted VMs need?**
+
+A: Their keys must be available at the recovery site, or they won't power on. Check the
+[encryption requirements](../security/encryption.md#encrypted-vms) before you need them.
 
 ## Operations
 
-**Q: How do I upgrade SRM without breaking existing protection groups?**
-A: Upgrade the recovery site SRM first, then the protected site. Protection groups and recovery plans persist through upgrades. After upgrade, verify all protection groups show 'OK' status in SRM UI.
+**Q: What order should I upgrade in?**
 
-**Q: What is the correct procedure to add a new VM to an SRM protection group?**
-A: In SRM → Protection Groups → select group → VMs → Add VMs. Select the VM. SRM begins replication (vSphere Replication) or verifies array replication is active. Run a test failover after adding the VM to validate.
+A: It depends on your versions. Generally, upgrade vSphere Replication, SRM and the SRA
+before vCenter at each site. vCenter must **already be on a supported version** before you
+upgrade SRM. If you upgrade one site at a time, start with the protected site. If each site
+protects the other, start with the most critical one. Always [back up the
+database](backup-restore.md#back-up-the-database) and follow the [upgrade
+steps](install-upgrade.md).
+
+**Q: Can a test change production?**
+
+A: **Yes. Tests can run custom steps**, even when the test VMs are isolated. A step can
+also be missing from the list and still run. Always follow the [safe test
+steps](procedures.md#safe-recovery-test).
+
+**Q: How often should I test a recovery plan?**
+
+A: Agree this with the app owners, and follow your company's rules. Think about another
+test after important changes. Get approval each time, and don't run a real migration just
+to practice unless the business has approved it.
 
 ## Troubleshooting
 
-**Q: SRM shows 'RPO Violation' for a protected VM. What does it mean?**
-A: Replication has fallen behind the configured RPO target. For vSphere Replication: check network bandwidth between sites. For array-based: check array replication status. Resolve the underlying replication issue before the next planned or test failover.
+**Q: A recovery failed. Should I run it again?**
 
-**Q: SRM test failover is taking longer than expected — where do I start?**
-A: Review recovery plan step timing in the SRM recovery history. Long times are usually due to: VM power-on ordering, IP customisation scripts, or storage snapshot presentation. Optimise recovery plan step sequencing.
+A: **Not yet.** Check which VM copies are running at both sites, then contact your incident
+lead and Broadcom Support. Use the [escalation steps](../troubleshooting/escalation.md).
+
+**Q: Should I delete a placeholder or leftover disk to clear an error?**
+
+A: **No.** A leftover disk could be the only good copy of a VM. The guide only says to
+remove a leftover placeholder after its protection group **and** recovery plan have both
+been deleted. See [known issues](../troubleshooting/known-issues.md).
 
 ## Backup and Recovery
 
-**Q: How often should I test SRM recovery plans?**
-A: Test failover quarterly minimum. Follow the [safe test steps](procedures.md#safe-recovery-test), because **custom steps can change production during a test**. Document test results and resolve any errors before the next test. Full planned failover test annually.
+**Q: Is a snapshot or vCenter backup enough to protect SRM?**
 
-**Q: What is the difference between Test Failover, Planned Failover, and Disaster Recovery failover in SRM?**
-A: Test: leaves the protected VMs running, but **custom steps can still change production**. Planned Failover: orderly migration to recovery site (both sites available). Disaster Recovery: emergency failover when protected site is unavailable. Only DR failover is one-way without automatic failback.
+A: **No.** Back up the SRM database at each site. Broadcom says that without a database
+backup, a failed upgrade loses all SRM data. A configuration export doesn't replace it.
+
+**Q: Can I go back after a disaster recovery?**
+
+A: Often, if the original site is working and the recovery finishes without errors. You
+need a planned migration **before** reprotect. Then use another planned migration to move
+back, and reprotect again. Follow [how failback
+works](../architecture/how-it-works.md#reprotect-and-failback).
+
+---
 
 ## See Also
 

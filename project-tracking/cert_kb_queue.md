@@ -7464,7 +7464,22 @@ Batches of ~5 sections per run (user decision); audit 100% before each commit.
     on vxrail pages, VMware.PowerCLI installs elsewhere, SRM commands in
     vsphere-replication, whether Get-ErrorReport runs its script, and checks against the
     9.1.2 release notes.
-- [ ] virtualization/vmware/products/srm
+- [x] virtualization/vmware/products/srm
+  - B1 (2026-11-30): read all 27 pages and replaced the unsafe content, using Broadcom's
+    Live Site Recovery 9.0 guide (the parts used, release notes to 9.0.2.4) and the
+    Protection and Recovery 9.1 pages. Shipped in three parts (f06f54c2b6, 188442561e and
+    this commit). Worst problems: commands that could start real recoveries, deleting a
+    leftover disk and retrying reprotect, "no separate DB backup procedure" (Broadcom:
+    a failed upgrade without one loses all SRM data), vCenter-first upgrades, message
+    steps as notifications (they pause the plan), tests described as harmless (custom
+    steps can change production, and can be hidden but still run), no warning that a plan
+    can show Ready despite reprotect errors, unchecked certificates, Windows content, and
+    unsourced ports, roles, NSX claims, support details and SRA versions. Added a tested
+    certificate expiry check (real site, bad name; not run on an appliance) and 7 sourced
+    release builds. Also fixed 46 "delete the existing account" rows, 13 "repeat what
+    failed" lines and 5 unsafe disk rows site-wide. **Nothing was run on real systems.**
+    Follow-up: the rest of the srm-replication-lag scenario (curl -k, invented REST), 9.1
+    menu names, and a tested read-only status script.
 - [ ] virtualization/vmware/products/tanzu
 - [ ] virtualization/vmware/topics
 - [ ] virtualization/vmware/products/vmware-cloud-foundation

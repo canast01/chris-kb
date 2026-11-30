@@ -3,14 +3,14 @@ tags:
   - architecture
   - srm
   - vmware
-description: "VMware Site Recovery Manager automates DR failover and failback by orchestrating protection groups, recovery plans, and vSphere Replication or SAN-based..."
+description: "How Site Recovery Manager (SRM) works, what it connects to, and how to design it for both sites."
 ---
 # Site Recovery Manager — Architecture
 
 <div class="kb-summary">
-VMware Site Recovery Manager automates DR failover and failback by orchestrating protection groups, recovery plans, and vSphere Replication or SAN-based replication.
+How Site Recovery Manager (SRM) works, what it connects to, and how to design it for both sites.
 
-*Applies to: SRM 8.x*
+*Applies to: VMware Live Site Recovery 9.0 (formerly SRM). Check the guide for your version.*
 </div>
 
 ![Site Recovery Manager Architecture](../../../../../assets/srm-architecture-overview.svg)

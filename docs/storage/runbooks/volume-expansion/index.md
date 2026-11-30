@@ -169,7 +169,7 @@ nvme0n1  259:0  0    2T  0 disk
     | Error | Fix |
     |---|---|
     | `Error: Could not stat device /dev/<device> - No such file or block device.` | Replace `<device>` with the actual device name (e.g., `sda`, `nvme0n1`) shown in lsblk output. |
-    | `Error: Partition /dev/<device><part_number> is mounted.` | Unmount the partition with `umount /dev/<device><part_number>` before resizing, or use `resize2fs` after parted if the filesystem supports online resizing. |
+    | `Error: Partition /dev/<device><part_number> is mounted.` | **Stop.** Check its size, WWN or serial number, mounts, LVM and multipath, and ask its owner. Make sure you have a tested backup. Check that the file system and tools support resizing **while it's mounted**. If not, get approved downtime before you unmount anything. Don't use `resize2fs` on XFS. |
     | `Error: Could not refresh the device entry /dev/<device>: Device or resource busy` | Ensure no processes are accessing the device and try `partprobe` again, or reboot the system if the device is the root filesystem. |
 **Windows:**
 ```powershell

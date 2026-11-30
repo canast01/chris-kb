@@ -1199,7 +1199,7 @@ Filesystem           Size  Used Avail Use% Mounted on
     | Error | Fix |
     |---|---|
     | `Device /dev/sdb not found` | Verify the disk is attached with `lsblk` and use the correct device name (e.g., `/dev/nvme0n1` for NVMe drives). |
-    | `Physical volume "/dev/sdb" already exists with uuid <uuid>` | The disk is already initialized as a PV; skip `pvcreate` or use `pvremove /dev/sdb` first if repurposing. |
+    | `Physical volume "/dev/sdb" already exists with uuid <uuid>` | **Stop.** The disk is already set up for LVM and could hold live data. Check its size, WWN or serial number, mounts, LVM and multipath, and ask its owner. Don't run `pvcreate` or `pvremove` until you know it's the right disk and its data can be lost. |
     | `Filesystem has unsupported feature: metadata_csum_seed` | Use `resize2fs -f` to force resize on ext4, or ensure the kernel supports the filesystem version. |
 XFS filesystems can only grow, not shrink. `resize2fs` works online for ext4 on kernels 3.8+.
 

@@ -386,7 +386,7 @@ Filesystem     Type     Size  Used Avail Use% Mounted on
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `mkfs.xfs: /dev/mapper/wsql01_mssql_data_01 appears to contain an existing filesystem` | Add the `-f` flag to force overwrite: `mkfs.xfs -f -L mssql_data_01 /dev/mapper/wsql01_mssql_data_01` |
+    | `mkfs.xfs: /dev/mapper/wsql01_mssql_data_01 appears to contain an existing filesystem` | **Stop. Don't use `-f`.** It can overwrite a file system that holds live data. Check its size, WWN or serial number, mounts, LVM and multipath, and ask its owner. Only go on if the owner confirms that all its data can be lost. |
     | `mount: /mssql/data does not exist` | Create the mount point directory before mounting: `mkdir -p /mssql/data` |
     | `mount: can't find LABEL=mssql_data_01 in /etc/fstab` | Verify the label matches exactly between mkfs and fstab; use `blkid` to confirm the actual label assigned. |
 For multipath devices, use the DM persistent name (`/dev/mapper/{alias}`) in fstab, not the dm-N path.

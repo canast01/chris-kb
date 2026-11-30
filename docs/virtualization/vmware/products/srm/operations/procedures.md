@@ -3,97 +3,69 @@ tags:
   - operations
   - srm
   - vmware
-description: "Site Recovery Manager procedures — planned migration, emergency failover, reprotect, failback, quarterly DR drills, protection groups, recovery plans..."
+description: "How to test, run and reverse Site Recovery Manager (SRM) recovery plans, and make safe changes to protection."
 ---
 # SRM — Procedures
 
 <div class="kb-summary">
-Site Recovery Manager procedures — planned migration, emergency failover, reprotect, failback, quarterly DR drills, protection groups, recovery plans, network/resource mapping updates, SRM upgrade, and VM lifecycle management.
+How to test, run and reverse Site Recovery Manager (SRM) recovery plans, and make safe changes to protection.
 
-*Applies to: SRM 8.x / 9.x*
+*Applies to: VMware Live Site Recovery 9.0 (formerly SRM). Check the guide for your version.*
 </div>
 
-```text
-Procedures ───────────────────────────────────────────┐
-│                                                                                                       │
-│   ┌──────────────────────────────────────────────┐  ┌─────────────────────────────────────────────┐   │
-│   │              Routine Procedures              │  │                DR Procedures                │   │
-│   │          Add new protection source           │  │              Initiate failover              │   │
-│   │           Modify retention policy            │  │               Validate replica              │   │
-│   │          Expire old recover points           │  │              Redirect host I/O              │   │
-│   │             Add storage capacity             │  │         Test failover (non-disrupt)         │   │
-│   │           Service account rotation           │  │            Failback to production           │   │
-│   └──────────────────────────────────────────────┘  └─────────────────────────────────────────────┘   │
-│                                                                                                       │
-│   ┌───────────────────────────────────────────────────────────────────────────────────────────────┐   │
-│   │                              Change Control Requirements for SRM                              │   │
-│   │           All changes to protection policies require change ticket with rollback plan         │   │
-│   │                      Failover tests must be scheduled in maintenance window                   │   │
-│   │              Firmware/software upgrades need 48 h pre-approval and backup snapshot            │   │
-│   │                  Post-change: verify jobs run successfully for 2 backup cycles                │   │
-│   └───────────────────────────────────────────────────────────────────────────────────────────────┘   │
-│                                                                                                       │
-│  Physical Infrastructure:                                                                             │
-│  Two vCenter instances (protected + recovery) · SRA on SRM server · Array replication link            │
-│  Key terms:                                                                                           │
-│                                                                                                       │
-│  SRM           = Site Recovery Manager; VMware product for DR orchestration and testing               │
-│  SRA           = Storage Replication Adapter; plugin linking SRM to specific array replication        │
-│  Protection Group= logical grouping of VMs covered by a single replication consistency group          │
-│  Recovery Plan = automated DR runbook: power-off order, datastore failover, IP customization          │
-│  IP Customization= per-VM network settings applied at recovery site (different subnet/gateway)        │
-│  Planned Migration= graceful workload movement; VMs shutdown at protected, started at recovery        │
-│  Emergency Failover= disaster scenario; VMs powered on from latest available replica                  │
-│  Failback      = after recovery, re-protect VMs and migrate back to production site                   │
-│  Re-protect    = reverses replication direction; DR site becomes new protected site                   │
-│  Recovery Point= specific replication snapshot used for VM recovery; RPO = interval                   │
-│  vCenter Pair  = SRM connection between two vCenter instances enables cross-site orchestration        │
-│  Startup Priority= ordering within recovery plan; lower number = powers on first                      │
-│  Site Pair     = trust relationship between protected and recovery SRM servers                        │
-│                                                                                                       │
-└───────────────────────────────────────────────────────────────────────────────────────────────────────┘
+```d2
+direction: down
+
+s1: "Test or real recovery?" {shape: rectangle}
+s2: "Check VM copies at both sites" {shape: rectangle}
+s3: "Refresh and check every custom step" {shape: rectangle}
+s4: "Get approval" {shape: rectangle}
+s5: "Run the correct task" {shape: rectangle}
+s6: "Check the history report and apps" {shape: rectangle}
+
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
+s5 -> s6
 ```
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+Product details come from Broadcom's [Live Site Recovery 9.0 guide](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/live-recovery/live-recovery/live-site-recovery/vmware-live-site-recovery-installation-and-configuration.pdf), unless another guide is linked. The rest is
+general safety advice. Check the guide for your **exact version**.
+
+!!! danger "Check these before any recovery task"
+    - Find out whether it's a **test or a real recovery**.
+    - Check which VM copies are running at **both sites**.
+    - **Never run a plan you haven't tested.** A run stops replication and changes both
+      sites. Reversing that can take a long time and cause a long outage.
+    - Get the right approval, and agree who can stop the work.
 
 ---
 
 ## Planned Migration
 
-A planned migration gracefully shuts down VMs at the protected site, performs a final replication sync, then powers them on at the recovery site. Both sites must be operational.
+!!! danger "This is a real move, not a test"
+    It tries to shut down the protected VMs and start them at the recovery site. It does a
+    final sync to prevent data loss, but **don't promise zero data loss**.
 
-### Pre-Migration Checklist
+1. Make sure both sites are running, and the plan passed a recent
+   [safe test](#safe-recovery-test).
+2. Check replication, capacity, backups, encryption keys, networks and full inventory
+   mappings. If you'll use vMotion, check its requirements too.
+3. Select the global refresh icon, then check **every custom step**. Custom steps can be
+   missing from the list and **still run**.
+4. Make sure the app owners are ready, and someone can answer prompts. Get final approval.
+5. Select the correct plan, then **Run**. Read the warning before you confirm it, then
+   select **Planned Migration**. Check the plan and sites again before you finish.
+6. Watch **Recovery Steps**. If there's an error, **stop and don't rerun it yet**. Check
+   the VM copies at both sites and follow the
+   [failed step advice](#resolve-a-failed-recovery-plan-step).
+7. Check that the VMs, apps and data are correct. Keep people off the old copies.
 
-![Pre-Migration Checklist](../../../../../assets/srm-proc-pre-migration-checklist.svg)
-
-- [ ] Both sites and SRM servers are reachable and healthy
-- [ ] Replication is healthy with zero or acceptable backlog (RPO at target)
-- [ ] Recovery plan has been tested successfully within the last quarter
-- [ ] Change record approved; maintenance window scheduled
-- [ ] Application owners notified; application shutdown pre-steps completed if required
-- [ ] DNS/load balancer changes prepared (or scripted in recovery plan)
-
-### Planned Migration Procedure
-
-![Planned Migration Procedure](../../../../../assets/srm-proc-planned-migration-procedure.svg)
-
-1. Navigate to **Recovery Plans** > select plan > **Run** > **Planned Migration**.
-2. SRM confirms both sites are connected — if the protected site is unreachable, it refuses to run Planned Migration (use Emergency Failover instead).
-3. SRM executes pre-power-off scripts (if configured).
-4. SRM quiesces and powers off protected-site VMs in reverse boot order (web → app → DB → infra).
-5. A final replication sync is triggered and completed — ensuring zero data loss.
-6. SRM presents replica datastores at the recovery site.
-7. VMs are registered and powered on at the recovery site in the defined boot sequence.
-8. Post-power-on scripts execute (DNS updates, load balancer re-point, etc.).
-9. Validate services, then close the change record.
-
-!!! warning "No Rollback After Planned Migration"
-    Once VMs are powered on at the recovery site, the original protected site is unpowered. To return to the original site, run **Reprotect** followed by a reverse failover.
+**The VMs aren't protected until reprotect succeeds.** To move back, you'll need to
+[reprotect](#reprotect), then do another planned migration.
 
 ---
 
@@ -105,176 +77,128 @@ Follow [Run a Disaster Recovery](#run-a-disaster-recovery-protected-site-down).
 
 ## Reprotect
 
-**Don't start reprotect straight after a disaster recovery.** When the protected site is back, run a planned migration with the same plan. Fix any errors and repeat until it succeeds. Check [Broadcom's requirements](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/reprotecting-virtual-machines-after-a-recovery/preconditions-for-performing-reprotection.html) first. Reprotect reverses the replication direction so the recovery site becomes the new protected site.
+!!! danger "Reprotect can't be undone"
+    It reverses replication, so data at the original site can be **overwritten**. Before
+    you start, confirm which copies have the right data and get approval.
 
-### Reprotect Procedure
+1. Make sure the original site is available, including vCenter, ESXi, SRM and their
+   databases.
+2. Make sure the last recovery finished with **no errors**. After a disaster recovery, do
+   a **planned migration first**. If it has errors, check both sites and get approval
+   before each rerun.
+3. Check the mappings and placeholder datastores at **both sites**. If a vSphere
+   Replication VM's disk was resized after recovery, **stop**, because reprotect will fail.
+4. **If you use vSphere Replication, check whether its type could change.** In 9.0,
+   reprotect automatically switches to enhanced replication if both sites support it. In
+   9.0.1, it doesn't change the type. Check the rules for your version, and the
+   [ports](../../vsphere-replication/architecture/ports.md#enhanced-replication) in **both
+   directions**.
+5. Select the correct plan, then **Reprotect**. Confirm that you understand it can't be
+   undone. Check the plan again before you finish.
+6. **Don't use Force Cleanup** just to clear an error. It **ignores cleanup errors**, so
+   ask Broadcom Support first.
+7. When it's done, open the plan's **History** and export the report. **Check every
+   error.** The plan can show **Ready** even if reprotect had errors, and some VMs might
+   then fail to recover.
+8. Fix the errors, check that replication is healthy, then run an approved
+   [safe test](#safe-recovery-test).
+9. Review every custom step, because it may be wrong for the **new recovery site**.
 
-![Reprotect Procedure](../../../../../assets/srm-proc-reprotect-procedure.svg)
-
-1. Ensure the original protected site infrastructure (storage, network, vCenter) is restored and reachable.
-2. Navigate to **Recovery Plans** > select plan > **Reprotect**.
-3. SRM coordinates with the SRA or vSphere Replication to establish reverse replication:
-   - For SRDF: SRDF pairs are re-established with the original R2 becoming R1.
-   - For vSphere Replication: new replication sessions are created from recovery site back to original site.
-   - For RecoverPoint: replication direction is reversed via the RecoverPoint API.
-4. Initial sync (full or delta) from recovery site back to original site begins.
-5. Monitor sync progress in vSphere Replication or the array management UI.
-6. Once sync completes and RPO is at target, the environment is ready for failback.
-
-!!! note "Reprotect Does Not Move VMs"
-    Reprotect only reverses replication — VMs continue running at the recovery site. The original site datastores now receive replicated writes from the recovery site.
+If the original site can't be restored, reprotect isn't available. Contact Broadcom Support
+before you reinstall or re-pair anything.
 
 ---
 
 ## Failback
 
-Failback returns VMs to the original protected site. Mechanically, it is a planned migration in the reverse direction, using the reprotected recovery plan.
+Failback is a planned migration in the other direction. Reprotect reverses the existing
+protection groups and plans, so **you don't rebuild them by hand**.
 
-### Failback Procedure
-
-![Failback Procedure](../../../../../assets/srm-proc-failback-procedure.svg)
-
-1. Confirm replication from recovery site → original site is healthy and RPO is at target.
-2. Navigate to **Recovery Plans** > select the **reverse/failback recovery plan** (SRM creates this automatically during Reprotect, or you create a new plan in the reverse direction).
-3. Run as **Planned Migration**.
-4. VMs are quiesced at the recovery site, a final sync is performed to the original site, and VMs are powered on at the original site.
-5. After failback, run **Reprotect** again to restore the original replication direction (original site → recovery site).
-6. Validate the environment; close the DR incident record.
-
-### Failback Go/No-Go Criteria
-
-![Failback Go/No-Go Criteria](../../../../../assets/srm-proc-failback-go-no-go-criteria.svg)
-
-| Criteria | Required State |
-|---|---|
-| Original site vCenter reachable | Yes |
-| Original site storage presenting correctly to hosts | Yes |
-| Reverse replication RPO at target | Yes — zero or within tier RPO |
-| Application owner sign-off on recovery-site validation | Yes |
-| Change record approved for failback window | Yes |
+1. Make sure [reprotect](#reprotect) succeeded. Check its **history report**, not just
+   whether the plan says **Ready**.
+2. Check replication, mappings, capacity, networks, keys and custom steps for the new
+   direction.
+3. Run an approved [safe test](#safe-recovery-test), then get approval to move back.
+4. Follow the [planned migration](#planned-migration) steps.
+5. Check the apps and data, then [reprotect](#reprotect) again.
 
 ---
 
 ## SRM Alarms and Monitoring
 
-SRM generates vCenter alarms for key events. Monitor these in the vCenter Alarms view or your external monitoring system.
-
-| Alarm | Trigger | Action |
-|---|---|---|
-| Protection group error | One or more VMs in error state | Check vSphere Replication or SRA; resolve replication issue |
-| Recovery plan cannot be tested | Validation failure (mapping issue, etc.) | Run recovery plan validation; fix errors listed |
-| RPO violation | Replication lag exceeds RPO target | Check WAN bandwidth; check storage performance; resolve blocking errors |
-| SRM server unreachable | SRM service down or certificate issue | Restart SRM service; check certificate expiry |
-| Array manager communication failure | SRA cannot reach array | Check SRA service; verify array credentials and network |
-
-```powershell
-# Check SRM service status on Windows SRM server
-Get-Service -Name vmware-dr
-
-# Restart SRM service if needed
-Restart-Service -Name vmware-dr
-
-# Review SRM logs
-# Default log path: C:\ProgramData\VMware\VMware vCenter Site Recovery Manager\Logs\
-Get-Content "C:\ProgramData\VMware\VMware vCenter Site Recovery Manager\Logs\vmware-dr.log" -Tail 100
-```
+1. Record the exact alarm, when it happened and which site it's from. Check tasks at
+   **both sites**.
+2. Find out whether a recovery, test, cleanup or reprotect is running.
+3. Use the [health checks](health-checks.md) and
+   [common issues](../troubleshooting/common-issues.md).
+4. **Don't restart SRM just to clear an alarm.** That could interrupt a recovery. Ask the
+   incident lead and Broadcom Support first.
 
 ---
 
 ## Quarterly DR Drill Process
 
-| Step | Owner | Timing |
-|---|---|---|
-| Schedule maintenance window | Change Manager | T-4 weeks |
-| Notify application owners | Infra Lead | T-2 weeks |
-| Pre-test validation (run SRM validation wizard) | SRM Admin | T-1 day |
-| Execute test failover | SRM Admin | During window |
-| Application validation | App owners | During window |
-| Record RTO achieved vs. target | SRM Admin | During window |
-| Cleanup test environment | SRM Admin | End of window |
-| Produce test report (RTO, issues, actions) | SRM Admin | T+2 days |
-| Update action items in JIRA/ticketing | Infra Lead | T+5 days |
+Agree how often to run drills with the app owners, using your company's rules.
+
+1. Choose the plan, what success looks like, the app owners and who can stop the drill.
+2. Review **every custom step**, the test network, and whether any VMs will be suspended.
+3. Get approval, then follow **every** [safe test step](#safe-recovery-test).
+4. Have the app owners check their apps and data. Record the timing, but remember that **a
+   real recovery can take longer**.
+5. Make sure cleanup succeeds, then check any systems that the custom steps use.
+6. Give every problem an owner and a due date. Fix the problems, then get approval to test
+   again.
 
 ---
 
 ## Update Network and Resource Mappings
 
-Network and resource mappings must be kept current when protected-site or recovery-site infrastructure changes.
-
-1. In SRM, navigate to **Site Recovery → Configure → Network Mappings**
-2. Click **Edit** on any mapping that requires updating — remap source port groups to the correct recovery-site port groups
-3. Navigate to **Site Recovery → Configure → Resource Mappings**
-4. Update cluster and resource pool assignments to reflect any changes to recovery-site compute infrastructure
-5. Run the SRM recovery plan **Validate** wizard to confirm all mappings resolve correctly and no VMs report mapping errors
-6. Resolve any validation warnings before the next scheduled DR test or production use
+1. Make sure nothing is running at either site. Save the current mappings and get approval.
+2. Check the correct network, folder and resource for **every affected VM**. Don't rely on
+   matching names.
+3. Use the guide for your version. Reprotect needs mappings in **both directions**.
+4. Check [NSX and firewall rules](../architecture/integrations.md#networks-and-nsx) at both
+   sites.
+5. Check the affected VMs, groups and plans for errors, then make a new
+   [configuration export](backup-restore.md#export-the-configuration).
+6. Before you rely on the change, run an approved [safe test](#safe-recovery-test).
 
 ---
 
-## Upgrade SRM Appliance (8.x+)
+## Upgrade SRM Appliance
 
-SRM 8.x ships as an appliance (OVA/VAMI managed). Follow this procedure for patch and minor version upgrades.
-
-1. Download the new SRM OVA or upgrade ISO from the VMware Customer Connect portal — verify the SHA-256 checksum
-2. Log in to the SRM appliance management UI at `https://<srm-appliance-ip>:5480`
-3. Navigate to **Appliance Management → Upgrade**
-4. Provide the path to the downloaded OVA or upgrade package
-5. Click **Run Precheck** — resolve any pre-upgrade warnings (certificate validity, disk space, vCenter connectivity) before proceeding
-6. Click **Upgrade** and monitor progress in the VAMI UI — the SRM services will restart during the upgrade
-7. After the upgrade completes, log back in to vCenter and confirm the SRM site pair reconnects and shows both protected and recovery sites as **Connected**
-8. Run a recovery plan validation to confirm all protection groups and recovery plans are intact post-upgrade
+Follow the [upgrade steps](install-upgrade.md). **Back up the SRM database first**, check
+that the versions work together, and use the right order. A snapshot isn't enough.
 
 ---
 
 ## Create a Protection Group
 
-A protection group is a logical collection of VMs that are replicated and failed over together. This procedure covers creating a vSphere Replication-based protection group.
-
-1. In vCenter, navigate to **Site Recovery → Protection Groups → New Protection Group**.
-2. Enter a name and select the **Site Pair** (protected site → recovery site).
-3. Select **Protection group type: vSphere Replication** (choose "Array Based Replication" if using SRA-managed replication).
-4. Select the VMs to include — only VMs with an active vSphere Replication session are listed. If a VM is not shown, configure replication on the VM first before adding it to the group.
-5. Set the **RPO** target (5 minutes to 24 hours) — this is the maximum acceptable data loss window for the group.
-6. Click **Next**, review the summary, then click **Finish**.
-7. Monitor the protection group status — it should transition to **OK** within one replication cycle.
-8. If any VM shows **Not Configured** or **Error** state, click the VM and review the replication health details to identify the blocking issue.
-
-```powershell
-# PowerCLI — list all protection groups and their status
-$srm = $global:DefaultSrmServers[0]
-$pgs = $srm.ExtensionData.Protection.ListProtectionGroups()
-foreach ($pg in $pgs) {
-    $info = $pg.GetInfo()
-    Write-Host "$($info.Name) — State: $($pg.GetProtectionState())"
-}
-```
+1. Check which VMs need protection, and how much data each app can afford to lose (RPO).
+2. Set up replication and wait for the first copy to finish. The lowest RPO depends on
+   your product and version.
+3. Check the mappings and placeholder datastores at **both sites**.
+4. Create the group using the guide for your version. For arrays, also use the vendor's
+   guide.
+5. Compare **every VM** with your approved list, and fix every error. An empty list
+   **doesn't mean healthy**.
+6. Add the group to the right recovery plan. A group on its own **doesn't recover VMs**.
 
 ---
 
 ## Create a Recovery Plan
 
-A recovery plan is an automated runbook that defines how VMs are brought online at the recovery site. It can span one or more protection groups.
-
-1. In vCenter, navigate to **Site Recovery → Recovery Plans → New Recovery Plan**.
-2. Enter a name and select the **recovery site** (the site where VMs will be powered on during failover).
-3. On the **Protection Groups** page, add one or more protection groups that this plan will recover.
-4. On the **Test Networks** page, assign bubble network port groups for test failover — these are isolated VLANs used only during test mode and must not route to production.
-5. On the **Recovery Settings** page:
-   - Configure **Network Mappings** to map source port groups to recovery-site port groups.
-   - Add **IP Customisation** rules for any VMs that require a different IP address at the recovery site.
-   - Set **Startup Priority** — Priority 1 VMs power on first (infrastructure/database tier); priority 3 last (web/application tier).
-   - Add any custom recovery steps (scripts, manual checkpoints) at the appropriate position in the plan.
-6. Click **Next**, review, then click **Finish**.
-7. Once created, click **Validate** to run the plan validation wizard — resolve all errors and warnings before the plan is used in a test or actual failover.
-
-```powershell
-# PowerCLI — list recovery plans and current state
-$srm = $global:DefaultSrmServers[0]
-$plans = $srm.ExtensionData.Recovery.ListPlans()
-foreach ($plan in $plans) {
-    $info = $plan.GetInfo()
-    Write-Host "$($info.Name) — State: $($info.State)"
-}
-```
+1. Check the sites, protection groups, mappings and app owners.
+2. Create the plan using the guide for your version. Don't use special characters in its
+   name, because they can make IP changes fail.
+3. Start services that others depend on first, such as DNS, sign-in and databases.
+4. Choose a test network that can't reach production. If you use an automatic network,
+   it's isolated **only if there are no site-level mappings**.
+5. Follow the [custom step rules](#add-custom-steps-to-a-recovery-plan), and check each
+   VM's steps too.
+6. Set who can [test and run the plan](../security/access-control.md#assign-roles).
+7. Fix every error, then run an approved [safe test](#safe-recovery-test). **Don't run a
+   plan that hasn't been tested.**
 
 ---
 
@@ -334,88 +258,49 @@ first**, and contact Broadcom Support if anything is unclear. See Broadcom's gui
 
 ## Add a VM to an Existing Protection Group
 
-When a new VM requires DR coverage, add it to an existing vSphere Replication protection group. Replication must be fully configured and in an active replicating state before the VM can join a protection group.
-
-**Step 1 — Configure vSphere Replication on the VM**
-
-1. In vCenter, right-click the VM → **All vSphere Replication Actions → Configure Replication**.
-2. Select the target recovery site vCenter as the replication target.
-3. Select the target datastore at the recovery site for the replica files.
-4. Set the RPO to match or be lower than the protection group's RPO target.
-5. Click **Finish** and wait for the initial full sync to complete — the VM must show **Replicating** status (not **Initial sync**) before proceeding.
-
-**Step 2 — Add VM to the Protection Group**
-
-1. Navigate to **Site Recovery → Protection Groups → [group name]**.
-2. Click **Edit** on the protection group, then select **Add VMs**.
-3. Select the VM from the list of eligible replicated VMs — only VMs with active replication sessions appear.
-4. Click **OK** — SRM validates that replication is active and RPO is within the group's tolerance.
-5. Confirm the protection group status returns to **OK** and the new VM shows no errors in the VM list.
-
-```powershell
-# PowerCLI — check vSphere Replication state for a specific VM
-$vm = Get-VM -Name "web-prod-01"
-$hbr = Get-SpbmReplicationGroup -VM $vm
-$hbr | Select-Object Name, State, Rpo, LatestRpo
-```
+1. Get approval from the VM's owner. Check its network, encryption keys, data loss target
+   (RPO), and everything it depends on.
+2. Set up replication. For vSphere Replication, use its
+   [replication steps](../../vsphere-replication/operations/procedures.md#configure-replication-for-a-vm). For arrays, use the vendor's
+   guide.
+3. Wait for the first copy to finish, then check its time.
+4. Add the VM to the right group using the guide for your version.
+5. Check its mappings, placeholder, startup order and custom steps. If it's already in
+   other plans, **its steps can run in those plans too**.
+6. Make sure the VM and group have no errors, then run an approved
+   [safe test](#safe-recovery-test).
 
 ---
 
 ## Change RPO on a vSphere Replication VM
 
-Adjust the recovery point objective for a VM already enrolled in vSphere Replication. The change is made at the vSphere Replication layer; SRM reflects the updated value automatically.
-
-1. In vCenter, navigate to the VM → **Configure** tab → **vSphere Replication** → **Replication** section.
-2. Click **Edit** (pencil icon) on the active replication session.
-3. On the **Replication Settings** page, adjust the **RPO slider** to the new target value (range: 5 minutes to 24 hours).
-4. Click **Next** through any remaining wizard pages without changing other settings, then click **Finish**.
-5. vSphere Replication applies the new RPO immediately; the replication schedule adjusts to meet the new interval.
-6. In SRM, navigate to **Protection Groups → [group name]** and confirm the VM now reflects the updated RPO value in the VM list.
-7. If the new RPO is tighter than the group's target, verify the VM is achieving it — check the **Latest RPO** column and ensure it is at or below the configured target after the next replication cycle completes.
-
-```powershell
-# PowerCLI — report configured and latest RPO for all replicated VMs
-Connect-VIServer -Server <vCenter-FQDN>
-$vms = Get-VM
-foreach ($vm in $vms) {
-    $hbr = Get-SpbmReplicationGroup -VM $vm -ErrorAction SilentlyContinue
-    if ($hbr) {
-        Write-Host "$($vm.Name) — Configured RPO: $($hbr.Rpo) min — Latest RPO: $($hbr.LatestRpo) min"
-    }
-}
-```
+1. Ask the app owner how much data they can afford to lose. Check the RPO limits for your
+   **exact version and replication type**.
+2. Check the network, storage, and any RPO alarms. A lower RPO can create more work.
+3. Record the current setting, get approval, and change it using the
+   [vSphere Replication](../../vsphere-replication/operations/procedures.md) guide for your version.
+4. Check the time of the latest copy over several RPO periods. **A saved setting doesn't
+   prove the target is being met.**
 
 ---
 
 ## Remove VM from Protection (Decommission)
 
-When a VM is decommissioned or no longer requires DR coverage, remove it cleanly from SRM to avoid orphaned replication jobs and replica files consuming storage at the recovery site.
+!!! danger "Removing replication can delete the replica"
+    It can also delete **seed disks you supplied**. Before you start, make sure a backup
+    can be restored, and get the VM owner's approval.
 
-**Step 1 — Remove from SRM Protection Group**
-
-1. Navigate to **Site Recovery → Protection Groups → [group name]**.
-2. Select the VM in the group's VM list.
-3. Click **Remove from Protection Group** — SRM removes the VM from the group but does not stop the underlying replication session.
-4. Confirm the protection group status returns to **OK** with the remaining VMs intact.
-
-**Step 2 — Stop vSphere Replication on the VM**
-
-1. In vCenter, right-click the VM → **All vSphere Replication Actions → Remove Replication**.
-2. Confirm the removal — this stops the replication session and removes the replica VMDK files at the recovery site datastore.
-
-**Step 3 — Verify No Orphaned Replication Jobs**
-
-1. At the recovery site vCenter, navigate to **vSphere Replication → Incoming Replications**.
-2. Confirm no incoming replication entry exists for the decommissioned VM.
-3. Browse the recovery-site datastore to confirm no orphaned replica VMDK files remain from the removed VM.
-
-```powershell
-# PowerCLI — list all incoming replication sessions at the recovery site
-# Run against the recovery site vCenter
-Connect-VIServer -Server <recovery-vcenter-FQDN>
-$incoming = Get-SpbmReplicationGroup
-$incoming | Where-Object { $_.State -ne "Replicating" } | Select-Object Name, State, LatestRpo
-```
+1. Check that the VM is the right one, and that **no recovery or failback needs its
+   replica**. Check which copies are running at both sites.
+2. Record its protection group, plans, replica location, seed disks and custom steps.
+3. Find out what else uses that storage. With array-based replication, **other VMs may
+   share the same datastore**. Ask the storage team first.
+4. Remove protection using the guide for your version, then check the other VMs.
+5. Only stop replication if the owner has approved it as well. For vSphere Replication,
+   follow the [stop replication steps](../../vsphere-replication/operations/procedures.md#stop-replication). **If Retain replica disks
+   isn't selected, all replica files and seed disks are deleted.**
+6. **Don't delete files by hand** because they look unused. Update the recovery records and
+   make a new configuration export.
 
 ---
 
@@ -467,35 +352,15 @@ See Broadcom's guide to [custom step failures](https://techdocs.broadcom.com/us/
 
 ## Configure SRM Email Notifications
 
-SRM can send email notifications at recovery plan milestones (start, completion, failure). Requires SMTP relay access from the SRM Server.
+The 9.0 guide says SRM email alerts use the **standard vCenter alarms**. Set them up using
+the vCenter guide for your version. Send a safe test alert, and make sure the right people
+get it. **Don't start a recovery to test an email.** Keep another way to contact people in
+case email is down.
 
-### Step 1 — Configure SMTP in SRM
-
-![Step 1 — Configure SMTP in SRM](../../../../../assets/srm-proc-step-1-configure-smtp-in-srm.svg)
-
-SRM → **Site Recovery → Configuration → Email** (this option may be under the SRM Server's VAMI at `https://<srm-ip>:5480` for appliance-based SRM):
-
-- **SMTP server**: FQDN or IP of the mail relay (e.g., `smtp.example.local`)
-- **Port**: 25 (unauthenticated) or 587 (STARTTLS)
-- **From address**: `srm-alerts@example.local`
-- Click **Test** — verify a test email is received
-
-### Step 2 — Add Email Recipients to a Recovery Plan
-
-![Step 2 — Add Email Recipients to a Recovery Plan](../../../../../assets/srm-proc-step-2-add-email-recipients-to-a-recovery-plan.svg)
-
-SRM → **Recovery Plans** → select the plan → **Edit** → navigate to **Notifications**:
-
-1. Click **Add Recipient**
-2. Enter the recipient email (e.g., DR team distribution list: `dr-team@example.local`)
-3. Select notification events: **Plan started** / **Plan completed** / **Plan failed** / **Custom step failed**
-4. Save
-
-### Step 3 — Add an Email Step Inline (Alternative)
-
-![Step 3 — Add an Email Step Inline (Alternative)](../../../../../assets/srm-proc-step-3-add-an-email-step-inline-alternative.svg)
-
-Instead of notifications, add a **Message** step with instructions for operators — this keeps all DR communication as part of the recovery plan audit trail and does not depend on SMTP.
+!!! danger "Don't use Message steps for updates"
+    A Message step **pauses the plan until someone responds**. If nobody knows it's
+    waiting, the **recovery can get stuck**. Only use one when someone needs to make a
+    decision and will be there to respond.
 
 ---
 
@@ -507,6 +372,8 @@ Instead of notifications, add a **Message** step with instructions for operators
 
 ## Verify
 
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier
+- You used the steps for your **exact version**
+- VMs, apps and data are correct at **both sites**, and people can't use the old copies
+- The plan's **history report** has been checked, not just its **Ready** status
+- Every expected VM is protected, and its latest copy is recent enough
+- Custom steps didn't change anything unexpected

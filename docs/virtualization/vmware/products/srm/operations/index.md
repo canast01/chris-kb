@@ -3,21 +3,21 @@ tags:
   - operations
   - srm
   - vmware
-description: "Site Recovery Manager daily operations — protection group management, replication monitoring, test failover, and DR plan maintenance."
+description: "How to check, test, change, upgrade and back up Site Recovery Manager (SRM) safely."
 ---
 # Site Recovery Manager — Operations
 
 <div class="kb-summary">
-Site Recovery Manager daily operations — protection group management, replication monitoring, test failover, and DR plan maintenance.
+How to check, test, change, upgrade and back up Site Recovery Manager (SRM) safely.
 
-*Applies to: SRM 8.x / 9.x*
+*Applies to: VMware Live Site Recovery 9.0 (formerly SRM). Check the guide for your version.*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="cli-reference/">
   <strong>CLI Reference</strong>
-  <span>Commands, syntax, and quick reference.</span>
+  <span>Why there are no recovery plan commands, and what to use instead.</span>
 </a>
 
 <a class="kb-card" href="health-checks/">
@@ -32,7 +32,7 @@ Site Recovery Manager daily operations — protection group management, replicat
 
 <a class="kb-card" href="install-upgrade/">
   <strong>Install & Upgrade</strong>
-  <span>Installation, upgrade, patching, and decommission.</span>
+  <span>Backups, upgrade order and checks at both sites.</span>
 </a>
 
 <a class="kb-card" href="backup-restore/">
@@ -42,7 +42,7 @@ Site Recovery Manager daily operations — protection group management, replicat
 
 <a class="kb-card" href="scripts/">
   <strong>Scripts</strong>
-  <span>Automation scripts and reusable code.</span>
+  <span>How to review a script safely. There are no tested scripts.</span>
 </a>
 
   <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>

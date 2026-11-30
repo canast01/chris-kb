@@ -3,21 +3,21 @@ tags:
   - security
   - srm
   - vmware
-description: "SRM hardening — RBAC configuration, certificate management, vSphere Replication security, and audit logging."
+description: "Who can test or run recoveries, and how to protect SRM accounts, encryption keys and certificates."
 ---
 # Site Recovery Manager — Security
 
 <div class="kb-summary">
-SRM hardening — RBAC configuration, certificate management, vSphere Replication security, and audit logging.
+Who can test or run recoveries, and how to protect SRM accounts, encryption keys and certificates.
 
-*Applies to: SRM 8.x / 9.x*
+*Applies to: VMware Live Site Recovery 9.0 (formerly SRM). Check the guide for your version.*
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="authentication/">
   <strong>Authentication</strong>
-  <span>SSO, LDAP, local accounts, and identity sources.</span>
+  <span>How SRM signs in, and where its credentials are stored.</span>
 </a>
 
 <a class="kb-card" href="access-control/">
@@ -32,7 +32,7 @@ SRM hardening — RBAC configuration, certificate management, vSphere Replicatio
 
 <a class="kb-card" href="hardening/">
   <strong>Hardening</strong>
-  <span>Security baselines and compliance configuration.</span>
+  <span>Updates, protected files, firewall rules and logs.</span>
 </a>
 
 </div>

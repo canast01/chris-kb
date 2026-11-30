@@ -119,6 +119,12 @@ the existing protection setup, so you don't rebuild the groups and plans by hand
 5. To move back, run a **planned migration**, then reprotect again. Get approval for each
    step.
 
+!!! danger "Ready doesn't mean reprotect worked"
+    **Reprotect can't be undone**, and a plan can show **Ready** even if it had errors.
+    Check its **history report** and fix every error, or some VMs might fail to recover.
+    In 9.0, reprotect can also switch VMs to enhanced replication. Check its
+    [ports](ports.md#vsphere-replication-connections) first.
+
 !!! warning "Don't resize a recovered VM's disks before reprotect"
     If a VM uses vSphere Replication, changing its disk size after recovery makes
     **reprotect fail**.

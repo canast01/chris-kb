@@ -3,127 +3,95 @@ tags:
   - architecture
   - srm
   - vmware
-description: "Design Standards reference covering Test Network Design, IP Customization Strategy, Recovery Plan Structure Best Practices, RPO Targets and SRA..."
+description: "What to agree before you build or change a Site Recovery Manager (SRM) setup, and how to prove it works."
 ---
 # SRM — Design Standards
 
 <div class="kb-summary">
-Design Standards reference covering Test Network Design, IP Customization Strategy, Recovery Plan Structure Best Practices, RPO Targets and SRA Capability, Test Frequency Recommendations and 1 more sections.
+What to agree before you build or change a Site Recovery Manager (SRM) setup, and how to prove it works.
 
-*Applies to: SRM 8.x*
+*Applies to: VMware Live Site Recovery 9.0 (formerly SRM). Check the guide for your version.*
 </div>
-![SRM — Design Standards](../../../../../assets/virtualization-vmware-srm-architecture-design-standards.svg)
 
-  Replication Topology + Recovery Plan Structure
+```d2
+direction: down
 
-enabled), 0.5 (no compression)
+s1: "Agree recovery targets with app owners" {shape: rectangle}
+s2: "Choose replication and check versions" {shape: rectangle}
+s3: "Design networks, keys and startup order" {shape: rectangle}
+s4: "Plan who can test and run recoveries" {shape: rectangle}
+s5: "Prove it with an approved safe test" {shape: rectangle}
 
-Example:
-VM daily change rate = 50 GB
-With compression: (50 × 8192) / (86400 × 0.7) = 6.8 Mbps
-```text
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
 ```
 
----
+This is general design advice. Product facts come from Broadcom's [Live Site Recovery 9.0 guide](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/live-recovery/live-recovery/live-site-recovery/vmware-live-site-recovery-installation-and-configuration.pdf). The names and
+targets are examples, **not product limits or guarantees**.
 
-## Test Frequency Recommendations
+## Agree the Recovery Targets
 
-| Activity | Recommended Frequency |
+1. Ask each app owner how much data they can afford to lose (**RPO**) and how long the app
+   can be down (**RTO**).
+2. Check that the product, version, network and storage can meet those targets.
+3. **Never promise zero data loss**, even with synchronous replication. A failure, a paused
+   copy or a wrong choice during recovery can still lose data.
+4. Measure the results. **A test is usually not as hard as a real outage.**
+
+## Choose the Replication
+
+| Question | Why it matters |
 |---|---|
-| Full Recovery Plan test (all VMs) | Quarterly minimum; semi-annually acceptable for stable environments |
-| Partial test (critical VMs only) | Monthly |
-| Protection Group health review | Weekly (automated script or SRM dashboard) |
-| RPO compliance check | Daily (automated alert) |
-| Network mapping validation | Each time infrastructure changes at either site |
-| SRA connectivity check | Weekly |
-| SRM license validity check | Monthly |
+| Is it vSphere Replication or array-based? | vSphere Replication copies VMs. Array-based replication needs a storage adapter (SRA) |
+| Does it use vSAN? | vSAN can't use array-based replication |
+| Are all the versions compatible? | Check SRM, vCenter, ESXi, replication, the array and the SRA **together** |
+| Which VMs share storage? | With array-based replication, VMs on the same datastore may be recovered together |
 
-Regular testing is the only way to confirm recovery plans actually work. Document test results and resolve any failures before the next scheduled test.
+Use the [Interoperability Matrix](https://interopmatrix.vmware.com/Interoperability) and the
+SRA vendor's guide. **Don't rely on minimum SRA versions from old pages.**
+
+## Design Both Sites
+
+- Check [networks, NSX and firewall rules](integrations.md#networks-and-nsx) at both sites.
+  Don't assume that rules follow a VM
+- Keep the connection between the sites private, and **don't use NAT**
+- Use mappings in both directions, and placeholder datastores at **both sites**
+- Check that [encryption keys](../security/encryption.md#encrypted-vms) are available if the
+  protected site is down
+- Plan for DNS, sign-in, time, backups and monitoring. Recovered apps may depend on them
+- Check that the recovery site has enough capacity, even during busy times
+
+## Design Recovery Plans
+
+1. Start the services others depend on first, such as DNS, sign-in and databases.
+2. Use what the app owners know to set startup order and delays. **There's no single delay
+   that suits every app.**
+3. Keep custom steps to a minimum. **A test can run them**, so follow the
+   [custom step rules](../operations/procedures.md#add-custom-steps-to-a-recovery-plan).
+4. Only use a message prompt when someone needs to decide something. It **pauses the plan**
+   until someone responds.
+5. Limit who can [run real recoveries](../security/access-control.md#assign-roles).
+6. Don't use special characters in plan names. They can make IP changes fail.
+
+Clear names help people choose the right plan under pressure. For example, `PG-DB-DC1-DC2`
+could be a protection group and `RP-P1-DB-DC1-DC2` a recovery plan. **Always check the sites
+and VMs too**, because the direction changes after reprotect.
+
+## Prove That It Works
+
+1. Agree how often to test with the app owners, using your company's rules.
+2. Get approval, then follow every
+   [safe test step](../operations/procedures.md#safe-recovery-test).
+3. Record the data age, recovery time, failures, owners and due dates.
+4. Make sure cleanup succeeds, then fix and retest each problem.
+5. Review the design after changes to apps, networks, storage, keys or versions.
+
+A real migration moves production. **Don't use one as a drill** unless the business has
+approved it.
 
 ---
-
-## SRM Design Checklist
-
-### Pre-Implementation
-
-- [ ] vCenter versions at both sites are SRM-compatible (same major version required).
-- [ ] SRM version is compatible with vCenter version (check VMware Compatibility Guide).
-- [ ] Network connectivity between sites meets port requirements.
-- [ ] Recovery site has sufficient compute, memory, and storage for all protected VMs.
-- [ ] Storage replication is configured and healthy at array level before SRM installation.
-- [ ] VR Appliances sized for VM count and change rate.
-- [ ] Recovery site network (VLANs / NSX segments) mirrors protected site topology.
-- [ ] IP customization strategy decided (subnet mapping / per-VM / DHCP).
-- [ ] DNS strategy for IP re-addressing defined.
-- [ ] SRM service account created with minimum required privileges.
-
-### Post-Implementation
-
-- [ ] All Protection Groups show status **OK**.
-- [ ] All protected VMs have placeholder VMs at recovery site.
-- [ ] Network mappings configured for all port groups used by protected VMs.
-- [ ] Folder and resource mappings configured.
-- [ ] Test failover completed for all Recovery Plans.
-- [ ] Test cleanup completed successfully.
-- [ ] Test failover results documented.
-- [ ] RPO compliance monitored and all VMs within target RPO.
-
-## Naming Conventions
-
-| Object | Convention | Example |
-|---|---|---|
-| Protection Group | `PG-<tier>-<site-pair>` | `PG-DB-DC1DC2` |
-| Recovery Plan | `RP-P<priority>-<tier>-<site-pair>` | `RP-P1-DB-DC1DC2` |
-| vSphere Replication group | `VR-<app>-<env>` | `VR-ERP-PROD` |
-| Test network (bubble) | `vPG-SRM-Test-Bubble` | — |
-
-## Priority Tiers
-
-| Priority | Application Class | RPO | RTO |
-|---|---|---|---|
-| P1 | Mission-critical (financial, ERP core) | 0 (SRDF/S) | < 15 min |
-| P2 | Business-critical (standard apps) | ≤ 30 min | < 1 hour |
-| P3 | Non-critical (dev mirror, reporting) | ≤ 4 hours | < 4 hours |
-
-### Protection Group to Recovery Plan Mapping
-
-## Recovery Plan Design
-
-- Power-on sequence is mandatory: infrastructure VMs (DC, DNS) → DB tier → APP tier → WEB tier
-- Each step must include a health check (custom script or vSphere Replication quiescing check)
-- IP customisation rules must be configured for every VM in a non-same-subnet recovery design
-- Boot dependencies: set appropriate per-step delays (e.g., wait 120 seconds after DB server boot before starting APP servers)
-
-## Test Frequency and Documentation
-
-| Test Type | Minimum Frequency | Documentation |
-|---|---|---|
-| Recovery plan test (check custom steps first) | Quarterly | Change record + test report |
-| Live failover drill (maintenance window) | Annually | Post-incident review document |
-| Failback validation after drill | After each live drill | Separate change record |
-
-Test reports must include:
-1. Date, time, and personnel involved
-2. RTO achieved vs. target
-3. Any failed steps and root cause
-4. Outstanding action items with owners and due dates
-
-## SRA Standards
-
-| Storage Platform | SRA | Minimum Version |
-|---|---|---|
-| Dell PowerMax | Dell SRA for PowerMax | v5.0+ |
-| Pure FlashArray | Pure Storage SRA | v3.0+ |
-| NetApp ONTAP | NetApp SRA | v4.0+ |
-| VMware vSphere Replication | Built-in (no SRA needed) | VR 8.x |
-
-Install SRA on both SRM servers (protected and recovery site). Re-scan array managers after SRA update.
-
-## Datastore Mapping Standards
-
-- Every source datastore must have a recovery-site counterpart documented in the SRM datastore mapping
-- Datastore mappings must be validated as part of quarterly test (verify VMs register on correct datastores post-test)
-- Placeholder VMs: SRM creates placeholder VMs on recovery-site datastores; ensure recovery datastores have adequate free space for placeholders plus recovered VMs
 
 ## See also
 

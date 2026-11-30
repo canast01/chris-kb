@@ -3,157 +3,119 @@ tags:
   - operations
   - srm
   - vmware
-description: "Install and Upgrade reference covering vSphere Replication Appliance Deployment, SRA Installation, Site Pairing, Upgrade Order, Post-Install Verification."
+description: "How to prepare for a Site Recovery Manager (SRM) upgrade, choose the right order, and check both sites."
 ---
 # SRM — Install and Upgrade
 
 <div class="kb-summary">
-Install and Upgrade reference covering vSphere Replication Appliance Deployment, SRA Installation, Site Pairing, Upgrade Order, Post-Install Verification.
+How to prepare for a Site Recovery Manager (SRM) upgrade, choose the right order, and check both sites.
 
-*Applies to: SRM 8.x / 9.x*
+*Applies to: VMware Live Site Recovery 9.0 (formerly SRM). Check the guide for your version.*
 </div>
-![SRM — Install and Upgrade](../../../../../assets/virtualization-vmware-srm-operations-install-upgrade.svg)
 
-  SRM Upgrade Sequence (strictly ordered)
+```d2
+direction: down
 
-Pair VRA appliances:
-```text
-vCenter (Protected) → Site Recovery → New Site Pair
-  Remote vCenter: vcenter-recovery.example.local
-  Remote VRA: vra-recovery.example.local
-  Accept certificate thumbprint
+s1: "Check versions and upgrade paths" {shape: rectangle}
+s2: "Check that all plans and groups are healthy" {shape: rectangle}
+s3: "Back up and export" {shape: rectangle}
+s4: "Choose the upgrade order" {shape: rectangle}
+s5: "Upgrade one site at a time" {shape: rectangle}
+s6: "Check both sites before you go on" {shape: rectangle}
+
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
+s5 -> s6
 ```
-
----
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+For a new installation, use the [deploy page](../deploy/index.md). This page covers
+upgrades. It uses Broadcom's [Live Site Recovery 9.0 guide](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/live-recovery/live-recovery/live-site-recovery/vmware-live-site-recovery-installation-and-configuration.pdf), plus general safety advice. Follow the full guide for
+your **exact version** too.
 
----
+!!! danger "Back up each site's SRM database before you upgrade it"
+    Broadcom says that without one, a failed upgrade **loses all SRM data**. A snapshot
+    isn't enough. Use the [backup steps](backup-restore.md#back-up-the-database).
 
-!!! warning "Host enters maintenance mode"
-    ESXi remediation puts hosts into maintenance mode, triggering DRS evacuation. Confirm DRS is Fully Automated and HA admission control is satisfied before starting.
+!!! danger "Check that every version works together"
+    Incompatible SRM and vSphere Replication versions can stop the **vSphere Client**
+    working. Check every step of your plan before you start.
 
-## SRA Installation
+## Check That You're Ready
 
-Storage Replication Adapters (SRAs) are provided by storage array vendors:
+1. Check the supported upgrade paths in the
+   [Interoperability Matrix](https://interopmatrix.vmware.com/Upgrade). Also check that
+   every version will work together **at each step**. vCenter must be on a **supported
+   version** before you upgrade SRM at that site.
+2. Make sure vCenter is running at **both sites**.
+3. Check that every recovery plan is **Ready**, with no cleanups pending. Every protection
+   group and VM must be **OK**, and each group's recovery status must be **Ready**.
+4. Export the configuration, and write down any changed advanced settings. Just before you
+   upgrade a site, back up its SRM database.
+5. Check the [certificates](../security/encryption.md#certificates), storage space, and the
+   storage adapter (SRA) vendor's guide.
+6. Get approval. Agree when you'll stop, how you'll undo the upgrade, and what happens if
+   you need a recovery partway through.
 
-```powershell
-# Example: Pure Storage SRA
-# Download from: support.purestorage.com → Downloads → SRA for SRM
-# Copy installer to SRM Server
+## Choose the Upgrade Order
 
-# Install SRA on BOTH SRM Servers (protected AND recovery):
-Pure_Storage_SRA_<version>.exe /silent
+Broadcom's 9.0 guide gives two options. **If vCenter needs an update to reach a supported
+version, work out the order with the guide or Broadcom Support first.**
 
-# After install, register SRA in SRM:
-# Site Recovery → Storage → Storage Adapters → Configure Adapter
-# Select: Pure Storage FlashArray
-# Credentials: FlashArray management IP + API token
-```
+### Option 1: One Site at a Time
 
----
+Upgrade the **protected site first**, so you can recover at the other site if the upgrade
+goes wrong. If each site protects the other, start with the **most critical site**.
 
-## Site Pairing
+1. Any extra vSphere Replication servers
+2. The vSphere Replication appliance. **Restart SRM afterwards**
+3. SRM
+4. SRAs, if you use array-based replication
+5. vCenter
+6. ESXi hosts
+7. Check that everything works together and is healthy. Then do steps 1–6 at the other site
 
-After SRM is installed on both sites and VRA/SRA is deployed:
+### Option 2: Recovery Parts First
 
-```text
-vCenter (Protected Site) → Site Recovery → New Site Pair
-  Remote vCenter: vcenter-recovery.example.local
-  Site Recovery Manager: srm-recovery.example.local
-  Credentials: administrator@vsphere.local on remote vCenter
-  Accept certificate thumbprints from both SRM servers
-```
+1. At the protected site, do steps 1–4 from Option 1
+2. Check that everything is healthy, then do the same at the recovery site
+3. Upgrade vCenter at the protected site, then at the recovery site
+4. Check the site pair, protection groups and recovery plans
+5. Upgrade the recovery site's ESXi hosts, then the protected site's
 
-After pairing, configure inventory mappings:
-```text
-Site Recovery → Site Pair → Configure → Inventory Mappings
-  Network mappings: protected networks → recovery networks
-  Resource mappings: protected cluster/RP → recovery cluster/RP
-  Folder mappings: protected VM folders → recovery VM folders
-  Storage policy mappings (if applicable)
-```
+The guide says you can upgrade ESXi at any time, but still check that it's compatible. Use
+the host upgrade guide, because VMs may need to move. After the hosts are done, use a
+separate plan for VM hardware and VMware Tools.
 
----
+With **Enhanced Linked Mode**, don't upgrade SRM and vSphere Replication under more than
+one vCenter at the same time.
+The vCenters at the two sites must also be **direct replication partners**, or the upgrade
+might fail. Check this first.
 
-## Upgrade Order
+## Update the SRM Appliance
 
-Strict order — do not deviate:
+These steps are for an update in the appliance management page. Other upgrades may need
+different steps, so check the guide first. **Do one site at a time:**
 
-1. **vCenter** — upgrade both sites' vCenters first
-2. **SRM Server** — upgrade protected site first, then recovery site
-   - After each upgrade, verify site pairing is still healthy before proceeding
-3. **SRA** — upgrade on both SRM Servers (check vendor release notes for SRA/SRM compat)
-4. **vSphere Replication Appliance** — upgrade both VRAs (upgrade protected site VRA first)
+1. Check the backup again, and make sure nothing is running at either site.
+2. Open `https://<srm-appliance-fqdn>` and launch the appliance management page. Check the
+   certificate, then sign in as `admin`.
+3. Select **Update**, then **Edit**. Choose Broadcom's update files from a trusted
+   repository or CD-ROM, then select **OK**.
+4. Check the version, then select **Install**. Read the license agreement, then select
+   **Install** again. The appliance restarts when it's done.
+5. Refresh the page, then sign in again. **Select Reconfigure and finish the steps.** Check
+   that you're using the **correct vCenter**.
+6. Check both sites before you go on.
 
-```powershell
-# Take a snapshot of SRM Server VM before upgrade
-New-Snapshot -VM "srm-protected" -Name "Pre-Upgrade-SRM-8.x" -Memory $false
+## If Something Fails
 
-# Run new SRM installer (in-place upgrade)
-VMware-srm-<new-version>.exe /silent
-
-# Verify service after upgrade:
-Get-Service "VMware vCenter Site Recovery Manager"
-
-# Check site pairing health:
-# vCenter → Site Recovery → Summary → both sites Connected
-```
-
----
-
-## Post-Install Verification
-
-!!! danger "Don't run the old pre-check"
-    It tried to **start every recovery plan** with a mode that wasn't verified.
-
-In the Site Recovery interface, check the site pair, protection groups and recovery plans.
-Don't start a plan just to check the installation. If you need to test one, follow the
-[safe test steps](procedures.md#safe-recovery-test).
-
-## Version Compatibility
-
-SRM version must match vCenter version. Always check the Broadcom Product Interoperability Matrix before any upgrade.
-
-| SRM Version | vCenter Version | vSphere Replication | Notes |
-|---|---|---|---|
-| SRM 8.8 | vCenter 8.0 U3 | VR 8.8 | Current |
-| SRM 8.7 | vCenter 8.0 U2 | VR 8.7 | Supported |
-| SRM 8.6 | vCenter 8.0 U1 | VR 8.6 | Check EOS |
-| SRM 8.4 | vCenter 7.0 U3 | VR 8.4 | vSphere 7 era |
-
-## Upgrade Sequence
-
-### Upgrade Order Dependency Chain
-
-```d2
-direction: right
-
-start: "Start upgrade\nmaintenance window" {shape: oval}
-vc: "1. Upgrade vCenter\nboth protected + recovery sites" {shape: rectangle}
-srmCheck: "Plugins load\ncorrectly?" {shape: rectangle}
-fixVC: "Fix vCenter issues\nbefore proceeding" {shape: rectangle}
-srmUpgrade: "2. Upgrade SRM Server\nprotected site first, then recovery" {shape: rectangle}
-vrUpgrade: "3. Upgrade vSphere\nReplication Appliance\n(VAMI upgrade" {shape: rectangle}
-sraUpdate: "4. Update SRA plugins\n(Dell, Pure, NetApp" {shape: rectangle}
-validate: "5. Validate — all PGs show OK\nall VMs show Protected" {shape: rectangle}
-done: "Upgrade complete" {shape: rectangle}
-
-start -> vc
-vc -> srmCheck
-srmCheck -> fixVC
-fixVC -> srmCheck
-srmCheck -> srmUpgrade
-srmUpgrade -> vrUpgrade
-vrUpgrade -> sraUpdate
-sraUpdate -> validate
-validate -> done
-```
+Stop, and save the exact error and the logs from **both sites**. Don't restore a snapshot
+or database, unregister anything, or upgrade the other site to see if it helps. Follow the
+[escalation steps](../troubleshooting/escalation.md).
 
 ---
 
@@ -165,6 +127,11 @@ validate -> done
 
 ## Verify
 
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier
+At **both sites**, check these without starting a recovery:
+
+- All the versions are the ones you planned, and they work together
+- The site pair is connected, and SRM opens without errors
+- Protection groups and VMs are **OK**, and recovery plans are **Ready**
+- Replication, SRAs, mappings and placeholder datastores have no new errors
+- Custom steps have been reviewed, because a test can run them. If a test is approved,
+  use the [safe test steps](procedures.md#safe-recovery-test)

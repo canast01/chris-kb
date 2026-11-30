@@ -104,7 +104,7 @@ decision_nsxt_as_the_overlay_network -> decision_vsphere_distributed_switch_: us
 
 **Decision:** VMware Site Recovery Manager (SRM) is used as the DR orchestration layer for non-tier-1 workloads. vSphere Replication provides the host-based asynchronous replication transport for those VMs.
 
-**Rationale:** SRM provides automated, policy-driven recovery plan execution including VM boot order, IP remapping, and pre/post-recovery scripts. Recovery plan testing can be executed without impacting production or the current replication stream. Protection groups allow workload-level RPO assignment via vSphere Replication policies, with minimum RPO of 5 minutes.
+**Rationale:** SRM provides automated, policy-driven recovery plan execution including VM boot order, IP remapping, and pre/post-recovery scripts. **Custom steps can change production during a recovery plan test**, so follow the [safe test steps](../../products/srm/operations/procedures.md#safe-recovery-test). Protection groups allow workload-level RPO assignment via vSphere Replication policies, but the lowest RPO depends on your version and replication type.
 
 **Alternatives considered:**
 

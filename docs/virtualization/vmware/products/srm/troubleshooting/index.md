@@ -5,14 +5,14 @@ tags:
   - vmware
 search:
   boost: 1.5
-description: "Diagnosing SRM replication failures, protection group errors, inventory mapping issues, and failover/failback problems."
+description: "What to check before you change or retry an SRM recovery, and how to get help."
 ---
 # Site Recovery Manager — Troubleshooting
 
 <div class="kb-summary">
-Diagnosing SRM replication failures, protection group errors, inventory mapping issues, and failover/failback problems.
+What to check before you change or retry an SRM recovery, and how to get help.
 
-*Applies to: SRM 8.x / 9.x*
+*Applies to: VMware Live Site Recovery 9.0 (formerly SRM). Check the guide for your version.*
 </div>
 
 <div class="kb-grid kb-grid-3">

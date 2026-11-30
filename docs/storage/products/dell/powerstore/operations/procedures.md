@@ -157,7 +157,7 @@ mount: /mnt/oradb: mount point does not exist
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `mkfs.xfs: /dev/mapper/mpatha appears to be mounted` | Unmount the device first with `umount /dev/mapper/mpatha` before formatting. |
+    | `mkfs.xfs: /dev/mapper/mpatha appears to be mounted` | **Stop. Don't unmount or format it.** It may be the wrong disk, and it could hold live data. Check its size, WWN or serial number, mounts, LVM and multipath, and ask its owner. |
     | `mount: /mnt/oradb: mount point does not exist` | Create the mount point directory with `mkdir -p /mnt/oradb` before running the mount command. |
     | `iscsiadm: No active sessions.` | Ensure iSCSI targets are discovered and logged in with `iscsiadm -m discovery -t st -p <target_ip>` and `iscsiadm -m node --login` before rescanning. |
 ## Provisioning a NAS File System (NFS)
