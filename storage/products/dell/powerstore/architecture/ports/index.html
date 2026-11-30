@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for Dell PowerStore. Covers management API and UI, data protocols (NFS, SMB, iSCSI, NVMe-oF/TCP), synchronous/asynchronous...">
+        <meta name="description" content="How to plan and check PowerStore firewall rules without opening too much or cutting off recovery.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell PowerStore — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/dell/powerstore/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Dell PowerStore. Covers management API and UI, data protocols (NFS, SMB, iSCSI, NVMe-oF/TCP), synchronous/asynchronous...", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell PowerStore — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/dell/powerstore/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to plan and check PowerStore firewall rules without opening too much or cutting off recovery.", "dateModified": "2026-11-30", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell PowerStore — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for Dell PowerStore. Covers management API and UI, data protocols (NFS, SMB, iSCSI, NVMe-oF/TCP), synchronous/asynchronous..." />
+<meta property="og:description" content="How to plan and check PowerStore firewall rules without opening too much or cutting off recovery." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerstore/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/powerstore/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell PowerStore — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for Dell PowerStore. Covers management API and UI, data protocols (NFS, SMB, iSCSI, NVMe-oF/TCP), synchronous/asynchronous..." />
+<meta property="twitter:description" content="How to plan and check PowerStore firewall rules without opening too much or cutting off recovery." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerstore/architecture/ports.png" />
 </head>
   
@@ -2606,10 +2606,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#inbound-management-traffic" class="md-nav__link">
+  <a href="#checked-defaults" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Inbound — Management Traffic
+        Checked Defaults
       
     </span>
   </a>
@@ -2617,10 +2617,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#outbound-array-to-external" class="md-nav__link">
+  <a href="#list-every-connection" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Outbound — Array to External
+        List Every Connection
       
     </span>
   </a>
@@ -2628,98 +2628,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#data-protocols-nfs" class="md-nav__link">
+  <a href="#change-rules-safely" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Data Protocols — NFS
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#data-protocols-smb" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Data Protocols — SMB
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#data-protocols-iscsi" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Data Protocols — iSCSI
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#data-protocols-nvme-oftcp-powerstore-36" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Data Protocols — NVMe-oF/TCP (PowerStore 3.6+)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#replication-metro-volume-and-asynchronous-replication" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Replication — Metro Volume and Asynchronous Replication
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#cloudiq-dell-support-integration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        CloudIQ / Dell Support Integration
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#active-directory-integration-nas" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Active Directory Integration (NAS)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#vmware-integration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        VMware Integration
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
+        Change Rules Safely
       
     </span>
   </a>
@@ -9057,7 +8969,7 @@
 
     
     <a href="../../deploy/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Index</span>
+      <span class="kb-topnav__title">Dell PowerStore — Initial Deployment</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9119,437 +9031,109 @@
 
 <h1 id="dell-powerstore-ports-and-network-requirements">Dell PowerStore — Ports and Network Requirements<a class="headerlink" href="#dell-powerstore-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Firewall port reference for Dell PowerStore. Covers management API and UI, data protocols (NFS, SMB, iSCSI, NVMe-oF/TCP), synchronous/asynchronous replication, and AD integration.
+How to plan and check PowerStore firewall rules without opening too much or cutting off recovery.
 
-*Applies to: PowerStore 3.x / 4.x (PowerStore OS)*
+*Applies to: PowerStore T, Q and X models. Features depend on the model and version.*
 </div>
-<p><img alt="Dell PowerStore — Ports and Network Requirements" src="../../../../../../assets/storage-dell-powerstore-architecture-ports.svg" /></p>
+
+<p><img alt="Dell PowerStore — Ports and Network Requirements diagram: List every connection, Get the official ports for your version, Check source, target and direction" src="kroki-generated-80c24c77-a460-3006-aeec-e2e4a6959fa3.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>Product details come from Dell's <strong>5.x CLI guides</strong>, the <strong>4.3.0.0 release notes</strong> and the
+<a href="https://www.dell.com/support/kbdoc/en-us/000175213">PowerStoreOS matrix</a>. Get the guides for your model and version from the
+<a href="https://www.dell.com/support/kbdoc/en-us/000130110/powerstore-info-hub-product-documentation-videos">Info Hub</a>. The rest is general safety advice. Nothing here was run on a real array.</p>
+<div class="admonition warning">
+<p class="admonition-title">Don't use port lists or support addresses from old pages</p>
+<p>They weren't checked for your setup. Find out what uses a rule <strong>before you remove
+it</strong>. Removing one could stop management, replication, backups or recovery. <strong>Don't use
+the old mediator port, 6666.</strong> Dell's CLI guide uses the name <code>witness</code>.</p>
+</div>
+<p>The <strong>Security Configuration Guide</strong> for your version is the place to look for the full
+port list. If it doesn't cover a connection, ask Dell Support.</p>
+<h2 id="checked-defaults">Checked Defaults<a class="headerlink" href="#checked-defaults" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>Use</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>TCP 443</strong></td>
+<td>Default port for <code>pstcli</code> to manage the array</td>
+<td>CLI User Guide 5.x</td>
+</tr>
+<tr>
+<td><strong>5696</strong></td>
+<td>Default port for outside key servers (<strong>KMIP</strong>)</td>
+<td>CLI Reference 5.x</td>
+</tr>
+</tbody>
+</table>
+<p><strong>This isn't a full firewall list.</strong> These ports can be changed, so check your settings.</p>
+<h2 id="list-every-connection">List Every Connection<a class="headerlink" href="#list-every-connection" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Management</strong></td>
+<td>Admin computers, <code>pstcli</code>, APIs, VMware, backup and monitoring</td>
+</tr>
+<tr>
+<td><strong>Core services</strong></td>
+<td>DNS, time, email, logs, sign-in and certificates</td>
+</tr>
+<tr>
+<td><strong>Block storage</strong></td>
+<td>Each host and storage address, for the protocol you use</td>
+</tr>
+<tr>
+<td><strong>File storage</strong></td>
+<td>Each NAS address and client, plus Active Directory, LDAP, Kerberos and other services</td>
+</tr>
+<tr>
+<td><strong>Replication and Metro</strong></td>
+<td>Management and data traffic in <strong>both directions</strong>, plus the witness</td>
+</tr>
+<tr>
+<td><strong>Encryption keys</strong></td>
+<td>Every appliance and key server, <strong>including during a restart or site failure</strong></td>
+</tr>
+<tr>
+<td><strong>Import</strong></td>
+<td>The source array, PowerStore and hosts</td>
+</tr>
+<tr>
+<td><strong>Dell Support</strong></td>
+<td>The approved method and current addresses for your version</td>
+</tr>
+</tbody>
+</table>
+<p>Fibre Channel doesn't use IP firewall rules, but you still need the right <strong>zoning</strong>.</p>
+<h2 id="change-rules-safely">Change Rules Safely<a class="headerlink" href="#change-rules-safely" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Match the <strong>exact source, target, port, protocol and direction</strong> with Dell's guide.</li>
+<li>Save the current rules. Get approval at every site, and have a separate way back in.</li>
+<li>Make sure no failover, test, import, upgrade or recovery is running.</li>
+<li>Add only the new access you need, then test it. Find out what uses each old rule before
+   you remove it.</li>
+<li>If anything unexpected fails, stop and follow your rollback plan.</li>
+</ol>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>PowerStore has two network roles: management (mgmt IP) and data (per-protocol IPs on data interfaces)</li>
-<li>Apply firewall rules to the specific IP for each role — data IPs are separate from the management IP</li>
-<li>Replication (Metro Volume / async) uses HTTPS between the management IPs of both systems</li>
-<li>FC (Fibre Channel) ports are not IP-based — no firewall rules needed</li>
+<li>Test from the <strong>system that uses the connection</strong>. An open port doesn't prove that
+  sign-in, certificates or the return path work</li>
+<li>Every host, admin, backup, replication, witness and key connection works</li>
+<li>Systems that shouldn't connect <strong>can't</strong></li>
+<li>Certificate checks stay on, and the rule records are up to date</li>
 </ul>
 <hr />
-<h2 id="inbound-management-traffic">Inbound — Management Traffic<a class="headerlink" href="#inbound-management-traffic" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Admin workstations, vSphere plugin, automation</td>
-<td>PowerStore Manager UI and REST API</td>
-</tr>
-<tr>
-<td>22</td>
-<td>TCP</td>
-<td>Jump hosts</td>
-<td>SSH — CLI (service user)</td>
-</tr>
-<tr>
-<td>80</td>
-<td>TCP</td>
-<td>Clients</td>
-<td>HTTP — redirects to 443</td>
-</tr>
-<tr>
-<td>161</td>
-<td>UDP</td>
-<td>Monitoring systems</td>
-<td>SNMP polling</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="outbound-array-to-external">Outbound — Array to External<a class="headerlink" href="#outbound-array-to-external" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>162</td>
-<td>UDP</td>
-<td>SNMP trap receiver</td>
-<td>SNMP hardware and event traps</td>
-</tr>
-<tr>
-<td>514</td>
-<td>UDP/TCP</td>
-<td>Syslog server</td>
-<td>Syslog event forwarding</td>
-</tr>
-<tr>
-<td>123</td>
-<td>UDP</td>
-<td>NTP server</td>
-<td>Time synchronisation</td>
-</tr>
-<tr>
-<td>25</td>
-<td>TCP</td>
-<td>SMTP relay</td>
-<td>Alert email delivery</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>*.dell.com</td>
-<td>CloudIQ telemetry, support upload, license check</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="data-protocols-nfs">Data Protocols — NFS<a class="headerlink" href="#data-protocols-nfs" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>2049</td>
-<td>TCP/UDP</td>
-<td>NFS client hosts</td>
-<td>NFS v3 / v4.1 data access</td>
-</tr>
-<tr>
-<td>111</td>
-<td>TCP/UDP</td>
-<td>NFS client hosts</td>
-<td>rpcbind (portmapper — NFSv3)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="data-protocols-smb">Data Protocols — SMB<a class="headerlink" href="#data-protocols-smb" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>445</td>
-<td>TCP</td>
-<td>Windows clients</td>
-<td>SMB direct TCP</td>
-</tr>
-<tr>
-<td>139</td>
-<td>TCP</td>
-<td>Legacy clients</td>
-<td>NetBIOS over TCP (legacy)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="data-protocols-iscsi">Data Protocols — iSCSI<a class="headerlink" href="#data-protocols-iscsi" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>3260</td>
-<td>TCP</td>
-<td>iSCSI initiator hosts</td>
-<td>iSCSI block storage</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="data-protocols-nvme-oftcp-powerstore-36">Data Protocols — NVMe-oF/TCP (PowerStore 3.6+)<a class="headerlink" href="#data-protocols-nvme-oftcp-powerstore-36" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>4420</td>
-<td>TCP</td>
-<td>NVMe/TCP hosts</td>
-<td>NVMe over Fabrics / TCP</td>
-</tr>
-<tr>
-<td>8009</td>
-<td>TCP</td>
-<td>NVMe/TCP hosts</td>
-<td>NVMe-oF discovery</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="replication-metro-volume-and-asynchronous-replication">Replication — Metro Volume and Asynchronous Replication<a class="headerlink" href="#replication-metro-volume-and-asynchronous-replication" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>PowerStore A mgmt IP ↔ PowerStore B mgmt IP</td>
-<td>Metro Volume sync and async replication control</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="cloudiq-dell-support-integration">CloudIQ / Dell Support Integration<a class="headerlink" href="#cloudiq-dell-support-integration" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>cloudiq.dell.com</td>
-<td>Telemetry for CloudIQ analytics</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>esrs.emc.com, esrs.dell.com</td>
-<td>ConnectEMC/ESRS — Dell phone-home support</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="active-directory-integration-nas">Active Directory Integration (NAS)<a class="headerlink" href="#active-directory-integration-nas" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>389</td>
-<td>TCP</td>
-<td>Active Directory DCs</td>
-<td>LDAP — NAS domain join and share authentication</td>
-</tr>
-<tr>
-<td>636</td>
-<td>TCP</td>
-<td>Active Directory DCs</td>
-<td>LDAPS (recommended)</td>
-</tr>
-<tr>
-<td>88</td>
-<td>TCP/UDP</td>
-<td>Active Directory DCs</td>
-<td>Kerberos</td>
-</tr>
-<tr>
-<td>445</td>
-<td>TCP</td>
-<td>Active Directory DCs</td>
-<td>SMB (domain join)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="vmware-integration">VMware Integration<a class="headerlink" href="#vmware-integration" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>vCenter Server (inbound to PowerStore)</td>
-<td>VASA provider registration, VAAI offload</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>From</th>
-<th>To</th>
-<th>Ports</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Admin clients</td>
-<td>PowerStore mgmt IP</td>
-<td>443, 22</td>
-<td>REST API, Manager UI, SSH</td>
-</tr>
-<tr>
-<td>Monitoring</td>
-<td>PowerStore mgmt IP</td>
-<td>161 UDP</td>
-<td>SNMP polling</td>
-</tr>
-<tr>
-<td>NFS clients</td>
-<td>PowerStore NFS data IPs</td>
-<td>2049, 111</td>
-<td>Per NFS VLAN</td>
-</tr>
-<tr>
-<td>SMB clients</td>
-<td>PowerStore SMB data IPs</td>
-<td>445</td>
-<td>Per SMB VLAN</td>
-</tr>
-<tr>
-<td>iSCSI hosts</td>
-<td>PowerStore iSCSI data IPs</td>
-<td>3260</td>
-<td>Per iSCSI VLAN</td>
-</tr>
-<tr>
-<td>NVMe/TCP hosts</td>
-<td>PowerStore NVMe data IPs</td>
-<td>4420, 8009</td>
-<td>NVMe-oF/TCP</td>
-</tr>
-<tr>
-<td>PowerStore A mgmt</td>
-<td>PowerStore B mgmt</td>
-<td>443</td>
-<td>Replication</td>
-</tr>
-<tr>
-<td>PowerStore</td>
-<td>*.dell.com</td>
-<td>443</td>
-<td>CloudIQ, ESRS (outbound)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From admin workstation — test REST API</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://&lt;powerstore-mgmt-ip&gt;/api/rest/cluster
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># From iSCSI host — discover targets</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>discovery<span class="w"> </span>-t<span class="w"> </span>sendtargets<span class="w"> </span>-p<span class="w"> </span>&lt;powerstore-iscsi-ip&gt;:3260
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># From NFS client — test NFS export list</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>showmount<span class="w"> </span>-e<span class="w"> </span>&lt;powerstore-nfs-ip&gt;
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># From NVMe host — discover controllers</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>nvme<span class="w"> </span>discover<span class="w"> </span>-t<span class="w"> </span>tcp<span class="w"> </span>-a<span class="w"> </span>&lt;powerstore-nvme-ip&gt;<span class="w"> </span>-s<span class="w"> </span><span class="m">4420</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># From PowerStore CLI — check replication links</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Accessible via SSH to mgmt IP as service user</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>200
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>10.45.120.50:3260,1 iqn.2021-05.com.dell:powerstore.fcnvme01.target1
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>10.45.120.51:3260,2 iqn.2021-05.com.dell:powerstore.fcnvme01.target1
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Export list for 10.45.120.60:
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>/nfs/vol_prod_01    10.0.0.0/8
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>/nfs/vol_prod_02    10.0.0.0/8
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>/nfs/vol_backup 192.168.1.0/24
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Discovery Log Number of Records: 2, Generation counter: 5
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>=====Discovery Log Entry 0======
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>trtype:  tcp
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>adrfam:  ipv4
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>subtype: nvme subsystem
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>treq:    not specified
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>portid:  0
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>trsvcid: 4420
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>subnqn:  nqn.2014-08.org.nvmexpress.discovery
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>traddr:  10.45.120.70
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>=====Discovery Log Entry 1======
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>trtype:  tcp
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>adrfam:  ipv4
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>subtype: nvme subsystem
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>treq:    not specified
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>portid:  1
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>trsvcid: 4420
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>subnqn:  nqn.2021-05.com.dell:powerstore.nvme01
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>traddr:  10.45.120.71
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self-signed certificate</code></td>
-<td>Add <code>-k</code> flag to curl command to skip certificate verification, or import the PowerStore CA certificate into your system trust store.</td>
-</tr>
-<tr>
-<td><code>iscsiadm: No records found!</code></td>
-<td>Verify the iSCSI portal IP is correct and reachable; check that iSCSI service is running on PowerStore with <code>systemctl status iscsid</code> on the initiator.</td>
-</tr>
-<tr>
-<td><code>showmount: clnt_create: RPC: Program not registered</code></td>
-<td>Confirm NFS service is enabled on PowerStore and the NFS IP is accessible; test connectivity with <code>ping &lt;powerstore-nfs-ip&gt;</code> first.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9579,7 +9163,7 @@ Firewall port reference for Dell PowerStore. Covers management API and UI, data 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 07:48:51 UTC"><span class="timeago" datetime="2026-11-30T07:48:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 07:48:51 UTC">2026-11-30</span>
   </span>
 
     
@@ -9627,7 +9211,7 @@ Firewall port reference for Dell PowerStore. Covers management API and UI, data 
 
     
     <a href="../../deploy/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Index</span>
+      <span class="kb-topnav__title">Dell PowerStore — Initial Deployment</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9646,7 +9230,7 @@ Firewall port reference for Dell PowerStore. Covers management API and UI, data 
     </a>
 
     
-    <a href="../../deploy/" class="kb-mobile-nav__btn" title="Next: Index">
+    <a href="../../deploy/" class="kb-mobile-nav__btn" title="Next: Dell PowerStore — Initial Deployment">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -9691,13 +9275,13 @@ Firewall port reference for Dell PowerStore. Covers management API and UI, data 
         
         
           
-          <a href="../../deploy/" class="md-footer__link md-footer__link--next" aria-label="Next: Index">
+          <a href="../../deploy/" class="md-footer__link md-footer__link--next" aria-label="Next: Dell PowerStore — Initial Deployment">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Index
+                Dell PowerStore — Initial Deployment
               </div>
             </div>
             <div class="md-footer__button md-icon">

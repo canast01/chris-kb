@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Dell PowerStore is a mid-range all-flash platform with an active-active dual-node appliance architecture built on an NVMe internal fabric. It runs...">
+        <meta name="description" content="How PowerStore works, how to design it safely, and what to check before you connect it to other systems.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerStore — Architecture", "url": "https://chrisanastasiadis.com/storage/products/dell/powerstore/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell PowerStore is a mid-range all-flash platform with an active-active dual-node appliance architecture built on an NVMe internal fabric. It runs...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerStore — Architecture", "url": "https://chrisanastasiadis.com/storage/products/dell/powerstore/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How PowerStore works, how to design it safely, and what to check before you connect it to other systems.", "dateModified": "2026-11-30", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PowerStore — Architecture - Chris KB" />
-<meta property="og:description" content="Dell PowerStore is a mid-range all-flash platform with an active-active dual-node appliance architecture built on an NVMe internal fabric. It runs..." />
+<meta property="og:description" content="How PowerStore works, how to design it safely, and what to check before you connect it to other systems." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerstore/architecture/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/powerstore/architecture/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PowerStore — Architecture - Chris KB" />
-<meta property="twitter:description" content="Dell PowerStore is a mid-range all-flash platform with an active-active dual-node appliance architecture built on an NVMe internal fabric. It runs..." />
+<meta property="twitter:description" content="How PowerStore works, how to design it safely, and what to check before you connect it to other systems." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerstore/architecture/index.png" />
 </head>
   
@@ -8890,56 +8890,56 @@
 
 <h1 id="powerstore-architecture">PowerStore — Architecture<a class="headerlink" href="#powerstore-architecture" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Dell PowerStore is a mid-range all-flash platform with an active-active dual-node appliance architecture built on an NVMe internal fabric. It runs PowerStoreOS (microservices-based) and supports Metro Volume for zero-RPO synchronous replication.
+How PowerStore works, how to design it safely, and what to check before you connect it to other systems.
 
-*Applies to: PowerStore 3.x*
+*Applies to: PowerStore T, Q and X models. Features depend on the model and version.*
 </div>
 
-<p><img alt="PowerStore — Architecture — Diagram" src="../../../../../assets/storage-dell-powerstore-architecture-diagram.svg" /></p>
-<p><img alt="PowerStore — Architecture diagram: FC / iSCSI / NVMe-oF Hosts, I/O Module Node A, I/O Module Node B, NVMe SSDs RAID 5/6, NVDIMM Write Cache (power-safe)" src="kroki-generated-999edacd-158a-33cc-a088-ecadb4eb6cfd.svg" />
-<img alt="PowerStore Architecture" src="../../../../../assets/powerstore-architecture-overview.svg" /></p>
+<p><img alt="PowerStore — Architecture diagram: Hosts, Two nodes in each appliance, PowerStore storage, Snapshots and replication, A separate, tested backup" src="kroki-generated-5756a98c-ae35-3eac-a7ca-63819fbb0ed7.svg" /></p>
 <div class="kb-grid kb-grid-3">
   <a class="kb-card" href="how-it-works/">
     <div class="kb-card-icon">⚙️</div>
     <div class="kb-card-title">How It Works</div>
-    <div class="kb-card-desc">Dual-node active-active architecture, NVDIMM write cache, Metro Volume sync replication, inline dedup/compression, and REST API.</div>
+    <div class="kb-card-desc">Nodes, appliances, copies and Metro, and what they can't protect you from.</div>
   </a>
   <a class="kb-card" href="integrations/">
     <div class="kb-card-icon">🔗</div>
     <div class="kb-card-title">Integrations</div>
-    <div class="kb-card-desc">vSphere vVols/VASA, Kubernetes CSI, CloudIQ SaaS analytics, and VMware AppsOn (X-series).</div>
+    <div class="kb-card-desc">How to connect VMware, backup, monitoring and automation tools safely.</div>
   </a>
   <a class="kb-card" href="design-standards/">
     <div class="kb-card-icon">📐</div>
     <div class="kb-card-title">Design Standards</div>
-    <div class="kb-card-desc">T vs X family selection, Metro Volume Mediator placement, iSCSI jumbo frame requirements, and protection policy design.</div>
+    <div class="kb-card-desc">Choose supported versions, and plan for failures, growth and recovery.</div>
   </a>
 </div>
 
-<h2 id="families">Families<a class="headerlink" href="#families" title="Permanent link">&para;</a></h2>
+<h2 id="models">Models<a class="headerlink" href="#models" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Family</th>
 <th>Models</th>
-<th>Key Differentiator</th>
+<th>What to know</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>PowerStore T</td>
-<td>500T–9000T</td>
-<td>Scale-out up to 4 appliances; block, file, vVols</td>
+<td><strong>T</strong></td>
+<td>Use the <a href="../operations/install-upgrade/#t-and-q-models">T and Q upgrade paths</a></td>
 </tr>
 <tr>
-<td>PowerStore X</td>
-<td>500X–9000X</td>
-<td>AppsOn: runs vSphere VMs directly on array nodes</td>
+<td><strong>Q</strong></td>
+<td>Need PowerStoreOS <strong>4.0 or later</strong></td>
+</tr>
+<tr>
+<td><strong>X</strong></td>
+<td><strong>Don't support PowerStoreOS 3.5 or later</strong>. Use the <a href="../operations/install-upgrade/#x-models">X upgrade paths</a></td>
 </tr>
 </tbody>
 </table>
-<p>Both families use the same NVMe-based architecture and PowerStoreOS. X-series does not support cluster scale-out.</p>
-<h2 id="topology">Topology<a class="headerlink" href="#topology" title="Permanent link">&para;</a></h2>
+<p>For <strong>newer models</strong>, use the Info Hub. Don't assume that models with similar names have the
+same features or limits. <strong>Don't use the 500X model from old pages.</strong> It isn't in the
+matrix.</p>
 
 
 
@@ -8962,7 +8962,7 @@ Dell PowerStore is a mid-range all-flash platform with an active-active dual-nod
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 07:48:51 UTC"><span class="timeago" datetime="2026-11-30T07:48:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 07:48:51 UTC">2026-11-30</span>
   </span>
 
     

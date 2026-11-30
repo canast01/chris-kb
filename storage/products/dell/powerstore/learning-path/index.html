@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell PowerStore — Learning Path", "url": "https://chrisanastasiadis.com/storage/products/dell/powerstore/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Dell PowerStore. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell PowerStore — Learning Path", "url": "https://chrisanastasiadis.com/storage/products/dell/powerstore/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Dell PowerStore. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-11-30", "datePublished": "2026-06-13"}</script>
   
 
   
@@ -8728,7 +8728,7 @@
     
     <a href="../deploy/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Index</span>
+      <span class="kb-topnav__title">Dell PowerStore — Initial Deployment</span>
     </a>
     
 
@@ -8775,51 +8775,60 @@
 <div class="kb-summary">
 Recommended reading order for Dell PowerStore. Follow these stages in order to build a complete mental model before working with it in production.
 
-*Applies to: PowerStore 3.x*
+*Applies to: PowerStore T, Q and X models. Features depend on the model and version.*
 </div>
 
 <p><img alt="Dell PowerStore — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-3070ed01-b8fb-39d5-add4-fc104417d747.svg" /></p>
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand the ApplX software-defined architecture, NVMe-native data path, and how PowerStore T and X models differ before any configuration work.</p>
-<p><strong>Read in this order</strong>:
-- <a href="../architecture/how-it-works/">How It Works</a> — ApplX architecture: unified NVMe core, inline deduplication and compression, and how block, file, and VMware workloads share a single appliance.
-- <a href="../architecture/design-standards/">Design Standards</a> — Volume and file system placement, NVMe/NVMe-oF host connectivity, Metro Volume active-active topology, and appliance cluster sizing.
-- <a href="../architecture/integrations/">Integrations</a> — Native replication to a second PowerStore, import from Unity/VNX using the Import Utility, Container Storage Interface (CSI) for Kubernetes, and REST API.</p>
-<p><strong>Why first</strong>: PowerStore's ApplX architecture breaks from traditional controller pairs. Understanding it prevents misconfigurations around Metro Volume active-active behaviour and NVMe path management.</p>
+<h2 id="stage-1-architecture">Stage 1: Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> explain how PowerStore works, and what can still cause data loss.</p>
+<ol>
+<li><a href="../architecture/how-it-works/">How It Works</a>: nodes, appliances, copies and Metro</li>
+<li><a href="../architecture/design-standards/">Design Standards</a>: models, failures and growth</li>
+<li><a href="../architecture/integrations/">Integrations</a>: safe access for other tools</li>
+<li><a href="../architecture/ports/">Ports</a>: safe firewall changes</li>
+</ol>
+<p><strong>Check yourself:</strong> what could still cause data loss when you use Metro?</p>
 <hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Commission a PowerStore appliance from initial power-on through first workload presentation.</p>
-<p><strong>Read</strong>:
-- <a href="../deploy/">Deploy</a> — Initial setup wizard, network configuration (management, iSCSI/NVMe-oF, replication), host group creation, volume mapping, and file system export.
-- <a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — Non-disruptive software upgrades, appliance expansion, and node addition to an existing cluster.</p>
-<p><strong>Why second</strong>: PowerStore initial configuration determines which connectivity modes are available. Changing from iSCSI to NVMe-oF post-deploy requires re-zoning and host updates.</p>
+<h2 id="stage-2-deploy-and-upgrade">Stage 2: Deploy and Upgrade<a class="headerlink" href="#stage-2-deploy-and-upgrade" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> set up PowerStore without overwriting data, and choose a supported upgrade.</p>
+<ol>
+<li><a href="../deploy/">Deploy</a>: plan, set up and check the array</li>
+<li><a href="../operations/install-upgrade/">Install and Upgrade</a>: paths for each model</li>
+</ol>
+<p><strong>Check yourself:</strong> why can't PowerStore X follow the T model upgrade path?</p>
 <hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Manage PowerStore day-to-day — capacity, replication health, snapshot schedules, and host performance.</p>
-<p><strong>Read in this order</strong>:
-- <a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift; covers appliance health, Metro Volume sync state, replication session status, and capacity utilisation.
-- <a href="../operations/cli-reference/">CLI Reference</a> — PowerStore CLI (pstcli) and REST API commands for volume, host, replication session, and snapshot management.
-- <a href="../operations/procedures/">Procedures</a> — Volume snapshot creation and restore, Metro Volume failover, replication failover/failback, and host migration between appliances.
-- <a href="../operations/backup-restore/">Backup &amp; Restore</a> — Snapshot policies, replication-based DR, and integration with PowerProtect Data Manager.
-- <a href="../operations/scripts/">Scripts</a> — Automation: bulk volume creation, replication session health polling, and capacity reporting via REST API.</p>
-<p><strong>Why third</strong>: Metro Volume active-active failover is transparent to hosts but requires operational understanding of sync state before you initiate a failover.</p>
+<h2 id="stage-3-operations">Stage 3: Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> check, change and recover storage safely.</p>
+<ol>
+<li><a href="../operations/health-checks/">Health Checks</a>: find failed and missing checks</li>
+<li><a href="../operations/cli-reference/">CLI Reference</a>: command format and array safety</li>
+<li><a href="../operations/procedures/">Procedures</a>: storage, replication and recovery</li>
+<li><a href="../operations/backup-restore/">Backup and Restore</a>: separate backups and the Recycle Bin</li>
+<li><a href="../operations/scripts/">Scripts</a>: how to avoid false passes</li>
+</ol>
+<p><strong>Check yourself:</strong> what happens to a volume's snapshots when you delete the volume?</p>
 <hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Enforce role-based access, enable data-at-rest encryption, and harden the management plane.</p>
-<p><strong>Read</strong>:
-- <a href="../security/access-control/">Access Control</a> — PowerStore Manager roles (Administrator, Storage Operator, VM Administrator), local users, and RBAC boundaries.
-- <a href="../security/authentication/">Authentication</a> — Active Directory integration, LDAP configuration, and certificate management for the management UI and REST API.
-- <a href="../security/encryption/">Encryption</a> — Self-encrypting drives, external key manager (KMIP), and key lifecycle management.
-- <a href="../security/hardening/">Hardening</a> — TLS enforcement, disabling unused protocols, audit log retention, and network access restrictions on the management interface.</p>
-<p><strong>Why fourth</strong>: Security settings are applied after the platform is operational and do not require downtime on a properly configured cluster.</p>
+<h2 id="stage-4-security">Stage 4: Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> protect access and keys without locking people out.</p>
+<ol>
+<li><a href="../security/access-control/">Access Control</a>: roles, hosts and second approvals</li>
+<li><a href="../security/authentication/">Authentication</a>: sign-in and emergency access</li>
+<li><a href="../security/encryption/">Encryption</a>: keys, certificates and erasing</li>
+<li><a href="../security/hardening/">Hardening</a>: networks, updates and logs</li>
+</ol>
+<p><strong>Check yourself:</strong> what must you download after every key rotation, and why?</p>
 <hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose Metro Volume sync delays, replication session faults, NVMe path issues, and appliance hardware alerts.</p>
-<p><strong>Read</strong>:
-- <a href="../troubleshooting/common-issues/">Common Issues</a> — Metro Volume out-of-sync, replication RPO breach, NVMe initiator connectivity loss, and capacity threshold alerts.
-- <a href="../troubleshooting/diagnostics/">Diagnostics</a> — SupportAssist log collection, event log analysis in PowerStore Manager, REST API health queries, and performance tracing.
-- <a href="../troubleshooting/escalation/">Escalation</a> — Support case creation, required log bundles, and how to engage Dell engineering for appliance hardware or ApplX firmware issues.</p>
-<p><strong>Why last</strong>: Troubleshooting makes most sense once you know the normal operating state.</p>
+<h2 id="stage-5-troubleshoot">Stage 5: Troubleshoot<a class="headerlink" href="#stage-5-troubleshoot" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> respond to a problem without making it worse.</p>
+<ol>
+<li><a href="../troubleshooting/common-issues/">Common Issues</a>: first checks</li>
+<li><a href="../troubleshooting/known-issues/">Known Issues</a>: fixed and open issues in 4.3.1.3</li>
+<li><a href="../troubleshooting/diagnostics/">Diagnostics</a>: read-only evidence</li>
+<li><a href="../troubleshooting/escalation/">Escalation</a>: how to get help</li>
+</ol>
+<p><strong>Check yourself:</strong> what must you block before you promote a Metro site?</p>
+<p>This path builds working knowledge. <strong>It doesn't cover every exam topic.</strong> Use Dell's
+official exam guide and hands-on practice too.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8849,7 +8858,7 @@ Recommended reading order for Dell PowerStore. Follow these stages in order to b
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 07:48:51 UTC"><span class="timeago" datetime="2026-11-30T07:48:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 07:48:51 UTC">2026-11-30</span>
   </span>
 
     
@@ -8886,7 +8895,7 @@ Recommended reading order for Dell PowerStore. Follow these stages in order to b
     
     <a href="../deploy/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Index</span>
+      <span class="kb-topnav__title">Dell PowerStore — Initial Deployment</span>
     </a>
     
 
@@ -8906,7 +8915,7 @@ Recommended reading order for Dell PowerStore. Follow these stages in order to b
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../deploy/" class="kb-mobile-nav__btn" title="Previous: Index">
+    <a href="../deploy/" class="kb-mobile-nav__btn" title="Previous: Dell PowerStore — Initial Deployment">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8944,7 +8953,7 @@ Recommended reading order for Dell PowerStore. Follow these stages in order to b
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../deploy/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Index">
+          <a href="../deploy/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Dell PowerStore — Initial Deployment">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8954,7 +8963,7 @@ Recommended reading order for Dell PowerStore. Follow these stages in order to b
                 Previous
               </span>
               <div class="md-ellipsis">
-                Index
+                Dell PowerStore — Initial Deployment
               </div>
             </div>
           </a>

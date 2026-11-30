@@ -32,7 +32,7 @@
   
     
       
-        <title>Index - Chris KB</title>
+        <title>Dell PowerStore — Initial Deployment - Chris KB</title>
       
     
   
@@ -79,12 +79,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/storage/products/dell/powerstore/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-30", "datePublished": "2026-06-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell PowerStore — Initial Deployment", "url": "https://chrisanastasiadis.com/storage/products/dell/powerstore/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-30", "datePublished": "2026-06-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Index - Chris KB" />
+<meta property="og:title" content="Dell PowerStore — Initial Deployment - Chris KB" />
 <meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerstore/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
@@ -92,7 +92,7 @@
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/powerstore/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Index - Chris KB" />
+<meta property="twitter:title" content="Dell PowerStore — Initial Deployment - Chris KB" />
 <meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerstore/deploy/index.png" />
 </head>
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#before-you-begin" class="md-skip">
+        <a href="#dell-powerstore-initial-deployment" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Index
+              Dell PowerStore — Initial Deployment
             
           </span>
         </div>
@@ -8771,8 +8771,24 @@
   
 
 
-<p><img alt="Index diagram: Plan, Prerequisites, Rack, Cable, and Power On, Run PowerStore Manager Setup Wizard, Configure Network, Create First Volume" src="kroki-generated-6b072e5c-2f7e-3531-b367-e68c82c4425a.svg" /></p>
+<h1 id="dell-powerstore-initial-deployment">Dell PowerStore — Initial Deployment<a class="headerlink" href="#dell-powerstore-initial-deployment" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+How to plan and set up PowerStore, connect the first host, and check it without overwriting data.
+
+*Applies to: PowerStoreOS 5.x. Check the guides for your version.*
+</div>
+
+<p><img alt="Dell PowerStore — Initial Deployment diagram: Check the exact model and design, Follow the hardware guide, Complete first setup, Check health and network paths" src="kroki-generated-b206d4e7-db3a-3d3d-9808-4f1e12503ad9.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>Use the hardware, planning, network and setup guides for your <strong>exact model and version</strong>
+from Dell's <a href="https://www.dell.com/support/kbdoc/en-us/000130110/powerstore-info-hub-product-documentation-videos">Info Hub</a>. Any CLI details come from Dell's 5.x CLI guides. The rest is
+general safety advice, and nothing here was run on a real array.</p>
+<div class="admonition danger">
+<p class="admonition-title">Don't write to a disk to test it</p>
+<p>The old page used <code>dd</code> to write zeros straight to a disk, which <strong>can destroy live
+data</strong>. If it was run, <strong>stop using that disk</strong>. Don't repair or format it. Contact its
+owner and Dell Support.</p>
+</div>
 <!-- video-link -->
 <div class="admonition tip">
 <p class="admonition-title">Video Walkthrough</p>
@@ -8780,326 +8796,86 @@
 </div>
 <!-- /video-link -->
 
-<ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
-</ul>
-<hr />
-<h1 id="dell-powerstore-initial-deployment">Dell PowerStore — Initial Deployment<a class="headerlink" href="#dell-powerstore-initial-deployment" title="Permanent link">&para;</a></h1>
-<p>This guide covers initial deployment of a Dell PowerStore appliance from physical installation through validated connectivity. Applies to PowerStore T-series (500T, 1000T, 3000T, 5000T, 9000T) running PowerStoreOS 3.x.</p>
-<hr />
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<p><strong>Hardware:</strong></p>
-<ul>
-<li>Rack space confirmed (2U for single-node; 4U for dual-node appliance pair)</li>
-<li>Dual PDU circuits — PowerStore uses N+1 redundant power supplies</li>
-<li>25GbE switches for data and iSCSI/NVMe-oF connectivity</li>
-<li>16Gb or 32Gb FC switches if FC connectivity is planned</li>
-<li>At minimum two Ethernet links from each node for LACP bonding</li>
-</ul>
-<p><strong>Network planning:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>IP</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Node A management</td>
-<td>10.0.0.10</td>
-</tr>
-<tr>
-<td>Node B management</td>
-<td>10.0.0.11</td>
-</tr>
-<tr>
-<td>Cluster management VIP</td>
-<td>10.0.0.12</td>
-</tr>
-<tr>
-<td>iSCSI/NVMe data port A</td>
-<td>10.0.10.20</td>
-</tr>
-<tr>
-<td>iSCSI/NVMe data port B</td>
-<td>10.0.10.21</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Software and licenses:</strong></p>
-<ul>
-<li>Dell PowerStore Manager (embedded, browser-accessible)</li>
-<li>License file (<code>.lic</code>) from Dell — covers capacity and optional features (replication, analytics)</li>
-<li>NTP server accessible from the management network</li>
-<li>Syslog or SMTP server for alert forwarding</li>
-</ul>
-<hr />
-<h2 id="rack-cable-and-power-on">Rack, Cable, and Power On<a class="headerlink" href="#rack-cable-and-power-on" title="Permanent link">&para;</a></h2>
+<p>The video is extra help. <strong>If it's different from Dell's guide for your model, follow the
+guide.</strong> Don't use its example addresses or passwords.</p>
+<h2 id="1-plan-the-setup">1. Plan the Setup<a class="headerlink" href="#1-plan-the-setup" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Mount the PowerStore appliance into the rack using the supplied rail kit. Dual-node configurations require both nodes in adjacent rack units.</li>
-<li>Cable SAS expansion shelves (if ordered) from the expansion ports on Node A and Node B to the shelf using the factory-labeled SAS cables.</li>
-<li>Connect management Ethernet from Node A and Node B management ports to the OOB management switch.</li>
-<li>Connect data network ports (25GbE) to your data switches. Use at least two ports per node for link aggregation.</li>
-<li>Connect FC ports to your SAN fabric if FC is planned — at minimum two ports per node to separate fabric A and B.</li>
-<li>Connect both PSU cables per node to separate PDU circuits.</li>
-<li>Press the power button on Node A first, then Node B. Allow 20 minutes for both nodes to boot and form the cluster. The status LED turns solid green when the appliance is ready.</li>
+<li>Check the model, what was ordered, support contract, location, power, cooling and
+   network connections. <strong>Models aren't all the same.</strong></li>
+<li>Choose a supported version from the
+   <a href="https://www.dell.com/support/kbdoc/en-us/000175213">matrix</a>. Check that your hosts,
+   switches, VMware, backup tools and replication work with it.</li>
+<li>Reserve the right names and addresses. Check DNS, time servers, VLANs, gateways,
+   firewalls and packet sizes (MTU). <strong>Don't copy example addresses.</strong></li>
+<li>Agree on storage, access, encryption, protection, capacity and recovery with the owners.</li>
+<li>If it will join a cluster, check Dell's list of supported setups <strong>before you turn it
+   on</strong>. Get approval for changes to existing systems.</li>
 </ol>
-<hr />
-<h2 id="run-powerstore-manager-setup-wizard">Run PowerStore Manager Setup Wizard<a class="headerlink" href="#run-powerstore-manager-setup-wizard" title="Permanent link">&para;</a></h2>
-<p>PowerStore Manager is embedded on the cluster and accessible via browser.</p>
+<h2 id="2-install-the-hardware">2. Install the Hardware<a class="headerlink" href="#2-install-the-hardware" title="Permanent link">&para;</a></h2>
+<p>Have trained people follow Dell's instructions for that <strong>exact model</strong>. Check the service
+tag, rack position, power feeds and every cable. <strong>Don't guess the power-on order</strong>, and
+don't treat a light or a wait time as proof that it's ready. If anything looks wrong, stop
+and contact Dell Support.</p>
+<h2 id="3-complete-first-setup">3. Complete First Setup<a class="headerlink" href="#3-complete-first-setup" title="Permanent link">&para;</a></h2>
 <ol>
-<li>From a host on the management network, open a browser and navigate to <code>https://&lt;Node_A_IP&gt;</code>.</li>
-<li>The browser redirects to the <strong>Setup Wizard</strong> on first access.</li>
-<li>Step through the wizard pages:</li>
+<li>Follow the first sign-in and discovery steps supplied for that model. Make sure it's the
+   <strong>right array</strong>. Don't accept a certificate until you've checked it another way.</li>
+<li>Check every name, address and network setting before you apply it. Some choices may be
+   <strong>hard to change later</strong>.</li>
+<li>Follow Dell's current instructions for licenses and support. <strong>Don't assume it needs a
+   license file.</strong></li>
+<li>Set strong, unique passwords and keep them in an approved vault. Set up
+   <a href="../security/authentication/">safe sign-in and emergency access</a>.</li>
+<li>Check <a href="../security/encryption/">encryption</a>. If keystore backup applies, <strong>download and
+   protect the current archive</strong> before production use.</li>
 </ol>
-<p><strong>Network configuration:</strong>
-   - Set the cluster management VIP (hosts use this for all management operations after setup).
-   - Assign the node management IPs if not already set via DHCP during boot.
-   - Set default gateway and DNS servers.</p>
-<p><strong>Time settings:</strong>
-   - Set NTP server address and time zone.</p>
-<p><strong>License:</strong>
-   - Upload the <code>.lic</code> file provided by Dell. Click <strong>Validate</strong> to confirm it activates.</p>
-<p><strong>Naming:</strong>
-   - Set the cluster name. This name appears in alerts and replication relationships.</p>
+<h2 id="4-check-the-array-and-network">4. Check the Array and Network<a class="headerlink" href="#4-check-the-array-and-network" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Click <strong>Apply</strong> and wait for the cluster to reinitialize (~5 minutes). The wizard redirects to the PowerStore Manager dashboard on completion.</li>
-<li>Change the default admin password immediately under <strong>Settings &gt; Security &gt; Users</strong>.</li>
+<li>Run the <a href="../operations/health-checks/">health checks</a>, and fix every problem. <strong>A
+   failed or empty check doesn't mean healthy.</strong></li>
+<li>Check both nodes, every appliance and every port against the design.</li>
+<li>Check each storage network end to end, including switches, VLANs, packet sizes and
+   redundant paths. Don't set up LACP or larger packets unless the <strong>whole path</strong> supports
+   them.</li>
+<li>Get approval before you test a path failure. Make sure the array isn't used by
+   production, and agree when you'll stop the test.</li>
+<li>Check the alerts, logs, time, support connection and <a href="../security/hardening/">security
+   settings</a>.</li>
 </ol>
-<hr />
-<h2 id="configure-network">Configure Network<a class="headerlink" href="#configure-network" title="Permanent link">&para;</a></h2>
-<p>After initial setup, configure the data-plane network interfaces used by hosts.</p>
-<p><strong>Configure Ethernet data interfaces:</strong></p>
+<h2 id="5-connect-the-first-host">5. Connect the First Host<a class="headerlink" href="#5-connect-the-first-host" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Navigate to <strong>Settings &gt; Network &gt; Network Settings</strong>.</li>
-<li>Click on the appliance and select the Ethernet ports designated for iSCSI or NVMe-oF.</li>
-<li>Set IP addresses, subnet masks, and MTU (9000 for jumbo frames — recommended for iSCSI/NVMe-oF).</li>
-<li>Apply link aggregation (LACP) if your switch supports it:</li>
-<li>Select two ports and assign a bond interface.</li>
-<li>Configure the switch-side port-channel to match.</li>
+<li>Use an approved test host and a <strong>new volume with no data you need</strong>.</li>
+<li>Follow the <a href="../operations/procedures/#add-or-remove-a-host">host</a> and
+   <a href="../operations/procedures/#create-and-attach-a-volume">volume</a> steps. Attach it only to
+   the right host or host group.</li>
+<li>Use the host and multipath guides. Match the disk's <strong>WWN and size</strong>. Check that it has
+   the paths it should to <strong>both nodes</strong>, and that they all work.</li>
+<li><strong>Never format or write to a disk just to test its connection.</strong> If you need a write or
+   performance test, use an approved plan, the new test volume and an approved tool. Have a
+   second person check the disk.</li>
+<li>Check the host and array logs, then test a restart if it's approved.</li>
 </ol>
-<p><strong>Configure VLAN tagging:</strong></p>
+<h2 id="6-set-up-protection">6. Set Up Protection<a class="headerlink" href="#6-set-up-protection" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Under each port's settings, set the VLAN ID if data traffic is isolated to a specific VLAN.</li>
+<li>Agree how much data each app can afford to lose and how long it can be down.</li>
+<li>Set up <a href="../operations/backup-restore/">snapshots and a separate backup</a>. Then restore
+   the <strong>whole app</strong> away from production, and check it.</li>
+<li>Check how long the <a href="../operations/backup-restore/#recycle-bin">Recycle Bin</a> keeps
+   items. <strong>Don't rely on it as a backup.</strong></li>
+<li>If you use replication, follow the <a href="../operations/procedures/#set-up-replication">setup
+   steps</a>. For asynchronous replication,
+   run an approved <a href="../operations/procedures/#test-asynchronous-failover">failover test</a>.</li>
+<li>If you use Metro, use Dell's host and witness guides. Agree how to <strong>block the other
+   site</strong> before anyone promotes one. Test failures only with an approved plan.</li>
 </ol>
-<p><strong>Configure FC (if applicable):</strong></p>
-<ol>
-<li>FC ports are recognized automatically. Navigate to <strong>Settings &gt; Hardware &gt; Ports</strong> and confirm all FC ports show <strong>Operational</strong>.</li>
-<li>Note the FC port WWNs — use these for SAN zoning.</li>
-</ol>
-<hr />
-<h2 id="create-first-volume">Create First Volume<a class="headerlink" href="#create-first-volume" title="Permanent link">&para;</a></h2>
-<p>PowerStore uses volumes (block) and file systems (NAS) as primary storage objects, provisioned from a central storage pool per appliance.</p>
-<p><strong>Create a volume:</strong></p>
-<ol>
-<li>Navigate to <strong>Storage &gt; Volumes &gt; Create Volume</strong>.</li>
-<li>Enter a volume name (e.g., <code>vol_sql01_data</code>).</li>
-<li>Set the size (e.g., 500 GiB). PowerStore volumes are thin-provisioned by default.</li>
-<li>Select the appliance to host the volume.</li>
-<li>Optionally select a performance tier or policy (if differentiated performance tiers are configured).</li>
-<li>Click <strong>Create</strong>.</li>
-</ol>
-<p><strong>Verify via CLI (optional):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Using PowerStore CLI (pstcli) from a management host</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>pstcli<span class="w"> </span>--address<span class="w"> </span>&lt;cluster_vip&gt;<span class="w"> </span>--user<span class="w"> </span>admin<span class="w"> </span>--password<span class="w"> </span>&lt;password&gt;<span class="w"> </span>volume<span class="w"> </span>query<span class="w"> </span>--name<span class="w"> </span>vol_sql01_data
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Volume ID: 8b4c2e1f-9a3d-47b2-8c5d-6f2a1e9d4c3b
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Name: vol_sql01_data
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Size: 1099511627776 (1 TB)
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Provisioning Type: Thin
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Replication State: Synchronized
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Protection Policy: sql_daily_backup
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Snapshots: 3
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Creation Time: 2024-01-15T09:23:47Z
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Modification Time: 2024-01-22T14:56:12Z
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Status: OK
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Connection refused to &lt;cluster_vip&gt;:443</code></td>
-<td>Verify the cluster VIP is correct and reachable from the management host using <code>ping &lt;cluster_vip&gt;</code> or <code>nc -zv &lt;cluster_vip&gt; 443</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed for user 'admin'</code></td>
-<td>Confirm the password is correct and the admin account is not locked; reset credentials in the PowerStore GUI if needed.</td>
-</tr>
-<tr>
-<td><code>Error: Volume 'vol_sql01_data' not found</code></td>
-<td>Check the exact volume name with <code>pstcli --address &lt;cluster_vip&gt; --user admin --password &lt;password&gt; volume query</code> to list all volumes.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="configure-host-connectivity">Configure Host Connectivity<a class="headerlink" href="#configure-host-connectivity" title="Permanent link">&para;</a></h2>
-<p><strong>Register a host:</strong></p>
-<ol>
-<li>Navigate to <strong>Compute &gt; Hosts &gt; Add Host</strong>.</li>
-<li>Enter the host name and select the OS type (Linux, Windows, VMware ESXi).</li>
-<li>Add initiators:</li>
-<li><strong>iSCSI:</strong> Enter the host's IQN (<code>cat /etc/iscsi/initiatorname.iscsi</code> on Linux).</li>
-<li><strong>FC:</strong> WWPNs appear automatically after zoning is complete.</li>
-<li><strong>NVMe-oF:</strong> Enter the host's NQN (<code>cat /etc/nvme/hostnqn</code> on Linux).</li>
-<li>Click <strong>Add</strong>.</li>
-</ol>
-<p><strong>Attach a volume to a host:</strong></p>
-<ol>
-<li>Select the volume created above.</li>
-<li>Click <strong>Attach &gt; Host</strong> and select the host.</li>
-<li>Assign a logical unit number (LUN) or leave it auto-assigned.</li>
-<li>Click <strong>Attach</strong>.</li>
-</ol>
-<p>The volume is immediately presented. On a Linux host:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>rescan-scsi-bus.sh
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>lsblk
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>multipath<span class="w"> </span>-ll
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Scanning for SCSI devices...
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Scanning host 0 for SCSI target IDs 0:0:0:0, 0:0:1:0, 0:0:2:0
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Scanning host 1 for SCSI target IDs 1:0:0:0, 1:0:1:0
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Scanning host 2 for SCSI target IDs 2:0:0:0
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>3 new device(s) found.
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Rescan complete.
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>NAME                          MAJ:MIN RM  SIZE RO TYPE  MOUNTPOINTS
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>sda                             8:0    0  100G  0 disk
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>├─sda1                          8:1    0    1G  0 part  /boot
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>└─sda2                          8:2    0   99G  0 part  /
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>sdb                             8:16   0  500G  0 disk
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>sdc                             8:32   0  500G  0 disk
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>sdd                             8:48   0  500G  0 disk
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>mpatha (360060e8007042000086e042d4c5dd11) dm-0 DELL,PowerStore
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>size=500G features='1 queue_if_no_path' hwhandler='1 alua' wp=rw
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>`-+- policy='service-time 0' prio=50 status=active
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>  |- 2:0:0:0 sdb 8:16 active ready running
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>  `- 3:0:0:0 sdc 8:32 active ready running
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>mpathb (360060e8007042000086e042d4c5dd12) dm-1 DELL,PowerStore
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>size=500G features='1 queue_if_no_path' hwhandler='1 alua' wp=rw
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>`-+- policy='service-time 0' prio=50 status=active
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>  `- 4:0:0:0 sdd 8:48 active ready running
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>rescan-scsi-bus.sh: command not found</code></td>
-<td>Install sg3_utils package with <code>apt-get install sg3-utils</code> or <code>yum install sg3_utils</code>.</td>
-</tr>
-<tr>
-<td><code>multipathd is not running</code></td>
-<td>Start the multipath daemon with <code>systemctl start multipathd</code> and enable it with <code>systemctl enable multipathd</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="set-up-data-protection">Set Up Data Protection<a class="headerlink" href="#set-up-data-protection" title="Permanent link">&para;</a></h2>
-<p><strong>Snapshot policies:</strong></p>
-<ol>
-<li>Navigate to <strong>Protection &gt; Protection Policies &gt; Create Policy</strong>.</li>
-<li>Name the policy (e.g., <code>hourly_24h</code>).</li>
-<li>Add a snapshot rule:</li>
-<li>Interval: every 1 hour</li>
-<li>Retention: 24 hours</li>
-<li>Assign the policy to the volume or file system under <strong>Storage &gt; Volumes &gt; [volume] &gt; Protection</strong>.</li>
-</ol>
-<p><strong>Replication (if licensed):</strong></p>
-<ol>
-<li>Navigate to <strong>Protection &gt; Replication Rules &gt; Create</strong>.</li>
-<li>Set the RPO (e.g., 5 minutes for synchronous, 1 hour for asynchronous).</li>
-<li>Navigate to <strong>Protection &gt; Remote Systems &gt; Add Remote System</strong> and enter the peer PowerStore cluster VIP and credentials.</li>
-<li>Create a replication session linking the local volume to a remote volume.</li>
-<li>Monitor replication state under <strong>Protection &gt; Replication Sessions</strong>.</li>
-</ol>
-<hr />
-<h2 id="validate">Validate<a class="headerlink" href="#validate" title="Permanent link">&para;</a></h2>
-<ol>
-<li>From the PowerStore Manager dashboard, confirm all nodes, disks, and power supplies show green health indicators under <strong>Infrastructure &gt; Hardware</strong>.</li>
-<li>Verify the host can see the volume with correct path count:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>multipath<span class="w"> </span>-ll
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># Expect 2 or 4 paths depending on port and fabric count</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>mpatha (36006016054f03200525e9b4a2e5de11) dm-0 DELL,PowerStore
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>size=2.0T features='1 queue_if_no_path' hwhandler='1 alua' wp=rw
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>|-+- policy='service-time 0' prio=50 status=active
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>| `- 2:0:0:0 sda 8:0  active ready running
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>`-+- policy='service-time 0' prio=10 status=enabled
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>  `- 3:0:0:0 sdb 8:16 active ready running
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>mpathb (36006016054f03200525e9b4a2e5de12) dm-1 DELL,PowerStore
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>size=4.0T features='1 queue_if_no_path' hwhandler='1 alua' wp=rw
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>|-+- policy='service-time 0' prio=50 status=active
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>| `- 4:0:0:0 sdc 8:32 active ready running
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>`-+- policy='service-time 0' prio=10 status=enabled
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>  `- 5:0:0:0 sdd 8:48 active ready running
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>multipath: command not found</code></td>
-<td>Install device-mapper-multipath package with <code>yum install device-mapper-multipath</code> or <code>apt-get install multipath-tools</code>.</td>
-</tr>
-<tr>
-<td><code>the following paths have not been initialized: sda sdb sdc sdd</code></td>
-<td>Run <code>multipath -v3</code> to initialize paths, then verify FC fabric connectivity and zoning rules allow host-to-array communication.</td>
-</tr>
-<tr>
-<td><code>mpatha: all paths are down</code></td>
-<td>Check FC switch port status, verify array LUNs are exported to the host's WWN, and confirm ALUA is enabled on the PowerStore array.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<ol>
-<li>Check the disk without writing to it:</li>
-</ol>
-<p>!!! danger "Don't write to a disk to test it"
-       <code>dd</code> can overwrite live data, including the partition table and file system. Don't
-       use the old write test.</p>
-<p>Match the disk's <strong>WWN and size</strong> with the array. Check that <strong>every expected path</strong>
-   works, then check the host and array logs. Only test performance on an approved test
-   volume <strong>with no data you need</strong>. If the old test was run, <strong>stop using that disk</strong>,
-   don't repair or format it, and contact its owner and Support.</p>
-<ol>
-<li>Check PowerStore Manager <strong>Monitoring &gt; Performance</strong> — latency should be sub-millisecond for NVMe-based appliances at low queue depth.</li>
-<li>Confirm no active alerts under <strong>Monitoring &gt; Alerts</strong>.</li>
-</ol>
-<hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Cluster health:</strong> all nodes show online in the management UI</li>
-<li><strong>Volume access:</strong> mount a test LUN/NFS export from a host and confirm read/write</li>
-<li><strong>Replication:</strong> confirm replication partner shows last-sync within RPO window</li>
+<li>The model, version, names, addresses and cables match the approved design</li>
+<li>No health check failed or left anything out, and there are no unexplained alerts</li>
+<li>Hosts have the paths they should to <strong>both nodes</strong>, and can only reach the right storage</li>
+<li>Emergency access, alerts, support, backups and any replication have been tested</li>
+<li>Nobody used a production disk for a write test</li>
+<li>The owners have approved it for production</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9130,7 +8906,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 07:16:39 UTC"><span class="timeago" datetime="2026-11-30T07:16:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 07:16:39 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 07:48:51 UTC"><span class="timeago" datetime="2026-11-30T07:48:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 07:48:51 UTC">2026-11-30</span>
   </span>
 
     
