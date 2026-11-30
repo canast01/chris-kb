@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="PowerStore management uses the PowerStore Manager web UI, REST API, and the pstcli command-line interface. pstcli connects to the PowerStore management IP...">
+        <meta name="description" content="How PowerStore CLI commands work, safe commands for checking status, and where to find steps for changes.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell PowerStore CLI Reference", "url": "https://chrisanastasiadis.com/storage/products/dell/powerstore/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PowerStore management uses the PowerStore Manager web UI, REST API, and the pstcli command-line interface. pstcli connects to the PowerStore management IP...", "dateModified": "2026-07-13", "datePublished": "2026-05-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell PowerStore CLI Reference", "url": "https://chrisanastasiadis.com/storage/products/dell/powerstore/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How PowerStore CLI commands work, safe commands for checking status, and where to find steps for changes.", "dateModified": "2026-11-30", "datePublished": "2026-05-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell PowerStore CLI Reference - Chris KB" />
-<meta property="og:description" content="PowerStore management uses the PowerStore Manager web UI, REST API, and the pstcli command-line interface. pstcli connects to the PowerStore management IP..." />
+<meta property="og:description" content="How PowerStore CLI commands work, safe commands for checking status, and where to find steps for changes." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerstore/operations/cli-reference.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/powerstore/operations/cli-reference/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell PowerStore CLI Reference - Chris KB" />
-<meta property="twitter:description" content="PowerStore management uses the PowerStore Manager web UI, REST API, and the pstcli command-line interface. pstcli connects to the PowerStore management IP..." />
+<meta property="twitter:description" content="How PowerStore CLI commands work, safe commands for checking status, and where to find steps for changes." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerstore/operations/cli-reference.png" />
 </head>
   
@@ -2744,10 +2744,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#connection" class="md-nav__link">
+  <a href="#command-format" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Connection
+        Command Format
       
     </span>
   </a>
@@ -2755,10 +2755,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#array-system-management" class="md-nav__link">
+  <a href="#connect-safely" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Array &amp; System Management
+        Connect Safely
       
     </span>
   </a>
@@ -2766,10 +2766,38 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#volume-operations" class="md-nav__link">
+  <a href="#check-status" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Volume Operations
+        Check Status
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Check Status">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#make-sure-nothing-is-missing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Make Sure Nothing Is Missing
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#make-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Make Changes
       
     </span>
   </a>
@@ -2777,54 +2805,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#host-management" class="md-nav__link">
+  <a href="#rest-api" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Host Management
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#snapshots-protection" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Snapshots &amp; Protection
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#capacity-performance" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Capacity &amp; Performance
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#rest-api-alternative" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        REST API (Alternative)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#common-patterns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Common Patterns
+        REST API
       
     </span>
   </a>
@@ -9142,486 +9126,192 @@
 
 <h1 id="dell-powerstore-cli-reference">Dell PowerStore CLI Reference<a class="headerlink" href="#dell-powerstore-cli-reference" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-PowerStore management uses the PowerStore Manager web UI, REST API, and the `pstcli` command-line interface. `pstcli` connects to the PowerStore management IP and supports scripting and automation for all array operations.
+How PowerStore CLI commands work, safe commands for checking status, and where to find steps for changes.
 
-*Applies to: PowerStore 3.x*
+*Applies to: PowerStoreOS 5.x. Check the guides for your version.*
 </div>
-<p><img alt="Dell PowerStore CLI Reference" src="../../../../../../assets/storage-dell-powerstore-operations-cli-reference.svg" /></p>
-<hr />
+
+<p><img alt="Dell PowerStore CLI Reference diagram: Name the array with -d, Check the certificate, Choose a read-only command, Check that no results are missing" src="kroki-generated-7fb96cd8-ede8-3274-81f0-6e9ad314f850.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> safe to run during business hours unless a step is marked ⚠ (causes interruption)</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
-</ul>
-<hr />
-<h2 id="connection">Connection<a class="headerlink" href="#connection" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Connect to PowerStore CLI</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;management-ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Or set environment variables</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">export</span><span class="w"> </span><span class="nv">PSTCLI_HOST</span><span class="o">=</span>&lt;management-ip&gt;
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">export</span><span class="w"> </span><span class="nv">PSTCLI_USER</span><span class="o">=</span>admin
+<p>Command details come from Dell's <strong>PowerStore CLI Reference Guide 5.x (Rev. A14)</strong> and <strong>CLI
+User Guide 5.x (Rev. A11)</strong>, available from the <a href="https://www.dell.com/support/kbdoc/en-us/000130110/powerstore-info-hub-product-documentation-videos">Info Hub</a>. The rest is general
+safety advice. Check the guides for your version. Nothing here was run on a real array.</p>
+<div class="admonition danger">
+<p class="admonition-title">Always name the array with <code>-d</code></p>
+<p>Without it, the command goes to the saved default array, or to your own computer if
+there isn't one. Don't use old commands with <code>--address</code>, <code>-server</code>, or paths such as
+<code>"show /volume"</code>. <strong>They don't match the format in Dell's guides.</strong></p>
+</div>
+<p>Dell recommends using the CLI version that comes with your <strong>major PowerStoreOS release</strong>.</p>
+<h2 id="command-format">Command Format<a class="headerlink" href="#command-format" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pstcli &lt;switches&gt; &lt;object&gt; [&lt;qualifier&gt;] &lt;action&gt; [&lt;options&gt;]
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>PowerStore CLI v2.1.0
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Connected to management-ip: 192.168.1.50
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Authentication: admin
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Session ID: 550e8400-e29b-41d4-a716-446655440000
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Connected successfully.
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>pstcli&gt;
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Part</th>
+<th>What it means</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: Connection refused on 192.168.1.50:443</code></td>
-<td>Verify the management IP is correct and reachable; check that PowerStore management interface is running with <code>ping 192.168.1.50</code>.</td>
+<td><strong>Switches</strong></td>
+<td>How to connect, including <code>-d &lt;array&gt;</code></td>
 </tr>
 <tr>
-<td><code>Error: Authentication failed for user 'admin'</code></td>
-<td>Confirm the admin password is correct and the account is not locked; reset credentials via the PowerStore web UI if needed.</td>
+<td><strong>Object</strong></td>
+<td>What to check or change, such as <code>volume</code> or <code>alert</code></td>
 </tr>
 <tr>
-<td><code>Error: pstcli: command not found</code></td>
-<td>Install the PowerStore CLI package or add its installation directory to your PATH environment variable.</td>
+<td><strong>Qualifier</strong></td>
+<td>The exact item. Use <code>-id</code> if you can</td>
+</tr>
+<tr>
+<td><strong>Action</strong></td>
+<td>What to do, such as <code>show</code> or <code>set</code>. <strong>To change settings, it's <code>set</code>, not <code>modify</code></strong></td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="array-system-management">Array &amp; System Management<a class="headerlink" href="#array-system-management" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Show system info and software version</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"show /sys/primary_model"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># List all appliances</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"show /appliance"</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Show hardware component status</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"show /hardware"</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Show software version</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"show /software_installed"</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Show active alerts</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"show /alert?state=active"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Primary Model Information:
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  model_type: PowerStore 7000T
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  model_name: PowerStore 7000T
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  serial_number: PSTG2024001A5B
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  system_id: 0c1d4e8f-92a3-47b2-8c5f-3a7e9d2b1c6f
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Appliance List:
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>  appliance_id: A1
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>  appliance_name: ps-appliance-01
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>  status: Healthy
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>  ip_address: 192.168.1.50
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>  appliance_id: A2
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>  appliance_name: ps-appliance-02
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>  status: Healthy
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>  ip_address: 192.168.1.51
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>Hardware Component Status:
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>  component: PSM_SSD_1
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>  status: OK
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>  component: PSM_SSD_2
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>  status: OK
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>  component: PSM_PSU_1
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>  status: OK
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>  component: PSM_PSU_2
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>  status: OK
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>Software Version:
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>  product: PowerStore
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>  version: 3.1.0.0
-<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>  build_number: 12345
-<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>  release_date: 2024-01-15
-<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>
-<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>Active Alerts:
-<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>  alert_id: ALERT-2024-0847
-<a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a>  severity: Warning
-<a id="__codelineno-3-36" name="__codelineno-3-36" href="#__codelineno-3-36"></a>  message: Disk utilization above 85% on appliance A1
-<a id="__codelineno-3-37" name="__codelineno-3-37" href="#__codelineno-3-37"></a>  timestamp: 2024-01-20T14:32:18Z
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h2 id="connect-safely">Connect Safely<a class="headerlink" href="#connect-safely" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Switch</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: Connection refused on &lt;ip&gt;:443</code></td>
-<td>Verify the PowerStore management IP is reachable and pstcli credentials are correct with <code>ping &lt;ip&gt;</code> and check firewall rules.</td>
+<td><code>-d</code></td>
+<td>Names the array. <strong>Always include it</strong></td>
 </tr>
 <tr>
-<td><code>Error: Invalid credentials for user 'admin'</code></td>
-<td>Reset the admin password via the PowerStore web UI or use the correct credentials; ensure the user account has CLI access enabled.</td>
+<td><code>-ssl reject</code></td>
+<td>Rejects unknown certificates. <strong>Use this in scripts</strong></td>
 </tr>
 <tr>
-<td><code>Error: Command 'show /appliance' not recognized</code></td>
-<td>Verify the pstcli version matches the PowerStore firmware version; update pstcli if the command syntax has changed in newer releases.</td>
+<td><code>-ssl interactive</code></td>
+<td>Asks before accepting an unknown certificate for this session. This is the default</td>
+</tr>
+<tr>
+<td><code>-ssl accept</code> or <code>-ssl store</code></td>
+<td><strong>Accepts unknown certificates automatically, so don't use it</strong></td>
+</tr>
+<tr>
+<td><code>-save_cred</code></td>
+<td>Saves login details for that array and port in your local lockbox. Protect that account</td>
+</tr>
+<tr>
+<td><code>-default</code></td>
+<td>Saves a default array. <strong>You still need to use <code>-d</code> every time</strong></td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="volume-operations">Volume Operations<a class="headerlink" href="#volume-operations" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># List all volumes</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"show /volume"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Show volume details</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"show /volume/&lt;id&gt;"</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Create a volume</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"create /volume name=&lt;name&gt; size=&lt;size_bytes&gt;"</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Delete a volume</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"delete /volume/&lt;id&gt;"</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># Map volume to host</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"create /volume/&lt;id&gt;/host_volume_mapping host_id=&lt;host_id&gt;"</span>
+<p>Dell's examples put passwords in the command. <strong>Don't copy that.</strong> Other people or logs may
+be able to see them. Use a sign-in method your security team has approved, and don't paste
+tokens into commands. Check an unknown certificate with the array's owner <strong>in another
+way</strong> before you accept it.</p>
+<h2 id="check-status">Check Status<a class="headerlink" href="#check-status" title="Permanent link">&para;</a></h2>
+<p>These commands only show information. Replace <code>&lt;switches&gt;</code> with your approved connection
+options, <strong>including <code>-d &lt;array&gt;</code></strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pstcli &lt;switches&gt; cluster show -all
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>pstcli &lt;switches&gt; appliance show -all
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>pstcli &lt;switches&gt; hardware show -all
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>pstcli &lt;switches&gt; alert show -all
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>pstcli &lt;switches&gt; volume show -all
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>pstcli &lt;switches&gt; volume -id &lt;volume-id&gt; show
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>pstcli &lt;switches&gt; host_volume_mapping show -all
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>pstcli &lt;switches&gt; policy show -all
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>pstcli &lt;switches&gt; replication_session show -all
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>pstcli &lt;switches&gt; recycle_bin show -all
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>pstcli &lt;switches&gt; recycle_bin_config show
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>pstcli &lt;switches&gt; software_installed show -all
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a># List all volumes
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ID                                   Name                Size          Status
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>5f8c3a2b-1e4d-4f9a-b2c1-7d9e6f4a2b1c volume-prod-db01    1099511627776 OK
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>6a9d4b3c-2f5e-5g0b-c3d2-8e0f7g5b3c2d volume-backup-tier2  549755813888  OK
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>7b0e5c4d-3g6f-6h1c-d4e3-9f1g8h6c4d3e volume-dev-test      274877906944  OK
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a># Show volume details
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>ID: 5f8c3a2b-1e4d-4f9a-b2c1-7d9e6f4a2b1c
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>Name: volume-prod-db01
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>Size: 1099511627776 bytes (1 TB)
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>Status: OK
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>Provisioning Type: Thin
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>Snapshots: 2
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>Host Mappings: 1
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a># Create a volume
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>Volume created successfully
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>ID: 8c1f6d5e-4h7g-7i2d-e5f4-0g2h9i7d5e4f
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>Name: volume-new-app
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>Size: 1099511627776 bytes
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a># Delete a volume
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>Volume 5f8c3a2b-1e4d-4f9a-b2c1-7d9e6f4a2b1c deleted successfully
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a># Map volume to host
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>Host volume mapping created successfully
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>Mapping ID: 9d2g7e6f-5i8h-8j3e-f6g5-1h3i0j8e6f5g
-<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a>LUN: 3
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p><strong>An empty result doesn't mean healthy.</strong> Use the
+<a href="../health-checks/#run-this-routine">health checks</a>.</p>
+<h3 id="make-sure-nothing-is-missing">Make Sure Nothing Is Missing<a class="headerlink" href="#make-sure-nothing-is-missing" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Option</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: Connection refused on &lt;ip&gt;:443</code></td>
-<td>Verify the PowerStore IP address is correct and the management interface is reachable with <code>ping &lt;ip&gt;</code>.</td>
+<td>None</td>
+<td>Shows up to <strong>100 items</strong></td>
 </tr>
 <tr>
-<td><code>Error: Invalid credentials for user admin</code></td>
-<td>Confirm the admin password is correct and the user account is not locked; reset credentials in PowerStore GUI if needed.</td>
+<td><code>-all</code></td>
+<td>Shows up to <strong>2,000 items</strong></td>
 </tr>
 <tr>
-<td><code>Error: Volume &lt;id&gt; is currently mapped to hosts</code></td>
-<td>Unmap the volume from all hosts using <code>delete /volume/&lt;id&gt;/host_volume_mapping</code> before deletion.</td>
+<td><code>-offset &lt;value&gt; -limit &lt;value&gt;</code></td>
+<td>Shows a longer list in parts</td>
+</tr>
+<tr>
+<td><code>-select &lt;fields&gt;</code></td>
+<td>Chooses which fields to show. Check their names in the guide</td>
+</tr>
+<tr>
+<td><code>-output json</code></td>
+<td>Gives JSON output for approved scripts</td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="host-management">Host Management<a class="headerlink" href="#host-management" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># List hosts</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"show /host"</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Create a host</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"create /host name=&lt;name&gt; os_type=&lt;ESXi|Windows|Linux&gt;"</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Add initiator to host</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"create /host_initiator host_id=&lt;id&gt; port_name=&lt;wwn_or_iqn&gt;"</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># List host groups</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"show /host_group"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>ID                                   Name                 OS Type            Initiators
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>────────────────────────────────────────────────────────────────────────────────────────
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>host-5f8c2a1b-4e9d-11ed-a8c0-005056 esx-prod-01         ESXi               2
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>host-7d3e4f2c-5a1b-11ed-b9d1-006167 win-sql-server      Windows            1
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>host-9a2b5c8e-6f2d-11ed-c2e4-007278 linux-app-vm        Linux              3
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>...
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>ID                                   Name
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>────────────────────────────────────────────────────────────────────────────────────────
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>host-5f8c2a1b-4e9d-11ed-a8c0-005056 esx-prod-01
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>Created host: host-8b4c9f3a-7g3e-11ed-d5f7-008389
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>ID                                   Name
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>────────────────────────────────────────────────────────────────────────────────────────
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>hg-2c5d8f1a-3h4f-11ed-e6g8-009401    production-cluster
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>hg-4e7a1b3c-5i6g-11ed-f7h9-010512    dr-failover-group
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>Compare the results with your approved list. Items can change while you read a long list in
+parts, so check again if the totals don't match.</p>
+<h2 id="make-changes">Make Changes<a class="headerlink" href="#make-changes" title="Permanent link">&para;</a></h2>
+<p>This page has <strong>no commands that change storage</strong>. Use these steps:</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Task</th>
+<th>Steps</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: Connection refused on &lt;ip&gt;:443</code></td>
-<td>Verify the PowerStore array IP is reachable and the management interface is online with <code>ping &lt;ip&gt;</code>.</td>
+<td>Create or attach a volume</td>
+<td><a href="../procedures/#create-and-attach-a-volume">Create and attach a volume</a></td>
 </tr>
 <tr>
-<td><code>Error: Invalid credentials for user admin</code></td>
-<td>Confirm the admin password is correct and the user account has not been locked after failed login attempts.</td>
+<td>Take a snapshot</td>
+<td><a href="../procedures/#create-a-snapshot">Create a snapshot</a></td>
 </tr>
 <tr>
-<td><code>Error: Host with name &lt;name&gt; already exists</code></td>
-<td>Choose a unique hostname or delete the existing host entry before recreating it.</td>
+<td>Restore or refresh</td>
+<td><a href="../procedures/#restore-or-refresh-a-volume">Restore or refresh a volume</a></td>
+</tr>
+<tr>
+<td>Delete something</td>
+<td><a href="../procedures/#delete-a-volume-or-snapshot">Delete a volume or snapshot</a></td>
+</tr>
+<tr>
+<td>Test failover</td>
+<td><a href="../procedures/#test-asynchronous-failover">Test asynchronous failover</a></td>
+</tr>
+<tr>
+<td>Respond to a Metro failure</td>
+<td><a href="../procedures/#metro-failures">Metro failures</a></td>
+</tr>
+<tr>
+<td>Upgrade</td>
+<td><a href="../install-upgrade/">Install and upgrade</a></td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="snapshots-protection">Snapshots &amp; Protection<a class="headerlink" href="#snapshots-protection" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># List all snapshots</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"show /volume_snapshot"</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Take a snapshot</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"create /volume_snapshot volume_id=&lt;id&gt; name=&lt;snap_name&gt;"</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Delete a snapshot</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"delete /volume_snapshot/&lt;id&gt;"</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># List replication sessions</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"show /replication_session"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>ID                                   Name                 Volume ID                            Created At              Size
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>ffffffff-1111-2222-3333-444444444444 daily-backup-2024    aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee 2024-01-15T09:30:22Z   256GB
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>ffffffff-5555-6666-7777-888888888888 weekly-prod-snap     aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee 2024-01-08T02:15:10Z   256GB
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>ffffffff-9999-aaaa-bbbb-cccccccccccc hourly-backup-01     bbbbbbbb-cccc-dddd-eeee-ffffffffffff 2024-01-15T14:00:05Z   512GB
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>Snapshot ffffffff-1111-2222-3333-444444444444 created successfully.
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>Snapshot ffffffff-1111-2222-3333-444444444444 deleted successfully.
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>ID                                   Name              Source Volume        Target Array      Status      Last Sync
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>11111111-2222-3333-4444-555555555555 prod-to-dr       aaaaaaaa-bbbb-cccc   192.168.50.10     Synchronized 2024-01-15T14:22:18Z
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>22222222-3333-4444-5555-666666666666 backup-repl      bbbbbbbb-cccc-dddd   192.168.50.11     Synchronizing 2024-01-15T14:20:05Z
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Connection refused (10.20.30.40:443)</code></td>
-<td>Verify the PowerStore array IP address is correct and the management interface is reachable with <code>ping</code> or <code>nc</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed for user 'admin'</code></td>
-<td>Confirm the admin password is correct and the user account has not been locked; reset credentials in the PowerStore GUI if needed.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid volume_id &lt;id&gt;: Volume not found</code></td>
-<td>Verify the volume ID exists by running <code>pstcli -d &lt;ip&gt; -u admin "show /volume"</code> and use the correct UUID from the output.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="capacity-performance">Capacity &amp; Performance<a class="headerlink" href="#capacity-performance" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Show capacity summary</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"show /appliance/&lt;id&gt;/metrics/capacity"</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Show performance metrics</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"show /appliance/&lt;id&gt;/metrics/performance"</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># Show drive health</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"show /drive"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Capacity Summary:
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>  Total Capacity: 1.92 PB
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>  Used Capacity: 1.34 PB (69.8%)
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>  Available Capacity: 580 TB (30.2%)
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>  Snapshots: 89 TB
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>  Replication: 45 TB
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>Performance Metrics:
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>  Read IOPS: 187,432
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>  Write IOPS: 94,218
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>  Read Latency: 2.3 ms
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>  Write Latency: 3.1 ms
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>  Throughput: 8.7 GB/s
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>Drive Health Status:
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>  Total Drives: 240
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>  Healthy: 238
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>  Degraded: 2 (Slot 3A-12, Slot 4B-08)
-<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a>  Failed: 0
-<a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a>  Temperature Range: 28°C - 41°C
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Invalid appliance ID format</code></td>
-<td>Verify the appliance ID matches the system's UUID (use <code>pstcli -d &lt;ip&gt; -u admin "show /appliance"</code> to list valid IDs).</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed for user admin</code></td>
-<td>Confirm admin credentials are correct and the user has sufficient permissions on the PowerStore array.</td>
-</tr>
-<tr>
-<td><code>Error: Connection timeout to &lt;ip&gt;:443</code></td>
-<td>Verify network connectivity to the PowerStore management IP and ensure the array is online and accessible.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="rest-api-alternative">REST API (Alternative)<a class="headerlink" href="#rest-api-alternative" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Authenticate and get token</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>curl<span class="w"> </span>-k<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>https://&lt;ip&gt;/api/rest/login_session<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"username":"admin","password":"&lt;password&gt;"}'</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="c1"># List volumes (use token from login)</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>curl<span class="w"> </span>-k<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span>https://&lt;ip&gt;/api/rest/volume<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"DELL-EMC-TOKEN: &lt;token&gt;"</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="c1"># List alerts</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>curl<span class="w"> </span>-k<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span>https://&lt;ip&gt;/api/rest/alert<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"DELL-EMC-TOKEN: &lt;token&gt;"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>{"session_id":"8f4c9e2a-7b1d-4f8c-9e3a-2b5d8c1f4a7e","user":"admin"}
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>[{"id":"vol-001","name":"prod_db_vol","size":1099511627776,"state":"ready","logical_used":549755813888},{"id":"vol-002","name":"backup_vol","size":549755813888,"state":"ready","logical_used":274877906944},{"id":"vol-003","name":"archive_vol","size":2199023255552,"state":"ready","logical_used":1649267441664}]
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>[{"id":"alert-4521","severity":"warning","message":"Disk 2.3 predictive failure detected","timestamp":"2024-01-15T09:42:31Z"},{"id":"alert-4520","severity":"info","message":"Snapshot created successfully","timestamp":"2024-01-15T09:35:12Z"},{"id":"alert-4519","severity":"critical","message":"Array temperature threshold exceeded","timestamp":"2024-01-15T08:21:47Z"}]
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add <code>-k</code> flag to curl command to skip SSL verification (already present in example, but verify if using different curl version).</td>
-</tr>
-<tr>
-<td><code>{"error":"Invalid credentials","error_code":401}</code></td>
-<td>Verify username and password are correct and the admin account is not locked; check PowerStore web UI login.</td>
-</tr>
-<tr>
-<td><code>curl: (7) Failed to connect to &lt;ip&gt; port 443: Connection refused</code></td>
-<td>Confirm the PowerStore management IP is correct and reachable; verify network connectivity and that the REST API service is running.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="common-patterns">Common Patterns<a class="headerlink" href="#common-patterns" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Full health check sequence</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"show /alert?state=active"</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"show /hardware"</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"show /drive"</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>pstcli<span class="w"> </span>-d<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"show /replication_session"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Active Alerts:
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>ID                                   Severity  Message                              Timestamp
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>a47f2c1b-9e3d-4a2e-8f1c-6d5e9a2b3c4d Critical  Drive 14 predictive failure        2024-01-15 14:32:18
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>b92e5f8c-3a1d-7b4e-9c2f-1a8d6e5c4b9a Warning   Controller temperature elevated     2024-01-15 13:45:22
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>c1d3e5f7-2a4b-6c8d-9e1f-3b5c7a9d2e4f Info      Replication lag detected           2024-01-15 12:18:05
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>Hardware Summary:
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>Appliance ID: PS-2425-SN-ABC123DEF456
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>Model: PowerStore 7000T
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>Firmware Version: 3.2.1.0
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>Status: Healthy
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>Enclosures: 2
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>Controllers: 2 (both online)
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>Drive Status:
-<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a>Total Drives: 24
-<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a>Healthy: 22
-<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a>Degraded: 1 (Slot 14)
-<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a>Failed: 1 (Slot 8)
-<a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a>Capacity Used: 18.5 TB / 24 TB
-<a id="__codelineno-15-21" name="__codelineno-15-21" href="#__codelineno-15-21"></a>
-<a id="__codelineno-15-22" name="__codelineno-15-22" href="#__codelineno-15-22"></a>Replication Sessions:
-<a id="__codelineno-15-23" name="__codelineno-15-23" href="#__codelineno-15-23"></a>Session ID                           Remote Target        Status    Lag (ms)
-<a id="__codelineno-15-24" name="__codelineno-15-24" href="#__codelineno-15-24"></a>rep-sess-001-prod-dr               10.50.12.45          Active    245
-<a id="__codelineno-15-25" name="__codelineno-15-25" href="#__codelineno-15-25"></a>rep-sess-002-backup-vault          10.60.8.120          Active    1823
-<a id="__codelineno-15-26" name="__codelineno-15-26" href="#__codelineno-15-26"></a>rep-sess-003-archive-sync          10.70.5.88           Paused    N/A
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Connection refused on &lt;ip&gt;:443</code></td>
-<td>Verify the PowerStore IP address is correct and the management interface is reachable with <code>ping &lt;ip&gt;</code> and <code>telnet &lt;ip&gt; 443</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Authentication failed for user 'admin'</code></td>
-<td>Confirm the admin password is correct and the user account is not locked; reset credentials via the PowerStore web UI if needed.</td>
-</tr>
-<tr>
-<td><code>Error: Command 'show /alert?state=active' not recognized</code></td>
-<td>Check that pstcli version matches the PowerStore firmware version; update pstcli with <code>pstcli --version</code> and upgrade if necessary.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
+<h2 id="rest-api">REST API<a class="headerlink" href="#rest-api" title="Permanent link">&para;</a></h2>
+<p>Use Dell's REST API guide for your <strong>exact version</strong>, trusted certificates and the least
+access needed. Check every response for errors and missing results. <strong>Don't reuse API paths
+or login examples from old pages</strong>, and don't turn off certificate checks.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>The command used the <strong>right array</strong> and the guide for your version</li>
+<li>It worked, and <strong>no results were left out</strong></li>
+<li>Certificate checks stayed on, and no password or token was exposed</li>
+<li>Any change followed the linked steps and was approved</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9652,7 +9342,7 @@ PowerStore management uses the PowerStore Manager web UI, REST API, and the `pst
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 06:26:27 UTC"><span class="timeago" datetime="2026-11-30T06:26:27+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 06:26:27 UTC">2026-11-30</span>
   </span>
 
     

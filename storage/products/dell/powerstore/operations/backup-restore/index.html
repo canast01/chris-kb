@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Backup & Restore reference covering Protection Architecture Overview, Native Snapshots, Backup Integration, Backup Restore Procedures, Recovery Objectives.">
+        <meta name="description" content="How to protect PowerStore data, check the Recycle Bin, and restore without losing newer changes.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerStore — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/storage/products/dell/powerstore/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Backup & Restore reference covering Protection Architecture Overview, Native Snapshots, Backup Integration, Backup Restore Procedures, Recovery Objectives.", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerStore — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/storage/products/dell/powerstore/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to protect PowerStore data, check the Recycle Bin, and restore without losing newer changes.", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PowerStore — Backup &amp; Restore - Chris KB" />
-<meta property="og:description" content="Backup & Restore reference covering Protection Architecture Overview, Native Snapshots, Backup Integration, Backup Restore Procedures, Recovery Objectives." />
+<meta property="og:description" content="How to protect PowerStore data, check the Recycle Bin, and restore without losing newer changes." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerstore/operations/backup-restore.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/powerstore/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PowerStore — Backup &amp; Restore - Chris KB" />
-<meta property="twitter:description" content="Backup & Restore reference covering Protection Architecture Overview, Native Snapshots, Backup Integration, Backup Restore Procedures, Recovery Objectives." />
+<meta property="twitter:description" content="How to protect PowerStore data, check the Recycle Bin, and restore without losing newer changes." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerstore/operations/backup-restore.png" />
 </head>
   
@@ -2716,10 +2716,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#protection-architecture-overview" class="md-nav__link">
+  <a href="#plan-what-you-need-to-recover" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Protection Architecture Overview
+        Plan What You Need to Recover
       
     </span>
   </a>
@@ -2727,160 +2727,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#native-snapshots" class="md-nav__link">
+  <a href="#recycle-bin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Native Snapshots
+        Recycle Bin
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Native Snapshots">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#snapshot-policies" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Snapshot Policies
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#recommended-snapshot-retention-by-tier" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Recommended Snapshot Retention by Tier
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#restoring-a-volume-from-snapshot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Restoring a Volume from Snapshot
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#file-system-snapshot-restore-nfssmb" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        File System Snapshot Restore (NFS/SMB)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#backup-integration" class="md-nav__link">
+  <a href="#back-up-with-other-software" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Backup Integration
+        Back Up with Other Software
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Backup Integration">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#veeam-backup-replication" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Veeam Backup &amp; Replication
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#dell-powerprotect-data-manager-ppdm" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Dell PowerProtect Data Manager (PPDM)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#commvault-intellisnap" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Commvault (IntelliSnap)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#backup-restore-procedures" class="md-nav__link">
+  <a href="#restore-data" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Backup Restore Procedures
+        Restore Data
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Backup Restore Procedures">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#vm-restore-from-veeam" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        VM Restore from Veeam
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#database-restore-from-snapshot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Database Restore from Snapshot
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#recovery-objectives" class="md-nav__link">
+  <a href="#keep-configuration-records" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Recovery Objectives
+        Keep Configuration Records
       
     </span>
   </a>
@@ -9226,538 +9109,125 @@
 
 <h1 id="powerstore-backup-restore">PowerStore — Backup &amp; Restore<a class="headerlink" href="#powerstore-backup-restore" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Backup & Restore reference covering Protection Architecture Overview, Native Snapshots, Backup Integration, Backup Restore Procedures, Recovery Objectives.
+How to protect PowerStore data, check the Recycle Bin, and restore without losing newer changes.
 
-*Applies to: PowerStore 3.x*
+*Applies to: PowerStoreOS 5.x. Check the guides for your version.*
 </div>
-<p><img alt="PowerStore — Backup &amp; Restore" src="../../../../../../assets/storage-dell-powerstore-operations-backup-restore.svg" /></p>
+
+<p><img alt="PowerStore — Backup &amp; Restore diagram: Agree recovery targets with app owners, Keep snapshots and a separate backup, Test restoring the app" src="kroki-generated-f85a1ee4-31f2-34c6-84eb-a39186e436dc.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> safe to run during business hours unless a step is marked ⚠ (causes interruption)</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
-</ul>
-<hr />
-<h2 id="protection-architecture-overview">Protection Architecture Overview<a class="headerlink" href="#protection-architecture-overview" title="Permanent link">&para;</a></h2>
-<p>PowerStore data protection is layered: native snapshots and replication provide first-line protection; external backup tools provide secondary copies. Use both — snapshots enable fast local restores; backup copies provide offsite protection and long-term retention.</p>
-<p><img alt="PowerStore — Backup &amp; Restore — Diagram" src="../../../../../../assets/storage-dell-powerstore-operations-backup-restore-diagram.svg" /></p>
-<h2 id="native-snapshots">Native Snapshots<a class="headerlink" href="#native-snapshots" title="Permanent link">&para;</a></h2>
-<h3 id="snapshot-policies">Snapshot Policies<a class="headerlink" href="#snapshot-policies" title="Permanent link">&para;</a></h3>
-<p>PowerStore schedules snapshots via Protection Policies, which combine:</p>
-<ul>
-<li><strong>Snapshot Rules</strong>: define frequency and retention</li>
-<li><strong>Replication Rules</strong>: define RPO interval and target</li>
-<li><strong>Protection Policy</strong>: bundles one or more rules; assigned to a volume group</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Create a snapshot rule (hourly, keep 7 days)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-k<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://&lt;mgmt-ip&gt;/api/rest/snapshot_rule"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"DELL-EMC-TOKEN: &lt;token&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="s1">    "name": "hourly-7d",</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="s1">    "interval": "One_Hour",</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="s1">    "desired_retention": 168,</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="s1">    "access_type": "Creation"</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="s1">  }'</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Create a snapshot rule (daily at 21:00, keep 30 days)</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>curl<span class="w"> </span>-k<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://&lt;mgmt-ip&gt;/api/rest/snapshot_rule"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"DELL-EMC-TOKEN: &lt;token&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="s1">    "name": "daily-21h-30d",</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="s1">    "time_of_day": "21:00",</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="s1">    "days_of_week": ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="s1">    "desired_retention": 720,</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="s1">    "access_type": "Creation"</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="s1">  }'</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="c1"># Create a protection policy combining hourly + daily snapshot rules</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>curl<span class="w"> </span>-k<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://&lt;mgmt-ip&gt;/api/rest/policy"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"DELL-EMC-TOKEN: &lt;token&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="s1">    "name": "tier2-1h",</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="s1">    "description": "Hourly snapshots 7d + daily 30d",</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="s1">    "snapshot_rules": ["&lt;hourly-rule-id&gt;", "&lt;daily-rule-id&gt;"]</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="s1">  }'</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="c1"># Assign the policy to a volume group</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>curl<span class="w"> </span>-k<span class="w"> </span>-X<span class="w"> </span>PATCH<span class="w"> </span><span class="s2">"https://&lt;mgmt-ip&gt;/api/rest/volume_group/&lt;vg-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"DELL-EMC-TOKEN: &lt;token&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"policy_id": "&lt;policy-id&gt;"}'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>{
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  "id": "snapshot_rule_1a2b3c4d-5e6f-7g8h-9i0j-1k2l3m4n5o6p",
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  "name": "hourly-7d",
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  "interval": "One_Hour",
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  "desired_retention": 168,
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>  "access_type": "Creation",
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  "created_at": "2024-01-15T09:32:18Z"
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>}
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>{
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>  "id": "snapshot_rule_9x8y7w6v-5u4t-3s2r-1q0p-9o8n7m6l5k4j",
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  "name": "daily-21h-30d",
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  "time_of_day": "21:00",
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>  "days_of_week": ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>  "desired_retention": 720,
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>  "access_type": "Creation",
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>  "created_at": "2024-01-15T09:32:45Z"
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>}
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>{
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>  "id": "policy_2f4e6d8c-0a1b-2c3d-4e5f-6g7h8i9j0k1l",
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>  "name": "tier2-1h",
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>  "description": "Hourly snapshots 7d + daily 30d",
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>  "snapshot_rules": ["snapshot_rule_1a2b3c4d-5e6f-7g8h-9i0j-1k2l3m4n5o6p", "snapshot_rule_9x8y7w6v-5u4t-3s2r-1q0p-9o8n7m6l5k4j"],
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>  "created_at": "2024-01-15T09:33:12Z"
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>}
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>{
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>  "id": "vg_prod-tier2-001",
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>  "name": "prod-tier2-001",
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>  "policy_id": "policy_2f4e6d8c-0a1b-2c3d-4e5f-6g7h8i9j0k1l",
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>  "policy_applied_at": "2024-01-15T09:33:58Z"
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>{"error": "Unauthorized", "code": 401, "message": "Invalid or expired DELL-EMC-TOKEN"}</code></td>
-<td>Regenerate the authentication token via the PowerStore management console or API login endpoint.</td>
-</tr>
-<tr>
-<td><code>{"error": "Bad Request", "code": 400, "message": "Invalid snapshot_rule ID in policy snapshot_rules array"}</code></td>
-<td>Verify the hourly and daily rule IDs match exactly the IDs returned from the first two curl commands.</td>
-</tr>
-<tr>
-<td><code>{"error": "Not Found", "code": 404, "message": "Volume group &lt;vg-id&gt; does not exist"}</code></td>
-<td>Confirm the volume group ID exists by running <code>curl -k -H "DELL-EMC-TOKEN: &lt;token&gt;" "https://&lt;mgmt-ip&gt;/api/rest/volume_group"</code> to list all groups.</td>
-</tr>
-</tbody>
-</table>
+<p>Command details come from Dell's <strong>PowerStore CLI Reference Guide 5.x (Rev. A14)</strong> and <strong>CLI
+User Guide 5.x (Rev. A11)</strong>, available from the <a href="https://www.dell.com/support/kbdoc/en-us/000130110/powerstore-info-hub-product-documentation-videos">Info Hub</a>. The rest is general
+safety advice. Check the guides for your version. Nothing here was run on a real array.</p>
+<div class="admonition danger">
+<p class="admonition-title">Snapshots on the same array aren't enough</p>
+<p>You could lose them if you lose the array, and <strong>deleting a volume deletes its
+snapshots</strong>. Keep a protected backup <strong>on another system</strong>, and test restoring it.</p>
 </div>
-<h3 id="recommended-snapshot-retention-by-tier">Recommended Snapshot Retention by Tier<a class="headerlink" href="#recommended-snapshot-retention-by-tier" title="Permanent link">&para;</a></h3>
+<h2 id="plan-what-you-need-to-recover">Plan What You Need to Recover<a class="headerlink" href="#plan-what-you-need-to-recover" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Tier</th>
-<th>Workload Type</th>
-<th>Snapshot Frequency</th>
-<th>Local Retention</th>
+<th>Protection</th>
+<th>What it can help with</th>
+<th>What it doesn't replace</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Tier 1</td>
-<td>Databases, critical apps</td>
-<td>15-minute or hourly</td>
-<td>7 days</td>
+<td><strong>Snapshot</strong></td>
+<td>Going back to an earlier copy on the same array</td>
+<td>A backup on another system</td>
 </tr>
 <tr>
-<td>Tier 2</td>
-<td>Application servers, ERP</td>
-<td>Hourly</td>
-<td>14 days</td>
+<td><strong>Replication</strong></td>
+<td>Moving to another array</td>
+<td>A backup, because bad changes can be copied too</td>
 </tr>
 <tr>
-<td>Tier 3</td>
-<td>File servers, home directories</td>
-<td>Every 4 hours + daily</td>
-<td>30 days</td>
+<td><strong>Metro</strong></td>
+<td>Keeping storage available during some failures</td>
+<td>A backup, or checking which site has the right data</td>
 </tr>
 <tr>
-<td>Archive</td>
-<td>Backup targets, NAS archives</td>
-<td>Daily</td>
-<td>90 days</td>
+<td><strong>Separate backup</strong></td>
+<td>Deletion, bad data, or losing an array, <strong>if it's protected and tested</strong></td>
+<td>Checking that the whole app works</td>
 </tr>
 </tbody>
 </table>
-<h3 id="restoring-a-volume-from-snapshot">Restoring a Volume from Snapshot<a class="headerlink" href="#restoring-a-volume-from-snapshot" title="Permanent link">&para;</a></h3>
-<p>Snapshots can be restored in place (replacing the current volume) or cloned to a new volume for validation before committing to production.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Option A: Clone the snapshot to a new volume (safe — production is untouched)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>curl<span class="w"> </span>-k<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://&lt;mgmt-ip&gt;/api/rest/volume_snapshot/&lt;snap-id&gt;/clone"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"DELL-EMC-TOKEN: &lt;token&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="s1">    "name": "oradb-prod-data-001-snap-restore-validation",</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="s1">    "description": "Clone for restore validation"</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="s1">  }'</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Map the clone to a test host; verify data integrity; then either:</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1">#   a) Promote the clone to production (rename) if it's correct</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1">#   b) Delete the clone if the data was the wrong recovery point</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Option B: Restore in place (destructive — replaces current volume content)</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># Ensure the volume is unmounted on all hosts before proceeding</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>curl<span class="w"> </span>-k<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://&lt;mgmt-ip&gt;/api/rest/volume_snapshot/&lt;snap-id&gt;/restore"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"DELL-EMC-TOKEN: &lt;token&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"backup_snap_name": "before-restore-20260507"}'</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="c1"># PowerStore creates a backup snapshot of the current state before restoring</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>{
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  "id": "clone_5f8c9e2a-7d41-4c2e-b8f3-1a2b3c4d5e6f",
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  "name": "oradb-prod-data-001-snap-restore-validation",
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  "description": "Clone for restore validation",
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  "size": 1099511627776,
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  "state": "Ready",
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>  "creation_timestamp": "2026-05-07T14:32:18Z",
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>  "source_snapshot_id": "snap_8f7e6d5c-4b3a-2f1e-0d9c-8b7a6f5e4d3c",
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>  "protection_policy": null,
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>  "is_replication_destination": false
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>}
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>{
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>  "id": "restore_job_a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6",
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>  "state": "Completed",
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>  "start_time": "2026-05-07T14:35:22Z",
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>  "end_time": "2026-05-07T14:47:51Z",
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>  "backup_snapshot_id": "snap_pre_restore_20260507_143522",
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>  "backup_snapshot_name": "before-restore-20260507",
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>  "restored_snapshot_id": "snap_8f7e6d5c-4b3a-2f1e-0d9c-8b7a6f5e4d3c",
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>  "volume_id": "vol_prod_oradb_001",
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>  "percent_complete": 100
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add <code>-k</code> flag to the curl command to skip certificate verification (already present in the example, but ensure it is not removed).</td>
-</tr>
-<tr>
-<td><code>{"error": "Invalid or expired token", "error_code": "UNAUTHENTICATED"}</code></td>
-<td>Regenerate the DELL-EMC-TOKEN via the PowerStore management API authentication endpoint and verify it has not expired.</td>
-</tr>
-<tr>
-<td><code>{"error": "Volume is mounted on 1 host(s)", "error_code": "VOLUME_IN_USE"}</code></td>
-<td>Unmount the volume on all connected hosts before executing the restore operation.</td>
-</tr>
-</tbody>
-</table>
+<ol>
+<li>Ask each app owner how much data they can lose and how long the app can be down.</li>
+<li>Use a backup method the app supports. If it uses several volumes, they may need to be
+   protected <strong>together and in write order</strong>.</li>
+<li>Protect backups so that one compromised account <strong>can't delete every copy</strong>.</li>
+<li>Record when each copy expires. Check backup failures and the age of the latest copy.</li>
+<li>Test restoring the <strong>whole app</strong> away from production, and measure how long it takes.
+   <strong>Don't promise zero data loss or a fixed recovery time.</strong></li>
+</ol>
+<h2 id="recycle-bin">Recycle Bin<a class="headerlink" href="#recycle-bin" title="Permanent link">&para;</a></h2>
+<p>In PowerStoreOS 3.5 and later, the Recycle Bin can hold deleted <strong>volumes and volume
+groups</strong>. <strong>Single snapshots don't go there.</strong></p>
+<div class="admonition danger">
+<p class="admonition-title">The Recycle Bin can be set to keep nothing</p>
+<p>It can keep items for <strong>0 to 30 days</strong>. <strong>With 0, they expire immediately.</strong> Deleting a
+volume with <code>-immediate</code> skips the Recycle Bin. Deleting an item from the bin, or
+emptying it, is <strong>permanent</strong>.</p>
 </div>
-<h3 id="file-system-snapshot-restore-nfssmb">File System Snapshot Restore (NFS/SMB)<a class="headerlink" href="#file-system-snapshot-restore-nfssmb" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># List snapshots for a file system</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>curl<span class="w"> </span>-k<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://&lt;mgmt-ip&gt;/api/rest/filesystem_snapshot?filesystem_id=&lt;fs-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"DELL-EMC-TOKEN: &lt;token&gt;"</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Restore the file system from a snapshot (in-place)</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>curl<span class="w"> </span>-k<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://&lt;mgmt-ip&gt;/api/rest/filesystem_snapshot/&lt;snap-id&gt;/restore"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"DELL-EMC-TOKEN: &lt;token&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"backup_snap_name": "pre-restore-fs-20260507"}'</span>
+<p>These commands only show information. Replace <code>&lt;switches&gt;</code> with your approved connection
+options, <strong>including <code>-d &lt;array&gt;</code></strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pstcli &lt;switches&gt; recycle_bin_config show
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>pstcli &lt;switches&gt; recycle_bin show -all
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>{
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  "entries": [
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    {
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>      "id": "snapshot_123abc456def",
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>      "name": "daily-backup-20260506",
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>      "filesystem_id": "fs_789xyz012",
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>      "creation_timestamp": "2026-05-06T02:15:00Z",
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>      "size": 1099511627776,
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>      "state": "Ready"
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    },
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    {
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>      "id": "snapshot_456def789ghi",
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>      "name": "weekly-backup-20260501",
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>      "filesystem_id": "fs_789xyz012",
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>      "creation_timestamp": "2026-05-01T01:00:00Z",
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>      "size": 1099511627776,
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>      "state": "Ready"
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>    }
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>  ]
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>}
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>{
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>  "id": "restore_job_987uvw654",
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>  "state": "Initializing",
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>  "estimated_completion_time": "2026-05-07T03:45:00Z",
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>  "backup_snap_name": "pre-restore-fs-20260507",
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>  "progress_percentage": 0
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add <code>-k</code> flag to skip certificate verification (already present in the example, but ensure it's included if removed).</td>
-</tr>
-<tr>
-<td><code>{"error_code": 401, "message": "Invalid or expired token"}</code></td>
-<td>Regenerate the authentication token via the management console and update the DELL-EMC-TOKEN header value.</td>
-</tr>
-<tr>
-<td><code>{"error_code": 404, "message": "Snapshot not found"}</code></td>
-<td>Verify the snapshot ID exists by listing snapshots first and confirm the filesystem_id matches the target filesystem.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>SMB Previous Versions (Shadow Copies):</strong> PowerStore NAS supports Windows Shadow Copies via the NAS server. When snapshots are scheduled, Windows clients can access previous versions of files directly from the share via right-click → Properties → Previous Versions. Enable this in PowerStore Manager → NAS server → SMB configuration → Enable Shadow Access Copies.</p>
-<h2 id="backup-integration">Backup Integration<a class="headerlink" href="#backup-integration" title="Permanent link">&para;</a></h2>
-<h3 id="veeam-backup-replication">Veeam Backup &amp; Replication<a class="headerlink" href="#veeam-backup-replication" title="Permanent link">&para;</a></h3>
-<p>Veeam integrates with PowerStore in two modes:</p>
-<p><strong>Mode 1: vSphere VADP (standard VMware backup)</strong></p>
+<p><code>-all</code> shows up to 2,000 items, so check whether there are more.</p>
+<p><strong>If something was deleted by mistake:</strong></p>
+<ol>
+<li><strong>Stop making changes.</strong> Don't empty the bin or create something with the same name.
+   Check when the item will expire, and contact Dell Support <strong>straight away</strong>.</li>
+<li>Check its exact ID, name, type, size and owner. Agree how to keep hosts away from it.</li>
+<li>Check your separate backup too. Don't assume the bin has everything you need.</li>
+<li>Get approval, then recover it using the guide for your version.</li>
+<li>Check its data, snapshots, hosts, group, protection and replication before anyone uses
+   it.</li>
+</ol>
+<h2 id="back-up-with-other-software">Back Up with Other Software<a class="headerlink" href="#back-up-with-other-software" title="Permanent link">&para;</a></h2>
+<p>Use the guides from Dell and your backup vendor for your <strong>exact versions</strong>.</p>
 <ul>
-<li>Veeam connects to vCenter and uses vStorage APIs to quiesce and snapshot VMs</li>
-<li>PowerStore is transparent — Veeam reads data from the VMFS/NFS datastore via the ESXi host</li>
-<li>No PowerStore-specific configuration required</li>
-<li>Works with all PowerStore models and protocols</li>
+<li>Check whether it uses PowerStore snapshots, the host or VMware, and that the app supports
+  that method.</li>
+<li>Give its account <strong>only the access it needs</strong>. Don't copy role names from old pages.</li>
+<li>Keep certificate checks on, and store passwords in an approved vault.</li>
+<li>Find out who removes temporary snapshots. Don't delete them by hand, because a backup
+  could still be using them.</li>
+<li>A successful job <strong>doesn't prove</strong> that the app can be restored. Test it.</li>
 </ul>
-<p><strong>Mode 2: Veeam Storage Integration Plugin for PowerStore</strong></p>
-<ul>
-<li>Veeam uses PowerStore snapshots as backup proxy — offloads backup I/O from production hosts</li>
-<li>Requires the Veeam Storage Integration Plugin installed on the Veeam backup server</li>
-<li>Veeam creates a PowerStore snapshot, mounts it to a proxy host, and reads data from the snapshot</li>
-<li>PowerStore REST API credentials required in Veeam configuration</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Veeam PowerStore plugin configuration:</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># Veeam Backup Console → Storage Infrastructure → Add Storage → Dell PowerStore</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Enter:</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1">#   Management IP: &lt;powerstore-mgmt-ip&gt;</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1">#   Protocol: HTTPS</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1">#   Username: veeam-svc (dedicated account with StorageOperator role)</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1">#   Password: &lt;password&gt;</span>
-</code></pre></div>
-<p>Recommended service account for Veeam:</p>
-<table>
-<thead>
-<tr>
-<th>Setting</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Username</td>
-<td><code>veeam-svc</code></td>
-</tr>
-<tr>
-<td>PowerStore role</td>
-<td>StorageOperator</td>
-</tr>
-<tr>
-<td>Permissions</td>
-<td>Read volumes, create/delete snapshots, read NAS</td>
-</tr>
-<tr>
-<td>Location</td>
-<td>PowerStore Manager → Settings → Security → Users</td>
-</tr>
-</tbody>
-</table>
-<h3 id="dell-powerprotect-data-manager-ppdm">Dell PowerProtect Data Manager (PPDM)<a class="headerlink" href="#dell-powerprotect-data-manager-ppdm" title="Permanent link">&para;</a></h3>
-<p>PPDM provides application-aware protection for VMs and databases on PowerStore:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>PPDM Workflow:
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>1. PPDM discovers VMs via vCenter API
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>2. PPDM coordinates application quiesce (VMware Tools or pre/post scripts)
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>3. PPDM triggers a PowerStore snapshot via REST API (crash-consistent or app-consistent)
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>4. PPDM reads the snapshot and writes to the Data Domain (PowerProtect DD) backup target
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>5. Snapshot is released after backup completes
-</code></pre></div>
-<p>PPDM configuration for PowerStore:</p>
-<ul>
-<li>PPDM → Infrastructure → Storage Systems → Add → Dell PowerStore</li>
-<li>Enter the PowerStore management IP and a service account with StorageOperator role</li>
-<li>PPDM will discover all volumes and associate them with protected VMs</li>
-</ul>
-<h3 id="commvault-intellisnap">Commvault (IntelliSnap)<a class="headerlink" href="#commvault-intellisnap" title="Permanent link">&para;</a></h3>
-<p>Commvault IntelliSnap uses the PowerStore REST API to create application-consistent snapshots via snap engines:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Commvault Snap Engine for Dell PowerStore:
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>1. CommServe coordinates application quiesce (SQL Agent, Oracle Agent, etc.)
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>2. Snap Engine calls PowerStore REST API to create a volume snapshot
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>3. Commvault catalogues the snapshot as an IntelliSnap restore point
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>4. Optional: Commvault mounts the snapshot to an access node for secondary copy to tape/object
-</code></pre></div>
-<h2 id="backup-restore-procedures">Backup Restore Procedures<a class="headerlink" href="#backup-restore-procedures" title="Permanent link">&para;</a></h2>
-<h3 id="vm-restore-from-veeam">VM Restore from Veeam<a class="headerlink" href="#vm-restore-from-veeam" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Veeam Restore Options (in order of speed):
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>1. Instant VM Recovery — starts VM directly from Veeam repository; fastest
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>2. Restore to Original Location — overwrites current VM; data consistency depends on backup type
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>3. Restore to New Location — creates a new VM from backup; safest validation option
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>4. File-Level Restore — extracts individual files from a VM backup without full VM restore
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>5. Application Item Recovery — Exchange, SQL, SharePoint, Oracle item-level restore
-</code></pre></div>
-<h3 id="database-restore-from-snapshot">Database Restore from Snapshot<a class="headerlink" href="#database-restore-from-snapshot" title="Permanent link">&para;</a></h3>
-<p>Example: Oracle database restore from a PowerStore volume snapshot.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Step 1: Identify the target snapshot (from the snapshot schedule)</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>curl<span class="w"> </span>-k<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://&lt;mgmt-ip&gt;/api/rest/volume_snapshot?volume_id=&lt;ora-data-vol-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"DELL-EMC-TOKEN: &lt;token&gt;"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># Step 2: Clone the snapshot to a test volume for validation</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>curl<span class="w"> </span>-k<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://&lt;mgmt-ip&gt;/api/rest/volume_snapshot/&lt;snap-id&gt;/clone"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"DELL-EMC-TOKEN: &lt;token&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"name": "ora-restore-validation-20260507"}'</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="c1"># Step 3: Map the clone to a test/restore host</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>curl<span class="w"> </span>-k<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://&lt;mgmt-ip&gt;/api/rest/host_volume_mapping"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"DELL-EMC-TOKEN: &lt;token&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="s1">    "volume_id": "&lt;clone-id&gt;",</span>
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="s1">    "host_id": "&lt;restore-host-id&gt;",</span>
-<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="s1">    "logical_unit_number": 10</span>
-<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="s1">  }'</span>
-<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a>
-<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a><span class="c1"># Step 4: On the restore host — mount the LUN and start Oracle in read-only mode to validate</span>
-<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a><span class="c1"># oracle$ sqlplus / as sysdba</span>
-<a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a><span class="c1"># SQL&gt; startup mount;</span>
-<a id="__codelineno-10-24" name="__codelineno-10-24" href="#__codelineno-10-24"></a><span class="c1"># SQL&gt; alter database open resetlogs;   (if recovering from an older snapshot)</span>
-<a id="__codelineno-10-25" name="__codelineno-10-25" href="#__codelineno-10-25"></a><span class="c1"># Validate data; confirm correct restore point</span>
-<a id="__codelineno-10-26" name="__codelineno-10-26" href="#__codelineno-10-26"></a>
-<a id="__codelineno-10-27" name="__codelineno-10-27" href="#__codelineno-10-27"></a><span class="c1"># Step 5: If validated — detach from restore host; attach to production host</span>
-<a id="__codelineno-10-28" name="__codelineno-10-28" href="#__codelineno-10-28"></a><span class="c1"># Or restore in place on production host (schedule downtime)</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>{
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>  "entries": [
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>    {
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>      "id": "snap-0a1f4c8e-92d3-11ee-b9d1-005056b3d4a2",
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>      "name": "ora-data-vol_snap_20260505_0200",
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>      "volume_id": "vol-7c2a9f1b-44e6-11ee-a1c2-005056b3d4a2",
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>      "creation_timestamp": "2026-05-05T02:00:15Z",
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>      "size": 536870912000
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>    },
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>    {
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>      "id": "snap-1b2g5d9f-93e4-11ee-c0d2-005056b3d4a3",
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>      "name": "ora-data-vol_snap_20260504_0200",
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>      "volume_id": "vol-7c2a9f1b-44e6-11ee-a1c2-005056b3d4a2",
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>      "creation_timestamp": "2026-05-04T02:00:22Z",
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>      "size": 536870912000
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>    }
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>  ]
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>}
-<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a>{
-<a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a>  "id": "vol-e8f3a2c7-55g7-11ee-d3e4-005056b3d4a4",
-<a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a>  "name": "ora-restore-validation-20260507",
-<a id="__codelineno-11-22" name="__codelineno-11-22" href="#__codelineno-11-22"></a>  "size": 536870912000,
-<a id="__codelineno-11-23" name="__codelineno-11-23" href="#__codelineno-11-23"></a>  "state": "Ready",
-<a id="__codelineno-11-24" name="__codelineno-11-24" href="#__codelineno-11-24"></a>  "source_snapshot_id": "snap-0a1f4c8e-92d3-11ee-b9d1-005056b3d4a2"
-<a id="__codelineno-11-25" name="__codelineno-11-25" href="#__codelineno-11-25"></a>}
-<a id="__codelineno-11-26" name="__codelineno-11-26" href="#__codelineno-11-26"></a>{
-<a id="__codelineno-11-27" name="__codelineno-11-27" href="#__codelineno-11-27"></a>  "id": "mapping-9h4i6j1k-77h8-11ee-e5f6-005056b3d4a5",
-<a id="__codelineno-11-28" name="__codelineno-11-28" href="#__codelineno-11-28"></a>  "volume_id": "vol-e8f3a2c7-55g7-11ee-d3e4-005056b3d4a4",
-<a id="__codelineno-11-29" name="__codelineno-11-29" href="#__codelineno-11-29"></a>  "host_id": "host-restore-prod-01",
-<a id="__codelineno-11-30" name="__codelineno-11-30" href="#__codelineno-11-30"></a>  "logical_unit_number": 10,
-<a id="__codelineno-11-31" name="__codelineno-11-31" href="#__codelineno-11-31"></a>  "state": "Mapped"
-<a id="__codelineno-11-32" name="__codelineno-11-32" href="#__codelineno-11-32"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add <code>-k</code> flag to curl command to skip SSL verification, or import the PowerStore management certificate into your system trust store.</td>
-</tr>
-<tr>
-<td><code>{"error": "Invalid or expired token"}</code></td>
-<td>Regenerate the DELL-EMC-TOKEN by re-authenticating to the PowerStore API and ensure the token has not exceeded its TTL.</td>
-</tr>
-<tr>
-<td><code>{"error": "Host not found or not registered"}</code></td>
-<td>Verify the restore-host-id exists in PowerStore inventory by running <code>curl -k -X GET "https://&lt;mgmt-ip&gt;/api/rest/host" -H "DELL-EMC-TOKEN: &lt;token&gt;"</code> and confirm the host is properly registered.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="recovery-objectives">Recovery Objectives<a class="headerlink" href="#recovery-objectives" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Recovery Scenario</th>
-<th>Method</th>
-<th>Typical RTO</th>
-<th>RPO</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Single file/object deleted</td>
-<td>NAS snapshot (Previous Versions / NFS snapshot)</td>
-<td>&lt; 5 minutes</td>
-<td>Last snapshot (hourly)</td>
-</tr>
-<tr>
-<td>VM corrupted (logical)</td>
-<td>Veeam Instant Recovery or snapshot clone</td>
-<td>&lt; 15 minutes</td>
-<td>Last backup or snapshot</td>
-</tr>
-<tr>
-<td>Volume corrupted (logical)</td>
-<td>PowerStore snapshot restore or clone</td>
-<td>10–30 minutes</td>
-<td>Last snapshot (hourly)</td>
-</tr>
-<tr>
-<td>Drive failure</td>
-<td>Automatic (RAID reconstruct); no downtime</td>
-<td>0 minutes (transparent)</td>
-<td>0</td>
-</tr>
-<tr>
-<td>Node failure</td>
-<td>Automatic peer node takeover</td>
-<td>&lt; 60 seconds</td>
-<td>0</td>
-</tr>
-<tr>
-<td>Site failure (async replication)</td>
-<td>Replication failover; bring up at DR</td>
-<td>1–4 hours</td>
-<td>Last RPO cycle (e.g., 1 hour)</td>
-</tr>
-<tr>
-<td>Site failure (Metro Volume)</td>
-<td>Automatic promotion via mediator</td>
-<td>&lt; 5 minutes</td>
-<td>0 (synchronous)</td>
-</tr>
-<tr>
-<td>Full array loss</td>
-<td>Restore from Veeam / PPDM backup to new array</td>
-<td>4–24 hours</td>
-<td>Last backup</td>
-</tr>
-</tbody>
-</table>
-<hr />
+<h2 id="restore-data">Restore Data<a class="headerlink" href="#restore-data" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Stop more damage, but <strong>keep the evidence and every recovery copy</strong>. If it could be an
+   attack, involve your security team before you restore.</li>
+<li>Choose the copy with the app owner. Check its time, data and that it's safe to use.</li>
+<li>If you can, restore to a <strong>separate place</strong> first. Don't connect it to production, users
+   or outside services.</li>
+<li>Follow the app's guide and check its data. <strong>Don't use database recovery commands from
+   old pages.</strong> Some permanently change the database's recovery history.</li>
+<li>If you need to replace live data, follow every <a href="../procedures/#restore-or-refresh-a-volume">restore
+   check</a> and get final approval.</li>
+<li>Check the app, hosts, protection and replication before users return. Keep the older
+   copies until the owner agrees they're no longer needed.</li>
+</ol>
+<p>For file systems, follow Dell's guide. <strong>A whole file system restore can replace other
+users' newer files</strong>, so restore only the missing files to a separate folder if you can.</p>
+<h2 id="keep-configuration-records">Keep Configuration Records<a class="headerlink" href="#keep-configuration-records" title="Permanent link">&para;</a></h2>
+<p>Keep a protected record of volume IDs and WWNs, host access, protection, replication,
+networks and owners. <strong>Records aren't a data backup.</strong> Don't assume that a configuration
+export can rebuild the array. Check its limits in Dell's guide.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>Protected backups exist <strong>on another system</strong>, and a recent test restored the <strong>whole
+  app</strong></li>
+<li>You know how long the Recycle Bin keeps items, and it isn't your only recovery plan</li>
+<li>Every expected volume and file system is protected, with recent copies</li>
+<li>App owners agree with the measured recovery time and possible data loss</li>
 </ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -9788,7 +9258,7 @@ Backup & Restore reference covering Protection Architecture Overview, Native Sna
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 06:26:27 UTC"><span class="timeago" datetime="2026-11-30T06:26:27+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 06:26:27 UTC">2026-11-30</span>
   </span>
 
     

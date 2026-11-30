@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common questions about Dell PowerStore operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.">
+        <meta name="description" content="Answers to common PowerStore questions about versions, upgrades, deletion, replication and recovery.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell PowerStore — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/storage/products/dell/powerstore/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Dell PowerStore operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-22", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell PowerStore — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/storage/products/dell/powerstore/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Answers to common PowerStore questions about versions, upgrades, deletion, replication and recovery.", "dateModified": "2026-11-30", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell PowerStore — Frequently Asked Questions - Chris KB" />
-<meta property="og:description" content="Common questions about Dell PowerStore operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="og:description" content="Answers to common PowerStore questions about versions, upgrades, deletion, replication and recovery." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerstore/operations/faq.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/powerstore/operations/faq/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell PowerStore — Frequently Asked Questions - Chris KB" />
-<meta property="twitter:description" content="Common questions about Dell PowerStore operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="twitter:description" content="Answers to common PowerStore questions about versions, upgrades, deletion, replication and recovery." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerstore/operations/faq.png" />
 </head>
   
@@ -9093,36 +9093,57 @@
 
 
 <h1 id="dell-powerstore-frequently-asked-questions">Dell PowerStore — Frequently Asked Questions<a class="headerlink" href="#dell-powerstore-frequently-asked-questions" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Dell PowerStore 3.x</em></p>
 <div class="kb-summary">
-Common questions about Dell PowerStore operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Answers to common PowerStore questions about versions, upgrades, deletion, replication and recovery.
+
+*Applies to: PowerStoreOS 5.x. Check the guides for your version.*
 </div>
-<p><img alt="Dell PowerStore — Frequently Asked Questions" src="../../../../../../assets/storage-dell-powerstore-operations-faq.svg" /></p>
+
+<p><img alt="Dell PowerStore — Frequently Asked Questions diagram: Check the model and version, Find your question, Follow the linked steps, Get approval before a change" src="kroki-generated-734a74dd-c566-3508-b62d-49bb823cea45.svg" /></p>
+<p>Command details come from Dell's <strong>PowerStore CLI Reference Guide 5.x (Rev. A14)</strong> and <strong>CLI
+User Guide 5.x (Rev. A11)</strong>, available from the <a href="https://www.dell.com/support/kbdoc/en-us/000130110/powerstore-info-hub-product-documentation-videos">Info Hub</a>. The rest is general
+safety advice. Check the guides for your version. Nothing here was run on a real array.</p>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What PowerStore OS version is recommended?</strong>
-A: PowerStore OS 3.5.x is the current recommendation. Check in PowerStore Manager: Settings → Software → Installed Software Version.</p>
-<p><strong>Q: How do I check the current Dell PowerStore version?</strong>
-A: <code>PowerStore Manager → Settings → Software → Installed Version</code></p>
+<p><strong>Q: Which PowerStoreOS version is recommended?</strong></p>
+<p>A: In Dell's 20 November 2026 <a href="https://www.dell.com/support/kbdoc/en-us/000175213">matrix</a>, it's <strong>4.3.1.3 LTS2026</strong> for T and Q models and
+<strong>3.2.1.6</strong> for X models. Check the live matrix, because this can change. For newer models,
+use the <a href="https://www.dell.com/support/kbdoc/en-us/000130110/powerstore-info-hub-product-documentation-videos">Info Hub</a>.</p>
+<p><strong>Q: Can PowerStore X use 3.5 or later?</strong></p>
+<p>A: <strong>No.</strong> Check the exact model and use the <a href="../install-upgrade/#x-models">X model upgrade
+paths</a>.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What is the default storage policy and when should it change?</strong>
-A: PowerStore uses a flat storage pool — no tiering policy to set. Inline deduplication and compression are enabled by default. Disable only for workloads with already-compressed data (e.g., encrypted backups, video).</p>
-<p><strong>Q: How do I enable PowerStore Metro Volume for zero-RPO synchronous replication?</strong>
-A: Configure Metro Volume via PowerStore Manager: Protection → Replication → Add Metro Rule. Assign to volumes. Requires two PowerStore arrays at &lt;5ms RTT. Requires Metro licence on both arrays.</p>
+<p><strong>Q: Does a protection policy replace a backup?</strong></p>
+<p>A: <strong>No.</strong> Snapshots on the same array won't help if you lose the array. Replication can
+copy bad changes or deletions. Keep a backup <strong>on another system</strong> and test restoring it.</p>
+<p><strong>Q: Does Metro mean I can't lose data?</strong></p>
+<p>A: <strong>No.</strong> If both sites can write after a failure, or the wrong site is used, data can
+still be lost. Follow the <a href="../procedures/#metro-failures">Metro safety steps</a>.</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I upgrade PowerStore OS without downtime?</strong>
-A: Upgrades are non-disruptive on PowerStore appliances. Initiate via PowerStore Manager → Settings → Software → Upgrade. The upgrade is applied node-by-node with automatic I/O failover. Schedule during low-activity period.</p>
-<p><strong>Q: What is the correct procedure to provision a new volume on PowerStore?</strong>
-A: PowerStore Manager → Storage → Volumes → Create. Set name, size, host mapping, and performance policy. For VMware, use the vSphere plugin for automated VMFS datastore creation.</p>
+<p><strong>Q: Can I upgrade without affecting hosts?</strong></p>
+<p>A: Don't assume so, even if it's called non-disruptive. Check that <strong>every host</strong> has
+working paths to both nodes, and check replication and Metro. Follow the <a href="../install-upgrade/">upgrade
+steps</a>.</p>
+<p><strong>Q: How do I run a failover drill?</strong></p>
+<p>A: For asynchronous replication, use a <strong>failover test</strong>, not a real failover. Follow the
+<a href="../procedures/#test-asynchronous-failover">test steps</a>.</p>
+<p><strong>Q: Which array will <code>pstcli</code> change?</strong></p>
+<p>A: The one named with <code>-d</code>. Without it, the command goes to the saved default array, or to
+your own computer if there isn't one. <strong>Always include <code>-d</code>.</strong></p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Q: PowerStore shows 'Appliance node is in service mode'. What does it mean?</strong>
-A: One node of the PowerStore appliance has failed over. I/O continues on the surviving node. Contact Dell Support immediately — this is a degraded state. Do not reboot the appliance without Dell guidance.</p>
-<p><strong>Q: PowerStore latency spiked — where do I start?</strong>
-A: Check PowerStore Manager → Performance for per-volume and per-appliance metrics. Review front-end port utilisation. Check dedup/compression saving ratio — low ratios may indicate working set exceeds NVMe capacity.</p>
+<p><strong>Q: A node is in service mode. Should I restart it?</strong></p>
+<p>A: <strong>No.</strong> Check the alerts and make sure hosts can still reach their storage. Contact Dell
+Support before you restart or change anything.</p>
+<p><strong>Q: A health check returned nothing. Is everything OK?</strong></p>
+<p>A: <strong>No.</strong> It could have failed or left something out. Use the
+<a href="../health-checks/">health checks</a>.</p>
 <h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How often should I back up PowerStore configuration?</strong>
-A: Weekly via PowerStore Manager → Settings → System → Export Configuration. Include in off-site backup. Also configure Protection Policies with snapshots for data recovery.</p>
-<p><strong>Q: Can I recover a deleted volume's snapshot on PowerStore?</strong>
-A: Yes — snapshots persist independently of volume deletion if the snapshot is not manually deleted. In PowerStore Manager → Storage → Snapshots, locate the snapshot and restore or create a new volume from it.</p>
+<p><strong>Q: Can I recover a volume's snapshots after I delete the volume?</strong></p>
+<p>A: <strong>Don't count on it. Deleting a volume deletes its snapshots too.</strong> Stop making changes
+and contact Dell Support. Check the <a href="../backup-restore/#recycle-bin">Recycle Bin</a> and your
+separate backup.</p>
+<p><strong>Q: Can I recover one deleted snapshot from the Recycle Bin?</strong></p>
+<p>A: <strong>No.</strong> Deleting one snapshot is immediate and permanent.</p>
+<hr />
 <h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../">Dell PowerStore Operations</a></li>
@@ -9150,7 +9171,7 @@ A: Yes — snapshots persist independently of volume deletion if the snapshot is
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 22, 2026 18:38:48 UTC"><span class="timeago" datetime="2026-11-22T18:38:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 22, 2026 18:38:48 UTC">2026-11-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 06:26:27 UTC"><span class="timeago" datetime="2026-11-30T06:26:27+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 06:26:27 UTC">2026-11-30</span>
   </span>
 
     
