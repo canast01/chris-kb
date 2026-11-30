@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRM Replication Lag / RPO Violation", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/srm-replication-lag-rpo-violation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "An RPO violation means replicated VMs are falling behind their target recovery point — the DR copy is more than X minutes behind the production VM. If the...", "dateModified": "2026-07-13", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRM Replication Lag / RPO Violation", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/srm-replication-lag-rpo-violation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "An RPO violation means replicated VMs are falling behind their target recovery point — the DR copy is more than X minutes behind the production VM. If the...", "dateModified": "2026-11-30", "datePublished": "2026-06-03"}</script>
   
 
   
@@ -9681,8 +9681,9 @@ replication to within RPO before verifying with an SRM test recovery.
 <p>Check: NSX Manager → <strong>System</strong> → <strong>Fabric</strong> — both sites' transport nodes must be visible and green before running any SRM test or real failover.</p>
 <hr />
 <h2 id="8-run-an-srm-test-recovery-to-validate-rpo-is-met">8. Run an SRM Test Recovery to Validate RPO Is Met<a class="headerlink" href="#8-run-an-srm-test-recovery-to-validate-rpo-is-met" title="Permanent link">&para;</a></h2>
-<p>After resolving the lag, validate with a non-disruptive test: SRM → <strong>Recovery Plans</strong> → select the plan → <strong>Test</strong>.</p>
-<p>SRM powers on DR replicas in an isolated bubble network — no production traffic is affected.</p>
+<p>First, check the latest replica time for <strong>every</strong> affected VM. Don't start a test just to
+clear an RPO alarm. If a test is approved, follow the <a href="../../../products/srm/operations/procedures/#safe-recovery-test">safe test steps</a>.
+<strong>Custom steps can change production</strong>, even when the test VMs are on an isolated network.</p>
 <p>Look for: all VMs powering on, RPO status <strong>Met</strong>, and application connectivity confirmed inside the bubble.</p>
 <p>After validation run <strong>Cleanup Test</strong> immediately — leaving test replicas running consumes DR resources and can interfere with real replication.</p>
 <hr />
@@ -9748,11 +9749,11 @@ replication to within RPO before verifying with an SRM test recovery.
 </tr>
 <tr>
 <td>Test recovery</td>
-<td>An SRM operation that powers on DR replicas in an isolated bubble network without impacting production; used to validate that recovery plans and RPO are working correctly</td>
+<td>A check of a recovery plan that leaves the protected VMs running. <strong>Its custom steps can still change production</strong>, and it doesn't prove that the RPO is being met</td>
 </tr>
 <tr>
 <td>Bubble network</td>
-<td>The isolated network created by SRM during a test recovery; DR replicas communicate only within this network so production traffic is unaffected</td>
+<td>The isolated network created by SRM during a test recovery; check that it can't reach production. <strong>It doesn't stop custom steps from changing live systems</strong></td>
 </tr>
 <tr>
 <td>Failback</td>
@@ -9793,7 +9794,7 @@ replication to within RPO before verifying with an SRM test recovery.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 05:54:11 UTC"><span class="timeago" datetime="2026-11-30T05:54:11+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 05:54:11 UTC">2026-11-30</span>
   </span>
 
     

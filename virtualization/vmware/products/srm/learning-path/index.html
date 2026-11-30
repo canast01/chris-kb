@@ -8866,51 +8866,63 @@
 <div class="kb-summary">
 Recommended reading order for VMware Site Recovery Manager (SRM). Follow these stages in order to build a complete mental model before working with it in production.
 
-*Applies to: SRM 8.x*
+*Applies to: VMware Live Site Recovery 9.0 (formerly SRM). Check the guide for your version.*
 </div>
 
 <p><img alt="Site Recovery Manager — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-3070ed01-b8fb-39d5-add4-fc104417d747.svg" /></p>
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand how SRM orchestrates DR across paired sites using protection groups, recovery plans, and replication adapters.
-<strong>Read in this order</strong>:
-- <a href="../architecture/how-it-works/">How It Works</a> — site pairing model, protection groups (array-based vs. vSphere Replication), recovery plans, and the distinction between planned migration and emergency failover
-- <a href="../architecture/design-standards/">Design Standards</a> — site pair topology, protection group granularity, recovery plan step ordering, IP customisation rules, and RPO/RTO targets
-- <a href="../architecture/integrations/">Integrations</a> — vCenter pairing, vSphere Replication (VRS/VRA), array-based replication adapters (SRA), and NSX network mapping for recovered VMs</p>
-<p><strong>Why first</strong>: SRM's recovery plan behaviour is entirely determined by how protection groups are structured and how network mappings are configured; reading architecture first prevents costly re-mapping work after VMs are already protected.</p>
+<h2 id="stage-1-architecture">Stage 1: Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> explain what SRM does during a test, planned migration, disaster recovery and
+reprotect.</p>
+<ol>
+<li><a href="../architecture/how-it-works/">How It Works</a>: recovery types, placeholders and failback</li>
+<li><a href="../architecture/design-standards/">Design Standards</a>: targets, replication and plans</li>
+<li><a href="../architecture/integrations/">Integrations</a>: storage, networks, NSX and roles</li>
+<li><a href="../architecture/ports/">Ports</a>: connections and safe firewall changes</li>
+</ol>
+<p><strong>Check yourself:</strong> why can a test change production, even when its VMs are isolated?</p>
 <hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Deploy SRM at both sites, pair them, configure replication, and validate a test recovery before any production event.
-<strong>Read</strong>:
-- <a href="../deploy/">Deploy</a> — SRM appliance deployment at protected and recovery sites, site pairing sequence, vSphere Replication appliance (VRA) deployment, and storage mapping configuration
-- <a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — SRM upgrade order (recovery site first), VRA upgrade, SRA update, and post-upgrade recovery plan validation</p>
-<p><strong>Why second</strong>: Site pairing and replication must be checked with a <a href="../operations/procedures/#safe-recovery-test">safe recovery test</a> before the environment can be considered DR-ready; deploying without a completed test leaves recovery confidence unverified.</p>
+<h2 id="stage-2-deploy">Stage 2: Deploy<a class="headerlink" href="#stage-2-deploy" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> set up both sites in the right order.</p>
+<ol>
+<li><a href="../deploy/">Deploy</a>: check versions, choose the right vCenter and pair the sites</li>
+<li><a href="../operations/install-upgrade/">Install and Upgrade</a>: backups and upgrade order</li>
+</ol>
+<p><strong>Check yourself:</strong> which vCenter choice can't be changed later, and why doesn't a snapshot
+replace a database backup?</p>
 <hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Run DR drills, monitor replication health, and keep recovery plans current as the protected environment changes.
-<strong>Read in this order</strong>:
-- <a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift
-- <a href="../operations/cli-reference/">CLI Reference</a> — SRM REST API and PowerCLI DR cmdlets for protection group status, recovery plan history, and replication lag queries
-- <a href="../operations/procedures/">Procedures</a> — DR drill execution (test recovery), planned migration workflow, emergency failover, reprotect sequence, and failback procedure
-- <a href="../operations/backup-restore/">Backup &amp; Restore</a> — SRM database backup, recovery plan export, and restore sequence for SRM appliance failure
-- <a href="../operations/scripts/">Scripts</a> — automated replication lag reporting, protection group compliance checks, and recovery plan change-diff scripts</p>
-<p><strong>Why third</strong>: Drill execution and failback are operational skills that require a stable, tested replication baseline; attempting them without prior test recoveries introduces unnecessary risk.</p>
+<h2 id="stage-3-operations">Stage 3: Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> check, test and recover without putting production at risk.</p>
+<ol>
+<li><a href="../operations/health-checks/">Health Checks</a>: find missing VMs and old replicas</li>
+<li><a href="../operations/procedures/">Procedures</a>: safe tests, recovery, reprotect and failback</li>
+<li><a href="../operations/backup-restore/">Backup and Restore</a>: database backups and exports</li>
+<li><a href="../operations/cli-reference/">CLI Reference</a> and <a href="../operations/scripts/">Scripts</a>:
+   why these pages don't have commands or scripts that control a recovery</li>
+</ol>
+<p><strong>Check yourself:</strong> a plan says <strong>Ready</strong> after reprotect. What else must you check?</p>
 <hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Restrict recovery plan execution to authorised personnel and protect site-pair credentials.
-<strong>Read</strong>:
-- <a href="../security/access-control/">Access Control</a> — SRM administrator and recovery plan operator roles, protection group permission scoping, and audit trail configuration
-- <a href="../security/authentication/">Authentication</a> — vCenter SSO integration for SRM console access, service account credential management for site-pair trust
-- <a href="../security/encryption/">Encryption</a> — vSphere Replication traffic encryption (TLS), SRM appliance certificate management, and encrypted VM replication compatibility
-- <a href="../security/hardening/">Hardening</a> — limiting recovery plan execution permissions, restricting SRM UI to management networks, and disabling test recovery cleanup bypass</p>
-<p><strong>Why fourth</strong>: Recovery plan execution permissions must be validated before any DR drill; unauthorised failover of production VMs is a critical risk in shared environments.</p>
+<h2 id="stage-4-security">Stage 4: Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> control who can start a recovery, and protect keys and credentials.</p>
+<ol>
+<li><a href="../security/access-control/">Access Control</a>: roles and service accounts</li>
+<li><a href="../security/authentication/">Authentication</a>: sign-in and stored credentials</li>
+<li><a href="../security/encryption/">Encryption</a>: VM keys and certificates</li>
+<li><a href="../security/hardening/">Hardening</a>: updates, protected files and logs</li>
+</ol>
+<p><strong>Check yourself:</strong> will your encrypted VMs start if the protected site is down? How do you
+know?</p>
 <hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose replication lag, recovery plan step failures, and reprotect errors before they become DR readiness gaps.
-<strong>Read</strong>:
-- <a href="../troubleshooting/common-issues/">Common Issues</a> — replication sync failures, recovery plan step errors (IP customisation, network mapping), reprotect failures after failover, and VRA connectivity issues
-- <a href="../troubleshooting/diagnostics/">Diagnostics</a> — SRM log bundle collection, VRA diagnostic export, replication task event log review, and storage replication adapter (SRA) diagnostics
-- <a href="../troubleshooting/escalation/">Escalation</a> — GSS data requirements for SRM SRs, log bundle packaging, and SR classification for replication data-loss or recovery plan engine failures</p>
-<p><strong>Why last</strong>: Troubleshooting makes most sense once you know the normal operating state.</p>
+<h2 id="stage-5-troubleshoot">Stage 5: Troubleshoot<a class="headerlink" href="#stage-5-troubleshoot" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> work safely when a recovery goes wrong.</p>
+<ol>
+<li><a href="../troubleshooting/common-issues/">Common Issues</a>: what to check first</li>
+<li><a href="../troubleshooting/known-issues/">Known Issues</a>: problems from Broadcom's 9.0 guide</li>
+<li><a href="../troubleshooting/diagnostics/">Diagnostics</a>: logs from both sites</li>
+<li><a href="../troubleshooting/escalation/">Escalation</a>: how to get help</li>
+</ol>
+<p><strong>Check yourself:</strong> a real recovery fails. What must you check <strong>before</strong> running it again?</p>
+<p>This path builds working knowledge. <strong>It doesn't replace the official exam guide or
+hands-on practice.</strong></p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8940,7 +8952,7 @@ Recommended reading order for VMware Site Recovery Manager (SRM). Follow these s
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 04:09:01 UTC"><span class="timeago" datetime="2026-11-30T04:09:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 04:09:01 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 05:54:11 UTC"><span class="timeago" datetime="2026-11-30T05:54:11+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 05:54:11 UTC">2026-11-30</span>
   </span>
 
     

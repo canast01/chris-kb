@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common questions about VMware Site Recovery Manager operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations...">
+        <meta name="description" content="Answers to common Site Recovery Manager (SRM) questions about tests, upgrades, backups and recovery.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware Site Recovery Manager — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/srm/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about VMware Site Recovery Manager operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations...", "dateModified": "2026-11-30", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware Site Recovery Manager — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/srm/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Answers to common Site Recovery Manager (SRM) questions about tests, upgrades, backups and recovery.", "dateModified": "2026-11-30", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="VMware Site Recovery Manager — Frequently Asked Questions - Chris KB" />
-<meta property="og:description" content="Common questions about VMware Site Recovery Manager operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations..." />
+<meta property="og:description" content="Answers to common Site Recovery Manager (SRM) questions about tests, upgrades, backups and recovery." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/srm/operations/faq.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/srm/operations/faq/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="VMware Site Recovery Manager — Frequently Asked Questions - Chris KB" />
-<meta property="twitter:description" content="Common questions about VMware Site Recovery Manager operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations..." />
+<meta property="twitter:description" content="Answers to common Site Recovery Manager (SRM) questions about tests, upgrades, backups and recovery." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/srm/operations/faq.png" />
 </head>
   
@@ -9177,36 +9177,68 @@
 
 
 <h1 id="vmware-site-recovery-manager-frequently-asked-questions">VMware Site Recovery Manager — Frequently Asked Questions<a class="headerlink" href="#vmware-site-recovery-manager-frequently-asked-questions" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: VMware vSphere 7.x / 8.x</em></p>
 <div class="kb-summary">
-Common questions about VMware Site Recovery Manager operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Answers to common Site Recovery Manager (SRM) questions about tests, upgrades, backups and recovery.
+
+*Applies to: VMware Live Site Recovery 9.0 (formerly SRM). Check the guide for your version.*
 </div>
-<p><img alt="VMware Site Recovery Manager — Frequently Asked Questions" src="../../../../../../assets/virtualization-vmware-srm-operations-faq.svg" /></p>
+
+<p><img alt="VMware Site Recovery Manager — Frequently Asked Questions diagram: Find your question, Check your exact version, Follow the linked steps" src="kroki-generated-03284757-5dab-3a7f-b156-28cb82bcb850.svg" /></p>
+<p>Product details come from Broadcom's <a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/live-recovery/live-recovery/live-site-recovery/vmware-live-site-recovery-installation-and-configuration.pdf">Live Site Recovery 9.0 guide</a> unless another guide is linked. For
+step-by-step tasks, see <a href="../procedures/">Procedures</a>.</p>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What SRM version is recommended?</strong>
-A: SRM 8.8.x is the current recommendation. Check: SRM UI → Help → About. SRM version must be compatible with the paired vCenter versions. Check the VMware Product Interoperability Matrix.</p>
-<p><strong>Q: How do I check the current VMware Site Recovery Manager version?</strong>
-A: <code>SRM UI → Help → About</code></p>
+<p><strong>Q: Which SRM version should I use?</strong></p>
+<p>A: Choose a supported version that works with your vCenter, ESXi and replication versions.
+Check the <a href="https://interopmatrix.vmware.com/Interoperability">Interoperability Matrix</a>.
+Don't rely on a version listed on an old page.</p>
+<p><strong>Q: Is SRM the same as Live Site Recovery?</strong></p>
+<p>A: Live Site Recovery is the newer name for SRM. The 9.0 guide uses both names. In 9.1, the
+information is in the Protection and Recovery guide.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What are the protection group types and when to use each?</strong>
-A: Two types: vSphere Replication (RPO: 5 minutes to 24 hours, no shared storage needed) and Array-Based Replication (RPO depends on array, requires supported storage array). Use array-based for zero or near-zero RPO; vSphere Replication for cost-effective DR.</p>
-<p><strong>Q: How do I enable IP customisation rules for network reconfiguration during failover?</strong>
-A: In SRM, go to Recovery Plans → select plan → IP Customization Rules. Map source-site IP ranges to recovery-site ranges. SRM applies these rules automatically during failover to update guest IP addresses using VMware Tools.</p>
+<p><strong>Q: What's the difference between the replication types?</strong></p>
+<p>A: vSphere Replication copies individual VMs and doesn't need a storage adapter (SRA).
+Array-based replication is done by the storage array and needs an SRA. The least data you
+could lose depends on the product, version and setup, so <strong>don't promise zero data loss</strong>.</p>
+<p><strong>Q: Can I use array-based replication with vSAN?</strong></p>
+<p>A: No. The 9.0 guide says vSAN can be used with vSphere Replication, but not array-based
+replication.</p>
+<p><strong>Q: What do encrypted VMs need?</strong></p>
+<p>A: Their keys must be available at the recovery site, or they won't power on. Check the
+<a href="../../security/encryption/#encrypted-vms">encryption requirements</a> before you need them.</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I upgrade SRM without breaking existing protection groups?</strong>
-A: Upgrade the recovery site SRM first, then the protected site. Protection groups and recovery plans persist through upgrades. After upgrade, verify all protection groups show 'OK' status in SRM UI.</p>
-<p><strong>Q: What is the correct procedure to add a new VM to an SRM protection group?</strong>
-A: In SRM → Protection Groups → select group → VMs → Add VMs. Select the VM. SRM begins replication (vSphere Replication) or verifies array replication is active. Run a test failover after adding the VM to validate.</p>
+<p><strong>Q: What order should I upgrade in?</strong></p>
+<p>A: It depends on your versions. Generally, upgrade vSphere Replication, SRM and the SRA
+before vCenter at each site. vCenter must <strong>already be on a supported version</strong> before you
+upgrade SRM. If you upgrade one site at a time, start with the protected site. If each site
+protects the other, start with the most critical one. Always <a href="../backup-restore/#back-up-the-database">back up the
+database</a> and follow the <a href="../install-upgrade/">upgrade
+steps</a>.</p>
+<p><strong>Q: Can a test change production?</strong></p>
+<p>A: <strong>Yes. Tests can run custom steps</strong>, even when the test VMs are isolated. A step can
+also be missing from the list and still run. Always follow the <a href="../procedures/#safe-recovery-test">safe test
+steps</a>.</p>
+<p><strong>Q: How often should I test a recovery plan?</strong></p>
+<p>A: Agree this with the app owners, and follow your company's rules. Think about another
+test after important changes. Get approval each time, and don't run a real migration just
+to practice unless the business has approved it.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Q: SRM shows 'RPO Violation' for a protected VM. What does it mean?</strong>
-A: Replication has fallen behind the configured RPO target. For vSphere Replication: check network bandwidth between sites. For array-based: check array replication status. Resolve the underlying replication issue before the next planned or test failover.</p>
-<p><strong>Q: SRM test failover is taking longer than expected — where do I start?</strong>
-A: Review recovery plan step timing in the SRM recovery history. Long times are usually due to: VM power-on ordering, IP customisation scripts, or storage snapshot presentation. Optimise recovery plan step sequencing.</p>
+<p><strong>Q: A recovery failed. Should I run it again?</strong></p>
+<p>A: <strong>Not yet.</strong> Check which VM copies are running at both sites, then contact your incident
+lead and Broadcom Support. Use the <a href="../../troubleshooting/escalation/">escalation steps</a>.</p>
+<p><strong>Q: Should I delete a placeholder or leftover disk to clear an error?</strong></p>
+<p>A: <strong>No.</strong> A leftover disk could be the only good copy of a VM. The guide only says to
+remove a leftover placeholder after its protection group <strong>and</strong> recovery plan have both
+been deleted. See <a href="../../troubleshooting/known-issues/">known issues</a>.</p>
 <h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How often should I test SRM recovery plans?</strong>
-A: Test failover quarterly minimum. Follow the <a href="../procedures/#safe-recovery-test">safe test steps</a>, because <strong>custom steps can change production during a test</strong>. Document test results and resolve any errors before the next test. Full planned failover test annually.</p>
-<p><strong>Q: What is the difference between Test Failover, Planned Failover, and Disaster Recovery failover in SRM?</strong>
-A: Test: leaves the protected VMs running, but <strong>custom steps can still change production</strong>. Planned Failover: orderly migration to recovery site (both sites available). Disaster Recovery: emergency failover when protected site is unavailable. Only DR failover is one-way without automatic failback.</p>
+<p><strong>Q: Is a snapshot or vCenter backup enough to protect SRM?</strong></p>
+<p>A: <strong>No.</strong> Back up the SRM database at each site. Broadcom says that without a database
+backup, a failed upgrade loses all SRM data. A configuration export doesn't replace it.</p>
+<p><strong>Q: Can I go back after a disaster recovery?</strong></p>
+<p>A: Often, if the original site is working and the recovery finishes without errors. You
+need a planned migration <strong>before</strong> reprotect. Then use another planned migration to move
+back, and reprotect again. Follow <a href="../../architecture/how-it-works/#reprotect-and-failback">how failback
+works</a>.</p>
+<hr />
 <h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../">VMware Site Recovery Manager Operations</a></li>
@@ -9234,7 +9266,7 @@ A: Test: leaves the protected VMs running, but <strong>custom steps can still ch
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 04:09:01 UTC"><span class="timeago" datetime="2026-11-30T04:09:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 04:09:01 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 05:54:11 UTC"><span class="timeago" datetime="2026-11-30T05:54:11+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 05:54:11 UTC">2026-11-30</span>
   </span>
 
     

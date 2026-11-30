@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Install and Upgrade reference covering vSphere Replication Appliance Deployment, SRA Installation, Site Pairing, Upgrade Order, Post-Install Verification.">
+        <meta name="description" content="How to prepare for a Site Recovery Manager (SRM) upgrade, choose the right order, and check both sites.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRM — Install and Upgrade", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/srm/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Install and Upgrade reference covering vSphere Replication Appliance Deployment, SRA Installation, Site Pairing, Upgrade Order, Post-Install Verification.", "dateModified": "2026-11-30", "datePublished": "2026-05-16"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRM — Install and Upgrade", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/srm/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to prepare for a Site Recovery Manager (SRM) upgrade, choose the right order, and check both sites.", "dateModified": "2026-11-30", "datePublished": "2026-05-16"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SRM — Install and Upgrade - Chris KB" />
-<meta property="og:description" content="Install and Upgrade reference covering vSphere Replication Appliance Deployment, SRA Installation, Site Pairing, Upgrade Order, Post-Install Verification." />
+<meta property="og:description" content="How to prepare for a Site Recovery Manager (SRM) upgrade, choose the right order, and check both sites." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/srm/operations/install-upgrade.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/srm/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SRM — Install and Upgrade - Chris KB" />
-<meta property="twitter:description" content="Install and Upgrade reference covering vSphere Replication Appliance Deployment, SRA Installation, Site Pairing, Upgrade Order, Post-Install Verification." />
+<meta property="twitter:description" content="How to prepare for a Site Recovery Manager (SRM) upgrade, choose the right order, and check both sites." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/srm/operations/install-upgrade.png" />
 </head>
   
@@ -2368,10 +2368,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#sra-installation" class="md-nav__link">
+  <a href="#check-that-youre-ready" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SRA Installation
+        Check That You're Ready
       
     </span>
   </a>
@@ -2379,66 +2379,33 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#site-pairing" class="md-nav__link">
+  <a href="#choose-the-upgrade-order" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Site Pairing
+        Choose the Upgrade Order
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#upgrade-order" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Upgrade Order
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#post-install-verification" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Post-Install Verification
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#version-compatibility" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Version Compatibility
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#upgrade-sequence" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Upgrade Sequence
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Upgrade Sequence">
+    <nav class="md-nav" aria-label="Choose the Upgrade Order">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#upgrade-order-dependency-chain" class="md-nav__link">
+  <a href="#option-1-one-site-at-a-time" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Upgrade Order Dependency Chain
+        Option 1: One Site at a Time
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#option-2-recovery-parts-first" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Option 2: Recovery Parts First
       
     </span>
   </a>
@@ -2447,6 +2414,28 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#update-the-srm-appliance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Update the SRM Appliance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#if-something-fails" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If Something Fails
+      
+    </span>
+  </a>
   
 </li>
       
@@ -9228,133 +9217,91 @@
 
 <h1 id="srm-install-and-upgrade">SRM — Install and Upgrade<a class="headerlink" href="#srm-install-and-upgrade" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Install and Upgrade reference covering vSphere Replication Appliance Deployment, SRA Installation, Site Pairing, Upgrade Order, Post-Install Verification.
+How to prepare for a Site Recovery Manager (SRM) upgrade, choose the right order, and check both sites.
 
-*Applies to: SRM 8.x / 9.x*
+*Applies to: VMware Live Site Recovery 9.0 (formerly SRM). Check the guide for your version.*
 </div>
-<p><img alt="SRM — Install and Upgrade" src="../../../../../../assets/virtualization-vmware-srm-operations-install-upgrade.svg" /></p>
-<p>SRM Upgrade Sequence (strictly ordered)</p>
-<p>Pair VRA appliances:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>vCenter (Protected) → Site Recovery → New Site Pair
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  Remote vCenter: vcenter-recovery.example.local
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  Remote VRA: vra-recovery.example.local
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  Accept certificate thumbprint
-</code></pre></div></p>
-<hr />
+
+<p><img alt="SRM — Install and Upgrade diagram: Check versions and upgrade paths, Check that all plans and groups are healthy, Back up and export, Choose the upgrade order" src="kroki-generated-568934ea-1668-3979-bef7-6a323285588e.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> vCenter read-only minimum; Administrator role for remediation steps</li>
-<li><strong>Timing:</strong> safe to run during business hours unless a step is marked ⚠ (causes interruption)</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
-</ul>
-<hr />
-<div class="admonition warning">
-<p class="admonition-title">Host enters maintenance mode</p>
-<p>ESXi remediation puts hosts into maintenance mode, triggering DRS evacuation. Confirm DRS is Fully Automated and HA admission control is satisfied before starting.</p>
-</div>
-<h2 id="sra-installation">SRA Installation<a class="headerlink" href="#sra-installation" title="Permanent link">&para;</a></h2>
-<p>Storage Replication Adapters (SRAs) are provided by storage array vendors:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Example: Pure Storage SRA</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c"># Download from: support.purestorage.com → Downloads → SRA for SRM</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c"># Copy installer to SRM Server</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c"># Install SRA on BOTH SRM Servers (protected AND recovery):</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">Pure_Storage_SRA_</span><span class="p">&lt;</span><span class="n">version</span><span class="p">&gt;.</span><span class="n">exe</span> <span class="p">/</span><span class="n">silent</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c"># After install, register SRA in SRM:</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c"># Site Recovery → Storage → Storage Adapters → Configure Adapter</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c"># Select: Pure Storage FlashArray</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c"># Credentials: FlashArray management IP + API token</span>
-</code></pre></div>
-<hr />
-<h2 id="site-pairing">Site Pairing<a class="headerlink" href="#site-pairing" title="Permanent link">&para;</a></h2>
-<p>After SRM is installed on both sites and VRA/SRA is deployed:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>vCenter (Protected Site) → Site Recovery → New Site Pair
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  Remote vCenter: vcenter-recovery.example.local
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  Site Recovery Manager: srm-recovery.example.local
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  Credentials: administrator@vsphere.local on remote vCenter
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  Accept certificate thumbprints from both SRM servers
-</code></pre></div>
-<p>After pairing, configure inventory mappings:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Site Recovery → Site Pair → Configure → Inventory Mappings
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  Network mappings: protected networks → recovery networks
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  Resource mappings: protected cluster/RP → recovery cluster/RP
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  Folder mappings: protected VM folders → recovery VM folders
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  Storage policy mappings (if applicable)
-</code></pre></div></p>
-<hr />
-<h2 id="upgrade-order">Upgrade Order<a class="headerlink" href="#upgrade-order" title="Permanent link">&para;</a></h2>
-<p>Strict order — do not deviate:</p>
-<ol>
-<li><strong>vCenter</strong> — upgrade both sites' vCenters first</li>
-<li><strong>SRM Server</strong> — upgrade protected site first, then recovery site</li>
-<li>After each upgrade, verify site pairing is still healthy before proceeding</li>
-<li><strong>SRA</strong> — upgrade on both SRM Servers (check vendor release notes for SRA/SRM compat)</li>
-<li><strong>vSphere Replication Appliance</strong> — upgrade both VRAs (upgrade protected site VRA first)</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Take a snapshot of SRM Server VM before upgrade</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">New-Snapshot</span> <span class="n">-VM</span> <span class="s2">"srm-protected"</span> <span class="n">-Name</span> <span class="s2">"Pre-Upgrade-SRM-8.x"</span> <span class="n">-Memory</span> <span class="nv">$false</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c"># Run new SRM installer (in-place upgrade)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">VMware-srm</span><span class="p">-&lt;</span><span class="nb">new-version</span><span class="p">&gt;.</span><span class="n">exe</span> <span class="p">/</span><span class="n">silent</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c"># Verify service after upgrade:</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="nb">Get-Service</span> <span class="s2">"VMware vCenter Site Recovery Manager"</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c"># Check site pairing health:</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c"># vCenter → Site Recovery → Summary → both sites Connected</span>
-</code></pre></div>
-<hr />
-<h2 id="post-install-verification">Post-Install Verification<a class="headerlink" href="#post-install-verification" title="Permanent link">&para;</a></h2>
+<p>For a new installation, use the <a href="../../deploy/">deploy page</a>. This page covers
+upgrades. It uses Broadcom's <a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/live-recovery/live-recovery/live-site-recovery/vmware-live-site-recovery-installation-and-configuration.pdf">Live Site Recovery 9.0 guide</a>, plus general safety advice. Follow the full guide for
+your <strong>exact version</strong> too.</p>
 <div class="admonition danger">
-<p class="admonition-title">Don't run the old pre-check</p>
-<p>It tried to <strong>start every recovery plan</strong> with a mode that wasn't verified.</p>
+<p class="admonition-title">Back up each site's SRM database before you upgrade it</p>
+<p>Broadcom says that without one, a failed upgrade <strong>loses all SRM data</strong>. A snapshot
+isn't enough. Use the <a href="../backup-restore/#back-up-the-database">backup steps</a>.</p>
 </div>
-<p>In the Site Recovery interface, check the site pair, protection groups and recovery plans.
-Don't start a plan just to check the installation. If you need to test one, follow the
-<a href="../procedures/#safe-recovery-test">safe test steps</a>.</p>
-<h2 id="version-compatibility">Version Compatibility<a class="headerlink" href="#version-compatibility" title="Permanent link">&para;</a></h2>
-<p>SRM version must match vCenter version. Always check the Broadcom Product Interoperability Matrix before any upgrade.</p>
-<table>
-<thead>
-<tr>
-<th>SRM Version</th>
-<th>vCenter Version</th>
-<th>vSphere Replication</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>SRM 8.8</td>
-<td>vCenter 8.0 U3</td>
-<td>VR 8.8</td>
-<td>Current</td>
-</tr>
-<tr>
-<td>SRM 8.7</td>
-<td>vCenter 8.0 U2</td>
-<td>VR 8.7</td>
-<td>Supported</td>
-</tr>
-<tr>
-<td>SRM 8.6</td>
-<td>vCenter 8.0 U1</td>
-<td>VR 8.6</td>
-<td>Check EOS</td>
-</tr>
-<tr>
-<td>SRM 8.4</td>
-<td>vCenter 7.0 U3</td>
-<td>VR 8.4</td>
-<td>vSphere 7 era</td>
-</tr>
-</tbody>
-</table>
-<h2 id="upgrade-sequence">Upgrade Sequence<a class="headerlink" href="#upgrade-sequence" title="Permanent link">&para;</a></h2>
-<h3 id="upgrade-order-dependency-chain">Upgrade Order Dependency Chain<a class="headerlink" href="#upgrade-order-dependency-chain" title="Permanent link">&para;</a></h3>
-<p><img alt="Upgrade Order Dependency Chain diagram: Start upgrade maintenance window, 1. Upgrade vCenter both protected + recovery sites, Plugins load correctly?" src="kroki-generated-dd7c02cd-e962-36b5-b311-831e9d389e84.svg" /></p>
+<div class="admonition danger">
+<p class="admonition-title">Check that every version works together</p>
+<p>Incompatible SRM and vSphere Replication versions can stop the <strong>vSphere Client</strong>
+working. Check every step of your plan before you start.</p>
+</div>
+<h2 id="check-that-youre-ready">Check That You're Ready<a class="headerlink" href="#check-that-youre-ready" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Check the supported upgrade paths in the
+   <a href="https://interopmatrix.vmware.com/Upgrade">Interoperability Matrix</a>. Also check that
+   every version will work together <strong>at each step</strong>. vCenter must be on a <strong>supported
+   version</strong> before you upgrade SRM at that site.</li>
+<li>Make sure vCenter is running at <strong>both sites</strong>.</li>
+<li>Check that every recovery plan is <strong>Ready</strong>, with no cleanups pending. Every protection
+   group and VM must be <strong>OK</strong>, and each group's recovery status must be <strong>Ready</strong>.</li>
+<li>Export the configuration, and write down any changed advanced settings. Just before you
+   upgrade a site, back up its SRM database.</li>
+<li>Check the <a href="../../security/encryption/#certificates">certificates</a>, storage space, and the
+   storage adapter (SRA) vendor's guide.</li>
+<li>Get approval. Agree when you'll stop, how you'll undo the upgrade, and what happens if
+   you need a recovery partway through.</li>
+</ol>
+<h2 id="choose-the-upgrade-order">Choose the Upgrade Order<a class="headerlink" href="#choose-the-upgrade-order" title="Permanent link">&para;</a></h2>
+<p>Broadcom's 9.0 guide gives two options. <strong>If vCenter needs an update to reach a supported
+version, work out the order with the guide or Broadcom Support first.</strong></p>
+<h3 id="option-1-one-site-at-a-time">Option 1: One Site at a Time<a class="headerlink" href="#option-1-one-site-at-a-time" title="Permanent link">&para;</a></h3>
+<p>Upgrade the <strong>protected site first</strong>, so you can recover at the other site if the upgrade
+goes wrong. If each site protects the other, start with the <strong>most critical site</strong>.</p>
+<ol>
+<li>Any extra vSphere Replication servers</li>
+<li>The vSphere Replication appliance. <strong>Restart SRM afterwards</strong></li>
+<li>SRM</li>
+<li>SRAs, if you use array-based replication</li>
+<li>vCenter</li>
+<li>ESXi hosts</li>
+<li>Check that everything works together and is healthy. Then do steps 1–6 at the other site</li>
+</ol>
+<h3 id="option-2-recovery-parts-first">Option 2: Recovery Parts First<a class="headerlink" href="#option-2-recovery-parts-first" title="Permanent link">&para;</a></h3>
+<ol>
+<li>At the protected site, do steps 1–4 from Option 1</li>
+<li>Check that everything is healthy, then do the same at the recovery site</li>
+<li>Upgrade vCenter at the protected site, then at the recovery site</li>
+<li>Check the site pair, protection groups and recovery plans</li>
+<li>Upgrade the recovery site's ESXi hosts, then the protected site's</li>
+</ol>
+<p>The guide says you can upgrade ESXi at any time, but still check that it's compatible. Use
+the host upgrade guide, because VMs may need to move. After the hosts are done, use a
+separate plan for VM hardware and VMware Tools.</p>
+<p>With <strong>Enhanced Linked Mode</strong>, don't upgrade SRM and vSphere Replication under more than
+one vCenter at the same time.
+The vCenters at the two sites must also be <strong>direct replication partners</strong>, or the upgrade
+might fail. Check this first.</p>
+<h2 id="update-the-srm-appliance">Update the SRM Appliance<a class="headerlink" href="#update-the-srm-appliance" title="Permanent link">&para;</a></h2>
+<p>These steps are for an update in the appliance management page. Other upgrades may need
+different steps, so check the guide first. <strong>Do one site at a time:</strong></p>
+<ol>
+<li>Check the backup again, and make sure nothing is running at either site.</li>
+<li>Open <code>https://&lt;srm-appliance-fqdn&gt;</code> and launch the appliance management page. Check the
+   certificate, then sign in as <code>admin</code>.</li>
+<li>Select <strong>Update</strong>, then <strong>Edit</strong>. Choose Broadcom's update files from a trusted
+   repository or CD-ROM, then select <strong>OK</strong>.</li>
+<li>Check the version, then select <strong>Install</strong>. Read the license agreement, then select
+   <strong>Install</strong> again. The appliance restarts when it's done.</li>
+<li>Refresh the page, then sign in again. <strong>Select Reconfigure and finish the steps.</strong> Check
+   that you're using the <strong>correct vCenter</strong>.</li>
+<li>Check both sites before you go on.</li>
+</ol>
+<h2 id="if-something-fails">If Something Fails<a class="headerlink" href="#if-something-fails" title="Permanent link">&para;</a></h2>
+<p>Stop, and save the exact error and the logs from <strong>both sites</strong>. Don't restore a snapshot
+or database, unregister anything, or upgrade the other site to see if it helps. Follow the
+<a href="../../troubleshooting/escalation/">escalation steps</a>.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9363,10 +9310,14 @@ Don't start a plan just to check the installation. If you need to test one, foll
 <li><a href="../procedures/">SRM — Procedures</a></li>
 </ul>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>At <strong>both sites</strong>, check these without starting a recovery:</p>
 <ul>
-<li><strong>Alarms:</strong> vSphere Client → Home → Alarms — no new critical alarms after the operation</li>
-<li><strong>Events:</strong> monitor the vCenter Events view for the affected object for 5 minutes</li>
-<li><strong>Health check:</strong> run the morning health-check sequence for the affected product tier</li>
+<li>All the versions are the ones you planned, and they work together</li>
+<li>The site pair is connected, and SRM opens without errors</li>
+<li>Protection groups and VMs are <strong>OK</strong>, and recovery plans are <strong>Ready</strong></li>
+<li>Replication, SRAs, mappings and placeholder datastores have no new errors</li>
+<li>Custom steps have been reviewed, because a test can run them. If a test is approved,
+  use the <a href="../procedures/#safe-recovery-test">safe test steps</a></li>
 </ul>
 
 
@@ -9390,7 +9341,7 @@ Don't start a plan just to check the installation. If you need to test one, foll
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 04:09:01 UTC"><span class="timeago" datetime="2026-11-30T04:09:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 04:09:01 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 05:54:11 UTC"><span class="timeago" datetime="2026-11-30T05:54:11+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 05:54:11 UTC">2026-11-30</span>
   </span>
 
     

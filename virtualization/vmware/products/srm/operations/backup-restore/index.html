@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Backup and Restore reference covering Backup Schedule Recommendation, SRM Configuration Export (Migration / Documentation), vSphere Replication Appliance...">
+        <meta name="description" content="How to back up the Site Recovery Manager (SRM) database, export its settings, and prepare for a safe restore.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRM — Backup and Restore", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/srm/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Backup and Restore reference covering Backup Schedule Recommendation, SRM Configuration Export (Migration / Documentation), vSphere Replication Appliance...", "dateModified": "2026-11-30", "datePublished": "2026-05-16"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRM — Backup and Restore", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/srm/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to back up the Site Recovery Manager (SRM) database, export its settings, and prepare for a safe restore.", "dateModified": "2026-11-30", "datePublished": "2026-05-16"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SRM — Backup and Restore - Chris KB" />
-<meta property="og:description" content="Backup and Restore reference covering Backup Schedule Recommendation, SRM Configuration Export (Migration / Documentation), vSphere Replication Appliance..." />
+<meta property="og:description" content="How to back up the Site Recovery Manager (SRM) database, export its settings, and prepare for a safe restore." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/srm/operations/backup-restore.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/srm/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SRM — Backup and Restore - Chris KB" />
-<meta property="twitter:description" content="Backup and Restore reference covering Backup Schedule Recommendation, SRM Configuration Export (Migration / Documentation), vSphere Replication Appliance..." />
+<meta property="twitter:description" content="How to back up the Site Recovery Manager (SRM) database, export its settings, and prepare for a safe restore." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/srm/operations/backup-restore.png" />
 </head>
   
@@ -2245,17 +2245,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#srm-configuration-export" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SRM Configuration Export
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2267,60 +2256,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vsphere-replication-appliance-backup" class="md-nav__link">
+  <a href="#back-up-the-database" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vSphere Replication Appliance Backup
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="vSphere Replication Appliance Backup">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#snapshot-based-backup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Snapshot-Based Backup
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#ovf-export-for-cold-backups-or-migration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        OVF Export (for cold backups or migration)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#vr-vami-config-backup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        VR VAMI Config Backup
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#recovery-plan-pdf-export" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Recovery Plan PDF Export
+        Back Up the Database
       
     </span>
   </a>
@@ -2328,60 +2267,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#srm-database-considerations" class="md-nav__link">
+  <a href="#export-the-configuration" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SRM Database Considerations
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="SRM Database Considerations">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#embedded-database-default" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Embedded Database (Default)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#external-database-enterprise-deployments" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        External Database (Enterprise deployments)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#srm-appliance-8x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SRM Appliance (8.x+)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#protection-group-inventory-backup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Protection Group Inventory Backup
+        Export the Configuration
       
     </span>
   </a>
@@ -2389,10 +2278,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#restore-srm-after-vcenter-restore" class="md-nav__link">
+  <a href="#keep-recovery-records" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Restore SRM After vCenter Restore
+        Keep Recovery Records
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#restore-srm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restore SRM
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vsphere-replication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vSphere Replication
       
     </span>
   </a>
@@ -9289,206 +9200,106 @@
 
 <h1 id="srm-backup-and-restore">SRM — Backup and Restore<a class="headerlink" href="#srm-backup-and-restore" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Backup and Restore reference covering Backup Schedule Recommendation, SRM Configuration Export (Migration / Documentation), vSphere Replication Appliance Backup, Recovery Plan PDF Export, SRM Database Considerations and 2 more sections.
+How to back up the Site Recovery Manager (SRM) database, export its settings, and prepare for a safe restore.
 
-*Applies to: SRM 8.x / 9.x*
+*Applies to: VMware Live Site Recovery 9.0 (formerly SRM). Check the guide for your version.*
 </div>
-<p><img alt="SRM — Backup and Restore" src="../../../../../../assets/virtualization-vmware-srm-operations-backup-restore.svg" /></p>
-<p>SRM Backup Sources</p>
-<h2 id="srm-configuration-export">SRM Configuration Export<a class="headerlink" href="#srm-configuration-export" title="Permanent link">&para;</a></h2>
-<p>Broadcom says the 9.1 export includes <strong>protection groups, recovery plans</strong>, inventory
-mappings, placeholder datastores, advanced settings and array managers.</p>
-<ol>
-<li>Check the site pair is working, with SRM running at <strong>both sites</strong>.</li>
-<li>Open the site pair's <strong>Summary</strong>, then choose <strong>Export/Import Protection and Recovery
-   Configuration → Export → Download</strong>.</li>
-<li>Store the file securely, away from both SRM servers. Export again after each change.</li>
-</ol>
-<p>These are the 9.1 menu names. See <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/overview/exporting-and-importing-site-recovery-manager-configuration-data.html">Broadcom's guide</a>.</p>
-<hr />
+
+<p><img alt="SRM — Backup and Restore diagram: Check that nothing is running, Back up one site at a time, Export the configuration, Store copies securely" src="kroki-generated-1b144afc-54dc-312c-920c-76338f7c05a0.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> vCenter read-only minimum; Administrator role for remediation steps</li>
-<li><strong>Timing:</strong> safe to run during business hours unless a step is marked ⚠ (causes interruption)</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
-</ul>
-<hr />
-<h2 id="vsphere-replication-appliance-backup">vSphere Replication Appliance Backup<a class="headerlink" href="#vsphere-replication-appliance-backup" title="Permanent link">&para;</a></h2>
-<h3 id="snapshot-based-backup">Snapshot-Based Backup<a class="headerlink" href="#snapshot-based-backup" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Take a snapshot of the VR appliance via govc (do during low-change-rate window)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>govc<span class="w"> </span>snapshot.create<span class="w"> </span>-vm<span class="w"> </span><span class="s2">"vr-appliance-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="s2">"VR-Backup-</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s2">"Scheduled VR appliance backup"</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># List existing snapshots</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>govc<span class="w"> </span>snapshot.tree<span class="w"> </span>-vm<span class="w"> </span><span class="s2">"vr-appliance-01"</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Remove old snapshots (keep only last 2)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>govc<span class="w"> </span>snapshot.remove<span class="w"> </span>-vm<span class="w"> </span><span class="s2">"vr-appliance-01"</span><span class="w"> </span><span class="s2">"VR-Backup-20260401"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Created snapshot VR-Backup-20250117 on vr-appliance-01
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Snapshot created successfully with ID: snapshot-42
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>snapshot-42
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  VR-Backup-20250117 (2025-01-17T14:32:18Z)
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    VR-Backup-20250110 (2025-01-10T09:15:42Z)
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>      VR-Backup-20250103 (2025-01-03T11:47:09Z)
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Snapshot VR-Backup-20260401 removed successfully
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>govc: object 'vr-appliance-01' not found</code></td>
-<td>Verify the VM name matches exactly in vCenter inventory and set GOVC_URL, GOVC_USERNAME, GOVC_PASSWORD environment variables.</td>
-</tr>
-<tr>
-<td><code>Error: snapshot 'VR-Backup-20260401' not found</code></td>
-<td>List snapshots with <code>govc snapshot.tree -vm "vr-appliance-01"</code> to confirm the snapshot name exists before removal.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Note:</strong> Do not leave snapshots on the VR Appliance indefinitely. The VR Appliance receives replication data continuously — snapshot growth can fill the datastore.</p>
-<h3 id="ovf-export-for-cold-backups-or-migration">OVF Export (for cold backups or migration)<a class="headerlink" href="#ovf-export-for-cold-backups-or-migration" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Power off the VR Appliance (during maintenance window)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>govc<span class="w"> </span>vm.power<span class="w"> </span>-off<span class="w"> </span>vr-appliance-01
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Export to OVF</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>govc<span class="w"> </span>export.ovf<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>-vm<span class="w"> </span><span class="s2">"vr-appliance-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>-o<span class="w"> </span>/backup/vrm/vr-appliance-01-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.ovf
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Power on</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>govc<span class="w"> </span>vm.power<span class="w"> </span>-on<span class="w"> </span>vr-appliance-01
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Powering off VM: vr-appliance-01
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>VM powered off successfully.
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Exporting VM vr-appliance-01 to OVF format...
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Export completed: /backup/vrm/vr-appliance-01-20240315.ovf
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>OVF export size: 4.2 GB
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Powering on VM: vr-appliance-01
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>VM powered on successfully.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>govc: error: vm "vr-appliance-01" not found</code></td>
-<td>Verify the VM name matches exactly in vCenter and confirm vSphere credentials are set via <code>govc login</code>.</td>
-</tr>
-<tr>
-<td><code>mkdir: cannot create directory '/backup/vrm': Permission denied</code></td>
-<td>Ensure the backup directory exists and the user running govc has write permissions, or create it with <code>sudo mkdir -p /backup/vrm &amp;&amp; sudo chmod 755 /backup/vrm</code>.</td>
-</tr>
-<tr>
-<td><code>Error exporting VM: insufficient disk space</code></td>
-<td>Verify the target filesystem has at least 5 GB free space using <code>df -h /backup/vrm</code> before exporting.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="vr-vami-config-backup">VR VAMI Config Backup<a class="headerlink" href="#vr-vami-config-backup" title="Permanent link">&para;</a></h3>
-<p>The VAMI provides a configuration export that captures network settings, registration info, and certificates:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>https://&lt;vr-appliance&gt;:5480 → Administration → Backup
-</code></pre></div>
-<p>Download the backup tar file and store with the OVF export.</p>
-<hr />
-<h2 id="recovery-plan-pdf-export">Recovery Plan PDF Export<a class="headerlink" href="#recovery-plan-pdf-export" title="Permanent link">&para;</a></h2>
-<p>SRM can generate a PDF summary of a Recovery Plan from the UI. This is useful for:
-- Change management documentation.
-- Audit evidence.
-- Offline reference during a DR event when vCenter may be unavailable.</p>
-<p>Export path: SRM UI → Recovery Plan → <strong>Export</strong> → Export as PDF</p>
-<p>Contents include:
-- All steps in priority group order.
-- Per-VM IP customization rules.
-- Pre/post power-on commands.
-- Network and resource mappings applied.</p>
-<p>Export after every change to a Recovery Plan and store in your documentation system or DR runbook.</p>
-<hr />
-<h2 id="srm-database-considerations">SRM Database Considerations<a class="headerlink" href="#srm-database-considerations" title="Permanent link">&para;</a></h2>
-<h3 id="embedded-database-default">Embedded Database (Default)<a class="headerlink" href="#embedded-database-default" title="Permanent link">&para;</a></h3>
-<p>SRM Server (Windows, pre-8.x) uses an embedded SQL Server Express database by default.</p>
-<ul>
-<li>Max size: 4 GB (SQL Express limit).</li>
-<li>Suitable for: ≤ 250 protected VMs.</li>
-<li>Location: <code>C:\Program Files\VMware\VMware vCenter Site Recovery Manager\db\</code></li>
-</ul>
-<p>Backup:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># Backup SRM embedded database (Windows)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nv">$backupPath</span> <span class="p">=</span> <span class="s2">"C:\SRMBackup\srm-db-</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="n">yyyyMMdd</span><span class="p">)</span><span class="s2">.bak"</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nb">Invoke-Sqlcmd</span> <span class="n">-Query</span> <span class="s2">"BACKUP DATABASE [VMware DR] TO DISK = '$backupPath'"</span> <span class="p">`</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  <span class="n">-ServerInstance</span> <span class="s2">"localhost\VIMSERVICESRM"</span>
-</code></pre></div>
-<h3 id="external-database-enterprise-deployments">External Database (Enterprise deployments)<a class="headerlink" href="#external-database-enterprise-deployments" title="Permanent link">&para;</a></h3>
-<p>For &gt; 250 VMs, use an external SQL Server or Oracle database. Configure during SRM Server installation.</p>
-<p>Backup is handled by your standard SQL Server backup policy — include the SRM database (<code>VMware DR</code>) in your backup jobs.</p>
-<h3 id="srm-appliance-8x">SRM Appliance (8.x+)<a class="headerlink" href="#srm-appliance-8x" title="Permanent link">&para;</a></h3>
-<p>The SRM appliance uses an embedded vPostgres database. Don't rely on a vCenter backup to restore recovery plans or protection groups. Export the configuration. The appliance has no separate DB backup procedure — use snapshot + vCenter VCSA backup.</p>
-<hr />
-<h2 id="protection-group-inventory-backup">Protection Group Inventory Backup<a class="headerlink" href="#protection-group-inventory-backup" title="Permanent link">&para;</a></h2>
-<p>Keep a separate record of protected VMs and their configuration for use during recovery when vCenter may be unavailable.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># PowerCLI: Export all Protection Groups and their protected VMs</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">Import-Module</span> <span class="n">VMware</span><span class="p">.</span><span class="n">VimAutomation</span><span class="p">.</span><span class="n">Srm</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="n">vcenter-protected</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nv">$srm</span> <span class="p">=</span> <span class="nb">Connect-SrmServer</span> <span class="n">-SrmServerAddress</span> <span class="n">srm-protected</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="nv">$srmApi</span> <span class="p">=</span> <span class="nv">$srm</span><span class="p">.</span><span class="n">ExtensionData</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="nv">$output</span> <span class="p">=</span> <span class="p">@()</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="nv">$pgs</span> <span class="p">=</span> <span class="nv">$srmApi</span><span class="p">.</span><span class="n">Protection</span><span class="p">.</span><span class="n">ListProtectionGroups</span><span class="p">()</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$pgRef</span> <span class="k">in</span> <span class="nv">$pgs</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>    <span class="nv">$pg</span> <span class="p">=</span> <span class="nv">$pgRef</span><span class="p">.</span><span class="n">GetInfo</span><span class="p">()</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>    <span class="nv">$vms</span> <span class="p">=</span> <span class="nv">$pgRef</span><span class="p">.</span><span class="n">ListProtectedVms</span><span class="p">()</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>    <span class="k">foreach</span> <span class="p">(</span><span class="nv">$vm</span> <span class="k">in</span> <span class="nv">$vms</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>        <span class="nv">$output</span> <span class="p">+=</span> <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>            <span class="n">ProtectionGroup</span> <span class="p">=</span> <span class="nv">$pg</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>            <span class="n">VMName</span>          <span class="p">=</span> <span class="nv">$vm</span><span class="p">.</span><span class="n">Vm</span><span class="p">.</span><span class="n">MoRef</span><span class="p">.</span><span class="n">Value</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>            <span class="n">State</span>           <span class="p">=</span> <span class="nv">$vm</span><span class="p">.</span><span class="n">State</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>            <span class="n">PeerState</span>       <span class="p">=</span> <span class="nv">$vm</span><span class="p">.</span><span class="n">PeerState</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>        <span class="p">}</span>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>    <span class="p">}</span>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="p">}</span>
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>
-<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a><span class="nv">$output</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="n">-Path</span> <span class="s2">"C:\Backup\srm-protection-groups-</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="n">yyyyMMdd</span><span class="p">)</span><span class="s2">.csv"</span> <span class="n">-NoTypeInformation</span>
-<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a><span class="nb">Write-Host</span> <span class="s2">"Exported </span><span class="p">$(</span><span class="nv">$output</span><span class="p">.</span><span class="n">Count</span><span class="p">)</span><span class="s2"> protected VM entries"</span>
-</code></pre></div>
-<hr />
-<h2 id="restore-srm-after-vcenter-restore">Restore SRM After vCenter Restore<a class="headerlink" href="#restore-srm-after-vcenter-restore" title="Permanent link">&para;</a></h2>
+<p>These steps use Broadcom's <a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/live-recovery/live-recovery/live-site-recovery/vmware-live-site-recovery-installation-and-configuration.pdf">Live Site Recovery 9.0 guide</a>, plus general safety advice. Get approval for changes at
+<strong>both sites</strong>.</p>
 <div class="admonition danger">
-<p class="admonition-title">Don't assume your plans will come back on their own</p>
-<p>The old claim that restoring vCenter or registering a new appliance brings back
-protection groups and recovery plans <strong>wasn't verified</strong>. Don't remove an appliance or
-its vCenter registration based on it.</p>
+<p class="admonition-title">Back up the database before every update or upgrade</p>
+<p>Broadcom says that without a database backup, a failed upgrade <strong>loses all SRM data</strong>.
+A snapshot, vCenter backup or configuration export <strong>doesn't replace it</strong>.</p>
 </div>
-<p>Contact Broadcom Support before you rebuild or re-pair SRM. Keep your latest export safe.
-To import it, Broadcom's 9.1 guide says:</p>
-<ul>
-<li>You need a <strong>clean SRM installation</strong>. Connect it to the same vCenter, or one with the
-  <strong>same inventory</strong></li>
-<li>If you use vSphere Replication, <strong>import its configuration first</strong></li>
-<li>If the export includes array managers, have their login details ready</li>
-</ul>
-<p>See <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/overview/exporting-and-importing-site-recovery-manager-configuration-data.html">Broadcom's import requirements</a>. Before you test a plan, follow the
-<a href="../procedures/#safe-recovery-test">safe test steps</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Backup</th>
+<th>What it's for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Database backup</strong></td>
+<td>Restoring the SRM database. Make one at <strong>each site</strong></td>
+</tr>
+<tr>
+<td><strong>Configuration export</strong></td>
+<td>Moving settings to a <strong>clean</strong> SRM installation</td>
+</tr>
+<tr>
+<td><strong>Recovery records</strong></td>
+<td>Helping people during an outage. These don't restore SRM</td>
+</tr>
+</tbody>
+</table>
+<p>Keep them away from both sites' SRM servers. They can include sensitive details, so limit
+who can open them. Keep copies that people can reach <strong>when the protected site is down</strong>.</p>
+<h2 id="back-up-the-database">Back Up the Database<a class="headerlink" href="#back-up-the-database" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">SRM is unavailable while its service is stopped</p>
+<p>Don't count on SRM for a recovery at that site until it's running again. Agree what
+you'll do if there's an outage, and back up <strong>one site at a time</strong>.</p>
+</div>
+<ol>
+<li>Make sure no recovery, test, cleanup or reprotect is running at <strong>either site</strong>.</li>
+<li>Sign in to the appliance management page as <code>admin</code>. Under <strong>Services</strong>, stop the SRM
+   service.</li>
+<li>On the appliance, run <code>pg_dump</code>. <code>srmdb</code> is the database name and the default user. Use
+   a new file name each time, so you don't replace an older backup:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>/opt/vmware/vpostgres/current/bin/pg_dump -Fc --username=srmdb srmdb &gt; &lt;new-backup-file&gt;
+</code></pre></div>
+<ol>
+<li>Check that the command succeeded and the file isn't empty. This <strong>doesn't prove</strong> it can
+   be restored. Copy it to secure storage, and compare the checksums of both copies.</li>
+<li>Before an upgrade, keep the service stopped until you reach the right step in the guide
+   for your version. Otherwise, start the service again. Then check the site pair,
+   protection groups and plans from <strong>both sites</strong>.</li>
+</ol>
+<p>Don't put the database password in a command, script or ticket. Test a restore on a system
+that <strong>can't reach production</strong>.</p>
+<h2 id="export-the-configuration">Export the Configuration<a class="headerlink" href="#export-the-configuration" title="Permanent link">&para;</a></h2>
+<p>The export includes <strong>protection groups, recovery plans</strong>, mappings, placeholder
+datastores, advanced settings and array managers.</p>
+<ol>
+<li>Make sure the site pair is working, with SRM running at <strong>both sites</strong>.</li>
+<li>Go to <strong>Site Recovery</strong> &gt; <strong>Open Site Recovery</strong>. Select the site pair, then <strong>View
+   Details</strong>.</li>
+<li>In <strong>Summary</strong>, select <strong>Export/Import SRM Configuration</strong> &gt; <strong>Export</strong> &gt; <strong>Download</strong>.
+   In 9.1, it's called <strong>Export/Import Protection and Recovery Configuration</strong>.</li>
+<li>Check the date, size and site names. Store it securely, and make a new export after
+   every change.</li>
+</ol>
+<h2 id="keep-recovery-records">Keep Recovery Records<a class="headerlink" href="#keep-recovery-records" title="Permanent link">&para;</a></h2>
+<p>Keep a list that people can use <strong>without vCenter or SRM</strong>. Include the VMs, the order to
+start them, networks, app owners, custom steps, who approves a recovery, and key contacts.
+Keep passwords in your password vault, and make sure you can open it during an outage.</p>
+<h2 id="restore-srm">Restore SRM<a class="headerlink" href="#restore-srm" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Get help before you restore or rebuild SRM</p>
+<p>Restoring can <strong>replace newer SRM data</strong>. Don't delete the old appliance, database or
+vCenter registration. Check which VM copies are running at <strong>both sites</strong>, then
+contact your incident lead and Broadcom Support.</p>
+</div>
+<ol>
+<li>Save logs from both sites, the latest database backups and the latest exports.</li>
+<li>Work out whether you need a database restore or a clean installation, and agree the
+   plan with Support. Use the guide's steps for your version. <strong>Restoring to the same
+   appliance uses different options.</strong></li>
+<li>To import an export, you need a <strong>clean SRM installation</strong>. Connect it to the same
+   vCenter, or one with the <strong>same inventory</strong>.</li>
+<li>If you use vSphere Replication, <strong>import its configuration first</strong>.</li>
+<li>Don't start a real recovery to check the result. Check both sites, get approval, then
+   use the <a href="../procedures/#safe-recovery-test">safe test steps</a>.</li>
+</ol>
+<p>See Broadcom's <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/overview/exporting-and-importing-site-recovery-manager-configuration-data.html">export and import rules for 9.1</a>.</p>
+<h2 id="vsphere-replication">vSphere Replication<a class="headerlink" href="#vsphere-replication" title="Permanent link">&para;</a></h2>
+<p>Use Broadcom's backup steps for your version. Don't rely on an appliance snapshot or OVF
+export. Follow the <a href="../../../vsphere-replication/operations/backup-restore/">vSphere Replication guide</a>.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9498,9 +9309,11 @@ To import it, Broadcom's 9.1 guide says:</p>
 </ul>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Alarms:</strong> vSphere Client → Home → Alarms — no new critical alarms after the operation</li>
-<li><strong>Events:</strong> monitor the vCenter Events view for the affected object for 5 minutes</li>
-<li><strong>Health check:</strong> run the morning health-check sequence for the affected product tier</li>
+<li>Each site has a recent SRM database backup and configuration export</li>
+<li>Secure copies can be reached if the protected site is down</li>
+<li>A restore has been tested away from production</li>
+<li>SRM is running, and the site pair, groups and plans are healthy at <strong>both sites</strong></li>
+<li>Don't start a recovery just to check a backup</li>
 </ul>
 
 
@@ -9524,7 +9337,7 @@ To import it, Broadcom's 9.1 guide says:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 04:09:01 UTC"><span class="timeago" datetime="2026-11-30T04:09:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 04:09:01 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 05:54:11 UTC"><span class="timeago" datetime="2026-11-30T05:54:11+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 05:54:11 UTC">2026-11-30</span>
   </span>
 
     
