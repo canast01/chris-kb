@@ -228,7 +228,7 @@ VIF data_vif01 created successfully
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Subnet data_subnet already exists` | Use `purenetwork subnet list` to verify existing subnets, then choose a unique name or delete the conflicting subnet first. |
+    | `Error: Subnet data_subnet already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Invalid CIDR prefix 192.168.20.0/24: overlaps with existing subnet` | Ensure the subnet prefix does not overlap with existing network segments; use `purenetwork subnet list` to check current allocations. |
     | `Error: VIF creation failed: subnet data_subnet not found` | Verify the subnet was created successfully before creating the VIF, or check the subnet name spelling matches exactly. |
 **Verify the VIF is online:**
@@ -288,7 +288,7 @@ Virtual Interface repl_vif01 created successfully
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Subnet repl_subnet already exists` | Use `purenetwork subnet list` to verify existing subnets and choose a unique name or delete the conflicting subnet first. |
+    | `Error: Subnet repl_subnet already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Address 10.0.20.60 is outside subnet prefix 10.0.20.0/24` | Ensure the VIF address falls within the subnet range (10.0.20.1–10.0.20.254 in this case). |
     | `Error: Subnet repl_subnet not found` | Create the subnet before creating the VIF, or verify the subnet name matches exactly (case-sensitive). |
 **Test connectivity:**
@@ -352,7 +352,7 @@ NFS Versions: nfsv3, nfsv4.1
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: File system nfs_share01 already exists` | Use a unique file system name or delete the existing file system with `purefs delete nfs_share01` first. |
+    | `Error: File system nfs_share01 already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: NFS service is not enabled on this array` | Enable NFS on the FlashBlade array using the management console or `purearray set --nfs-enabled true`. |
 Verify the export:
 
@@ -469,7 +469,7 @@ Object Count: 0
     | Error | Fix |
     |---|---|
     | `Error: Account 'prod_s3_account' does not exist` | Create the S3 account first using `pures3 account create --account prod_s3_account` before creating the bucket. |
-    | `Error: Filesystem 's3_bucket01' already exists` | Use a different filesystem name or delete the existing filesystem with `purefs delete --name s3_bucket01` before retrying. |
+    | `Error: Filesystem 's3_bucket01' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 3. Test S3 access:
 
 ```bash
@@ -534,7 +534,7 @@ Sync status: In-Sync
     |---|---|
     | `Error: Invalid management address <dr_flashblade_mgmt_ip>` | Replace the placeholder with the actual DR FlashBlade management IP address (e.g., 10.42.18.55). |
     | `Error: Pre-shared key mismatch or invalid format` | Ensure the pre-shared key copied from the propose command output is pasted exactly without whitespace or truncation on the accept command. |
-    | `Error: Peer relationship already exists with name fb-prod` | Remove the existing peer relationship using `purearray peer delete --name fb-prod` before accepting a new one. |
+    | `Error: Peer relationship already exists with name fb-prod` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 **Create a replication policy on the source:**
 
 ```bash

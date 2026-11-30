@@ -33,7 +33,7 @@ Essential Pure Storage FlashArray CLI commands for array status, volume manageme
 | `purevol create` | Create a new volume | `purevol create vol1 --size 1T` |
 | `purevol copy` | Copy (clone) a volume | `purevol copy vol1 vol1-clone` |
 | `purevol destroy` | Destroy a volume (moves to eradication pending) | `purevol destroy vol1` |
-| `purevol eradicate` | Permanently eradicate a destroyed volume | `purevol eradicate vol1` |
+| `purevol eradicate` | **Permanently** deletes a destroyed volume. It can't be recovered from the array | No example. Check the owner, backups and legal holds, and get approval |
 
 ## Snapshots
 

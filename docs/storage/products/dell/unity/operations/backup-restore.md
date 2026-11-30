@@ -162,7 +162,7 @@ Consistency group snapshot created (4 LUNs included, crash-consistent)
     |---|---|
     | `Error: Invalid resource ID <lun_id>` | Verify the LUN ID exists by running `uemcli -d <ip> -u admin /stor/lun list` and use the correct ID from the output. |
     | `Error: Authentication failed for user 'admin'` | Ensure the password is correct and the admin user has snapshot creation privileges; use `-p` flag to provide password interactively if needed. |
-    | `Error: Snapshot name 'prod-oracle-lun01.20260507' already exists` | Change the snapshot name to be unique or delete the existing snapshot with `uemcli -d <ip> -u admin /prot/snap delete -id <snap_id>` before retrying. |
+    | `Error: Snapshot name 'prod-oracle-lun01.20260507' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ### Restoring from Snapshot
 
 **LUN restore — full restore to point-in-time state:**

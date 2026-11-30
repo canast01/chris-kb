@@ -281,7 +281,7 @@ c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8
     | Error | Fix |
     |---|---|
     | `error: pathspec 'a1b2c3d4' did not match any file(s) known to git` | Verify the commit hash exists in reflog output and copy it exactly, including all characters. |
-    | `fatal: A branch named 'recovered-branch' already exists.` | Use a different branch name or delete the existing branch first with `git branch -D recovered-branch`. |
+    | `fatal: A branch named 'recovered-branch' already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ```bash
 # Find dangling commits (not reachable from any ref)
 git fsck --no-reflogs | grep "dangling commit"
@@ -319,7 +319,7 @@ Date:   Wed Mar 15 14:32:18 2024 +0000
     | Error | Fix |
     |---|---|
     | `fatal: bad revision '<dangling-commit-hash>'` | Replace the placeholder with an actual commit hash from the fsck output (e.g., `git show 7a3f9c2e1b4d6f8a9c0e1d2f3a4b5c6d7e8f9a0b`). |
-    | `fatal: A branch named 'recovery-branch' already exists.` | Use a unique branch name or delete the existing branch first with `git branch -D recovery-branch`. |
+    | `fatal: A branch named 'recovery-branch' already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ```bash
 # List all stashes
 git stash list

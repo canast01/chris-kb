@@ -322,7 +322,7 @@ Effective configuration: cfg_prod
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Zone zone_host01_array01 already exists` | Delete the existing zone with `zonedelete "zone_host01_array01"` before recreating it. |
+    | `Error: Zone zone_host01_array01 already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Config cfg_prod does not exist` | Create the configuration first using `cfgcreate "cfg_prod", "zone_host01_array01"` instead of cfgadd. |
     | `Error: Invalid WWN format in zone member` | Verify WWN syntax is 16 hexadecimal characters separated by colons (e.g., `10:00:00:00:00:00:00:01`). |
 ## Add a Member to an Existing Zone

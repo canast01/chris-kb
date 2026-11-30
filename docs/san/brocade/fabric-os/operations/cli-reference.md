@@ -544,7 +544,7 @@ Current active configuration: cfg_prod
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Alias name already exists` | Use a unique alias name or delete the existing alias with `alidelete` before recreating it. |
+    | `Alias name already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Invalid WWN format` | Verify the WWN is 16 hexadecimal characters (e.g., 50:00:14:40:5d:2a:b1:c3) and properly formatted with colons. |
     | `Zone configuration is currently active — cannot modify` | Run `cfgdisable` to deactivate the current configuration before adding or removing zones from it. |
 ```bash
@@ -1138,7 +1138,7 @@ Port  FID  Status      Speed
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `FID <fid> already exists` | Use `lscfg --show` to list existing FIDs and choose an unused number, or delete the existing FID first with `lscfg --delete <fid>`. |
+    | `FID <fid> already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Cannot delete FID 1: base fabric in use` | Base fabric (FID 1) cannot be deleted while active; switch to a different FID context first or ensure no ports are assigned to it. |
     | `Port <slot/port> already assigned to FID <fid>` | Use `lscfg --show -slot <slot>` to verify current port assignments and reassign or unassign the port before reassigning it. |
 ```bash

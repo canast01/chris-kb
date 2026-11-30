@@ -145,9 +145,9 @@ postgres=# \q
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `ERROR: role "jira" already exists` | Drop the existing role with `DROP ROLE jira;` before recreating it, or use `CREATE USER IF NOT EXISTS jira` (PostgreSQL 10+). |
+    | `ERROR: role "jira" already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `FATAL: Ident authentication failed for user "postgres"` | Ensure you're running the command as the postgres system user with `sudo -u postgres` or configure pg_hba.conf to allow password authentication. |
-    | `ERROR: database "jira" already exists` | Drop the existing database with `DROP DATABASE jira;` first, or use `CREATE DATABASE IF NOT EXISTS jira`. |
+    | `ERROR: database "jira" already exists` | **Don't drop a database to clear this error.** It may be live. Check the server, database, app and owner. Use a new, empty database, or get the owner's approval and check there's a tested backup. |
 **Run the Jira setup wizard:**
 
 1. Open a browser to `http://<jira-server>:8080`.

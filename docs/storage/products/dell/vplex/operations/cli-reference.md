@@ -264,7 +264,7 @@ Storage Volume sv_001 unclaimed successfully
     | Error | Fix |
     |---|---|
     | `Error: Storage volume /storage-elements/storage-arrays/array-A/storage-volumes/sv_001 is already claimed` | Verify the storage volume is not in use by another virtual volume or extent using `vplexcli -q -e "ll /storage-elements/storage-arrays/array-A/storage-volumes/sv_001"` before claiming. |
-    | `Error: Virtual volume my_app_vol_1 is in use by storage view prod-sv-001, cannot destroy` | Remove the virtual volume from all storage views using the VPLEX management console or `storage-view remove-member` before attempting destruction. |
+    | `Error: Virtual volume my_app_vol_1 is in use by storage view prod-sv-001, cannot destroy` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Extent ext_app_001 expansion failed: backend LUN size unchanged` | Expand the LUN size on the storage array first, then run `storage-volume rediscover` before attempting extent expansion. |
 ---
 
@@ -380,7 +380,7 @@ Status: SUCCESS
     | Error | Fix |
     |---|---|
     | `Error: Device /clusters/cluster-1/devices/dev_app_001 not found` | Verify the local device exists on cluster-1 by running `vplexcli -q -e "ls /clusters/cluster-1/devices"` before creating the distributed device. |
-    | `Error: Consistency group /distributed-storage/consistency-groups/cg_app_tier already exists` | Use a unique consistency group name or delete the existing group first with `vplexcli -q -e "consistency-group delete --consistency-group /distributed-storage/consistency-groups/cg_app_tier"`. |
+    | `Error: Consistency group /distributed-storage/consistency-groups/cg_app_tier already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Witness connectivity lost on cluster-2` | Check network connectivity between the cluster and witness node, and verify witness service is running with `systemctl status witness-service` on the witness appliance. |
 **Distributed device health states:**
 

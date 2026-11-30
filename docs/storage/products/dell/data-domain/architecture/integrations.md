@@ -126,7 +126,7 @@ dd-win-backup       /data/col1/mtree-generic-win
     |---|---|
     | `Error: Path '/data/col1/mtree-generic-win' does not exist` | Verify the MTree exists with `mtree show` and confirm the path is correct before creating the share. |
     | `Error: CIFS service is not enabled` | Enable CIFS with `cifs enable` before attempting to create shares. |
-    | `Error: Share name 'dd-win-backup' already exists` | Use a unique share name or delete the existing share with `cifs shares remove dd-win-backup` first. |
+    | `Error: Share name 'dd-win-backup' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ## REST API
 
 The DD REST API enables programmatic management of MTrees, replication, and system status. Useful for automation and monitoring integration.

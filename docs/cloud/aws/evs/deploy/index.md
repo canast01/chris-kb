@@ -296,7 +296,7 @@ evs-cluster-key	07:a3:2f:9c:e1:5b:4d:8f:2a:6c:9e:1d:7f:4b:3a:c2	RSA
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (InvalidKeyPair.Duplicate) when calling the CreateKeyPair operation: The key pair 'evs-cluster-key' already exists.` | Delete the existing key pair with `aws ec2 delete-key-pair --key-name evs-cluster-key` before recreating it. |
+    | `An error occurred (InvalidKeyPair.Duplicate) when calling the CreateKeyPair operation: The key pair 'evs-cluster-key' already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Unable to locate credentials. You have not configured AWS credentials.` | Configure AWS credentials using `aws configure` or set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables. |
 ## Create EVS Cluster (AWS CLI)
 

@@ -391,7 +391,7 @@ WWN 50:00:14:40:5a:2b:c1:e4 added successfully.
     |---|---|
     | `Error: Initiator group <hostname>_IG already exists on array <sid>` | **Don't delete, remove, link, restore or force anything to clear this error.** It may be in use. Find out what uses it, then follow the [PowerMax safety steps](#before-any-powermax-change). |
     | `Error: Invalid WWN format <wwn_port_a> for array <sid>` | Verify the WWN is 16 hexadecimal characters (e.g., `50:00:14:40:5a:2b:c1:e3`) and matches the HBA port configuration. |
-    | `Error: WWN <wwn_port_a> is already assigned to another initiator group` | Confirm the WWN is not already in use by running `symaccess list -sid <sid> -type initiator` and remove it from the conflicting group first. |
+    | `Error: WWN <wwn_port_a> is already assigned to another initiator group` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ### Step 4 — Create or Identify the Port Group
 
 ![Step 4 — Create or Identify the Port Group](../../../../../assets/powermax-proc-step-4-create-or-identify-the-port-group.svg)

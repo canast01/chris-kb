@@ -168,7 +168,7 @@ Require diagnostic settings for storage...    require-diagnostics-storage     In
     | Error | Fix |
     |---|---|
     | `File not found: policy-rules.json` | Verify the JSON file exists in the current working directory or provide the absolute file path with the `--rules` parameter. |
-    | `InvalidPolicyDefinitionName: Policy definition 'deny-non-approved-vm-images' already exists` | Use a unique policy name or delete the existing definition before recreating it. |
+    | `InvalidPolicyDefinitionName: Policy definition 'deny-non-approved-vm-images' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `AuthorizationFailed: The client does not have permission to perform action 'Microsoft.Authorization/policyDefinitions/write'` | Ensure your Azure account has the Policy Contributor or Owner role at the subscription or management group scope. |
 ## Policy Effects
 

@@ -310,7 +310,7 @@ az network private-endpoint create \
     |---|---|
     | `(BadRequest) The resource with name '<vault-name>' does not exist in the resource group '<rg>'.` | Verify the vault name and resource group name are correct and the vault exists in the specified region. |
     | `(BadRequest) The subnet '<subnet>' does not exist in virtual network '<vnet>'.` | Confirm the subnet name and virtual network name are spelled correctly and exist in the same resource group and region. |
-    | `(Conflict) The private endpoint '<vault-name>-pe' already exists in resource group '<rg>'.` | Delete the existing private endpoint first using `az network private-endpoint delete --name <vault-name>-pe --resource-group <rg>` or use a different endpoint name. |
+    | `(Conflict) The private endpoint '<vault-name>-pe' already exists in resource group '<rg>'.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 After creating the private endpoint, add a DNS A record in the `privatelink.vaultcore.azure.net` private DNS zone pointing to the private endpoint IP.
 
 ## Audit Logging

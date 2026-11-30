@@ -72,7 +72,7 @@ Recommended upgrade sequence:
 | OneFS 9.5.x | Active LTS — full support |
 | OneFS 9.7.x / 9.8.x | Current GA — full support |
 
-Node hardware EOL is announced 12–18 months in advance via Dell EOL notification. Nodes can be decommissioned from a live cluster non-disruptively using `isi devices node smartfail`.
+Check Dell's official notice for your exact node's end-of-support date. **SmartFail moves a node's data so that the node can be removed.** Before you plan to remove a node, check the cluster's protection, free space and minimum node count. Use Dell's steps for your exact model and OneFS version, and contact Dell Support.
 
 Check current status: https://www.dell.com/support/home/en-us/product-support/product/isilon-onefs/drivers
 

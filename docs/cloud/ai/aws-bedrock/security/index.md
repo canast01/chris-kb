@@ -316,6 +316,6 @@ aws cloudtrail lookup-events \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (TrailAlreadyExists) when calling the CreateTrail operation: Trail already exists.` | Use `aws cloudtrail describe-trails --trail-name bedrock-audit-trail` to verify the trail exists, or delete it first with `aws cloudtrail delete-trail --name bedrock-audit-trail`. |
+    | `An error occurred (TrailAlreadyExists) when calling the CreateTrail operation: Trail already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `An error occurred (S3BucketDoesNotExist) when calling the CreateTrail operation: S3 bucket does not exist.` | Create the S3 bucket with `aws s3 mb s3://my-cloudtrail-bucket` before running the create-trail command. |
     | `An error occurred (InvalidParameterException) when calling the LookupEvents operation: Start time is invalid.` | Ensure the date command produces valid ISO 8601 format; test with `date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ` on your system first. |

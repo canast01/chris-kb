@@ -572,7 +572,7 @@ Last sync: 2024-01-15 14:32:18 UTC
     | Error | Fix |
     |---|---|
     | `Error: Consistency group 'prod-db-cg' not found` | Verify the consistency group name with `list_consistency_groups` and use the exact name in the `-g` parameter. |
-    | `Error: Volume vol-0a7f2c9e1b3d5f8g is already a member of group 'backup-cg'` | Remove the volume from its current consistency group first using `remove_volumes_from_group` before adding it to a different group. |
+    | `Error: Volume vol-0a7f2c9e1b3d5f8g is already a member of group 'backup-cg'` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Cannot add volume to group during active replication` | Wait for the current replication cycle to complete or pause replication with `pause_replication -g <cg-name>` before adding volumes. |
 After adding volumes, verify the CG protection status to confirm the new volumes are being replicated:
 

@@ -255,7 +255,7 @@ Bucket: analytics-prod-raw
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `error: bucket 'analytics-prod-raw' already exists` | Drop the bucket with `ecscli bucket delete --namespace analytics-prod --name analytics-prod-raw` or choose a unique bucket name. |
+    | `error: bucket 'analytics-prod-raw' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Unable to locate credentials for profile 'ecs'` | Configure AWS CLI credentials with `aws configure --profile ecs` or ensure `~/.aws/credentials` contains the ECS endpoint profile. |
     | `SSL: CERTIFICATE_VERIFY_FAILED` | The `--no-verify-ssl` flag is present but not working; verify the endpoint URL is correct and accessible, or use a valid certificate if `--no-verify-ssl` is removed. |
 **Bucket configuration parameters:**
@@ -571,7 +571,7 @@ An error occurred (ObjectLockConfigurationNotFoundError) when calling the GetObj
     | Error | Fix |
     |---|---|
     | `An error occurred (NoSuchBucket) when calling the ListBuckets operation: The specified bucket does not exist` | Verify the bucket name spelling and confirm the ECS endpoint URL and profile credentials are correct. |
-    | `An error occurred (BucketNotEmpty) when calling the DeleteBucket operation: The bucket you tried to delete is not empty` | Use the `--force` flag to delete the bucket and all objects, or manually empty the bucket first with `aws s3 rm s3://<bucket-name> --recursive`. |
+    | `An error occurred (BucketNotEmpty) when calling the DeleteBucket operation: The bucket you tried to delete is not empty` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `SSL: CERTIFICATE_VERIFY_FAILED` | Ensure `--no-verify-ssl` flag is included or add the ECS certificate to your system's trusted CA store. |
 ### Capacity Monitoring
 

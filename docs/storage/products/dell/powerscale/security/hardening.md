@@ -493,7 +493,7 @@ Privileges: ISI_PRIV_LOGIN_CONSOLE, ISI_PRIV_BACKUP
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Role 'ReadOnlyMonitor' already exists` | Use `isi auth roles modify` instead of `create`, or delete the existing role first with `isi auth roles delete ReadOnlyMonitor`. |
+    | `Error: Role 'ReadOnlyMonitor' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: User '<username>' not found in authentication provider` | Verify the username exists in the configured directory service (Active Directory/LDAP) using `isi auth users list`. |
     | `Error: Invalid privilege 'ISI_PRIV_BACKUP' for this role type` | Confirm the privilege name is correct by running `isi auth privileges list` and checking exact spelling. |
 ### Recommended Role Structure

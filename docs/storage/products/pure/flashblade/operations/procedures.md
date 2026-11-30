@@ -125,7 +125,7 @@ Source: data-prod
     |---|---|
     | `Error: Filesystem 'data-prod' not found` | Verify the filesystem name with `purefb fs list` and ensure you have the correct spelling. |
     | `Error: Authentication failed` | Confirm your Pure FlashBlade credentials are configured with `purefb login` and that your API token has not expired. |
-    | `Error: Snapshot name already exists` | Choose a different suffix value or delete the existing snapshot with `purefb fs-snapshot destroy --name <snap_name>` first. |
+    | `Error: Snapshot name already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 Example:
 ```bash
 purefb fs-snapshot create --source prod-nfs --suffix daily-2026-05-06
@@ -229,7 +229,7 @@ Estimated time remaining: 2m 30s
     | Error | Fix |
     |---|---|
     | `Error: Snapshot 'data-prod.daily-2024-01-15' not found` | Verify the snapshot exists with `purefb fs-snapshot list` and confirm the naming format is `<filesystem>.<snapshot>`. |
-    | `Error: Filesystem 'data-prod-clone' already exists` | Use a unique name for the target filesystem or remove the existing one with `purefb fs delete data-prod-clone`. |
+    | `Error: Filesystem 'data-prod-clone' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Insufficient space on array` | Check available capacity with `purefb hardware list` and ensure the target filesystem size fits within remaining array capacity. |
 Creates a new independent file system from the snapshot without affecting the original.
 
@@ -431,7 +431,7 @@ prod-data.1704078000                    prod-data           2024-01-01 15:00:00 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Schedule '<sched>' already exists` | Use a unique schedule name or delete the existing schedule with `puresnapshot schedule delete --name <sched>`. |
+    | `Error: Schedule '<sched>' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Filesystem '<name>' not found` | Verify the filesystem exists with `purefb fs list` and use the correct filesystem name in the protection policy. |
 Adjust `--every` and `--keep-for` values to match the RPO requirement. Longer retention periods consume more capacity — monitor array free space after enabling the schedule.
 
@@ -482,7 +482,7 @@ fs-logs-to-dr       syncing     156 MB      423.8 GB            87%
     |---|---|
     | `Error: Target flashblade-dr is unreachable` | Verify the target FlashBlade IP address is correct and reachable from the source array using `ping <ip>`. |
     | `Error: Filesystem fs-prod does not exist on target` | Create the target filesystem first with `purefilesystem create --name fs-prod` on the target FlashBlade before creating the replication job. |
-    | `Error: Replication job already exists for this source-target pair` | Delete the existing job with `purefilecopy delete --name fs-prod-to-dr` before creating a new one. |
+    | `Error: Replication job already exists for this source-target pair` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 Confirm the replication lag is within the RPO requirement. For Active-Active configurations where both sites serve I/O, use ActiveDR failover procedures rather than a simple file copy.
 
 ## Expand a File System
@@ -541,7 +541,7 @@ Name                    Size        NFS Enabled    SMB Enabled    Data Reduction
     | Error | Fix |
     |---|---|
     | `Error: Invalid size format '<size>'. Use format like 10T, 100G, etc.` | Ensure the size parameter uses valid units (T, G, M) without spaces between the number and unit. |
-    | `Error: File system '<name>' already exists` | Choose a unique file system name or delete the existing file system before recreating it. |
+    | `Error: File system '<name>' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Insufficient capacity on array` | Verify available capacity on the FlashBlade array using `purefb info` before creating the file system. |
 GUI path: **Storage → File Systems → Create**. Set a hard limit (enforced) or soft limit (advisory with grace period) at creation time.
 

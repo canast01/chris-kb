@@ -243,7 +243,7 @@ Index Username                   Algorithm  Fingerprint
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Entry already exists at index 0` | Use a different index number (e.g., `-index 1`) or delete the existing key first with `security login publickey delete`. |
+    | `Error: Entry already exists at index 0` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Invalid public key format` | Ensure the key string is complete and properly formatted (starts with `ssh-rsa`, `ssh-ed25519`, or `ecdsa-sha2-nistp256`). |
 ### Requiring Key-Only Authentication
 
@@ -457,7 +457,7 @@ Bind Status: successful
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: "LDAP client config <ldap-config-name> already exists"` | Use a unique client configuration name or delete the existing config with `vserver services name-service ldap client delete`. |
+    | `Error: "LDAP client config <ldap-config-name> already exists"` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: "LDAP server <ldap-server-ip> is unreachable"` | Verify network connectivity to the LDAP server, check firewall rules for port 389/636, and confirm the IP address is correct. |
     | `Error: "Invalid bind DN or password"` | Verify the bind account credentials and DN format match your Active Directory structure using `ldapsearch` from a test client. |
 ### Name Service Switch
@@ -594,7 +594,7 @@ NameID Format: urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress
     | Error | Fix |
     |---|---|
     | `Error: Invalid IdP metadata URL format` | Verify the `-idp-uri` parameter is a valid HTTPS URL and the metadata endpoint is accessible from the cluster. |
-    | `Error: SAML SP already exists on vserver "cluster"` | Delete the existing SAML SP configuration with `security saml-sp delete` before creating a new one. |
+    | `Error: SAML SP already exists on vserver "cluster"` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Cannot resolve cluster management FQDN` | Ensure the `-sp-host` parameter matches the cluster's management interface FQDN and is resolvable in DNS. |
 SAML configuration requires:
 1. Download the ONTAP SP metadata from `https://<cluster-mgmt>/saml-service-provider-metadata.xml`

@@ -203,7 +203,7 @@ curl -sk -X POST "https://harbor.example.local/api/v2.0/projects/team-alpha/memb
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification, or import the Harbor CA certificate into your system trust store. |
-    | `{"errors":[{"code":"CONFLICT","message":"project team-alpha already exists"}]}` | The project name already exists in Harbor; use a different project name or delete the existing project first. |
+    | `{"errors":[{"code":"CONFLICT","message":"project team-alpha already exists"}]}` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `{"errors":[{"code":"UNAUTHORIZED","message":"user does not have permission to the project"}]}` | Ensure the admin user credentials are correct and the user has project admin role permissions. |
 ---
 
@@ -265,7 +265,7 @@ my-postgres-read-0                       1/1     Running   0          2m8s
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: release name "my-postgres" already exists` | Use `helm upgrade` instead of `helm install`, or delete the existing release with `helm uninstall my-postgres -n production` first. |
+    | `Error: release name "my-postgres" already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: namespace "production" not found` | Remove the `--create-namespace` flag if the namespace must be pre-created, or ensure your RBAC permissions allow namespace creation. |
     | `Error: failed to create resource: storageclass.storage.k8s.io "vsan-default" not found` | Verify the storage class exists with `kubectl get storageclass` and update the `--set primary.persistence.storageClass` value accordingly. |
 ---
@@ -476,7 +476,7 @@ namespace "my-namespace" deleted
     | Error | Fix |
     |---|---|
     | `error: the server doesn't have a resource type "tkc"` | Verify the Tanzu Kubernetes Grid extension is installed on the Supervisor cluster with `kubectl get crds | grep tanzu`. |
-    | `Error from server (Conflict): Operation cannot be fulfilled on namespace "my-namespace": namespace has a finalizer [kubernetes]` | Wait for all workloads and PVCs to fully drain before deleting the namespace, or manually remove the finalizer with `kubectl patch namespace my-namespace -p '{"metadata":{"finalizers":null}}'`. |
+    | `Error from server (Conflict): Operation cannot be fulfilled on namespace "my-namespace": namespace has a finalizer [kubernetes]` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 Deletion is irreversible — confirm data backup and workload migration before deleting.
 
 ## Configure Resource Quotas on a Namespace

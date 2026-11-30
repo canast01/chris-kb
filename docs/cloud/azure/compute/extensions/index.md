@@ -277,7 +277,7 @@ az vm extension set \
     | Error | Fix |
     |---|---|
     | `ResourceNotFound : The Resource 'Microsoft.Compute/virtualMachines/<vm-name>' under resource group '<rg>' was not found.` | Verify the VM name and resource group name are correct and the VM exists in the specified subscription. |
-    | `ExtensionAlreadyExists : Extension 'AzureMonitorLinuxAgent' already exists on virtual machine '<vm-name>'.` | Remove the existing extension with `az vm extension delete --resource-group <rg> --vm-name <vm-name> --name AzureMonitorLinuxAgent` before reinstalling. |
+    | `ExtensionAlreadyExists : Extension 'AzureMonitorLinuxAgent' already exists on virtual machine '<vm-name>'.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `InvalidApiVersionForOperation : The api-version '2021-03-01' does not support operations on 'Microsoft.Compute/virtualMachines/extensions'.` | Update the Azure CLI to the latest version with `az upgrade`. |
 ---
 

@@ -313,7 +313,7 @@ Status: Available
     | Error | Fix |
     |---|---|
     | `Error: Storage volume not found: /clusters/cluster-1/storage-elements/storage-volumes/<vol_name>` | Replace `<vol_name>` with the actual storage volume name (e.g., `pmax_vol_001`) and verify it exists with `vplexcli -q "storage-volume list"`. |
-    | `Error: Extent 'ext_powermax_01' already exists` | Use a unique extent name or delete the existing extent with `vplexcli -q "extent delete --name ext_powermax_01"` before recreating it. |
+    | `Error: Extent 'ext_powermax_01' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 **Create a local device from the extent:**
 
 ```bash
@@ -335,7 +335,7 @@ Created local-device: ldev_prod_01
     | Error | Fix |
     |---|---|
     | `Error: extent /clusters/cluster-1/storage-elements/extents/ext_powermax_01 not found` | Verify the extent exists and the path is correct using `vplexcli -q "extent list"`. |
-    | `Error: local-device ldev_prod_01 already exists` | Choose a unique device name or delete the existing device with `vplexcli -q "local-device delete --name ldev_prod_01"` first. |
+    | `Error: local-device ldev_prod_01 already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: cluster-1 is not accessible` | Ensure the cluster is online and reachable by running `vplexcli -q "cluster list"` to verify cluster status. |
 For RAID-1 (mirrored local device from two extents):
 
@@ -358,7 +358,7 @@ Created local device: ldev_prod_01
     | Error | Fix |
     |---|---|
     | `Error: Extent /clusters/cluster-1/storage-elements/extents/ext_a not found` | Verify extent names exist using `vplexcli -q "extent list"` and correct the path syntax. |
-    | `Error: Device ldev_prod_01 already exists` | Use a unique device name or delete the existing device with `vplexcli -q "local-device delete --name ldev_prod_01"` first. |
+    | `Error: Device ldev_prod_01 already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Extents must be from the same storage element` | Ensure both extents are provisioned from the same storage array and cluster path. |
 ---
 
@@ -385,7 +385,7 @@ Virtual Volume vvol_sql01_data created successfully
     | Error | Fix |
     |---|---|
     | `Error: Local device /clusters/cluster-1/local-devices/ldev_prod_01 not found` | Verify the local device exists and the path is correct using `vplexcli -q "local-device list"`. |
-    | `Error: Virtual volume name vvol_sql01_data already exists` | Choose a unique virtual volume name or delete the existing volume before recreating it. |
+    | `Error: Virtual volume name vvol_sql01_data already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 For Metro configurations, promote the virtual volume to a distributed device (mirrors the local device to the remote cluster):
 
 ```bash
@@ -409,7 +409,7 @@ Synchronization Status: IN_PROGRESS
     | Error | Fix |
     |---|---|
     | `Error: Local device /clusters/cluster-1/local-devices/ldev_prod_01 not found` | Verify the local device path exists using `vplexcli -q "local-device list"` and correct the path syntax. |
-    | `Error: Virtual volume vvol_sql01_data is already in use` | Choose a different virtual volume name or remove the existing mapping with `vplexcli -q "virtual-volume delete --name vvol_sql01_data"`. |
+    | `Error: Virtual volume vvol_sql01_data is already in use` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Cluster-2 is unreachable or not synchronized` | Check cluster connectivity and witness status with `vplexcli -q "cluster status"` before retrying the command. |
 Verify virtual volume:
 
@@ -481,7 +481,7 @@ Created initiator tag: IG_ESX01
     | Error | Fix |
     |---|---|
     | `Error: Initiator port not found: /clusters/cluster-1/exports/initiator-ports/host_esxi01_a` | Verify the initiator port paths exist by running `vplexcli -q "initiator-port list"` and use the correct URIs. |
-    | `Error: Tag 'IG_ESX01' already exists` | Either delete the existing tag with `vplexcli -q "initiator-port delete-tag --tag IG_ESX01"` or use a unique tag name. |
+    | `Error: Tag 'IG_ESX01' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Invalid cluster reference: /clusters/cluster-1` | Confirm the cluster name with `vplexcli -q "cluster list"` and update the path accordingly. |
 **Create a storage view:**
 
@@ -506,7 +506,7 @@ Created storage view: SV_ESX01
     |---|---|
     | `Error: Invalid virtual volume path '/clusters/cluster-1/virtual-volumes/vvol_sql01_data'` | Verify the virtual volume exists by running `vplexcli -q "virtual-volumes list"` and use the correct path. |
     | `Error: Initiator port not found: /clusters/cluster-1/exports/initiator-ports/host_esxi01_a` | Confirm initiator ports are registered in VPLEX by running `vplexcli -q "initiator-ports list"` and correct the paths. |
-    | `Error: Storage view 'SV_ESX01' already exists` | Use a unique storage view name or delete the existing view with `vplexcli -q "storage-view delete --name SV_ESX01"` first. |
+    | `Error: Storage view 'SV_ESX01' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 The virtual volume is now presented to the host. Rescan from the host:
 
 ```bash

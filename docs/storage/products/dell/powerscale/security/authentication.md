@@ -685,7 +685,7 @@ Zone: ProdZone
     |---|---|
     | `Error: Invalid zone 'ProdZone'. Valid zones are: System, Zone1, Zone2` | Verify the zone name exists by running `isi auth zones list` and use the correct zone identifier. |
     | `Error: User 'CORP\jsmith' not found in authentication provider` | Ensure the user exists in the configured Active Directory or LDAP provider and that the domain prefix matches the authentication source configuration. |
-    | `Error: Mapping rule already exists for source 'CORP\jsmith'` | Delete the existing rule with `isi auth mappings rules delete <rule_id>` before creating a duplicate mapping. |
+    | `Error: Mapping rule already exists for source 'CORP\jsmith'` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ### Identity Mapping Modes
 
 | Mode | Behaviour |

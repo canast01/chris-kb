@@ -419,7 +419,7 @@ aws cloudtrail start-logging --name org-trail
     |---|---|
     | `An error occurred (S3BucketDoesNotExist) when calling the CreateTrail operation: S3 bucket does not exist` | Create the S3 bucket first with `aws s3 mb s3://org-cloudtrail-logs-<account-id>` and ensure CloudTrail has permission via a bucket policy. |
     | `An error occurred (InvalidParameterException) when calling the CreateTrail operation: Organization trail cannot be created in non-organization account` | Verify the AWS account is the organization master account and that AWS Organizations is enabled with `aws organizations describe-organization`. |
-    | `An error occurred (TrailAlreadyExists) when calling the CreateTrail operation: Trail already exists` | Either delete the existing trail with `aws cloudtrail delete-trail --name org-trail` or use a different trail name. |
+    | `An error occurred (TrailAlreadyExists) when calling the CreateTrail operation: Trail already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 Verify:
 
 ```bash
@@ -504,7 +504,7 @@ aws configservice put-conformance-pack \
     |---|---|
     | `An error occurred (ValidationException) when calling the PutConformancePack operation: S3 bucket does not exist or you do not have permission to access it.` | Verify the S3 bucket exists in the same region and your AWS credentials have `s3:GetObject` permissions on that bucket. |
     | `An error occurred (AccessDenied) when calling the PutConformancePack operation: User is not authorized to perform: config:PutConformancePack` | Add the `config:PutConformancePack` permission to your IAM user or role policy. |
-    | `An error occurred (ConformancePackAlreadyExistsException) when calling the PutConformancePack operation: Conformance pack with name CIS-AWS-Foundations already exists.` | Either delete the existing conformance pack first or use a different conformance pack name. |
+    | `An error occurred (ConformancePackAlreadyExistsException) when calling the PutConformancePack operation: Conformance pack with name CIS-AWS-Foundations already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 Verify compliance status:
 
 ```bash
@@ -664,7 +664,7 @@ aws iam attach-role-policy --role-name InfraAdmin \
     | Error | Fix |
     |---|---|
     | `An error occurred (NoSuchEntity) when calling the CreateRole operation: The trust policy document you provided is invalid.` | Validate the JSON syntax in trust-policy.json using `jq . < trust-policy.json` or the AWS IAM Policy Simulator. |
-    | `An error occurred (EntityAlreadyExists) when calling the CreateRole operation: Role with name InfraAdmin already exists.` | Use a unique role name or delete the existing role with `aws iam delete-role --role-name InfraAdmin` first. |
+    | `An error occurred (EntityAlreadyExists) when calling the CreateRole operation: Role with name InfraAdmin already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `An error occurred (AccessDenied) when calling the AttachRolePolicyOperation: User: arn:aws:iam::123456789012:user/deployer is not authorized to perform: iam:AttachRolePolicy` | Ensure your IAM user has `iam:AttachRolePolicy` and `iam:CreateRole` permissions in your policy. |
 **Apply a Deny-region SCP to restrict to approved regions only:**
 

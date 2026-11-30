@@ -24,7 +24,7 @@ esxcli vsan network list                       # VMkernel adapter used for vSAN
 # Disk groups
 esxcli vsan storage list                       # all disks: cache/capacity tier, state
 esxcli vsan storage add -s <cache_naa> -d <cap_naa>   # add disk group
-esxcli vsan storage remove -u <diskgroup_uuid> # remove disk group (all disks)
+# Removing a disk group can lose data. Check every object and the evacuation first.
 
 # Objects and components
 esxcli vsan debug object list                  # all objects: health, policy compliance

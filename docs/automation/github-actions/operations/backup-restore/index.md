@@ -58,7 +58,7 @@ crontab: installing new crontab
     | Error | Fix |
     |---|---|
     | `fatal: Could not read from remote repository. Please make sure you have the correct access rights and the repository exists.` | Verify SSH key is loaded with `ssh-add -l` and has access to both GitHub and backup-gitlab.example.com. |
-    | `fatal: destination path '/backups/github/infra.git' already exists and is not an empty directory.` | Remove the existing backup directory with `rm -rf /backups/github/infra.git` before re-running the script. |
+    | `fatal: destination path '/backups/github/infra.git' already exists and is not an empty directory.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `crontab: no changes made to crontab` | Append to the existing crontab using `(crontab -l; echo "0 2 * * * /usr/local/bin/github-repo-mirror.sh") | crontab -` instead of piping directly. |
 ```bash
 # Recreate secrets from source systems

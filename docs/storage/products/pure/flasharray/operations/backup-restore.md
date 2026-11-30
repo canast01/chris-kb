@@ -87,7 +87,7 @@ Last Snapshot                 2024-01-15T09:47:22Z
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Protection group 'prod-oracle-pg' already exists` | Use `purepgroup list` to verify existing groups, or delete the group first with `purepgroup destroy prod-oracle-pg`. |
+    | `Error: Protection group 'prod-oracle-pg' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Volume 'prod-oracle-data-02' not found or not available` | Verify volume names with `purevol list` and ensure all volumes are provisioned before adding to the protection group. |
     | `Error: Cannot set schedule on protection group without replication target` | Configure a replication target with `purepgroup setreplication prod-oracle-pg --target <target-array>` before enabling snapshot schedules. |
 **Schedule parameter guidance:**
@@ -202,7 +202,7 @@ prod-oracle-pg.premigration-20240312    1          108.9         512.8        4.
     | Error | Fix |
     |---|---|
     | `Error: Protection group 'prod-oracle-pg' not found` | Verify the protection group name with `purepgroup list` and ensure it exists on the array. |
-    | `Error: Insufficient space to create snapshot` | Check available capacity with `purearray list --space` and delete old snapshots or add capacity if needed. |
+    | `Error: Insufficient space to create snapshot` | **Don't delete snapshots or backups just to free space.** One might be your only recovery copy. Find out what's using the space and who owns it. Add space, or get approval for a safe cleanup. |
 ---
 
 ## Restore Procedures
@@ -404,7 +404,7 @@ Host IQN: iqn.1991-05.com.example:dr-oracle-01.storage
     | Error | Fix |
     |---|---|
     | `Error: Snapshot prod-oracle-pg.premigration-20260501.prod-oracle-data-01 not found` | Verify the snapshot name matches exactly with `purepgroup listsnaps prod-oracle-pg --on local` output, including the date and source volume suffix. |
-    | `Error: Volume dr-restore-oracle-data-01 already exists` | Use a unique volume name or delete the existing volume with `purevol destroy dr-restore-oracle-data-01` before retrying the copy command. |
+    | `Error: Volume dr-restore-oracle-data-01 already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Host dr-oracle-01 not found on array` | Register the DR host first using `purehost create dr-oracle-01 --iqn <host-iqn>` before attempting to connect volumes. |
 ---
 
@@ -561,59 +561,12 @@ prod-oracle-pg.weekly-20260428          2026-04-28 22:00:01Z    prod-oracle-pg  
 
 Snapshots consume capacity proportional to the changed data between the snapshot and the current volume state (space-efficient / redirect-on-write). Uncontrolled snapshot retention causes unexpected capacity growth.
 
-```bash
-# List all snapshots with space usage (sorted by size, largest first)
-puresnap list --space --sort size-
+!!! danger "Permanent deletion command removed"
+    **Eradicated Pure data can't be recovered from the array.** Don't do this to prepare for
+    an upgrade or free space. Check the exact item, its owner, legal holds, replicas and
+    SafeMode. Make sure there's a tested backup, and get approval. If you need space, contact
+    Pure Support before you delete anything.
 
-# Check total snapshot space consumption
-purearray list --space
-# Review the 'snapshot' field in the space output
-
-# Check protection group schedule and retention
-purepgroup list --schedule
-
-# Eradicate snapshots that are past retention and no longer needed
-# (Snapshots past their expiry are deleted automatically by the schedule)
-# To manually eradicate a specific snapshot:
-puresnap eradicate prod-oracle-pg.old-snapshot-20250101
-
-# Eradicate all pending snapshots (use with caution)
-puresnap eradicate --all
-```
-
-
-```text title="Expected output"
-Name                                    Size      Provisioned   Snapshots
-prod-oracle-pg                          2.3T      5.0T          847.2G
-prod-mysql-pg                           1.8T      3.5T          612.4G
-prod-app-pg                             950G      2.0T          284.1G
-dev-test-pg                             420G      1.0T          156.3G
-...
-Total snapshot space: 1.9T
-
-Array Name          Capacity      Used          Snapshots         Data Reduction
-flasharray-01       100T          67.3T         1.9T              3.2x
-...
-
-Name                                    Enabled   Frequency   Retention
-prod-oracle-pg                          Yes       hourly      7 days
-prod-mysql-pg                           Yes       daily       30 days
-prod-app-pg                             Yes       4-hourly    14 days
-dev-test-pg                             Yes       weekly      90 days
-
-Eradicated snapshot: prod-oracle-pg.old-snapshot-20250101
-
-WARNING: Eradicating all pending snapshots. This action cannot be undone.
-Proceed? [y/N]: y
-Eradicated 23 snapshots (847.2G freed)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Array connection failed. Check credentials and array IP.` | Verify the Pure array hostname/IP is reachable and credentials are configured in `~/.purerc` or environment variables. |
-    | `Error: Snapshot 'prod-oracle-pg.old-snapshot-20250101' not found or already eradicated.` | Confirm the snapshot name exists using `puresnap list` before attempting eradication. |
-    | `Error: Cannot eradicate snapshot—still referenced by active replication or clone.` | Wait for dependent clones/replicas to complete or break the relationship before eradicating the source snapshot. |
 **Capacity thresholds:**
 
 | Snapshot Capacity | Action |

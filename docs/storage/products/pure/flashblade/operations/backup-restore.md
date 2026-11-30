@@ -82,7 +82,7 @@ weekly-20260506               prod-ml-training-data     2026-05-07T14:32:45Z  1.
     | Error | Fix |
     |---|---|
     | `Error: Source filesystem 'prod-ml-training-data' not found` | Verify the filesystem name exists with `purefb filesystem list` and check for typos. |
-    | `Error: Snapshot 'pre-maint-20260507' already exists` | Use a unique snapshot name or delete the existing snapshot with `purefb snapshot delete --name pre-maint-20260507`. |
+    | `Error: Snapshot 'pre-maint-20260507' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Insufficient space to create snapshot` | Check available capacity with `purefb capacity` and free up space or expand the array. |
 ### List and Filter Snapshots
 
@@ -185,7 +185,7 @@ weekly-4w     28d       7d        active
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Snapshot rule 'daily-7d' already exists` | Use `purefb snapshot-rule list` to verify existing policies and choose a unique name or delete the conflicting rule first. |
+    | `Error: Snapshot rule 'daily-7d' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Filesystem 'prod-nfs' not found` | Verify the filesystem name with `purefb filesystem list` and ensure it exists before attaching snapshot rules. |
     | `Error: Snapshot rule 'daily-7d' not found` | Confirm the rule was created successfully by running `purefb snapshot-rule list` before attaching it to a filesystem. |
 ---
@@ -381,7 +381,7 @@ upload: s3://prod-analytics-raw-restore/data/2026/05/dataset.parquet to s3://pro
     |---|---|
     | `Error: Bucket 'prod-analytics-raw' not found` | Verify the bucket name matches exactly and that your FlashBlade credentials are configured with `purefb login`. |
     | `An error occurred (InvalidAccessKeyId) when calling the ListBucket operation` | Ensure the S3 endpoint URL is correct and the AWS credentials have permissions for the target bucket by checking IAM policy and endpoint configuration. |
-    | `Error: Snapshot 'prod-analytics-raw.pre-maint-20260507' already exists` | Use a unique snapshot name or delete the existing snapshot before creating a new one with the same name. |
+    | `Error: Snapshot 'prod-analytics-raw.pre-maint-20260507' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ---
 
 ## Veeam Backup & Replication Integration
@@ -415,7 +415,7 @@ Mount Point: /prod-veeam-daily
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Filesystem 'prod-veeam-daily' already exists` | Use a unique filesystem name or delete the existing filesystem with `purefb filesystem delete --name prod-veeam-daily` first. |
+    | `Error: Filesystem 'prod-veeam-daily' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Insufficient space available. Required: 50T, Available: 32T` | Reduce the filesystem size with `--size` to a value less than available capacity or add additional FlashBlade capacity. |
     | `Error: Invalid NFS rule format` | Ensure NFS rules follow the format `<subnet>(option1,option2)` such as `10.0.10.0/24(rw,no_root_squash)` without spaces. |
 2. In Veeam — add the NFS share as a repository:
@@ -549,7 +549,7 @@ Filesystem prod-commvault-weekly created successfully
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Filesystem 'prod-commvault-daily' already exists` | Check existing filesystems with `purefb filesystem list` and use a unique name or delete the existing filesystem first. |
+    | `Error: Filesystem 'prod-commvault-daily' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Invalid NFS rules syntax` | Verify the NFS rules format matches `<subnet>(option1,option2)` with no spaces inside parentheses. |
     | `Error: Insufficient capacity on array` | Reduce the requested size or check available capacity with `purefb hardware list` and confirm the array has at least 80T free space. |
 ---

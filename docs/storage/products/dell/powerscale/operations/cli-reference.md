@@ -601,9 +601,9 @@ Successfully deleted tier 'tier-archive-cold'
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Tier 'tier-ssd-fast' is in use by 1 file pool(s) and cannot be deleted` | Remove the tier from all associated file pools before deletion using `isi filepool modify`. |
+    | `Error: Tier 'tier-ssd-fast' is in use by 1 file pool(s) and cannot be deleted` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Invalid node pool 'nodepool-nonexistent' specified` | Verify node pool names exist by running `isi storagepool nodepool list` and use correct names in the `--children` parameter. |
-    | `Error: Tier name 'tier-ssd-fast' already exists` | Choose a unique tier name or delete the existing tier first with `isi storagepool tiers delete tier-ssd-fast`. |
+    | `Error: Tier name 'tier-ssd-fast' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ### File Pool Policies
 
 ```bash
@@ -1230,7 +1230,7 @@ Permission deleted successfully.
     |---|---|
     | `Error: Share '<share_name>' not found` | Verify the share exists with `isi smb shares list` and use the correct share name. |
     | `Error: Authority '<DOMAIN\\Group>' not found or invalid` | Ensure the domain and group name are correct and the group exists in Active Directory using `getent group`. |
-    | `Error: Permission already exists for authority '<DOMAIN\\Group>'` | Delete the existing permission first with the delete command before creating a new one with different settings. |
+    | `Error: Permission already exists for authority '<DOMAIN\\Group>'` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ### SMB Service & Global Settings
 
 ```bash
@@ -1397,7 +1397,7 @@ Mtu: 1500
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Subnet already exists` | Choose a different subnet name or delete the existing subnet first with `isi network subnets delete <subnet_name>`. |
+    | `Error: Subnet already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Invalid subnet mask or gateway address` | Verify the subnet mask is in CIDR notation (e.g., /24) and the gateway IP is within the subnet range. |
 ### IP Pools (SmartConnect)
 
@@ -1788,7 +1788,7 @@ hourly-sync                   1111111111-mnop-5555
     | Error | Fix |
     |---|---|
     | `Error: Invalid snapshot ID format` | Verify the snapshot ID exists by running `isi snapshot list` and use the exact ID from the output. |
-    | `Error: Alias '<alias_name>' already exists` | Choose a unique alias name or delete the existing alias with `isi snapshot aliases delete <alias_name>` before recreating it. |
+    | `Error: Alias '<alias_name>' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ### Snapshot Common Issues
 
 | Issue | Check | Action |

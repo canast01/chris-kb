@@ -546,7 +546,7 @@ aws rds restore-db-instance-from-db-snapshot \
     |---|---|
     | `An error occurred (DBInstanceNotFound) when calling the DescribeDBInstances operation: DBInstance not found` | Verify the instance identifier is correct with `aws rds describe-db-instances` and check you're querying the correct AWS region. |
     | `An error occurred (InvalidDBInstanceState) when calling the StartDBInstance operation: DB instance is not in stopped state` | Confirm the instance is stopped before attempting to start it using `aws rds describe-db-instances --db-instance-identifier <id>`. |
-    | `An error occurred (DBSnapshotAlreadyExists) when calling the CreateDBSnapshot operation: DB Snapshot already exists` | Use a unique snapshot identifier or delete the existing snapshot with `aws rds delete-db-snapshot --db-snapshot-identifier <snap_name>`. |
+    | `An error occurred (DBSnapshotAlreadyExists) when calling the CreateDBSnapshot operation: DB Snapshot already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ---
 
 ## EKS

@@ -90,7 +90,7 @@ xtrabackup: recognized client arguments: --socket=/var/run/mysqld/mysqld.sock
     | Error | Fix |
     |---|---|
     | `xtrabackup: error: failed to read encryption key from '/etc/xtrabackup.key': Permission denied` | Ensure the key file is readable by the MySQL/backup user with `chmod 400 /etc/xtrabackup.key && chown mysql:mysql /etc/xtrabackup.key`. |
-    | `xtrabackup: error: Target directory '/backup/xb-2024-04-15' already exists` | Remove the existing backup directory or use a unique target directory name with a different timestamp or suffix. |
+    | `xtrabackup: error: Target directory '/backup/xb-2024-04-15' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `xtrabackup: error: Failed to connect to MySQL server on 'localhost' (111)` | Verify MySQL is running with `systemctl status mysql` and check socket/port connectivity. |
 ## Key Rotation
 

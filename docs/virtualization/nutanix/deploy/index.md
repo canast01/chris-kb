@@ -211,7 +211,7 @@ nutanix@cvm1:~$ cluster -s 10.0.1.11,10.0.1.12,10.0.1.13 create
     |---|---|
     | `cluster: command not found` | Ensure you are logged in as the nutanix user on a CVM and the cluster binary is in your PATH; try `/home/nutanix/cluster -s ...` if needed. |
     | `Error: Node 10.0.1.13 is unreachable` | Verify network connectivity between CVMs and that all three nodes are powered on and have completed their boot sequence. |
-    | `Error: Cluster already exists on this node` | Run `cluster destroy` on all nodes first, or use a different set of CVMs that have not been previously clustered. |
+    | `Error: Cluster already exists on this node` | **Don't destroy a cluster to clear this error.** It may be live, and its data could be lost. Check every node's serial number, cluster and data. Contact Nutanix Support before you change anything. |
 **Expected output:** Cluster creation takes 5–10 minutes. Watch for `Cluster successfully created`.
 
 ```bash
@@ -385,7 +385,7 @@ Backups       b2c3d4e5-f6g7-8h9i-0j1k-l2m3n4o5p6q7 default-storage-pool  Enabled
     | Error | Fix |
     |---|---|
     | `Error: Storage pool 'default-storage-pool' not found` | Verify the pool name with `ncli sp list` and use the exact name from the output. |
-    | `Error: Container name 'VMs' already exists` | Use a unique container name or delete the existing container with `ncli ctr delete name=VMs` first. |
+    | `Error: Container name 'VMs' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Erasure coding not supported on this cluster` | Verify cluster supports EC-X by checking `ncli cluster info` and ensure you have sufficient nodes (minimum 4 for EC-X). |
 ---
 

@@ -61,7 +61,7 @@ Volume modify successful for volume "data_vol01" in Vserver "svm-prod".
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: "daily-7" already exists.` | Use a unique policy name or delete the existing policy with `volume snapshot policy delete -policy daily-7` first. |
+    | `Error: "daily-7" already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Invalid vserver "svm-prod".` | Verify the SVM name with `vserver show` and ensure you are connected to the correct cluster. |
     | `Error: Volume "data_vol01" does not exist in Vserver "svm-prod".` | Confirm the volume name and SVM with `volume show -vserver <svm>` before assigning the policy. |
 Recommended snapshot schedule for production volumes:
@@ -230,7 +230,7 @@ https://docs.netapp.com/us-en/ontap-cli/volume-delete.html
     | Error | Fix |
     |---|---|
     | `Error: command failed: Snapshot "snap_name" does not exist on volume "source_vol"` | Verify the snapshot exists on the parent volume using `volume snapshot show -vserver <svm> -volume <source_vol>`. |
-    | `Error: command failed: Volume "clone_name" already exists` | Use a unique clone name or delete the existing clone with `volume offline` then `volume delete -vserver <svm> -volume <clone_name>` first. |
+    | `Error: command failed: Volume "clone_name" already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: command failed: Junction path "/<clone_name>" is already in use` | Specify a different junction path or remove the existing mount point before creating the clone. |
 ---
 
@@ -629,7 +629,7 @@ https://docs.netapp.com/us-en/ontap-cli/volume-delete.html
     | Error | Fix |
     |---|---|
     | `Error: command failed: Snapshot "snapshot_name" does not exist.` | Verify the snapshot name matches exactly and exists on the parent volume using `volume snapshot show`. |
-    | `Error: command failed: FlexClone "vol-restore-test" already exists.` | Delete the existing clone (`volume offline`, then `volume delete -vserver <svm> -volume <vol>-restore-test`) before creating a new one. |
+    | `Error: command failed: FlexClone "vol-restore-test" already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: command failed: Cannot delete FlexClone volume while it is mounted or in use.` | Unmount the clone from all NFS clients and ensure no processes are accessing it before attempting deletion. |
 ### RPO and RTO Reference
 

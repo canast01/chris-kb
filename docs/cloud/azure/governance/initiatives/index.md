@@ -212,7 +212,7 @@ cis-benchmark                 Microsoft.Authorization   /subscriptions/a1b2c3d4-
     | Error | Fix |
     |---|---|
     | `Policy set definition 'org-baseline-security' not found.` | Verify the custom initiative exists in the subscription using `az policy set-definition list` and use the correct definition ID. |
-    | `The policy assignment 'baseline-security-assignment' already exists.` | Use a unique assignment name or delete the existing assignment with `az policy assignment delete --name baseline-security-assignment --scope <subscription-id>`. |
+    | `The policy assignment 'baseline-security-assignment' already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Invalid scope format. Scope must start with '/subscriptions/' or '/providers/'.` | Replace `<subscription-id>` with your actual subscription ID (e.g., `/subscriptions/a1b2c3d4-e5f6-7890-abcd-ef1234567890`). |
 ### Common Built-in Initiatives
 

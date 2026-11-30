@@ -983,7 +983,7 @@ cluster1::> system node run -node node-01 -command sysstat -c 10 -x 2
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: sample-id "vol-perf" already exists` | Use a unique sample-id or delete the existing one with `statistics samples delete -sample-id vol-perf` before restarting. |
+    | `Error: sample-id "vol-perf" already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: object "volume" is not a valid statistics object` | Verify the object name is correct; use `statistics catalog object show` to list available objects. |
     | `Error: No such file or directory` | Ensure you are in the cluster shell (not node shell) for `statistics` commands; use `exit` to return to cluster prompt if needed. |
 ### Latency interpretation

@@ -672,44 +672,18 @@ pg-hourly-prod                hourly                7 days
 |---|---|
 | Snapshot schedule creating more snaps than retention deletes | Reduce `snap-per-day` or `snap-frequency` in the PG schedule; `purepgroup schedule <pg> --snap-per-day 4` |
 | `snap-for-days` set too long | Reduce retention window; old snapshots will expire on their next scheduled check |
-| No expiry on manual snapshots | Manually eradicate old on-demand snapshots: `puresnap eradicate <snap>` |
+| No expiry on manual snapshots | Check each one's owner, legal holds and whether it's needed for recovery. Agree an expiry with the owner. **Don't eradicate snapshots just to free space** |
 | Volume thin-provisioning consuming more than expected | Identify high-growth volumes; check application for unexpected write amplification or log accumulation |
 | Data reduction ratio dropped | Check for workload changes — encrypted data does not deduplicate or compress; confirm no misconfigured application is writing pre-compressed or pre-encrypted data |
 
 **Eradicating old snapshots:**
 
-```bash
-# Eradicate a specific snapshot (destructive — cannot undo)
-puresnap eradicate prod-oracle-pg.premigration-20250101
+!!! danger "Permanent deletion command removed"
+    **Eradicated Pure data can't be recovered from the array.** Don't do this to prepare for
+    an upgrade or free space. Check the exact item, its owner, legal holds, replicas and
+    SafeMode. Make sure there's a tested backup, and get approval. If you need space, contact
+    Pure Support before you delete anything.
 
-# List all pending (destroyed but not yet eradicated) snapshots
-puresnap list --pending
-
-# Eradicate all pending snapshots (use with caution)
-puresnap eradicate --all
-```
-
-
-```text title="Expected output"
-Eradicating snapshot prod-oracle-pg.premigration-20250101...
-Snapshot eradicated successfully. Space reclaimed: 847.3 GB
-
-Pending snapshots:
-Name                                    Created              Destroyed            Space
-prod-oracle-pg.premigration-20241215    2024-12-15 14:22:10  2025-01-08 09:15:33  156.2 GB
-prod-oracle-pg.premigration-20241220    2024-12-20 11:45:22  2025-01-09 16:42:18  203.8 GB
-prod-mysql-backup.old-restore-20241201  2024-12-01 08:30:15  2025-01-07 13:20:44  89.5 GB
-
-Eradicating all pending snapshots...
-Eradicated 3 snapshots. Total space reclaimed: 449.5 GB
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Snapshot not found: prod-oracle-pg.premigration-20250101` | Verify the snapshot name with `puresnap list` and confirm it exists before eradication. |
-    | `Permission denied: insufficient privileges to eradicate snapshots` | Ensure your user account has array administrator or snapshot eradication role assigned. |
-    | `Cannot eradicate snapshot: in use by replication or clone` | Wait for any active replication jobs to complete or delete dependent clones before attempting eradication. |
 ---
 
 ## Purity Upgrade Hangs or Fails

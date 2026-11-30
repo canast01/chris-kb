@@ -94,7 +94,7 @@ pg_restore -U postgres -C -d postgres app_prod.dump
     |---|---|
     | `pg_dump: error: connection to database "app_prod" failed: FATAL: role "postgres" does not exist` | Verify the PostgreSQL superuser exists and the `-U` parameter matches an actual role in your cluster. |
     | `pg_restore: [archiver] could not open input file "app_prod.dump": No such file or directory` | Ensure the dump file path is correct and the file exists in the current directory or provide the full path. |
-    | `pg_restore: error: could not execute query: ERROR: database "app_prod" already exists` | Either drop the target database first with `dropdb -U postgres app_prod`, or omit the `-C` flag if the database already exists. |
+    | `pg_restore: error: could not execute query: ERROR: database "app_prod" already exists` | **Don't drop a database to clear this error.** It may be live. Check the server, database, app and owner. Use a new, empty database, or get the owner's approval and check there's a tested backup. |
 ## pg_basebackup
 
 ```bash

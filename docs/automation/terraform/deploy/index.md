@@ -205,7 +205,7 @@ aws dynamodb create-table \
     |---|---|
     | `An error occurred (BucketAlreadyExists) when calling the CreateBucket operation: The requested bucket name is not available. The bucket namespace is shared by all AWS accounts.` | Choose a globally unique bucket name by appending a timestamp or random suffix (e.g., `tf-state-prod-<account-id>-$(date +%s)`). |
     | `An error occurred (AccessDenied) when calling the CreateBucket operation: User: arn:aws:iam::123456789012:user/terraform is not authorized to perform: s3:CreateBucket` | Attach the `AmazonS3FullAccess` policy (or a custom S3 policy) to the IAM user/role running these commands. |
-    | `An error occurred (ResourceInUseException) when calling the CreateTable operation: Requested resource already exists` | Delete the existing DynamoDB table with `aws dynamodb delete-table --table-name tf-state-lock` before rerunning, or skip creation if the table is already in use. |
+    | `An error occurred (ResourceInUseException) when calling the CreateTable operation: Requested resource already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 In `main.tf`:
 
 ```hcl
@@ -570,7 +570,7 @@ Each command prints: Created and switched to workspace "<name>"!
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Workspace "dev" already exists` | Delete the existing workspace with `terraform workspace delete dev` or use `terraform workspace select dev` to switch to it instead. |
+    | `Error: Workspace "dev" already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 List workspaces:
 
 ```bash

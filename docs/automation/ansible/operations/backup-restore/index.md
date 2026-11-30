@@ -40,7 +40,7 @@ To git@backup-gitlab.example.com:ansible/infrastructure.git
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `fatal: remote backup already exists.` | Remove the existing remote with `git remote remove backup` before adding it again. |
+    | `fatal: remote backup already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `fatal: Could not read from remote repository. Please make sure you have the correct access rights and the repository exists.` | Verify SSH key permissions (`chmod 600 ~/.ssh/id_rsa`) and that the backup remote URL is correct and accessible. |
     | `error: failed to push some refs to 'origin'` | Pull the latest changes with `git pull origin main` to resolve conflicts before pushing again. |
 ```bash

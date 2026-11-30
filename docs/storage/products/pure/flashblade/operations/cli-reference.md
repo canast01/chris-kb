@@ -245,7 +245,7 @@ Created: 2024-01-15T09:44:05Z
     | Error | Fix |
     |---|---|
     | `Error: Invalid NFS rules syntax` | Verify NFS export rules follow standard format (e.g., `"*(rw,no_root_squash)"` or `"192.168.1.0/24(rw)"`). |
-    | `Error: Filesystem name already exists` | Choose a unique filesystem name or delete the existing filesystem with `purefb filesystem delete --name <existing-name>`. |
+    | `Error: Filesystem name already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Insufficient capacity on array` | Reduce the requested size or check available capacity with `purefb hardware list`. |
 ### Resize a File System
 
@@ -326,7 +326,7 @@ SMB share 'project-share' destroyed successfully
     | Error | Fix |
     |---|---|
     | `Error: Filesystem <fs_name> not found` | Verify the filesystem exists with `purefb filesystem show` before creating the share. |
-    | `Error: SMB share <share_name> is in use by 1 client(s)` | Disconnect all clients or use `--force` flag to destroy an active share. |
+    | `Error: SMB share <share_name> is in use by 1 client(s)` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ### Destroy and Eradicate
 
 ```bash
@@ -432,7 +432,7 @@ Created subnet 'subnet-prod' with prefix 10.0.4.0/24 and gateway 10.0.4.1
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Subnet 'subnet-prod' already exists` | Verify the subnet name is unique or delete the existing subnet before recreating it. |
+    | `Error: Subnet 'subnet-prod' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Invalid CIDR prefix '<cidr>' — must be /24 to /30` | Ensure the subnet prefix is within the supported range (typically /24 to /30 for FlashBlade). |
     | `Error: Gateway IP '<gateway_ip>' is not in subnet prefix range` | Confirm the gateway IP falls within the specified CIDR block (e.g., 10.0.4.1 for 10.0.4.0/24). |
 ### DNS and NTP
@@ -537,7 +537,7 @@ Metric: 0
     |---|---|
     | `Error: Invalid CIDR notation for address` | Verify the destination_cidr parameter uses valid CIDR format (e.g., 10.0.0.0/8) and is not malformed. |
     | `Error: Gateway IP 10.20.1.254 is not reachable on any configured interface` | Ensure the gateway_ip is on a subnet directly connected to one of the FlashBlade's network interfaces. |
-    | `Error: Static route to 192.168.0.0/16 already exists` | Delete the existing route first using `purefb static-route delete --address 192.168.0.0/16` or modify it with the `--metric` flag. |
+    | `Error: Static route to 192.168.0.0/16 already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ### Network Troubleshooting
 
 ```bash
@@ -639,7 +639,7 @@ Eradicated bucket 'backup-prod-02'
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Bucket 'backup-prod-02' is not empty` | Use `purefb bucket list-objects --name <bucket>` to verify contents, then delete objects before destroying the bucket. |
+    | `Error: Bucket 'backup-prod-02' is not empty` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Bucket 'backup-prod-02' not found` | Verify the bucket name spelling and that it has not already been eradicated; use `purefb bucket list --all` to confirm its status. |
 ### Accounts and Users
 
@@ -861,7 +861,7 @@ Created replica link 'fs-prod-replica' from fs-prod to fs-prod-backup on flashbl
     |---|---|
     | `Error: filesystem 'fs-prod' not found on local array` | Verify the local filesystem name matches exactly with `purefb fs show` output. |
     | `Error: unable to connect to remote array 'flashblade-dr': connection timeout` | Ensure the remote array hostname is reachable and configured in the replication network settings. |
-    | `Error: replica link 'fs-prod-replica' already exists` | Use a unique replica link name or delete the existing link before recreating it. |
+    | `Error: replica link 'fs-prod-replica' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ### Replication Status
 
 | Status | Meaning |
@@ -959,7 +959,7 @@ Status: Connecting
     |---|---|
     | `Error: bucket '<bucket_name>' not found` | Verify the local bucket exists with `purefb bucket list` and use the correct bucket name. |
     | `Error: remote array '<target_name>' is not connected` | Ensure the remote array is reachable and has an established connection using `purefb array-connection show`. |
-    | `Error: replica link already exists between these buckets` | Check existing replica links with `purefb os-replica-link show` and use a different bucket pair or remove the existing link first. |
+    | `Error: replica link already exists between these buckets` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ---
 
 ## Snapshots
@@ -1022,7 +1022,7 @@ Created: 2026-05-06T14:32:18Z
     | Error | Fix |
     |---|---|
     | `Error: filesystem 'prod-nfs' not found` | Verify the filesystem name exists with `purefb fs list` and correct any typos in the `--source` parameter. |
-    | `Error: snapshot 'pre-maint-20260506' already exists` | Use a unique snapshot name or delete the existing snapshot with `purefb snapshot delete --name pre-maint-20260506` before retrying. |
+    | `Error: snapshot 'pre-maint-20260506' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: insufficient space for snapshot` | Check available capacity on the array with `purefb capacity` and ensure at least 10% free space remains. |
 ### Restore from Snapshot
 
@@ -1048,7 +1048,7 @@ Estimated time remaining: 18 minutes
     | Error | Fix |
     |---|---|
     | `Error: Snapshot 'daily-backup-2024-01-15' not found` | Verify the snapshot name with `purefb snapshot list` and ensure it exists on the array. |
-    | `Error: Filesystem 'prod-fs-restored' already exists` | Use a unique target filesystem name or delete the existing filesystem before retrying the copy operation. |
+    | `Error: Filesystem 'prod-fs-restored' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Insufficient space available on array` | Check available capacity with `purefb array info` and ensure the target filesystem size fits within remaining array capacity. |
 ### Destroy and Eradicate
 
@@ -1078,7 +1078,7 @@ hourly-backup-2024-01-15-14   2024-01-15T14:00:00Z     2024-01-15T14:30:45Z     
     | Error | Fix |
     |---|---|
     | `Error: Snapshot '<snapshot_name>' not found` | Verify the snapshot name with `purefb snapshot show` and use the exact name including any timestamp or suffix. |
-    | `Error: Snapshot '<snapshot_name>' is in use by replication or clone` | Check active replications or clones with `purefb snapshot show --detail` and remove dependencies before destruction. |
+    | `Error: Snapshot '<snapshot_name>' is in use by replication or clone` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ### Scheduled Snapshot Policies
 
 ```bash

@@ -883,7 +883,7 @@ package.json
     | Error | Fix |
     |---|---|
     | `Permission denied (publickey).` | Ensure your SSH key is added to the SSH agent with `ssh-add ~/.ssh/id_rsa` and that your public key is registered in GitHub. |
-    | `fatal: destination path '/tmp/clone-test' already exists and is not an empty directory.` | Remove the existing directory with `rm -rf /tmp/clone-test` before cloning. |
+    | `fatal: destination path '/tmp/clone-test' already exists and is not an empty directory.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `fatal: repository 'git@github.com:org/some-repo.git' not found.` | Verify the repository name and organization are correct, and that your account has access to the repository. |
 **Confirm .gitignore is active:**
 

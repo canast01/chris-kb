@@ -216,7 +216,7 @@ COMMIT
     |---|---|
     | `pg_restore: error: could not connect to database server: FATAL: role "postgres" does not exist` | Verify the PostgreSQL superuser exists and the `--username` parameter matches an actual database role. |
     | `pg_restore: error: input file appears to be a text format dump` | Ensure `$BACKUP_FILE` is a custom-format dump (created with `pg_dump -Fc`), not a plain SQL text dump. |
-    | `ERROR: database "confluence_verify" already exists` | Drop the existing test database first with `dropdb confluence_verify` before running `createdb`. |
+    | `ERROR: database "confluence_verify" already exists` | **Don't drop a database to clear this error.** It may be live. Check the server, database, app and owner. Use a new, empty database, or get the owner's approval and check there's a tested backup. |
 ---
 
 ## Filesystem Backup — Shared Home

@@ -190,7 +190,7 @@ Date:   Thu Mar 14 09:45:12 2024 -0700
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `fatal: tag 'v2.3.0' already exists` | Delete the existing tag with `git tag -d v2.3.0` before recreating it, or use a different version number. |
+    | `fatal: tag 'v2.3.0' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `error: object 'a1b2c3d4' not found` | Verify the commit hash exists in your repository with `git log --oneline` and use the full or correct short SHA. |
     | `fatal: Failed to resolve 'HEAD' as a valid ref.` | Initialize the repository with `git init` and create an initial commit before tagging. |
 ```bash
@@ -243,7 +243,7 @@ gpg: Good signature from "Jane Smith <jane.smith@company.com>" [ultimate]
     |---|---|
     | `error: gpg failed to sign the data` | Ensure GPG is installed (`apt install gnupg` or `brew install gnupg`) and your GPG agent is running (`gpg-agent --daemon`). |
     | `error: key KEYID not found` | Verify the key ID exists with `gpg --list-secret-keys --keyid-format=long` and use the correct 16-character ID. |
-    | `fatal: tag 'v2.3.0' already exists` | Delete the existing tag with `git tag -d v2.3.0` before creating a new one, or use a different version number. |
+    | `fatal: tag 'v2.3.0' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ```bash
 # Push a single tag
 git push origin v2.3.0

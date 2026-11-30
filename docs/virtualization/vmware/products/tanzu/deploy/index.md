@@ -504,7 +504,7 @@ curl -u admin:<password> -X POST \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `{"errors":[{"code":"CONFLICT","message":"Project name already exists"}]}` | Check if the project exists with `curl -u admin:<password> https://harbor.example.local/api/v2.0/projects?name=team-prod` and use a different name or delete the existing project first. |
+    | `{"errors":[{"code":"CONFLICT","message":"Project name already exists"}]}` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `{"errors":[{"code":"UNAUTHORIZED","message":"Unauthorized"}]}` | Verify the admin password is correct and URL is accessible; test connectivity with `curl -k https://harbor.example.local/api/v2.0/health`. |
     | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification for self-signed certs, or import the Harbor CA certificate into your system trust store. |
 ---

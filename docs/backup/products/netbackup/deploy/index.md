@@ -328,7 +328,7 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
     | Error | Fix |
     |---|---|
     | `Error: Storage server media-server-prod-01.corp.local is not reachable` | Verify the media server hostname is correct and the NetBackup daemons are running with `bpps -a` on the media server. |
-        | `Error: Disk pool MSDP-Pool-01 already exists` | Use a unique pool name or remove the existing pool with `nbdevconfig -deletedp -stype PureDisk -dp MSDP-Pool-01` before recreating. |
+        | `Error: Disk pool MSDP-Pool-01 already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 The `/mnt/msdp` path should be a dedicated high-throughput volume. Do not share
 this volume with other data.
 

@@ -335,7 +335,7 @@ purevol create <volume_name> --size 1T
     | Error | Fix |
     |---|---|
     | `Error: array not reachable` | Verify the FlashArray management IP is configured and accessible with `ping` or check your `PURE_API_TOKEN` and array hostname environment variables. |
-    | `Error: volume <volume_name> already exists` | Choose a unique volume name or delete the existing volume with `purevol destroy <volume_name>` before recreating it. |
+    | `Error: volume <volume_name> already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: insufficient space` | Reduce the requested size or check available capacity on the array with `purearray list --space`. |
 Size suffixes: `K`, `M`, `G`, `T`, `P`.
 
@@ -419,7 +419,7 @@ prod-db-01.monthly-202312
     | Error | Fix |
     |---|---|
     | `Error: volume '<volume_name>' not found` | Verify the volume name with `purevol list` and ensure it exists on the array. |
-    | `Error: Insufficient space for snapshot` | Check available capacity on the array with `purearray list --space` and delete old snapshots if needed. |
+    | `Error: Insufficient space for snapshot` | **Don't delete snapshots or backups just to free space.** One might be your only recovery copy. Find out what's using the space and who owns it. Add space, or get approval for a safe cleanup. |
 ### Restore from Snapshot
 
 ![Restore from Snapshot](../../../../../assets/flasharray-proc-restore-from-snapshot.svg)
@@ -467,30 +467,17 @@ Created: 2024-01-15T09:42:17Z
     | Error | Fix |
     |---|---|
     | `Error: Source volume '<source_vol>' not found` | Verify the source volume name exists with `purevol list` and use the exact volume name. |
-    | `Error: Clone name '<clone_name>' already exists` | Choose a unique clone name or delete the existing clone with `purevol destroy <clone_name>` first. |
+    | `Error: Clone name '<clone_name>' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ### Delete a Volume
 
 ![Delete a Volume](../../../../../assets/flasharray-proc-delete-a-volume.svg)
 
-```bash
-# Volumes go to the destroyed state first (recoverable for 24 hours)
-purevol destroy <volume_name>
+!!! danger "Permanent deletion command removed"
+    **Eradicated Pure data can't be recovered from the array.** Don't do this to prepare for
+    an upgrade or free space. Check the exact item, its owner, legal holds, replicas and
+    SafeMode. Make sure there's a tested backup, and get approval. If you need space, contact
+    Pure Support before you delete anything.
 
-# Permanently delete (eradicate)
-purevol eradicate <volume_name>
-```
-
-
-```text title="Expected output"
-Volume destroyed: volume-prod-db-01
-Volume eradicated: volume-prod-db-01
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Volume 'volume-prod-db-01' not found` | Verify the volume name is correct and exists on the array using `purevol list`. |
-    | `Error: Volume 'volume-prod-db-01' is not in destroyed state` | Run `purevol destroy <volume_name>` first before attempting to eradicate, or wait for the 24-hour recovery window to pass. |
 ### Recover a Destroyed Volume
 
 ![Recover a Destroyed Volume](../../../../../assets/flasharray-proc-recover-a-destroyed-volume.svg)
@@ -646,7 +633,7 @@ Created protection group <pg_name>
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Protection group <pg_name> already exists` | Use a unique protection group name or delete the existing group with `purepgroup destroy <pg_name>` first. |
+    | `Error: Protection group <pg_name> already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Command requires authentication` | Authenticate to the Pure FlashArray with `pureadmin login` or ensure your session token is valid. |
 ### Add Volumes to a Protection Group
 
@@ -667,7 +654,7 @@ Replication enabled: yes
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Volume group '<pg_name>' already exists` | Use a different protection group name or delete the existing group with `purepgroup destroy <pg_name>` first. |
+    | `Error: Volume group '<pg_name>' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Volume '<vol1>' not found` | Verify the volume exists with `puredb list --volumes` and use the correct volume name. |
     | `Error: Connection refused to management IP` | Ensure the FlashArray management IP is reachable and you have valid credentials configured in your Pure Storage CLI session. |
 ### Configure Snapshot Schedule
@@ -753,7 +740,7 @@ Replication Status: Synced
     | Error | Fix |
     |---|---|
     | `Error: Protection group 'pg-prod-01' not found` | Verify the protection group name with `purepgroup list` and ensure it exists on the array. |
-    | `Error: Insufficient space for snapshot (required: 500GB, available: 120GB)` | Free up space on the array or delete older snapshots before creating new ones. |
+    | `Error: Insufficient space for snapshot (required: 500GB, available: 120GB)` | **Don't delete snapshots or backups just to free space.** One might be your only recovery copy. Find out what's using the space and who owns it. Add space, or get approval for a safe cleanup. |
     | `Error: Protection group 'pg-prod-01' is in replication, cannot snapshot` | Wait for the current replication cycle to complete before attempting to create a snapshot. |
 ### List Snapshots
 
@@ -783,25 +770,12 @@ pg-prod-01.2024-01-14-14:05:47                   2024-01-14 14:05:47    2.3 TB  
 
 ![Delete a Protection Group](../../../../../assets/flasharray-proc-delete-a-protection-group.svg)
 
-```bash
-purepgroup destroy <pg_name>
-purepgroup eradicate <pg_name>
-```
+!!! danger "Permanent deletion command removed"
+    **Eradicated Pure data can't be recovered from the array.** Don't do this to prepare for
+    an upgrade or free space. Check the exact item, its owner, legal holds, replicas and
+    SafeMode. Make sure there's a tested backup, and get approval. If you need space, contact
+    Pure Support before you delete anything.
 
-
-```text title="Expected output"
-Destroying protection group 'prod-db-pg'...
-Protection group 'prod-db-pg' destroyed successfully.
-Eradicating protection group 'prod-db-pg'...
-Protection group 'prod-db-pg' eradicated successfully.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Protection group 'prod-db-pg' not found` | Verify the protection group name exists with `purepgroup list` before attempting destruction. |
-    | `Error: Cannot destroy protection group with active snapshots` | Delete all snapshots in the protection group using `purepgsnap destroy` before destroying the group. |
-    | `Error: Permission denied` | Ensure your Pure Storage user account has admin or appropriate role privileges to destroy protection groups. |
 ### Protection Group Common Issues
 
 ![Protection Group Common Issues](../../../../../assets/flasharray-proc-protection-group-common-issues.svg)

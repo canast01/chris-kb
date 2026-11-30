@@ -214,7 +214,7 @@ Output varies by environment; see https://docs.cohesity.com/docs/netbackup/11.2/
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `bppolicynew: policy <policy-name> already exists` | Use a unique policy name or delete the existing policy with `bppldelete <policy-name>` first. |
+    | `bppolicynew: policy <policy-name> already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `bpplclients: client <client> not found in NetBackup client list` | Verify the client hostname is registered in NetBackup and reachable via DNS or add it to the master server's hosts file. |
     | `bpplsched: invalid schedule type <sched-type>` | Use a valid `-st` value: `FULL`, `INCR` (differential incremental), `CINC` (cumulative incremental), `TLOG`, `UBAK` or `UARC`. |
 ## Check MSDP Dedup Pool Health

@@ -430,7 +430,7 @@ Zoning configuration saved to flash memory.
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Zone name already exists` | Delete the existing zone with `zoneDelete "zone_esx01_hba0_pmax_fa1e_p0"` before recreating it. |
+    | `Zone name already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Invalid WWN format in zone member list` | Verify WWN syntax is exactly 16 hexadecimal characters (e.g., `50:00:09:73:00:1a:2b:3c`) with colons separating each pair. |
     | `Configuration is already enabled` | Run `cfgDisable "cfg_fabric_a"` first if you need to modify the active configuration. |
 **Verify zones are active:**

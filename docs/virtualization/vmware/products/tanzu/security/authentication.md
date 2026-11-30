@@ -209,7 +209,7 @@ serviceaccount/default patched
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `error: failed to create secret: secrets "harbor-pull-secret" already exists` | Delete the existing secret with `kubectl delete secret harbor-pull-secret -n production` before recreating it. |
+    | `error: failed to create secret: secrets "harbor-pull-secret" already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `error: the server doesn't have a resource type "serviceaccount"` | Verify you are connected to the correct Kubernetes cluster with `kubectl cluster-info` and that the production namespace exists. |
     | `error: unable to parse '{"imagePullSecrets": [{"name": "harbor-pull-secret"}]}'` | Ensure the JSON is properly escaped; use single quotes around the entire patch argument and double-check bracket/brace matching. |
 ---

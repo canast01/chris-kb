@@ -89,7 +89,7 @@ az account management-group create --name "root-mg" --display-name "Tenant Root"
     | Error | Fix |
     |---|---|
     | `The user 'user@contoso.com' does not have authorization to perform action 'Microsoft.Management/managementGroups/write' over scope '/providers/Microsoft.Management/managementGroups/root-mg'.` | Assign the user the "Management Group Contributor" role at the tenant root scope. |
-    | `Management group with name 'root-mg' already exists.` | Use a different name or delete the existing management group with `az account management-group delete --name "root-mg"`. |
+    | `Management group with name 'root-mg' already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 **Create the standard hierarchy:**
 
 ```bash

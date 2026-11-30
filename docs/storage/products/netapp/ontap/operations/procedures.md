@@ -229,7 +229,7 @@ vserver create \
     | Error | Fix |
     |---|---|
     | `Error: command failed: Aggregate "<aggr_name>" does not exist.` | Verify the aggregate name with `storage aggregate show` and use the correct name in the `-aggregate` parameter. |
-    | `Error: command failed: Vserver "<svm_name>" already exists.` | Choose a unique SVM name or delete the existing SVM with `vserver delete` before recreating it. |
+    | `Error: command failed: Vserver "<svm_name>" already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: command failed: Security style "unix" is not valid for root volume.` | Use `mixed`, `ntfs`, or `unix` (ensure UNIX is capitalized); verify ONTAP version supports the chosen style for root volumes. |
 ### LIF Management
 
@@ -397,7 +397,7 @@ Delete all data volumes first, then retry the vserver delete command.
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Warning: Vserver "svm-prod" cannot be deleted while it contains non-root volumes.` | Delete all non-root volumes using `volume delete -vserver <svm_name> -volume <volume_name>` before attempting vserver deletion. |
+    | `Warning: Vserver "svm-prod" cannot be deleted while it contains non-root volumes.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Vserver "svm-prod" is in use by one or more clients or protocols.` | Stop all active NFS/CIFS/iSCSI services and disconnect clients before retrying vserver deletion. |
 ### SVM Common Issues
 

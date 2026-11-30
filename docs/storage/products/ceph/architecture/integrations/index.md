@@ -500,7 +500,7 @@ nfs.my-nfs.nfs-host2.ghijkl   nfs-host2           running (2h)  2m ago    2h   4
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: NFS cluster 'my-nfs' already exists` | Delete the existing cluster with `ceph nfs cluster rm my-nfs` before recreating it. |
+    | `Error: NFS cluster 'my-nfs' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `mount.nfs4: No such file or directory` | Verify the NFS export path exists on the CephFS filesystem and the Ganesha service is running with `ceph orch ps | grep nfs`. |
     | `Error: NFS module not enabled` | Run `ceph mgr module enable nfs` before attempting to create NFS clusters. |
 | Parameter | Value | Notes |

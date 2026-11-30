@@ -379,7 +379,7 @@ Masking view ORACLE_RAC_MV created successfully.
     | Error | Fix |
     |---|---|
     | `Error: Initiator group rac01_IG already exists` | **Don't delete, remove, link, restore or force anything to clear this error.** It may be in use. Find out what uses it, then follow the [PowerMax safety steps](../operations/procedures.md#before-any-powermax-change). |
-    | `Error: WWN 50:00:14:40:5a:2c:d1:e0 is already assigned to another initiator group` | Verify the WWN is not already in use with `symaccess list -sid <SID> -name <existing_IG> -type initiator` and remove it first if needed. |
+    | `Error: WWN 50:00:14:40:5a:2c:d1:e0 is already assigned to another initiator group` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Masking view ORACLE_RAC_MV already exists` | **Don't delete, remove, link, restore or force anything to clear this error.** It may be in use. Find out what uses it, then follow the [PowerMax safety steps](../operations/procedures.md#before-any-powermax-change). |
 ### Auditing LUN Access
 

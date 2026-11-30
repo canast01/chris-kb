@@ -772,7 +772,7 @@ Removed host h1 from host group hg
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Host group MY-HOSTS already exists` | Use `purehgroup rename` to change the name or delete the existing group first with `purehgroup delete MY-HOSTS`. |
+    | `Error: Host group MY-HOSTS already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Host MY-HOST-001 not found` | Verify the host exists on the array using `purehgroup list --host` and check the exact hostname spelling. |
     | `Error: Volume MY_VOL_001 is already connected to host group MY-HOSTS at LUN 100` | Use a different LUN number or disconnect the volume first with `purehgroup disconnect MY-HOSTS --vol MY_VOL_001`. |
 ### purehost — Hosts
@@ -1020,261 +1020,24 @@ fc.3    False     50:06:0b:0000:a123:4567:89ab:cdf2  16Gb    pg1
 
 Pods enable synchronous replication between two FlashArray systems (RPO=0, active-active HA across sites).
 
-```bash
-# Create / destroy / recover
-purepod create MYPOD001
-purepod create MYPOD001 MYPOD002
-purepod clone MYPOD001 MYPOD002
-purepod rename MYPOD001 YOURPOD001
-purepod destroy MYPOD001
-purepod destroy MYPOD001 MYPOD002
-purepod eradicate MYPOD001
-purepod eradicate MYPOD001 MYPOD002
-purepod recover MYPOD001
+!!! danger "Permanent deletion command removed"
+    **Eradicated Pure data can't be recovered from the array.** Don't do this to prepare for
+    an upgrade or free space. Check the exact item, its owner, legal holds, replicas and
+    SafeMode. Make sure there's a tested backup, and get approval. If you need space, contact
+    Pure Support before you delete anything.
 
-# List
-purepod list
-purepod list MYPOD001
-purepod list --pending
-purepod list --pending-only
-purepod list --footprint
-purepod list --mediator
-purepod list --failover-preference
-purepod list --on ARRAY02
-purepod listobj --type vol MYPOD001
-purepod listobj --type array MYPOD001
-
-# Stretch / demote / failover
-purepod add --array PFAX70-REMOTE MYPOD001
-purepod remove --array PFAX70-REMOTE MYPOD001
-purepod demote MYPOD001
-purepod setattr --failover-preference ARRAY002 MYPOD001
-
-# Replica links
-purepod replica-link list
-purepod replica-link create PRDPOD001 --remote ARRAY002 --remote-pod DRPOD001
-purepod replica-link delete PRDPOD001 --remote-pod DRPOD001
-purepod replica-link pause PRDPOD001 --remote ARRAY002 --remote-pod DRPOD001
-purepod replica-link resume PRDPOD001 --remote ARRAY002 --remote-pod DRPOD001
-purepod replica-link monitor --replication
-```
-
-
-```text title="Expected output"
-# Create / destroy / recover
-MYPOD001
-MYPOD001
-MYPOD002
-MYPOD001
-YOURPOD001
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-
-# List
-Name           Mediator       Arrays         Footprint      Status
-MYPOD001       MEDIATOR-01    PFAX70,PFAX71  2.3TB           Healthy
-YOURPOD001     MEDIATOR-01    PFAX70         1.8TB           Healthy
-DRPOD001       MEDIATOR-02    PFAX72,PFAX73  3.1TB           Healthy
-
-Name           Status
-MYPOD001       Healthy
-
-Name           Status
-MYPOD002       Pending
-
-Name           Status
-MYPOD002       Pending
-
-Name           Footprint
-MYPOD001       2.3TB
-
-Name           Mediator
-MYPOD001       MEDIATOR-01
-
-Name           Failover-Preference
-MYPOD001       ARRAY002
-
-Name           Arrays
-MYPOD001       PFAX70,PFAX71
-
-Name           Type           Count
-MYPOD001       vol            847
-
-Name           Type           Count
-MYPOD001       array          2
-
-# Stretch / demote / failover
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-
-# Replica links
-Remote-Pod     Remote-Array   Status         Lag
-DRPOD001       ARRAY002       Synced         0s
-DRPOD002       ARRAY003       Syncing        2.4s
-
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-(no output — command completes silently)
-
-Time           Replication-Rate   Bytes-Replicated
-2024-01-15     1.2GB/s            847.3GB
-2024-01-16     980MB/s            756.1GB
-2024-01-17     1.5GB/s            921.7GB
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Pod MYPOD001 is not in a recoverable state` | Verify the pod exists and was properly destroyed (not eradicated) using `purepod list --pending`. |
-    | `Error: Cannot add array PFAX70-REMOTE: array not reachable or not configured` | Confirm the remote array hostname is correct and network connectivity exists between arrays using `purepod list --on ARRAY02`. |
-    | `Error: Replica link PRDPOD001 already exists to remote pod DRPOD001` | Delete the existing replica link first with `purepod replica-link delete PRDPOD001 --remote-pod DRPOD001` before creating a new one. |
 ---
 
 ## Volumes & Snapshots
 
 Volumes are thin-provisioned block devices. Snapshots are instant, space-efficient point-in-time copies.
 
-```bash
-# Create / delete / recover
-purevol create --size 10G MY_VOLUME_001
-purevol create --size 10G MY_VOLUME_001 --bw-limit 10M
-purevol create --size 10G MY_VOLUME_001 MY_VOLUME_002
-purevol create --size 1G MYPOD001::MY_VOL_001
-purevol create --source <vol> <new_vol>
-purevol destroy MY_VOL_001
-purevol destroy MY_VOL_001 MY_VOL_002
-purevol eradicate MY_VOL_001
-purevol eradicate MY_VOL_001 MY_VOL_002
-purevol eradicate --all
-purevol recover MY_VOL_001
-purevol recover --all
-purevol rename MY_VOL_001 MY_VOL_002
+!!! danger "Permanent deletion command removed"
+    **Eradicated Pure data can't be recovered from the array.** Don't do this to prepare for
+    an upgrade or free space. Check the exact item, its owner, legal holds, replicas and
+    SafeMode. Make sure there's a tested backup, and get approval. If you need space, contact
+    Pure Support before you delete anything.
 
-# List
-purevol list
-purevol list MY_VOL_001
-purevol list MY_VOL*
-purevol list --all
-purevol list --snap
-purevol list --pending
-purevol list --pending-only
-purevol list --shared
-purevol list --obj-name
-purevol list --total
-purevol list --space --sort size,total
-purevol list --snap --space
-purevol list --sort size
-purevol list --sort size-
-purevol list --sort serial
-purevol list --sort created
-purevol list --filter "size='20T'"
-purevol list --filter "size > 100G"
-
-# Connect / disconnect
-purevol connect MY_VOL_001 --host MY-SERVER-001
-purevol connect MY_VOL_001 --host MY-SERVER-001 --lun 10
-purevol connect MY_VOL_001 --hgroup MY-HOSTS
-purevol connect MY_VOL_001 MY_VOL_002 --host MY-SERVER-001
-purevol disconnect MY_VOL_001 --host MY-SERVER-001
-purevol disconnect MY_VOL_001 --hgroup MY-HOSTS
-
-# Modify
-purevol setattr --size 2G MY_VOL_001
-purevol setattr --size 2G MY_VOL_001 MY_VOL_002
-purevol setattr --bw-limit 1M MY_VOL_001
-purevol setattr --readonly MY_VOL_001
-purevol truncate --size 1G MY_VOL_001
-
-# Copy / move
-purevol copy MY_VOL_001 MY_VOL_002
-purevol copy MY_VOL_001 MY_VOL_002 --overwrite
-purevol copy --snapshot <snap> <target>
-purevol move vol001 MYPOD001
-purevol move MYPOD001::vol001 ""
-
-# Snapshots
-purevol snap MY_VOL_001
-purevol snap MY_VOL_001 --suffix PRD
-purevol snap MY_VOL_001 --suffix <text>
-purevol snap MY_VOL_001 --expiration <time>
-
-# Monitor
-purevol monitor
-purevol monitor --iops
-purevol monitor --latency
-purevol monitor --historical 24h
-
-# Pod volume operations
-purevol remove --array PFAX70-REMOTE --with-unknown MYPOD001
-```
-
-
-```text title="Expected output"
-# Create / delete / recover
-Volume MY_VOLUME_001 created. Size: 10.0G
-Volume MY_VOLUME_001 created. Size: 10.0G, Bandwidth Limit: 10M
-Volume MY_VOLUME_001 created. Size: 10.0G
-Volume MY_VOLUME_001 created. Size: 10.0G
-Volume MY_VOLUME_002 created. Size: 10.0G
-Volume MY_VOL_001 destroyed
-Volume MY_VOL_001 destroyed
-Volume MY_VOL_002 destroyed
-Volume MY_VOL_001 eradicated
-Volume MY_VOL_001 eradicated
-Volume MY_VOL_002 eradicated
-All pending volumes eradicated
-Volume MY_VOL_001 recovered
-All pending volumes recovered
-Volume MY_VOL_001 renamed to MY_VOL_002
-
-# List
-Name                Size      Snapshots  Serial
-MY_VOLUME_001       10.0G     0          6B2A4C8D9E1F2G3H
-MY_VOLUME_002       10.0G     0          7C3B5D9E0F2G3H4I
-MY_VOL_001          1.0G      2          8D4C6E0F1G3H4I5J
-MY_VOL_002          2.0G      1          9E5D7F1G2H4I5J6K
-
-Name                Size      Total      Snapshots
-MY_VOL_001          1.0G      1.2G       2
-MY_VOL_002          2.0G      2.5G       1
-
-Name                Size      Created
-MY_VOL_001          1.0G      2024-01-15T09:30:22Z
-MY_VOL_002          2.0G      2024-01-14T14:22:15Z
-
-# Connect / disconnect
-Volume MY_VOL_001 connected to MY-SERVER-001 at LUN 0
-Volume MY_VOL_001 connected to MY-SERVER-001 at LUN 10
-Volume MY_VOL_001 connected to host group MY-HOSTS
-Volume MY_VOL_001 connected to MY-SERVER-001 at LUN 0
-Volume MY_VOL_002 connected to MY-SERVER-001 at LUN 1
-Volume MY_VOL_001 disconnected from MY-SERVER-001
-Volume MY_VOL_001 disconnected from host group MY-HOSTS
-
-# Modify
-Volume MY_VOL_001 size set to 2.0G
-Volume MY_VOL_001 size set to 2.0G
-Volume MY_VOL_002 size set to 2.0G
-Volume MY_VOL_001 bandwidth limit set to 1M
-Volume MY_VOL_001 set to read-only
-Volume MY_VOL_001 truncated to 1.0G
-
-# Copy / move
-Volume MY_VOL_002 created from MY_VOL_001 (copy in progress)
-Volume MY_VOL_002 overwritten with MY_VOL_001 data
-Volume MY_VOL_002 created from snapshot snap001 (copy in progress)
-Volume vol001 moved to MYPOD001
-Volume vol001 moved out of MYPOD001
-
-#
-```
 ---
 
 ## Verify

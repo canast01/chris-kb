@@ -60,7 +60,7 @@ Policy san_mgmt_policy deleted successfully
     | Error | Fix |
     |---|---|
     | `Error: Cannot delete active policy san_mgmt_policy` | Ensure the new policy is activated before attempting to delete the old one; verify with `ipfilter --show` that san_mgmt_policy_new is marked as active. |
-    | `Error: Policy san_mgmt_policy_new already exists` | Use a unique policy name for the clone or delete the existing policy first with `ipfilter --delete san_mgmt_policy_new`. |
+    | `Error: Policy san_mgmt_policy_new already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Invalid CIDR notation in rule` | Verify the subnet mask is valid (e.g., /24 for 255.255.255.0) and use `ipfilter --addrule --help` to confirm correct syntax. |
 ### Show Current IPfilter State
 

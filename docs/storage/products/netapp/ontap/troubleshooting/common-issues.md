@@ -979,7 +979,7 @@ SMB1 disabled for CIFS server "NETAPP-SVM01" on SVM "svm_prod_01".
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: command failed: CIFS configuration already exists for SVM "svm_prod_01"` | Delete the existing CIFS configuration with `vserver cifs delete -vserver <svm>` before creating a new one. |
+    | `Error: command failed: CIFS configuration already exists for SVM "svm_prod_01"` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: DNS name resolution failed for domain.corp` | Verify DNS nameservers are configured on the SVM with `vserver services name-service dns modify -vserver <svm> -name-servers <ip1>,<ip2>` and that the domain controller is reachable. |
     | `Error: Failed to reset CIFS machine account password: Access Denied` | Ensure the account running the command has Domain Admin privileges and the machine account exists in Active Directory. |
 ---

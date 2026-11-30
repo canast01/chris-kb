@@ -779,7 +779,7 @@ There are no entries matching your query.
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: "cert-alerts" already exists.` | Use `event notification destination show` to list existing destinations and choose a unique name or delete the existing one with `event notification destination delete -name cert-alerts`. |
+    | `Error: "cert-alerts" already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: "cert-filter" already exists.` | Verify the filter name is unique with `event filter show` or use `event filter delete -filter-name cert-filter` before recreating it. |
 ---
 

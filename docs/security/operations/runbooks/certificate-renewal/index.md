@@ -175,7 +175,7 @@ Certificate details:
     |---|---|
     | `Error: Vserver <svm> does not exist` | Verify the SVM name with `security certificate show` and ensure you are connected to the correct cluster. |
     | `Error: Certificate installation failed - CSR signing timeout` | Check network connectivity to your certificate authority and verify firewall rules allow outbound HTTPS traffic on port 443. |
-    | `Error: A certificate of type 'server' already exists on this vserver` | Delete the existing certificate with `security certificate delete -vserver <svm> -type server` before installing a new one. |
+    | `Error: A certificate of type 'server' already exists on this vserver` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 **Windows IIS:**
 ```powershell
 Import-PfxCertificate -FilePath <cert.pfx> -CertStoreLocation Cert:\LocalMachine\My

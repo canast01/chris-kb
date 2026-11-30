@@ -364,7 +364,7 @@ ID          Policy              Start Time              Status      Bytes Synced
     |---|---|
     | `Error: Invalid target host '<dr-cluster-ip>'` | Replace `<dr-cluster-ip>` with the actual IP address or hostname of your DR cluster (e.g., `192.168.1.50`). |
     | `Error: Source path '/ifs/data/project1' does not exist` | Verify the source path exists on the local cluster using `isi ls /ifs/data/project1` before creating the policy. |
-    | `Error: Policy 'backup-project1' already exists` | Use a unique policy name or delete the existing policy with `isi sync policies delete backup-project1` first. |
+    | `Error: Policy 'backup-project1' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ### SyncIQ Restore (Failback to Primary)
 
 When recovering from a DR failover, replicate data back from the DR cluster to the primary:
@@ -419,7 +419,7 @@ restore-project1-20240213-165301      restore-project1    2024-02-13 16:53:01  C
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Policy 'restore-project1' already exists` | Delete the existing policy with `isi sync policies delete restore-project1` before recreating it. |
+    | `Error: Policy 'restore-project1' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Unable to connect to target host 192.168.45.22` | Verify the target cluster IP is correct and reachable by running `ping <primary-cluster-ip>` and confirm network connectivity. |
     | `Error: Job ID not found` | Use `isi sync jobs list` to retrieve the correct job ID before running the view command. |
 ---

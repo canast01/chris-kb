@@ -203,7 +203,7 @@ aws rds create-db-subnet-group \
     | Error | Fix |
     |---|---|
     | `An error occurred (DBSubnetGroupNotFoundFault) when calling the DescribeDBSubnetGroups operation: DB subnet group not found` | Verify the subnet group name exists with `aws rds describe-db-subnet-groups` and use the correct name. |
-    | `An error occurred (InvalidParameterValue) when calling the CreateDBSubnetGroup operation: DB subnet group already exists` | Choose a unique subnet group name or delete the existing group before recreating it. |
+    | `An error occurred (InvalidParameterValue) when calling the CreateDBSubnetGroup operation: DB subnet group already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ## Events and Event Subscriptions
 
 ```bash
@@ -467,7 +467,7 @@ aws rds create-db-cluster-snapshot \
     |---|---|
     | `An error occurred (DBClusterNotFoundFault) when calling the DescribeDBClusters operation: DBCluster not found: <cluster_id>` | Verify the cluster identifier is correct and exists in the current AWS region using `aws rds describe-db-clusters`. |
     | `An error occurred (InvalidDBInstanceState) when calling the FailoverDBCluster operation: Failover cannot be performed on <cluster_id> because it is not in available state` | Wait for the cluster to reach "available" status before attempting failover; check status with `aws rds describe-db-clusters --db-cluster-identifier <cluster_id>`. |
-    | `An error occurred (DBClusterSnapshotAlreadyExistsFault) when calling the CreateDBClusterSnapshot operation: <snap_name> already exists` | Use a unique snapshot identifier or delete the existing snapshot with `aws rds delete-db-cluster-snapshot --db-cluster-snapshot-identifier <snapshot-id>`. |
+    | `An error occurred (DBClusterSnapshotAlreadyExistsFault) when calling the CreateDBClusterSnapshot operation: <snap_name> already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ## Log Export and Monitoring
 
 ```bash

@@ -409,7 +409,7 @@ Policy "backup-policy" created successfully with 3 schedules.
     |---|---|
     | `Error: Vserver "svm-prod" does not exist.` | Verify the SVM name with `vserver show` and use the correct name in the `-vserver` parameter. |
     | `Error: Volume "vol_data" does not exist on Vserver "svm-prod".` | Confirm the volume exists on the specified SVM using `volume show -vserver <svm-name>` before modifying it. |
-    | `Error: Snapshot policy "backup-policy" already exists.` | Use a unique policy name or delete the existing policy with `volume snapshot policy delete -policy <policy-name>` before creating a new one. |
+    | `Error: Snapshot policy "backup-policy" already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ---
 
 ## See Also

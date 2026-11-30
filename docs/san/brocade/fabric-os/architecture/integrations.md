@@ -137,7 +137,7 @@ Zone created successfully: esxi-host01_hba1-pure-fa01_ct1
     | Error | Fix |
     |---|---|
     | `Invalid WWPN format` | Verify the WWPN from Pure UI matches the 16-character hex format (52:4a:xx:xx:xx:xx:xx:xx) and replace xx placeholders with actual values. |
-    | `Alias name already exists` | Check for duplicate alias names in the fabric using `alshow` and use a unique name or delete the existing alias first. |
+    | `Alias name already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Member not found in fabric` | Confirm the HBA WWPN (esxi-host01_hba0) and target port WWPN are logged into the fabric by running `fabricshow` before creating the zone. |
 ---
 

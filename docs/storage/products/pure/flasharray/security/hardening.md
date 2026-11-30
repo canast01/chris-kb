@@ -695,7 +695,7 @@ Test alert sent to storage-team@example.com
     |---|---|
     | `Error: SMTP relay host unreachable on port 587` | Verify the relay host is accessible from the array's management network and that the firewall allows outbound SMTP traffic on port 587. |
     | `Error: Authentication failed for user 'pure-alerts@example.com'` | Confirm the SMTP username and password are correct and that the account is not locked or restricted by IP whitelist policies. |
-    | `Error: Alert recipient 'storage-team' already exists` | Delete the existing recipient with `purealert delete storage-team` before recreating it, or use a different recipient name. |
+    | `Error: Alert recipient 'storage-team' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ---
 
 ## Post-Hardening Verification

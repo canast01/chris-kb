@@ -344,7 +344,7 @@ host-prod-01     backup-vol-002   2
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Host 'host-prod-01' already exists` | Use `purehost list` to verify the hostname doesn't already exist, or delete it first with `purehost delete <hostname>`. |
+    | `Error: Host 'host-prod-01' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Volume '<volume-name>' not found` | Confirm the volume name is correct with `purehost list --vol` and ensure it exists on the array. |
     | `Error: Host '<hostname>' not found` | Verify the hostname was created successfully in the previous step and check spelling with `purehost list`. |
 ---

@@ -178,7 +178,7 @@ pg_prod         86400        2592000      enabled     2024-01-15T00:00:12Z
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Protection group 'pg_prod' already exists` | Drop the existing protection group with `pureprotection delete pg_prod` before recreating it. |
+    | `Error: Protection group 'pg_prod' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Volume 'vol_vmdata01' not found or offline` | Verify the volume exists and is online using `pureprotection list --volumes` before adding it to the protection group. |
     | `Error: Invalid retention value. Must be greater than frequency` | Ensure snapshot retention (86400) is greater than or equal to snapshot frequency (3600) in seconds. |
 ### 1.3 Enable SafeMode on Protection Group
@@ -227,33 +227,12 @@ pg_prod.daily-2024-01-12      2024-01-12 00:00:00   838.2GB   pg_prod
     | `Error: Protection group 'pg_prod' not found.` | Verify the protection group name matches exactly and exists on the array using `pureprotection list`. |
 ### 1.4 Verify Initial Snapshot
 
-```bash
-# List all snapshots in protection group
-pureprotection list --snap --name pg_prod
+!!! danger "Permanent deletion command removed"
+    **Eradicated Pure data can't be recovered from the array.** Don't do this to prepare for
+    an upgrade or free space. Check the exact item, its owner, legal holds, replicas and
+    SafeMode. Make sure there's a tested backup, and get approval. If you need space, contact
+    Pure Support before you delete anything.
 
-# Attempt to eradicate a snapshot (will be denied during lock period)
-pureprotection eradicate --name "pg_prod.manual-test"
-# Expected: Error — SafeMode prevents eradication before delay expires
-```
-
-
-```text title="Expected output"
-Name                          Created                    Size      Locked Until
-pg_prod.hourly.2024-01-15     2024-01-15T14:32:18Z      2.3 TiB   2024-01-16T14:32:18Z
-pg_prod.hourly.2024-01-15     2024-01-15T13:32:05Z      2.3 TiB   2024-01-16T13:32:05Z
-pg_prod.daily.2024-01-14      2024-01-14T00:15:42Z      2.4 TiB   2024-01-21T00:15:42Z
-pg_prod.manual-test           2024-01-15T10:22:33Z      2.2 TiB   2024-01-17T10:22:33Z
-pg_prod.weekly.2024-01-08     2024-01-08T02:00:11Z      2.5 TiB   2024-01-29T02:00:11Z
-
-Error: Cannot eradicate snapshot 'pg_prod.manual-test' — SafeMode retention lock active until 2024-01-17T10:22:33Z
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Cannot eradicate snapshot 'pg_prod.manual-test' — SafeMode retention lock active until 2024-01-17T10:22:33Z` | Wait until the lock expiration timestamp or contact your Pure Storage administrator to disable SafeMode if retention policy allows. |
-    | `Error: Protection group 'pg_prod' not found` | Verify the protection group name with `pureprotection list --group` and ensure you have read permissions on the array. |
-    | `Error: Authentication failed — Invalid API token` | Re-authenticate with `pureprotection login` or verify your PUREPROTECTION_API_TOKEN environment variable is set correctly. |
 ---
 
 ## Phase 2: Veeam Integration
@@ -381,40 +360,12 @@ Remaining lock time: 23h 45m
 
 ### 3.3 Deletion Test (Controlled)
 
-```bash
-# Take a test snapshot with no-retention intent
-pureprotection snap --suffix safemode-test pg_prod
+!!! danger "Permanent deletion command removed"
+    **Eradicated Pure data can't be recovered from the array.** Don't do this to prepare for
+    an upgrade or free space. Check the exact item, its owner, legal holds, replicas and
+    SafeMode. Make sure there's a tested backup, and get approval. If you need space, contact
+    Pure Support before you delete anything.
 
-# Immediately attempt eradication
-pureprotection eradicate --name "pg_prod.safemode-test"
-# Expected: Denied — eradication delay not yet expired
-
-# After 24h+ delay, eradication would succeed
-# This confirms SafeMode is active and functioning
-echo "SafeMode verification: PASS — deletion denied as expected"
-```
-
-
-```text title="Expected output"
-Creating snapshot: pg_prod.safemode-test
-Snapshot created successfully
-  ID: 8c5e3f2a-91d4-4b7e-8f1c-2b9e7d4a6c3f
-  Size: 2.3 TB
-  Created: 2024-01-15T14:32:18Z
-
-Attempting eradication of pg_prod.safemode-test...
-Error: Eradication denied
-Reason: SafeMode retention period active (23h 47m remaining)
-Snapshot will be eligible for eradication at: 2024-01-16T14:30:00Z
-
-SafeMode verification: PASS — deletion denied as expected
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Snapshot 'pg_prod.safemode-test' not found` | Verify the protection group name matches exactly and the snapshot was created successfully with `pureprotection snap --list pg_prod`. |
-    | `Error: Eradication denied - insufficient permissions` | Ensure your user account has the `eradicate` role assigned in Pure1 or contact your storage administrator. |
 ---
 
 ## Phase 4: Restore Testing
@@ -493,7 +444,7 @@ HBA 2 rescanned (vmhba2: 256 devices)
     |---|---|
     | `Authentication failed for pureuser@flasharray01.corp.local` | Verify SSH credentials and that the FlashArray management IP is reachable with `ping flasharray01.corp.local`. |
     | `Snapshot pg_prod.86400.vol_vmdata01 not found` | Confirm the snapshot exists and the protection group name is correct by running `pureprotection list --snap pg_prod` without filters. |
-    | `Volume vol_vmdata01_restore already exists` | Either delete the existing restore volume with `purevol destroy vol_vmdata01_restore` or use a different target volume name. |
+    | `Volume vol_vmdata01_restore already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ### 4.4 RPO/RTO Summary
 
 | Scenario | RPO | RTO | Method |

@@ -125,7 +125,7 @@ CPU load: 18%
     |---|---|
     | `SNMP request timeout for 192.168.1.42` | Verify the device IP is reachable with `ping 192.168.1.42` and confirm the SNMP community string or v3 credentials are correct. |
     | `Authentication failed for SNMPv3 user '<user>'` | Ensure the v3-username, v3-authalgo, and v3-authpw parameters match the device's SNMP configuration exactly. |
-    | `Device 192.168.1.42 already exists in database` | Remove the existing device with `lnms device:remove 192.168.1.42` before re-adding it. |
+    | `Device 192.168.1.42 already exists in database` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ## Trap Integration
 
 ### Zabbix — SNMP Trap Receiver

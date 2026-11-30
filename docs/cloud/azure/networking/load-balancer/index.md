@@ -140,7 +140,7 @@ vm2-ip    10.0.1.5     /subscriptions/.../virtualNetworks/myVNet
     |---|---|
     | `(BadRequest) The virtual network resource id is invalid or does not exist.` | Verify the subscription ID and virtual network name in the `--vnet` parameter match your actual Azure resources. |
     | `(NotFound) The load balancer 'myLB' does not exist in resource group 'myRG'.` | Confirm the load balancer name and resource group are correct using `az network lb list --resource-group myRG`. |
-    | `(Conflict) The address 'vm1-ip' already exists in the backend pool.` | Use a unique name for each backend address or remove the existing address first with `az network lb address-pool address remove`. |
+    | `(Conflict) The address 'vm1-ip' already exists in the backend pool.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ## Health Probes
 
 ```bash

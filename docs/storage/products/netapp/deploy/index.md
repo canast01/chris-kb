@@ -178,7 +178,7 @@ network route create: Route created successfully.
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: command failed: Vserver "svm_nfs01" already exists.` | Delete the existing SVM with `vserver delete -vserver svm_nfs01` or use a different SVM name. |
+    | `Error: command failed: Vserver "svm_nfs01" already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: command failed: Port "e0d" does not exist on node "<node_name>".` | Verify the correct port name using `network port show -node <node_name>` and update the `-home-port` parameter. |
     | `Error: command failed: IP address 192.168.10.50 is already in use.` | Check for address conflicts with `network interface show -address 192.168.10.50` and assign an unused IP address. |
 **Create an iSCSI SVM:**
@@ -228,7 +228,7 @@ svm_iscsi01 iscsi_lif02 up/up    10.0.10.51/24      node2         e0e     true
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: command failed: Vserver "svm_iscsi01" already exists.` | Verify the SVM name is unique or delete the existing SVM with `vserver delete -vserver svm_iscsi01` before retrying. |
+    | `Error: command failed: Vserver "svm_iscsi01" already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: command failed: Port "e0e" does not exist on node "node1".` | Confirm the correct iSCSI port names with `network port show -node <node>` and update the `-home-port` parameter accordingly. |
     | `Error: command failed: Address 10.0.10.50 is already in use.` | Verify the IP address is not assigned to another interface using `network interface show -address 10.0.10.50` and choose an unused address. |
 ---
@@ -310,7 +310,7 @@ Created a LUN of size 400GB (429496729600B): path /vol/vol_lun_sql01/lun_sql01_d
     |---|---|
     | `Error: command failed: No space left on device` | Verify aggregate aggr1_node1 has sufficient free space with `storage aggregate show -aggregate aggr1_node1`. |
     | `Error: command failed: Vserver "svm_iscsi01" does not exist` | Create the SVM first using `vserver create -vserver svm_iscsi01 -rootvolume root_svm_iscsi01 -aggregate aggr1_node1`. |
-    | `Error: command failed: LUN path /vol/vol_lun_sql01/lun_sql01_data already exists` | Use a unique LUN name or delete the existing LUN with `lun delete -vserver svm_iscsi01 -path /vol/vol_lun_sql01/lun_sql01_data`. |
+    | `Error: command failed: LUN path /vol/vol_lun_sql01/lun_sql01_data already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 **Verify volumes:**
 
 ```bash
@@ -561,7 +561,7 @@ Info: Command is running in the background. Use the "cluster peer show" command 
     |---|---|
     | `Error: cluster peer create: command not found` | Ensure you are connected to the NetApp cluster CLI (ssh to cluster management IP) rather than running from a local shell. |
     | `Error: Failed to authenticate with peer cluster at 10.0.20.60` | Verify the peer cluster IP addresses are reachable and the passphrase matches exactly what was configured on the destination cluster. |
-    | `Error: Cluster peering already exists with peer address 10.0.20.60` | Check existing peer relationships with `cluster peer show` and remove the duplicate before retrying. |
+    | `Error: Cluster peering already exists with peer address 10.0.20.60` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 **Create a SnapMirror relationship:**
 
 ```bash
@@ -588,7 +588,7 @@ Status: Snapmirrored
     | Error | Fix |
     |---|---|
     | `Error: command failed: Relationship already exists.` | Verify the destination volume doesn't already have an existing SnapMirror relationship using `snapmirror show -destination-path svm_dr01:vol_nfs_dr01`. |
-    | `Error: command failed: Destination volume is not empty.` | Ensure the destination volume is initialized as an empty DP volume; if needed, destroy and recreate it with `volume destroy -vserver svm_dr01 -volume vol_nfs_dr01` then `volume create -vserver svm_dr01 -volume vol_nfs_dr01 -aggregate aggr_dr01 -size 1TB -type DP`. |
+    | `Error: command failed: Destination volume is not empty.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: command failed: Source path does not exist.` | Confirm the source volume exists and the SVM name is correct by running `volume show -vserver svm_nfs01`. |
 Monitor the initial baseline transfer:
 
@@ -672,7 +672,7 @@ Status: enabled
     | Error | Fix |
     |---|---|
     | `Error: destination snmp-traphost does not exist` | Create the SNMP trap destination first using `event notification destination create -name snmp-traphost -type snmp`. |
-    | `Error: filter-name important-events already exists` | Use a unique filter name or delete the existing rule with `event notification delete -filter-name important-events` before recreating it. |
+    | `Error: filter-name important-events already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 **Enable Active IQ integration (Call Home):**
 
 ```bash

@@ -301,7 +301,7 @@ prod-cluster  tanzu-system   running   3/3            8/8       v1.28.2      v0.
     |---|---|
     | `error: unable to connect to management cluster: connection refused` | Verify the management cluster kubeconfig is set correctly with `kubectl config current-context` and the cluster is accessible. |
     | `error: diagnostics collection timed out after 5m0s` | Increase the timeout with `--timeout=10m` flag or check if the management cluster is experiencing resource exhaustion with `kubectl top nodes`. |
-    | `error: cluster-dump directory already exists` | Remove the existing directory with `rm -rf /tmp/cluster-dump` before running the dump command again. |
+    | `error: cluster-dump directory already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ---
 
 ## Step 4 — Diagnose CSI driver and PVC issues

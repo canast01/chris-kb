@@ -275,7 +275,7 @@ The operation completed successfully.
     |---|---|
     | `Error Code: 0x7d13c401 - The specified LUN does not exist.` | Verify the LUN ID exists by running `uemcli -d <ip> -u admin /stor/config/lun show` and use a valid LUN ID. |
     | `Error Code: 0x7d13c402 - The specified host does not exist.` | Confirm the host ID is registered on the array by running `uemcli -d <ip> -u admin /stor/config/host show` before granting access. |
-    | `Error Code: 0x7d13c403 - Access control entry already exists for this LUN and host pair.` | Remove the existing ACL first using the ACL ID, or modify the existing entry instead of creating a duplicate. |
+    | `Error Code: 0x7d13c403 - Access control entry already exists for this LUN and host pair.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ### LUN Snapshots
 
 ![LUN Snapshots](../../../../../assets/unity-proc-lun-snapshots.svg)
@@ -333,7 +333,7 @@ Name: prod-lun-snap-copy-20240115
     |---|---|
     | `Error: Invalid resource ID <lun_id>` | Verify the LUN ID exists by running `uemcli -d <ip> -u admin /stor/lun show` and use the correct ID from the output. |
     | `Error: Authentication failed for user admin` | Ensure the Unity array IP is reachable, credentials are correct, and the admin user has snapshot management privileges assigned. |
-    | `Error: Snapshot <snap_id> is in use and cannot be deleted` | Detach or unexport the snapshot from all hosts before deletion, or use the `-force` flag if the array permits it. |
+    | `Error: Snapshot <snap_id> is in use and cannot be deleted` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ### Delete a LUN
 
 ![Delete a LUN](../../../../../assets/unity-proc-delete-a-lun.svg)

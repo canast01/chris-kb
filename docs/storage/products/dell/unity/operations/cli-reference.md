@@ -447,7 +447,7 @@ Pool "archive_pool" deleted successfully.
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Pool is not empty. Cannot delete pool with active LUNs or file systems.` | Migrate or delete all LUNs and file systems in the pool before attempting deletion. |
+    | `Error: Pool is not empty. Cannot delete pool with active LUNs or file systems.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Authentication failed for user 'admin' on <ip>.` | Verify the admin credentials and ensure the management IP is reachable with `ping <ip>`. |
 ### RAID Types
 
@@ -787,7 +787,7 @@ The operation completed successfully.
     |---|---|
     | `Error Code: 0x7d13d001 - The pool does not exist or is not accessible.` | Verify the pool ID exists and is in a healthy state using `uemcli -d <ip> /pool show`. |
     | `Error Code: 0x7d13d004 - The specified storage processor is not valid or offline.` | Confirm the SP ID (SPA or SPB) is online and accessible with `uemcli -d <ip> /sys/sp show`. |
-    | `Error Code: 0x7d13d010 - A NAS server with this name already exists.` | Choose a unique NAS server name or delete the existing server before recreating it. |
+    | `Error Code: 0x7d13d010 - A NAS server with this name already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ### File Systems
 
 ```bash
@@ -1036,7 +1036,7 @@ Status: Uninitialized
     | Error | Fix |
     |---|---|
     | `Error: Invalid host ID '<host_id>'` | Verify the host ID exists by running `uemcli -d <ip> -u admin /remote/host show` and use the correct ID from the output. |
-    | `Error: Host name '<hostname>' already exists` | Choose a unique hostname or delete the existing host before creating a new one with the same name. |
+    | `Error: Host name '<hostname>' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Authentication failed for user 'admin'` | Confirm the admin password is correct and the user account has sufficient privileges on the Unity array. |
 ### Host OS Types
 
@@ -1229,7 +1229,7 @@ Interface ID: if_1 has been deleted.
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: The specified interface already exists on this port.` | Verify the port is not already in use with `uemcli -d <ip> -u admin /net/if list` and delete the existing interface first if needed. |
+    | `Error: The specified interface already exists on this port.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Invalid IP address or netmask combination.` | Ensure the IP address and netmask are valid and on the same subnet as your management network. |
     | `Error: Authentication failed. Invalid credentials.` | Confirm the admin password is correct and the array is reachable at the specified IP address. |
 ### iSCSI Portals and Ethernet Ports

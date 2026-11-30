@@ -45,7 +45,7 @@ Retention Days:  30
     | Error | Fix |
     |---|---|
     | `Error: Backup name not found` | Verify the backup name exists by running `config backup list` and use the exact name from the output. |
-    | `Error: Insufficient space for backup (need 3 GB, have 1.2 GB available)` | Free up disk space or delete older backups with `config backup delete <backup_name>` before creating a new backup. |
+    | `Error: Insufficient space for backup (need 3 GB, have 1.2 GB available)` | **Don't delete snapshots or backups just to free space.** One might be your only recovery copy. Find out what's using the space and who owns it. Add space, or get approval for a safe cleanup. |
     | `Error: Restore operation failed - backup corrupted` | Verify backup integrity with `config backup validate <backup_name>` and restore from an earlier backup if the current one is damaged. |
 ```bash
 # Show SNMP configuration
@@ -278,7 +278,7 @@ Last Backup: 2024-02-21 03:45:22 UTC
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Storage unit 'backup-prod-01' already exists` | Choose a unique storage unit name or delete the existing unit first. |
+    | `Error: Storage unit 'backup-prod-01' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: User 'ddboost_user' not found or insufficient permissions` | Verify the ddboost user exists and has appropriate Data Domain credentials. |
     | `Error: Insufficient capacity to create storage unit` | Check available space on the Data Domain system and reduce the requested capacity. |
 ```bash
@@ -1030,7 +1030,7 @@ Share deleted successfully: /data/col1/mtree_analytics
     | Error | Fix |
     |---|---|
     | `Error: Share path does not exist` | Verify the MTree exists with `mtree show` and use the correct path `/data/col1/<mtree_name>`. |
-    | `Error: Share already exists` | Remove the existing share with `cifs share del` before attempting to add a share with the same path. |
+    | `Error: Share already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Cannot delete share - active client connections` | Disconnect all clients from the share or use `cifs share del -f` to force deletion. |
 ```bash
 # Restrict share access to specific AD groups

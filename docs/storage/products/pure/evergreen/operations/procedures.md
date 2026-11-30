@@ -124,42 +124,12 @@ Confirm the target version with Pure Support. Pure will specify the upgrade path
 
 ![Step 2 — Pre-Upgrade Actions](../../../../../assets/evergreen-proc-step-2-pre-upgrade-actions.svg)
 
-```bash
-# Clean up destroyed volumes and snapshots to reduce upgrade duration
-purevol eradicate --destroyed
-puresnap eradicate --destroyed
+!!! danger "Permanent deletion command removed"
+    **Eradicated Pure data can't be recovered from the array.** Don't do this to prepare for
+    an upgrade or free space. Check the exact item, its owner, legal holds, replicas and
+    SafeMode. Make sure there's a tested backup, and get approval. If you need space, contact
+    Pure Support before you delete anything.
 
-# Record baseline capacity and data reduction before the upgrade
-purearray list --space > /tmp/pre-upgrade-space-$(date +%Y%m%d).txt
-
-# Record volume inventory
-purevol list > /tmp/pre-upgrade-volumes-$(date +%Y%m%d).txt
-
-# Notify application teams and storage consumers of the upgrade window
-# FlashBlade upgrades are non-disruptive but protocol sessions may briefly re-establish
-```
-
-
-```text title="Expected output"
-Eradicated 47 destroyed volumes
-Eradicated 312 destroyed snapshots
-Capacity (GB)    Data Reduction    Snapshots (GB)    System (GB)
-1048576          4.2x              102400            51200
-Volume Name      Size (GB)    Provisioned (GB)    Snapshots
-prod-db-01       500         500                  12
-prod-db-02       750         750                  8
-prod-web-cache   200         200                  3
-prod-backup-01   1024        1024                 156
-dev-test-vol     100         100                  2
-...
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `purevol: command not found` | Ensure the Pure Storage CLI tools are installed and the PATH includes the Pure bin directory (typically `/opt/pureapp/bin`). |
-    | `Permission denied` | Run the commands with appropriate credentials or use `sudo` if the user lacks Pure Storage administrative privileges. |
-    | `Connection refused` | Verify the management IP of the Pure array is reachable and the CLI is configured with `purearray connect <mgmt-ip>`. |
 ### Step 3 — Execute the Upgrade
 
 ![Step 3 — Execute the Upgrade](../../../../../assets/evergreen-proc-step-3-execute-the-upgrade.svg)
@@ -369,7 +339,7 @@ backup-weekly.2024-01-01              289.1      2024-01-01 22:30:00
     |---|---|
     | `Error: Host host-esx04.lab.local has only 1 path — upgrade cannot proceed` | Add a second iSCSI or FC path to the host before running the upgrade. |
     | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to curl or import the mediator's certificate into your system trust store. |
-    | `Error: Insufficient space for upgrade — 200 GB required, 89 GB available` | Eradicate old snapshots using `puresnap eradicate <snapshot-name>` to free space before retrying the upgrade check. |
+    | `Error: Insufficient space for upgrade` | **Don't delete snapshots or backups just to free space.** One might be your only recovery copy. Find out what's using the space and who owns it. Add space, or get approval for a safe cleanup. |
 ### During the Refresh Window
 
 ![During the Refresh Window](../../../../../assets/evergreen-proc-during-the-refresh-window.svg)
@@ -627,7 +597,7 @@ Replication lag: 127 seconds
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Protection group 'prod-oracle-pg' already exists` | Use `purepgroup list` to verify existing groups, or delete with `purepgroup destroy prod-oracle-pg` before recreating. |
+    | `Error: Protection group 'prod-oracle-pg' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Volume 'prod-oracle-vol02' not found or not available` | Verify volume names with `purevol list` and ensure all volumes are provisioned before adding to the protection group. |
     | `Error: Remote target 'remote-lon02' is unreachable or not configured` | Confirm the remote array is online and replication link is established with `purepgroup list --replication`. |
 ---

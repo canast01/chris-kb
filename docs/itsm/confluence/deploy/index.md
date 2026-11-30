@@ -136,8 +136,8 @@ postgres=# \q
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `ERROR:  role "confluence" already exists` | Drop the existing role with `DROP ROLE confluence;` before recreating it, or skip user creation if the role already exists. |
-    | `ERROR:  database "confluence" already exists` | Drop the existing database with `DROP DATABASE confluence;` before recreating it, or connect to an existing database and verify its configuration. |
+    | `ERROR:  role "confluence" already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
+    | `ERROR:  database "confluence" already exists` | **Don't drop a database to clear this error.** It may be live. Check the server, database, app and owner. Use a new, empty database, or get the owner's approval and check there's a tested backup. |
     | `psql: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed` | Ensure PostgreSQL service is running with `sudo systemctl start postgresql` and the socket directory exists. |
 **Run the Confluence setup wizard:**
 

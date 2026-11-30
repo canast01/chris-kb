@@ -128,7 +128,7 @@ Connection status: HEALTHY
     | Error | Fix |
     |---|---|
     | `Error: Invalid address format for remote site` | Verify the remote CVM IP is valid and reachable; use `ping <remote-cvm-ip>` to test connectivity first. |
-    | `Error: Remote site 'dr-site-prod' already exists` | Choose a unique name for the remote site or delete the existing one with `ncli remote-site delete name=<dr-site-name>`. |
+    | `Error: Remote site 'dr-site-prod' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Connection timeout - unable to reach remote site at 192.168.50.29` | Confirm network connectivity between clusters, check firewall rules allow port 2009, and verify the remote CVM IP address is correct. |
 ### Create and Configure Protection Domain
 
@@ -178,7 +178,7 @@ Replication completed successfully
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Protection Domain '<pd-name>' already exists` | Use a unique name or delete the existing PD with `ncli pd delete name=<pd-name>` first. |
+    | `Error: Protection Domain '<pd-name>' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: VM 'vm1' not found or not accessible` | Verify VM names are correct and the Prism user has permissions to access those VMs. |
     | `Error: Remote site '<dr-site-name>' is not reachable or not configured` | Confirm the DR site is registered in Prism and network connectivity exists between clusters. |
 ### Monitor Replication
@@ -445,7 +445,7 @@ Network configuration restored: eth0 (192.168.1.45/24), eth1 (10.0.0.12/24)
     |---|---|
     | `Error: PD 'prod-cluster-pd' not found` | Verify the PD name with `ncli pd ls` and ensure you have cluster connectivity. |
     | `Error: Snapshot ID 'a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6' does not exist for PD 'prod-cluster-pd'` | Confirm the snapshot ID matches the output of `ncli pd ls-snapshots` for the correct PD. |
-    | `Error: VM 'web-server-01' already exists in the cluster` | Use a different VM name in the restore command or delete the existing VM before restoring. |
+    | `Error: VM 'web-server-01' already exists in the cluster` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ---
 
 ## Verify

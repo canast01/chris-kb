@@ -345,7 +345,7 @@ Updating key on host: esx04
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (InvalidKeyPair.Duplicate) when calling the CreateKeyPair operation: The key pair 'evs-cluster-key-new' already exists.` | Delete the existing key with `aws ec2 delete-key-pair --key-name evs-cluster-key-new` before creating a new one. |
+    | `An error occurred (InvalidKeyPair.Duplicate) when calling the CreateKeyPair operation: The key pair 'evs-cluster-key-new' already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `An error occurred (InvalidParameterValue) when calling the ListEnvironmentHosts operation: Invalid environment ID: $ENV_ID` | Set the ENV_ID variable with `export ENV_ID=<your-environment-id>` before running the loop. |
     | `An error occurred (InvalidKeyPair.NotFound) when calling the DeleteKeyPair operation: The key pair 'evs-cluster-key' does not exist.` | Verify the old key name exists with `aws ec2 describe-key-pairs` before attempting deletion. |
 ## See also

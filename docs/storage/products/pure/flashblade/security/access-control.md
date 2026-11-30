@@ -366,7 +366,7 @@ TEMP-WORKSPACE        temp-storage            SMB       /temp-storage
     |---|---|
     | `Error: Filesystem 'prod-analytics-share' not found` | Verify the filesystem name exists with `purefb filesystem list` and correct any typos. |
     | `Error: SMB is not enabled on filesystem 'prod-analytics-share'` | Ensure the filesystem update command completes successfully before attempting to create the SMB share. |
-    | `Error: SMB share 'PROD-ANALYTICS' already exists` | Use a different share name or delete the existing share with `purefb smb-share delete --name PROD-ANALYTICS` first. |
+    | `Error: SMB share 'PROD-ANALYTICS' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ### Share-Level Access Control
 
 SMB share-level permissions are configured in the Windows environment using the share's security descriptor. From a Windows host with appropriate AD credentials:

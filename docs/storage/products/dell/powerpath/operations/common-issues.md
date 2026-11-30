@@ -402,7 +402,7 @@ Saved PowerPath configuration to /etc/powerpath/powerpath.conf
     | Error | Fix |
     |---|---|
     | `powermt: command not found` | Verify PowerPath is installed with `rpm -qa | grep EMCpower` and add `/opt/emc/powerpath/bin` to PATH if needed. |
-    | `Error: Cannot set policy — devices in use` | Stop I/O to affected devices or use `powermt set policy=CLAROpt class=all -force` to override (use with caution in production). |
+    | `Error: Cannot set policy — devices in use` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Configuration not saved — permission denied` | Run `powermt save` with root privileges using `sudo` or switch to root user. |
 **Impact of wrong policy:** `RoundRobin` sends I/O over all paths regardless of ALUA state. On active/passive arrays, this causes I/O to be sent over non-optimised paths (the standby storage processor), which the array then re-routes internally — causing latency and additional array-side CPU overhead.
 

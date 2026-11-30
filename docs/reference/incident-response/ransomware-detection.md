@@ -180,7 +180,7 @@ Volume restore-vol-prod-01 created successfully from pgrouplist-prod-01.2024-01-
     |---|---|
     | `Error: Protection group '<pgroup>' not found` | Verify the protection group name with `pureprotectiongroup list` and ensure it exists on the array. |
     | `Error: Snapshot '<snapshot>' does not exist in protection group` | Confirm the snapshot name is correct and hasn't been purged by checking the full snapshot list output above. |
-    | `Error: Volume '<restore-vol-name>' already exists` | Remove the `--overwrite` flag if you want to preserve the existing volume, or delete it first with `purevol destroy <restore-vol-name>`. |
+    | `Error: Volume '<restore-vol-name>' already exists` | **Don't delete or overwrite a volume during an incident.** It may be evidence or a recovery copy. Involve your security team, and restore to a new volume with a different name. |
 ### Option B — Veeam Restore from Hardened Repository
 
 1. Veeam Console → Home → Backups → Disk

@@ -50,7 +50,7 @@ size-garbage: 0
     | Error | Fix |
     |---|---|
     | `fatal: unable to access 'https://github.com/org/repo.git/': Could not resolve host: github.com` | Verify network connectivity and DNS resolution; check firewall rules if behind a proxy. |
-    | `fatal: destination path '/backup/repo.git' already exists and is not an empty directory` | Remove the existing directory with `rm -rf /backup/repo.git` before re-cloning, or use `git remote update` if updating an existing mirror. |
+    | `fatal: destination path '/backup/repo.git' already exists and is not an empty directory` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `error: Could not read object database` | Run `git fsck --full --strict` to identify corrupted objects and restore from a known-good backup if necessary. |
 ```bash
 # Create a full backup (stops writes briefly for consistency)
@@ -196,7 +196,7 @@ Backup verification successful
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `fatal: destination path '/opt/github-backup-utils' already exists and is not an empty directory` | Remove the existing directory with `rm -rf /opt/github-backup-utils` before cloning. |
+    | `fatal: destination path '/opt/github-backup-utils' already exists and is not an empty directory` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: GHE_HOSTNAME not set or unreachable` | Verify the hostname is correct in `/etc/github-backup/backup.config` and that the GitHub Enterprise instance is accessible from this host. |
     | `Error: Insufficient disk space. Required: 500GB, Available: 250GB` | Increase available disk space on `/backup/ghes` or adjust `GHE_EXTRA_USER_DISK_REQUIRED_PERCENTAGE` to a lower value. |
 ```bash

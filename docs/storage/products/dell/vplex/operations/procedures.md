@@ -176,7 +176,7 @@ Consistency group is now available on cluster-1
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Consistency group 'prod-cg-01' already exists` | Use a unique name or delete the existing consistency group with `consistency-group delete --name prod-cg-01` first. |
+    | `Error: Consistency group 'prod-cg-01' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Cluster 'cluster-1' not found or is offline` | Verify the cluster name with `cluster list` and ensure both cluster nodes are online and communicating. |
 ### Add Volumes to a CG
 
@@ -201,7 +201,7 @@ Consistency group updated. Current member count: 8
     | Error | Fix |
     |---|---|
     | `Error: Consistency group '/clusters/cluster-1/consistency-groups/<cg_name>' not found` | Verify the consistency group name exists using `consistency-group list` and confirm the full path is correct. |
-    | `Error: Virtual volume '/clusters/cluster-1/virtual-volumes/<vol_name>' is already a member of another consistency group` | Remove the virtual volume from its current consistency group first using `consistency-group remove-virtual-volume` before adding it to a new one. |
+    | `Error: Virtual volume '/clusters/cluster-1/virtual-volumes/<vol_name>' is already a member of another consistency group` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ### Remove a Volume from a CG
 
 ![Remove a Volume from a CG](../../../../../assets/vplex-proc-remove-a-volume-from-a-cg.svg)
@@ -602,7 +602,7 @@ Capacity: 500.00 GB
     | Error | Fix |
     |---|---|
     | `Error: Storage volume sv-prod-lun-01 is already claimed` | Verify the storage volume is unclaimed using `storage-volume list` and unclaim it if necessary with `storage-volume unclaim-storage-volumes`. |
-    | `Error: Extent extent-prod-01 already exists` | Use a unique extent name or delete the existing extent with `extent delete --name extent-prod-01` before recreating. |
+    | `Error: Extent extent-prod-01 already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Device path /clusters/cluster-1/devices/device-prod-01 not found` | Ensure the device was created successfully in the previous step and verify the exact device name matches the path. |
 After creation, expose the virtual volume to hosts by adding it to a storage view: `storage-view add-virtual-volumes --storage-view /clusters/cluster-1/exports/storage-views/<sv-name> --virtual-volumes /clusters/cluster-1/virtual-volumes/<vv-name>`.
 

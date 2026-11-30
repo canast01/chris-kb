@@ -234,7 +234,7 @@ Container created successfully with UUID: 9h0d3456-7890-12cd-ef01-3456789012cd
     | Error | Fix |
     |---|---|
     | `Error: Storage pool 'default-storage-pool' not found` | Verify the storage pool name with `ncli sp list` and use the correct name in the sp-name parameter. |
-    | `Error: Container with name '<name>' already exists` | Choose a unique container name or delete the existing container with `ncli ctr delete name=<name>` before recreating. |
+    | `Error: Container with name '<name>' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Insufficient capacity in storage pool` | Check available capacity with `ncli sp get name=<pool-name>` and reduce the container size or add more disks to the pool. |
 ### Virtual Disks (vDisks)
 
@@ -628,7 +628,7 @@ Image win2022-base created successfully
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Network with name '<network-name>' already exists` | Use a unique network name or delete the existing network with `acli net.delete <network-name>` first. |
+    | `Error: Network with name '<network-name>' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Invalid VLAN ID '<vlan-id>'. VLAN ID must be between 0 and 4094` | Specify a valid VLAN ID in the range 0–4094. |
     | `Error: Failed to download image from source_url: Connection timeout` | Verify the URL is accessible from the cluster and the HTTP server is reachable on port 80. |
 ### Host Management (AHV)

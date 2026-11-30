@@ -124,7 +124,7 @@ aws iam create-role \
     |---|---|
     | `An error occurred (NoSuchEntity) when calling the CreateRole operation: The trust.json file does not exist` | Ensure the trust.json file exists in the current directory with valid assume-role-policy-document JSON. |
     | `An error occurred (InvalidInput) when calling the CreateRole operation: Invalid ARN specified in the request` | Replace `<account>` with your actual AWS account ID (12-digit number). |
-    | `An error occurred (EntityAlreadyExists) when calling the CreatePolicy operation: Policy DeveloperBoundary already exists` | Use a unique policy name or delete the existing policy with `aws iam delete-policy --policy-arn arn:aws:iam::ACCOUNT:policy/DeveloperBoundary` first. |
+    | `An error occurred (EntityAlreadyExists) when calling the CreatePolicy operation: Policy DeveloperBoundary already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ```bash
 # Test whether a role can perform specific actions
 aws iam simulate-principal-policy \

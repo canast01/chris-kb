@@ -575,7 +575,7 @@ svm_prod:vol_prod_db01 svm_dr:vol_dr_db01 snapmirrored 00:12:15
     |---|---|
     | `Error: command failed: Snapmirror relationship does not exist.` | Verify the relationship was actually reversed during failover by running `snapmirror show` before attempting to break it. |
     | `Error: command failed: Destination volume is not in a SnapMirror relationship.` | Ensure the resync command uses the correct destination path format (svm_name:volume_name) and that the volume exists on the DR cluster. |
-    | `Error: command failed: A SnapMirror relationship with the same source and destination already exists.` | Delete the conflicting relationship first with `snapmirror delete -destination-path svm_dr:vol_dr_app01` before recreating it. |
+    | `Error: command failed: A SnapMirror relationship with the same source and destination already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ---
 
 ## Rollback

@@ -183,7 +183,7 @@ aws rds modify-db-instance \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (DBParameterGroupAlreadyExists) when calling the CreateDBParameterGroup operation: DB parameter group prod-mysql-tls already exists` | Delete the existing parameter group with `aws rds delete-db-parameter-group --db-parameter-group-name prod-mysql-tls` or use a unique name. |
+    | `An error occurred (DBParameterGroupAlreadyExists) when calling the CreateDBParameterGroup operation: DB parameter group prod-mysql-tls already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `An error occurred (InvalidDBInstanceState) when calling the ModifyDBInstance operation: DB instance prod-mysql is not in a valid state.` | Wait for the instance to reach "available" status with `aws rds describe-db-instances --db-instance-identifier prod-mysql` before applying changes. |
     | `An error occurred (InvalidParameterValue) when calling the ModifyDBParameterGroup operation: The parameter require_secure_transport cannot be modified for this DB engine version.` | Verify the parameter is supported in your MySQL version; use `aws rds describe-db-parameters --db-parameter-group-name prod-mysql-tls` to confirm availability. |
 ```bash

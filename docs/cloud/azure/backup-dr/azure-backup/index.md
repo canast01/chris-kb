@@ -163,7 +163,7 @@ MonthlyBackup-1year-retention  AzureIaasVM             VM
     |---|---|
     | `ResourceNotFound: The resource 'Microsoft.RecoveryServices/vaults/<vault-name>' does not exist` | Verify the vault name and resource group name are correct using `az backup vault list --resource-group <rg>`. |
     | `InvalidPolicyDefinition: Policy file is invalid or malformed` | Ensure the policy.json file is valid JSON and contains required fields like `schedulePolicy` and `retentionPolicy` by validating against Azure backup policy schema. |
-    | `PolicyAlreadyExists: A policy with name '<policy-name>' already exists in this vault` | Use a unique policy name or delete the existing policy first with `az backup policy delete --resource-group <rg> --vault-name <vault-name> --name <policy-name>`. |
+    | `PolicyAlreadyExists: A policy with name '<policy-name>' already exists in this vault` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ---
 
 ## Enabling Protection on VMs

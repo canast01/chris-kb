@@ -245,7 +245,7 @@ Estimated total reclaim: 6.8 TB
     | Error | Fix |
     |---|---|
     | `Error: MTree /data/col1/prod_backup_mtree is still mounted` | Unmount the MTree with `nfs unmount /data/col1/prod_backup_mtree` before deletion. |
-    | `Error: NFS export /data/col1/prod_backup_mtree in use by 3 clients` | Disconnect all client connections or force-unmount with `nfs del export /data/col1/prod_backup_mtree -force`. |
+    | `Error: NFS export /data/col1/prod_backup_mtree in use by 3 clients` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: filesys clean already in progress (Job ID: 847291)` | Wait for the current cleaning job to complete or cancel it with `filesys clean stop 847291` before starting a new one. |
 ### MTree Health Summary
 
@@ -537,7 +537,7 @@ NFS Exports:
     | Error | Fix |
     |---|---|
     | `Error: MTree /data/col1/<mtree> does not exist` | Verify the MTree name with `mtree show` and replace `<mtree>` with the actual MTree identifier. |
-    | `Error: NFS export already exists for /data/col1/<mtree>` | Remove the existing export with `nfs delete /data/col1/<mtree>` before re-adding it with different options. |
+    | `Error: NFS export already exists for /data/col1/<mtree>` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Invalid client IP/subnet format` | Ensure the client IP is in dotted-decimal notation (e.g., 192.168.10.50) and subnet uses CIDR notation (e.g., 10.20.0.0/24). |
 Test the mount from the client:
 ```bash
@@ -591,7 +591,7 @@ media_vault                    Media library access       enabled   /data/col1/m
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Share '<share-name>' already exists` | Use a unique share name or delete the existing share with `cifs share delete <share-name>` first. |
+    | `Error: Share '<share-name>' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Path '/data/col1/<mtree>' does not exist or is invalid` | Verify the MTree exists with `mtree show` and confirm the path is correct. |
     | `Error: CIFS service is not running` | Start the CIFS service with `cifs service start` before creating shares. |
 Test access from a Windows client by mapping a drive to `\\<dd-hostname>\<share-name>` using an account with access. Confirm read/write as expected by the share permissions.

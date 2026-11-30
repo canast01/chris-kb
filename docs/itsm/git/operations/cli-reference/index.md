@@ -281,9 +281,9 @@ To github.com:company/repo.git
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `error: tag 'v2.0.0' already exists` | Use `git tag -d v2.0.0` to delete the local tag first, or choose a different tag name. |
+    | `error: tag 'v2.0.0' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `error: pathspec 'v1.5.0' did not match any files` | Verify the tag exists with `git tag` and check the exact spelling. |
-    | `[rejected] v2.0.0 -> v2.0.0 (already exists)` | Delete the remote tag with `git push origin --delete v2.0.0` before pushing a new one with the same name. |
+    | `[rejected] v2.0.0 -> v2.0.0 (already exists)` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ```bash
 # Unstage a file (keep the changes in working directory)
 git restore --staged <file>

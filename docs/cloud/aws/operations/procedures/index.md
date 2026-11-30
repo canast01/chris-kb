@@ -606,7 +606,7 @@ PING 10.1.5.42 (10.1.5.42) 56(84) bytes of data.
     |---|---|
     | `An error occurred (InvalidVpcID.NotFound) when calling the CreateVpcPeeringConnection operation: The vpc ID 'vpc-0requester' does not exist` | Verify both VPC IDs exist in the requester account and use correct region context. |
     | `An error occurred (InvalidParameterValue) when calling the AcceptVpcPeeringConnection operation: The vpc peering connection 'pcx-0abc1234' does not exist` | Ensure the peering connection ID from Step 1 output is copied exactly and the accepter account has permissions to accept it. |
-    | `An error occurred (RouteAlreadyExists) when calling the CreateRoute operation: The route identified by destination CIDR 10.1.0.0/16 already exists in route table rtb-0requester` | Delete the existing route first with `aws ec2 delete-route` or use a different destination CIDR block. |
+    | `An error occurred (RouteAlreadyExists) when calling the CreateRoute operation: The route identified by destination CIDR 10.1.0.0/16 already exists in route table rtb-0requester` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 > Note: VPC peering does not support transitive routing. If VPC-A peers with VPC-B and VPC-B peers with VPC-C, VPC-A cannot reach VPC-C through VPC-B. Use AWS Transit Gateway for hub-and-spoke topologies.
 
 ---
@@ -723,7 +723,7 @@ AttachmentCount    PolicyName                      PolicyType
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (EntityAlreadyExists) when calling the CreateRole operation: Role with name MyAppRole already exists` | Delete the existing role with `aws iam delete-role --role-name MyAppRole` first, or use a different role name. |
+    | `An error occurred (EntityAlreadyExists) when calling the CreateRole operation: Role with name MyAppRole already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `An error occurred (NoSuchEntity) when calling the AssociateIamInstanceProfile operation: The instance profile with name MyAppProfile cannot be found` | Ensure the instance profile was created successfully and the name matches exactly; wait a few seconds for eventual consistency. |
     | `An error occurred (InvalidParameterValue) when calling the AssociateIamInstanceProfile operation: The specified instance does not exist` | Verify the instance ID is correct and the instance is in a running or stopped state (not terminated). |
 For Lambda, change the trust principal to `"Service": "lambda.amazonaws.com"` and skip the instance profile steps.

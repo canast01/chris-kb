@@ -575,7 +575,7 @@ PING nfs_lif_01 (192.168.1.100) from 192.168.1.100: 56 data bytes
     |---|---|
     | `Error: "cluster-01" is not a valid home node for this cluster` | Verify the node name matches output from `cluster show` and that the node is healthy. |
     | `Error: Port "e0d" does not exist on node "cluster-02"` | Confirm the port exists using `network port show -node <node>` before assigning it to a LIF. |
-    | `Error: Address 192.168.1.100 is already in use by interface nfs_lif_01` | Assign a unique IP address or delete the existing LIF first with `network interface delete`. |
+    | `Error: Address 192.168.1.100 is already in use by interface nfs_lif_01` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ---
 
 ## NFS
@@ -944,7 +944,7 @@ user    DOMAIN\achen      100GB        80GB              -             -
     | Error | Fix |
     |---|---|
     | `Error: command failed: Quotas are not enabled on volume "vol_data"` | Run `volume quota on -vserver <svm> -volume <vol>` before creating rules. |
-    | `Error: command failed: Quota policy rule already exists` | Delete the existing rule with `volume quota policy rule delete` before recreating it with different parameters. |
+    | `Error: command failed: Quota policy rule already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: command failed: Cannot disable quotas while resize is in progress` | Wait for the resize operation to complete by checking `volume quota resize` status before attempting to disable quotas. |
 ---
 
@@ -1027,7 +1027,7 @@ Latency: 4.2ms
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: command failed: policy group "prod-limit" already exists` | Delete the existing policy group first with `qos policy-group delete -policy-group prod-limit` or use a different name. |
+    | `Error: command failed: policy group "prod-limit" already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: QoS policy group "prod-limit" is in use and cannot be deleted` | Remove the policy group from all volumes using `volume modify -vserver <svm> -volume <vol> -qos-policy-group none` before deletion. |
     | `Error: Invalid value specified for "-max-throughput": value must be between 100 and 999999` | Ensure throughput values are numeric and within the valid range (e.g., use `5000IOPS` not `5000 IOPS`). |
 ---
@@ -1111,7 +1111,7 @@ cluster1::> vserver audit show -vserver svm-prod
     | Error | Fix |
     |---|---|
     | `Error: entry already exists` | Verify the user does not already exist with `security login show -vserver <svm>` before creation. |
-    | `Error: Cannot generate certificate: Certificate already exists for this vserver` | Delete the existing certificate with `security certificate delete -vserver <svm>` before generating a new one. |
+    | `Error: Cannot generate certificate: Certificate already exists for this vserver` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: Vserver "<svm>" does not exist` | Confirm the SVM name is correct and exists by running `vserver show`. |
 ---
 

@@ -64,7 +64,7 @@ Before diving into specific issues, run the following sequence to establish the 
 | ActiveCluster mediator unreachable during upgrade | Network change or mediator misconfiguration; mediator IP changed | Verify mediator connectivity: `curl -sk https://<mediator-ip>/mediator/version`; update mediator IP in pod configuration if it has changed |
 | Replication pod not replicating after upgrade | Network interruption during upgrade; pod paused or lag too high | Run `purepod list` to identify pod status; resume a paused pod: `purepod resume --name <pod_name>`; allow time for the pod to re-sync — lag reduces as replication catches up |
 | Pure1 phonehome offline | Proxy change, firewall rule update, or network reconfiguration | Confirm outbound HTTPS port 443 to `*.purestorage.com` from the management interface; check proxy settings in the array GUI under System > Support |
-| Capacity alert at upgrade time | Snapshot growth or volume provisioning without corresponding cleanup | Review snapshot space with `puresnap list --space`; eradicate old destroyed snapshots: `purevol eradicate --destroyed`; review and clean protection group snapshots before the upgrade |
+| Capacity alert at upgrade time | Snapshots or volumes may be using more space than expected | Find out what's using the space, who owns it, and when it expires. **Don't eradicate anything to prepare for an upgrade.** Contact Pure Support about adding space or a safe cleanup |
 | Purity software version outside supported range | Upgrade deferred too long; now outside N-2 support window | Contact Pure account team and support to plan an expedited upgrade path; some version gaps require intermediate upgrades — do not attempt to skip without guidance |
 | Data reduction ratio below contracted guarantee | Workload mix changed; incompressible data (video, encrypted files) now dominant | Run `purearray list --space` to confirm the current effective data reduction ratio; contact Pure account team — if the ratio is below the contracted guarantee, Pure should provide additional capacity at no charge |
 | Volume not visible to host after provisioning | Host group membership not configured; HBA not logged in; fabric zoning missing | Confirm the volume is connected to the correct host group: `purevol list --connection`; verify the host IQN or WWPN is registered in Purity: `purehost list`; check SAN fabric zoning |
@@ -139,7 +139,7 @@ esx-host-03   fc.0    ct0.fc0 2    active
 | Drive rebuild in progress | Wait for the rebuild to complete before starting the upgrade window — `puredrive list` shows progress |
 | Single-path host detected | Add a second path to the host before proceeding — do not upgrade with single-path hosts |
 | Pod not online | Investigate and resolve pod health before upgrade — a degraded pod during upgrade may result in an extended outage |
-| Snapshot count very high | Eradicate old destroyed snapshots to reduce upgrade duration: `puresnap eradicate --destroyed` |
+| Snapshot count very high | **Don't eradicate snapshots to shorten an upgrade.** You may need one to recover. Check each one's owner and expiry, and ask Pure Support whether it affects the upgrade |
 
 ### Path Recovery After Controller Upgrade
 
@@ -292,47 +292,12 @@ archive-vol-deprecated        1.9T          0.4T       yes
     | `Error: Array not reachable at <hostname>` | Confirm the array hostname/IP is correct and network connectivity exists with `ping` or `nslookup`. |
 ### Freeing Capacity Before a True Forward Review
 
-```bash
-# Eradicate destroyed volumes that are past the eradication timer
-purevol eradicate --destroyed
+!!! danger "Permanent deletion command removed"
+    **Eradicated Pure data can't be recovered from the array.** Don't do this to prepare for
+    an upgrade or free space. Check the exact item, its owner, legal holds, replicas and
+    SafeMode. Make sure there's a tested backup, and get approval. If you need space, contact
+    Pure Support before you delete anything.
 
-# Eradicate old destroyed snapshots
-puresnap eradicate --destroyed
-
-# Review and trim snapshot retention on protection groups that have excessive history
-purepgroup list --schedule
-# Use the GUI or CLI to reduce the retention period for non-critical protection groups
-```
-
-
-```text title="Expected output"
-Eradicating destroyed volumes...
-Volume 'vol-prod-db-01.destroyed' (3.2 TB) eradicated successfully
-Volume 'vol-backup-archive.destroyed' (8.7 TB) eradicated successfully
-Volume 'vol-test-ephemeral.destroyed' (1.1 TB) eradicated successfully
-3 destroyed volumes eradicated. Recovered 13.0 TB of capacity.
-
-Eradicating destroyed snapshots...
-Snapshot 'snap-hourly.2024-01-15T08:00Z.destroyed' eradicated successfully
-Snapshot 'snap-hourly.2024-01-15T09:00Z.destroyed' eradicated successfully
-Snapshot 'snap-daily.2024-01-10.destroyed' eradicated successfully
-47 destroyed snapshots eradicated. Recovered 2.3 TB of capacity.
-
-Name                          Snapshots  Interval  Keep  Enabled
-pg-database-prod              1847       hourly    168   true
-pg-database-prod              892        daily     30    true
-pg-database-prod              156        weekly    12    true
-pg-fileserver-nightly         2341       hourly    72    true
-pg-fileserver-nightly         445        daily     90    true
-pg-archive-compliance         3156       daily     2555  true
-...
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: No destroyed volumes found to eradicate` | Verify that volumes have been destroyed and are within the eradication timer window; check `purevol list --destroyed` to confirm candidates exist. |
-    | `Error: Insufficient permissions to eradicate snapshots` | Ensure your Pure Storage API token or user account has the `eradicate` privilege assigned in the Pure1 management console. |
 ### Confirming the Data Reduction Guarantee
 
 ```bash

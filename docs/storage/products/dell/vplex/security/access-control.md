@@ -168,7 +168,7 @@ View State           Active
     |---|---|
     | `Error: Initiator port 10:00:00:00:c9:ab:cd:ef not found` | Verify the WWN is correctly obtained from the host and registered before adding it to the storage view. |
     | `Error: Virtual volume /virtual-volumes/vv_oracle_prod_01 does not exist` | Confirm the virtual volume names exist in VPLEX using `vplexcli -q -e "ls /virtual-volumes"` before adding them to the view. |
-    | `Error: Port /clusters/cluster-1/exports/ports/A0-FC00 is already in use by another storage view` | Use different front-end ports or remove the port from the conflicting storage view first. |
+    | `Error: Port /clusters/cluster-1/exports/ports/A0-FC00 is already in use by another storage view` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ### Storage View Design Principles
 
 | Principle | Detail |

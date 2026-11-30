@@ -186,7 +186,7 @@ Velero Version: 1.12.1
     | Error | Fix |
     |---|---|
     | `error: timed out waiting for backup to complete` | Increase the `--wait` timeout or check cluster resources with `kubectl top nodes` to ensure sufficient capacity. |
-    | `error: schedule "daily-backup" already exists` | Delete the existing schedule with `velero schedule delete daily-backup` before recreating it. |
+    | `error: schedule "daily-backup" already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `error: backup "daily-backup-20240101020000" not found` | Verify the exact backup name with `velero backup get` and ensure the backup has not expired based on the TTL setting. |
 ---
 

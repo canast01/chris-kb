@@ -273,7 +273,7 @@ aws lambda update-alias \
     |---|---|
     | `An error occurred (ResourceNotFoundException) when calling the PublishVersion operation: The resource you requested does not exist.` | Verify the function name matches exactly and the function exists in the current AWS region. |
     | `An error occurred (InvalidParameterValueException) when calling the UpdateAlias operation: The function version 8 does not exist.` | Publish version 8 first using `aws lambda publish-version --function-name <name>` before updating the alias to point to it. |
-    | `An error occurred (ResourceConflictException) when calling the CreateAlias operation: Cannot create Alias for this function. The Alias prod already exists.` | Use `update-alias` instead of `create-alias` if the alias already exists, or delete it first with `aws lambda delete-alias`. |
+    | `An error occurred (ResourceConflictException) when calling the CreateAlias operation: Cannot create Alias for this function. The Alias prod already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 ## Concurrency
 
 ```bash
@@ -354,7 +354,7 @@ aws lambda get-function-url-config --function-name <name>
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `An error occurred (ResourceConflictException) when calling the CreateFunctionUrlConfig operation: The resource already exists.` | Delete the existing URL config with `aws lambda delete-function-url-config --function-name <name>` before creating a new one. |
+    | `An error occurred (ResourceConflictException) when calling the CreateFunctionUrlConfig operation: The resource already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `An error occurred (ResourceNotFoundException) when calling the GetFunctionUrlConfig operation: The resource you requested does not exist.` | Verify the function name is correct and a URL config has been created for this function. |
     | `An error occurred (InvalidParameterValueException) when calling the CreateFunctionUrlConfig operation: Invalid auth type specified.` | Use only `NONE` or `AWS_IAM` as the `--auth-type` value. |
 ## Logs

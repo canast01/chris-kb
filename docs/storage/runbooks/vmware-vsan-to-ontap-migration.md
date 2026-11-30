@@ -160,7 +160,7 @@ admin@ontap-mgmt-01>
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: command failed: vserver "svm_vmware" already exists.` | Use `vserver delete -vserver svm_vmware` to remove the existing SVM first, or choose a different SVM name. |
+    | `Error: command failed: vserver "svm_vmware" already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Error: command failed: Aggregate "aggr1_node01" does not exist.` | Run `storage aggregate show` to list available aggregates and correct the aggregate names in the vserver modify command. |
     | `Error: command failed: Port "e0c" does not exist on node "node01".` | Run `network port show -node <node01>` to verify the correct port names (typically e0a, e0b, e0c, or e0d). |
 ### 1.2 Create NFS Export Policy

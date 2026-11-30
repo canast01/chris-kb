@@ -53,8 +53,8 @@ C: "isi status clean?" {shape: rectangle}
 D: "Resolve faults first" {shape: rectangle}
 E: "Pause SyncIQ policies" {shape: rectangle}
 F: "Check capacity headroom\n< 80% in isi storagepool" {shape: rectangle}
-G: "Node SmartFail?" {shape: rectangle}
-H: "isi devices node smartfail LNN\nMonitor Restripe job" {shape: rectangle}
+G: "Need node maintenance?" {shape: rectangle}
+H: "Contact Dell Support\nDon't SmartFail a node just to service it" {shape: rectangle}
 I: "Perform change per runbook" {shape: rectangle}
 J: "isi status — all nodes ONLINE?" {shape: rectangle}
 K: "K" {shape: rectangle}
@@ -77,13 +77,13 @@ J -> L
 L -> M
 ```
 
-Steps for planned maintenance on a PowerScale cluster — node SmartFail, OneFS upgrade, or network reconfiguration.
+Steps for planned maintenance on a PowerScale cluster, such as a OneFS upgrade or network change. **SmartFail isn't a routine maintenance step.**
 
 1. Notify NFS and SMB client teams; confirm the maintenance window and coordinate any application quiesce if node-level work is planned
 2. Confirm `isi status` is clean — no SMARTFAIL, no DOWN nodes, no unresolved drive faults before starting
 3. Pause all SyncIQ scheduled policies to prevent replication from running during the change: `isi sync policies modify <name> --enabled false` for each active policy
 4. If adding or removing a node, confirm the cluster has sufficient capacity headroom in `isi storagepool list` to absorb the restripe without crossing 80% used
-5. To SmartFail a node for planned maintenance: `isi devices node smartfail <node-lnn>` — monitor Restripe job progress in `isi job list` until complete before physically servicing the node
+5. **Don't SmartFail a node just to service it.** SmartFail moves its data so that it can be removed from the cluster, and can put the cluster at risk. Use Dell's maintenance steps for your exact model and OneFS version, and contact Dell Support first
 6. Perform the change per the approved runbook
 7. After the change, run `isi status` to confirm all nodes are back ONLINE and drive health is clean
 8. Re-enable SyncIQ policies: `isi sync policies modify <name> --enabled true`; trigger a manual run with `isi sync policies run <name>` and confirm SUCCESS before closing the window
@@ -817,7 +817,7 @@ job-2024-01-13-054018                 DR-Policy   failed     87%       4.4 TB / 
     |---|---|
     | `Error: Invalid target host '192.168.100.45' - host unreachable` | Verify network connectivity to the remote cluster IP and ensure the firewall rules permit SyncIQ traffic on port 8080. |
     | `Error: Source path '/ifs/data' does not exist` | Confirm the source path exists on the local cluster using `isi ls /ifs/data` before creating the policy. |
-    | `Error: Policy 'DR-Policy' already exists` | Use a unique policy name or delete the existing policy with `isi sync policies delete DR-Policy` before recreating it. |
+    | `Error: Policy 'DR-Policy' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
 Confirm the job completes with status SUCCESS. Check `isi sync reports list --policy=DR-Policy` for transfer statistics and any errors from previous runs.
 
 ### SyncIQ — Failover and Failback
