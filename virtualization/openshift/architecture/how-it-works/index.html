@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Control plane components, etcd quorum, API server request flow, scheduler decisions, and how the operator pattern manages cluster resources.">
+        <meta name="description" content="How the OpenShift control plane, etcd, Operators, node updates and network fit together.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "OpenShift — How It Works", "url": "https://chrisanastasiadis.com/virtualization/openshift/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Control plane components, etcd quorum, API server request flow, scheduler decisions, and how the operator pattern manages cluster resources.", "dateModified": "2026-07-13", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "OpenShift — How It Works", "url": "https://chrisanastasiadis.com/virtualization/openshift/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How the OpenShift control plane, etcd, Operators, node updates and network fit together.", "dateModified": "2026-11-30", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="OpenShift — How It Works - Chris KB" />
-<meta property="og:description" content="Control plane components, etcd quorum, API server request flow, scheduler decisions, and how the operator pattern manages cluster resources." />
+<meta property="og:description" content="How the OpenShift control plane, etcd, Operators, node updates and network fit together." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/openshift/architecture/how-it-works/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/openshift/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="OpenShift — How It Works - Chris KB" />
-<meta property="twitter:description" content="Control plane components, etcd quorum, API server request flow, scheduler decisions, and how the operator pattern manages cluster resources." />
+<meta property="twitter:description" content="How the OpenShift control plane, etcd, Operators, node updates and network fit together." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/openshift/architecture/how-it-works/index.png" />
 </head>
   
@@ -7357,665 +7357,168 @@
 
 <h1 id="openshift-how-it-works">OpenShift — How It Works<a class="headerlink" href="#openshift-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Control plane components, etcd quorum, API server request flow, scheduler decisions, and how the operator pattern manages cluster resources.
+How the OpenShift control plane, etcd, Operators, node updates and network fit together.
 
-*Applies to: OpenShift 4.x*
+*Applies to: OpenShift Container Platform 4.22*
 </div>
 
-<p><img alt="OpenShift — How It Works diagram: oc / kubectl, kube-apiserver AuthN + AuthZ + Admission, etcd persist to Raft log" src="kroki-generated-e161d5a0-8ab4-3363-aef0-891b83c19c40.svg" /></p>
+<p><img alt="OpenShift — How It Works diagram: User or app, API server checks access, etcd stores the state, Controllers and scheduler act, kubelet runs pods with CRI-O" src="kroki-generated-e4a6eba8-cb65-380f-af7f-3f75c06d0197.svg" /></p>
 <h2 id="control-plane-components">Control Plane Components<a class="headerlink" href="#control-plane-components" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Component</th>
-<th>Pod namespace</th>
-<th>Restart behavior</th>
-<th>Health check</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>kube-apiserver</code></td>
-<td><code>openshift-kube-apiserver</code></td>
-<td>Static pod — kubelet restarts on crash</td>
-<td><code>oc get co kube-apiserver</code></td>
+<td>API server</td>
+<td>Checks requests and provides the API</td>
 </tr>
 <tr>
-<td><code>etcd</code></td>
-<td><code>openshift-etcd</code></td>
-<td>Static pod on each master</td>
-<td><code>oc get co etcd</code></td>
+<td>etcd</td>
+<td>Stores the cluster's state</td>
 </tr>
 <tr>
-<td><code>kube-scheduler</code></td>
-<td><code>openshift-kube-scheduler</code></td>
-<td>Static pod — leader-elected across 3 masters</td>
-<td><code>oc get co kube-scheduler</code></td>
+<td>Scheduler</td>
+<td>Chooses nodes for new pods</td>
 </tr>
 <tr>
-<td><code>kube-controller-manager</code></td>
-<td><code>openshift-kube-controller-manager</code></td>
-<td>Static pod — leader-elected</td>
-<td><code>oc get co kube-controller-manager</code></td>
+<td>Controllers</td>
+<td>Work to match the required state</td>
 </tr>
 <tr>
-<td><code>openshift-apiserver</code></td>
-<td><code>openshift-apiserver</code></td>
-<td>Deployment managed by CVO</td>
-<td><code>oc get co openshift-apiserver</code></td>
+<td>Cluster Version Operator</td>
+<td>Manages the OpenShift version and its operators</td>
 </tr>
 <tr>
-<td><code>cluster-version-operator</code></td>
-<td><code>openshift-cluster-version</code></td>
-<td>Deployment; manages all other COs</td>
-<td><code>oc get clusterversion</code></td>
+<td>kubelet and CRI-O</td>
+<td>Run containers on each node</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Verify all control plane static pods are running</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>oc<span class="w"> </span>get<span class="w"> </span>clusteroperators
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>oc<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>openshift-kube-apiserver
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>oc<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>openshift-etcd
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>oc<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>openshift-kube-scheduler
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>oc<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>openshift-kube-controller-manager
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Tail logs for a specific component</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>oc<span class="w"> </span>logs<span class="w"> </span>-n<span class="w"> </span>openshift-kube-apiserver<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>kube-apiserver<span class="w"> </span>--tail<span class="o">=</span><span class="m">100</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>oc<span class="w"> </span>logs<span class="w"> </span>-n<span class="w"> </span>openshift-etcd<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>etcd<span class="w"> </span>--tail<span class="o">=</span><span class="m">100</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>NAME                              READY   STATUS    RESTARTS   AGE
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>kube-apiserver-master-0           1/1     Running   2          45d
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>kube-apiserver-master-1           1/1     Running   1          45d
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>kube-apiserver-master-2           1/1     Running   3          45d
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>NAME                              READY   STATUS    RESTARTS   AGE
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>etcd-master-0                     1/1     Running   0          45d
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>etcd-master-1                     1/1     Running   1          45d
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>etcd-master-2                     1/1     Running   2          45d
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>NAME                              READY   STATUS    RESTARTS   AGE
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>openshift-kube-scheduler-master-0 1/1     Running   4          45d
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>openshift-kube-scheduler-master-1 1/1     Running   2          45d
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>openshift-kube-scheduler-master-2 1/1     Running   3          45d
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>NAME                                    READY   STATUS    RESTARTS   AGE
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>kube-controller-manager-master-0        1/1     Running   1          45d
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>kube-controller-manager-master-1        1/1     Running   2          45d
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>kube-controller-manager-master-2        1/1     Running   0          45d
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>I1215 14:32:18.456789 1 server.go:412] "starting kube-apiserver" version="v1.27.3"
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>I1215 14:32:19.123456 1 apiserver.go:89] "APIServer listening" address="0.0.0.0" port=6443
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>I1215 14:32:21.789012 1 storage.go:234] "etcd connection established" endpoint="https://10.0.0.11:2379"
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>I1215 14:32:45.234567 1 server.go:567] "ready to handle requests"
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>I1215 14:33:02.567890 1 etcd.go:156] "etcd server started" version="v3.5.9"
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>I1215 14:33:03.234567 1 embed.go:445] "listening for client requests" address="127.0.0.1:2379"
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>I1215 14:33:04.901234 1 raft.go:789] "raft election won" term=42 leader="10.0.0.10"
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>I1215 14:33:05.456789 1 backend.go:123] "committed index" index=8945672
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/architecture/control-plane
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: the server doesn't have a resource type "pods" in group ""</code></td>
-<td>Verify you are connected to the correct cluster with <code>oc cluster-info</code> and have valid credentials via <code>oc login</code>.</td>
-</tr>
-<tr>
-<td><code>error: pods "kube-apiserver-master-0" not found</code></td>
-<td>The pod may have crashed; check pod status with <code>oc get pods -n openshift-kube-apiserver -o wide</code> and describe it with <code>oc describe pod &lt;pod-name&gt; -n openshift-kube-apiserver</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="etcd-quorum-rules">etcd Quorum Rules<a class="headerlink" href="#etcd-quorum-rules" title="Permanent link">&para;</a></h2>
-<p>etcd uses the Raft consensus algorithm. A cluster requires a strict majority (quorum) of members to be alive before it accepts writes. In OpenShift, master nodes are the etcd members.</p>
+<p>More than half of the members must be available for etcd to make changes.</p>
 <table>
 <thead>
 <tr>
-<th>Cluster size</th>
-<th>Can tolerate failure of</th>
-<th>Write quorum</th>
-<th>Notes</th>
+<th>Members</th>
+<th>Needed for quorum</th>
+<th>Can lose</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>3 members</td>
-<td>1 member</td>
-<td>2</td>
-<td>Standard production minimum</td>
-</tr>
-<tr>
-<td>5 members</td>
-<td>2 members</td>
 <td>3</td>
-<td>Required for simultaneous AZ failure tolerance</td>
-</tr>
-<tr>
-<td>1 member</td>
-<td>0 members</td>
+<td>2</td>
 <td>1</td>
-<td>Non-HA only; never use in production</td>
+</tr>
+<tr>
+<td>5</td>
+<td>3</td>
+<td>2</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a># Raft quorum formula
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>quorum = floor(N/2) + 1
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>3-node: floor(3/2)+1 = 2   → tolerate 1 failure
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>5-node: floor(5/2)+1 = 3   → tolerate 2 failures
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>Never run 2 or 4 members — split-brain risk on exactly-half failure
-</code></pre></div>
+<p>Losing quorum isn't the same as losing one member, so the recovery steps are different.
+See <a href="../../operations/backup-restore/#etcd-restore-procedure-full-dr-quorum-lost">backup and recovery</a>.</p>
 <h3 id="etcd-operational-maintenance">etcd Operational Maintenance<a class="headerlink" href="#etcd-operational-maintenance" title="Permanent link">&para;</a></h3>
-<p>etcd accumulates revisions. By default it compacts at 10,000 revisions and defragments automatically, but high-churn clusters need manual defrag.</p>
-<p><strong>Disk IOPS requirement:</strong> etcd requires ≥500 IOPS sustained. Latency &gt;10ms on fsync causes leader elections. Use NVMe or SSD — never spinning disk.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Check etcd member health</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">ETCDCTL_API</span><span class="o">=</span><span class="m">3</span><span class="w"> </span>etcdctl<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--endpoints<span class="o">=</span>https://127.0.0.1:2379<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--cacert<span class="o">=</span>/etc/kubernetes/static-pod-resources/etcd-certs/configmaps/etcd-serving-ca/ca-bundle.crt<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--cert<span class="o">=</span>/etc/kubernetes/static-pod-resources/etcd-certs/secrets/etcd-all-certs/etcd-peer-master-0.crt<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--key<span class="o">=</span>/etc/kubernetes/static-pod-resources/etcd-certs/secrets/etcd-all-certs/etcd-peer-master-0.key<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span>member<span class="w"> </span>list
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Defrag — run one member at a time; never all simultaneously</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>etcdctl<span class="w"> </span>defrag<span class="w"> </span>--endpoints<span class="o">=</span>https://&lt;member-ip&gt;:2379<span class="w"> </span><span class="o">[</span>--cacert<span class="w"> </span>--cert<span class="w"> </span>--key<span class="o">]</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c1"># Check DB size (fragmented vs allocated)</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>etcdctl<span class="w"> </span>endpoint<span class="w"> </span>status<span class="w"> </span>--write-out<span class="o">=</span>table
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="c1"># Compact manually if needed</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="nv">ETCDCTL_API</span><span class="o">=</span><span class="m">3</span><span class="w"> </span>etcdctl<span class="w"> </span>compact<span class="w"> </span><span class="k">$(</span>etcdctl<span class="w"> </span>endpoint<span class="w"> </span>status<span class="w"> </span>--write-out<span class="o">=</span>json<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.[0].Status.header.revision'</span><span class="k">)</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="c1"># Snapshot backup</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>etcdctl<span class="w"> </span>snapshot<span class="w"> </span>save<span class="w"> </span>/var/home/core/etcd-backup-<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span>.db
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>etcdctl<span class="w"> </span>snapshot<span class="w"> </span>status<span class="w"> </span>/var/home/core/etcd-backup-<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span>.db
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>3a57c9f2d8b1e4c6, started, https://10.0.1.45:2380
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>5b82d1f9c4a7e2b3, started, https://10.0.1.46:2380
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>7c93e2a5d6f1b8c4, started, https://10.0.1.47:2380
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>Finished defragmenting etcd member https://10.0.1.45:2379
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>+------------------------+------------------+---------+---------+-----------+
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>|       ENDPOINT         |        ID        | VERSION | DB SIZE | IN USE  |
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>+------------------------+------------------+---------+---------+-----------+
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>| https://127.0.0.1:2379 | 3a57c9f2d8b1e4c6 |   3.5.9 | 2.1 GB  | 1.3 GB  |
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>+------------------------+------------------+---------+---------+-----------+
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>compacted revision 4521847
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>Snapshot saved at /var/home/core/etcd-backup-2024-01-15.db
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>{"hash":2847361529,"revision":4521847,"totalKey":287456,"totalSize":2147483648}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: context deadline exceeded</code></td>
-<td>Increase the command timeout with <code>--command-timeout=30s</code> or verify etcd member connectivity with <code>etcdctl endpoint health</code>.</td>
-</tr>
-<tr>
-<td><code>Error: permission denied</code></td>
-<td>Ensure certificate paths are correct and the user running etcdctl has read permissions on <code>/etc/kubernetes/static-pod-resources/etcd-certs/</code> with <code>ls -la /etc/kubernetes/static-pod-resources/etcd-certs/secrets/etcd-all-certs/</code>.</td>
-</tr>
-<tr>
-<td><code>Error: failed to dial default client URL</code></td>
-<td>Verify the etcd endpoint is listening on port 2379 with <code>netstat -tlnp | grep 2379</code> and check firewall rules.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Compaction defaults (OCP 4.x):</strong></p>
-<table>
-<thead>
-<tr>
-<th>Parameter</th>
-<th>Default</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Auto-compaction mode</td>
-<td><code>periodic</code></td>
-<td>Compacts every 5 minutes</td>
-</tr>
-<tr>
-<td>Auto-compaction retention</td>
-<td><code>1h</code></td>
-<td>Keeps 1 hour of revision history</td>
-</tr>
-<tr>
-<td>Defrag interval</td>
-<td>Not automatic</td>
-<td>Must be triggered manually</td>
-</tr>
-<tr>
-<td>Snapshot count</td>
-<td>10,000</td>
-<td>Revisions between snapshots</td>
-</tr>
-<tr>
-<td>DB size warning threshold</td>
-<td>8 GB</td>
-<td>Alert fires; defrag required</td>
-</tr>
-</tbody>
-</table>
+<ul>
+<li>Compaction runs automatically <strong>every 5 minutes</strong>. Don't run it by hand</li>
+<li>The etcd Operator defragments members <strong>automatically</strong>. Only do it yourself if an
+  alert and Red Hat's guide say it's needed. See
+  <a href="../../troubleshooting/common-issues/#etcd-high-latency">etcd latency</a></li>
+<li>Back up with <code>cluster-backup.sh</code>. A snapshot on its own leaves out the static pod
+  resources you need for a restore</li>
+</ul>
 <h2 id="operator-pattern">Operator Pattern<a class="headerlink" href="#operator-pattern" title="Permanent link">&para;</a></h2>
-<p>Every OpenShift platform component is managed by a Cluster Operator (CO). The reconciliation loop:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>1. CRD defines desired state (spec)
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>2. Operator watches CRD instances via informer cache
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>3. Operator reconciles actual → desired (idempotent)
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>4. Operator updates status.conditions
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>5. CVO aggregates CO conditions into ClusterVersion
-</code></pre></div>
-<h3 id="clusteroperator-crd-conditions">ClusterOperator CRD Conditions<a class="headerlink" href="#clusteroperator-crd-conditions" title="Permanent link">&para;</a></h3>
+<p>An operator compares the current state with the required state, then works to close the gap.</p>
+<h3 id="clusteroperator-conditions">ClusterOperator Conditions<a class="headerlink" href="#clusteroperator-conditions" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
 <th>Condition</th>
 <th>Meaning</th>
-<th>Action required</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Available=True</code></td>
-<td>Component is functional</td>
-<td>None</td>
-</tr>
-<tr>
 <td><code>Available=False</code></td>
-<td>Component is non-functional</td>
-<td>Check operator pod logs immediately</td>
+<td>Part of the operator isn't working. Needs action</td>
 </tr>
 <tr>
 <td><code>Progressing=True</code></td>
-<td>Upgrade or rollout in progress</td>
-<td>Wait; monitor for completion</td>
+<td>A change is rolling out</td>
 </tr>
 <tr>
 <td><code>Degraded=True</code></td>
-<td>Component degraded but not fully down</td>
-<td>Investigate; may block upgrades</td>
+<td>It hasn't matched its required state for a while. <strong>This doesn't always mean there's an outage</strong></td>
 </tr>
 <tr>
 <td><code>Upgradeable=False</code></td>
-<td>Blocks cluster upgrade</td>
-<td>Must resolve before upgrading</td>
+<td>Minor updates are blocked</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Check cluster operator health — all COs</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>oc<span class="w"> </span>get<span class="w"> </span>co
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># NAME                    VERSION   AVAILABLE   PROGRESSING   DEGRADED</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># authentication          4.14.5    True        False         False</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># etcd                    4.14.5    True        False         False</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># kube-apiserver          4.14.5    True        False         False</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Any DEGRADED=True requires investigation</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>oc<span class="w"> </span>describe<span class="w"> </span>co<span class="w"> </span>&lt;operator-name&gt;<span class="w">     </span><span class="c1"># Full conditions with message and lastTransitionTime</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1"># Find operator pod in its namespace (openshift-&lt;name&gt;)</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>oc<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>openshift-authentication
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>oc<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>openshift-dns
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>oc<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>openshift-ingress-operator
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="c1"># Tail operator logs</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>oc<span class="w"> </span>logs<span class="w"> </span>-n<span class="w"> </span>openshift-&lt;name&gt;<span class="w"> </span>deployment/&lt;operator-deployment&gt;<span class="w"> </span>--tail<span class="o">=</span><span class="m">200</span><span class="w"> </span>-f
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>NAME                                       VERSION   AVAILABLE   PROGRESSING   DEGRADED
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>authentication                             4.14.5    True        False         False
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>baremetal                                  4.14.5    True        False         False
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>cloud-credential                           4.14.5    True        False         False
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>cluster-autoscaler                         4.14.5    True        False         False
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>etcd                                       4.14.5    True        False         False
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>kube-apiserver                             4.14.5    True        False         False
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>kube-controller-manager                    4.14.5    True        False         False
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>...
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>NAME                                READY   STATUS    RESTARTS   AGE
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>authentication-operator-5d8f9c2k4   1/1     Running   0          12d
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>authentication-operator-5d8f9c2k5   1/1     Running   0          8d
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>NAME                                READY   STATUS    RESTARTS   AGE
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>dns-default-8xk7m                   2/2     Running   1          15d
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>dns-default-p4j2n                   2/2     Running   0          15d
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>NAME                                READY   STATUS    RESTARTS   AGE
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>ingress-operator-7c4b5f9d8          1/1     Running   2          20d
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>2024-01-15T09:47:32.123456Z INFO  Operator reconciliation completed successfully
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>2024-01-15T09:47:28.987654Z DEBUG Syncing cluster configuration from configmap
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>2024-01-15T09:47:25.654321Z INFO  All replicas are ready and healthy
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: the server doesn't have a resource type "co"</code></td>
-<td>Use the full resource name <code>oc get clusteroperators</code> or ensure you're connected to an OpenShift cluster (not vanilla Kubernetes).</td>
-</tr>
-<tr>
-<td><code>Error from server (NotFound): namespaces "openshift-&lt;name&gt;" not found</code></td>
-<td>Replace <code>&lt;name&gt;</code> with the actual operator name in lowercase (e.g., <code>openshift-authentication</code>), and verify the namespace exists with <code>oc get ns | grep openshift</code>.</td>
-</tr>
-<tr>
-<td><code>error: you must specify the type of resource to get the log from</code></td>
-<td>Specify the exact deployment name with <code>oc logs -n openshift-&lt;name&gt; deployment/&lt;exact-deployment-name&gt;</code> after confirming it with <code>oc get deployment -n openshift-&lt;name&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="machineconfig-and-mco">MachineConfig and MCO<a class="headerlink" href="#machineconfig-and-mco" title="Permanent link">&para;</a></h2>
-<p>The Machine Config Operator (MCO) manages OS-level configuration on RHCOS nodes. Configuration is expressed as <code>MachineConfig</code> objects that render into Ignition configs.</p>
-<p><strong>Render order:</strong> base config → layered configs → custom configs. Later configs win on key conflicts.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># List all MachineConfigPools</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>oc<span class="w"> </span>get<span class="w"> </span>mcp
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># NAME     CONFIG                    UPDATED   UPDATING   DEGRADED</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># master   rendered-master-abc123    True      False      False</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># worker   rendered-worker-def456    True      False      False</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># List all MachineConfig objects</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>oc<span class="w"> </span>get<span class="w"> </span>mc
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1"># Shows: 00-master, 00-worker, 01-master-kubelet, 99-custom-chrony, rendered-master-abc123, ...</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="c1"># Pool selectors determine which nodes receive which configs</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>oc<span class="w"> </span>get<span class="w"> </span>mcp<span class="w"> </span>worker<span class="w"> </span>-o<span class="w"> </span>yaml<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A5<span class="w"> </span>machineConfigSelector
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="c1"># Check MCO pod logs when a node fails to update</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>oc<span class="w"> </span>logs<span class="w"> </span>-n<span class="w"> </span>openshift-machine-config-operator<span class="w"> </span>-l<span class="w"> </span>k8s-app<span class="o">=</span>machine-config-operator<span class="w"> </span>--tail<span class="o">=</span><span class="m">200</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="c1"># Force a node to re-apply its config (drain first)</span>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>oc<span class="w"> </span>adm<span class="w"> </span>drain<span class="w"> </span>&lt;node&gt;<span class="w"> </span>--ignore-daemonsets<span class="w"> </span>--delete-emptydir-data
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="c1"># MCO applies config then cordons/uncordons automatically during rolling update</span>
+<p>The Machine Config Operator manages node settings. For most changes, it <strong>cordons,
+drains, updates and reboots</strong> each node, then lets pods run on it again. Some changes need
+fewer steps. A custom pool also gets the worker pool's settings, and can update <strong>at the
+same time</strong> as other pools. See
+<a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/machine_configuration/machine-config-index">Machine Config Operator</a>.</p>
+<p>Draining a node doesn't make it reapply its settings. If a pool is degraded, find out why
+before you change or drain anything:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>oc<span class="w"> </span>get<span class="w"> </span>mcp
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>oc<span class="w"> </span>describe<span class="w"> </span>mcp<span class="w"> </span>&lt;pool&gt;
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>oc<span class="w"> </span>get<span class="w"> </span>nodes
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>NAME     CONFIG                    UPDATED   UPDATING   DEGRADED
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>master   rendered-master-abc123    True      False      False
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>worker   rendered-worker-def456    True      False      False
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>NAME                          GENERATEDBYCONTROLLER
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>00-master                     rendered-master-abc123
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>00-worker                     rendered-worker-def456
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>01-master-kubelet             rendered-master-abc123
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>99-custom-chrony              rendered-master-abc123
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>rendered-master-abc123        &lt;none&gt;
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>rendered-worker-def456        &lt;none&gt;
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>machineConfigSelector:
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>  matchLabels:
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>    machineconfiguration.openshift.io/role: worker
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>2024-01-15T14:32:18.456Z INFO  Machine config daemon starting, version 4.13.2
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>2024-01-15T14:32:45.123Z INFO  Node worker-node-02 successfully applied config rendered-worker-def456
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>2024-01-15T14:33:12.789Z WARN  Waiting for node master-node-01 to finish update (5 minutes elapsed)
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>2024-01-15T14:33:45.234Z INFO  Config update completed on 3 nodes
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>
-<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>node/worker-node-02 cordoned
-<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>evicting pod openshift-monitoring/prometheus-k8s-0
-<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a>evicting pod openshift-dns/dns-default-abc123
-<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a>pod/dns-default-abc123 evicted
-<a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a>node/worker-node-02 drained
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/machine_configuration/machine-config-index
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: the server doesn't have a resource type "mcp"</code></td>
-<td>Ensure you are connected to an OpenShift cluster with <code>oc login</code> and the machine-config-operator is installed.</td>
-</tr>
-<tr>
-<td><code>Error from server (NotFound): nodes "&lt;node&gt;" not found</code></td>
-<td>Verify the node name with <code>oc get nodes</code> before attempting to drain it.</td>
-</tr>
-<tr>
-<td><code>error: unable to drain node, there are pending pods that don't tolerate disruption</code></td>
-<td>Add <code>--force</code> flag or manually delete non-evictable pods before draining.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>MachineConfig spec fields:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Purpose</th>
-<th>Example</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>config.storage.files</code></td>
-<td>Drop files onto node filesystem</td>
-<td><code>/etc/chrony.conf</code></td>
-</tr>
-<tr>
-<td><code>config.systemd.units</code></td>
-<td>Manage systemd units</td>
-<td><code>kubelet.service</code> drop-ins</td>
-</tr>
-<tr>
-<td><code>kernelArguments</code></td>
-<td>Append kernel command-line args</td>
-<td><code>processor.max_cstate=1</code></td>
-</tr>
-<tr>
-<td><code>extensions</code></td>
-<td>Install RHCOS extensions (RPMs)</td>
-<td><code>usbguard</code>, <code>kerberos</code></td>
-</tr>
-<tr>
-<td><code>osImageURL</code></td>
-<td>Pin node to specific RHCOS image</td>
-<td>Used by CVO during upgrades</td>
-</tr>
-</tbody>
-</table>
 <h2 id="networking-ovn-kubernetes-internals">Networking — OVN-Kubernetes Internals<a class="headerlink" href="#networking-ovn-kubernetes-internals" title="Permanent link">&para;</a></h2>
-<p>OVN-Kubernetes replaced OpenShift SDN as the default CNI in OCP 4.6+. It implements a two-database logical/physical separation:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>OVN Architecture:
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>  OVN Northbound DB (logical topology)
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>    → ovn-northd (translation daemon)
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>  OVN Southbound DB (physical topology / flow tables)
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>    → ovn-controller per node (programs OVS)
+<p>OVN-Kubernetes uses <strong>Geneve on UDP 6081</strong> between nodes. Its settings add 100 bytes to
+each packet. From 4.17, clusters can't use the old OpenShift SDN plugin, so they must
+move to OVN-Kubernetes <strong>before updating to 4.17</strong>. Pod and container names can change
+between versions, so list them instead of copying an old name:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>oc<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>openshift-ovn-kubernetes<span class="w"> </span>-o<span class="w"> </span>wide
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>oc<span class="w"> </span>get<span class="w"> </span>network.config<span class="w"> </span>cluster<span class="w"> </span>-o<span class="w"> </span>yaml
 </code></pre></div>
-<p><strong>Pod-to-pod same node:</strong> packet stays in OVS on the host; no encapsulation; sub-microsecond latency.</p>
-<p><strong>Pod-to-pod cross-node:</strong> OVN programs Geneve tunnels (VXLAN-like, but with Geneve metadata). Packet: <code>pod NIC → OVS → Geneve tunnel → remote OVS → destination pod NIC</code>.</p>
-<p><strong>North-south (pod → external):</strong> Traffic exits via the node's gateway bridge (<code>br-ex</code>); masqueraded with node IP (or via LoadBalancer service using MetalLB/cloud LB).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Inspect OVN-K components</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>oc<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>openshift-ovn-kubernetes
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="c1"># ovnkube-master-*     (runs ovn-northd + nbdb + sbdb on control plane nodes)</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># ovnkube-node-*       (runs ovn-controller + ovs-vswitchd on every node)</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="c1"># View OVN logical switch topology</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>oc<span class="w"> </span>rsh<span class="w"> </span>-n<span class="w"> </span>openshift-ovn-kubernetes<span class="w"> </span><span class="k">$(</span>oc<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>openshift-ovn-kubernetes<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>ovnkube-master<span class="w"> </span>-o<span class="w"> </span>name<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="k">)</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="w">  </span>ovn-nbctl<span class="w"> </span>show
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="c1"># View OVN flow table for a node</span>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>oc<span class="w"> </span>rsh<span class="w"> </span>-n<span class="w"> </span>openshift-ovn-kubernetes<span class="w"> </span>ovnkube-node-&lt;id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="w">  </span>ovs-ofctl<span class="w"> </span>dump-flows<span class="w"> </span>br-int
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a><span class="c1"># Check network operator config</span>
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>oc<span class="w"> </span>get<span class="w"> </span>network.operator<span class="w"> </span>cluster<span class="w"> </span>-o<span class="w"> </span>yaml<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"type:|clusterNetwork|serviceNetwork"</span>
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>oc<span class="w"> </span>get<span class="w"> </span>network.config<span class="w"> </span>cluster<span class="w"> </span>-o<span class="w"> </span>yaml
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/troubleshooting
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>NAME                                      READY   STATUS    RESTARTS   AGE
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>ovnkube-master-7k9mq                      3/3     Running   0          14d
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>ovnkube-master-b2x4l                      3/3     Running   0          14d
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>ovnkube-master-c8r5p                      3/3     Running   1          14d
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>ovnkube-node-4jh2k                        2/2     Running   0          14d
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>ovnkube-node-6m8np                        2/2     Running   0          14d
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>ovnkube-node-9x7ql                        2/2     Running   2          13d
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>...
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>switch 8a3c2f1e-9b4d-4a2e-b1c3-7d5e9f2a6b4c (br-int)
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>    port br-int
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>        type: internal
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>    port patch-br-ex_ovnkube-master-7k9mq-to-br-int
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>        type: patch
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>        options: {peer=patch-br-int-to-br-ex_ovnkube-master-7k9mq}
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>    port ovnkube-node-4jh2k
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>        type: system
-<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>
-<a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a> cookie=0x0, duration=3600.234s, table=0, n_packets=1247563, n_bytes=892341256, priority=100,ip,nw_dst=10.128.0.0/14 actions=output:LOCAL
-<a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a> cookie=0x0, duration=3600.198s, table=0, n_packets=89234, n_bytes=45672891, priority=100,ip,nw_dst=172.30.0.0/16 actions=output:LOCAL
-<a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a> cookie=0x0, duration=3599.876s, table=20, n_packets=0, n_bytes=0, priority=0 actions=drop
-<a id="__codelineno-12-22" name="__codelineno-12-22" href="#__codelineno-12-22"></a>...
-<a id="__codelineno-12-23" name="__codelineno-12-23" href="#__codelineno-12-23"></a>
-<a id="__codelineno-12-24" name="__codelineno-12-24" href="#__codelineno-12-24"></a>type: OVNKubernetes
-<a id="__codelineno-12-25" name="__codelineno-12-25" href="#__codelineno-12-25"></a>clusterNetwork:
-<a id="__codelineno-12-26" name="__codelineno-12-26" href="#__codelineno-12-26"></a>- cidr: 10.128.0.0/14
-<a id="__codelineno-12-27" name="__codelineno-12-27" href="#__codelineno-12-27"></a>  hostPrefix: 23
-<a id="__codelineno-12-28" name="__codelineno-12-28" href="#__codelineno-12-28"></a>serviceNetwork:
-<a id="__codelineno-12-29" name="__codelineno-12-29" href="#__codelineno-12-29"></a>- 172.30.0.0/16
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: pod ovnkube-node-&lt;id&gt; not found</code></td>
-<td>Replace <code>&lt;id&gt;</code> with an actual node pod name from the first command's output (e.g., <code>ovnkube-node-4jh2k</code>).</td>
-</tr>
-<tr>
-<td><code>error: unable to connect to ovn-nbctl: No such file or directory</code></td>
-<td>Ensure you're running the command inside the ovnkube-master pod via <code>oc rsh</code>; the OVN tools are only available within the pod container.</td>
-</tr>
-<tr>
-<td><code>Error from server (NotFound): networks.operator.openshift.io "cluster" not found</code></td>
-<td>Verify the cluster has OVN-Kubernetes installed; if using a different CNI, this resource may not exist.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Don't change OVN databases or network flows by hand.</p>
 <h2 id="node-types">Node Types<a class="headerlink" href="#node-types" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Type</th>
-<th>Role</th>
-<th>Typical labels</th>
-<th>Schedulable</th>
+<th>Use</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Master</td>
-<td>Control plane (etcd + API + scheduler)</td>
-<td><code>node-role.kubernetes.io/master</code></td>
-<td>No (tainted by default)</td>
+<td>Control plane</td>
+<td>Runs the API and etcd. Usually doesn't run apps, except on clusters such as three-node</td>
 </tr>
 <tr>
-<td>Worker</td>
-<td>General compute</td>
-<td><code>node-role.kubernetes.io/worker</code></td>
-<td>Yes</td>
+<td>Compute (worker)</td>
+<td>Runs apps</td>
 </tr>
 <tr>
-<td>Infra</td>
-<td>Monitoring, router, registry</td>
-<td><code>node-role.kubernetes.io/infra</code></td>
-<td>Infra workloads only</td>
-</tr>
-<tr>
-<td>Storage</td>
-<td>ODF/Ceph OSDs</td>
-<td><code>cluster.ocs.openshift.io/openshift-storage</code></td>
-<td>ODF pods only</td>
+<td>Infrastructure</td>
+<td>Runs supported OpenShift services, such as routers and monitoring</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># View node roles and status</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>oc<span class="w"> </span>get<span class="w"> </span>nodes<span class="w"> </span>-o<span class="w"> </span>wide
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>oc<span class="w"> </span>get<span class="w"> </span>nodes<span class="w"> </span>--show-labels<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>node-role
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="c1"># Check node conditions (MemoryPressure, DiskPressure, PIDPressure)</span>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>oc<span class="w"> </span>describe<span class="w"> </span>node<span class="w"> </span>&lt;node-name&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A10<span class="w"> </span>Conditions
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="c1"># Move infra workloads off worker nodes</span>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>oc<span class="w"> </span>label<span class="w"> </span>node<span class="w"> </span>&lt;infra-node&gt;<span class="w"> </span>node-role.kubernetes.io/infra<span class="o">=</span><span class="s2">""</span>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>oc<span class="w"> </span>adm<span class="w"> </span>taint<span class="w"> </span>node<span class="w"> </span>&lt;infra-node&gt;<span class="w"> </span>node-role.kubernetes.io/infra<span class="o">=</span>reserved:NoSchedule
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>NAME                    STATUS   ROLES           AGE    VERSION            INTERNAL-IP      EXTERNAL-IP   OS-IMAGE
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>master-01.ocp.local    Ready    control-plane   45d    v1.27.8+4fab27b    192.168.1.10     &lt;none&gt;        Red Hat Enterprise Linux CoreOS 4.13.12
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>master-02.ocp.local    Ready    control-plane   45d    v1.27.8+4fab27b    192.168.1.11     &lt;none&gt;        Red Hat Enterprise Linux CoreOS 4.13.12
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>master-03.ocp.local    Ready    control-plane   45d    v1.27.8+4fab27b    192.168.1.12     &lt;none&gt;        Red Hat Enterprise Linux CoreOS 4.13.12
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>worker-01.ocp.local    Ready    worker          42d    v1.27.8+4fab27b    192.168.1.20     &lt;none&gt;        Red Hat Enterprise Linux CoreOS 4.13.12
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>worker-02.ocp.local    Ready    worker          42d    v1.27.8+4fab27b    192.168.1.21     &lt;none&gt;        Red Hat Enterprise Linux CoreOS 4.13.12
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>infra-01.ocp.local     Ready    worker          38d    v1.27.8+4fab27b    192.168.1.30     &lt;none&gt;        Red Hat Enterprise Linux CoreOS 4.13.12
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>node-role.kubernetes.io/control-plane=
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>node-role.kubernetes.io/worker=
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>node-role.kubernetes.io/infra=
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>Conditions:
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>  Type                 Status  LastHeartbeatTime         LastTransitionTime        Reason                       Message
-<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>  ----                 ------  -----------------         ------------------        ------                       -------
-<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>  Ready                True    Wed, 20 Dec 2023 14:32:15 +0000   Wed, 20 Dec 2023 09:12:00 +0000   KubeletReady            kubelet is posting ready status
-<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>  MemoryPressure       False   Wed, 20 Dec 2023 14:32:15 +0000   Wed, 20 Dec 2023 09:12:00 +0000   KubeletHasSufficientMemory   kubelet has sufficient memory available
-<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>  DiskPressure         False   Wed, 20 Dec 2023 14:32:15 +0000   Wed, 20 Dec 2023 09:12:00 +0000   KubeletHasNoDiskPressure     kubelet has no disk pressure
-<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a>  PIDPressure          False   Wed, 20 Dec 2023 14:32:15 +0000   Wed, 20 Dec 2023 09:12:00 +0000   KubeletHasSufficientPID      kubelet has sufficient PID available
-<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a>
-<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a>node/infra-01.ocp.local labeled
-<a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a>node/infra-01.ocp.local tainted
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: node(s) "worker-99" not found</code></td>
-<td>Verify the node name with <code>oc get nodes</code> and use the exact name from the NAME column.</td>
-</tr>
-<tr>
-<td>**`Error from server (Forbidden): nodes is forbidden: User "system:serviceaccount:default</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Custom control plane pools <strong>aren't supported</strong>. A worker node can belong to only one
+custom pool. See
+<a href="../design-standards/#infrastructure-nodes">infrastructure nodes</a>.</p>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../design-standards/">OpenShift — Design Standards</a></li>
@@ -8044,7 +7547,7 @@ Control plane components, etcd quorum, API server request flow, scheduler decisi
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 01:03:36 UTC"><span class="timeago" datetime="2026-11-30T01:03:36+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 01:03:36 UTC">2026-11-30</span>
   </span>
 
     

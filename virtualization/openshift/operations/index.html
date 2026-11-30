@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Day-2 operations: oc CLI, health checks, node management, upgrade procedures, etcd backup, and runnable health-check routines.">
+        <meta name="description" content="How to check, maintain, update and back up an OpenShift cluster.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "OpenShift — Operations", "url": "https://chrisanastasiadis.com/virtualization/openshift/operations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Day-2 operations: oc CLI, health checks, node management, upgrade procedures, etcd backup, and runnable health-check routines.", "dateModified": "2026-07-13", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "OpenShift — Operations", "url": "https://chrisanastasiadis.com/virtualization/openshift/operations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to check, maintain, update and back up an OpenShift cluster.", "dateModified": "2026-11-30", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="OpenShift — Operations - Chris KB" />
-<meta property="og:description" content="Day-2 operations: oc CLI, health checks, node management, upgrade procedures, etcd backup, and runnable health-check routines." />
+<meta property="og:description" content="How to check, maintain, update and back up an OpenShift cluster." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/openshift/operations/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/openshift/operations/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="OpenShift — Operations - Chris KB" />
-<meta property="twitter:description" content="Day-2 operations: oc CLI, health checks, node management, upgrade procedures, etcd backup, and runnable health-check routines." />
+<meta property="twitter:description" content="How to check, maintain, update and back up an OpenShift cluster." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/openshift/operations/index.png" />
 </head>
   
@@ -7505,12 +7505,12 @@
 
 <h1 id="openshift-operations">OpenShift — Operations<a class="headerlink" href="#openshift-operations" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Day-2 operations: oc CLI, health checks, node management, upgrade procedures, etcd backup, and runnable health-check routines.
+How to check, maintain, update and back up an OpenShift cluster.
 
-*Applies to: OpenShift 4.x*
+*Applies to: OpenShift Container Platform 4.22*
 </div>
 
-<p><img alt="OpenShift — Operations — Diagram" src="../../../assets/virtualization-openshift-operations-diagram.svg" /></p>
+<p><img alt="OpenShift — Operations diagram: Check health, Back up, Make approved changes, Update, Check again" src="kroki-generated-b821ac6f-8c20-3055-90a4-e80a8df469b4.svg" /></p>
 <div class="kb-grid">
   <a class="kb-card" href="cli-reference/">
     <span class="kb-card-title">CLI Reference</span>
@@ -7518,23 +7518,23 @@ Day-2 operations: oc CLI, health checks, node management, upgrade procedures, et
   </a>
   <a class="kb-card" href="health-checks/">
     <span class="kb-card-title">Health Checks</span>
-    <span class="kb-card-desc">Run This Routine — cluster operators, nodes, etcd, and monitoring</span>
+    <span class="kb-card-desc">Read-only checks for operators, nodes, pools, etcd and CSRs</span>
   </a>
   <a class="kb-card" href="procedures/">
     <span class="kb-card-title">Procedures</span>
-    <span class="kb-card-desc">Scale nodes, drain, add MachineSet, rotate certs, label nodes</span>
+    <span class="kb-card-desc">Node maintenance, scaling, certificate requests and pull secrets</span>
   </a>
   <a class="kb-card" href="scripts/">
     <span class="kb-card-title">Scripts</span>
-    <span class="kb-card-desc">Health snapshot, node drain, etcd backup, CSR auto-approve</span>
+    <span class="kb-card-desc">A tested, read-only health check and safe alternatives</span>
   </a>
   <a class="kb-card" href="install-upgrade/">
     <span class="kb-card-title">Install & Upgrade</span>
-    <span class="kb-card-desc">EUS upgrade path, channel selection, and OCP version lifecycle</span>
+    <span class="kb-card-desc">Update risks, channels, steps, and what to do if an update fails</span>
   </a>
   <a class="kb-card" href="backup-restore/">
     <span class="kb-card-title">Backup & Restore</span>
-    <span class="kb-card-desc">etcd backup/restore, OADP for application workloads</span>
+    <span class="kb-card-desc">etcd and app backups, and choosing a recovery guide</span>
   </a>
   <a class="kb-card" href="faq/">
     <span class="kb-card-title">FAQ</span>
@@ -7563,7 +7563,7 @@ Day-2 operations: oc CLI, health checks, node management, upgrade procedures, et
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 01:03:36 UTC"><span class="timeago" datetime="2026-11-30T01:03:36+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 01:03:36 UTC">2026-11-30</span>
   </span>
 
     

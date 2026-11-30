@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for Red Hat OpenShift Container Platform (OCP). Covers the API server, web console, worker node communications, overlay network...">
+        <meta name="description" content="The network ports OpenShift 4.22 needs between nodes, for load balancers and for users.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "OpenShift — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/virtualization/openshift/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Red Hat OpenShift Container Platform (OCP). Covers the API server, web console, worker node communications, overlay network...", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "OpenShift — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/virtualization/openshift/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "The network ports OpenShift 4.22 needs between nodes, for load balancers and for users.", "dateModified": "2026-11-30", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="OpenShift — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for Red Hat OpenShift Container Platform (OCP). Covers the API server, web console, worker node communications, overlay network..." />
+<meta property="og:description" content="The network ports OpenShift 4.22 needs between nodes, for load balancers and for users." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/openshift/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/openshift/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="OpenShift — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for Red Hat OpenShift Container Platform (OCP). Covers the API server, web console, worker node communications, overlay network..." />
+<meta property="twitter:description" content="The network ports OpenShift 4.22 needs between nodes, for load balancers and for users." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/openshift/architecture/ports.png" />
 </head>
   
@@ -946,10 +946,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#inbound-admin-and-user-access" class="md-nav__link">
+  <a href="#between-all-cluster-machines" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Inbound — Admin and User Access
+        Between all cluster machines
       
     </span>
   </a>
@@ -957,10 +957,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#control-plane-internal" class="md-nav__link">
+  <a href="#control-plane" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Control Plane Internal
+        Control plane
       
     </span>
   </a>
@@ -968,65 +968,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#worker-node-communication" class="md-nav__link">
+  <a href="#load-balancers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Worker Node Communication
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#ovn-kubernetes-overlay-network" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        OVN-Kubernetes Overlay Network
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#nodeport-services" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        NodePort Services
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#monitoring-stack-openshift-monitoring" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Monitoring Stack (OpenShift Monitoring)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#openshift-image-registry" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        OpenShift Image Registry
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
+        Load balancers
       
     </span>
   </a>
@@ -7528,374 +7473,158 @@
 
 <h1 id="openshift-ports-and-network-requirements">OpenShift — Ports and Network Requirements<a class="headerlink" href="#openshift-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Firewall port reference for Red Hat OpenShift Container Platform (OCP). Covers the API server, web console, worker node communications, overlay network (OVN-Kubernetes), node ports, and infrastructure component ports.
+The network ports OpenShift 4.22 needs between nodes, for load balancers and for users.
 
-*Applies to: OpenShift Container Platform 4.x*
+*Applies to: OpenShift Container Platform 4.22*
 </div>
 <p><img alt="OpenShift — Ports and Network Requirements" src="../../../../assets/virtualization-openshift-architecture-ports.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>OpenShift uses OVN-Kubernetes as the default CNI in OCP 4.x — overlay traffic uses Geneve (UDP 6081), not VXLAN</li>
-<li>The Kubernetes API server (6443) must be reachable from all nodes and admin clients</li>
-<li>Worker nodes must reach the API server and Machine Config Server during bootstrap</li>
-<li>NodePort services use the range 30000–32767 TCP/UDP — open this range from clients that need NodePort access</li>
+<li>These are the ports for <strong>bare-metal UPI</strong> clusters in Red Hat's 4.22 guide. Check the
+  guide for your platform too</li>
+<li>Clusters with internet access also need to reach Red Hat services. See
+  <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installation_configuration/configuring-firewall">outgoing firewall rules</a></li>
+<li>Only allow traffic between the systems that need it</li>
 </ul>
 <hr />
-<h2 id="inbound-admin-and-user-access">Inbound — Admin and User Access<a class="headerlink" href="#inbound-admin-and-user-access" title="Permanent link">&para;</a></h2>
+<h2 id="between-all-cluster-machines">Between all cluster machines<a class="headerlink" href="#between-all-cluster-machines" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
 <th>Protocol</th>
-<th>Source</th>
 <th>Purpose</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>6443</td>
+<td>—</td>
+<td>ICMP</td>
+<td>Network reachability tests</td>
+</tr>
+<tr>
+<td>1936</td>
 <td>TCP</td>
-<td>Admin workstations, CI/CD, Operators</td>
-<td>OpenShift API server (Kubernetes API + OpenShift API)</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>End users, browsers</td>
-<td>OpenShift web console and HTTPS application routes via Ingress router</td>
-</tr>
-<tr>
-<td>80</td>
-<td>TCP</td>
-<td>End users</td>
-<td>HTTP application routes via Ingress router (redirects to 443 for secure routes)</td>
-</tr>
-<tr>
-<td>22</td>
-<td>TCP</td>
-<td>Jump hosts</td>
-<td>SSH to cluster nodes (core user)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="control-plane-internal">Control Plane Internal<a class="headerlink" href="#control-plane-internal" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>2379</td>
-<td>TCP</td>
-<td>API server → etcd</td>
-<td>etcd client endpoint</td>
-</tr>
-<tr>
-<td>2380</td>
-<td>TCP</td>
-<td>etcd members ↔ etcd members</td>
-<td>etcd peer replication</td>
-</tr>
-<tr>
-<td>22623</td>
-<td>TCP</td>
-<td>Worker/bootstrap nodes → Control plane</td>
-<td>Machine Config Server — node bootstrapping</td>
-</tr>
-<tr>
-<td>6080</td>
-<td>TCP</td>
-<td>Control plane nodes</td>
-<td>OVN-Kubernetes northbound database</td>
-</tr>
-<tr>
-<td>6641</td>
-<td>TCP</td>
-<td>Control plane nodes</td>
-<td>OVN-Kubernetes southbound database</td>
-</tr>
-<tr>
-<td>6642</td>
-<td>TCP</td>
-<td>Control plane nodes</td>
-<td>OVN NB/SB inter-controller</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="worker-node-communication">Worker Node Communication<a class="headerlink" href="#worker-node-communication" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>10250</td>
-<td>TCP</td>
-<td>API server → Worker nodes</td>
-<td>kubelet API (exec, logs, metrics)</td>
-</tr>
-<tr>
-<td>10255</td>
-<td>TCP</td>
-<td>Monitoring → Worker nodes</td>
-<td>kubelet read-only metrics (deprecated; prefer 10250)</td>
+<td>Metrics</td>
 </tr>
 <tr>
 <td>9000–9999</td>
-<td>TCP</td>
-<td>Monitoring, infrastructure</td>
-<td>Host-level services on worker nodes</td>
+<td>TCP and UDP</td>
+<td>Services on each host, including node exporter on 9100–9101. Cluster Version Operator uses TCP 9099</td>
 </tr>
-</tbody>
-</table>
-<hr />
-<h2 id="ovn-kubernetes-overlay-network">OVN-Kubernetes Overlay Network<a class="headerlink" href="#ovn-kubernetes-overlay-network" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
 <tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
+<td>10250–10259</td>
+<td>TCP</td>
+<td>Kubernetes services, including kubelet</td>
 </tr>
-</thead>
-<tbody>
+<tr>
+<td>22623</td>
+<td>TCP</td>
+<td>Machine Config Server. Traffic goes to the control plane</td>
+</tr>
 <tr>
 <td>6081</td>
 <td>UDP</td>
-<td>All cluster nodes (worker and control plane)</td>
-<td>Geneve encapsulation — pod-to-pod overlay traffic</td>
+<td>Geneve, for pod traffic between nodes</td>
 </tr>
 <tr>
-<td>500</td>
+<td>500 and 4500</td>
 <td>UDP</td>
-<td>Nodes</td>
-<td>IKE (when IPsec between nodes is enabled)</td>
+<td>IPsec</td>
 </tr>
 <tr>
-<td>4500</td>
+<td>—</td>
+<td>ESP</td>
+<td>IPsec</td>
+</tr>
+<tr>
+<td>123</td>
 <td>UDP</td>
-<td>Nodes</td>
-<td>IPsec NAT-T (when IPsec is enabled)</td>
+<td>NTP. If you use an external NTP server, allow access to it</td>
 </tr>
-<tr>
-<td>4789</td>
-<td>UDP</td>
-<td>Nodes</td>
-<td>VXLAN (used by OVN for some legacy traffic paths)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="nodeport-services">NodePort Services<a class="headerlink" href="#nodeport-services" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
 <tr>
 <td>30000–32767</td>
-<td>TCP/UDP</td>
-<td>Application clients</td>
-<td>Worker node IPs</td>
-<td>Kubernetes NodePort services (application-specific)</td>
+<td>TCP and UDP</td>
+<td>Node ports</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="monitoring-stack-openshift-monitoring">Monitoring Stack (OpenShift Monitoring)<a class="headerlink" href="#monitoring-stack-openshift-monitoring" title="Permanent link">&para;</a></h2>
+<p>Red Hat lists the IPsec ports even though you may not use it. If your firewall rules are
+stricter than this table, check them against the guide for your setup.</p>
+<h2 id="control-plane">Control plane<a class="headerlink" href="#control-plane" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
 <th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>9091</td>
-<td>TCP</td>
-<td>Prometheus</td>
-<td>Alertmanager</td>
-<td>Alert routing</td>
-</tr>
-<tr>
-<td>9093</td>
-<td>TCP</td>
-<td>Applications</td>
-<td>Alertmanager</td>
-<td>Application alert ingestion</td>
-</tr>
-<tr>
-<td>3000</td>
-<td>TCP</td>
-<td>Admin browsers</td>
-<td>Grafana</td>
-<td>Metrics dashboards (internal)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="openshift-image-registry">OpenShift Image Registry<a class="headerlink" href="#openshift-image-registry" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>5000</td>
-<td>TCP</td>
-<td>Build pods, image pull from nodes</td>
-<td>Internal image registry service</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
 <th>From</th>
 <th>To</th>
-<th>Ports</th>
-<th>Notes</th>
+<th>Purpose</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Admin clients</td>
-<td>API server LB</td>
 <td>6443</td>
-<td><code>oc</code> CLI, kubectl, CI/CD</td>
-</tr>
-<tr>
-<td>End users</td>
-<td>Ingress router</td>
-<td>443, 80</td>
-<td>Application traffic</td>
-</tr>
-<tr>
-<td>All cluster nodes</td>
-<td>API server</td>
-<td>6443</td>
-<td>Node → API (required always)</td>
-</tr>
-<tr>
-<td>All cluster nodes</td>
-<td>All cluster nodes</td>
-<td>6081 UDP</td>
-<td>Geneve overlay — between all nodes</td>
-</tr>
-<tr>
-<td>API server</td>
-<td>Worker nodes</td>
-<td>10250</td>
-<td>kubelet API</td>
-</tr>
-<tr>
-<td>etcd nodes</td>
-<td>etcd nodes</td>
-<td>2380</td>
-<td>etcd peer replication</td>
-</tr>
-<tr>
-<td>Bootstrap / workers</td>
+<td>TCP</td>
+<td>All cluster machines</td>
 <td>Control plane</td>
-<td>22623</td>
-<td>Machine Config Server</td>
+<td>Kubernetes API</td>
 </tr>
 <tr>
-<td>Application clients</td>
-<td>Worker nodes</td>
-<td>30000-32767</td>
-<td>NodePort services</td>
+<td>2379–2380</td>
+<td>TCP</td>
+<td>Control plane</td>
+<td>Control plane</td>
+<td>etcd</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From admin workstation — test API server</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://&lt;api-server-lb&gt;:6443/version
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># From cluster node — test etcd</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>curl<span class="w"> </span>-sk<span class="w"> </span>https://localhost:2379/health<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># From worker node — test Geneve overlay</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>nc<span class="w"> </span>-zu<span class="w"> </span>&lt;peer-node-ip&gt;<span class="w"> </span><span class="m">6081</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># From admin workstation — OpenShift CLI check</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>oc<span class="w"> </span>cluster-info
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>oc<span class="w"> </span>get<span class="w"> </span>nodes<span class="w"> </span>-o<span class="w"> </span>wide
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># From worker node — test kubelet</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>curl<span class="w"> </span>-sk<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://localhost:10250/healthz
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>200
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>{"health":"true"}
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Connection to 10.0.2.45 6081 (udp) succeeded!
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Kubernetes control plane is running at https://api.ocp4.example.com:6443
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>To further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>NAME                    STATUS   ROLES           AGE   VERSION        INTERNAL-IP    EXTERNAL-IP   OS-IMAGE
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>worker-node-01.ocp4    Ready    worker          45d   v1.27.8+4fab27 10.0.2.10      &lt;none&gt;        Red Hat Enterprise Linux CoreOS 4.13.13
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>worker-node-02.ocp4    Ready    worker          45d   v1.27.8+4fab27 10.0.2.11      &lt;none&gt;        Red Hat Enterprise Linux CoreOS 4.13.13
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>master-node-01.ocp4    Ready    control-plane   45d   v1.27.8+4fab27 10.0.1.5       &lt;none&gt;        Red Hat Enterprise Linux CoreOS 4.13.13
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>master-node-02.ocp4    Ready    control-plane   45d   v1.27.8+4fab27 10.0.1.6       &lt;none&gt;        Red Hat Enterprise Linux CoreOS 4.13.13
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>master-node-03.ocp4    Ready    control-plane   45d   v1.27.8+4fab27 10.0.1.7       &lt;none&gt;        Red Hat Enterprise Linux CoreOS 4.13.13
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>200
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p><strong>Don't let users or other networks reach etcd.</strong></p>
+<h2 id="load-balancers">Load balancers<a class="headerlink" href="#load-balancers" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Port</th>
+<th>Protocol</th>
+<th>Sends traffic to</th>
+<th>Who needs access</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (7) Failed to connect to &lt;api-server-lb&gt;:6443: Connection refused</code></td>
-<td>Verify the API load balancer is running and the hostname/IP resolves correctly with <code>nslookup &lt;api-server-lb&gt;</code>.</td>
+<td>6443</td>
+<td>TCP</td>
+<td>Bootstrap during install, and control plane</td>
+<td>Nodes, admins and automation</td>
 </tr>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>The <code>-k</code> flag should suppress this; if it persists, ensure curl supports the <code>-k</code> option or use <code>--insecure</code> instead.</td>
+<td>22623</td>
+<td>TCP</td>
+<td>Bootstrap during install, and control plane</td>
+<td><strong>Nodes only</strong></td>
 </tr>
 <tr>
-<td><strong><code>Connection refused</code></strong> (from nc command) — Confirm the peer node IP is correct and Geneve overlay networking is enabled by checking <code>oc get network cluster -o yaml | grep geneve</code>.</td>
-<td></td>
+<td>443 and 80</td>
+<td>TCP</td>
+<td>Nodes running the ingress pods</td>
+<td>App users and nodes</td>
 </tr>
 </tbody>
 </table>
-</div>
+<p>Remove the bootstrap machine when the bootstrap finishes. You don't need to open node
+ports to users unless an app needs them.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>Keep certificate checks on. A working API doesn't prove that UDP or pod traffic works:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>oc<span class="w"> </span>whoami<span class="w"> </span>--show-server
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>oc<span class="w"> </span>get<span class="w"> </span>nodes<span class="w"> </span>-o<span class="w"> </span>wide
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>oc<span class="w"> </span>get<span class="w"> </span>clusteroperators<span class="w"> </span>network<span class="w"> </span>ingress
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installing_on_bare_metal/user-provisioned-infrastructure
+</code></pre></div>
+<p>To test UDP 6081, test real pod traffic <strong>between two nodes</strong>. An <code>nc -u</code> command that
+doesn't show an error isn't proof that UDP works. Sources:
+<a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installing_on_bare_metal/user-provisioned-infrastructure">UPI network requirements</a> and
+<a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/network_security/configuring-ipsec-ovn">IPsec</a>.</p>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -7926,7 +7655,7 @@ Firewall port reference for Red Hat OpenShift Container Platform (OCP). Covers t
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 01:03:36 UTC"><span class="timeago" datetime="2026-11-30T01:03:36+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 01:03:36 UTC">2026-11-30</span>
   </span>
 
     

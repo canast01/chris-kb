@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Kubernetes RBAC in OpenShift: roles, cluster roles, role bindings, service accounts, SCCs, namespace isolation, project request templates, and API audit...">
+        <meta name="description" content="How to give users and service accounts only the access they need, and keep projects separate.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "OpenShift — Access Control", "url": "https://chrisanastasiadis.com/virtualization/openshift/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Kubernetes RBAC in OpenShift: roles, cluster roles, role bindings, service accounts, SCCs, namespace isolation, project request templates, and API audit...", "dateModified": "2026-07-13", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "OpenShift — Access Control", "url": "https://chrisanastasiadis.com/virtualization/openshift/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to give users and service accounts only the access they need, and keep projects separate.", "dateModified": "2026-11-30", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="OpenShift — Access Control - Chris KB" />
-<meta property="og:description" content="Kubernetes RBAC in OpenShift: roles, cluster roles, role bindings, service accounts, SCCs, namespace isolation, project request templates, and API audit..." />
+<meta property="og:description" content="How to give users and service accounts only the access they need, and keep projects separate." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/openshift/security/access-control/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/openshift/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="OpenShift — Access Control - Chris KB" />
-<meta property="twitter:description" content="Kubernetes RBAC in OpenShift: roles, cluster roles, role bindings, service accounts, SCCs, namespace isolation, project request templates, and API audit..." />
+<meta property="twitter:description" content="How to give users and service accounts only the access they need, and keep projects separate." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/openshift/security/access-control/index.png" />
 </head>
   
@@ -7389,733 +7389,198 @@
 
 <h1 id="openshift-access-control">OpenShift — Access Control<a class="headerlink" href="#openshift-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Kubernetes RBAC in OpenShift: roles, cluster roles, role bindings, service accounts, SCCs, namespace isolation, project request templates, and API audit logging.
+How to give users and service accounts only the access they need, and keep projects separate.
 
-*Applies to: OpenShift 4.x*
+*Applies to: OpenShift Container Platform 4.22*
 </div>
 
-<p><img alt="OpenShift — Access Control diagram: 403 Forbidden, Admission Denied, Persist / Execute, API Request" src="kroki-generated-2e03b012-4cea-345c-a70b-9067488d95d3.svg" /></p>
+<p><img alt="OpenShift — Access Control diagram: Check who needs access, Choose the smallest role, Limit it to one project, Test the access, Review it regularly" src="kroki-generated-030f8c3a-fb99-35e0-8e92-3e8ea834978d.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Version:</strong> these steps were checked against the <strong>4.22</strong> docs. OpenShift 5.0 is also
+  available, so use the guide for your version</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Cluster:</strong> run <code>oc whoami --show-server</code> first, to check that you're on the right cluster</li>
+<li><strong>Changes:</strong> get approval, and save the current settings before you change anything</li>
+<li><strong>Testing:</strong> these steps follow Red Hat's docs, but <strong>weren't run on a real cluster</strong></li>
 </ul>
 <hr />
 <h2 id="built-in-clusterroles">Built-in ClusterRoles<a class="headerlink" href="#built-in-clusterroles" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>ClusterRole</th>
-<th>Scope</th>
-<th>Typical Use Case</th>
+<th>Role</th>
+<th>Access</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>cluster-admin</code></td>
-<td>Cluster</td>
-<td>Break-glass admin; never use for day-to-day ops</td>
+<td>Everything. A binding in one project gives full control of <strong>that project only</strong></td>
 </tr>
 <tr>
 <td><code>admin</code></td>
-<td>Namespace</td>
-<td>Full namespace control; can grant up to admin rights</td>
+<td>Manages a project, but can't change its quota</td>
 </tr>
 <tr>
 <td><code>edit</code></td>
-<td>Namespace</td>
-<td>Developer access; create/update/delete workloads; no RBAC changes</td>
+<td>Changes most objects in a project, but can't view or change roles or bindings</td>
 </tr>
 <tr>
 <td><code>view</code></td>
-<td>Namespace</td>
-<td>Read-only; for monitoring accounts or CI inspection</td>
+<td>Sees most objects in a project, but can't view roles or bindings</td>
 </tr>
 <tr>
 <td><code>cluster-reader</code></td>
-<td>Cluster</td>
-<td>Read-only across all namespaces; for audit tooling</td>
+<td>Can read most objects, but can't change them</td>
 </tr>
 <tr>
 <td><code>self-provisioner</code></td>
-<td>Cluster</td>
-<td>Allows users to create new projects; remove from <code>system:authenticated:oauth</code> in hardened environments</td>
-</tr>
-<tr>
-<td><code>system:node</code></td>
-<td>Cluster</td>
-<td>Assigned to kubelets; grants node-specific API permissions</td>
-</tr>
-<tr>
-<td><code>system:image-puller</code></td>
-<td>Namespace</td>
-<td>Allows service accounts in other namespaces to pull images from this namespace's registry</td>
+<td>Can create projects</td>
 </tr>
 </tbody>
 </table>
+<p>Don't change the default roles. Be careful with custom roles that include <code>get</code> on
+<code>pods/exec</code>, <code>pods/*</code> or <code>*</code>, because they also <strong>let people run commands in pods</strong>. See
+<a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/using-rbac">RBAC</a>.</p>
 <h2 id="role-bindings">Role Bindings<a class="headerlink" href="#role-bindings" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Grant namespace-level admin to a user</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>add-role-to-user<span class="w"> </span>admin<span class="w"> </span>alice<span class="w"> </span>-n<span class="w"> </span>my-project
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Grant cluster-admin to a user</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>add-cluster-role-to-user<span class="w"> </span>cluster-admin<span class="w"> </span>alice
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Grant role to a group</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>add-role-to-group<span class="w"> </span>edit<span class="w"> </span>dev-team<span class="w"> </span>-n<span class="w"> </span>my-project
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Grant cluster role to a group</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>add-cluster-role-to-group<span class="w"> </span>view<span class="w"> </span>monitoring-team
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Remove role</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>remove-role-from-user<span class="w"> </span>admin<span class="w"> </span>alice<span class="w"> </span>-n<span class="w"> </span>my-project
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Who can perform an action?</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>who-can<span class="w"> </span>get<span class="w"> </span>secrets<span class="w"> </span>-n<span class="w"> </span>my-project
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>who-can<span class="w"> </span>create<span class="w"> </span>pods<span class="w"> </span>--all-namespaces
+<p>Check the username and project first. Use groups where you can, and limit access to one
+project unless the person really needs the whole cluster.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>add-role-to-user<span class="w"> </span>view<span class="w"> </span>&lt;username&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>add-role-to-group<span class="w"> </span>edit<span class="w"> </span>&lt;group&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>remove-role-from-user<span class="w"> </span>view<span class="w"> </span>&lt;username&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Who can do this?</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>who-can<span class="w"> </span>get<span class="w"> </span>secrets<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>clusterrole.rbac.authorization.k8s.io/admin added: "alice"
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>clusterrole.rbac.authorization.k8s.io/cluster-admin added: "alice"
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>clusterrole.rbac.authorization.k8s.io/edit added: "dev-team"
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>clusterrole.rbac.authorization.k8s.io/view added: "monitoring-team"
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>clusterrole.rbac.authorization.k8s.io/admin removed: "alice"
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Verb    Non-Resource URLs   Resource Names  API Groups  Kinds
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>*   []  []  []  []
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Users   Groups  Service Accounts
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>alice   dev-team    my-project/default
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Verb    Non-Resource URLs   Resource Names  API Groups  Kinds
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>create  []  []  []  [pods]
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>Users   Groups  Service Accounts
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>system:serviceaccount:kube-system:admin system:masters  default/deployer
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/using-rbac
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error from server (NotFound): users.user.openshift.io "alice" not found</code></td>
-<td>Create the user first with <code>oc create user alice</code> or ensure the user exists in your identity provider.</td>
-</tr>
-<tr>
-<td><code>Error from server (Forbidden): clusterroles.rbac.authorization.k8s.io is forbidden: User "system:anonymous" cannot create resource</code></td>
-<td>Ensure you are logged in with sufficient permissions using <code>oc login</code> with a cluster-admin account.</td>
-</tr>
-<tr>
-<td><code>Error from server (NotFound): rolebindings.rbac.authorization.k8s.io "admin" not found</code></td>
-<td>Verify the role exists in the namespace with <code>oc get roles -n my-project</code> before attempting to remove it.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p><code>add-cluster-role-to-user</code> gives access across <strong>all projects</strong>. Only use it with
+<code>cluster-admin</code> for approved administrators.</p>
 <h2 id="custom-role-creation">Custom Role Creation<a class="headerlink" href="#custom-role-creation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Imperative: create role with specific verbs and resources</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>oc<span class="w"> </span>create<span class="w"> </span>role<span class="w"> </span>pod-reader<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--verb<span class="o">=</span>get,list,watch<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--resource<span class="o">=</span>pods,pods/log<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>-n<span class="w"> </span>my-project
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Bind to a user</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>oc<span class="w"> </span>create<span class="w"> </span>rolebinding<span class="w"> </span>read-pods<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>--role<span class="o">=</span>pod-reader<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--user<span class="o">=</span>alice<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span>-n<span class="w"> </span>my-project
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Bind to a group</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>oc<span class="w"> </span>create<span class="w"> </span>rolebinding<span class="w"> </span>read-pods-group<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span>--role<span class="o">=</span>pod-reader<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span>--group<span class="o">=</span>dev-team<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">  </span>-n<span class="w"> </span>my-project
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>oc<span class="w"> </span>create<span class="w"> </span>role<span class="w"> </span>pod-reader<span class="w"> </span>--verb<span class="o">=</span>get,list,watch<span class="w"> </span>--resource<span class="o">=</span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>oc<span class="w"> </span>create<span class="w"> </span>rolebinding<span class="w"> </span>read-pods<span class="w"> </span>--role<span class="o">=</span>pod-reader<span class="w"> </span>--user<span class="o">=</span>&lt;username&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>oc<span class="w"> </span>describe<span class="w"> </span>rolebinding<span class="w"> </span>read-pods<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>role.rbac.authorization.k8s.io/pod-reader created
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>rolebinding.rbac.authorization.k8s.io/read-pods created
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>rolebinding.rbac.authorization.k8s.io/read-pods-group created
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: unable to connect to the server: dial tcp: lookup api.openshift.local on 127.0.0.11:53: no such host</code></td>
-<td>Verify the cluster is running and your kubeconfig points to the correct API endpoint with <code>oc cluster-info</code>.</td>
-</tr>
-<tr>
-<td><code>Error from server (AlreadyExists): roles.rbac.authorization.k8s.io "pod-reader" already exists</code></td>
-<td>Delete the existing role with <code>oc delete role pod-reader -n my-project</code> before recreating it, or use <code>oc apply</code> with a YAML manifest instead.</td>
-</tr>
-<tr>
-<td><code>Error from server (NotFound): namespaces "my-project" not found</code></td>
-<td>Create the namespace first with <code>oc create namespace my-project</code> or change <code>-n my-project</code> to an existing namespace.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h2 id="security-context-constraints-scc">Security Context Constraints (SCC)<a class="headerlink" href="#security-context-constraints-scc" title="Permanent link">&para;</a></h2>
-<p>SCCs are an OpenShift-specific admission controller that enforces pod security configuration before a pod is created. Every pod must match at least one SCC granted to its service account.</p>
 <table>
 <thead>
 <tr>
 <th>SCC</th>
-<th>Allows Root</th>
-<th>Privileged</th>
-<th>Use Case</th>
+<th>What it allows</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td><code>restricted-v3</code></td>
+<td>The most restrictive included SCC. Pods must use a Linux user namespace. It's the default on new installations</td>
+</tr>
+<tr>
 <td><code>restricted-v2</code></td>
-<td>No</td>
-<td>No</td>
-<td>Default for new workloads; drop all capabilities, read-only root FS</td>
+<td>Drops <strong>all</strong> capabilities, but <code>NET_BIND_SERVICE</code> can be added. It doesn't require a read-only root filesystem</td>
 </tr>
 <tr>
-<td><code>restricted</code></td>
-<td>No</td>
-<td>No</td>
-<td>Legacy default (OCP &lt; 4.11); prefer restricted-v2</td>
-</tr>
-<tr>
-<td><code>nonroot</code></td>
-<td>No</td>
-<td>No</td>
-<td>Runs as any UID ≥ 1 but not 0</td>
+<td><code>nonroot-v2</code></td>
+<td>Any user ID except root, with limits like those in <code>restricted-v2</code></td>
 </tr>
 <tr>
 <td><code>anyuid</code></td>
-<td>Yes</td>
-<td>No</td>
-<td>Legacy images that hardcode UID 0; avoid where possible</td>
-</tr>
-<tr>
-<td><code>privileged</code></td>
-<td>Yes</td>
-<td>Yes</td>
-<td>Node-level daemons (CNI, CSI drivers); never for application workloads</td>
+<td>Any user or group ID, <strong>including root</strong></td>
 </tr>
 <tr>
 <td><code>hostnetwork</code></td>
-<td>No</td>
-<td>No</td>
-<td>Pods needing host network namespace (e.g. node exporters)</td>
+<td>Host networking. On a control plane node, this workload is <strong>effectively root on the cluster</strong></td>
 </tr>
 <tr>
 <td><code>hostmount-anyuid</code></td>
-<td>Yes</td>
-<td>No</td>
-<td>NFS client provisioners needing host mounts</td>
+<td>Host files, with any user ID. Use with caution</td>
+</tr>
+<tr>
+<td><code>privileged</code></td>
+<td>Everything, including full access to the host. For cluster administration only</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># List all SCCs (ordered from least to most permissive)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>oc<span class="w"> </span>get<span class="w"> </span>scc
+<p>Upgraded clusters can have different defaults, so check yours. <strong>Don't change the default
+SCCs</strong>, because some updates reset them. Create your own instead. Don't run workloads in
+default projects, or set the <code>openshift.io/run-level</code> label. See
+<a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/managing-pod-security-policies">SCCs</a>.</p>
+<p>If a pod won't start because of its SCC, <strong>fix the image or pod settings first</strong>. Don't
+give it <code>anyuid</code> or <code>privileged</code> just to clear the error.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>oc<span class="w"> </span>get<span class="w"> </span>scc
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>oc<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>&lt;pod&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.metadata.annotations.openshift\.io/scc}{"\n"}'</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Which SCC did a running pod receive?</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>oc<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>&lt;pod&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;ns&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.metadata.annotations.openshift\.io/scc}'</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Which SCC would a pod YAML use (dry-run check)?</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>scc-subject-review<span class="w"> </span>-f<span class="w"> </span>pod.yaml
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Grant SCC to service account (always prefer -z over user)</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>add-scc-to-serviceaccount<span class="w"> </span>anyuid<span class="w"> </span>-z<span class="w"> </span>myapp-sa<span class="w"> </span>-n<span class="w"> </span>my-project
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1"># Remove SCC from service account</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>remove-scc-from-user<span class="w"> </span>anyuid<span class="w"> </span>-z<span class="w"> </span>myapp-sa<span class="w"> </span>-n<span class="w"> </span>my-project
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="c1"># List who has permission to use a specific SCC</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>who-can<span class="w"> </span>use<span class="w"> </span>scc/anyuid
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Check which SCC would allow a pod. This doesn't create it</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>oc<span class="w"> </span>policy<span class="w"> </span>scc-subject-review<span class="w"> </span>-f<span class="w"> </span>pod.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>NAME                                                    PRIORITY     READMISSIONCONTROLLER
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>anyuid                                                  10           false
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>hostaccess                                             9            false
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>hostmount-anyuid                                       8            false
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>hostnetwork                                            7            false
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>nonroot                                                4            false
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>restricted-v2                                          75           true
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>restricted                                             1            true
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>restricted
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>apiVersion: v1
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>kind: Pod
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>metadata:
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>  name: test-pod
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>spec:
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>  serviceAccountName: myapp-sa
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>  allowHostDirVolumePlugin: false
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>  runAsUser:
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>    type: MustRunAsRange
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>  seLinuxContext:
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>    type: MustRunAs
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>  fsGroup:
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>    type: MustRunAsRange
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>  readOnlyRootFilesystem: false
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>  allowPrivilegedContainer: false
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>  capabilities:
-<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a>    drop:
-<a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a>    - ALL
-<a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a>
-<a id="__codelineno-5-31" name="__codelineno-5-31" href="#__codelineno-5-31"></a>scc "anyuid" added to serviceaccount "myapp-sa" in namespace "my-project"
-<a id="__codelineno-5-32" name="__codelineno-5-32" href="#__codelineno-5-32"></a>
-<a id="__codelineno-5-33" name="__codelineno-5-33" href="#__codelineno-5-33"></a>Error from server (NotFound): serviceaccounts "myapp-sa" not found
-<a id="__codelineno-5-34" name="__codelineno-5-34" href="#__codelineno-5-34"></a>Removing SCC from user...
-<a id="__codelineno-5-35" name="__codelineno-5-35" href="#__codelineno-5-35"></a>scc "anyuid" removed from user "system:serviceaccount:my-project:myapp-sa"
-<a id="__codelineno-5-36" name="__codelineno-5-36" href="#__codelineno-5-36"></a>
-<a id="__codelineno-5-37" name="__codelineno-5-37" href="#__codelineno-5-37"></a>Verb                Resource                     Resource Name   API Group   Nonresource URL   *   Allow   Deny
-<a id="__codelineno-5-38" name="__codelineno-5-38" href="#__codelineno-5-38"></a>*                   scc                          anyuid          security.openshift.io              true
-<a id="__codelineno-5-39" name="__codelineno-5-39" href="#__codelineno-5-39"></a>use                 scc                          anyuid          security.openshift.io              true
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/managing-pod-security-policies
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error from server (NotFound): serviceaccounts "myapp-sa" not found</code></td>
-<td>Verify the service account exists in the target namespace with <code>oc get sa -n my-project</code> before granting SCC permissions.</td>
-</tr>
-<tr>
-<td><code>error: the server doesn't have a resource type "scc"</code></td>
-<td>Use the full resource path <code>scc/anyuid</code> or run <code>oc adm policy who-can use scc/anyuid</code> instead of <code>oc get scc/anyuid</code>.</td>
-</tr>
-<tr>
-<td><code>Error: pod.yaml: error validating the pod: spec.serviceAccountName: Invalid value: "": serviceAccountName is required</code></td>
-<td>Ensure the pod YAML includes a valid <code>serviceAccountName</code> field under <code>spec</code> before running the scc-subject-review command.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>If a workload really needs another SCC, use an RBAC role so the access applies only to that
+project. Assigning a user, group or service account <strong>directly</strong> to an SCC works across
+the cluster.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># After security approval. Use a separate service account</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>oc<span class="w"> </span>create<span class="w"> </span>role<span class="w"> </span>use-&lt;scc&gt;<span class="w"> </span>--verb<span class="o">=</span>use<span class="w"> </span>--resource<span class="o">=</span>scc<span class="w"> </span>--resource-name<span class="o">=</span>&lt;scc&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>oc<span class="w"> </span>create<span class="w"> </span>rolebinding<span class="w"> </span>use-&lt;scc&gt;<span class="w"> </span>--role<span class="o">=</span>use-&lt;scc&gt;<span class="w"> </span>--serviceaccount<span class="o">=</span>&lt;project&gt;:&lt;service-account&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/managing-pod-security-policies
+</code></pre></div>
+<p>To make sure a workload uses a certain SCC, set <code>openshift.io/required-scc</code> in its <strong>pod
+template</strong>. Don't add it to a running pod.</p>
 <h2 id="service-accounts">Service Accounts<a class="headerlink" href="#service-accounts" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Create service account</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>oc<span class="w"> </span>create<span class="w"> </span>serviceaccount<span class="w"> </span>myapp-sa<span class="w"> </span>-n<span class="w"> </span>my-project
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Bind role to service account</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>add-role-to-user<span class="w"> </span>view<span class="w"> </span>-z<span class="w"> </span>myapp-sa<span class="w"> </span>-n<span class="w"> </span>my-project
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Grant SCC to service account (if pod needs elevated permissions)</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>add-scc-to-user<span class="w"> </span>anyuid<span class="w"> </span>-z<span class="w"> </span>myapp-sa<span class="w"> </span>-n<span class="w"> </span>my-project
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Create short-lived bound token (OCP 4.11+ preferred over legacy token secrets)</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>oc<span class="w"> </span>create<span class="w"> </span>token<span class="w"> </span>myapp-sa<span class="w"> </span>-n<span class="w"> </span>my-project<span class="w"> </span>--expiration<span class="o">=</span><span class="m">3600</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># List service account tokens (shows legacy secret-based tokens)</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>oc<span class="w"> </span>get<span class="w"> </span>serviceaccount<span class="w"> </span>myapp-sa<span class="w"> </span>-n<span class="w"> </span>my-project<span class="w"> </span>-o<span class="w"> </span>yaml
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="c1"># Reference in pod spec</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="c1"># spec.serviceAccountName: myapp-sa</span>
+<p>Give each app its own service account. Don't add access to <code>default</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>oc<span class="w"> </span>create<span class="w"> </span>serviceaccount<span class="w"> </span>&lt;service-account&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>add-role-to-user<span class="w"> </span>view<span class="w"> </span>-z<span class="w"> </span>&lt;service-account&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>serviceaccount/myapp-sa created
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>clusterrole.rbac.authorization.k8s.io/view added: "myapp-sa"
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>securitycontextconstraints.security.openshift.io/anyuid added to: ["myapp-sa"]
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>eyJhbGciOiJSUzI1NiIsImtpZCI6IkR4M0ZfVEhBQkNERUZHSElKS0xNTk9QUVJTVFV2V1hZWlpBQkNERUYifQ.eyJhdWQiOlsiaHR0cHM6Ly9rdWJlcm5ldGVzLmRlZmF1bHQuc3ZjIl0sImV4cCI6MTcwNDY3MTIwMCwiaWF0IjoxNzA0NjY3NjAwLCJpc3MiOiJodHRwczovL2t1YmVybmV0ZXMuZGVmYXVsdC5zdmMiLCJrdWJlcm5ldGVzLmlvIjp7Im5hbWVzcGFjZSI6Im15LXByb2plY3QiLCJzZXJ2aWNlYWNjb3VudCI6eyJuYW1lIjoibXlhcHAtc2EiLCJ1aWQiOiI4YzQyYTk5Ny1mZjU4LTQyZDItODc3Ny1hYmNkZWYwMTIzNDUifX0sIm5iZiI6MTcwNDY2NzYwMCwic3ViIjoic3lzdGVtOnNlcnZpY2VhY2NvdW50Om15LXByb2plY3Q6bXlhcHAtc2EifQ.signature_data_here
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>apiVersion: v1
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>kind: ServiceAccount
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>metadata:
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>  name: myapp-sa
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>  namespace: my-project
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>secrets:
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>- name: myapp-sa-token-abc12
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/using-service-accounts
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error from server (NotFound): serviceaccounts "myapp-sa" not found</code></td>
-<td>Verify the namespace exists with <code>oc get ns my-project</code> and ensure you're connected to the correct cluster.</td>
-</tr>
-<tr>
-<td><code>error: the server doesn't have a resource type "token"</code></td>
-<td>Update to OpenShift 4.11+ or use legacy token secrets with <code>oc create secret generic myapp-sa-token --from-literal=token=&lt;value&gt;</code>.</td>
-</tr>
-<tr>
-<td><code>Error: user "myapp-sa" cannot create tokens in namespace "my-project"</code></td>
-<td>Ensure your user has <code>create</code> permissions on <code>serviceaccounts/token</code> resource with <code>oc auth can-i create serviceaccounts/token -n my-project</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>See <a href="../authentication/#token-management">Token Management</a> for tokens.</p>
 <h2 id="namespace-isolation-with-networkpolicy">Namespace Isolation with NetworkPolicy<a class="headerlink" href="#namespace-isolation-with-networkpolicy" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Label namespaces for network policy targeting</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>oc<span class="w"> </span>label<span class="w"> </span>namespace<span class="w"> </span>my-project<span class="w"> </span>network.openshift.io/policy-group<span class="o">=</span>ingress
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Apply deny-all + allow-from-router pattern</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>oc<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;EOF</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="s">apiVersion: networking.k8s.io/v1</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="s">kind: NetworkPolicy</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="s">metadata:</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="s">  name: deny-all</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="s">  namespace: my-project</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="s">spec:</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="s">  podSelector: {}</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="s">  policyTypes:</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="s">  - Ingress</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="s">  - Egress</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="s">---</span>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="s">apiVersion: networking.k8s.io/v1</span>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="s">kind: NetworkPolicy</span>
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="s">metadata:</span>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="s">  name: allow-same-namespace</span>
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="s">  namespace: my-project</span>
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a><span class="s">spec:</span>
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a><span class="s">  podSelector: {}</span>
-<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a><span class="s">  ingress:</span>
-<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a><span class="s">  - from:</span>
-<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a><span class="s">    - podSelector: {}</span>
-<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a><span class="s">---</span>
-<a id="__codelineno-8-28" name="__codelineno-8-28" href="#__codelineno-8-28"></a><span class="s">apiVersion: networking.k8s.io/v1</span>
-<a id="__codelineno-8-29" name="__codelineno-8-29" href="#__codelineno-8-29"></a><span class="s">kind: NetworkPolicy</span>
-<a id="__codelineno-8-30" name="__codelineno-8-30" href="#__codelineno-8-30"></a><span class="s">metadata:</span>
-<a id="__codelineno-8-31" name="__codelineno-8-31" href="#__codelineno-8-31"></a><span class="s">  name: allow-from-router</span>
-<a id="__codelineno-8-32" name="__codelineno-8-32" href="#__codelineno-8-32"></a><span class="s">  namespace: my-project</span>
-<a id="__codelineno-8-33" name="__codelineno-8-33" href="#__codelineno-8-33"></a><span class="s">spec:</span>
-<a id="__codelineno-8-34" name="__codelineno-8-34" href="#__codelineno-8-34"></a><span class="s">  podSelector: {}</span>
-<a id="__codelineno-8-35" name="__codelineno-8-35" href="#__codelineno-8-35"></a><span class="s">  ingress:</span>
-<a id="__codelineno-8-36" name="__codelineno-8-36" href="#__codelineno-8-36"></a><span class="s">  - from:</span>
-<a id="__codelineno-8-37" name="__codelineno-8-37" href="#__codelineno-8-37"></a><span class="s">    - namespaceSelector:</span>
-<a id="__codelineno-8-38" name="__codelineno-8-38" href="#__codelineno-8-38"></a><span class="s">        matchLabels:</span>
-<a id="__codelineno-8-39" name="__codelineno-8-39" href="#__codelineno-8-39"></a><span class="s">          network.openshift.io/policy-group: ingress</span>
-<a id="__codelineno-8-40" name="__codelineno-8-40" href="#__codelineno-8-40"></a><span class="s">EOF</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>namespace/my-project labeled
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>networkpolicy.networking.k8s.io/deny-all created
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>networkpolicy.networking.k8s.io/allow-same-namespace created
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>networkpolicy.networking.k8s.io/allow-from-router created
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error from server (NotFound): namespaces "my-project" not found</code></td>
-<td>Create the namespace first with <code>oc create namespace my-project</code> or ensure you are logged into the correct cluster.</td>
-</tr>
-<tr>
-<td><code>error: unable to recognize "STDIN": no matches for kind "NetworkPolicy" in version "networking.k8s.io/v1"</code></td>
-<td>Verify the cluster supports NetworkPolicy resources by running <code>oc api-resources | grep networkpolicies</code> and confirm your OpenShift version is 3.11+.</td>
-</tr>
-<tr>
-<td><code>The NetworkPolicy "deny-all" is invalid: spec.egress: Invalid value: []</code></td>
-<td>Remove the <code>Egress</code> policyType or add explicit egress rules, as deny-all egress without allow rules will block all outbound traffic including DNS.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Follow the <a href="../hardening/#networkpolicy-defaults">NetworkPolicy steps</a>. Add the
+allow rules <strong>before</strong> you block all other traffic, and test them. The ingress label goes
+on the <strong>ingress namespace</strong>, not on your app's namespace.</p>
 <h2 id="project-request-template">Project Request Template<a class="headerlink" href="#project-request-template" title="Permanent link">&para;</a></h2>
-<p>A project request template auto-applies NetworkPolicies, LimitRanges, and ResourceQuotas to every new project created in the cluster.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># project-request.yaml — applied once, referenced in OAuth/cluster config</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">template.openshift.io/v1</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Template</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="nt">metadata</span><span class="p">:</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">project-request</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">openshift-config</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="nt">objects</span><span class="p">:</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">project.openshift.io/v1</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">  </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Project</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">  </span><span class="nt">metadata</span><span class="p">:</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${PROJECT_NAME}</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">    </span><span class="nt">annotations</span><span class="p">:</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="w">      </span><span class="nt">openshift.io/description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${PROJECT_DESCRIPTION}</span>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="w">      </span><span class="nt">openshift.io/requester</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${PROJECT_REQUESTING_USER}</span>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">networking.k8s.io/v1</span>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="w">  </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">NetworkPolicy</span>
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="w">  </span><span class="nt">metadata</span><span class="p">:</span>
-<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deny-all</span>
-<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="w">    </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${PROJECT_NAME}</span>
-<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a><span class="w">  </span><span class="nt">spec</span><span class="p">:</span>
-<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a><span class="w">    </span><span class="nt">podSelector</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{}</span>
-<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a><span class="w">    </span><span class="nt">policyTypes</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">Ingress</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Egress</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
-<a id="__codelineno-10-24" name="__codelineno-10-24" href="#__codelineno-10-24"></a><span class="w">  </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">LimitRange</span>
-<a id="__codelineno-10-25" name="__codelineno-10-25" href="#__codelineno-10-25"></a><span class="w">  </span><span class="nt">metadata</span><span class="p">:</span>
-<a id="__codelineno-10-26" name="__codelineno-10-26" href="#__codelineno-10-26"></a><span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">default-limits</span>
-<a id="__codelineno-10-27" name="__codelineno-10-27" href="#__codelineno-10-27"></a><span class="w">    </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${PROJECT_NAME}</span>
-<a id="__codelineno-10-28" name="__codelineno-10-28" href="#__codelineno-10-28"></a><span class="w">  </span><span class="nt">spec</span><span class="p">:</span>
-<a id="__codelineno-10-29" name="__codelineno-10-29" href="#__codelineno-10-29"></a><span class="w">    </span><span class="nt">limits</span><span class="p">:</span>
-<a id="__codelineno-10-30" name="__codelineno-10-30" href="#__codelineno-10-30"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Container</span>
-<a id="__codelineno-10-31" name="__codelineno-10-31" href="#__codelineno-10-31"></a><span class="w">      </span><span class="nt">default</span><span class="p">:</span>
-<a id="__codelineno-10-32" name="__codelineno-10-32" href="#__codelineno-10-32"></a><span class="w">        </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">500m</span>
-<a id="__codelineno-10-33" name="__codelineno-10-33" href="#__codelineno-10-33"></a><span class="w">        </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">256Mi</span>
-<a id="__codelineno-10-34" name="__codelineno-10-34" href="#__codelineno-10-34"></a><span class="w">      </span><span class="nt">defaultRequest</span><span class="p">:</span>
-<a id="__codelineno-10-35" name="__codelineno-10-35" href="#__codelineno-10-35"></a><span class="w">        </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100m</span>
-<a id="__codelineno-10-36" name="__codelineno-10-36" href="#__codelineno-10-36"></a><span class="w">        </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">64Mi</span>
-<a id="__codelineno-10-37" name="__codelineno-10-37" href="#__codelineno-10-37"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
-<a id="__codelineno-10-38" name="__codelineno-10-38" href="#__codelineno-10-38"></a><span class="w">  </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ResourceQuota</span>
-<a id="__codelineno-10-39" name="__codelineno-10-39" href="#__codelineno-10-39"></a><span class="w">  </span><span class="nt">metadata</span><span class="p">:</span>
-<a id="__codelineno-10-40" name="__codelineno-10-40" href="#__codelineno-10-40"></a><span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">default-quota</span>
-<a id="__codelineno-10-41" name="__codelineno-10-41" href="#__codelineno-10-41"></a><span class="w">    </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${PROJECT_NAME}</span>
-<a id="__codelineno-10-42" name="__codelineno-10-42" href="#__codelineno-10-42"></a><span class="w">  </span><span class="nt">spec</span><span class="p">:</span>
-<a id="__codelineno-10-43" name="__codelineno-10-43" href="#__codelineno-10-43"></a><span class="w">    </span><span class="nt">hard</span><span class="p">:</span>
-<a id="__codelineno-10-44" name="__codelineno-10-44" href="#__codelineno-10-44"></a><span class="w">      </span><span class="nt">pods</span><span class="p">:</span><span class="w"> </span><span class="s">"50"</span>
-<a id="__codelineno-10-45" name="__codelineno-10-45" href="#__codelineno-10-45"></a><span class="w">      </span><span class="nt">requests.cpu</span><span class="p">:</span><span class="w"> </span><span class="s">"4"</span>
-<a id="__codelineno-10-46" name="__codelineno-10-46" href="#__codelineno-10-46"></a><span class="w">      </span><span class="nt">requests.memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8Gi</span>
-<a id="__codelineno-10-47" name="__codelineno-10-47" href="#__codelineno-10-47"></a><span class="w">      </span><span class="nt">limits.cpu</span><span class="p">:</span><span class="w"> </span><span class="s">"8"</span>
-<a id="__codelineno-10-48" name="__codelineno-10-48" href="#__codelineno-10-48"></a><span class="w">      </span><span class="nt">limits.memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">16Gi</span>
-<a id="__codelineno-10-49" name="__codelineno-10-49" href="#__codelineno-10-49"></a><span class="nt">parameters</span><span class="p">:</span>
-<a id="__codelineno-10-50" name="__codelineno-10-50" href="#__codelineno-10-50"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PROJECT_NAME</span>
-<a id="__codelineno-10-51" name="__codelineno-10-51" href="#__codelineno-10-51"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PROJECT_DISPLAYNAME</span>
-<a id="__codelineno-10-52" name="__codelineno-10-52" href="#__codelineno-10-52"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PROJECT_DESCRIPTION</span>
-<a id="__codelineno-10-53" name="__codelineno-10-53" href="#__codelineno-10-53"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PROJECT_ADMIN_USER</span>
-<a id="__codelineno-10-54" name="__codelineno-10-54" href="#__codelineno-10-54"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PROJECT_REQUESTING_USER</span>
+<p>Start with OpenShift's own template. A template you write from scratch might leave out the
+access the project's creator needs.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>oc<span class="w"> </span>adm<span class="w"> </span>create-bootstrap-project-template<span class="w"> </span>-o<span class="w"> </span>yaml<span class="w"> </span>&gt;<span class="w"> </span>template.yaml
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Edit the file and keep its existing objects. Then load it</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>oc<span class="w"> </span>create<span class="w"> </span>-f<span class="w"> </span>template.yaml<span class="w"> </span>-n<span class="w"> </span>openshift-config
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="c1"># Set spec.projectRequestTemplate.name to the template's name</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>oc<span class="w"> </span>edit<span class="w"> </span>project.config.openshift.io/cluster
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Create the template</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>oc<span class="w"> </span>create<span class="w"> </span>-f<span class="w"> </span>project-request.yaml<span class="w"> </span>-n<span class="w"> </span>openshift-config
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Configure cluster to use this template for new projects</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>oc<span class="w"> </span>patch<span class="w"> </span>project.config.openshift.io/cluster<span class="w"> </span>--type<span class="o">=</span>merge<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="w">  </span>-p<span class="w"> </span><span class="s1">'{"spec":{"projectRequestTemplate":{"name":"project-request"}}}'</span>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/building_applications/projects
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>template.template.openshift.io/project-request created
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>project.config.openshift.io/cluster patched
+<p>Create a test project. Check its access, network, quotas and limits, because they affect
+<strong>every new project</strong>. A policy that blocks all outgoing traffic also blocks DNS and any
+other service without an allow rule.</p>
+<h3 id="stop-users-creating-projects">Stop users creating projects<a class="headerlink" href="#stop-users-creating-projects" title="Permanent link">&para;</a></h3>
+<p>Check who uses the binding first. Removing the group isn't enough on its own, because
+OpenShift can <strong>add it back</strong>. You must also turn off automatic updates for the binding:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>oc<span class="w"> </span>describe<span class="w"> </span>clusterrolebinding.rbac<span class="w"> </span>self-provisioners
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>remove-cluster-role-from-group<span class="w"> </span>self-provisioner<span class="w"> </span>system:authenticated:oauth
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>oc<span class="w"> </span>patch<span class="w"> </span>clusterrolebinding.rbac<span class="w"> </span>self-provisioners<span class="w"> </span>-p<span class="w"> </span><span class="s1">'{"metadata":{"annotations":{"rbac.authorization.kubernetes.io/autoupdate":"false"}}}'</span>
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: unable to recognize "project-request.yaml": no matches for kind "Template" in version "template.openshift.io/v1"</code></td>
-<td>Ensure the YAML file contains <code>kind: Template</code> and <code>apiVersion: template.openshift.io/v1</code> at the top.</td>
-</tr>
-<tr>
-<td><code>Error from server (NotFound): project.config.openshift.io "cluster" not found</code></td>
-<td>Verify the cluster configuration object exists by running <code>oc get project.config.openshift.io</code> first.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/building_applications/projects
+</code></pre></div>
+<p>Then test it with a normal account. See Red Hat's steps if that group is the binding's
+only member.</p>
 <h2 id="audit-logging">Audit Logging<a class="headerlink" href="#audit-logging" title="Permanent link">&para;</a></h2>
-<p>API server audit logs record every request with user identity, verb, resource, and response code.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Set audit policy profile on APIServer CR</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="c1"># Profiles: Default (metadata), WriteRequestBodies, AllRequestBodies, None</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>oc<span class="w"> </span>patch<span class="w"> </span>apiserver<span class="w"> </span>cluster<span class="w"> </span>--type<span class="o">=</span>merge<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="w">  </span>-p<span class="w"> </span><span class="s1">'{"spec":{"audit":{"profile":"WriteRequestBodies"}}}'</span>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="c1"># Verify config is applied</span>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>oc<span class="w"> </span>get<span class="w"> </span>apiserver<span class="w"> </span>cluster<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.spec.audit}'</span>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="c1"># View audit logs on master node (rotate daily)</span>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>oc<span class="w"> </span>debug<span class="w"> </span>node/&lt;master-node&gt;
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>chroot<span class="w"> </span>/host
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>ls<span class="w"> </span>/var/log/kube-apiserver/
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>tail<span class="w"> </span>-f<span class="w"> </span>/var/log/kube-apiserver/audit.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a><span class="c1"># Filter for a specific user</span>
-<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>grep<span class="w"> </span><span class="s1">'"user":{"username":"alice"'</span><span class="w"> </span>/var/log/kube-apiserver/audit.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>.
-<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>
-<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a><span class="c1"># Filter for secrets access</span>
-<a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a>grep<span class="w"> </span><span class="s1">'"resource":"secrets"'</span><span class="w"> </span>/var/log/kube-apiserver/audit.log<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a><span class="w">  </span>jq<span class="w"> </span><span class="s1">'{user: .user.username, verb: .verb, ns: .objectRef.namespace, name: .objectRef.name}'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>apiserver.config.openshift.io/cluster patched
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>{"profile":"WriteRequestBodies"}
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>audit.log audit.log.2024-01-15.gz audit.log.2024-01-14.gz audit.log.2024-01-13.gz
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>{
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>  "level": "RequestResponse",
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>  "auditID": "a1b2c3d4-e5f6-47g8-h9i0-j1k2l3m4n5o6",
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>  "stage": "ResponseComplete",
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>  "requestObject": {...},
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>  "responseObject": {...},
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>  "user": {
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>    "username": "alice",
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>    "uid": "system:serviceaccount:openshift-monitoring:prometheus-k8s"
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>  },
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>  "verb": "get",
-<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>  "objectRef": {
-<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>    "resource": "secrets",
-<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>    "namespace": "default",
-<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>    "name": "db-credentials"
-<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a>  }
-<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a>}
-<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a>{
-<a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a>  "user": "alice",
-<a id="__codelineno-14-23" name="__codelineno-14-23" href="#__codelineno-14-23"></a>  "verb": "get",
-<a id="__codelineno-14-24" name="__codelineno-14-24" href="#__codelineno-14-24"></a>  "ns": "default",
-<a id="__codelineno-14-25" name="__codelineno-14-25" href="#__codelineno-14-25"></a>  "name": "db-credentials"
-<a id="__codelineno-14-26" name="__codelineno-14-26" href="#__codelineno-14-26"></a>}
-<a id="__codelineno-14-27" name="__codelineno-14-27" href="#__codelineno-14-27"></a>{
-<a id="__codelineno-14-28" name="__codelineno-14-28" href="#__codelineno-14-28"></a>  "user": "alice",
-<a id="__codelineno-14-29" name="__codelineno-14-29" href="#__codelineno-14-29"></a>  "verb": "create",
-<a id="__codelineno-14-30" name="__codelineno-14-30" href="#__codelineno-14-30"></a>  "ns": "kube-system",
-<a id="__codelineno-14-31" name="__codelineno-14-31" href="#__codelineno-14-31"></a>  "name": "etcd-backup-token"
-<a id="__codelineno-14-32" name="__codelineno-14-32" href="#__codelineno-14-32"></a>}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: the server doesn't have a resource type "apiserver"</code></td>
-<td>Ensure you are connected to an OpenShift 4.x cluster with <code>oc login</code> and the APIServer CRD is available.</td>
-</tr>
-<tr>
-<td><code>chroot: cannot change root directory to /host: No such file or directory</code></td>
-<td>Run <code>oc debug node/&lt;master-node&gt;</code> first and wait for the debug pod to fully initialize before executing chroot.</td>
-</tr>
-<tr>
-<td><code>jq: parse error: Invalid numeric literal at line 1, column 10</code></td>
-<td>Pipe only valid JSON lines to jq by using <code>grep</code> to filter complete audit entries before processing.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<table>
-<thead>
-<tr>
-<th>Audit Level</th>
-<th>What Is Logged</th>
-<th>Use Case</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>None</code></td>
-<td>Nothing</td>
-<td>Disable auditing (not recommended in production)</td>
-</tr>
-<tr>
-<td><code>Metadata</code></td>
-<td>Request metadata only (user, verb, resource) — no body</td>
-<td>Low-overhead baseline</td>
-</tr>
-<tr>
-<td><code>Request</code></td>
-<td>Metadata + request body</td>
-<td>Capture what was submitted</td>
-</tr>
-<tr>
-<td><code>RequestResponse</code></td>
-<td>Metadata + request + response bodies</td>
-<td>Full audit; highest storage cost</td>
-</tr>
-</tbody>
-</table>
+<p>See <a href="../hardening/#audit-logging">Audit Logging</a> for profiles and logs.</p>
 <h2 id="audit-who-has-access">Audit: Who Has Access<a class="headerlink" href="#audit-who-has-access" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># List all RoleBindings in a namespace</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>oc<span class="w"> </span>get<span class="w"> </span>rolebindings<span class="w"> </span>-n<span class="w"> </span>my-project<span class="w"> </span>-o<span class="w"> </span>wide
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="c1"># List ClusterRoleBindings for cluster-admin</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>oc<span class="w"> </span>get<span class="w"> </span>clusterrolebindings<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>cluster-admin
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="c1"># Check a user's permissions</span>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>oc<span class="w"> </span>auth<span class="w"> </span>can-i<span class="w"> </span>--list<span class="w"> </span>--as<span class="o">=</span>alice<span class="w"> </span>-n<span class="w"> </span>my-project
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>oc<span class="w"> </span>auth<span class="w"> </span>can-i<span class="w"> </span>delete<span class="w"> </span>pods<span class="w"> </span>--as<span class="o">=</span>alice<span class="w"> </span>-n<span class="w"> </span>my-project
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="c1"># Check service account permissions</span>
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>oc<span class="w"> </span>auth<span class="w"> </span>can-i<span class="w"> </span>--list<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a><span class="w">  </span>--as<span class="o">=</span>system:serviceaccount:my-project:myapp-sa<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a><span class="w">  </span>-n<span class="w"> </span>my-project
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>
-<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a><span class="c1"># List all users with cluster-admin</span>
-<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a>oc<span class="w"> </span>get<span class="w"> </span>clusterrolebindings<span class="w"> </span>-o<span class="w"> </span>json<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a><span class="w">  </span>jq<span class="w"> </span><span class="s1">'.items[] | select(.roleRef.name=="cluster-admin") | .subjects[].name'</span>
-<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a>
-<a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a><span class="c1"># Find all RoleBindings that reference a specific user across all namespaces</span>
-<a id="__codelineno-15-21" name="__codelineno-15-21" href="#__codelineno-15-21"></a>oc<span class="w"> </span>get<span class="w"> </span>rolebindings<span class="w"> </span>-A<span class="w"> </span>-o<span class="w"> </span>json<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-22" name="__codelineno-15-22" href="#__codelineno-15-22"></a><span class="w">  </span>jq<span class="w"> </span><span class="s1">'.items[] | select(.subjects[]?.name=="alice") | {ns: .metadata.namespace, role: .roleRef.name}'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>oc<span class="w"> </span>get<span class="w"> </span>clusterrolebindings<span class="w"> </span>-o<span class="w"> </span>wide
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>oc<span class="w"> </span>get<span class="w"> </span>rolebindings<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;<span class="w"> </span>-o<span class="w"> </span>wide
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>oc<span class="w"> </span>auth<span class="w"> </span>can-i<span class="w"> </span>--list<span class="w"> </span>--as<span class="o">=</span>&lt;username&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>who-can<span class="w"> </span>use<span class="w"> </span>scc/privileged
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>NAME                    ROLE                       AGE     USERS   GROUPS   SERVICEACCOUNTS
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>system:deployers        system:deployer            45d     -       -        deployer
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>system:image-builders   system:image-builder       45d     -       -        builder
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>myapp-admin             myapp-admin-role           12d     -       -        myapp-sa
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>edit                    edit                       8d      alice   -        -
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>cluster-admin                                                 0s
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>system:cluster-admin-aggregated-rules                        2d
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>system:masters                                               45d
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>Resources                                   Non-Resource URLs   Resource Names   Verbs
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>pods                                        []                  []               [create delete get list watch]
-<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a>deployments.apps                            []                  []               [get list watch]
-<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a>services                                    []                  []               [get list]
-<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a>                                            [/api]              []               [get]
-<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a>
-<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a>yes
-<a id="__codelineno-16-18" name="__codelineno-16-18" href="#__codelineno-16-18"></a>yes
-<a id="__codelineno-16-19" name="__codelineno-16-19" href="#__codelineno-16-19"></a>
-<a id="__codelineno-16-20" name="__codelineno-16-20" href="#__codelineno-16-20"></a>Resources                                   Non-Resource URLs   Resource Names   Verbs
-<a id="__codelineno-16-21" name="__codelineno-16-21" href="#__codelineno-16-21"></a>pods                                        []                  []               [create delete get list watch]
-<a id="__codelineno-16-22" name="__codelineno-16-22" href="#__codelineno-16-22"></a>secrets                                     []                  []               [get list]
-<a id="__codelineno-16-23" name="__codelineno-16-23" href="#__codelineno-16-23"></a>configmaps                                  []                  []               [get list]
-<a id="__codelineno-16-24" name="__codelineno-16-24" href="#__codelineno-16-24"></a>
-<a id="__codelineno-16-25" name="__codelineno-16-25" href="#__codelineno-16-25"></a>system:masters
-<a id="__codelineno-16-26" name="__codelineno-16-26" href="#__codelineno-16-26"></a>cluster-admin-user
-<a id="__codelineno-16-27" name="__codelineno-16-27" href="#__codelineno-16-27"></a>admin-sa
-<a id="__codelineno-16-28" name="__codelineno-16-28" href="#__codelineno-16-28"></a>
-<a id="__codelineno-16-29" name="__codelineno-16-29" href="#__codelineno-16-29"></a>{
-<a id="__codelineno-16-30" name="__codelineno-16-30" href="#__codelineno-16-30"></a>  "ns": "my-project",
-<a id="__codelineno-16-31" name="__codelineno-16-31" href="#__codelineno-16-31"></a>  "role": "edit"
-<a id="__codelineno-16-32" name="__codelineno-16-32" href="#__codelineno-16-32"></a>}
-<a id="__codelineno-16-33" name="__codelineno-16-33" href="#__codelineno-16-33"></a>{
-<a id="__codelineno-16-34" name="__codelineno-16-34" href="#__codelineno-16-34"></a>  "ns": "kube-system",
-<a id="__codelineno-16-35" name="__codelineno-16-35" href="#__codelineno-16-35"></a>  "role": "cluster-admin"
-<a id="__codelineno-16-36" name="__codelineno-16-36" href="#__codelineno-16-36"></a>}
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/using-rbac
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: the server doesn't have a resource type "rolebindings"</code></td>
-<td>Use the correct plural form <code>oc get rolebindings</code> or check that your OpenShift API server is running and accessible.</td>
-</tr>
-<tr>
-<td><code>error: User "alice" cannot get rolebindings in namespace "my-project"</code></td>
-<td>Ensure your current user has sufficient permissions; try running as a cluster-admin or grant the necessary role to your user.</td>
-</tr>
-<tr>
-<td><code>command not found: jq</code></td>
-<td>Install jq on your system using your package manager (e.g., <code>apt-get install jq</code> or <code>brew install jq</code>) before running JSON filtering commands.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p><code>--as</code> checks access as another user, so you need permission to impersonate them. It might
+not include access from their groups, so check those as well. If a command fails, that
+doesn't mean nobody has access.</p>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../authentication/">OpenShift — Authentication</a></li>
@@ -8143,7 +7608,7 @@ Kubernetes RBAC in OpenShift: roles, cluster roles, role bindings, service accou
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 01:03:36 UTC"><span class="timeago" datetime="2026-11-30T01:03:36+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 01:03:36 UTC">2026-11-30</span>
   </span>
 
     

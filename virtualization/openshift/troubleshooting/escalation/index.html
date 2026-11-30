@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Red Hat support escalation process: severity levels, required data for support cases, SOS report generation, KCS knowledge base, escalation path, and what...">
+        <meta name="description" content="What to collect, how to protect it, and how to open a Red Hat Support case.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "OpenShift — Escalation", "url": "https://chrisanastasiadis.com/virtualization/openshift/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Red Hat support escalation process: severity levels, required data for support cases, SOS report generation, KCS knowledge base, escalation path, and what...", "dateModified": "2026-11-23", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "OpenShift — Escalation", "url": "https://chrisanastasiadis.com/virtualization/openshift/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What to collect, how to protect it, and how to open a Red Hat Support case.", "dateModified": "2026-11-30", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="OpenShift — Escalation - Chris KB" />
-<meta property="og:description" content="Red Hat support escalation process: severity levels, required data for support cases, SOS report generation, KCS knowledge base, escalation path, and what..." />
+<meta property="og:description" content="What to collect, how to protect it, and how to open a Red Hat Support case." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/openshift/troubleshooting/escalation/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/openshift/troubleshooting/escalation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="OpenShift — Escalation - Chris KB" />
-<meta property="twitter:description" content="Red Hat support escalation process: severity levels, required data for support cases, SOS report generation, KCS knowledge base, escalation path, and what..." />
+<meta property="twitter:description" content="What to collect, how to protect it, and how to open a Red Hat Support case." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/openshift/troubleshooting/escalation/index.png" />
 </head>
   
@@ -7357,512 +7357,152 @@
 
 <h1 id="openshift-escalation">OpenShift — Escalation<a class="headerlink" href="#openshift-escalation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Red Hat support escalation process: severity levels, required data for support cases, SOS report generation, KCS knowledge base, escalation path, and what not to include in support bundles.
+What to collect, how to protect it, and how to open a Red Hat Support case.
 
-*Applies to: OpenShift 4.x*
+*Applies to: OpenShift Container Platform 4.22*
 </div>
 
-<p><img alt="OpenShift — Escalation diagram: Issue Not Resolved, Collect must-gather oc adm must-gather, Search KCS access.redhat.com/solutions" src="kroki-generated-84c0125f-1ea6-3841-91ec-74897691e6fb.svg" /></p>
-<p><img alt="OpenShift — Escalation diagram: On-Call Engineer, OpenShift System, Vendor Support" src="kroki-generated-e90d6d13-cdbf-3990-bc83-66115ae98072.svg" /></p>
+<p><img alt="OpenShift — Escalation diagram: Protect the cluster, Record the impact and time, Collect the right data, Check it for secrets, Open and update the case" src="kroki-generated-59a048e5-1b56-39cf-a872-8b99e31fe77d.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Version:</strong> these steps were checked against the <strong>4.22</strong> docs. OpenShift 5.0 is also
+  available, so use the guide for your version</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Cluster:</strong> run <code>oc whoami --show-server</code> first, to check that you're on the right cluster</li>
+<li><strong>Changes:</strong> get approval, and save the current settings before you change anything</li>
+<li><strong>Testing:</strong> these steps follow Red Hat's docs, but <strong>weren't run on a real cluster</strong></li>
 </ul>
 <hr />
-<h2 id="severity-levels-and-sla">Severity Levels and SLA<a class="headerlink" href="#severity-levels-and-sla" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Severity</th>
-<th>Definition</th>
-<th>Response SLA</th>
-<th>Availability</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Sev 1</td>
-<td>Production system completely down; no workaround</td>
-<td>1 hour</td>
-<td>24×7</td>
-</tr>
-<tr>
-<td>Sev 2</td>
-<td>Major function lost; significant performance degradation in production; workaround exists</td>
-<td>4 business hours</td>
-<td>Business hours + on-call</td>
-</tr>
-<tr>
-<td>Sev 3</td>
-<td>Non-critical failure; limited functionality impacted; workaround available</td>
-<td>1 business day</td>
-<td>Business hours</td>
-</tr>
-<tr>
-<td>Sev 4</td>
-<td>General question, documentation request, or feature request</td>
-<td>2 business days</td>
-<td>Business hours</td>
-</tr>
-</tbody>
-</table>
+<h2 id="when-to-contact-red-hat">When to contact Red Hat<a class="headerlink" href="#when-to-contact-red-hat" title="Permanent link">&para;</a></h2>
+<p>Contact Red Hat Support <strong>before</strong> a risky change if:</p>
+<ul>
+<li>etcd has lost quorum, or you may need to restore it</li>
+<li>The API or a key operator isn't available</li>
+<li>An update won't finish. <strong>Rolling back isn't supported</strong></li>
+<li>Admin credentials may be exposed, or nobody can sign in</li>
+<li>You might need to delete a control plane machine, or force a change</li>
+</ul>
+<p>Your agreement sets the support hours, severity levels and response times. Check it, or ask
+Red Hat. The old response-time table had no source, so it was removed.</p>
 <h2 id="red-hat-support-case-checklist">Red Hat Support Case Checklist<a class="headerlink" href="#red-hat-support-case-checklist" title="Permanent link">&para;</a></h2>
-<p>Provide all of the following in the initial case description to avoid round-trips with the CEE.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># 1. Cluster version and update history</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>oc<span class="w"> </span>get<span class="w"> </span>clusterversion<span class="w"> </span>-o<span class="w"> </span>yaml<span class="w"> </span>&gt;<span class="w"> </span>/tmp/clusterversion.yaml
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>oc<span class="w"> </span>get<span class="w"> </span>clusterversion<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.history[*].version}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span><span class="s1">' '</span><span class="w"> </span><span class="s1">'\n'</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 2. All cluster operator statuses</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>oc<span class="w"> </span>get<span class="w"> </span>co<span class="w"> </span>&gt;<span class="w"> </span>/tmp/co-status.txt
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># 3. Node status</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>oc<span class="w"> </span>get<span class="w"> </span>nodes<span class="w"> </span>-o<span class="w"> </span>wide<span class="w"> </span>&gt;<span class="w"> </span>/tmp/nodes.txt
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>oc<span class="w"> </span>describe<span class="w"> </span>nodes<span class="w"> </span>&gt;<span class="w"> </span>/tmp/nodes-describe.txt
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># 4. Recent events across cluster sorted by time</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>oc<span class="w"> </span>get<span class="w"> </span>events<span class="w"> </span>-A<span class="w"> </span>--sort-by<span class="o">=</span><span class="s1">'.lastTimestamp'</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/events.txt
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># 5. Infrastructure details</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>oc<span class="w"> </span>version
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>oc<span class="w"> </span>get<span class="w"> </span>infrastructure<span class="w"> </span>cluster<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.platformStatus.type}'</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>oc<span class="w"> </span>get<span class="w"> </span>network<span class="w"> </span>cluster<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.spec.networkType}'</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1"># 6. Collect must-gather (always required)</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>oc<span class="w"> </span>adm<span class="w"> </span>must-gather<span class="w"> </span>--dest-dir<span class="o">=</span>/tmp/must-gather
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>tar<span class="w"> </span>czf<span class="w"> </span>must-gather-<span class="k">$(</span>date<span class="w"> </span>+%F-%H%M<span class="k">)</span>.tar.gz<span class="w"> </span>/tmp/must-gather/
+<p>Include:</p>
+<ol>
+<li>What's happening, how it affects the business, and what should happen</li>
+<li>When it started, including the time zone, and how often it happens</li>
+<li>The exact OpenShift version, platform and cluster ID</li>
+<li>What changed before the problem started</li>
+<li>Full error messages, and the affected nodes and projects</li>
+<li>What you've tried, and what happened</li>
+<li>A safe way to test the problem, if there is one</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>oc<span class="w"> </span>get<span class="w"> </span>clusterversion
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>oc<span class="w"> </span>get<span class="w"> </span>clusterversion<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.items[].spec.clusterID}{"\n"}'</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>oc<span class="w"> </span>get<span class="w"> </span>infrastructure<span class="w"> </span>cluster<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.platform}{"\n"}'</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>oc<span class="w"> </span>get<span class="w"> </span>nodes<span class="w"> </span>-o<span class="w"> </span>wide
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>oc<span class="w"> </span>get<span class="w"> </span>clusteroperators
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>apiVersion: config.openshift.io/v4
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>kind: ClusterVersion
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>metadata:
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  name: version
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  namespace: openshift-cluster-version
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>status:
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  desired:
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    image: quay.io/openshift-release-dev/ocp-release@sha256:a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    version: 4.14.8
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>  history:
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  - completionTime: "2024-01-15T14:32:00Z"
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    image: quay.io/openshift-release-dev/ocp-release@sha256:a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    startedTime: "2024-01-15T13:45:00Z"
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    state: Completed
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    version: 4.14.8
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>4.14.8
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>4.14.7
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>4.14.6
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>4.14.5
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>NAME                                       VERSION   AVAILABLE   PROGRESSING   DEGRADED   SINCE   MESSAGE
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>authentication                             4.14.8    True        False         False      2d
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>baremetal                                  4.14.8    True        False         False      2d
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>cloud-credential                           4.14.8    True        False         False      2d
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>cluster-autoscaler                         4.14.8    True        False         False      2d
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>...
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>NAME                STATUS   ROLES           AGE   VERSION   INTERNAL-IP    EXTERNAL-IP   OS-IMAGE
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>master-0            Ready    master,worker   45d   v1.27.8   10.0.1.10      203.0.113.45  Red Hat Enterprise Linux CoreOS 414.92.202401151234-0
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>master-1            Ready    master,worker   45d   v1.27.8   10.0.1.11      203.0.113.46  Red Hat Enterprise Linux CoreOS 414.92.202401151234-0
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>worker-0            Ready    worker          42d   v1.27.8   10.0.2.20      203.0.113.50  Red Hat Enterprise Linux CoreOS 414.92.202401151234-0
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>worker-1            Ready    worker          42d   v1.27.8   10.0.2.21      203.0.113.51  Red Hat Enterprise Linux CoreOS 414.92.202401151234-0
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>Client Version: 4.14.8
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>Server Version: 4.14.8
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>Kubernetes Version: v1.27.8+4fab27b
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>AWS
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>OpenShiftSDN
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>
-<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>Gathering data for cluster...
-<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>Wrote must-gather to /tmp/must-gather
-<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>must-gather-2024-01-16-1430.tar.gz
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/getting-support
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: the server doesn't have a resource type "clusterversion"</code></td>
-<td>Verify you are connected to an OpenShift cluster (not vanilla Kubernetes) with <code>oc cluster-info</code>.</td>
-</tr>
-<tr>
-<td><code>error: Unable to connect to the server: dial tcp: lookup api.cluster.example.com on 8.8.8.8:53: no such host</code></td>
-<td>Check your kubeconfig context with <code>oc config current-context</code> and confirm your DNS resolver can resolve the cluster API hostname (a public resolver such as 8.8.8.8 cannot resolve internal cluster names).</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Case description must include:
-1. <strong>OpenShift version</strong>: exact version from <code>oc get clusterversion</code>
-2. <strong>Infrastructure</strong>: IPI/UPI, cloud/bare-metal/vSphere, network plugin (OVN-K/SDN)
-3. <strong>Node count</strong>: control plane + worker; any infra/storage nodes
-4. <strong>Timeline</strong>: when the issue started and what changed immediately before
-5. <strong>Symptoms</strong>: exact error messages, affected components, blast radius
-6. <strong>Steps taken</strong>: what you have already tried and the result
-7. <strong>Attachments</strong>: must-gather tarball, sos reports, relevant YAML/logs</p>
+<p>Then collect a <a href="../diagnostics/#must-gather">must-gather</a>. If a command fails,
+include its exact error. Don't delay an urgent case while you wait for it to finish.</p>
 <h2 id="knowledge-base-search">Knowledge Base Search<a class="headerlink" href="#knowledge-base-search" title="Permanent link">&para;</a></h2>
-<p>Access <code>access.redhat.com/solutions</code> before opening a case. The KCS (Knowledge Centered Service) base contains solutions for most common issues.</p>
-<table>
-<thead>
-<tr>
-<th>Common Issue</th>
-<th>KCS Search Term</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>etcd high latency / slow API</td>
-<td><code>etcd disk latency openshift</code></td>
-</tr>
-<tr>
-<td>ImagePullBackOff in air-gapped env</td>
-<td><code>ImagePullBackOff disconnected openshift</code></td>
-</tr>
-<tr>
-<td>Node NotReady after reboot</td>
-<td><code>node NotReady kubelet openshift 4</code></td>
-</tr>
-<tr>
-<td>OAuth pods CrashLoopBackOff</td>
-<td><code>oauth-openshift CrashLoopBackOff</code></td>
-</tr>
-<tr>
-<td>Upgrade stuck Progressing</td>
-<td><code>upgrade stuck Progressing clusteroperator</code></td>
-</tr>
-<tr>
-<td>Certificate expiry issues</td>
-<td><code>certificate expired openshift kube-apiserver</code></td>
-</tr>
-<tr>
-<td>etcd member unhealthy</td>
-<td><code>etcd member unhealthy openshift</code></td>
-</tr>
-</tbody>
-</table>
+<p>Search Red Hat's Knowledgebase for the exact error and your version. Check that an article
+matches your platform and problem before you try it, and don't use its commands without
+a risk review.</p>
 <h2 id="sos-report-per-node">SOS Report (Per Node)<a class="headerlink" href="#sos-report-per-node" title="Permanent link">&para;</a></h2>
-<p>SOS reports capture node-level OS state: kernel, systemd services, package versions, hardware, and storage. Run on every affected node separately.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Method 1: via oc debug + sos in toolbox (recommended for RHCOS)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>oc<span class="w"> </span>debug<span class="w"> </span>node/&lt;node-name&gt;
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>chroot<span class="w"> </span>/host
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>toolbox
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Inside toolbox container:</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>sos<span class="w"> </span>report<span class="w"> </span>--batch<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>-k<span class="w"> </span>crio.all<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>-k<span class="w"> </span>crio.logs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>--label<span class="w"> </span>openshift-node
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># Method 2: direct sos without toolbox (if sos available on node)</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>oc<span class="w"> </span>debug<span class="w"> </span>node/&lt;node-name&gt;<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span>chroot<span class="w"> </span>/host<span class="w"> </span>sos<span class="w"> </span>report<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">    </span>-k<span class="w"> </span>crio.all<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">    </span>-k<span class="w"> </span>crio.logs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">    </span>--batch
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="c1"># Copy sos report from node to workstation</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="nv">NODE_DEBUG_POD</span><span class="o">=</span><span class="k">$(</span>oc<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>openshift-debug<span class="w"> </span>-o<span class="w"> </span>name<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;node-name&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="k">)</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>oc<span class="w"> </span>cp<span class="w"> </span><span class="si">${</span><span class="nv">NODE_DEBUG_POD</span><span class="p">#pod/</span><span class="si">}</span>:/host/var/tmp/sosreport*.tar.xz<span class="w"> </span>/tmp/
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="c1"># Run sos on multiple nodes in parallel</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="k">for</span><span class="w"> </span>node<span class="w"> </span><span class="k">in</span><span class="w"> </span>master-0<span class="w"> </span>master-1<span class="w"> </span>master-2<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Starting sosreport on </span><span class="nv">$node</span><span class="s2">"</span>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="w">  </span>oc<span class="w"> </span>debug<span class="w"> </span>node/<span class="nv">$node</span><span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="w">    </span>chroot<span class="w"> </span>/host<span class="w"> </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s1">'toolbox sos report --batch -k crio.all --label escalation'</span><span class="w"> </span><span class="p">&amp;</span>
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a><span class="k">done</span>
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a><span class="nb">wait</span>
-<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"All sos reports complete"</span>
+<p>Collect one <strong>only if Red Hat Support asks for it</strong> or it's needed to investigate the node.
+Do one node at a time. Don't run reports on every control plane node at once.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>oc<span class="w"> </span>debug<span class="w"> </span>node/&lt;node&gt;
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Inside the debug session</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>chroot<span class="w"> </span>/host
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>toolbox
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Inside toolbox. Enter the case number when asked</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>sos<span class="w"> </span>report<span class="w"> </span>-k<span class="w"> </span>crio.all<span class="o">=</span>on<span class="w"> </span>-k<span class="w"> </span>crio.logs<span class="o">=</span>on<span class="w"> </span>-k<span class="w"> </span>podman.all<span class="o">=</span>on<span class="w"> </span>-k<span class="w"> </span>podman.logs<span class="o">=</span>on
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Starting debug container on node master-0...
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Spawning a debug container with image "quay.io/openshift-release-dev/ocp-v4.14.0-linux:latest".
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Root filesystem is mounted at /host.
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Removing debug pod "node-debug-7k9mz" ...
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Toolbox initialized. Type 'exit' to return to the host.
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Running 'sosreport' setup for openshift-node...
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Loaded plugins: crio, crio.logs, networking, kubernetes
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Collecting data and creating archive...
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>sosreport (version 4.4.1)
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>  Running plugins. Completing % |████████████████████████| Time: 0:02:15
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>  Your sosreport has been packaged and saved in:
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    /var/tmp/sosreport-master-0-20240315-kxvj2.tar.xz
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>  Size: 287M
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>  MD5: 8f4e2c9d1a6b5e3f2c7d9a1b4e6f8c0d
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>Starting sosreport on master-0
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>Starting sosreport on master-1
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>Starting sosreport on master-2
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>All sos reports complete
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/gathering-cluster-data
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: unable to find a match for "node/&lt;node-name&gt;"</code></td>
-<td>Replace <code>&lt;node-name&gt;</code> with an actual node name from <code>oc get nodes</code>.</td>
-</tr>
-<tr>
-<td><code>tar: /host/var/tmp/sosreport*.tar.xz: No such file or directory</code></td>
-<td>The sosreport may still be running; wait a few seconds and verify the file exists with <code>oc debug node/&lt;node-name&gt; -- ls -lh /host/var/tmp/sosreport*.tar.xz</code>.</td>
-</tr>
-<tr>
-<td><code>command not found: toolbox</code></td>
-<td>Install toolbox on the node with <code>oc debug node/&lt;node-name&gt; -- chroot /host dnf install -y toolbox</code> or use Method 2 if sos is already available.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Note the filename and checksum shown. Leave the session, then copy the exact file. Compare
+its checksum before you upload it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>oc<span class="w"> </span>debug<span class="w"> </span>node/&lt;node&gt;<span class="w"> </span>--<span class="w"> </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s1">'cat /host/var/tmp/&lt;sos-file&gt;'</span><span class="w"> </span>&gt;<span class="w"> </span>&lt;sos-file&gt;
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Result: </span><span class="nv">$?</span><span class="s2">"</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/gathering-cluster-data
+</code></pre></div>
+<p>RHCOS is managed by OpenShift, so don't use <code>dnf</code> to install tools on the node.</p>
 <h2 id="escalation-path">Escalation Path<a class="headerlink" href="#escalation-path" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>1. Open support case at access.redhat.com with appropriate severity
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>   ↓
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>2. For Sev 1: call Red Hat support phone immediately
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>   (number on access.redhat.com — varies by region: NA, EMEA, APAC)
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>   ↓
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>3. Attach must-gather, sos reports, and full case description in first update
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>   ↓
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>4. If no meaningful progress in 2–4 hours: request case escalation
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>   → Ask CEE to escalate to team lead or L3 engineering
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>   ↓
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>5. If still blocked: contact TAM (Technical Account Manager)
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>   → TAM can expedite internally and coordinate engineering resources
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>   ↓
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>6. For data corruption, security incidents, or catastrophic failure:
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>   → Request Critical Situation (CritSit) team engagement via TAM or account team
-</code></pre></div>
+<ol>
+<li>Make the cluster safe, and contact your incident lead.</li>
+<li>Open a case with the checklist above.</li>
+<li>For an urgent problem, use the contact method in your support agreement.</li>
+<li>If the impact changes, update the case and ask for it to be reviewed.</li>
+<li>Agree each risky step, who will do it, and when to stop.</li>
+</ol>
 <h2 id="what-not-to-send">What NOT to Send<a class="headerlink" href="#what-not-to-send" title="Permanent link">&para;</a></h2>
-<p>Before uploading must-gather or sos reports to Red Hat, verify they do not contain sensitive data. The <code>oc adm inspect</code> output is generally safe; raw etcd snapshots are not.</p>
 <table>
 <thead>
 <tr>
-<th>Do NOT Include</th>
+<th>Don't send</th>
 <th>Why</th>
-<th>Alternative</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Cloud provider credentials (AWS keys, Azure SP secrets)</td>
-<td>Credential exposure</td>
-<td>Redact from YAML before uploading</td>
+<td>Passwords, tokens, pull secrets or kubeconfigs</td>
+<td>Someone could use them to sign in</td>
 </tr>
 <tr>
-<td>Private keys (TLS <code>.key</code> files)</td>
-<td>Key compromise</td>
-<td>Share cert without key; describe cert details textually</td>
+<td>Private keys or etcd encryption keys</td>
+<td>They can expose traffic or data</td>
 </tr>
 <tr>
-<td>Passwords in ConfigMaps or Secrets</td>
-<td>Credential exposure</td>
-<td>Describe Secret names; omit values</td>
+<td><strong>etcd backups</strong></td>
+<td>They can include cluster secrets. Send them only if Red Hat asks and your security team approves</td>
 </tr>
 <tr>
-<td>Raw etcd snapshots</td>
-<td>Contains all cluster Secrets in plaintext</td>
-<td>Use <code>etcdctl endpoint status</code> output only</td>
-</tr>
-<tr>
-<td>Customer PII in application logs</td>
-<td>Privacy / compliance</td>
-<td>Redact application log sections</td>
+<td>Customer or personal data</td>
+<td>Private and may be regulated</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Verify must-gather does not contain raw secret values before uploading</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># must-gather scrubs Secret .data fields automatically, but verify:</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>grep<span class="w"> </span>-r<span class="w"> </span><span class="s2">"password\|token\|key"</span><span class="w"> </span>/tmp/must-gather/must-gather.local.*/<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"\.metadata\."</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"type:"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1"># oc adm inspect output is safe — scrubs Secret values</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>oc<span class="w"> </span>adm<span class="w"> </span>inspect<span class="w"> </span>namespace/my-project<span class="w"> </span>--dest-dir<span class="o">=</span>/tmp/inspect-ns
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>/tmp/must-gather/must-gather.local.5678/namespaces/openshift-monitoring/secrets.yaml:    - key: prometheus-k8s-tls-assets-ca-bundle
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>/tmp/must-gather/must-gather.local.5678/namespaces/openshift-monitoring/secrets.yaml:    - key: alertmanager-main-tls-assets-ca-bundle
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>/tmp/must-gather/must-gather.local.5678/namespaces/openshift-apiserver/configmaps.yaml:      password_database: "postgresql"
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>/tmp/must-gather/must-gather.local.5678/namespaces/kube-system/configmaps.yaml:      token_endpoint: "https://oauth.example.com"
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>/tmp/must-gather/must-gather.local.5678/cluster-scoped-resources/core/secrets.yaml:    - key: tls.key
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>/tmp/must-gather/must-gather.local.5678/cluster-scoped-resources/core/secrets.yaml:    - key: tls.crt
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>Inspecting namespace my-project...
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>Wrote inspect data to /tmp/inspect-ns
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>grep: /tmp/must-gather/must-gather.local.*/: No such file or directory</code></td>
-<td>Run <code>oc adm must-gather</code> first to generate the must-gather bundle in /tmp/must-gather/.</td>
-</tr>
-<tr>
-<td><code>error: the server doesn't have a resource type "namespace"</code></td>
-<td>Use <code>oc adm inspect namespace/my-project</code> (with lowercase "namespace") or specify the full resource path like <code>oc adm inspect ns/my-project</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Check must-gather, inspect, SOS and packet capture files yourself. A keyword search
+<strong>can't prove that a file has no secrets</strong>, and it can print the ones it finds. Only use
+Red Hat's approved upload method.</p>
 <h2 id="pre-escalation-triage-checklist">Pre-Escalation Triage Checklist<a class="headerlink" href="#pre-escalation-triage-checklist" title="Permanent link">&para;</a></h2>
-<p>Run through this checklist before opening a case to rule out self-resolvable issues.</p>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Expected Result</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>All COs healthy</td>
-<td><code>oc get co</code></td>
-<td>All: Available=True, Progressing=False, Degraded=False</td>
-</tr>
-<tr>
-<td>All nodes Ready</td>
-<td><code>oc get nodes</code></td>
-<td>All nodes show <code>Ready</code></td>
-</tr>
-<tr>
-<td>No pod restarts &gt; 5</td>
-<td><code>oc get pods -A --sort-by='.status.containerStatuses[0].restartCount'</code></td>
-<td>No pods with high restart counts</td>
-</tr>
-<tr>
-<td>etcd members healthy</td>
-<td><code>etcdctl endpoint health --cluster</code></td>
-<td>All endpoints healthy</td>
-</tr>
-<tr>
-<td>Recent events reviewed</td>
-<td><code>oc get events -A --sort-by=.lastTimestamp</code></td>
-<td>No unexpected Warning events</td>
-</tr>
-<tr>
-<td>Cluster version reconciled</td>
-<td><code>oc get clusterversion</code></td>
-<td>No <code>Progressing=True</code> on CVO</td>
-</tr>
-<tr>
-<td>Disk not full on masters</td>
-<td><code>oc debug node/&lt;master&gt; -- df -h /var</code></td>
-<td>&lt; 80% used on <code>/var</code></td>
-</tr>
-<tr>
-<td>NTP sync OK</td>
-<td><code>oc debug node/&lt;master&gt; -- chroot /host chronyc tracking</code></td>
-<td>System time offset &lt; 50ms</td>
-</tr>
-</tbody>
-</table>
+<ul>
+<li>[ ] You've checked which cluster you're on</li>
+<li>[ ] You've saved the <a href="../../operations/health-checks/#run-this-routine">health check</a>
+      result, including <code>UNKNOWN</code></li>
+<li>[ ] You've saved logs and events before restarting anything</li>
+<li>[ ] You've listed recent changes and checked alerts</li>
+<li>[ ] You know when the last good etcd and app backups were taken</li>
+<li>[ ] You haven't forced, deleted or restored anything without approval</li>
+</ul>
 <h2 id="useful-commands-for-case-updates">Useful Commands for Case Updates<a class="headerlink" href="#useful-commands-for-case-updates" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Snapshot current state with timestamp before each case update</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>oc<span class="w"> </span>get<span class="w"> </span>co,nodes,pods<span class="w"> </span>-A<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>/tmp/state-<span class="k">$(</span>date<span class="w"> </span>+%F-%H%M<span class="k">)</span>.txt
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Verify issue persists (run before each update to Red Hat)</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>oc<span class="w"> </span>get<span class="w"> </span>co<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"True.*False.*False"</span><span class="w">   </span><span class="c1"># operators not fully healthy</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>oc<span class="w"> </span>get<span class="w"> </span>nodes<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">" Ready "</span><span class="w">           </span><span class="c1"># nodes not ready</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># etcd health for etcd-related cases</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>oc<span class="w"> </span>get<span class="w"> </span>etcd<span class="w"> </span>cluster<span class="w"> </span>-o<span class="w"> </span>yaml<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A30<span class="w"> </span>conditions
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="c1"># Check if any nodes have high resource pressure</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>oc<span class="w"> </span>adm<span class="w"> </span>top<span class="w"> </span>nodes
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>oc<span class="w"> </span>adm<span class="w"> </span>top<span class="w"> </span>pods<span class="w"> </span>-A<span class="w"> </span>--sort-by<span class="o">=</span>memory<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="c1"># API server audit logs for authentication or authorization issues</span>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>oc<span class="w"> </span>adm<span class="w"> </span>inspect<span class="w"> </span>clusteroperator/kube-apiserver<span class="w"> </span>--dest-dir<span class="o">=</span>/tmp/apiserver-inspect
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="c1"># Audit logs are included in the inspect bundle under audit_logs/</span>
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="c1"># Cluster version history — useful to correlate with when issue started</span>
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>oc<span class="w"> </span>get<span class="w"> </span>clusterversion<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{range .status.history[*]}{.version}{"\t"}{.completionTime}{"\n"}{end}'</span>
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a><span class="c1"># List all recent MachineConfig changes (node reboots correlate with these)</span>
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>oc<span class="w"> </span>get<span class="w"> </span>machineconfigpool<span class="w"> </span>-o<span class="w"> </span>wide
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>oc<span class="w"> </span>get<span class="w"> </span>machineconfig<span class="w"> </span>--sort-by<span class="o">=</span>.metadata.creationTimestamp<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-10
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>date<span class="w"> </span>-u
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>oc<span class="w"> </span>get<span class="w"> </span>clusteroperators
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>oc<span class="w"> </span>get<span class="w"> </span>nodes
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>oc<span class="w"> </span>get<span class="w"> </span>mcp
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>oc<span class="w"> </span>get<span class="w"> </span>events<span class="w"> </span>-A<span class="w"> </span>--sort-by<span class="o">=</span>.lastTimestamp
 </code></pre></div>
-<h2 id="expected-outputname-ready-up-to-date-available-age-clusteroperatorauthentication-true-false-false-45d-clusteroperatorbaremetal-true-false-false-45d-clusteroperatorcloud-credential-true-false-false-45d-clusteroperatorcluster-autoscaler-true-false-false-45d-clusteroperatorconsole-true-false-false-45d-name-status-roles-age-version-node-0-ready-master-45d-v1276f67aeb3-node-1-ready-master-45d-v1276f67aeb3-node-2-ready-worker-45d-v1276f67aeb3-node-3-notready-worker-45d-v1276f67aeb3-name-ready-status-restarts-age-openshift-apiserverapiserver-0-11-running-0-2d-openshift-etcdetcd-node-0-11-running-1-45d-openshift-monitoringprometheus-0-22-running-0-3h-state-2024-01-15-1430txt-conditions-lasttransitiontime-2024-01-15t142833z-message-etcd-cluster-is-healthy-reason-etcdclusterhealthy-status-true-type-available-lasttransitiontime-2024-01-15t142833z-message-reason-status-false-type-progressing-name-cpucores-cpu-memorybytes-memory-node-0-2847m-71-18432mi-58-node-1-1923m-48-12288mi-39-node-2-892m-22-8192mi-26-node-3-3456m-86-24576mi-78-pod-cpucores-memorybytes-openshift-monitoringprometheus-operator-6d8f5c4b9d-156m-512mi-openshift-etcdetcd-node-0-234m-1024mi-openshift-apiserverapiserver-0-189m-768mi-openshift-monitoringalertmanager-main-0-98m-256mi-openshift-kube-schedulerscheduler-node-0-67m-128mi-inspecting-clusteroperatorkube-apiserver-wrote-results-to-tmpapiserver-inspect-4130-rc1-2024-01-10t084522z-41215-2024-01-05t162215z-41214-2023-12-28t091144z-name-config-updated-updating-degraded-machinecount-readymachinecount-updatedmachinecount-degradedmachinecount-age-master-rendered-master-a1b2c3d4e"><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>NAME                                                  READY   UP-TO-DATE   AVAILABLE   AGE
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>clusteroperator/authentication                        True    False        False       45d
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>clusteroperator/baremetal                             True    False        False       45d
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>clusteroperator/cloud-credential                      True    False        False       45d
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>clusteroperator/cluster-autoscaler                    True    False        False       45d
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>clusteroperator/console                               True    False        False       45d
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>NAME     STATUS   ROLES    AGE   VERSION
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>node-0   Ready    master   45d   v1.27.6+f67aeb3
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>node-1   Ready    master   45d   v1.27.6+f67aeb3
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>node-2   Ready    worker   45d   v1.27.6+f67aeb3
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>node-3   NotReady worker   45d   v1.27.6+f67aeb3
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>...
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>NAME                                    READY   STATUS    RESTARTS   AGE
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>openshift-apiserver/apiserver-0         1/1     Running   0          2d
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>openshift-etcd/etcd-node-0              1/1     Running   1          45d
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>openshift-monitoring/prometheus-0       2/2     Running   0          3h
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>...
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>state-2024-01-15-1430.txt
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>conditions:
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>- lastTransitionTime: "2024-01-15T14:28:33Z"
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a>  message: "etcd cluster is healthy"
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>  reason: EtcdClusterHealthy
-<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a>  status: "True"
-<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a>  type: Available
-<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a>- lastTransitionTime: "2024-01-15T14:28:33Z"
-<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a>  message: ""
-<a id="__codelineno-8-28" name="__codelineno-8-28" href="#__codelineno-8-28"></a>  reason: ""
-<a id="__codelineno-8-29" name="__codelineno-8-29" href="#__codelineno-8-29"></a>  status: "False"
-<a id="__codelineno-8-30" name="__codelineno-8-30" href="#__codelineno-8-30"></a>  type: Progressing
-<a id="__codelineno-8-31" name="__codelineno-8-31" href="#__codelineno-8-31"></a>
-<a id="__codelineno-8-32" name="__codelineno-8-32" href="#__codelineno-8-32"></a>NAME       CPU(cores)   CPU%   MEMORY(bytes)   MEMORY%
-<a id="__codelineno-8-33" name="__codelineno-8-33" href="#__codelineno-8-33"></a>node-0     2847m        71%    18432Mi         58%
-<a id="__codelineno-8-34" name="__codelineno-8-34" href="#__codelineno-8-34"></a>node-1     1923m        48%    12288Mi         39%
-<a id="__codelineno-8-35" name="__codelineno-8-35" href="#__codelineno-8-35"></a>node-2     892m         22%    8192Mi         26%
-<a id="__codelineno-8-36" name="__codelineno-8-36" href="#__codelineno-8-36"></a>node-3     3456m        86%    24576Mi        78%
-<a id="__codelineno-8-37" name="__codelineno-8-37" href="#__codelineno-8-37"></a>
-<a id="__codelineno-8-38" name="__codelineno-8-38" href="#__codelineno-8-38"></a>POD                                                    CPU(cores)   MEMORY(bytes)
-<a id="__codelineno-8-39" name="__codelineno-8-39" href="#__codelineno-8-39"></a>openshift-monitoring/prometheus-operator-6d8f5c4b9d   156m         512Mi
-<a id="__codelineno-8-40" name="__codelineno-8-40" href="#__codelineno-8-40"></a>openshift-etcd/etcd-node-0                            234m         1024Mi
-<a id="__codelineno-8-41" name="__codelineno-8-41" href="#__codelineno-8-41"></a>openshift-apiserver/apiserver-0                       189m         768Mi
-<a id="__codelineno-8-42" name="__codelineno-8-42" href="#__codelineno-8-42"></a>openshift-monitoring/alertmanager-main-0              98m          256Mi
-<a id="__codelineno-8-43" name="__codelineno-8-43" href="#__codelineno-8-43"></a>openshift-kube-scheduler/scheduler-node-0             67m          128Mi
-<a id="__codelineno-8-44" name="__codelineno-8-44" href="#__codelineno-8-44"></a>...
-<a id="__codelineno-8-45" name="__codelineno-8-45" href="#__codelineno-8-45"></a>
-<a id="__codelineno-8-46" name="__codelineno-8-46" href="#__codelineno-8-46"></a>Inspecting clusteroperator/kube-apiserver...
-<a id="__codelineno-8-47" name="__codelineno-8-47" href="#__codelineno-8-47"></a>Wrote results to /tmp/apiserver-inspect
-<a id="__codelineno-8-48" name="__codelineno-8-48" href="#__codelineno-8-48"></a>
-<a id="__codelineno-8-49" name="__codelineno-8-49" href="#__codelineno-8-49"></a>4.13.0-rc.1 2024-01-10T08:45:22Z
-<a id="__codelineno-8-50" name="__codelineno-8-50" href="#__codelineno-8-50"></a>4.12.15 2024-01-05T16:22:15Z
-<a id="__codelineno-8-51" name="__codelineno-8-51" href="#__codelineno-8-51"></a>4.12.14 2023-12-28T09:11:44Z
-<a id="__codelineno-8-52" name="__codelineno-8-52" href="#__codelineno-8-52"></a>
-<a id="__codelineno-8-53" name="__codelineno-8-53" href="#__codelineno-8-53"></a>NAME                    CONFIG                                        UPDATED   UPDATING   DEGRADED   MACHINECOUNT   READYMACHINECOUNT   UPDATEDMACHINECOUNT   DEGRADEDMACHINECOUNT   AGE
-<a id="__codelineno-8-54" name="__codelineno-8-54" href="#__codelineno-8-54"></a>master                  rendered-master-a1b2c3d4e
-</code></pre></div><a class="headerlink" href="#expected-outputname-ready-up-to-date-available-age-clusteroperatorauthentication-true-false-false-45d-clusteroperatorbaremetal-true-false-false-45d-clusteroperatorcloud-credential-true-false-false-45d-clusteroperatorcluster-autoscaler-true-false-false-45d-clusteroperatorconsole-true-false-false-45d-name-status-roles-age-version-node-0-ready-master-45d-v1276f67aeb3-node-1-ready-master-45d-v1276f67aeb3-node-2-ready-worker-45d-v1276f67aeb3-node-3-notready-worker-45d-v1276f67aeb3-name-ready-status-restarts-age-openshift-apiserverapiserver-0-11-running-0-2d-openshift-etcdetcd-node-0-11-running-1-45d-openshift-monitoringprometheus-0-22-running-0-3h-state-2024-01-15-1430txt-conditions-lasttransitiontime-2024-01-15t142833z-message-etcd-cluster-is-healthy-reason-etcdclusterhealthy-status-true-type-available-lasttransitiontime-2024-01-15t142833z-message-reason-status-false-type-progressing-name-cpucores-cpu-memorybytes-memory-node-0-2847m-71-18432mi-58-node-1-1923m-48-12288mi-39-node-2-892m-22-8192mi-26-node-3-3456m-86-24576mi-78-pod-cpucores-memorybytes-openshift-monitoringprometheus-operator-6d8f5c4b9d-156m-512mi-openshift-etcdetcd-node-0-234m-1024mi-openshift-apiserverapiserver-0-189m-768mi-openshift-monitoringalertmanager-main-0-98m-256mi-openshift-kube-schedulerscheduler-node-0-67m-128mi-inspecting-clusteroperatorkube-apiserver-wrote-results-to-tmpapiserver-inspect-4130-rc1-2024-01-10t084522z-41215-2024-01-05t162215z-41214-2023-12-28t091144z-name-config-updated-updating-degraded-machinecount-readymachinecount-updatedmachinecount-degradedmachinecount-age-master-rendered-master-a1b2c3d4e" title="Permanent link">&para;</a></h2>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc
+</code></pre></div>
+<p>Compare these results with the last update, and include anything new. If a command fails,
+send its error and the time.</p>
+<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Your app's users confirm that it's fixed</li>
+<li>The health check returns <code>0</code>, and you've reviewed the alerts</li>
+<li>Red Hat's actions and your final checks are recorded in the case</li>
+<li>You've removed temporary access and safely deleted old support files</li>
+</ul>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../diagnostics/">OpenShift — Diagnostics</a></li>
 <li><a href="../common-issues/">OpenShift — Common Issues</a></li>
-</ul>
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
 </ul>
 
 
@@ -7886,7 +7526,7 @@ Red Hat support escalation process: severity levels, required data for support c
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 23, 2026 11:06:56 UTC"><span class="timeago" datetime="2026-11-23T11:06:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 23, 2026 11:06:56 UTC">2026-11-23</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 01:03:36 UTC"><span class="timeago" datetime="2026-11-30T01:03:36+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 01:03:36 UTC">2026-11-30</span>
   </span>
 
     

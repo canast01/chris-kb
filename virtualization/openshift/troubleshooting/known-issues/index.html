@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Catalog of known OpenShift bugs, error codes, and workarounds covering cluster operators, OVN-Kubernetes networking, image registry, and upgrade issues.">
+        <meta name="description" content="Common OpenShift symptoms, what to check first, and when to contact Red Hat Support.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Red Hat OpenShift — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/virtualization/openshift/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Catalog of known OpenShift bugs, error codes, and workarounds covering cluster operators, OVN-Kubernetes networking, image registry, and upgrade issues.", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Red Hat OpenShift — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/virtualization/openshift/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common OpenShift symptoms, what to check first, and when to contact Red Hat Support.", "dateModified": "2026-11-30", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Red Hat OpenShift — Known Issues and Error Codes - Chris KB" />
-<meta property="og:description" content="Catalog of known OpenShift bugs, error codes, and workarounds covering cluster operators, OVN-Kubernetes networking, image registry, and upgrade issues." />
+<meta property="og:description" content="Common OpenShift symptoms, what to check first, and when to contact Red Hat Support." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/openshift/troubleshooting/known-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/openshift/troubleshooting/known-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Red Hat OpenShift — Known Issues and Error Codes - Chris KB" />
-<meta property="twitter:description" content="Catalog of known OpenShift bugs, error codes, and workarounds covering cluster operators, OVN-Kubernetes networking, image registry, and upgrade issues." />
+<meta property="twitter:description" content="Common OpenShift symptoms, what to check first, and when to contact Red Hat Support." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/openshift/troubleshooting/known-issues.png" />
 </head>
   
@@ -7459,50 +7459,44 @@
 
 <h1 id="red-hat-openshift-known-issues-and-error-codes">Red Hat OpenShift — Known Issues and Error Codes<a class="headerlink" href="#red-hat-openshift-known-issues-and-error-codes" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Catalog of known OpenShift bugs, error codes, and workarounds covering cluster operators, OVN-Kubernetes networking, image registry, and upgrade issues.
+Common OpenShift symptoms, what to check first, and when to contact Red Hat Support.
 
-*Applies to: OpenShift Container Platform 4.12–4.16*
+*Applies to: OpenShift Container Platform 4.22*
 </div>
 <p><img alt="Red Hat OpenShift — Known Issues and Error Codes" src="../../../../assets/virtualization-openshift-troubleshooting-known-issues.svg" /></p>
-<p><img alt="Red Hat OpenShift — Known Issues and Error Codes diagram: Cluster Operators, Networking (OVN-Kubernetes), Image Registry and Builds, Upgrades" src="kroki-generated-0b920586-6a2f-3b93-8136-8fcf9e660fd2.svg" /></p>
+<p><img alt="Red Hat OpenShift — Known Issues and Error Codes diagram: Record the exact symptom, Check your version, Read events and conditions" src="kroki-generated-a3de4b6c-24e2-3bf8-ad24-0290754a64bc.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Check all cluster operator status: <code>oc get co</code> — any <code>Degraded=True</code> blocks upgrades.</li>
-<li><code>oc adm must-gather</code> collects all diagnostic data for Red Hat support.</li>
-<li>Cluster upgrade fails are almost always due to a degraded operator or certificate issue.</li>
+<li><strong>Version:</strong> these steps were checked against the <strong>4.22</strong> docs. OpenShift 5.0 is also
+  available, so use the guide for your version</li>
+<li><strong>Access:</strong> use your own account, with only the access you need</li>
+<li><strong>Cluster:</strong> run <code>oc whoami --show-server</code> first, to check that you're on the right cluster</li>
+<li><strong>Changes:</strong> get approval, and save the current settings before you change anything</li>
+<li><strong>Testing:</strong> these steps follow Red Hat's docs, but <strong>weren't run on a real cluster</strong></li>
 </ul>
+<p>These are symptoms to look into, <strong>not confirmed bugs</strong>. For known bugs and fixes, read
+<a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/release_notes/ocp-4-22-release-notes">the 4.22 release notes</a> or the notes for
+your version.</p>
 <h2 id="cluster-operators">Cluster Operators<a class="headerlink" href="#cluster-operators" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Symptom</th>
+<th>What to check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>authentication</code> operator degraded after certificate rotation</td>
-<td>OCP 4.12+</td>
-<td>OAuth server certificate not trusted after rotation</td>
-<td>Re-approve CSRs: <code>oc get csr | grep Pending | oc certificate approve</code></td>
-<td>N/A</td>
+<td><code>authentication</code> is degraded</td>
+<td>Its conditions, the OAuth settings, certificates and recent changes. <strong>Don't approve certificate requests in bulk</strong></td>
 </tr>
 <tr>
-<td><code>kube-apiserver</code> operator degraded: <code>revision stuck</code></td>
-<td>OCP 4.12+</td>
-<td>API server rollout blocked by unhealthy etcd pod</td>
-<td>Check etcd pod health: <code>oc get pods -n openshift-etcd</code>; restart failed etcd pod</td>
-<td>N/A</td>
+<td><code>kube-apiserver</code> keeps rolling out</td>
+<td>Its conditions, node health and etcd member health</td>
 </tr>
 <tr>
-<td><code>machine-config</code> operator degraded after node change</td>
-<td>OCP 4.x</td>
-<td>MachineConfig pool not rendered cleanly</td>
-<td>Check MCO: <code>oc describe mcp worker</code>; look for config render errors</td>
-<td>N/A</td>
+<td><code>machine-config</code> is degraded</td>
+<td>Each pool's conditions, and any node that doesn't match its settings</td>
 </tr>
 </tbody>
 </table>
@@ -7510,27 +7504,18 @@ Catalog of known OpenShift bugs, error codes, and workarounds covering cluster o
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Symptom</th>
+<th>What to check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Pod-to-pod traffic fails across nodes</td>
-<td>OCP 4.12+</td>
-<td>OVN-Kubernetes Geneve (UDP 6081) blocked between nodes</td>
-<td>Verify UDP 6081 open on all node NICs and any intermediate firewalls</td>
-<td>N/A</td>
+<td>Pods can't connect across nodes</td>
+<td>UDP 6081 in both directions, MTU, and network policies</td>
 </tr>
 <tr>
-<td>Service ClusterIP unreachable from pods</td>
-<td>OCP 4.x</td>
-<td>OVN flow tables out of sync</td>
-<td>Restart <code>ovnkube-node</code> DaemonSet on affected node: <code>oc delete pod -n openshift-ovn-kubernetes -l app=ovnkube-node --field-selector=spec.nodeName=&lt;node&gt;</code></td>
-<td>N/A</td>
+<td>A pod can't reach a service</td>
+<td>Its endpoints and policies, the DNS and network operators, and OVN logs. <strong>Save the logs before you restart anything</strong></td>
 </tr>
 </tbody>
 </table>
@@ -7538,27 +7523,18 @@ Catalog of known OpenShift bugs, error codes, and workarounds covering cluster o
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Symptom</th>
+<th>What to check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>image-registry</code> operator degraded — storage not available</td>
-<td>OCP 4.x</td>
-<td>No persistent storage configured for internal registry</td>
-<td>Configure PVC or S3 storage for registry: <code>oc patch configs.imageregistry.operator.openshift.io/cluster --patch '{"spec":{"storage":{"pvc":{"claim":""}}}}' --type=merge</code></td>
-<td>N/A</td>
+<td><code>image-registry</code> is degraded or unavailable</td>
+<td>Its state, storage, access mode and events. Don't replace its storage settings as a quick fix</td>
 </tr>
 <tr>
-<td>Build fails: <code>ImagePullBackOff</code> from internal registry</td>
-<td>OCP 4.x</td>
-<td>Registry service cert not trusted by node</td>
-<td>Approve pending node CSRs; verify cluster CA trust bundle</td>
-<td>N/A</td>
+<td><code>ImagePullBackOff</code></td>
+<td>The image, DNS, registry access, CA and pull secret. Don't turn off TLS checks</td>
 </tr>
 </tbody>
 </table>
@@ -7566,33 +7542,30 @@ Catalog of known OpenShift bugs, error codes, and workarounds covering cluster o
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Symptom</th>
+<th>What to check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Upgrade stuck at 10% — <code>machine-config</code> not applied</td>
-<td>OCP 4.x</td>
-<td>Worker node reboot loop during MCO config application</td>
-<td>Check node: <code>oc debug node/&lt;node&gt;</code>; inspect <code>/var/log/messages</code> for boot failure</td>
-<td>N/A</td>
+<td>An update won't finish</td>
+<td><code>oc adm upgrade status</code>, operators, pools and nodes. Contact Red Hat Support. <strong>You can't roll back</strong></td>
 </tr>
 <tr>
-<td><code>oc adm upgrade</code> blocked: <code>Upgradeable=False</code></td>
-<td>OCP 4.x</td>
-<td>Cluster operator reporting blocker condition</td>
-<td><code>oc get co</code>; investigate the Degraded operator; resolve before proceeding</td>
-<td>N/A</td>
+<td><code>Upgradeable=False</code></td>
+<td>Read the condition's message. It blocks <strong>minor</strong> updates. Don't use <code>--force</code></td>
+</tr>
+<tr>
+<td>A drain gets stuck</td>
+<td>Disruption budgets, capacity and storage. Find the cause before you skip a safety check</td>
 </tr>
 </tbody>
 </table>
+<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../common-issues/">OpenShift — Common Issues</a></li>
+<li><a href="../escalation/">OpenShift — Escalation</a></li>
 </ul>
 
 
@@ -7616,7 +7589,7 @@ Catalog of known OpenShift bugs, error codes, and workarounds covering cluster o
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 01:03:36 UTC"><span class="timeago" datetime="2026-11-30T01:03:36+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 01:03:36 UTC">2026-11-30</span>
   </span>
 
     

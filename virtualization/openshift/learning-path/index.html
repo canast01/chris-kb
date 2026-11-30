@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for OpenShift Container Platform. Follow these stages in order to build a complete mental model before working with it in...">
+        <meta name="description" content="A suggested order for learning OpenShift, from architecture to troubleshooting.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Red Hat OpenShift Container Platform — Learning Path", "url": "https://chrisanastasiadis.com/virtualization/openshift/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for OpenShift Container Platform. Follow these stages in order to build a complete mental model before working with it in...", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Red Hat OpenShift Container Platform — Learning Path", "url": "https://chrisanastasiadis.com/virtualization/openshift/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A suggested order for learning OpenShift, from architecture to troubleshooting.", "dateModified": "2026-11-30", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Red Hat OpenShift Container Platform — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for OpenShift Container Platform. Follow these stages in order to build a complete mental model before working with it in..." />
+<meta property="og:description" content="A suggested order for learning OpenShift, from architecture to troubleshooting." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/openshift/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/openshift/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Red Hat OpenShift Container Platform — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for OpenShift Container Platform. Follow these stages in order to build a complete mental model before working with it in..." />
+<meta property="twitter:description" content="A suggested order for learning OpenShift, from architecture to troubleshooting." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/openshift/learning-path/index.png" />
 </head>
   
@@ -7112,9 +7112,9 @@
 
 <h1 id="red-hat-openshift-container-platform-learning-path">Red Hat OpenShift Container Platform — Learning Path<a class="headerlink" href="#red-hat-openshift-container-platform-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-Recommended reading order for OpenShift Container Platform. Follow these stages in order to build a complete mental model before working with it in production.
+A suggested order for learning OpenShift, from architecture to troubleshooting.
 
-*Applies to: OpenShift 4.x*
+*Applies to: OpenShift Container Platform 4.22*
 </div>
 
 <p><img alt="Red Hat OpenShift Container Platform — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-3070ed01-b8fb-39d5-add4-fc104417d747.svg" /></p>
@@ -7122,9 +7122,9 @@ Recommended reading order for OpenShift Container Platform. Follow these stages 
 <p><strong>Goal</strong>: Understand how OCP components relate — from RHCOS nodes and the control plane to the network overlay and the Operator framework that manages everything.</p>
 <p><strong>Read in this order</strong>:</p>
 <ul>
-<li><a href="../architecture/how-it-works/">How It Works</a> — control plane internals (kube-apiserver, etcd, scheduler), RHCOS immutable OS model, MachineConfig/MCO lifecycle, and OVN-Kubernetes CNI overlay</li>
-<li><a href="../architecture/design-standards/">Design Standards</a> — cluster sizing decisions, node roles (master/worker/infra), topology constraints, and etcd quorum requirements</li>
-<li><a href="../architecture/integrations/">Integrations</a> — how OCP connects to identity providers, external registries, storage backends (ODF/CSI), and monitoring stacks</li>
+<li><a href="../architecture/how-it-works/">How It Works</a> — control plane internals (kube-apiserver, etcd, scheduler), how node settings change, and how pod traffic moves between nodes</li>
+<li><a href="../architecture/design-standards/">Design Standards</a> — cluster sizing decisions, tested limits, infrastructure nodes, etcd disks and networks</li>
+<li><a href="../architecture/integrations/">Integrations</a> — how to connect vSphere, sign-in, registries, GitOps and storage safely</li>
 </ul>
 <p><strong>Why first</strong>: The control plane and operator model are unlike traditional VM infrastructure. Without understanding CVO, cluster operators, and MachineConfig, every operational action feels arbitrary.</p>
 <hr />
@@ -7132,8 +7132,8 @@ Recommended reading order for OpenShift Container Platform. Follow these stages 
 <p><strong>Goal</strong>: Know the two install paths, the bootstrap process, and how to validate a fresh cluster before handing it to workload teams.</p>
 <p><strong>Read</strong>:</p>
 <ul>
-<li><a href="../deploy/">Deploy</a> — IPI vs UPI decision matrix, install-config.yaml structure, bootstrap node lifecycle, and post-install validation checklist</li>
-<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — cluster version operator (CVO) upgrade channels (stable/fast/eus), upgrade prerequisites, and how to pause MachineConfigPools during rolling upgrades</li>
+<li><a href="../deploy/">Deploy</a> — install methods, DNS, protecting the install files, and the final checks</li>
+<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — channels, update risks and checks, and what to do if an update fails</li>
 </ul>
 <p><strong>Why second</strong>: IPI automation hides many steps that break silently on UPI. Understanding the bootstrap sequence prevents install failures from becoming multi-hour mysteries.</p>
 <hr />
@@ -7141,32 +7141,32 @@ Recommended reading order for OpenShift Container Platform. Follow these stages 
 <p><strong>Goal</strong>: Run day-to-day cluster operations confidently — health checks, CLI fluency, patching nodes, and protecting etcd.</p>
 <p><strong>Read in this order</strong>:</p>
 <ul>
-<li><a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift; covers <code>oc get co</code>, node status, pending MachineConfigs, and etcd member health</li>
-<li><a href="../operations/cli-reference/">CLI Reference</a> — <code>oc</code> commands covering project/namespace management, pod debugging, resource editing, and must-gather invocation</li>
-<li><a href="../operations/procedures/">Procedures</a> — node drain/cordon, MachineConfigPool pause/resume, certificate rotation, and image pruning</li>
-<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — etcd snapshot backup, restore procedure for control plane failure, and velero-based workload backup</li>
-<li><a href="../operations/scripts/">Scripts</a> — automation helpers for certificate expiry checks, node readiness loops, and etcd snapshot scheduling</li>
+<li><a href="../operations/health-checks/">Health Checks</a> — a read-only check that reports UNKNOWN if it can't get the data</li>
+<li><a href="../operations/cli-reference/">CLI Reference</a> — common commands, with the ones that change the cluster marked</li>
+<li><a href="../operations/procedures/">Procedures</a> — safe node maintenance, scaling, certificate requests and pull secrets</li>
+<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — etcd backups, choosing a Red Hat recovery guide, and app backups</li>
+<li><a href="../operations/scripts/">Scripts</a> — the tested, read-only health check script</li>
 </ul>
-<p><strong>Why third</strong>: Operators need CLI and health-check fluency before touching node configuration. A misapplied MachineConfig can render an entire MachineConfigPool unschedulable.</p>
+<p><strong>Why third</strong>: Operators need CLI and health-check fluency before touching node configuration. A machine config change can reboot every node in a pool.</p>
 <hr />
 <h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
 <p><strong>Goal</strong>: Lock down cluster access using RBAC and SCCs, enforce authentication, and understand what encryption protects at rest and in transit.</p>
 <p><strong>Read</strong>:</p>
 <ul>
 <li><a href="../security/access-control/">Access Control</a> — ClusterRole/Role bindings, service account scoping, and least-privilege project isolation</li>
-<li><a href="../security/authentication/">Authentication</a> — identity provider configuration (LDAP/OIDC), OAuth server, kubeadmin removal, and token lifetimes</li>
-<li><a href="../security/encryption/">Encryption</a> — etcd encryption at rest, TLS certificate authorities (internal CA, custom ingress certs), and secrets encryption key rotation</li>
-<li><a href="../security/hardening/">Hardening</a> — SCC policy (restricted-v2 default), pod security admission, network policies, and audit log configuration</li>
+<li><a href="../security/authentication/">Authentication</a> — adding sign-in providers, token lifetimes and safely removing <code>kubeadmin</code></li>
+<li><a href="../security/encryption/">Encryption</a> — etcd encryption at rest, certificates, private CAs and image signatures</li>
+<li><a href="../security/hardening/">Hardening</a> — workload and network security, compliance scans and audit logs</li>
 </ul>
-<p><strong>Why fourth</strong>: Security context constraints are OCP-specific and enforced at admission time — workloads break silently if SCCs are misconfigured. Understand RBAC first so SCC assignments make sense.</p>
+<p><strong>Why fourth</strong>: Security context constraints are OCP-specific and enforced at admission time — pods may not start if they don't meet the SCC rules. Understand RBAC first so SCC assignments make sense.</p>
 <hr />
 <h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
 <p><strong>Goal</strong>: Diagnose cluster-level failures systematically using must-gather, operator logs, and event streams before escalating to Red Hat.</p>
 <p><strong>Read</strong>:</p>
 <ul>
-<li><a href="../troubleshooting/common-issues/">Common Issues</a> — degraded cluster operators, stuck MachineConfigs, image pull failures, and DNS/CNI connectivity problems</li>
-<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — must-gather collection, <code>oc adm inspect</code>, etcd leader election checks, and OVN-Kubernetes flow tracing</li>
-<li><a href="../troubleshooting/escalation/">Escalation</a> — what to collect before opening a Red Hat support case, sosreport vs must-gather, and severity definitions</li>
+<li><a href="../troubleshooting/common-issues/">Common Issues</a> — pod, node, etcd, DNS and operator problems</li>
+<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — must-gather, <code>oc adm inspect</code>, metrics, logs and packet captures</li>
+<li><a href="../troubleshooting/escalation/">Escalation</a> — what to collect, what not to send, and when to contact Red Hat</li>
 </ul>
 <p><strong>Why last</strong>: Troubleshooting makes most sense once you know the normal operating state and can recognise deviations in operator status, node conditions, and network flows.</p>
 <hr />
@@ -7198,7 +7198,7 @@ Recommended reading order for OpenShift Container Platform. Follow these stages 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 01:03:36 UTC"><span class="timeago" datetime="2026-11-30T01:03:36+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 01:03:36 UTC">2026-11-30</span>
   </span>
 
     
