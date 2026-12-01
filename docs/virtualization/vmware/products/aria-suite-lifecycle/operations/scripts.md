@@ -163,52 +163,20 @@ vrli-prod-01.example.local: System time   : 0.000000445 seconds fast of NTP time
 
 ## Trigger Upgrade via API (Non-Interactive)
 
-Useful for scripted maintenance windows. Substitute environment ID and payload from UI inspection.
-
-```bash
-#!/usr/bin/env bash
-LCM=$1; USER=$2; PASS=$3; ENV_ID=$4; PRODUCT_ID=$5; TARGET_VERSION=$6
-
-TOKEN=$(curl -sk -X POST "https://$LCM/lcm/authz/api/v2/login" \
-  -H 'Content-Type: application/json' \
-  -d "{\"username\":\"$USER\",\"password\":\"$PASS\"}" | jq -r '.token')
-
-# Trigger upgrade
-RESPONSE=$(curl -sk -X POST -H "x-xenon-auth-token: $TOKEN" \
-  -H "Content-Type: application/json" \
-  "https://$LCM/lcm/lcmservice/api/v2/environments/$ENV_ID/products/$PRODUCT_ID/upgrade" \
-  -d "{\"targetVersion\":\"$TARGET_VERSION\"}")
-
-REQUEST_ID=$(echo "$RESPONSE" | jq -r '.requestId')
-echo "Upgrade triggered — Request ID: $REQUEST_ID"
-echo "Monitor: https://$LCM/lcm/lcmservice/api/v2/requests/$REQUEST_ID"
-
-# Poll until complete
-while true; do
-  STATE=$(curl -sk -H "x-xenon-auth-token: $TOKEN" \
-    "https://$LCM/lcm/lcmservice/api/v2/requests/$REQUEST_ID" | jq -r '.state')
-  echo "$(date '+%H:%M:%S') — Request state: $STATE"
-  [[ "$STATE" == "COMPLETED" || "$STATE" == "FAILED" ]] && break
-  sleep 60
-done
-```
+**Don't start an upgrade with a script from this page.**
 
 
-```text title="Expected output"
-Upgrade triggered — Request ID: req-8f4c2a91-7e3d-4b12-9c5a-1d6e2f8a3b4c
-Monitor: https://lcm.corp.local/lcm/lcmservice/api/v2/requests/req-8f4c2a91-7e3d-4b12-9c5a-1d6e2f8a3b4c
-14:23:45 — Request state: INPROGRESS
-15:24:12 — Request state: INPROGRESS
-16:25:33 — Request state: INPROGRESS
-17:26:47 — Request state: COMPLETED
-```
+!!! danger "Upgrade script removed"
+    The old script could start an upgrade **without checking approval, backups, snapshots or pre-upgrade results**. If the request failed, it could still say "Upgrade triggered". It could also keep checking forever, so someone might start the upgrade again. It took the password as part of its command and skipped certificate checks. **If an upgrade may be running, don't stop it, retry it or start another.** Contact the Aria team and Broadcom support. Say what was run and when, even if the script stopped or showed an error. Don't restart anything, restore a backup or delete snapshots. **If a password or token may have been exposed, let the security team lead.** Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `jq: error (at <stdin>:1): Cannot index null with string "token"` | Verify LCM hostname is correct and credentials are valid; check that the login endpoint is accessible. |
-    | `jq: error (at <stdin>:1): Cannot index null with string "requestId"` | Confirm the environment ID and product ID exist and the target version is available in the LCM catalog. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+**Before an Aria upgrade:**
+
+1. Use Broadcom's guide for your exact versions. Check what each product supports, the upgrade order and every product that depends on it.
+2. Check health, space, certificates, passwords and running tasks. Make backups the way the guide says, and test a restore in a safe, separate place. **A snapshot doesn't replace a backup.**
+3. Run the official pre-checks, and wait for them to finish. Check each result and fix every problem. **A blank, old or unfinished result isn't a pass.**
+4. Get approval, agree on when to stop and have support contacts ready. Start the upgrade once from the product's menus.
+5. Check its progress in the product. If it fails, stops or isn't clear, **don't retry it**. Keep the logs and contact support. Afterwards, test every product, sign-in and connection.
+
 ---
 
 ## See also

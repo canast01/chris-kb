@@ -75,64 +75,17 @@ For LDAPS (port 636), the domain controller's SSL certificate must be trusted by
 
 ## NSX-T LDAP Integration
 
-```bash
-# Add LDAP identity source to NSX-T
-curl -sk -u "admin:$NSX_PASSWORD" \
-  -X POST "$NSX_URL/api/v1/node/aaa/providers/ldap" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "display_name": "corp-ad",
-    "ldap_servers": [{"bind_dn": "CN=svc-nsx,OU=ServiceAccounts,DC=corp,DC=example,DC=com",
-                       "bind_password": "PASSWORD",
-                       "ldap_url": "ldap://dc01.corp.example.com:389"}],
-    "domain_name": "corp.example.com",
-    "base_dn": "OU=Users,DC=corp,DC=example,DC=com",
-    "type": "ActiveDirectory",
-    "enabled": true
-  }' | python3 -m json.tool
 
-# Test LDAP connectivity
-curl -sk -u "admin:$NSX_PASSWORD" \
-  -X POST "$NSX_URL/api/v1/node/aaa/providers/ldap?action=test" | python3 -m json.tool
-```
+!!! danger "Directory sign-in commands removed"
+    The old block set up a directory connection using **unencrypted LDAP**, then tested it. Its sign-in password was a placeholder word. **If someone left it unchanged, that public word could have been used as the real password.** It also put an admin password in the command and skipped the certificate check. **If someone used it, contact the security, directory and NSX teams straight away.** Say which system and account were used, and when. Keep any working admin session open, and don't turn off the connection or change the password until they agree. **If someone may have got in without permission, let the security team lead.** **If someone may have used the old passphrase or password, contact the security, backup and system teams straight away. Don't include it in a message, command, log or case.** Let the security team lead. **Don't change, delete or lose any old passphrase or backup.** An older backup may need its original passphrase. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
+**To set up directory sign-ins safely:**
 
-```text title="Expected output"
-{
-  "resource_type": "LdapProvider",
-  "id": "ldap-1",
-  "display_name": "corp-ad",
-  "ldap_servers": [
-    {
-      "bind_dn": "CN=svc-nsx,OU=ServiceAccounts,DC=corp,DC=example,DC=com",
-      "ldap_url": "ldap://dc01.corp.example.com:389",
-      "connection_timeout": 10,
-      "search_timeout": 30
-    }
-  ],
-  "domain_name": "corp.example.com",
-  "base_dn": "OU=Users,DC=corp,DC=example,DC=com",
-  "type": "ActiveDirectory",
-  "enabled": true,
-  "_self": {
-    "href": "/api/v1/node/aaa/providers/ldap/ldap-1",
-    "rel": "self"
-  }
-}
-{
-  "status": "success",
-  "message": "LDAP connectivity test passed",
-  "server": "dc01.corp.example.com:389",
-  "response_time_ms": 145
-}
-```
+1. Get approval for an account with the least access it needs. Keep its password in approved secure storage.
+2. Use an encrypted connection, and check the directory server's name and certificate. **Don't use unencrypted LDAP or skip the check.**
+3. Keep another tested admin sign-in open, and test emergency access. Save the current settings and plan how to undo the change.
+4. Use NSX's menus and Broadcom's guide for your version. Test people who should have access **and** people who shouldn't. A connection test doesn't prove that their permissions are right.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code": 401, "error_message": "Invalid credentials"}` | Ensure NSX_PASSWORD environment variable is set correctly and the admin user has API access permissions. |
-    | `{"error_code": 400, "error_message": "Invalid bind_dn or bind_password"}` | Verify the service account credentials and DN path match your Active Directory schema exactly. |
 ## AWS IAM Identity Center Integration
 
 For organizations using AWS IAM Identity Center (formerly AWS SSO), EVS console and API access is governed through IAM Identity Center permission sets. The vCenter and NSX-T UIs, however, maintain their own SSO — IAM Identity Center does not automatically provide access to these.

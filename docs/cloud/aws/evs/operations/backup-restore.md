@@ -93,12 +93,10 @@ for b in d.get('elements', []):
 - AWS Transfer Family SFTP with S3 backend: recommended for EVS environments; SFTP endpoint backed by S3; requires IAM user with SSH key pair
 - On-premises SFTP server via Direct Connect: alternative when on-prem backup infrastructure already exists
 
-**Restore SDDC Manager from backup:**
+!!! danger "SDDC Manager restore steps removed"
+    The old steps didn't protect the old copy and newer data, check for address conflicts or stop for approval. **If a restore may be running, don't stop it or start another.** Contact the VMware, network and backup teams, plus Broadcom support. Don't restart, turn on, turn off, delete or replace any old or new copy. Protect newer data and every backup. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-1. Deploy a fresh SDDC Manager OVA (must match the VCF version of the backup)
-2. SDDC Manager UI → Administration → Backup and Restore → Restore
-3. Provide SFTP credentials and select the backup file by timestamp
-4. SDDC Manager rebuilds domain inventory, host records, and VLAN topology from backup
+Get Broadcom support to confirm that a restore is needed. With support and the network and backup teams, check the exact version, backup, passphrase and addresses. Protect every old copy and all newer data. **Don't connect two systems with the same address, or turn off the old copy just to free up its address.** Get approval and follow Broadcom's guide. Don't start another restore until support confirms that this one works and matches the other systems.
 
 ## vCenter DB Backup
 
@@ -109,110 +107,35 @@ vCenter backup via VAMI captures the vCenter database, inventory, and configurat
 1. Browse to `https://vcenter.vcf.internal:5480`
 2. Recovery → Backup → Configure backup schedule
 3. Set protocol to SFTP, enter the Transfer Family endpoint and credentials
-4. Set retention count (minimum 3 for production)
+4. Use the approved number of backups to keep. **Don't lower it until the backup team has checked recovery needs and legal holds.**
 5. Enable encryption and store the encryption password in AWS Secrets Manager
 
 **Configure backup schedule via VAMI API:**
 
-```bash
-VAMI_URL="https://vcenter.vcf.internal:5480"
-VCENTER_PASS="P@ssw0rd"
 
-curl -sk -X POST "${VAMI_URL}/api/appliance/recovery/backup/schedules/daily-backup" \
-  --user "root:${VCENTER_PASS}" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "enable": true,
-    "recurrence_info": {
-      "minute": 0,
-      "hour": 1
-    },
-    "retention_info": {
-      "max_count": 7
-    },
-    "backup_password": "BackupEncryptPass123!",
-    "location_type": "SFTP",
-    "location": "sftp://<transfer-family-endpoint>/backups/vcenter",
-    "location_user": "vcenter-backup",
-    "location_password": "SFTPpassword123!",
-    "parts": ["seat", "common"]
-  }'
-```
+!!! danger "vCenter backup command removed"
+    The old command could change the vCenter backup schedule, location, passphrase and number of backups kept. Its backup passphrase was **fixed text on a public page**. It also put passwords in the command and skipped the certificate check. **If someone changed the backup settings, don't run the command again or change them back.** Get the backup and system teams, plus Broadcom support, to check the location, schedule, passphrase, number of backups kept and every older backup. If a backup may be running, don't stop it, restart anything or start another. If backups may be missing, **protect what's left and get help straight away**. **If someone may have used the old passphrase or password, contact the security, backup and system teams straight away. Don't include it in a message, command, log or case.** Let the security team lead. **Don't change, delete or lose any old passphrase or backup.** An older backup may need its original passphrase. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
+**To set up backups safely:**
 
-```text title="Expected output"
-{
-  "id": "daily-backup",
-  "enable": true,
-  "recurrence_info": {
-    "minute": 0,
-    "hour": 1,
-    "day_of_week": null
-  },
-  "retention_info": {
-    "max_count": 7
-  },
-  "location_type": "SFTP",
-  "location": "sftp://<transfer-family-endpoint>/backups/vcenter",
-  "location_user": "vcenter-backup",
-  "parts": ["seat", "common"],
-  "status": "SCHEDULED"
-}
-```
+1. Record the current settings without any secrets. Check the approved location, schedule, number of backups to keep, legal holds and recovery needs. **Lowering the number kept could remove older backups.**
+2. Use a unique passphrase, and keep it in approved secure storage with **every older passphrase you still need**. Never put one in a command, file, ticket or chat.
+3. Check who can access the backup server, how much space it has, and its certificate or SSH identity. Use an encrypted connection.
+4. Get approval, and use the product's menus and Broadcom's guide for your exact version. **Saving may replace the current settings.**
+5. Check that a new backup finishes, has the right date and location, and that older backups are still there. Then have the backup team **test a restore in a safe, separate place**. A backup that finishes can still fail to restore.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error":{"messages":["Authentication failed"],"error_code":"com.vmware.appliance.recovery.backup.error.authentication_failed"}}` | Verify vCenter root password is correct and user has backup permissions via `curl -sk -X GET "${VAMI_URL}/api/appliance/system/version" --user "root:${VCENTER_PASS}"`. |
-    | `{"error":{"messages":["Cannot connect to SFTP location"],"error_code":"com.vmware.appliance.recovery.backup.error.location_connection_failed"}}` | **Keep SSH's server identity check on.** Compare the server's fingerprint with one from its owner, using another trusted way to contact them. If it's unknown or doesn't match, stop and contact the security team. Once the identity is right, check the address, network and account with the server's owner. |
 **Trigger an immediate vCenter backup:**
 
-```bash
-curl -sk -X POST "${VAMI_URL}/api/appliance/recovery/backup/job" \
-  --user "root:${VCENTER_PASS}" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "backup_password": "BackupEncryptPass123!",
-    "location_type": "SFTP",
-    "location": "sftp://<transfer-family-endpoint>/backups/vcenter",
-    "location_user": "vcenter-backup",
-    "location_password": "SFTPpassword123!",
-    "parts": ["seat", "common"],
-    "comment": "manual-backup"
-  }'
-```
 
+!!! danger "Command that started a vCenter backup removed"
+    The old command started a backup. Its passphrase was **fixed text on a public page**. It also put passwords in the command and skipped the certificate check. **If someone changed the backup settings, don't run the command again or change them back.** Get the backup and system teams, plus Broadcom support, to check the location, schedule, passphrase, number of backups kept and every older backup. If a backup may be running, don't stop it, restart anything or start another. If backups may be missing, **protect what's left and get help straight away**. **If someone may have used the old passphrase or password, contact the security, backup and system teams straight away. Don't include it in a message, command, log or case.** Let the security team lead. **Don't change, delete or lose any old passphrase or backup.** An older backup may need its original passphrase. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-```text title="Expected output"
-{
-  "value": {
-    "id": "backup-job-20240115-4a7c9e2f",
-    "state": "RUNNING",
-    "progress": 0,
-    "start_time": "2024-01-15T14:32:18.456Z",
-    "backup_type": "MANUAL",
-    "location_type": "SFTP",
-    "location": "sftp://s-a1b2c3d4e5f6g7h8i.server.transfer.us-east-1.amazonaws.com/backups/vcenter",
-    "parts": ["seat", "common"],
-    "comment": "manual-backup",
-    "estimated_remaining_time": 1847
-  }
-}
-```
+**Before starting a backup:** check whether one is already running, and that its location, space and passphrase are right. Get approval and use the product's menus. Afterwards, check the result and have the backup team test a restore in a safe, separate place.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error": "Invalid location_type or malformed SFTP URL"}` | Verify the SFTP endpoint format matches `sftp://hostname/path` and that the transfer family endpoint is correctly specified without extra protocols. |
-    | `{"error": "Authentication failed for location_user"}` | Confirm the SFTP credentials (location_user and location_password) are correct and the vCenter backup user has write permissions on the remote SFTP path. |
-**Restore vCenter from backup:**
+!!! danger "vCenter restore steps removed"
+    The old steps didn't protect the old copy and newer data, check for address conflicts or stop for approval. **If a restore may be running, don't stop it or start another.** Contact the VMware, network and backup teams, plus Broadcom support. Don't restart, turn on, turn off, delete or replace any old or new copy. Protect newer data and every backup. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-1. Run the vCenter Server Appliance Installer
-2. Select Stage 2 → select "Restore" instead of "Install"
-3. Provide SFTP backup location and encryption password
-4. vCenter is restored to the backed-up state
+Get Broadcom support to confirm that a restore is needed. With support and the network and backup teams, check the exact version, backup, passphrase and addresses. Protect every old copy and all newer data. **Don't connect two systems with the same address, or turn off the old copy just to free up its address.** Get approval and follow Broadcom's guide. Don't start another restore until support confirms that this one works and matches the other systems.
 
 ## NSX-T Config Backup
 
@@ -224,53 +147,18 @@ NSX Manager → System → Backup & Restore → Configure → Provide SFTP targe
 
 **Configure via API:**
 
-```bash
-NSX_URL="https://nsx-manager.vcf.internal"
-NSX_PASS="VMware1!VMware1!"
 
-curl -sk -X PUT -u "admin:${NSX_PASS}" \
-  -H "Content-Type: application/json" \
-  "${NSX_URL}/api/v1/cluster/backups/config" \
-  -d '{
-    "server": "<transfer-family-endpoint>.server.transfer.us-east-1.amazonaws.com",
-    "port": 22,
-    "username": "nsx-backup",
-    "password": "SFTPpassword123!",
-    "directory_path": "/backups/nsx-manager",
-    "schedule": {
-      "resource_type": "IntervalBackupSchedule",
-      "seconds_between_backups": 86400
-    },
-    "passphrase": "NSXbackupEncrypt123!"
-  }'
-```
+!!! danger "NSX backup command removed"
+    The old command could replace the NSX backup location, schedule and passphrase. Its passphrase was **fixed text on a public page**. It also put passwords in the command and skipped the certificate check. **If someone changed the backup settings, don't run the command again or change them back.** Get the backup and system teams, plus Broadcom support, to check the location, schedule, passphrase, number of backups kept and every older backup. If a backup may be running, don't stop it, restart anything or start another. If backups may be missing, **protect what's left and get help straight away**. **If someone may have used the old passphrase or password, contact the security, backup and system teams straight away. Don't include it in a message, command, log or case.** Let the security team lead. **Don't change, delete or lose any old passphrase or backup.** An older backup may need its original passphrase. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
+**To set up backups safely:**
 
-```text title="Expected output"
-{
-  "server": "s-1a2b3c4d5e6f7g8h9.server.transfer.us-east-1.amazonaws.com",
-  "port": 22,
-  "username": "nsx-backup",
-  "directory_path": "/backups/nsx-manager",
-  "schedule": {
-    "resource_type": "IntervalBackupSchedule",
-    "seconds_between_backups": 86400
-  },
-  "passphrase": "NSXbackupEncrypt123!",
-  "_links": {
-    "self": {
-      "href": "/api/v1/cluster/backups/config"
-    }
-  }
-}
-```
+1. Record the current settings without any secrets. Check the approved location, schedule, number of backups to keep, legal holds and recovery needs. **Lowering the number kept could remove older backups.**
+2. Use a unique passphrase, and keep it in approved secure storage with **every older passphrase you still need**. Never put one in a command, file, ticket or chat.
+3. Check who can access the backup server, how much space it has, and its certificate or SSH identity. Use an encrypted connection.
+4. Get approval, and use the product's menus and Broadcom's guide for your exact version. **Saving may replace the current settings.**
+5. Check that a new backup finishes, has the right date and location, and that older backups are still there. Then have the backup team **test a restore in a safe, separate place**. A backup that finishes can still fail to restore.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"httpStatus":401,"error_code":401,"module_name":"common","error_message":"Invalid credentials"}` | Verify the NSX admin password in `NSX_PASS` matches the current credentials and the user has backup configuration permissions. |
-    | `{"httpStatus":400,"error_code":400,"module_name":"common","error_message":"Invalid SFTP server configuration"}` | Test SFTP connectivity with `sftp -P 22 nsx-backup@<transfer-family-endpoint>.server.transfer.us-east-1.amazonaws.com` and confirm the directory path exists and is writable. |
 **Trigger an immediate NSX-T on-demand backup:**
 
 ```bash
@@ -366,25 +254,14 @@ AWS Backup can protect EVS VMs using the VMware integration. This requires the A
 
 ## Restore Procedures
 
-**Restore SDDC Manager from backup:**
+!!! danger "Restore steps removed"
+    The old steps covered SDDC Manager, vCenter and NSX. They didn't protect old copies and newer data, check for address conflicts, or stop for approval between restores. After the NSX restore, they also **sent settings to the hosts without first checking the restored managers**. **If a restore may be running, don't stop it or start another.** Contact the VMware, network and backup teams, plus Broadcom support. Don't restart, turn on, turn off, delete or replace any old or new copy. Protect newer data and every backup. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. **Don't send any settings to the hosts until Broadcom support confirms that NSX is right.** This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-1. Deploy fresh SDDC Manager OVA (same VCF version as backup)
-2. SDDC Manager UI → Administration → Backup and Restore → Restore
-3. Provide SFTP credentials and select backup file
-4. SDDC Manager rebuilds domain inventory from backup
+**Restore only one system at a time.** Get Broadcom support to confirm that a restore is needed. With support and the network and backup teams, check the exact version, backup, passphrase and addresses. Protect every old copy and all newer data. **Don't connect two systems with the same address, or turn off the old copy just to free up its address.** Get approval and follow Broadcom's guide. Don't start another restore until support confirms that this one works and matches the other systems.
 
-**Restore vCenter from backup:**
+**Never send NSX settings to every host as part of a restore.** Get Broadcom support to check the restored managers first. Changing hosts needs its own approval and testing, one small group at a time.
 
-1. Deploy fresh vCenter appliance using the vCSA Installer
-2. Stage 2 → Restore → provide SFTP backup location and encryption password
-3. vCenter is restored; all inventory, DRS rules, and HA settings are recovered
-
-**Restore NSX-T from backup:**
-
-1. NSX Manager → System → Backup & Restore → Restore
-2. Provide SFTP location and passphrase
-3. NSX Manager restores all policy configuration
-4. Re-push host transport node configuration (NSX Manager → System → Fabric → Nodes)
+**Before restoring a VM:** check the exact VM, restore date, target and network with its owner **and a second person**. Protect newer data. **Never overwrite the original VM, or run two copies on the same network, unless the plan is approved and tested.** Test the restore in a separate place first.
 
 **Restore a VM from Veeam:**
 

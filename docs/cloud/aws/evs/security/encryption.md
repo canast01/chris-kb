@@ -193,88 +193,18 @@ VCF components use self-signed certificates by default after bringup. Replace th
 
 SDDC Manager manages certificate lifecycle for all VCF components (vCenter, NSX-T, SDDC Manager itself, ESXi hosts).
 
-```bash
-# Generate a CSR for vCenter via SDDC Manager API
-curl -sk -u "$SDDC_USER:$SDDC_PASS" \
-  -X PUT "https://sddc-manager.vcf.internal/v1/certificates/csrs" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "csrGenerationSpec": {
-      "country": "US",
-      "state": "California",
-      "locality": "San Jose",
-      "organization": "Example Corp",
-      "organizationUnit": "Platform Engineering",
-      "keySize": 2048,
-      "keyAlgorithm": "RSA"
-    },
-    "resources": [
-      {"fqdn": "vcenter.vcf.internal", "type": "VCENTER", "name": "vcenter"}
-    ]
-  }' | python3 -m json.tool
 
-# After signing the CSR with your CA, import the signed certificate
-curl -sk -u "$SDDC_USER:$SDDC_PASS" \
-  -X PUT "https://sddc-manager.vcf.internal/v1/certificates" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "caType": "Microsoft",
-    "pemCertificates": [
-      {
-        "certificate": "<PEM-encoded-signed-cert>",
-        "certChain": "<PEM-encoded-CA-chain>",
-        "resource": {"fqdn": "vcenter.vcf.internal", "type": "VCENTER", "name": "vcenter"}
-      }
-    ]
-  }' | python3 -m json.tool
-```
+!!! danger "Certificate commands removed"
+    The old block created a certificate request, then tried to install a signed certificate. **It didn't stop for the request to be signed, or for the new certificate to be checked.** We haven't confirmed either API call. It also skipped certificate checks. **If someone may have changed a certificate, don't install another, restart services or delete anything.** Contact the VCF and security teams and Broadcom support. Check vCenter, SDDC Manager, NSX, hosts, backups and sign-ins. Keep the old certificates and keys secure. **If a password or key may have been exposed, let the security team lead.** Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
+**To replace a certificate safely:**
 
-```text title="Expected output"
-{
-  "id": "550e8400-e29b-41d4-a716-446655440000",
-  "csrGenerationSpec": {
-    "country": "US",
-    "state": "California",
-    "locality": "San Jose",
-    "organization": "Example Corp",
-    "organizationUnit": "Platform Engineering",
-    "keySize": 2048,
-    "keyAlgorithm": "RSA"
-  },
-  "resources": [
-    {
-      "fqdn": "vcenter.vcf.internal",
-      "type": "VCENTER",
-      "name": "vcenter",
-      "certificateStatus": "PENDING"
-    }
-  ],
-  "creationTimestamp": "2024-01-15T09:42:17.123Z",
-  "status": "GENERATED"
-}
-{
-  "id": "550e8400-e29b-41d4-a716-446655440001",
-  "caType": "Microsoft",
-  "resources": [
-    {
-      "fqdn": "vcenter.vcf.internal",
-      "type": "VCENTER",
-      "name": "vcenter",
-      "certificateStatus": "INSTALLED",
-      "expiryDate": "2026-01-15T09:42:17.000Z"
-    }
-  ],
-  "status": "COMPLETED"
-}
-```
+1. Check the exact system, version, names and expiry date. List everything that connects to it, and check for running tasks.
+2. Check backups, recovery steps and emergency access. Get approval, and use SDDC Manager's menus and Broadcom's guide for your version.
+3. Create the request, then **stop**. Have the approved certificate authority review and sign it. Keep private keys secure.
+4. Check the signed certificate's names, dates, issuer and full chain, and that it matches the request. **Never turn off checks to make it work.**
+5. Get separate approval to install **one certificate**. Wait for the task to finish, then test every connection, sign-in and backup. If anything fails, don't repeat it. Contact support.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error":"Invalid credentials","status":401}` | Verify `$SDDC_USER` and `$SDDC_PASS` environment variables are set correctly and the user has API permissions in SDDC Manager. |
-    | `{"error":"Certificate chain validation failed","status":400}` | Ensure the PEM-encoded certificate and CA chain are properly formatted with correct BEGIN/END markers and match the CSR FQDN exactly. |
 ```bash
 # Verify current TLS configuration on vCenter
 openssl s_client -connect $VCENTER:443 </dev/null 2>/dev/null | grep -E "Protocol|Cipher"

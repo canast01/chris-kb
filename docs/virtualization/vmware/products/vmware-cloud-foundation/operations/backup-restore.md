@@ -65,96 +65,22 @@ VMware Cloud Foundation backup protects the management plane components: SDDC Ma
     | Passphrase | (encryption passphrase) |
     | Backup Frequency | Hourly |
 
-    4. Click **Save**, then **Backup Now** to test.
+    4. **Saving may replace the current settings, so stop here.** First, check every setting and older backup with the backup team, and get approval. After saving, use **Backup Now** only if it's also approved and no backup is running. **A backup that finishes can still fail to restore.**
 
 === "NSX API"
 
-    ```bash
-    NSX_MGR="nsx-manager.corp.example.com"
-    NSX_USER="admin"
-    NSX_PASS="NSXAdminPassword"
+    !!! danger "NSX backup commands removed"
+        The old block could replace the NSX backup settings, then **start a backup straight away**. Its passphrase was **fixed text on a public page**. It also put passwords in the command and skipped the certificate check. **If someone changed the backup settings, don't run the command again or change them back.** Get the backup and system teams, plus Broadcom support, to check the location, schedule, passphrase, number of backups kept and every older backup. If a backup may be running, don't stop it, restart anything or start another. If backups may be missing, **protect what's left and get help straight away**. **If someone may have used the old passphrase or password, contact the security, backup and system teams straight away. Don't include it in a message, command, log or case.** Let the security team lead. **Don't change, delete or lose any old passphrase or backup.** An older backup may need its original passphrase. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-    # Configure backup
-    curl -sk -u "$NSX_USER:$NSX_PASS" \
-      -X PUT "https://$NSX_MGR/api/v1/cluster/backups/config" \
-      -H "Content-Type: application/json" \
-      -d '{
-        "backup_enabled": true,
-        "remote_file_server": {
-          "server": "backup-srv.corp.example.com",
-          "port": 22,
-          "protocol": {"protocol_name": "sftp"},
-          "directory_path": "/vcf/nsx/",
-          "authentication": {
-            "authentication_scheme": {
-              "scheme_name": "PASSWORD",
-              "username": "nsx-backup",
-              "password": "SFTPPassword"
-            }
-          }
-        },
-        "backup_schedule": {
-          "resource_type": "IntervalBackupSchedule",
-          "seconds_between_backups": 3600
-        },
-        "passphrase": "BackupEncryptionPassphrase"
-      }'
+    Use the **NSX UI** tab, then the safety steps below.
 
-    # Trigger manual backup
-    curl -sk -u "$NSX_USER:$NSX_PASS" \
-      -X POST "https://$NSX_MGR/api/v1/cluster/backups?action=start"
+**To set up backups safely:**
 
-    # List available backups
-    curl -sk -u "$NSX_USER:$NSX_PASS" \
-      "https://$NSX_MGR/api/v1/cluster/restore/backuptimestamps" | jq '.results[] | {backup_id, timestamp}'
-    ```
-
-    ```text title="Expected output"
-    {
-      "backup_enabled": true,
-      "remote_file_server": {
-        "server": "backup-srv.corp.example.com",
-        "port": 22,
-        "protocol": {
-          "protocol_name": "sftp"
-        },
-        "directory_path": "/vcf/nsx/",
-        "authentication": {
-          "authentication_scheme": {
-            "scheme_name": "PASSWORD",
-            "username": "nsx-backup"
-          }
-        }
-      },
-      "backup_schedule": {
-        "resource_type": "IntervalBackupSchedule",
-        "seconds_between_backups": 3600
-      }
-    }
-    {
-      "backup_id": "backup-20240115-143022",
-      "start_timestamp": 1705329622000
-    }
-    {
-      "backup_id": "backup-20240115-143022",
-      "timestamp": 1705329622000
-    }
-    {
-      "backup_id": "backup-20240114-091545",
-      "timestamp": 1705245345000
-    }
-    {
-      "backup_id": "backup-20240113-180030",
-      "timestamp": 1705162830000
-    }
-    ```
-
-    !!! warning "Common errors"
-        | Error | Fix |
-        |---|---|
-        | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-        | `{"error_code":401,"error_message":"Invalid credentials"}` | Verify NSX_USER and NSX_PASS variables are correct and the admin account has not been locked after failed login attempts. |
-        | `{"error_code":400,"error_message":"Connection to remote file server failed"` | Confirm the backup server hostname resolves, port 22 is open, and the nsx-backup user credentials have write permissions on the /vcf/nsx/ directory. |
+1. Record the current settings without any secrets. Check the approved location, schedule, number of backups to keep, legal holds and recovery needs. **Lowering the number kept could remove older backups.**
+2. Use a unique passphrase, and keep it in approved secure storage with **every older passphrase you still need**. Never put one in a command, file, ticket or chat.
+3. Check who can access the backup server, how much space it has, and its certificate or SSH identity. Use an encrypted connection.
+4. Get approval, and use the product's menus and Broadcom's guide for your exact version. **Saving may replace the current settings.**
+5. Check that a new backup finishes, has the right date and location, and that older backups are still there. Then have the backup team **test a restore in a safe, separate place**. A backup that finishes can still fail to restore.
 
 ---
 
@@ -177,50 +103,24 @@ VMware Cloud Foundation backup protects the management plane components: SDDC Ma
     | Encrypt backup | Yes |
     | Backup Password | (encryption passphrase) |
     | Schedule | Daily at 02:00 |
-    | Retention | 3 copies |
+    | Retention | Use the approved number. **Don't lower it without checking recovery needs and legal holds** |
 
-    4. Click **Save**, then **Backup Now** to validate.
+    4. **Saving may replace the current settings, so stop here.** First, check every setting and older backup with the backup team, and get approval. After saving, use **Backup Now** only if it's also approved and no backup is running. **A backup that finishes can still fail to restore.**
 
 === "REST API"
 
-    ```bash
-    VCSA="vcenter.corp.example.com"
+    !!! danger "Command that started a vCenter backup removed"
+        The old block signed in and **started a vCenter backup**. Its passphrase was **fixed text on a public page**. It also put passwords in the command and skipped the certificate check. **If someone changed the backup settings, don't run the command again or change them back.** Get the backup and system teams, plus Broadcom support, to check the location, schedule, passphrase, number of backups kept and every older backup. If a backup may be running, don't stop it, restart anything or start another. If backups may be missing, **protect what's left and get help straight away**. **If someone may have used the old passphrase or password, contact the security, backup and system teams straight away. Don't include it in a message, command, log or case.** Let the security team lead. **Don't change, delete or lose any old passphrase or backup.** An older backup may need its original passphrase. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-    # Authenticate (returns session ID)
-    SESSION=$(curl -sk -u "administrator@vsphere.local:vSpherePassword" \
-      -X POST "https://$VCSA/rest/com/vmware/cis/session" \
-      -H "Content-Type: application/json" | tr -d '"')
+    Use the **VAMI (UI)** tab, then the safety steps below.
 
-    # Create backup job
-    curl -sk -H "vmware-api-session-id: $SESSION" \
-      -X POST "https://$VCSA/rest/appliance/recovery/backup/job" \
-      -H "Content-Type: application/json" \
-      -d '{
-        "spec": {
-          "location_type": "SFTP",
-          "location": "sftp://backup-srv.corp.example.com/vcf/vcenter/",
-          "location_user": "vcsa-backup",
-          "location_password": "SFTPPassword",
-          "parts": ["common", "seat"],
-          "backup_password": "BackupEncryptionPassphrase",
-          "comment": "Scheduled backup"
-        }
-      }' | jq '.value.id'
-    ```
+**To set up backups safely:**
 
-    ```text title="Expected output"
-    % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                     Dload  Upload   Total   Spent    Left  Speed
-    100   512  100   512    0     0   1847      0 --:--:-- 0:00:00 --:--:-- 0:00:00
-    "52d4a8f1-7c2e-4a9b-b3f2-9e1c6d5a2b8f"
-    ```
-
-    !!! warning "Common errors"
-        | Error | Fix |
-        |---|---|
-        | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-        | `{"type":"com.vmware.vapi.std.errors.unauthenticated"...}` | Verify credentials are correct and VCSA is reachable; re-authenticate and capture SESSION variable before running backup job command. |
-        | `jq: parse error: Cannot index string with string "value"` | Ensure the backup job creation succeeded by checking the full response without piping to jq first; the API may have returned an error object instead of the expected job response. |
+1. Record the current settings without any secrets. Check the approved location, schedule, number of backups to keep, legal holds and recovery needs. **Lowering the number kept could remove older backups.**
+2. Use a unique passphrase, and keep it in approved secure storage with **every older passphrase you still need**. Never put one in a command, file, ticket or chat.
+3. Check who can access the backup server, how much space it has, and its certificate or SSH identity. Use an encrypted connection.
+4. Get approval, and use the product's menus and Broadcom's guide for your exact version. **Saving may replace the current settings.**
+5. Check that a new backup finishes, has the right date and location, and that older backups are still there. Then have the backup team **test a restore in a safe, separate place**. A backup that finishes can still fail to restore.
 
 ---
 

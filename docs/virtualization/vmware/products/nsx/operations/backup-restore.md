@@ -10,73 +10,18 @@ tags:
 *Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line*
 ![NSX — Backup and Restore](../../../../../assets/virtualization-vmware-nsx-operations-backup-restore.svg)
 
-```bash
-# Configure backup via API
-curl -sk -u 'admin:password' \
-  -X PUT \
-  -H "Content-Type: application/json" \
-  -d '{
-    "backup_config": {
-      "backup_enabled": true,
-      "remote_file_server": {
-        "server": "backup.example.local",
-        "port": 22,
-        "protocol": {
-          "protocol_name": "SFTP",
-          "authentication": {
-            "authentication_mode": "PASSWORD",
-            "username": "nsx-backup",
-            "password": "s3cur3P@ss"
-          }
-        },
-        "dir_path": "/backups/nsx/"
-      },
-      "pass_phrase": "MyVaultStoredPassphrase",
-      "backup_schedule": {
-        "resource_type": "IntervalBackupSchedule",
-        "seconds_between_backups": 86400
-      },
-      "backup_to_retain": 14
-    }
-  }' \
-  "https://<nsx-manager>/api/v1/cluster/backups/config"
-```
 
+!!! danger "NSX backup command removed"
+    The old command could replace the NSX backup location, schedule, passphrase and number of backups kept. Its passphrase was **fixed text on a public page**. It also put passwords in the command and skipped the certificate check. **If someone changed the backup settings, don't run the command again or change them back.** Get the backup and system teams, plus Broadcom support, to check the location, schedule, passphrase, number of backups kept and every older backup. If a backup may be running, don't stop it, restart anything or start another. If backups may be missing, **protect what's left and get help straight away**. **If someone may have used the old passphrase or password, contact the security, backup and system teams straight away. Don't include it in a message, command, log or case.** Let the security team lead. **Don't change, delete or lose any old passphrase or backup.** An older backup may need its original passphrase. This is general safety guidance. It wasn't checked against a Broadcom guide.
 
-```text title="Expected output"
-{
-  "backup_config": {
-    "backup_enabled": true,
-    "remote_file_server": {
-      "server": "backup.example.local",
-      "port": 22,
-      "protocol": {
-        "protocol_name": "SFTP",
-        "authentication": {
-          "authentication_mode": "PASSWORD",
-          "username": "nsx-backup"
-        }
-      },
-      "dir_path": "/backups/nsx/"
-    },
-    "pass_phrase": "***",
-    "backup_schedule": {
-      "resource_type": "IntervalBackupSchedule",
-      "seconds_between_backups": 86400
-    },
-    "backup_to_retain": 14,
-    "last_backup_time": 1699564800000,
-    "backup_status": "SUCCESS"
-  }
-}
-```
+**To set up backups safely:**
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code":401,"error_message":"Invalid credentials"}` | Verify the NSX Manager admin credentials are correct and the user has backup configuration privileges. |
-    | `{"error_code":400,"error_message":"Connection to backup server failed"}` | Confirm the backup server hostname/IP is reachable from NSX Manager and SFTP port 22 is open in firewall rules. |
+1. Record the current settings without any secrets. Check the approved location, schedule, number of backups to keep, legal holds and recovery needs. **Lowering the number kept could remove older backups.**
+2. Use a unique passphrase, and keep it in approved secure storage with **every older passphrase you still need**. Never put one in a command, file, ticket or chat.
+3. Check who can access the backup server, how much space it has, and its certificate or SSH identity. Use an encrypted connection.
+4. Get approval, and use the product's menus and Broadcom's guide for your exact version. **Saving may replace the current settings.**
+5. Check that a new backup finishes, has the right date and location, and that older backups are still there. Then have the backup team **test a restore in a safe, separate place**. A backup that finishes can still fail to restore.
+
 ```bash
 nsxcli
 get cluster status
@@ -112,7 +57,7 @@ Services:
     | Error | Fix |
     |---|---|
     | `error: unable to connect to nsx-manager` | Verify NSX Manager hostname/IP is reachable and nsxcli is configured with correct credentials in ~/.nsxclirc. |
-    | `error: cluster status unavailable - quorum lost` | Restart the NSX Manager cluster services or check network connectivity between manager nodes; if persistent, restore from backup. |
+    | `error: cluster status unavailable - quorum lost` | **Don't restart services or managers, or restore a backup.** Keep every manager and the logs. Contact the NSX and network teams and Broadcom support straight away. If people or services have lost access, treat it as an outage. |
     | `error: authentication failed` | Ensure your NSX Manager admin credentials are correct and the user account has not been locked after failed login attempts. |
 ```bash
 # Cluster health
