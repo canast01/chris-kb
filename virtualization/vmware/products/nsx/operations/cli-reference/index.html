@@ -9916,20 +9916,24 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a><span class="c1"># Edge cluster state on this Edge node</span>
+<div class="admonition danger">
+<p class="admonition-title">Edge maintenance commands removed</p>
+<p>The old block mixed checks with a change that moves traffic to another node. It didn't confirm that the other node was ready or could handle the traffic. <strong>If someone put an edge node into or took one out of maintenance mode, contact the network team and Broadcom support straight away.</strong> Say which node, what was run and when. Check traffic, routing and every edge node. <strong>Don't change another node, or change this one's mode again</strong>, until they agree it's safe. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
+</div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a><span class="c1"># View only. Run these in the edge node CLI</span>
 <a id="__codelineno-42-2" name="__codelineno-42-2" href="#__codelineno-42-2"></a>get<span class="w"> </span>edge-cluster<span class="w"> </span>status
-<a id="__codelineno-42-3" name="__codelineno-42-3" href="#__codelineno-42-3"></a>
-<a id="__codelineno-42-4" name="__codelineno-42-4" href="#__codelineno-42-4"></a><span class="c1"># Edge high availability info</span>
-<a id="__codelineno-42-5" name="__codelineno-42-5" href="#__codelineno-42-5"></a>get<span class="w"> </span>high-availability<span class="w"> </span>channels
-<a id="__codelineno-42-6" name="__codelineno-42-6" href="#__codelineno-42-6"></a>get<span class="w"> </span>high-availability<span class="w"> </span>status
-<a id="__codelineno-42-7" name="__codelineno-42-7" href="#__codelineno-42-7"></a>
-<a id="__codelineno-42-8" name="__codelineno-42-8" href="#__codelineno-42-8"></a><span class="c1"># There is no CLI command to force an Edge failover. To move services off the</span>
-<a id="__codelineno-42-9" name="__codelineno-42-9" href="#__codelineno-42-9"></a><span class="c1"># active Edge node, put it in maintenance mode (Policy API):</span>
-<a id="__codelineno-42-10" name="__codelineno-42-10" href="#__codelineno-42-10"></a>curl<span class="w"> </span>-k<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-42-11" name="__codelineno-42-11" href="#__codelineno-42-11"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-mgr&gt;/policy/api/v1/infra/sites/default/enforcement-points/default/edge-transport-nodes/&lt;edge-tn-id&gt;/action/enter-maintenance-mode"</span>
+<a id="__codelineno-42-3" name="__codelineno-42-3" href="#__codelineno-42-3"></a>get<span class="w"> </span>high-availability<span class="w"> </span>status
 </code></pre></div>
-<p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 </code></pre></div>
+<p><strong>Before an edge node goes into maintenance mode:</strong></p>
+<ol>
+<li>Check the exact node, its cluster and every gateway and service it runs with the network team.</li>
+<li>Check that the other nodes are healthy, can handle the traffic, and that routing works. <strong>Don't assume there's a working standby.</strong></li>
+<li>Check which apps could be affected. Get approval, and plan when to stop and how to recover. Have Broadcom support contacts ready.</li>
+<li>Follow Broadcom's guide for your version, and change <strong>one node at a time</strong>. Test routing and app traffic before starting any work.</li>
+<li><strong>Taking the node out of maintenance mode is a separate change.</strong> Finish the work, check the node and get approval first. Then test traffic again.</li>
+</ol>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a><span class="c1"># Connect to Edge Node via SSH (admin) and run:</span>
 <a id="__codelineno-44-2" name="__codelineno-44-2" href="#__codelineno-44-2"></a>
 <a id="__codelineno-44-3" name="__codelineno-44-3" href="#__codelineno-44-3"></a><span class="c1"># Services running on this edge</span>
@@ -9955,7 +9959,7 @@
 <a id="__codelineno-44-23" name="__codelineno-44-23" href="#__codelineno-44-23"></a><span class="c1"># Connectivity tests from Edge</span>
 <a id="__codelineno-44-24" name="__codelineno-44-24" href="#__codelineno-44-24"></a>ping<span class="w"> </span>&lt;ip&gt;
 <a id="__codelineno-44-25" name="__codelineno-44-25" href="#__codelineno-44-25"></a>traceroute<span class="w"> </span>&lt;ip&gt;
-</code></pre></div></p>
+</code></pre></div>
 <p><div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a>nsxcli
@@ -10458,7 +10462,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 21:18:19 UTC"><span class="timeago" datetime="2026-12-01T21:18:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 21:18:19 UTC">2026-12-01</span>
   </span>
 
     
