@@ -94,7 +94,7 @@ curl -sk -u 'svc-vrli-api:<password>' \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag (already present in example) or import the CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to vrli-prod-01.example.local port 443: Connection refused` | Verify the VRLI hostname/IP is correct, the service is running (`systemctl status vrli` on the appliance), and network connectivity exists. |
     | `{"error":"Unauthorized","statusCode":401}` | Confirm the password is correct and the service account `svc-vrli-api` exists; reset credentials in VRLI Administration > Users if needed. |
 For service accounts: assign the minimum required role — use the `User` role for scripts that only query logs; use the `Admin` role for scripts that create or modify alert definitions.

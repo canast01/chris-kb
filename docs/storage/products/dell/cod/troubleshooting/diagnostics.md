@@ -362,7 +362,7 @@ Diagnostic snapshot saved to: /tmp/cod-diag-2026-06-15-1447.txt
     | Error | Fix |
     |---|---|
     | `symaudit: Command not found` | Verify SYMCLI is installed and /opt/emc/SYMCLI/bin is in your PATH, or use the full path `/opt/emc/SYMCLI/bin/symaudit`. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag (already present) or import the Unisphere certificate; if still failing, verify the Unisphere host is reachable on port 8443. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install jq with `apt-get install jq` (Debian/Ubuntu) or `yum install jq` (RHEL/CentOS), or pipe to `grep -i licen` instead. |
 ---
 

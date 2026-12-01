@@ -309,7 +309,7 @@ Health: 92
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification, or update your CA certificate bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error": "Unauthorized", "code": 401}` | Verify your API token is valid and not expired by regenerating it in CloudIQ Settings → API Keys. |
     | `curl: (7) Failed to connect to cloudiq.dell.com port 443: Connection refused` | Check your network connectivity and firewall rules; confirm CloudIQ API endpoint is accessible from your location. |
 ### 5. Write the timeline
@@ -449,7 +449,7 @@ Filesystem     Size  Used Avail Use% Mounted on
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag (already present) or import the CloudIQ CA certificate into the SCG trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `grep: /var/log/dsagw/application.log: No such file or directory` | Verify the SCG application log path with `find /var/log -name "application.log"` and adjust the path accordingly. |
     | `df: '/var/log': No such file or directory` | Run `df -h` without the mount point argument to verify the filesystem layout, then check if `/var/log` is on a separate partition. |
 ---

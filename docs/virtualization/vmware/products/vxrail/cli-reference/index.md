@@ -143,7 +143,7 @@ INFO      VXRAIL_ALERT_042      Scheduled maintenance window approaching
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Remove `--insecure` flag only if you have a valid CA certificate, or keep it for self-signed lab environments. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install `python3-json` or use `python3 -m json.tool` as shown in the examples (already included in the script). |
     | `curl: (7) Failed to connect to vxrail-mgr.example.com port 443: Connection refused` | Verify the VXM hostname/IP is correct and the management interface is reachable with `ping vxrail-mgr.example.com` and `telnet vxrail-mgr.example.com 443`. |
 ### LCM (Lifecycle Manager) Upgrades

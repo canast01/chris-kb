@@ -87,7 +87,7 @@ curl -sk -o /dev/null -w "%{http_code}" https://<ecs-mgmt-ip>/login
     | Error | Fix |
     |---|---|
     | `curl: (7) Failed to connect to <ecs-data-ip> port 9021: Connection refused` | Verify the ECS data node is running and port 9021 is listening with `netstat -tlnp | grep 9021` on the ECS node. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | The `-k` flag should suppress this; if it persists, ensure you're using curl with SSL support (`curl --version | grep SSL`). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ## See also
 
 - [Dell ECS — Architecture](../how-it-works/)

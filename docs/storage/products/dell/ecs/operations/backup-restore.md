@@ -117,7 +117,7 @@ total 284K
     | Error | Fix |
     |---|---|
     | `ERROR: Authentication failed.` | Verify ECS_HOST, ECS_USER, and ECS_PASS environment variables are set correctly and the ECS management interface is reachable on port 4443. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag (already present) or import the ECS certificate into your system CA bundle; if persisting, check that curl was compiled with SSL support. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install python3-json or use the existing Python JSON parser in the script; the script already uses Python for namespace parsing instead of jq. |
 ## Restoring Object Data
 
@@ -216,7 +216,7 @@ curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification, or import the ECS node's certificate into your CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `error: 401 Unauthorized` | Verify the `$TOKEN` variable is set correctly with a valid authentication token from `POST /login`. |
     | `jq: command not found` | Install `python3-json.tool` or use `jq` instead; if using jq, replace `python3 -m json.tool` with `jq '.'`. |
 ### VDC Failure (Geo-Replication Configured)
@@ -409,7 +409,7 @@ Total Objects: 247
     |---|---|
     | `An error occurred (InvalidEndpointAddress) when calling the ListBuckets operation: Could not connect to the endpoint URL: https://<ecs-endpoint>:9021` | Replace `<ecs-endpoint>` with the actual ECS node hostname or IP address (e.g., `ecs-node-01.internal`). |
     | `An error occurred (AccessDenied) when calling the ListObjectsV2 operation: Access Denied` | Verify the AWS profile `ecs` has valid credentials configured in `~/.aws/credentials` and the ECS access key has ListBucket permissions. |
-    | `SSL: CERTIFICATE_VERIFY_FAILED` | Confirm `--no-verify-ssl` flag is present in both commands; if SSL errors persist, verify the ECS certificate is valid or use HTTP instead of HTTPS. |
+    | `SSL: CERTIFICATE_VERIFY_FAILED` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
 ## Validation After Restore or Failover
 
 After any restore or VDC failover, validate the following before declaring recovery complete:

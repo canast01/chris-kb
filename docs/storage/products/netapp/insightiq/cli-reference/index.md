@@ -94,7 +94,7 @@ curl -k -u "admin:<pass>"   "https://<insightiq_fqdn>/api/json/v2/clusters/<guid
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification, or import the InsightIQ certificate into your system's trusted store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (401) Unauthorized` | Verify the admin credentials are correct and URL-encoded if they contain special characters; use `-u "admin:$(echo -n 'password' | jq -sRr @uri)"` for special chars. |
     | `curl: (404) Not Found` | Confirm the cluster GUID and node_id are correct by listing clusters with `/api/json/v2/clusters` endpoint first. |
 ```bash

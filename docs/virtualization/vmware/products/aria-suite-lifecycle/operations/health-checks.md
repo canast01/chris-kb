@@ -115,7 +115,7 @@ curl -sk -H "x-xenon-auth-token: $TOKEN" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification, or import the LCM root CA into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: error (at <stdin>:0): Cannot index null with string "token"` | Verify the LCM credentials are correct and the login endpoint is reachable; check that the password is URL-encoded if it contains special characters. |
     | `curl: (7) Failed to connect to lcm-prod-01.example.local port 443: Name or service not known` | Confirm the LCM hostname resolves in DNS and is reachable from your current network location, or use the IP address directly. |
 UI path: **LCM → Locker → Certificates** — columns show Alias, Subject, Expiry, and Status. Sort by Expiry to identify near-term renewals.
@@ -198,7 +198,7 @@ curl -sk -H "x-xenon-auth-token: $TOKEN" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification (already present in example; if error persists, verify the LCM hostname resolves correctly). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: error (at <stdin>:1): Cannot index null with string "productId"` | Verify the `$TOKEN` variable is set and valid by running `echo $TOKEN` and checking the API response contains actual product data. |
     | `curl: (7) Failed to connect to lcm-prod-01.example.local port 443: Name or service not known` | Replace `lcm-prod-01.example.local` with the correct LCM appliance hostname and verify network connectivity with `ping` or `nslookup`. |
 Expected output: `health` field should be `GREEN` for all products in a healthy environment. `YELLOW` indicates a configuration warning; `RED` indicates a failure requiring investigation.
@@ -509,7 +509,7 @@ curl -sk https://<vcenter-fqdn>/rest/com/vmware/cis/session \
     |---|---|
     | `curl: (7) Failed to connect to vcenter.example.com port 443: Connection timed out` | Verify network connectivity from the LCM appliance to vCenter using `ping` or `traceroute`, and confirm firewall rules allow port 443. |
     | `{"type":"com.vmware.vapi.std.errors.unauthenticated","value":{"messages":[{"default_message":"Invalid user name or password","id":"com.vmware.vapi.std.errors.invalid_request"}]}}` | Verify the service account credentials are correct and the account has not been locked; reset the password in vCenter if needed. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | The `-k` flag should suppress this, but if it persists, ensure you're using the correct vCenter FQDN that matches the SSL certificate. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 **VIDM (Workspace ONE Access) connectivity:**
 Navigate to **LCM → Settings → VIDM** — click **Test Connection**. A successful test returns a green indicator; failure means either the VIDM service is down or the LCM-to-VIDM network path is blocked (TCP 443).
 
@@ -537,7 +537,7 @@ curl -sk https://<vidm-fqdn>/SAAS/API/1.0/REST/system/health | jq .
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification, or import the VIDM CA certificate into the LCM appliance's trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <vidm-fqdn> port 443: Connection refused` | Verify VIDM is running and accessible on the network; check firewall rules and DNS resolution with `nslookup <vidm-fqdn>`. |
     | `jq: parse error: Invalid JSON text at line 1` | Ensure the endpoint is returning valid JSON; test with `curl -sk https://<vidm-fqdn>/SAAS/API/1.0/REST/system/health` without piping to `jq` to see the raw response. |
 **Depot connectivity (online depot):**

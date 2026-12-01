@@ -180,7 +180,7 @@ curl -sk https://vidm.example.local/SAAS/API/1.0/REST/system/health
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in the example, but ensure it's lowercase `-sk` not `-Sk`). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to vidm.example.local port 443: Connection refused` | Verify VIDM appliance is running and network connectivity exists; check firewall rules and DNS resolution with `nslookup vidm.example.local`. |
     | `{"error":"Unauthorized","code":401}` | Ensure the LCM appliance service account has valid credentials and VIDM trust relationship is intact; re-register VIDM in LCM as indicated in the documentation. |
 Re-register VIDM: **LCM → Settings → Identity Manager → Edit → update credentials → Save**.
@@ -292,7 +292,7 @@ FAILED	ProductPatch	req-2024-01-12-065	2024-01-12T08:19:51.012Z
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification (already present in the example, but ensure it's not removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Cannot index string with string "token"` | Verify the login credentials are correct and the LCM service is responding with valid JSON; check the password doesn't contain special characters that need escaping. |
     | `curl: (7) Failed to connect to lcm-prod-01.example.local port 443: Connection refused` | Confirm the LCM appliance hostname/IP is correct and the service is running with `systemctl status lcm` on the LCM host. |
 ---

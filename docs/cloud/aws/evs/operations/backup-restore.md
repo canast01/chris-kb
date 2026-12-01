@@ -85,7 +85,7 @@ for b in d.get('elements', []):
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present; if still failing, verify `${SDDC_URL}` is correct and reachable). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (401) Unauthorized` | Ensure `${TOKEN}` is set and valid by running `echo $TOKEN` and regenerating the API token if expired. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify the API endpoint returns valid JSON by testing `curl -sk -H "Authorization: Bearer ${TOKEN}" "${SDDC_URL}/v1/backups"` directly without piping to Python. |
 **SFTP target options for EVS:**
@@ -163,9 +163,9 @@ curl -sk -X POST "${VAMI_URL}/api/appliance/recovery/backup/schedules/daily-back
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification (already present in example, but ensure it's not removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error":{"messages":["Authentication failed"],"error_code":"com.vmware.appliance.recovery.backup.error.authentication_failed"}}` | Verify vCenter root password is correct and user has backup permissions via `curl -sk -X GET "${VAMI_URL}/api/appliance/system/version" --user "root:${VCENTER_PASS}"`. |
-    | `{"error":{"messages":["Cannot connect to SFTP location"],"error_code":"com.vmware.appliance.recovery.backup.error.location_connection_failed"}}` | Confirm SFTP endpoint is reachable and credentials are valid by testing connectivity: `sftp -o StrictHostKeyChecking=no vcenter-backup@<transfer-family-endpoint>`. |
+    | `{"error":{"messages":["Cannot connect to SFTP location"],"error_code":"com.vmware.appliance.recovery.backup.error.location_connection_failed"}}` | **Keep SSH's server identity check on.** Compare the server's fingerprint with one from its owner, using another trusted way to contact them. If it's unknown or doesn't match, stop and contact the security team. Once the identity is right, check the address, network and account with the server's owner. |
 **Trigger an immediate vCenter backup:**
 
 ```bash
@@ -204,7 +204,7 @@ curl -sk -X POST "${VAMI_URL}/api/appliance/recovery/backup/job" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification (already present in the example, but ensure it's not removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error": "Invalid location_type or malformed SFTP URL"}` | Verify the SFTP endpoint format matches `sftp://hostname/path` and that the transfer family endpoint is correctly specified without extra protocols. |
     | `{"error": "Authentication failed for location_user"}` | Confirm the SFTP credentials (location_user and location_password) are correct and the vCenter backup user has write permissions on the remote SFTP path. |
 **Restore vCenter from backup:**
@@ -268,7 +268,7 @@ curl -sk -X PUT -u "admin:${NSX_PASS}" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag (already present) or import the NSX Manager's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"httpStatus":401,"error_code":401,"module_name":"common","error_message":"Invalid credentials"}` | Verify the NSX admin password in `NSX_PASS` matches the current credentials and the user has backup configuration permissions. |
     | `{"httpStatus":400,"error_code":400,"module_name":"common","error_message":"Invalid SFTP server configuration"}` | Test SFTP connectivity with `sftp -P 22 nsx-backup@<transfer-family-endpoint>.server.transfer.us-east-1.amazonaws.com` and confirm the directory path exists and is writable. |
 **Trigger an immediate NSX-T on-demand backup:**
@@ -288,7 +288,7 @@ backup-20240315-143827-a7f9c2e1-9d4a-4b2c-8f3a-6e1d2c9b5a4f
     | Error | Fix |
     |---|---|
     | `curl: (6) Could not resolve host` | Verify the NSX_URL environment variable is set correctly and the NSX Manager hostname is resolvable. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | The `-k` flag should bypass this, but if it persists, ensure your curl version supports the flag or check NSX Manager certificate validity. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `KeyError: 'backup_id'` | Confirm the NSX Manager API response includes a `backup_id` field; check NSX version compatibility and that the backup request was accepted (HTTP 200/202). |
 **List NSX-T backups:**
 
@@ -316,7 +316,7 @@ for b in d.get('results', []):
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in the example, but ensure NSX_URL uses https://). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to host:port: Connection refused` | Verify NSX_URL environment variable is set correctly and the NSX manager is reachable on the network. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Confirm NSX_PASS credentials are correct; an authentication failure returns HTML error instead of JSON. |
 NSX-T backup includes all policies, segments, firewall rules, and gateway configuration. It does not include fabric-level state (transport nodes are re-associated after restore). After NSX-T restore, you must re-push host transport node configuration.

@@ -96,7 +96,7 @@ curl -sk -H "Authorization: Bearer $TOKEN" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present; if still failing, verify the hostname matches the certificate CN). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Cannot index string with string "content"` | Ensure the API response is valid JSON and the token has read permissions; test with `curl -sk ... | jq '.'` to inspect raw output. |
     | `curl: (401) Unauthorized` | Regenerate the bearer token (`$TOKEN`) in vRealize Automation under Administration > API Tokens and ensure it has not expired. |
 ---

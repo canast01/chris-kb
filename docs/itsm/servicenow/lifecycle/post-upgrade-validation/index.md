@@ -163,7 +163,7 @@ Jan 15 14:31:05 app-prod-01 myapp[2847]: WARNING: Slow query detected (2.3s) on 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command or use `--cacert /path/to/ca.crt` with a valid certificate. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `psql: error: could not translate host name "<db-host>" to address: Name or service not known` | Replace `<db-host>` with the actual database hostname (e.g., `db-prod-01.internal`) and verify network connectivity with `ping`. |
     | `Unit myapp.service not found` | Verify the systemd service name with `systemctl list-units --type=service | grep myapp` and update the `journalctl -u` parameter accordingly. |
 ## 4. Monitoring Validation
@@ -258,7 +258,7 @@ Avg: 0.487s
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command or use `--cacert /path/to/ca-bundle.crt` with your organization's CA certificate. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `command not found: mpstat` | Install sysstat package with `sudo apt-get install sysstat` (Debian/Ubuntu) or `sudo yum install sysstat` (RHEL/CentOS). |
     | `Name or service not known` | Verify the `<app-url>` placeholder is replaced with the actual application hostname and that DNS resolution is working with `nslookup <app-url>`. |
 ## 6. Replication and Data Integrity

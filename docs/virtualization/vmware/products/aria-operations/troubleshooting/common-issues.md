@@ -108,7 +108,7 @@ curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag (already present) or import the vRops certificate into your system CA bundle with `update-ca-certificates`. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: error (at <stdin>:1): Cannot index array with string "resourceList"` | Verify the API token is valid by checking `echo $TOKEN` and confirm the vRops API endpoint is responding with JSON using `curl -sk ... | head -c 200`. |
     | `Authorization: vRealizeOpsToken: command not found` | Ensure the TOKEN variable is exported in your shell session with `export TOKEN=$(cat /path/to/token.txt)` before running the curl command. |
 ```bash
@@ -132,7 +132,7 @@ curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification, or import the vROps certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: error (at <stdin>:1): Cannot index object with string "[]"` | Ensure the API response is valid JSON by checking that `$TOKEN` is set correctly and the vROps instance is accessible; test with `curl -sk https://vrops-prod-01.example.local/suite-api/api/analytics`. |
     | `{"error":"Invalid token or insufficient permissions"}` | Regenerate the API token in vROps Administration > API Access and ensure the service account has Analytics Administrator role assigned. |
 ```bash
@@ -243,7 +243,7 @@ admin@vrops-prod-01.example.local's password:
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification or import the vROps certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to vrops-prod-01.example.local port 443: Connection refused` | Verify the vROps appliance is running and accessible on the network; check firewall rules and DNS resolution with `nslookup vrops-prod-01.example.local`. |
     | `jq: parse error: Invalid JSON` | Confirm the `$TOKEN` variable is set correctly with `echo $TOKEN` and that the API endpoint is responding with valid JSON using `curl -sk ... | head -c 500`. |
 ```bash

@@ -109,7 +109,7 @@ curl -sk -H "X-SDS-AUTH-TOKEN: $TOKEN" "$ECS/vdc/alerts"   | python3 -m json.too
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification (already present in the example, but verify it's not being stripped by shell escaping). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `X-SDS-AUTH-TOKEN: command not found` | Ensure the TOKEN variable is properly set by checking `echo $TOKEN` returns a non-empty value; if empty, verify the login credentials and ECS node hostname are correct. |
     | `jq: command not found` | Install `python3-json` or use `python3 -m json.tool` instead (already used in the example, but if `jq` is preferred, install it with `apt-get install jq`). |
 ## Upgrade and Update Paths
@@ -216,7 +216,7 @@ aws s3 ls --endpoint-url https://<ecs-s3-endpoint>:9021 --no-verify-ssl --profil
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl commands to skip SSL verification, or import the ECS certificate into your system's CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install `python3-json.tool` or use `python3 -m json.tool` instead of `jq` for JSON formatting. |
     | `Unable to locate credentials` | Ensure AWS credentials are configured in `~/.aws/credentials` or set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables for the ECS profile. |
 ## Adding a New Node to an Existing VDC

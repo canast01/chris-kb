@@ -153,7 +153,7 @@ curl -k -X GET https://<li-fqdn>/api/v1/notification/channels \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or import the CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error":"Unauthorized","message":"Invalid or expired session token"}` | Regenerate the session token by authenticating with valid credentials and update the `<sessionId>` value. |
     | `curl: (7) Failed to connect to <li-fqdn> port 443: Connection refused` | Verify the Aria Operations for Logs appliance is running and the FQDN/IP is correct and reachable from your network. |
 ```bash
@@ -173,7 +173,7 @@ curl -k -X POST https://<li-fqdn>:9543/api/v1/events/ingest/<agentId> \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification, or import the Log Insight CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"status":"error","message":"Invalid agentId"}` | Verify the agentId matches a registered agent in Log Insight by checking Administration > Agents or using the agent list API endpoint. |
     | `curl: (7) Failed to connect to <li-fqdn>:9543: Connection refused` | Confirm Log Insight is running and listening on port 9543 with `curl -k https://<li-fqdn>:9543/api/v1/version`, and verify network connectivity to the Log Insight instance. |
 ```bash
@@ -246,7 +246,7 @@ curl -k -X GET https://<li-fqdn>/api/v1/system/storage \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification or import the CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error":"Unauthorized","message":"Invalid or expired session token"}` | Regenerate the sessionId by authenticating to the API first using valid credentials. |
     | `curl: (7) Failed to connect to <li-fqdn> port 443: Connection refused` | Verify the Aria Operations for Logs instance is running and accessible at the specified FQDN and port 443. |
 ```bash
@@ -343,7 +343,7 @@ Retention Policy: 30 days
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl commands to skip certificate verification, or import the CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `401 Unauthorized` | Verify the sessionId bearer token is valid and not expired by obtaining a fresh token via the authentication endpoint. |
     | `curl: (7) Failed to connect to <li-fqdn> port 443: Connection refused` | Confirm the Aria Operations for Logs appliance is running and the FQDN/IP address and port 443 are accessible from your network. |
 ## Before you begin

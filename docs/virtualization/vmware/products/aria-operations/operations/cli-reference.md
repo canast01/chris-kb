@@ -363,7 +363,7 @@ curl -sk -H "Authorization: vRealizeOpsToken <token>" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification, or import the Aria Operations certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Invalid JSON at line 1` | Verify the API endpoint URL is correct and the Aria Operations service is running; check response with `curl -sk ... | head -20` to see actual content. |
     | `{"error":"Invalid token or token expired"}` | Re-authenticate to get a fresh token using the first curl command and update the Authorization header with the new token value. |
 ---

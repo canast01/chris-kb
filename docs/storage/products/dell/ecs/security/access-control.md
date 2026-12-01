@@ -260,7 +260,7 @@ namespace-backup
     |---|---|
     | `error: namespace not found` | Verify the namespace exists with `ecscli namespace list` and check for typos in the `<namespace>` parameter. |
     | `An error occurred (NoSuchBucket) when calling the GetBucketPolicy operation: The specified bucket does not exist` | Confirm the bucket name is correct and exists in the ECS system using `aws s3 ls --endpoint-url https://<ecs-endpoint>:9021 --profile ecs`. |
-    | `SSL: CERTIFICATE_VERIFY_FAILED` | The `--no-verify-ssl` flag is already present; if the error persists, verify the ECS endpoint hostname matches the certificate or update your CA bundle. |
+    | `SSL: CERTIFICATE_VERIFY_FAILED` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
 For each access review:
 1. Confirm each object user maps to an active application or service in the CMDB
 2. Confirm bucket policies grant only the minimum required actions

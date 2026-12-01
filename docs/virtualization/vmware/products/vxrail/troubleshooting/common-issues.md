@@ -507,7 +507,7 @@ SN-5E4D2C1R  slot=4  state=DEGRADED  health=WARNING
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification (already present in example; if error persists, verify localhost resolves to 127.0.0.1). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `bash: python3: command not found` | Install Python 3 on the VxRail Manager node with `apt-get install python3` or equivalent for your OS. |
     | `jq: parse error: Invalid JSON text at line 1` | Verify the API endpoint is correct and the VxRail Manager service is running; check logs with `journalctl -u vxrail-manager -n 50`. |
 ### Node Status Interpretation

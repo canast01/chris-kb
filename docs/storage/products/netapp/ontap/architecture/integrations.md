@@ -142,7 +142,7 @@ curl -sk -u admin:<password> "https://<cluster>/api/storage/volumes?fields=name,
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in example; ensure both `-s` and `-k` flags are used together). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <cluster>: Name or service not known` | Verify the cluster hostname or IP is correct and reachable from your network; check DNS resolution with `nslookup <cluster>`. |
     | `jq: parse error: Invalid JSON text at line 1` | Ensure the API endpoint is correct and the cluster is responding with valid JSON; test connectivity with `curl -sk -u admin:<password> https://<cluster>/api/cluster` first. |
 Python SDK (`netapp-ontap` package) and Ansible (`netapp.ontap` collection) provide higher-level abstractions for automation.

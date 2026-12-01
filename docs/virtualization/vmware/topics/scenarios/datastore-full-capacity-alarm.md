@@ -202,7 +202,7 @@ curl -sk -X GET \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present; if still failing, verify the hostname matches the certificate CN). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: error (at <stdin>:1): Cannot index array with string "statList"` | The API response structure differs from expected; run the curl command without the jq pipe to inspect the actual JSON structure first. |
     | `401 Unauthorized` | Verify the Bearer token is valid and not expired by requesting a fresh token from the Aria Ops authentication endpoint. |
 Set proactive thresholds: vCenter → **Cluster** → **Monitor** → **vSAN** → **Configure** → **Advanced Options** — set warning to 60% and error to 70% for production clusters, giving lead time before the 80% write-stop.

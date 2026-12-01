@@ -83,7 +83,7 @@ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdmMtdnJvcHMtYXBpIiwiaWF0IjoxNzA
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification (already present in example, but ensure it's not removed in production variants). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Cannot index null with string "token"` | Verify credentials are correct and the API endpoint is accessible; check response with `curl -sk ... | jq '.'` to see the actual error message from vROps. |
     | `command not found: jq` | Install jq package using `apt-get install jq` (Debian/Ubuntu) or `yum install jq` (RHEL/CentOS). |
 ---
@@ -145,7 +145,7 @@ curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification, or import the vROps CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Cannot index string with string "username"` | Verify the API response is valid JSON by running the curl command without jq piping first; check that the token is not expired. |
     | `curl: (401) Unauthorized` | Ensure the TOKEN variable is set correctly and the token has not expired; regenerate a new API token from the vROps UI under Administration > API Access. |
 ---

@@ -264,7 +264,7 @@ Timestamp                     Entity         Metric                 Value
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Connect-VIServer : The underlying connection was closed: Could not establish trust relationship for the SSL/TLS secure channel.` | Add `-SkipCertificateCheck` parameter or import the vCenter certificate into PowerCLI's certificate store. |
+    | `Connect-VIServer : The underlying connection was closed: Could not establish trust relationship for the SSL/TLS secure channel.` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
     | `Get-Stat : Cannot bind argument to parameter 'Entity' because it is null.` | Verify the ESXi hostname matches exactly and the vCenter account has permissions to query that host. |
 > **VCP-DCV Exam Note:** Know what each memory metric means and the reclamation order. **Balloon** means the VMkernel is asking guests to return memory. **Swap** means memory is being written to disk — this indicates severe pressure and will cause noticeable VM performance degradation. **Active memory** is the most accurate measure of a VM's true memory need — a VM with 8 GB allocated but only 500 MB active is a candidate for reclamation.
 
@@ -494,7 +494,7 @@ Bundle size: 487 MB
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification, or use the FQDN that matches the certificate CN. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `HTTP/1.1 401 Unauthorized` | Ensure the session token is valid and not expired; obtain a fresh token via `/api/session` endpoint with valid vCenter credentials. |
     | `vc-support.sh: command not found` | Run the command from the vCenter shell (SSH to VCSA) or use the full path `/usr/lib/vmware-vmafd/bin/vc-support.sh`. |
 ---
@@ -596,7 +596,7 @@ numericSensorInfo   {NumericSensorInfo, NumericSensorInfo, NumericSensorInfo...}
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag (already present) or import the collector's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `The term 'Get-View' is not recognized as the name of a cmdlet, function, script file, or operable program.` | Load the VMware.VimAutomation.Core PowerCLI module with `Import-Module VMware.VimAutomation.Core` before running Get-View commands. |
     | `Unable to connect to the remote server` | Verify the Skyline Collector appliance is running and accessible on the network; check firewall rules and DNS resolution for sc-collector.vmware.com. |
 ### Relationship to Aria Operations

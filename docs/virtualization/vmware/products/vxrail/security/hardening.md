@@ -424,7 +424,7 @@ curl -sk \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification, or import the VxRail Manager's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error": "Unauthorized", "code": 401}` | Verify the base64-encoded credentials are correct by running `echo -n 'username:password' | base64` and comparing the output to your Authorization header. |
     | `curl: (7) Failed to connect to <vxrail-manager-ip> port 443: Connection refused` | Confirm the VxRail Manager IP address is correct and the HTTPS service is running with `curl -v https://<vxrail-manager-ip>:443`. |
 ### Hardening Actions

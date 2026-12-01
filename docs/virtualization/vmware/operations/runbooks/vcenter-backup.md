@@ -121,7 +121,7 @@ curl -sk -X POST \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification (already present; if error persists, verify certificate chain on vCenter). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Invalid JSON text at line 1` | Ensure jq is installed (`yum install jq`) and that the API response is valid JSON by testing the curl command without piping to jq first. |
     | `{"value":{"messages":[{"default_message":"Authentication failed"}]}}` | Verify the vCenter administrator password is correct and the user account is not locked; reset credentials in vCenter if needed. |
 ### Scheduled backup via VAMI

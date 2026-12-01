@@ -168,7 +168,7 @@ root@lcm.example.local's password:
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to curl to skip certificate verification, or import the LCM certificate into your system CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `ssh: connect to host lcm.example.local port 22 (Connection refused)` | Verify the LCM appliance is powered on and SSH is enabled; check network connectivity with `ping lcm.example.local`. |
     | `Unit lcm-vmon.service could not be found.` | SSH into the appliance and verify the LCM service name with `systemctl list-units --all | grep lcm`, then use the correct service name. |
 ### Accept EULA and Enter Licence
@@ -446,7 +446,7 @@ HTTP 200
     | Error | Fix |
     |---|---|
     | `curl: (7) Failed to connect to vrops.example.local port 443: Connection refused` | Verify the Aria Operations appliance is powered on and network connectivity exists using `ping vrops.example.local`. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | The `-k` flag should suppress this, but if it appears, ensure you're using curl version 7.10 or later with `curl --version`. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `HTTP 000` | The appliance is reachable but the service hasn't fully initialized; wait 2-3 minutes after deployment and retry the health check. |
 All should return HTTP 200 or 302.
 

@@ -320,7 +320,7 @@ curl -k -u admin:<password> \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification (already present in the example, but ensure it's not removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (401) Unauthorized` | Verify the admin password is correct and URL-encoded if it contains special characters; use `-u admin:$(echo -n 'password' | jq -sRr @uri)` for special chars. |
     | `curl: (7) Failed to connect to <sp-ip> port 443: Connection refused` | Confirm the Storage Processor IP is correct and reachable; test with `ping <sp-ip>` or verify the management network is configured. |
 **Session Authentication** — Recommended for scripts making multiple requests:
@@ -388,7 +388,7 @@ curl -b cookie.txt -k \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to curl to skip SSL verification (already present in the example, but ensure it's not removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `grep: EMC-CSRF-TOKEN: No such file or directory` | Verify the cookie.txt file was created successfully in Step 1 by checking `cat cookie.txt` and confirm the login credentials are correct. |
     | `"error": "The CSRF token is invalid or expired"` | Ensure the CSRF token extraction uses the correct field position with `awk '{print $7}'` and re-run Step 1 to obtain a fresh token if the session has expired. |
 REST API sessions expire after the configured session timeout (default 30 minutes of inactivity). Service accounts used for automation should use session authentication to avoid repeated credential transmission.

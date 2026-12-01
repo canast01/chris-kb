@@ -405,7 +405,7 @@ curl -sk -X DELETE -H "Authorization: Bearer $TOKEN" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to curl to skip SSL verification (already present in the example, so verify the certificate is actually trusted or use `-k`). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: error (at <stdin>:1): Cannot index null with string "access_token"` | Verify the username, password, and domain are correct, and that the vRA authentication service is responding by testing the login endpoint separately. |
     | `curl: (7) Failed to connect to vra-prod-01.example.local port 443: Connection refused` | Confirm the vRA appliance hostname is correct and the HTTPS service is running with `curl -sk https://vra-prod-01.example.local/`. |
 After the API call returns, refresh the deployments view in the UI to confirm the record is removed. If the underlying VMs were not cleaned up by the destroy workflow, delete them directly from vCenter.
@@ -455,7 +455,7 @@ curl -sk -H "Authorization: Bearer $TOKEN" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification, or import the vRA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Invalid JSON at line 1` | Verify the API token is valid and the vRA endpoint is responding with JSON; check `curl` output without piping to `jq` first. |
     | `curl: (401) Unauthorized` | Regenerate or verify the Bearer token has not expired; confirm it was issued with appropriate API scope permissions. |
 1. Export the deployment list from the API (above).

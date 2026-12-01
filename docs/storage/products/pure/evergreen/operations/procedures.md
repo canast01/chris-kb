@@ -338,7 +338,7 @@ backup-weekly.2024-01-01              289.1      2024-01-01 22:30:00
     | Error | Fix |
     |---|---|
     | `Error: Host host-esx04.lab.local has only 1 path — upgrade cannot proceed` | Add a second iSCSI or FC path to the host before running the upgrade. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to curl or import the mediator's certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `Error: Insufficient space for upgrade` | **Don't delete snapshots or backups just to free space.** One might be your only recovery copy. Find out what's using the space and who owns it. Add space, or get approval for a safe cleanup. |
 ### During the Refresh Window
 

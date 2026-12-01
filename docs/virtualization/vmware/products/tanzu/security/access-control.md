@@ -133,7 +133,7 @@ curl -sk -X POST "https://harbor.example.local/api/v2.0/projects/team-alpha/memb
     |---|---|
     | `{"errors":[{"code":"UNAUTHORIZED","message":"user does not have permission to the project"}]}` | Verify the admin account has project admin privileges or use an account with explicit project membership. |
     | `{"errors":[{"code":"NOT_FOUND","message":"project team-alpha not found"}]}` | Confirm the project name is correct and exists in Harbor; check for typos or use `curl -sk https://harbor.example.local/api/v2.0/projects -u admin:<password>` to list available projects. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification (already present) or import the Harbor CA certificate into your system's trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ---
 
 ## Network Policy (Namespace Isolation)

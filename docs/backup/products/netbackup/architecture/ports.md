@@ -156,7 +156,7 @@ Output varies by environment; see https://sort.veritas.com/public/documents/nbu/
     | Error | Fix |
     |---|---|
     | `Connection to <primary-server> 1556 port [tcp/*] failed: Connection refused` | Verify PBX (`pbx_exchange`) is running on the primary server with `bpps -x` and restart NetBackup services if needed. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Remove the `-k` flag if using a valid certificate, or ensure the certificate is trusted on the admin workstation. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     **`bptestbpcd` fails** — Confirm the client hostname resolves (`bpclntcmd -hn <client-hostname>`) and matches the name in the NetBackup configuration.
 ---
 

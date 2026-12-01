@@ -143,7 +143,7 @@ Output varies; see https://docs.redhat.com/en/documentation/red_hat_ansible_auto
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl or configure proper CA certificates in your AWX instance. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"detail":"Invalid token","status":401}` | Verify `$AWX_TOKEN` is set correctly with `echo $AWX_TOKEN` and regenerate it from AWX Settings > Users if expired. |
     | `curl: (7) Failed to connect to awx.example.com port 443: Connection refused` | Confirm the AWX/AAP web service is running and verify the hostname/port in your curl command. |
 | Audit Event | AWX Log Location |

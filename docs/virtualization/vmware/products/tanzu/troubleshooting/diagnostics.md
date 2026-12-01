@@ -485,7 +485,7 @@ harbor-redis-0                      1/1     Running   0          2d
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or import the Harbor CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `error: the server doesn't have a resource type "pods"` | Ensure you are connected to the correct Kubernetes cluster with `kubectl cluster-info` and that the harbor namespace exists with `kubectl get ns | grep harbor`. |
     | `jq: command not found` | Replace `python3 -m json.tool` with `jq '.'` if jq is installed, or install python3-minimal if using the python formatter. |
 ---

@@ -343,7 +343,7 @@ rgw_crypt_s3_kms_backend = vault
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `--cacert /path/to/vault-ca.crt` to the curl command or use `-k` if testing in non-production. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `Error ENOENT: error reading /etc/ceph/vault-token` | Ensure the Vault token file exists and is readable by the user running the command; regenerate with `ceph config-key put client.rgw/vault-token <token>` if missing. |
 ## Performance Impact Reference
 

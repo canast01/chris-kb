@@ -209,7 +209,7 @@ curl -sk -X POST -u admin:<password> \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification, or import the vRLI certificate into your system's CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error":"Invalid credentials","statusCode":401}` | Verify the admin password is correct and URL-encoded if it contains special characters; use `-u admin:$(echo -n 'password' | jq -sRr @uri)` for special chars. |
     | `{"error":"Channel not found","statusCode":404}` | Replace `<channel-id>` with the actual channel ID returned from the creation response (e.g., `channel-webhook-8f4a2c1b`). |
 Payload variables: `${alertName}`, `${hitCount}`, `${url}`, `${fields}`, `${timestamp}`.
@@ -279,7 +279,7 @@ curl -sk -X POST -u admin:<password> \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate validation, or import the vRLI certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error":"Invalid credentials","statusCode":401}` | Verify the admin username and password are correct and the account has API permissions enabled. |
     | `curl: (7) Failed to connect to <vrli-fqdn> port 443: Connection refused` | Confirm the vRLI hostname/IP is correct, the service is running, and firewall rules allow port 443 access from your client. |
 After configuration, alerts in vRLI that match the integration criteria create corresponding events in Aria Operations, visible in the **Workbench** and alert timeline.
@@ -453,7 +453,7 @@ inet 192.168.1.50/32 scope global secondary eth0
     | Error | Fix |
     |---|---|
     | `nc: connect to 192.168.1.50 port 514 (tcp) failed: Connection refused` | Verify the syslog forwarder service is running on the vRLI cluster with `systemctl status loginsight` and check firewall rules allow port 514 inbound. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate validation, or import the vRLI self-signed cert into your management host's CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `inet 192.168.1.50/32 scope global secondary eth0` not found in output | SSH to the vRLI master node and confirm keepalived is running with `systemctl status keepalived`; if stopped, restart it with `systemctl start keepalived`. |
 6. Test HA failover: power off the master VM → confirm VIP moves to a worker (now promoted master) within ~30 seconds
 
@@ -516,7 +516,7 @@ curl -sk -u 'admin:<password>' \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in the example, so verify the flag is not being removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Cannot index string with string "nodes"` | Ensure the API endpoint is correct and the cluster is fully initialized; check that you're using `/api/v2/cluster/nodes` not `/api/v1/cluster/nodes`. |
     | `401 Unauthorized` | Verify the admin password is correct and URL-encoded if it contains special characters; test with `curl -sk -u 'admin:password' https://<vrli-fqdn>/api/v1/version` first. |
 - vRLI UI → **Administration** → **Content Packs** → confirm all installed packs still active
@@ -581,7 +581,7 @@ curl -sk -u 'admin:<password>' \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification, or import the vRLI certificate into your system's CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <vrli-fqdn> port 443: Connection refused` | Verify the vRLI hostname/IP is correct, the appliance is running, and port 443 is accessible from your management host. |
     | `HTTP/1.1 401 Unauthorized` | Confirm the admin credentials are correct and the user has API access permissions in vRLI. |
 ---
@@ -683,7 +683,7 @@ Connection to 192.168.45.120 6514 [tcp] succeeded!
     | Error | Fix |
     |---|---|
     | `nc: connect to 192.168.45.120 port 514 (tcp) failed: Connection refused` | Verify the Aria Operations for Logs service is running with `systemctl status aria-logs` and confirm the syslog listener is enabled in the configuration. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or import the Aria Operations for Logs CA certificate into your system's trusted store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to 192.168.45.120 port 9543: Connection timed out` | Check network connectivity and firewall rules; ensure port 9543 is open and the Aria Operations for Logs API service is listening with `netstat -tlnp | grep 9543`. |
 If the connection is refused, check:
 - Firewall rules between the source and Aria Logs (see architecture/ports page for required ports)

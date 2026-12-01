@@ -72,7 +72,7 @@ collector-lab-test            ACTIVE          Last HB: 2024-01-15 14:33:01 UTC
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification (already present; if still failing, verify the hostname matches the certificate CN). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify the API endpoint is correct and the Aria Operations for Networks service is running; check `curl -sk "https://aon.example.local/api/ni/health"` for service status. |
     | `curl: (401) Unauthorized` | Confirm the admin credentials are correct and the user has API access permissions; test authentication separately with `curl -sk -X POST "https://aon.example.local/api/ni/auth/token" -H "Content-Type: application/json" -d '{"username":"admin@local","password":"PASSWORD"}'`. |
 ## Flow Queries (AON Natural Language)

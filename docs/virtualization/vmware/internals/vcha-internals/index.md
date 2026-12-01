@@ -147,7 +147,7 @@ curl -X POST \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification, or import the vCenter certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"type":"com.vmware.vapi.std.errors.unauthenticated","value":{"messages":[]}}` | Ensure the SESSION_TOKEN is valid and not expired; obtain a fresh token by authenticating with `/api/session` endpoint first. |
     | `curl: (7) Failed to connect to <VCENTER_FQDN> port 443: Connection refused` | Verify the vCenter FQDN is correct and resolvable, and that the vCenter API service is running and accessible on port 443. |
 The `vcha.failover` operation is idempotent if passive is already active; returns HTTP 204 on success.

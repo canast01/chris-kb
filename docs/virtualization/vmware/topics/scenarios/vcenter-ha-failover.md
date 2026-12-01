@@ -91,7 +91,7 @@ curl -sk -u administrator@vsphere.local:<password> \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification, or import the vCenter CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `401 Unauthorized` | Verify the administrator@vsphere.local password is correct and the account has API access permissions enabled. |
     | `curl: (7) Failed to connect to <vcenter-fqdn> port 443: Name or service not known` | Ensure the vCenter FQDN is resolvable and reachable from your network; check DNS and firewall rules. |
 Response field `state` must be `HEALTHY`; `active_node.ha_ip.ipv4.address` must show the promoted node IP.
@@ -239,7 +239,7 @@ curl -sk -u administrator@vsphere.local:<password> \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification, or import the vCenter certificate into your system's trusted store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"type":"com.vmware.vapi.std.errors.unauthenticated","value":{"messages":[{"default_message":"The user is not authenticated.","id":"com.vmware.vapi.std.errors.unauthenticated"}]}}` | Verify the vCenter FQDN is correct and the administrator@vsphere.local password is URL-encoded if it contains special characters. |
     | `{"type":"com.vmware.vapi.std.errors.error","value":{"messages":[{"default_message":"VCHA cluster is not in a valid state for failover.","id":"com.vmware.vapi.std.errors.error"}]}}` | Ensure VCHA is configured and healthy by checking cluster status before attempting failover. |
 If `force` failover is required (witness unreachable, split-brain):

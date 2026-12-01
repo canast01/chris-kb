@@ -415,7 +415,7 @@ awx-task-5d8c9f2b-7k4m2 awx-task [2024-01-15 14:33:02,789] awx.main.tasks INFO T
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl or configure proper SSL certificates on the AWX server. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"detail":"Invalid token","status":401}` | Verify the AWX_TOKEN is correct and has not expired by regenerating it in the AWX UI. |
     | `error: the server doesn't have a resource type "logs"` | Ensure kubectl is connected to the correct cluster and the awx namespace exists with `kubectl get ns awx`. |
 ---

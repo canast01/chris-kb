@@ -429,7 +429,7 @@ Current context is now "supervisor-vip.example.com".
     | Error | Fix |
     |---|---|
     | `error: error validating the path to a credential file` | Ensure `kubectl vsphere` plugin is installed via `kubectl krew install vsphere` and your kubeconfig directory exists. |
-    | `error: x509: certificate signed by unknown authority` | Remove the `--insecure-skip-tls-verify` flag and install the vSphere supervisor cluster's CA certificate in your system trust store, or keep the flag only for non-production testing. |
+    | `error: x509: certificate signed by unknown authority` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
     | `error: invalid credentials` | Verify the vSphere username and password are correct; use `--password` flag or enter interactively when prompted, and confirm the account has Kubernetes cluster admin permissions. |
 ---
 

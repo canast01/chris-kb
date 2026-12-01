@@ -145,7 +145,7 @@ firewall identity ldap-servers
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification (already present in example, but ensure it's not removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error_code":401,"error_message":"Invalid credentials"}` | Verify the NSX Manager admin password is correct and URL is accessible; test connectivity with `ping nsxmgr.corp.local` first. |
     | `Connection refused on 192.168.1.10:389` | Confirm the LDAP server hostname/IP is correct and port 389 is open; verify firewall rules allow NSX Manager to reach the LDAP server. |
 ### 1.3 Verify Group Sync
@@ -173,7 +173,7 @@ curl -sk -u admin:<password> \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or import the NSX Manager CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Invalid JSON at line 1` | Verify the NSX Manager API endpoint is accessible and responding with valid JSON; check credentials and ensure the domain_id parameter matches an existing Active Directory domain. |
     | `"error": "Unauthorized"` | Confirm the admin credentials are correct and the user has API access permissions in NSX Manager's role-based access control settings. |
 ---
@@ -264,7 +264,7 @@ curl -sk -u admin:<password> \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification, or import the NSX Manager CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error_code":403,"error_message":"User admin is not authorized to perform POST on /infra/domains/default/groups"}` | Ensure the admin user has the Enterprise Administrator role or a custom role with Create permissions on Security Groups in NSX Manager. |
     | `jq: command not found` | Install `python3-json` or use `python3 -m json.tool` instead of piping to `jq`. |
 ---
@@ -393,7 +393,7 @@ curl -sk -u admin:<password> \
     |---|---|
     | `{"error_code":403,"error_message":"User admin is not authorized to perform PATCH on SecurityPolicy"}` | Ensure the admin user has the NSX Policy Admin role assigned in NSX Manager's role-based access control settings. |
     | `{"error_code":404,"error_message":"SecurityPolicy NSX-Microseg-Allow not found"}` | Create the security policy objects first using PUT instead of PATCH, or verify the policy names match existing policies in the default domain. |
-    | `curl: (60) SSL certificate problem: self signed certificate in certificate chain` | Add the `-k` flag (already present) or import the NSX Manager's CA certificate into your system's trusted store to avoid SSL verification errors. |
+    | `curl: (60) SSL certificate problem: self signed certificate in certificate chain` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ### 3.3 Create Custom Service (TCP 8080)
 
 ```bash
@@ -440,7 +440,7 @@ curl -sk -u admin:<password> \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification (already present in the example, but ensure it's not removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error_code":401,"error_message":"Invalid credentials"}` | Verify the NSX Manager admin password is correct and the user has API access permissions. |
     | `{"error_code":404,"error_message":"Service TCP-8080 not found"}` | Create the service first using a POST request to `/policy/api/v1/infra/services` before attempting to PATCH it. |
 ---
@@ -531,7 +531,7 @@ curl -sk -u admin:<password> \
     |---|---|
     | `{"error_code":403,"error_message":"User admin does not have permission to modify security policies"}` | Ensure the admin user has the NSX Security Administrator role assigned in NSX Manager. |
     | `{"error_code":404,"error_message":"SecurityPolicy not found: NSX-Microseg-IDFW"}` | Create the security policy first using a POST request to `/infra/domains/default/security-policies` before attempting to PATCH it. |
-    | `curl: (60) SSL certificate problem: self signed certificate in certificate chain` | Add the `-k` flag to skip SSL verification, or import the NSX Manager CA certificate into your system's trusted store. |
+    | `curl: (60) SSL certificate problem: self signed certificate in certificate chain` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ### 4.4 Verify AD User-to-IP Mapping
 
 ```bash
@@ -687,7 +687,7 @@ curl -sk -u admin:<password> \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification, or import the NSX Manager certificate into your system CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install `python3-json.tool` or use `python3 -m json.tool` instead of piping to `jq`. |
     | `HTTP 401 Unauthorized` | Verify the admin credentials are correct and the user has API access permissions in NSX Manager. |
 ### 5.4 Verify Group Membership
@@ -718,7 +718,7 @@ curl -sk -u admin:<password> \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification, or import the NSX Manager certificate into your system's CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install `python3-json-tool` or use `python3 -m json.tool` instead of piping to `jq`. |
     | `HTTP/1.1 401 Unauthorized` | Verify the admin password is correct and the user has API access permissions in NSX Manager. |
 ---
@@ -761,7 +761,7 @@ curl -sk -u admin:<password> \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification, or import the NSX Manager CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error_code":401,"error_message":"Invalid credentials"}` | Verify the admin password is correct and URL-encoded if it contains special characters; use `-u admin:$(echo -n 'password' | jq -sRr @uri)` for special chars. |
     | `{"error_code":404,"error_message":"The requested resource could not be found"}` | Confirm the security policy name "NSX-Microseg-Deny" and rule name "deny-east-west" exist by listing policies with `curl -sk -u admin:password https://nsxmgr.corp.local/policy/api/v1/infra/domains/default/security-policies`. |
 ### Option B: Add Emergency Permit Rule (UI)
@@ -810,7 +810,7 @@ curl -sk -u admin:<password> \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification, or import the NSX Manager certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error_code":401,"error_message":"Invalid credentials"}` | Verify the admin password is correct and URL-encoded if it contains special characters; use `-u admin:$(echo -n 'password' | jq -sRr @uri)` for special chars. |
     | `{"error_code":404,"error_message":"Segment seg-web not found"}` | Confirm the segment ID exists by running `curl -sk -u admin:password https://nsxmgr.corp.local/policy/api/v1/infra/segments | jq '.results[].id'`. |
 ---

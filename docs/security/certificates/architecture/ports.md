@@ -121,7 +121,7 @@ http://ocsp.digicert.com
     | Error | Fix |
     |---|---|
     | `curl: (7) Failed to connect to <ocsp-url>: Connection refused` | Verify the OCSP responder hostname is correct and the service is listening on the expected port (typically 80 or 443). |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification for testing, or import the CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `grep: (standard input) is empty` | Ensure the certificate chain is being retrieved correctly by testing the host connectivity first with `openssl s_client -connect <host>:443 -showcerts`. |
 ## See also
 

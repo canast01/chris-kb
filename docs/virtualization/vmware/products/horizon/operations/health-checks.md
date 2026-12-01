@@ -139,7 +139,7 @@ Connection to uag.example.local 4172 [tcp/pcoip] succeeded!
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or import the UAG's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `Connection refused` | Verify the UAG service is running with `systemctl status uag` and confirm firewall rules allow inbound traffic on ports 8443 and 4172. |
     | `curl: (7) Failed to connect to uag.example.local port 9443: Connection timed out` | Check DNS resolution with `nslookup uag.example.local` and verify the UAG hostname/IP is correct and reachable from your network. |
 ## App Volumes Health
@@ -161,7 +161,7 @@ curl -sk https://appvol-mgr.example.local/cv_api/status
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or import the manager's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to appvol-mgr.example.local port 443: Connection refused` | Verify the App Volumes Manager service is running with `systemctl status vmware-appvolumes-manager` and that the hostname resolves correctly. |
     | `{"error":"Unauthorized","code":401}` | Authenticate using `-H "Authorization: Bearer <token>"` or configure API credentials in the manager's authentication settings. |
 ## DEM Agent Health

@@ -339,7 +339,7 @@ curl -sk -u "admin:$NSX_PASSWORD" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command (already present in example) or import the NSX Manager certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error_code":400,"error_message":"Invalid transport_zone_id"}` | Replace `<overlay-tz-id>` with an actual transport zone UUID from your NSX deployment (retrieve via `curl -sk -u "admin:$NSX_PASSWORD" "$NSX_URL/api/v1/transport-zones"`). |
     | `curl: (7) Failed to connect to $NSX_URL port 443: Connection refused` | Verify `$NSX_URL` environment variable is set correctly (e.g., `export NSX_URL=https://nsx-manager.example.com`) and NSX Manager is reachable on the network. |
 ## vSAN Rebalance

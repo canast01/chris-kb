@@ -44,7 +44,7 @@ Connected to aon-platform.example.local.
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to curl to skip certificate verification (already present in the example, but if removed this is the error). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `Connection refused` | Verify the platform VM is powered on and the hostname resolves correctly with `ndig aon-platform.example.local` or `ping aon-platform.example.local`. |
     | `● vrni-platform.service - VMware Aria Operations for Networks Platform / Active: inactive (dead)` | Restart the service with `sudo systemctl restart vrni-platform` and check logs with `sudo journalctl -u vrni-platform -n 50`. |
 ```bash
@@ -90,7 +90,7 @@ SnapshotId: snapshot-1847
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl commands to skip SSL verification for self-signed certificates. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install `python3-json` or use `python3 -m json.tool` instead of piping to `jq`. |
     | `Get-VM : The term 'Get-VM' is not recognized` | Install VMware PowerCLI module with `Install-Module -Name VMware.PowerCLI -Force` on Windows PowerShell. |
 ```bash
@@ -184,7 +184,7 @@ edge-collector-01 CONNECTED
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification, or import the self-signed certificate into your CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `Authorization: NetworkInsight ${TOKEN}: command not found` | Ensure the TOKEN environment variable is set with `export TOKEN=$(cat /path/to/token.txt)` before running the curl command. |
     | `Connection refused` or `ssh: Could not resolve hostname` | Verify the hostname `aon-platform.example.local` resolves correctly with `nslookup` or `ping`, and that SSH is accessible on port 22. |
 ```bash

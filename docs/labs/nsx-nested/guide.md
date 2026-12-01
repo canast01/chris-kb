@@ -60,7 +60,7 @@ curl -k https://192.168.1.20/api/v1/cluster/status
     | Error | Fix |
     |---|---|
     | `curl: (7) Failed to connect to 192.168.1.20 port 443: Connection refused` | Verify the NSX Manager VM is powered on and has finished booting by checking vCenter; wait additional 2-3 minutes if still initializing. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | The `-k` flag is already present in the command; if still failing, verify you're using the correct IP address and that the management cluster initialization completed. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error":"Unauthorized","code":401}` | Provide credentials using `-u admin:password` flag or configure API authentication token in the request header. |
 Access the NSX Manager UI: `https://192.168.1.20` → login as `admin`.
 

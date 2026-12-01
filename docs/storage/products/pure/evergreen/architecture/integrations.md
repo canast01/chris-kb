@@ -125,7 +125,7 @@ monitoring-token              2024-01-20T16:45:00Z     2025-01-20T16:45:00Z     
     | Error | Fix |
     |---|---|
     | `error: invalid credentials for user '<username>'` | Verify the username exists and you have sufficient permissions to create API tokens. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip certificate verification, or configure proper CA certificates for your array's HTTPS endpoint. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 The REST API supports all array operations available in the GUI and CLI. Use API version 2.x for new integrations — version 1.x is deprecated. Pure1 also provides a fleet-level REST API for subscription and capacity data.
 
 ---

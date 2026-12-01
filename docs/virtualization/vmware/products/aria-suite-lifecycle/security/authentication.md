@@ -38,7 +38,7 @@ admin@lcm-prod-01.example.local's password:
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or import the CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to vidm.example.local port 443: Connection refused` | Verify the vIDM hostname/IP is correct, the service is running (`systemctl status vidm`), and network connectivity exists from lcm-prod-01 to the vIDM appliance. |
 After registration, the LCM login page shows a "Log In with Workspace ONE" button that redirects to VIDM for authentication.
 
@@ -119,7 +119,7 @@ curl -sk -H "x-xenon-auth-token: $TOKEN" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl (already present in example, but verify SSL verification is intentionally disabled for self-signed certs). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Cannot index null with string "token"` | Verify credentials are correct and the login endpoint is accessible; check response with `curl -sk ... | jq '.'` to see actual error message. |
     | `curl: (7) Failed to connect to lcm-prod-01.example.local port 443: Connection refused` | Confirm the LCM hostname/IP is correct and the service is running with `curl -sk https://lcm-prod-01.example.local/lcm/health`. |
 For automation pipelines, store the service account password in a secrets manager (HashiCorp Vault, CyberArk) and retrieve it at runtime rather than hardcoding in scripts.
@@ -157,7 +157,7 @@ curl -sk -X PATCH -H "x-xenon-auth-token: $TOKEN" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification (already present in example, but ensure it's included if removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"errorCode":401,"message":"Invalid or expired authentication token"}` | Verify the `$TOKEN` variable is set correctly with `echo $TOKEN` and re-authenticate if expired. |
     | `{"errorCode":400,"message":"oldPassword does not match current password"}` | Confirm the old password value in the JSON payload matches the current admin password exactly. |
 ---

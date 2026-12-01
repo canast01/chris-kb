@@ -231,7 +231,7 @@ Bucket: analytics-prod-raw
     |---|---|
     | `error: bucket 'analytics-prod-raw' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
     | `Unable to locate credentials for profile 'ecs'` | Configure AWS CLI credentials with `aws configure --profile ecs` or ensure `~/.aws/credentials` contains the ECS endpoint profile. |
-    | `SSL: CERTIFICATE_VERIFY_FAILED` | The `--no-verify-ssl` flag is present but not working; verify the endpoint URL is correct and accessible, or use a valid certificate if `--no-verify-ssl` is removed. |
+    | `SSL: CERTIFICATE_VERIFY_FAILED` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
 **Bucket configuration parameters:**
 
 | Parameter | Description | Default | Recommendation |
@@ -378,7 +378,7 @@ aws s3api get-bucket-lifecycle-configuration \
     | Error | Fix |
     |---|---|
     | `An error occurred (NoSuchBucket) when calling the PutBucketLifecycleConfiguration operation: The specified bucket does not exist` | Verify the bucket name is correct and exists on the ECS endpoint using `aws s3api list-buckets --endpoint-url https://<ecs-s3-endpoint>:9021 --profile ecs`. |
-    | `SSL: CERTIFICATE_VERIFY_FAILED` | Ensure `--no-verify-ssl` flag is present in the command, or add the ECS endpoint certificate to your system's CA bundle. |
+    | `SSL: CERTIFICATE_VERIFY_FAILED` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
     | `Unable to locate credentials for profile 'ecs'` | Verify the `ecs` profile exists in `~/.aws/credentials` and contains valid access key and secret key for the ECS S3 endpoint. |
 ## Applying Bucket Policies (S3 IAM)
 
@@ -438,7 +438,7 @@ aws s3api get-bucket-policy \
     |---|---|
     | `An error occurred (NoSuchBucket) when calling the PutBucketPolicy operation: The specified bucket does not exist` | Verify the bucket name matches exactly and exists in the ECS cluster with `aws s3api list-buckets --endpoint-url https://<ecs-s3-endpoint>:9021 --profile ecs`. |
     | `An error occurred (InvalidArgument) when calling the PutBucketPolicy operation: Invalid principal in policy` | Ensure the Principal ARN format matches your ECS IAM namespace; replace `urn:ecs:iam::analytics-prod:user/svc-spark-prod` with the correct user path from `aws iam list-users --profile ecs`. |
-    | `SSL: CERTIFICATE_VERIFY_FAILED` | The `--no-verify-ssl` flag is already present; if still failing, verify the endpoint URL is correct and the ECS S3 service is responding on port 9021. |
+    | `SSL: CERTIFICATE_VERIFY_FAILED` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
 ## Cleaning Up Incomplete Multipart Uploads
 
 Incomplete multipart uploads (MPUs) consume capacity without contributing accessible objects. Clean them up regularly on buckets with high-throughput upload workloads.
@@ -523,7 +523,7 @@ Output varies by environment. If it is blank, incomplete or shows an error, the 
 | Error | Likely Cause | Fix |
 |---|---|---|
 | `Connection refused` | S3 endpoint down or wrong port | Check port 9021 (HTTPS) or 9020 (HTTP) |
-| `SSL certificate error` | Self-signed cert not trusted | Use `--no-verify-ssl` or install ECS CA cert on clients |
+| `SSL certificate error` | Self-signed cert not trusted | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
 | `Access Denied` | Wrong access key or bucket policy | Verify key and check bucket policy in ECS console |
 | `NoSuchBucket` | Bucket does not exist or wrong namespace | Check bucket name and namespace assignment |
 | `403 Forbidden` | Bucket policy denies access | Review bucket policy: `aws s3api get-bucket-policy ...` |

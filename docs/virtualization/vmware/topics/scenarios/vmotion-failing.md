@@ -304,7 +304,7 @@ curl -sk -u admin:<password> \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag (already present) or import the NSX Manager CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Replace `python3 -m json.tool` with `jq '.'` or ensure Python 3 is installed and in PATH. |
     | `HTTP/1.1 401 Unauthorized` | Verify the admin password is correct and the credentials are properly URL-encoded if they contain special characters. |
 Also verify the destination host's NSX kernel modules are loaded:

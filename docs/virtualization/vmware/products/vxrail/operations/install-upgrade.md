@@ -174,7 +174,7 @@ curl -sk \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in example, but ensure it's included if removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <vxm-ip> port 443: Connection refused` | Verify the VXM IP address is correct and the VXM appliance is running and accessible on the network. |
     | `jq: parse error: Invalid JSON at line 1` | Ensure the API endpoint is correct and the VXM service is responding; check VXM logs if the endpoint returns HTML error pages instead of JSON. |
 **Do not proceed if any pre-check item shows FAILED.** Resolve the listed issue and re-run the pre-check.
@@ -266,7 +266,7 @@ BIOS Version: 2.14.3 (Release Date: 04/15/2024)
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification, or import the VxRail Manager's certificate into your system's trusted store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `bash: racadm: command not found` | Install Dell OMECLI tools or run this command directly on the iDRAC host; `racadm` is not available on VxRail Manager nodes. |
     | `Authorization header invalid or credentials incorrect` | Verify the base64-encoded credentials are correct by testing `echo -n 'mystic:password' | base64` and confirm the VxRail Manager user has API access permissions. |
 Post-upgrade checklist:

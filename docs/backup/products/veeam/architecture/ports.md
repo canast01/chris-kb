@@ -184,7 +184,7 @@ Test-NetConnection -ComputerName <vm-ip> -Port 6160
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip certificate verification (already present in example, but verify VBR certificate is trusted on workstation if `-k` is removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `TcpTestSucceeded : False` | Verify firewall rules allow the source IP to reach the destination port, and confirm the service is running on the target host with `Get-NetTCPConnection -LocalPort <port>`. |
     | `nc: getaddrinfo: Name or service not known` | Ensure the FQDN or IP address is correct and resolvable from the proxy server by testing with `nslookup <hostname>` first. |
 ---

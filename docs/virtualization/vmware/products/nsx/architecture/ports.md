@@ -194,7 +194,7 @@ PING 10.100.1.43 (10.100.1.43): 56 data bytes
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification for self-signed NSX Manager certificates. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `Connection refused` or `nc: connect to <nsx-manager-ip> port 443 (tcp) failed` | Verify NSX Manager VIP is reachable and firewall rules allow port 443/5671 from ESXi hosts to NSX Manager. |
     | `PING 10.100.1.43 (10.100.1.43): 100% packet loss` | Confirm TEP VMkernel adapter MTU is set to 1600+ and remote ESXi host TEP is on same VLAN/network segment. |
 ---

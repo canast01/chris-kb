@@ -159,7 +159,7 @@ curl -sk $HDR "$BASE/alerts" | python3 -m json.tool                      # confi
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification (already present in example, but ensure it appears before `-X`). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Invalid JSON text at line 1` | Verify the sessionId was successfully extracted by testing `curl -sk -X POST $BASE/sessions ... | python3 -c "import sys,json; print(json.load(sys.stdin))"` to confirm valid JSON response before piping to sessionId extraction. |
     | `curl: (401) Unauthorized` | Confirm the SESSION variable contains a valid token by running `echo $SESSION` and verify the token hasn't expired; re-authenticate if necessary. |
 ## See also

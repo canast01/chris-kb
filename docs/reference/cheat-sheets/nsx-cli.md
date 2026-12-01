@@ -115,7 +115,7 @@ Policies: 12
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification (already present; if error persists, verify NSX manager hostname resolves correctly). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install `python3-json.tool` or use `python3 -m json.tool` instead (the script already uses the latter, so verify Python 3 is installed). |
     | `401 Unauthorized` | Verify credentials in `AUTH` variable match NSX admin account; reset password if needed via NSX UI or `set user admin password` CLI command. |
 ## Edge Node

@@ -157,7 +157,7 @@ Connection to 192.168.10.45 3331 port [tcp/*] succeeded!
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self-signed certificate` | Add the `-k` flag to skip certificate verification, or import the Aria Operations CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self-signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `snmpget: Unknown host "<device-ip>"` | Verify the device IP is correct and reachable from the Aria Operations appliance using `ping <device-ip>`. |
     | `nc: getaddrinfo failed for <aria-ops-vip>: Name or service not known` | Confirm the Aria Operations VIP hostname resolves correctly with `nslookup <aria-ops-vip>` and verify network connectivity from the Remote Collector. |
 ---

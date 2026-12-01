@@ -194,7 +194,7 @@ Replication Status
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl commands or import the GHES certificate into your CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `Permission denied (publickey).` | Verify `$GHES_TOKEN` and `$MANAGEMENT_CONSOLE_PASSWORD` are set, and that your SSH key is authorized on the GHES instance. |
     | `ghe-repl-status: command not found` | Confirm GHES has HA replication enabled; this command only exists on replicated instances. |
 ```bash

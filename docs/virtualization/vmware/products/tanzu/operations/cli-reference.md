@@ -192,7 +192,7 @@ tanzukubernetescluster.run.tanzu.vmware.com/tkg-prod-03 created
     |---|---|
     | `error: You must be logged in to the cluster (Unauthorized)` | Run `kubectl vsphere login` with correct `--server` URL and valid vSphere credentials. |
     | `error: Unable to connect to the server: dial tcp: lookup supervisor.example.local on [IP]: no such host` | Verify the Supervisor cluster FQDN is resolvable and accessible from your network; check DNS or add an entry to `/etc/hosts`. |
-    | `error: the server has asked for the client to provide credentials` | Add `--insecure-skip-tls-verify` flag or ensure your vCenter's SSL certificate is trusted by your system's certificate store. |
+    | `error: the server has asked for the client to provide credentials` | **Don't skip certificate checks to fix a sign-in error.** Check the server address, account, sign-in method and session with the system owner. Sign in again the approved way. Never put a password or token in a command. |
 ---
 
 ## kubectl Workload Cluster Operations

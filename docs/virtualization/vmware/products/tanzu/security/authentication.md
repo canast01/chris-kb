@@ -58,7 +58,7 @@ User: user@corp.local
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `error: x509: certificate signed by unknown authority` | Remove the `--insecure-skip-tls-verify` flag and ensure the supervisor cluster's CA certificate is trusted on your system, or add the CA to your system's certificate store. |
+    | `error: x509: certificate signed by unknown authority` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
     | `error: the server has asked for the client to provide credentials, but none were provided` | Verify your username format matches your vSphere SSO domain (typically `user@domain.local`) and that your password is correct. |
     | `error: unable to connect to the server: dial tcp: lookup supervisor.example.local: no such host` | Confirm the supervisor cluster hostname is resolvable and correct, and verify network connectivity to the vSphere environment. |
 The token expires after a configured TTL — users must re-login. Use `--insecure-skip-tls-verify` only during initial setup; trust the CA cert properly in production.

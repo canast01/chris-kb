@@ -132,7 +132,7 @@ curl -sk $HDR "$BASE/data-sources/nsxv-managers" | python3 -m json.tool    # NSX
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification, or import the vRNI certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Cannot index string with string "token"` | Ensure the authentication response is valid JSON and the password is correct; check vRNI logs if login fails silently. |
     | `curl: (7) Failed to connect to vrni port 443: Connection refused` | Verify the vRNI appliance is running and accessible at the BASE URL, and check network connectivity with `ping vrni` or `nc -zv vrni 443`. |
 ## See also

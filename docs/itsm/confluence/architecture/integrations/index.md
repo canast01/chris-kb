@@ -90,7 +90,7 @@ curl -u admin:password \
     |---|---|
     | `curl: (7) Failed to connect to confluence.example.com port 443: Connection refused` | Verify the Confluence server is running and accessible; check the hostname and port in your URL. |
     | `{"errorMessages":["You do not have permission to perform this operation"],"statusCode":403}` | Ensure the credentials provided have admin privileges; verify the user account hasn't been restricted or disabled. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to bypass SSL verification for self-signed certificates, or import the certificate into your CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ### Nested Groups
 
 Enable **Nested Groups** if AD groups contain other groups as members. This has a performance cost on large directories — set a sync interval accordingly and consider flattening the group tree where possible.
@@ -288,7 +288,7 @@ curl -H "Authorization: Bearer <PAT>" \
     |---|---|
     | `curl: (7) Failed to connect to confluence.example.com port 443: Connection refused` | Verify the Confluence instance hostname and that it is accessible from your network. |
     | `{"statusCode":401,"data":{"authorized":false},"message":"Unauthorized"}` | Ensure the PAT token is valid, not expired, and correctly formatted in the Authorization header without extra whitespace. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification for self-signed certificates, or install the proper CA certificate bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ### CQL (Confluence Query Language)
 
 CQL is analogous to Jira's JQL for searching content:

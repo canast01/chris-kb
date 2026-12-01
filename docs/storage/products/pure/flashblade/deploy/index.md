@@ -499,8 +499,8 @@ upload: ../etc/hosts to s3://s3_bucket01/test_upload
     | Error | Fix |
     |---|---|
     | `An error occurred (InvalidAccessKeyId) when calling the ListBuckets operation: The Access Key Id you provided does not exist in our records.` | Verify the Access Key ID and Secret Access Key are correct and have been created in the FlashBlade management console. |
-    | `SSL: CERTIFICATE_VERIFY_FAILED` | The `--no-verify-ssl` flag is already present; if the error persists, ensure the FlashBlade endpoint certificate is valid or use a self-signed certificate bundle with `--ca-bundle` parameter. |
-    | `NoSuchBucket` | Confirm the bucket name `s3_bucket01` exists on the FlashBlade system using `aws s3 ls --endpoint-url https://192.168.20.100 --no-verify-ssl --profile flashblade`. |
+    | `SSL: CERTIFICATE_VERIFY_FAILED` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
+    | `NoSuchBucket` | Confirm the bucket name `s3_bucket01` exists on the FlashBlade system using `aws s3 ls --endpoint-url https://192.168.20.100 --profile flashblade`. If there's a certificate error, stop and don't skip the check. |
 ---
 
 ## Configure Replication
@@ -703,7 +703,7 @@ aws s3 ls s3://s3_bucket01 --endpoint-url https://192.168.20.100 --no-verify-ssl
     | Error | Fix |
     |---|---|
     | `Unable to locate credentials for profile: flashblade` | Ensure the AWS profile is configured in `~/.aws/credentials` or set `AWS_PROFILE=flashblade` environment variable. |
-    | `SSL: CERTIFICATE_VERIFY_FAILED` | The `--no-verify-ssl` flag is already present; if still failing, verify the endpoint URL matches the FlashBlade management IP and is reachable via `ping 192.168.20.100`. |
+    | `SSL: CERTIFICATE_VERIFY_FAILED` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
     | `An error occurred (NoSuchBucket) when calling the ListBucket operation: The specified bucket does not exist` | Confirm the bucket name `s3_bucket01` exists on the FlashBlade array using the management console or correct the bucket name. |
 4. Verify replication is running:
 

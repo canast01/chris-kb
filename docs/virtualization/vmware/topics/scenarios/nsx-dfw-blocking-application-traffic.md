@@ -149,7 +149,7 @@ curl -sk -u admin:<password> \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in example; if still failing, verify NSX Manager hostname matches certificate CN). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install `python3-json-tool` or use `python3 -m json.tool` instead (as shown in the example). |
     | `"results": []` | Verify the VM display name matches exactly (case-sensitive) and the VM has been registered with NSX Manager. |
 Look for: a recently changed IP address on the source or destination VM will invalidate an IP-set-based group membership. Dynamic tag criteria are the most fragile — confirm the tag is still present and spelled correctly.
@@ -211,7 +211,7 @@ curl -sk -X POST -u admin:<password> \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in example; if error persists, verify NSX manager hostname matches certificate CN). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error_code":401,"error_message":"Unauthorized"}` | Verify admin credentials are correct and URL-encoded (special characters like `@` or `#` in password must be percent-encoded). |
     | `{"error_code":404,"error_message":"Virtual machine not found"}` | Confirm the `<vm-moid>` value is the correct vSphere managed object ID (obtain via vCenter inventory or `govc vm.info` command). |
 After any rule or group change, re-run Traceflow to confirm the packet now shows **Delivered** at the destination.

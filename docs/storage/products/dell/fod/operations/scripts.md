@@ -679,7 +679,7 @@ else:
     | Error | Fix |
     |---|---|
     | `ERROR: Could not retrieve capacity from Unisphere at 192.168.1.50` | Verify UNISPHERE_HOST is reachable, Unisphere service is running on port 8443, and network connectivity exists from the script host. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl (already present) or import the Unisphere CA certificate into the system trust store to avoid the `-sk` workaround. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` or `python3: command not found` | Ensure python3 is installed on the host; the script uses python3 for JSON parsing and does not require jq. |
 ---
 
@@ -798,7 +798,7 @@ Output saved to: /tmp/fod_triage_000297123456_20240115_143247.txt
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl (already present) or import the Unisphere certificate into your system CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `UNISPHERE_HOST: unset or null` | Export the environment variable before running the script: `export UNISPHERE_HOST=192.168.1.100`. |
     | `Parse error` | Verify the REST endpoint is accessible and returning valid JSON by testing manually: `curl -sk -H "Authorization: Basic $AUTH" "${BASE_URL}/system/symmetrix/${SID}/system_capacity" | head -20`. |
 ---
@@ -1089,7 +1089,7 @@ FOD_HEALTH SID=000297900111 total_tb=487.5 used_tb=521.3 subscribed_tb=600.0 bur
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl (already present) or import the Unisphere CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install `python3` (script uses Python for JSON parsing, not jq); verify with `python3 --version`. |
     | `Set UNISPHERE_HOST` | Export required environment variables before running: `export UNISPHERE_HOST=192.168.1.100 SID=000297900111 UNISPHERE_USER=admin UNISPHERE_PASS=password`. |
 ---

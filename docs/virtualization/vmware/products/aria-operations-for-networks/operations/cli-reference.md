@@ -409,7 +409,7 @@ netflow-collector-01           NetFlow              true
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification, or import the AON server's certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Invalid JSON text at line 1` | Verify `${AON_TOKEN}` and `${AON_URL}` are set correctly by running `echo $AON_TOKEN` and `echo $AON_URL`. |
     | `{"error": "Unauthorized", "message": "Invalid or expired token"}` | Regenerate the API token in Aria Operations for Networks UI and update the `AON_TOKEN` environment variable. |
 ---
@@ -501,7 +501,7 @@ MEDIUM     Unusual East-West traffic spike on port 445
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present; if still failing, verify AON_URL uses https and certificate is valid on the Aria Operations appliance). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: error (at <stdin>:1): Cannot index string with string "results"` | Ensure the API response is valid JSON by checking AON_TOKEN is correct and the endpoint is accessible; verify with `curl -sk "${AON_URL}/api/ni/search" -H "Authorization: NetworkInsight ${AON_TOKEN}"` first. |
     | `bash: AON_URL: unbound variable` | Export the environment variables before running the script: `export AON_URL="https://aria-ops.example.com" AON_TOKEN="your-api-token"`. |
 ---
@@ -568,7 +568,7 @@ app-uuid-6ba7b812-9dad-11d1-80b4-00c04fd430c8 API-Gateway
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification, or import the AON server's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Invalid JSON text at line 1` | Verify `${AON_TOKEN}` and `${AON_URL}` are set correctly and the API endpoint is accessible by running `curl -sk -I "${AON_URL}/api/ni/groups/applications"` first. |
     | `{"error": "Unauthorized", "code": 401}` | Ensure the NetworkInsight token has not expired and includes the correct `Authorization: NetworkInsight` header format. |
 ---
@@ -637,7 +637,7 @@ collector-apac-01         ACTIVE          192.168.1.48
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification (already present in the example, but ensure it's not removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install `python3-json.tool` or use `python3 -m json.tool` instead of piping to `jq`. |
     | `401 Unauthorized` | Verify that `${AON_TOKEN}` is set correctly and has not expired; regenerate the API token in Aria Operations for Networks UI if needed. |
 ---

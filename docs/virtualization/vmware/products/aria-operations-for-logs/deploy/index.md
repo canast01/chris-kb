@@ -229,7 +229,7 @@ curl -sk -u 'admin:<password>' \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag (already present) or import the master's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Invalid JSON text at line 1` | Verify the API endpoint is correct and the cluster service is fully started; check `systemctl status aria-ops-logs` on the master node. |
     | `401 Unauthorized` | Confirm the admin password is correct and URL-encoded if it contains special characters; test with `curl -sk -u 'admin:password' https://vrli-master.example.local/api/v2/cluster/nodes`. |
 Configure VIP for HA (if using a load balancer):
@@ -414,7 +414,7 @@ curl -sk -u 'admin:<password>' \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification, or import the CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Invalid JSON text at line 1` | Verify the API endpoint is correct and the vRLI service is fully started; check logs with `tail -f /var/log/aria/vrli/api.log`. |
     | `curl: (401) Unauthorized` | Confirm the admin password is correct and URL-encoded if it contains special characters; test with `curl -sk -u 'admin:password' https://vrli-master.example.local/api/v2/system/info`. |
 | Check | Command / Location | Expected |

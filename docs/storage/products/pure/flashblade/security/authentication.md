@@ -457,7 +457,7 @@ curl -s -k "https://<fb-management-ip>/api/2.12/filesystems" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification, or import the FlashBlade's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Invalid JSON text at line 1` | Verify the API token is valid and the endpoint is reachable; check that the response is not an HTML error page by removing `| jq .` temporarily. |
     | `curl: (7) Failed to connect to <fb-management-ip> port 443: Connection refused` | Confirm the FlashBlade management IP is correct and reachable from your host using `ping` or `nc -zv`. |
 ---

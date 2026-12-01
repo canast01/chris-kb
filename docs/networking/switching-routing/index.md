@@ -619,7 +619,7 @@ Connection to vcenter.prod.local 443 port [tcp/https] succeeded!
     | Error | Fix |
     |---|---|
     | `nc: connect to 192.168.50.45 port 443 (tcp) failed: Connection timed out` | Verify the storage VIP is reachable by checking routing table (`ip route show`) and confirming firewall rules allow port 443 from your management network. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to curl (already present) or import the application's CA certificate into your system trust store if certificate validation is required. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `nc: getaddrinfo for host "vcenter.prod.local" failed: Name or service not known` | Confirm DNS resolution is working by testing `nslookup vcenter.prod.local` and verify your `/etc/resolv.conf` points to the correct nameserver. |
 ```bash
 # Linux — ipcalc

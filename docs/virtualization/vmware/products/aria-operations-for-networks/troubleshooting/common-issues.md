@@ -84,7 +84,7 @@ HTTP 200
     | Error | Fix |
     |---|---|
     | `HTTP 401` | Verify the service account credentials are correct and the password hasn't expired in vCenter or NSX-T. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification, or import the data source's CA certificate into the collector VM's trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to vcenter.corp.local port 443: Connection timed out` | Confirm network connectivity and firewall rules allow the collector VM to reach the data source on port 443. |
 **Common causes and fixes:**
 
@@ -121,7 +121,7 @@ curl -sk -X POST "${AON_URL}/api/ni/datasources/${DS_ID}/sync" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification, or import the AON certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error": "Unauthorized", "code": 401}` | Verify the `AON_TOKEN` is valid and not expired by checking Settings → Administration → API Tokens in the AON UI. |
     | `curl: (7) Failed to connect to aon-prod.example.com port 443: Connection refused` | Confirm `AON_URL` is correct and the AON appliance is running and network-accessible from your client. |
 ---
@@ -324,7 +324,7 @@ Intersight                   intersight-connector             True
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification, or import the AON server's certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install `python3-json` or use the provided Python one-liner instead of piping to `jq`. |
     | `Authorization header missing or invalid` | Verify `${AON_TOKEN}` is set with a valid API token by running `echo $AON_TOKEN` and regenerate it in the AON UI if expired. |
 **Fix:** In AON UI → Settings → Data Sources → Add Source:

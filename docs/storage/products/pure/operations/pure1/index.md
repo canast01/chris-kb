@@ -154,7 +154,7 @@ curl -H "Authorization: Bearer <token>" \
     |---|---|
     | `{"error_description":"invalid_client","error":"invalid_grant"}` | Verify that client_id and client_secret are correct and URL-encoded if they contain special characters. |
     | `{"error_description":"The access token expired","error":"invalid_token"}` | Regenerate a fresh token using the POST /oauth2/1.0/token endpoint before making API calls. |
-    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | Add `-k` flag to bypass certificate verification in test environments, or ensure your system's CA bundle is up to date. |
+    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ---
 
 ## Verify

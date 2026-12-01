@@ -120,7 +120,7 @@ Connection to 10.20.3.10 443 port [tcp/https] failed: Connection refused
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification, or import the VRNI platform certificate into the collector's CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install `python3-json.tool` or use the provided Python one-liner instead of piping to `jq`. |
     | `Connection to <ip> 443 port [tcp/https] failed: Connection refused` | Verify the target service is running and listening on port 443, and check firewall rules between collector and data source. |
 ---

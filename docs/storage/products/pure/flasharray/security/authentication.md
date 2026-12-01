@@ -345,7 +345,7 @@ curl -sk \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification, or import the array's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error_code":"401000","message":"Invalid API token"}` | Verify the API token is correct and has not expired; regenerate it in the Pure1 management interface if needed. |
     | `curl: (6) Could not resolve host` | Confirm the array IP address is correct and reachable from your network; check DNS resolution or use the FQDN instead. |
 **Token security guidelines:**

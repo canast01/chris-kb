@@ -60,7 +60,7 @@ Created: 4a6f2c9e-5b3d-41e8-7f1a-8c2e9b5d3f6a
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl (already present) or import the NSX certificate into your system CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify `$NSX_URL` is correct and NSX API is responding; check credentials with `curl -sk -u "admin:$NSX_PASSWORD" "$NSX_URL/api/v1/ns-groups" | head -20`. |
     | `error: 'NoneType' object is not subscriptable` | Ensure the API response contains an `id` field; the security group creation may have failed due to invalid tag scope/tag values or duplicate display names. |
 ```bash
@@ -177,7 +177,7 @@ curl -sk -u "admin:$NSX_PASSWORD" \
     |---|---|
     | `curl: (7) Failed to connect to nsx.example.com port 443: Connection refused` | Verify NSX_URL environment variable is set correctly and NSX Manager is reachable on the network. |
     | `{"error_code": 400, "error_message": "Invalid NSGroup target_id: <sg-web-tier-id>"}` | Replace placeholder values like `<sg-web-tier-id>` with actual NSGroup IDs from your NSX inventory. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | The `-k` flag already ignores SSL verification; if this persists, ensure NSX Manager certificate is valid or use `--cacert` with your CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 Enable logging on all deny hits. Denied traffic logs are essential for identifying misconfigured applications and for security incident investigation. Store DFW logs in a syslog target (CloudWatch or SIEM) with at least 90 days retention.
 
 ## VPC Security Group Hardening
@@ -364,7 +364,7 @@ curl -sk -u "administrator@vsphere.local:$PASS" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification, or import the vCenter CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error":{"messages":[{"default_message":"Authentication failed","id":"com.vmware.vapi.std.errors.unauthenticated"}]}}` | Verify the vCenter administrator credentials and ensure `$PASS` environment variable is set correctly. |
     | `curl: (7) Failed to connect to $VCENTER port 443: Connection refused` | Confirm the vCenter hostname/IP in `$VCENTER` is correct and the REST API service is running on port 443. |
 ## Compliance and Audit
@@ -430,7 +430,7 @@ curl -sk -u "admin:$NSX_PASSWORD" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl (already present) or import the NSX-T CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error_code": 400, "error_message": "Invalid server address"}` | Verify that `syslog.internal.example.com` is resolvable from the NSX-T manager node and update the server hostname if DNS is misconfigured. |
     | `curl: (7) Failed to connect to $NSX_URL port 443: Connection refused` | Ensure the `$NSX_URL` environment variable is set correctly (e.g., `https://nsx-manager.example.com:443`) and the NSX-T API is accessible. |
 ```bash

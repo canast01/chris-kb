@@ -36,7 +36,7 @@ OK
     |---|---|
     | `curl: (6) Could not resolve host: cloudiq.apis.dell.com` | Verify network connectivity and DNS resolution; check if your firewall or proxy is blocking access to Dell's API endpoint. |
     | `FAIL` | Confirm the CLIENT_ID and CLIENT_SECRET values are correct and have not expired; regenerate credentials from the Dell CloudIQ API Access page if necessary. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl to skip certificate verification in lab/test environments, or update your system's CA certificate bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ```bash
 # Export audit log via CloudIQ portal
 # Admin > Audit Log > Export as CSV

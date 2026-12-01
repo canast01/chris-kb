@@ -136,7 +136,7 @@ TCP 514 open
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or import the Aria Logs CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `logger: unknown host <aria-logs-vip>` | Verify the Aria Logs VIP is resolvable and reachable from the application server; check DNS or use the IP address directly. |
     | `Connection refused` | Confirm TCP port 514 is open on the Aria Logs appliance and the syslog listener service is running; check firewall rules and `systemctl status loginsight-syslog`. |
 ---

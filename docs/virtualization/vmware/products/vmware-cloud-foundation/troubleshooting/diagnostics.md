@@ -250,7 +250,7 @@ PING 192.168.100.45 (192.168.100.45): 1572 data bytes
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification (already present in example; verify NSX certificate is valid if this persists). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `node_deployment_state: FAILED` | SSH to the affected transport node and check `/var/log/nsx-agent.log` for deployment errors, then re-run the NSX controller deployment task. |
     | `PING: sendto: No route to host` | Verify the TEP (Tunnel Endpoint) IP is reachable and that vmk10 is bound to the correct VLAN/segment on the ESXi host using `esxcli network ip interface list`. |
 ---
@@ -393,7 +393,7 @@ NSX_MANAGER nsx-admin: ACTIVE
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command (already present; if still failing, verify SDDC Manager hostname resolves correctly). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` or `python3: command not found` | Install python3 package on SDDC Manager or use `jq` instead of python3 for JSON parsing. |
     | `{"error":"Invalid token","status":401}` | Verify admin credentials are correct and account is not locked; re-run token generation command. |
 ---

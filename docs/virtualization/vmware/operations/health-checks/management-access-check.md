@@ -120,7 +120,7 @@ curl -k -u admin@local:password https://sddc-manager.example.local/v1/health-sum
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in example; if error persists, verify SDDC Manager hostname matches certificate CN). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to sddc-manager.example.local port 443: Name or service not known` | Verify DNS resolution with `nslookup sddc-manager.example.local` and confirm the SDDC Manager FQDN is correct. |
     | `401 Unauthorized` | Confirm credentials are correct and the admin@local user has API access permissions in SDDC Manager. |
 ## Aria Operations Access

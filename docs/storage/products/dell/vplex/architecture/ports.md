@@ -79,7 +79,7 @@ Connection to 192.168.100.45 port 443 [tcp/https] succeeded!
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or import the VPLEX management certificate into your system CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `nc: getaddrinfo: Name or service not known` | Verify the Site B VPLEX management IP address is correct and reachable from Site A; check DNS resolution or use the IP address directly instead of a hostname. |
 ## See also
 

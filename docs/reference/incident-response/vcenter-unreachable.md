@@ -432,7 +432,7 @@ Property :
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Connect-VIServer : The underlying connection was closed: Could not establish trust relationship for the SSL/TLS secure channel.` | Add `-SkipCertificateCheck` parameter or import the vCenter certificate into your PowerCLI trusted store. |
+    | `Connect-VIServer : The underlying connection was closed: Could not establish trust relationship for the SSL/TLS secure channel.` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
     | `Get-Cluster : The term 'Get-Cluster' is not recognized as the name of a cmdlet, function, script file, or operable program.` | Install VMware.PowerCLI module with `Install-Module -Name VMware.PowerCLI -Force`. |
     | `Connect-VIServer : Cannot find an overload for "Connect" and the argument count: "3".` | Ensure you are running PowerShell 5.1+ and have imported the VMware.VimAutomation.Core module with `Import-Module VMware.VimAutomation.Core`. |
 - Confirm vSphere Client loads and inventory is visible

@@ -116,7 +116,7 @@ curl -sk -u "admin:$HCX_PASS" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to curl (already present in the script; if still occurring, verify HCX_MANAGER_IP is correct and reachable on port 443). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `bash: HCX_MANAGER_IP: parameter null or not set` | Export the environment variables before running the script: `export HCX_MANAGER_IP=<ip> HCX_PASSWORD=<password>`. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify HCX API is responding by testing `curl -sk -u "admin:$HCX_PASS" "https://$HCX_IP/hybridity/api/about"` directly; the endpoint may be unavailable or authentication may have failed. |
 ## host-remove.sh

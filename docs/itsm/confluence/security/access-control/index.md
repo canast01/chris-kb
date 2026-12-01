@@ -111,7 +111,7 @@ curl -u admin:password -X PUT \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification, or configure proper certificates on confluence.example.local. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"errorMessages":["User is not authenticated"],"statusCode":401}` | Verify admin credentials are correct and base64-encoded properly; use `curl -u admin:password` with actual credentials or `-H "Authorization: Basic $(echo -n 'admin:password' | base64)"`. |
     | `{"errorMessages":["Directory with id 1 not found"],"statusCode":404}` | Check the correct directory ID by querying `GET /rest/api/user-directory` first to list all configured directories. |
 ```bash
@@ -141,7 +141,7 @@ curl -u admin:password \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to curl to skip SSL verification, or import the self-signed certificate into your system's CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install `jq` package (`apt-get install jq` or `yum install jq`) and pipe to `jq '.members[].username'` instead of using `python3 -m json.tool | grep`. |
     | `401 Unauthorized` | Verify the admin credentials are correct and the user has API access enabled in Confluence user permissions. |
 ```bash
@@ -198,7 +198,7 @@ grep -i "403\|permission denied\|access denied" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl or import the self-signed certificate into your system's CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Invalid JSON at line 1` | Verify the Confluence REST API endpoint is accessible and the credentials are correct; check that `python3 -m json.tool` receives valid JSON from curl. |
     | `grep: /var/atlassian/application-data/confluence/logs/atlassian-confluence.log: No such file or directory` | Confirm the Confluence logs directory path matches your installation (may be `/opt/atlassian/confluence/logs/` or check `$CONFLUENCE_HOME`). |
 ---

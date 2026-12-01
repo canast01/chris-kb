@@ -289,7 +289,7 @@ curl -k https://<hostname>/
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | Add the self-signed CA to your system trust store or use `--cacert /path/to/ca.pem` to specify the certificate bundle. |
-    | `curl: (51) Unable to communicate securely with peer: requested domain name does not match the server's certificate` | Verify the hostname matches the certificate CN/SAN, or use `-k` flag only for testing (never in production). |
+    | `curl: (51) Unable to communicate securely with peer: requested domain name does not match the server's certificate` | **Stop. Don't skip the certificate check, even for testing.** You may have reached the wrong server. Check the address, DNS and certificate with the server's owner and the security team. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (77) error setting certificate verify locations` | Ensure the CA bundle path is correct and readable with `ls -la /path/to/internal-ca.pem`. |
 ## Validating a Certificate File
 

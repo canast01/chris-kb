@@ -202,7 +202,7 @@ Bucket: prod-data
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification, or import the ECS node's certificate into your CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `error: invalid_token or X-SDS-AUTH-TOKEN: Unauthorized` | Regenerate the authentication token using `ecscli authentication login` and ensure the token has not expired. |
 Also provide:
 - ECS Portal → Support → Collect Logs (per-node support bundle — mandatory for Severity 1/2 cases)

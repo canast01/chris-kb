@@ -319,7 +319,7 @@ Address:	192.168.10.47
     | Error | Fix |
     |---|---|
     | `curl: (7) Failed to connect to 192.168.10.45 port 8080: Connection refused` | Verify the OneFS cluster API service is running with `isi status -s` on the cluster, and confirm port 8080 is not blocked by firewall rules between Eyeglass and the cluster. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | The `-k` flag should suppress this, but if it persists, ensure you are using the exact SmartConnect FQDN and that SSL certificate validation is disabled with `-k` in the curl command. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `nslookup: can't resolve '<cluster-smartconnect-zone>': No address associated with hostname` | Verify the SmartConnect zone name is correct and that DNS is properly configured on the Eyeglass appliance (check `/etc/resolv.conf` and test with `dig` or `host` as alternatives). |
 ---
 

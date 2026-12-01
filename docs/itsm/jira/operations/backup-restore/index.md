@@ -244,7 +244,7 @@ curl -u admin:token -X POST \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification, or configure proper certificates on the Jira server. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"errorMessages":["User does not have permission to perform this operation"]}` | Ensure the admin user has the JIRA Administrators global permission and the API token is valid and not expired. |
     | `curl: (7) Failed to connect to jira.example.com port 443: Connection refused` | Verify the Jira server is running and accessible at the specified hostname and port, and check firewall rules. |
 ```bash
@@ -285,7 +285,7 @@ node_id | node_name | status | last_heartbeat
     | Error | Fix |
     |---|---|
     | `psql: error: could not translate host name "db.example.com" to address: Name or service not known` | Verify DNS resolution with `nslookup db.example.com` and confirm the hostname matches your actual database server. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to curl to skip certificate verification, or import the self-signed cert into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `psql: FATAL: password authentication failed for user "jira"` | Ensure the PGPASSWORD environment variable is set or use a `.pgpass` file with correct credentials for the jira database user. |
 ```bash
 # Start additional nodes after primary is healthy

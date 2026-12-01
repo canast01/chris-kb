@@ -155,7 +155,7 @@ upload: ./local_file.txt to s3://test-bucket-01/local_file.txt
     |---|---|
     | `error: account '<account_name>' does not exist` | Create the object-store-account before creating users with `purefb object-store-account create --name <account_name>`. |
     | `An error occurred (InvalidAccessKeyId) when calling the ListBuckets operation: The Access Key Id you provided does not exist in our records.` | Verify the AWS credentials are set correctly with `aws configure` and match the access key created via `purefb object-store-access-key create`. |
-    | `error: unable to connect to https://<flashblade_s3_vip>/: certificate verify failed` | Add `--no-verify-ssl` flag to the aws s3 command or configure your environment to trust the FlashBlade's self-signed certificate. |
+    | `error: unable to connect to https://<flashblade_s3_vip>/: certificate verify failed` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
 ## Purity//FB Data Services
 
 | Component | Description |

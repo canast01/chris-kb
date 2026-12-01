@@ -193,7 +193,7 @@ aws s3 ls s3://analytics-prod-raw \
     | Error | Fix |
     |---|---|
     | `Error reading secret/ecs/svc-spark-prod: permission denied` | Verify your Vault token has read permissions on the secret path using `vault policy read` and ensure the token hasn't expired. |
-    | `SSL: CERTIFICATE_VERIFY_FAILED` | The `--no-verify-ssl` flag is present but the endpoint certificate may still be invalid; confirm the ECS endpoint hostname matches the certificate CN or use a valid CA bundle instead of disabling verification. |
+    | `SSL: CERTIFICATE_VERIFY_FAILED` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
     | `InvalidAccessKeyId` | The credentials retrieved from Vault are stale or the service account was rotated; rotate the secret in Vault using `vault kv put secret/ecs/svc-spark-prod access_key=<new_key> secret_key=<new_secret>`. |
 ## Security Validation
 

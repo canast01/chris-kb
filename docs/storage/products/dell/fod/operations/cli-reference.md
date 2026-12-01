@@ -267,7 +267,7 @@ Licensed: 450.50 TB  Used: 312.80 TB  (69.4%)
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip certificate verification (already present in example; verify Unisphere host is reachable and certificate is valid). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` or `python3: command not found` | Install the missing tool (`apt-get install python3` or `yum install python3`) or use the built-in `python3 -m json.tool` as shown in the example. |
     | `401 Unauthorized` | Verify SMC user credentials are correct and the account has REST API permissions in Unisphere; check password expiration and reset if needed. |
 ---
@@ -324,7 +324,7 @@ OK: FOD capacity usage nominal (67.3 TB / 120 TB ceiling)
     | Error | Fix |
     |---|---|
     | `symcfg: Command not found` | Ensure the EMC/Dell Unisphere CLI package is installed and `/usr/symcli/bin` is in your PATH, or use the full path `/usr/symcli/bin/symcfg`. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag (already present) or import the Unisphere server's CA certificate into your system trust store to avoid the `-k` workaround. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` or `python3: No module named json` | Install Python 3 and verify the json module is available, or replace the JSON parser with `jq` if preferred. |
 ---
 
@@ -484,7 +484,7 @@ Monthly FOD report written to /var/log/fod-reports/monthly_2024-01.csv
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command (already present in the code; if still failing, verify UNISPHERE variable points to correct Unisphere hostname). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install `python3-json` or use `python3 -m json.tool` as shown; if json.tool fails, verify Python 3.6+ is installed with `python3 --version`. |
     | `No such file or directory: /var/log/fod-reports/capacity_2024-01-*.txt` | Ensure capacity snapshot files exist in `/var/log/fod-reports/` and match the naming pattern `capacity_YYYY-MM-DD.txt` before running the report generation loop. |
 ---

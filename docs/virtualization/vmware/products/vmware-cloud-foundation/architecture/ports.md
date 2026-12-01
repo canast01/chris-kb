@@ -147,7 +147,7 @@ curl -sk -u admin:<pass> https://localhost/v1/bundles | python3 -m json.tool | g
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or import the SDDC Manager CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <sddc-manager-ip> port 443: Connection refused` | Verify the SDDC Manager IP address is correct and that port 443 is open; check firewall rules and confirm SDDC Manager services are running with `systemctl status vcf-*.service`. |
     | `jq: command not found` or `python3: No module named json.tool` | Install `jq` with `apt-get install jq` or use `python3 -m json.tool` if Python 3 is available on your SDDC Manager appliance. |
 ---

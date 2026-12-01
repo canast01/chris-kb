@@ -72,7 +72,7 @@ curl -k -X GET https://<sddc-mgr>/v1/domains \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification, or import the SDDC Manager certificate into your system's CA store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error":"Invalid token","statusCode":401}` | Ensure the Bearer token is valid and not expired; re-authenticate with the POST /v1/tokens endpoint and use the new accessToken in the Authorization header. |
     | `curl: (7) Failed to connect to <sddc-mgr> port 443: Connection refused` | Verify the SDDC Manager hostname/IP is correct, reachable on the network, and the API service is running with `systemctl status vcf-api`. |
 ---

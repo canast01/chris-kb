@@ -76,7 +76,7 @@ curl -u admin:password \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl to skip certificate verification, or import the self-signed cert into your system's CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install `jq` package (`apt-get install jq` or `yum install jq`) as an alternative to `python3 -m json.tool` for better JSON parsing. |
     | `HTTP 401 Unauthorized` | Verify the admin credentials are correct and the user has API access permissions in Confluence administration settings. |
 ```bash
@@ -153,7 +153,7 @@ local6.*  @@siem.example.local:514
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl or import the self-signed certificate into the system CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Invalid numeric literal at line 1 column 10` | Verify the API response is valid JSON by testing `curl -u admin:password "https://confluence.example.local/rest/api/audit?limit=10"` directly first. |
     | `rsyslog: imfile: cannot open file '/var/log/confluence-audit-export.json'` | Ensure the file exists and rsyslog process has read permissions; create it with `touch /var/log/confluence-audit-export.json && chmod 644 /var/log/confluence-audit-export.json`. |
 ```bash

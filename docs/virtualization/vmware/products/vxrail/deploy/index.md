@@ -363,7 +363,7 @@ curl -sk -u 'mystic:password' https://<vxm-ip>/rest/vxm/v1/system | python3 -m j
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification (already present in the example, so ensure it's not being removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <vxm-ip> port 443: Connection refused` | Verify the VxRail Manager IP address is correct and the management interface is reachable with `ping <vxm-ip>`. |
     | `jq: parse error: Invalid JSON at line 1` | Ensure `python3 -m json.tool` is installed; if unavailable, use `jq` instead or remove the formatter to see the raw response. |
 **Exit criterion:** vSAN health all green. VxRail Manager reports cluster healthy. Production SPBM policy created and applied to VxRail Manager and vCenter VMs.
@@ -524,7 +524,7 @@ curl -sk https://supportassist.emc.com
     | Error | Fix |
     |---|---|
     | `curl: (7) Failed to connect to esrs.emc.com port 443: Connection timed out` | Verify network connectivity from VxRail Manager VM, check firewall rules allow outbound HTTPS to EMC domains, and confirm DNS resolution with `nslookup esrs.emc.com`. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Remove the `-k` flag if you need strict certificate validation, or ensure the VxRail Manager VM has current CA certificates installed via `update-ca-certificates` or equivalent. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (6) Could not resolve host: esrs.emc.com` | Verify DNS servers are configured correctly on the VxRail Manager VM with `cat /etc/resolv.conf` and test with `nslookup 8.8.8.8`. |
 If a proxy is required, configure it in VxRail Manager: Settings → Network → Proxy.
 

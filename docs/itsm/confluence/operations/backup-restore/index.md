@@ -423,7 +423,7 @@ Tomcat started.
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command or configure proper SSL certificates on the Confluence server. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `ERROR [main] [com.atlassian.confluence.setup.BootstrapManager] Database connection failed` | Verify database credentials and connectivity in `confluence.cfg.xml` and ensure the database service is running and accessible. |
     | `ERROR [main] [com.atlassian.confluence.search.v2.ContentIndexer] Search index corruption detected` | Delete the corrupted index directory at `/var/atlassian/application-data/confluence/index` and restart Confluence to rebuild the search index from scratch. |
 ---

@@ -277,7 +277,7 @@ curl -u admin:token -X POST \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification, or configure your CA bundle with `--cacert /path/to/ca-bundle.crt`. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"errorMessages":["User admin does not have permission to perform this operation"],"errors":{}}` | Ensure the admin user has the global "Administer Jira" permission or use a service account with migration privileges. |
     | `curl: (7) Failed to connect to jira.example.com port 443: Connection refused` | Verify the Jira instance is running and accessible at the specified hostname and port. |
 ---

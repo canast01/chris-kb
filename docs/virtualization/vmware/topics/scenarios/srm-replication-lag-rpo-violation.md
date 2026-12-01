@@ -189,7 +189,7 @@ curl -sk -u admin:<password> \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in example; if error persists, verify vSR appliance hostname matches certificate CN). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to vsr-appliance.domain.local port 443: Connection refused` | Verify the vSR appliance is running and accessible on the network; check firewall rules and confirm the hostname/IP in the URL. |
     | `jq: parse error: Invalid JSON at line 1` | Ensure the vSR API is responding with valid JSON; check authentication credentials and confirm the API endpoint is correct for your vSR version. |
 ---
@@ -242,7 +242,7 @@ curl -sk -u admin:<password> \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification, or import the vSR appliance certificate into your system CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to vsr-appliance.domain.local port 443: Connection refused` | Verify the vSR appliance hostname/IP is correct and the REST API service is running with `systemctl status vmware-vsr-api` on the appliance. |
     | `jq: parse error: Invalid JSON text at line 1` | Ensure the API response is valid JSON by testing the curl command without piping to `python3 -m json.tool` first to see the raw response. |
 ---

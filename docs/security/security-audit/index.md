@@ -166,7 +166,7 @@ curl -k -X GET "https://<scanner>/scans/<scan_id>/hosts" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in example, but ensure it's not removed in production variants). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Invalid JSON` | Verify the API key credentials are correct and the scan_id exists by testing with `curl -k -H "X-ApiKey: ..." https://<scanner>/scans` first. |
     | `curl: (401) Unauthorized` | Confirm the accessKey and secretKey values are URL-encoded and match the active API credentials in the Tenable console. |
 Review cadence:

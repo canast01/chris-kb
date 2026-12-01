@@ -78,7 +78,7 @@ curl -sk -H "Authorization: NetworkInsight $TOKEN" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl to skip certificate verification (already present in example, but ensure both curl commands include it). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error":"Invalid credentials","status":401}` | Verify the username, password, and domain type match the configured authentication backend in Aria Operations for Networks. |
     | `{"error":"Token expired","status":401}` | Regenerate the token as it has exceeded its TTL; for production use, implement token refresh logic or use API keys instead of session tokens. |
 ---

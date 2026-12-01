@@ -126,7 +126,7 @@ Connection to vrli-prod-01.example.local 16520 [tcp/*] succeeded!
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or import the master's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `Connection refused` | Verify the loginsight service is running on the master node with `systemctl status loginsight` and check firewall rules allow traffic on ports 443 and 16520. |
     | `ssh: Could not resolve hostname vrli-prod-02.example.local: Name or service not known` | Ensure DNS resolution is working or add the worker node IP to `/etc/hosts` on the master node. |
 ```bash
@@ -163,7 +163,7 @@ Test notification sent successfully to channel: email-prod-alerts (ID: ch-8f2a9c
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification, or import the vRLI certificate into your system CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Cannot index number with string "name"` | Verify the alert ID exists and is valid by listing alerts with `curl -sk -u 'admin:<password>' "https://vrli-prod-01.example.local/api/v2/alerts" | jq '.alerts[] | {id, name}'`. |
     | `grep: /var/log/loginsight/runtime.log: No such file or directory` | SSH into the vRLI appliance and check the correct log path with `find /var/log -name "*runtime*" -o -name "*notification*"`. |
 ```bash

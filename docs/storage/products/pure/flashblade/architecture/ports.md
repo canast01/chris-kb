@@ -117,7 +117,7 @@ Test Result: PASSED
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in example; if error occurs, verify HTTPS is enabled on management interface). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `mount.nfs: access denied by server while mounting 192.168.10.45:/data/nfs-share` | Verify the client IP is in the NFS export ACL and that the export path exists on FlashBlade. |
     | `purealertalert: command not found` | Ensure you are logged into the FlashBlade CLI via SSH or console; this command only runs in Purity//FB shell, not on external hosts. |
 ## See also

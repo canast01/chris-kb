@@ -408,7 +408,7 @@ PROBLEM: esx-backup-01.dc1.local state=NOT_RESPONDING
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl commands to skip SSL verification, or import the vCenter CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"type.name":"com.vmware.vapi.std.errors.unauthenticated","value":{"messages":[]}}` | Verify the vCenter password is correct and the user account is not locked; re-authenticate to obtain a fresh token. |
     | `jq: command not found` | Install `jq` package (`apt-get install jq` on Debian/Ubuntu or `yum install jq` on RHEL) or use the Python JSON parser shown in the example instead. |
 ---

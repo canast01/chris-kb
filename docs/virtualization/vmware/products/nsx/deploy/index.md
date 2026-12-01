@@ -239,7 +239,7 @@ rtt min/avg/max/mdev = 1.89/2.02/2.14/0.10 ms
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in example, but ensure it's included if removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error_code":400,"error_message":"Invalid IP address format or IP already in use"}` | Verify the IP address is valid, not already assigned to another node, and within the correct subnet for your NSX cluster. |
     | `No route to host` | Ensure the VIP subnet is routable from your management network and that network connectivity exists between the NSX Manager nodes and the VIP address. |
 ### Register vCenter as Compute Manager

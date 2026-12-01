@@ -73,7 +73,7 @@ Custom-Baseline      7.0.3-20206671   Internal patch depot
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Connect-VIServer : Cannot find a certificate or crmf request for the specified credentials.` | Ensure vCenter certificate is trusted or use `-SkipCertificateCheck` parameter in PowerCLI 12.0+. |
+    | `Connect-VIServer : Cannot find a certificate or crmf request for the specified credentials.` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
     | `esxcli software sources vib list : Unknown command or namespace` | Verify SSH is enabled on the ESXi host and you are running the command directly on the host, not remotely. |
     | `Get-LcmImageDepot : The object 'HostSystem' cannot be found on 'vcenter.corp.local'.` | Connect to vCenter first with `Connect-VIServer` before running vLCM cmdlets, or ensure vLCM is enabled on the cluster. |
 ---
@@ -178,7 +178,7 @@ curl -X POST https://vcenter.corp.local/api/vcenter/lcm/update/pending \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification, or import the vCenter certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error":{"messages":[{"default_message":"Invalid session token"}]}}` | Obtain a valid session token by authenticating first with `curl -X POST https://vcenter.corp.local/api/com/vmware/cis/session -u administrator@vsphere.local:<password>`. |
     | `curl: (7) Failed to connect to vcenter.corp.local port 443: Connection refused` | Verify vCenter hostname/IP is correct and the HTTPS service is running with `systemctl status vmware-vpxd` on the VCSA appliance. |
 **Pre-check results are categorized as:**

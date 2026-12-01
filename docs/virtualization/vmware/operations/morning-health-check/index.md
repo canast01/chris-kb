@@ -275,7 +275,7 @@ DFW sections: 47
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl to skip SSL verification (already present in the example, so verify the flag wasn't removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <nsx-mgr>: Name or service not known` | Verify the NSX Manager hostname or IP address is correct and resolvable from your network. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Check that the NSX Manager API is responding and the credentials are valid; a 401/403 response will produce invalid JSON. |
 **Expected output:** DFW section count matches previous day. An unexpected increase may indicate a runaway automation job.

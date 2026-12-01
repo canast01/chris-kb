@@ -82,7 +82,7 @@ vxrail-esx-04.lab.local - green
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in example; if still failing, verify VXM IP is correct and reachable on port 443). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <vxm-ip> port 443: Connection refused` | Confirm VXM appliance is running and the IP address is correct; check network connectivity with `ping <vxm-ip>`. |
     | `error: 401 Unauthorized` | Verify the VXM credentials (username:password) are correct and base64-encoded properly by testing `echo -n 'mystic:password' | base64` independently. |
 ### 2. vSAN Health

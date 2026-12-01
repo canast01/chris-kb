@@ -58,7 +58,7 @@ management         mgmt-cluster-primary    Running     True
     |---|---|
     | `error: Unable to connect to the server: dial tcp: lookup supervisor.example.local: no such host` | Verify the SUPERVISOR hostname is correct and resolvable in your DNS or /etc/hosts. |
     | `error: invalid credentials provided` | Confirm the username and password are correct; use `--password` flag or enter interactively when prompted. |
-    | `error: the server has asked for the client to provide credentials` | Add `--insecure-skip-tls-verify` flag or ensure your vSphere certificate is trusted in your system's CA store. |
+    | `error: the server has asked for the client to provide credentials` | **Don't skip certificate checks to fix a sign-in error.** Check the server address, account, sign-in method and session with the system owner. Sign in again the approved way. Never put a password or token in a command. |
 ---
 
 ## Get All PVCs Across All Namespaces (Identify Unbound)

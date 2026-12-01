@@ -64,7 +64,7 @@ curl -s -X POST \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | Add `-k` flag to skip verification in dev environments, or update your CA bundle with `update-ca-certificates` on Linux. |
+    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to api.example.com port 443: Connection refused` | Verify the API endpoint is accessible and not blocked by firewall rules; check with `telnet api.example.com 443` or `nc -zv api.example.com 443`. |
     | `{"error":"Unauthorized","code":"INVALID_TOKEN"}` | Replace `<token>` with a valid Bearer token from your authentication provider and ensure it hasn't expired. |
 ```bash
@@ -97,7 +97,7 @@ Thu Oct 12 14:33:09 UTC 2023
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | Add `-k` flag to skip certificate validation in dev environments, or ensure your CA bundle is current with `update-ca-certificates`. |
+    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Invalid numeric literal at line 1 column 7` | Verify the API endpoint returned valid JSON by testing with `curl -s <url> | head -c 200` before piping to jq. |
     | `command not found: jq` | Install jq with `apt-get install jq` (Debian/Ubuntu) or `brew install jq` (macOS). |
 ```bash
@@ -165,7 +165,7 @@ curl --retry 5 --retry-delay 10 --retry-max-time 120 https://api.example.com/end
     | Error | Fix |
     |---|---|
     | `curl: (6) Could not resolve host name` | Verify the API endpoint hostname is correct and DNS resolution is working with `nslookup api.example.com`. |
-    | `curl: (35) OpenSSL SSL_connect: SSL: CERTIFICATE_VERIFY_FAILED` | Add `--insecure` flag to bypass certificate verification in development environments, or ensure your CA bundle is up-to-date with `update-ca-certificates`. |
+    | `curl: (35) OpenSSL SSL_connect: SSL: CERTIFICATE_VERIFY_FAILED` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (28) Operation timeout. The timeout specified has expired.` | Increase the timeout with `--max-time 30` or check if the API endpoint is responding by testing with a simpler health check endpoint first. |
 ```bash
 #!/bin/bash

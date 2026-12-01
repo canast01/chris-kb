@@ -39,7 +39,7 @@ admin                                              type=USER           roles=ent
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command (already present in example; if error persists, verify NSX Manager certificate with `openssl s_client -connect <nsx-manager>:443`). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify NSX Manager is reachable and responding with valid JSON; check credentials and API endpoint with `curl -sk -u 'admin:password' https://<nsx-manager>/api/v1/aaa/role-bindings -v`. |
     | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm NSX Manager hostname/IP is correct and the management interface is accessible from your client; verify with `ping <nsx-manager>` and `nc -zv <nsx-manager> 443`. |
 ```bash
@@ -79,7 +79,7 @@ curl -sk -u 'admin:password' \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification (already present in example; if error persists, verify NSX Manager certificate chain). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error_code":403,"error_message":"User admin does not have permission to create/modify projects"}` | Ensure the admin user has Enterprise Admin or Project Admin role assigned in NSX Manager. |
     | `{"error_code":404,"error_message":"Tier-0 gateway /infra/tier-0s/t0-prod not found"}` | Verify the Tier-0 gateway path exists by running `curl -sk -u 'admin:password' https://<nsx-manager>/policy/api/v1/infra/tier-0s` and confirm the gateway name matches exactly. |
 ```bash
@@ -124,7 +124,7 @@ curl -sk -u 'admin:password' \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification, or import the NSX Manager's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"httpStatus": 401, "error_code": 5003, "module_name": "Common", "error_message": "Authentication failed"}` | Verify the admin credentials are correct and the user has API access permissions enabled in NSX Manager. |
     | `{"httpStatus": 400, "error_code": 5000, "error_message": "Invalid project_id: project-tenant-a"}` | Confirm the project ID exists in NSX Manager by running `curl -sk -u 'admin:password' https://<nsx-manager>/policy/api/v1/orgs/default/projects` and use a valid project ID from the response. |
 

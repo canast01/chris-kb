@@ -627,7 +627,7 @@ curl -sk -u "admin:<password>" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in example; if still failing, verify HCX Manager IP and HTTPS connectivity on port 443). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Cannot index number with string "displayName"` | The API response structure differs from expected; run the curl command without `jq` to inspect raw JSON and confirm `.data[]` contains objects with `displayName` and `state` fields. |
     | `curl: (401) Unauthorized` | Verify the admin password is correct and URL-encoded if it contains special characters; test credentials directly in HCX Manager UI first. |
 Expected state: `UP`. A state of `DEGRADED` indicates a connectivity issue between the NE appliances. Check that UDP 4500 (IPSEC NAT-T) and TCP 443 are open between the on-premises HCX appliance and the EVS HCX Cloud appliance.
@@ -680,7 +680,7 @@ esx-dev-01.dc2.internal        Disconnected    PoweredOff
     | Error | Fix |
     |---|---|
     | `Get-VMHost : The term 'Get-VMHost' is not recognized as the name of a cmdlet, function, script file, or operable program.` | Install VMware PowerCLI module using `Install-Module -Name VMware.PowerCLI -Force`. |
-    | `Connect-VIServer : Cannot connect to vCenter server. The underlying connection was closed: Could not establish trust relationship for the SSL/TLS secure channel.` | Add the vCenter certificate to the trusted store or use `Set-PowerCLIConfiguration -InvalidCertificateAction Ignore -Confirm:$false` before connecting. |
+    | `Connect-VIServer : Cannot connect to vCenter server. The underlying connection was closed: Could not establish trust relationship for the SSL/TLS secure channel.` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
 ### Check 3: vSAN Health Green
 
 vCenter → Cluster → Monitor → vSAN → Skyline Health. Every health check must show green before deploying workload VMs. Pay particular attention to:
@@ -790,7 +790,7 @@ Address:	172.31.1.26
     |---|---|
     | `** server can't find <on-prem-hostname>: NXDOMAIN` | Verify the hostname spelling and confirm the on-premises DNS server IP is correct and reachable. |
     | `curl: (7) Failed to connect to vcenter.vcf.internal port 443: Connection timed out` | Confirm the Direct Connect virtual interface is active and the security group/firewall rules allow HTTPS traffic from on-premises to the EVS vCenter IP. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to the curl command to skip certificate validation, or import the vCenter's self-signed certificate into your system's trusted store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 Expected: `200` for the curl check. DNS failures in either direction indicate a DHCP options or forwarder misconfiguration that must be resolved before running any migrations.
 
 ---

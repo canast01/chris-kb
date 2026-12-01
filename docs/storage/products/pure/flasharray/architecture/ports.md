@@ -191,7 +191,7 @@ purity-fa-m70-01        connected
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self-signed certificate` | Add `-k` flag to skip certificate verification, or import the array's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self-signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `ssh: connect to host 10.20.30.40 port 22: Connection refused` | Verify the management IP is correct and that SSH is enabled on the array (check `purearray list --connection` from Purity CLI). |
     | `iscsiadm: No records found` | Confirm the iSCSI portal IP and port are correct, and that iSCSI is enabled on the array with `puretarget list` in Purity CLI. |
 ---

@@ -234,7 +234,7 @@ ESX Shell            Stopped  False     Off
     |---|---|
     | `vim-cmd: Unknown command` | Ensure you are running vim-cmd directly on the ESXi host console or via SSH, not from a vCenter server. |
     | `The term 'Get-VMHost' is not recognized` | Install VMware PowerCLI module using `Install-Module -Name VMware.PowerCLI -Force` and import it with `Import-Module VMware.PowerCLI`. |
-    | `Connect-VIServer : The server certificate could not be validated` | Add `-SkipCertificateCheck` to your `Connect-VIServer` command or set `Set-PowerCLIConfiguration -InvalidCertificateAction Ignore -Confirm:$false` before connecting. |
+    | `Connect-VIServer : The server certificate could not be validated` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
 ### Set Shell Timeout
 
 If ESXi Shell or SSH must remain enabled temporarily:

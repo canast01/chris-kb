@@ -149,7 +149,7 @@ tkg-dev-cluster-02      dev-ns          running  1/1            2/2       v1.27.
     |---|---|
     | `Unable to connect to the server: dial tcp 10.20.50.100:6443: i/o timeout` | Verify the Supervisor VIP is reachable and the API server is running with `kubectl get nodes -A` from the Supervisor cluster. |
     | `Connection refused` | Confirm the overlay network is operational on the peer node by checking `ip link show` for the VXLAN interface and verifying vSphere Distributed Switch settings. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or import the Harbor/TMC CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ---
 
 ## See also

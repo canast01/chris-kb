@@ -173,7 +173,7 @@ curl -s -H "vmware-api-session-id: $TOKEN" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl commands to skip certificate verification (already present in example, but ensure it's not removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"type":"com.vmware.vapi.std.errors.unauthenticated","value":{"messages":[{"args":[],"default_message":"Invalid session."}]}}` | Verify the TOKEN variable is populated correctly by checking `echo $TOKEN` before the second curl call; re-authenticate if empty. |
     | `curl: (7) Failed to connect to vcenter port 443: Connection refused` | Confirm vCenter hostname/IP is correct and accessible on port 443 with `ping vcenter` or `nc -zv vcenter 443`. |
 ---

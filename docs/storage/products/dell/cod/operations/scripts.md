@@ -264,7 +264,7 @@ License Information for Symmetrix 000123456789:
     | Error | Fix |
     |---|---|
     | `ERROR: Could not reach Unisphere at 192.168.1.100` | Verify UNISPHERE_HOST is correct, Unisphere service is running on port 8443, and network connectivity exists with `ping` or `curl -sk https://${UNISPHERE_HOST}:8443/univmax/restapi/100/system/symmetrix`. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag (already present) or import the Unisphere certificate into your system's CA bundle with `curl -k` or configure `~/.curlrc` with `insecure`. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` or `python3: command not found` | Install the missing dependency (`apt-get install python3` or `yum install python3`) or verify the interpreter path matches your system's installation. |
 ```bash
 #!/bin/bash
@@ -375,7 +375,7 @@ Output saved to: /tmp/cod_triage_000297123456_20240115_143247.txt
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl (already present) or import the Unisphere certificate into your system CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `Authorization: Basic: command not found` | Ensure `UNISPHERE_USER` and `UNISPHERE_PASS` environment variables are set before running the script. |
     | `SYMCLI not available` | Install Unisphere CLI tools or set `SYMCLI_PATH` to the correct installation directory (e.g., `export SYMCLI_PATH=/opt/emc/SYMCLI/bin`). |
 ```bash
@@ -568,7 +568,7 @@ Total Capacity (GBs)      : 589824
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl (already present) or import the Unisphere certificate into your system CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `No storage groups returned — verify array connectivity and COD activation status` | Verify UNISPHERE_HOST is reachable on port 8443, credentials are correct, and the SID matches an active array in Unisphere. |
     | `command not found: python3` | Install Python 3 or replace `python3` with `python` if only Python 2 is available on the system. |
 ```bash
@@ -625,7 +625,7 @@ COD_HEALTH SID=000296900111 total_tb=450.5 used_tb=382.1 avail_tb=68.4 pct_used=
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to curl (already present in script) or import the Unisphere CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | The script uses `python3` for JSON parsing; ensure Python 3 is installed with `apt install python3` or `yum install python3`. |
     | `jq: error (at <stdin>:1): Cannot index number with string "system_capacity"` | Verify the SID is correct and the Unisphere API endpoint is reachable; test with `curl -sk https://${UNISPHERE_HOST}:8443/univmax/restapi/100/system/symmetrix/${SID}/system_capacity`. |
 ## Before you begin

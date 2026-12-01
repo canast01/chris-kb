@@ -95,7 +95,7 @@ STABLE
     |---|---|
     | `curl: (7) Failed to connect to port 443: Connection refused` | Verify the NSX Manager is running and reachable at the IP/hostname in $NSX_URL, and that port 443 is not blocked by a firewall. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Check that $NSX_PASS is set correctly and the admin user has API permissions; an authentication failure returns HTML instead of JSON. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag (already present) or import the NSX Manager's CA certificate into your system trust store if `-k` is removed. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 Expected: `STABLE`. Do not upgrade if NSX-T is in `DEGRADED` or `UNSTABLE` state.
 
 **No Active vMotion Operations**
@@ -132,7 +132,7 @@ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbmlzdHJhdG9yQHZzcGhlcmUubG9
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification (already present; if error persists, verify SDDC_URL is correct and accessible). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` or `json.decoder.JSONDecodeError` | Ensure python3 is installed and the JSON response is valid by testing token endpoint separately with `curl -sk -X POST "${SDDC_URL}/v1/tokens" -H "Content-Type: application/json" -d '{"username":"administrator@vsphere.local","password":"P@ssw0rd"}'`. |
     | `401 Unauthorized` | Verify the token was successfully extracted by echoing `echo $TOKEN` and confirm credentials are correct; if token is empty, the authentication endpoint may have failed. |
 **VCF Compatibility Matrix Check**
@@ -215,7 +215,7 @@ EVS HCX Cloud:
     | Error | Fix |
     |---|---|
     | `curl: (7) Failed to connect to hcx-onprem.corp.local port 443: Name or service not known` | Verify DNS resolution for the HCX hostnames or update `/etc/hosts` with correct IP mappings. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | The `-k` flag is already present; if still failing, ensure the HCX appliance certificate is valid and not expired. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: error (at <stdin>:1): Invalid JSON text at line 1` | Confirm `$HCX_PASS` is set correctly and the HCX API endpoint is responding with valid JSON (check credentials and network connectivity). |
 Both sides must run the same major HCX version. After you upgrade one side, upgrade the other before using HCX for migrations.
 

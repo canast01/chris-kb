@@ -199,7 +199,7 @@ curl -sk -H "x-dd-auth-token: <token>" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in the example; ensure it's not removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error":"Invalid session token or token expired"}` | Re-authenticate to obtain a fresh session token and update the `x-dd-auth-token` header value. |
     | `curl: (7) Failed to connect to <dd-hostname>:3009: Connection refused` | Verify the Data Domain hostname/IP is correct and port 3009 is accessible from your network. |
 ## CloudIQ Monitoring via SCG

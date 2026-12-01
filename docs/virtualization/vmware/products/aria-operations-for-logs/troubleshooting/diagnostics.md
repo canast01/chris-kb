@@ -151,7 +151,7 @@ EPS: 487293 Disk%: 68.4
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification, or import the vRLI CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <vRLI-IP> port 443: Connection refused` | Verify the vRLI appliance is running and accessible on port 443 from your host using `telnet <vRLI-IP> 443`. |
     | `{"error":"Unauthorized","statusCode":401}` | Confirm the admin password is correct and URL-encoded if it contains special characters; test with `curl -sk -u 'admin:password' https://<vRLI-IP>/api/v1/cluster/nodes`. |
 ---

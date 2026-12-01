@@ -162,7 +162,7 @@ Connection to 10.45.120.15 22 port [tcp/ssh] succeeded!
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or import the CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `snmpget: Unknown host (<switch-ip>)` | Verify the switch IP is reachable and correct; test with `ping <switch-ip>` first. |
     | `nc: getaddrinfo failed` | Confirm the switch hostname/IP is resolvable and the collector has network connectivity to that switch on port 22. |
 ---

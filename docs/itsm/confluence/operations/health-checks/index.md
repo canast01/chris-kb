@@ -371,7 +371,7 @@ curl -s -H "Authorization: Bearer $CF_TOKEN" \
     |---|---|
     | `curl: (7) Failed to connect to confluence.example.com port 443: Connection refused` | Verify the Confluence server is running and accessible at the specified hostname/port. |
     | `{"statusCode":401,"message":"Unauthorized"}` | Ensure the CF_TOKEN environment variable is set to a valid API token with cluster admin permissions. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl to skip SSL verification, or configure proper certificates in your Confluence instance. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 Cluster checks:
 
 | Check | Expected | Alert If |

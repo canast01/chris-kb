@@ -166,7 +166,7 @@ Subject: CN=web.example.com,O=Example Corp,C=US
     | Error | Fix |
     |---|---|
     | `Error: Certificate not found or access denied` | Verify the cert-id or CertificateDN is correct and your API key has renewal permissions on that certificate object. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl or configure your CA bundle to trust the Venafi server's certificate. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `Error: Certificate renewal not allowed - already renewed within 30 days` | Check the last renewal date; Venafi policies may restrict renewal frequency to prevent abuse. |
 ### Let's Encrypt — certbot
 

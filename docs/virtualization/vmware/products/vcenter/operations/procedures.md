@@ -489,7 +489,7 @@ curl -sk -X GET "https://<vcenter-fqdn>/api/vcenter/identity/providers" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag (already present) or import the vCenter CA certificate into your system trust store with `curl -cacert /path/to/ca.crt`. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"type":"com.vmware.vapi.std.errors.unauthenticated","messages":["Invalid session."]}` | Obtain a valid session ID by running `curl -sk -X POST "https://<vcenter-fqdn>/api/session" -u "administrator@vsphere.local:password"` first. |
     | `curl: (7) Failed to connect to <vcenter-fqdn> port 443: Connection refused` | Verify vCenter is running and accessible on the network; check firewall rules and confirm the FQDN resolves correctly with `nslookup <vcenter-fqdn>`. |
 ---
@@ -602,7 +602,7 @@ Output varies by environment and build; see https://knowledge.broadcom.com/exter
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or import the vCenter CA certificate into your trusted store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `ssh: Could not resolve hostname <new-vcenter-fqdn>: Name or service not known` | Replace `<new-vcenter-fqdn>` with the actual FQDN or IP address of your vCenter appliance. |
     | `Authentication failed for user 'administrator@vsphere.local'` | Verify the password is correct and the user account exists; check vCenter's authentication source if using external identity provider. |
 ---

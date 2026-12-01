@@ -90,7 +90,7 @@ nsx> exit
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification, or import the NSX Manager's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install `python3-json` or use the built-in `python3 -c` JSON parser as shown in the example instead of piping to `jq`. |
     | `error: unauthorized (401)` | Verify the admin credentials are correct and the user has API access permissions in NSX Manager's role-based access control settings. |
 ```bash
@@ -161,7 +161,7 @@ curl -sk -u 'admin:password' \
     |---|---|
     | `{"error_code":400,"error_message":"Invalid PEM encoding in request body"}` | Verify certificate and key files are not corrupted and contain proper BEGIN/END markers by running `head -1 nsx-api-signed.crt` and `head -1 nsx-api.key`. |
     | `{"error_code":401,"error_message":"Unauthorized"}` | Confirm NSX Manager credentials are correct and the admin user has certificate management permissions. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command or import the NSX Manager's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ```bash
 # Step 3 — Apply the certificate to the API endpoint
 curl -sk -u 'admin:password' \
@@ -183,7 +183,7 @@ curl -sk -u 'admin:password' \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification, or import the NSX Manager's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error_code":400,"error_message":"Certificate ID not found or invalid"}` | Verify the certificate exists on the NSX Manager by running `curl -sk -u 'admin:password' https://<nsx-manager>/api/v1/trust-management/certificates` and confirm the certificate_id value. |
     | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm the NSX Manager hostname/IP is correct and the API service is running with `curl -sk -u 'admin:password' https://<nsx-manager>/api/v1/node/services/http`. |
 ```bash
@@ -218,7 +218,7 @@ nsx-manager.corp.local              expires=2025-08-14  days_remaining=187
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or import the NSX manager's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Ensure Python 3 is installed and the JSON parsing script is correctly formatted; alternatively, pipe to `jq '.results[] | {display_name, not_after}'` if jq is available. |
     | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Verify the NSX Manager hostname/IP is correct, the API service is running (`systemctl status nsx-manager`), and the management network is reachable. |
 ```bash
@@ -261,7 +261,7 @@ curl -sk -u 'admin:password' \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification, or import the NSX manager's own certificate first. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"httpStatus":400,"error_code":107,"module_name":"common","error_message":"Invalid PEM format"}` | Ensure the certificate file is valid PEM format and the awk command properly escapes newlines; test with `cat siem-ca.crt | head -2`. |
     | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Verify the NSX Manager hostname/IP is correct and the API service is running with `curl -sk https://<nsx-manager>/api/v1/cluster/status`. |
 ## Before you begin

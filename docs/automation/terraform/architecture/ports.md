@@ -127,7 +127,7 @@ The status code depends on the endpoint and on authentication (an unauthenticate
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or import the vCenter CA certificate into your runner's trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `nc: connect to 10.42.18.55 port 22 (tcp) failed: Connection refused` | Verify the VM has finished booting and SSH is listening; check security group rules and network ACLs allow port 22 from the Terraform runner's IP. |
     | `Error: error reading provider config: missing required argument "token"` | Ensure all required provider credentials (vCenter username/password, AWS access keys, TFE token) are set as environment variables or in the Terraform variables file before running plan. |
 ---

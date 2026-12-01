@@ -172,7 +172,7 @@ curl -k -u admin:password \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification, or import the cluster's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <cluster-node>:8080: Connection refused` | Verify the cluster node hostname/IP is correct, the management interface is listening on port 8080, and network connectivity exists from your client. |
     | `{"errors":[{"code":"EACCES","message":"Access denied"}]}` | Ensure the admin credentials are correct and the user has sufficient role-based permissions for the requested API endpoint. |
 Use the `isilon_sdk` Python package for scripted automation: `pip install isilon-sdk`.

@@ -55,7 +55,7 @@ Replication Lag Detected                2024-01-15T07:19:42Z
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification (already present in script, but ensure your VRLI instance certificate is trusted or use `-k`). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Cannot index number with string "hostname"` | Verify the API endpoint returns the expected JSON structure by running `curl -sk -u "$USER:$PASS" "https://$VRLI/api/v2/cluster/nodes" | jq '.'` to inspect raw output. |
     | `curl: (7) Failed to connect to <vrli-fqdn> port 443: Connection refused` | Confirm VRLI service is running and accessible at the provided FQDN with `curl -sk https://$VRLI/api/health` before running the full script. |
 ```bash
@@ -101,7 +101,7 @@ OK: Disk usage within threshold
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification (already present in the script, so verify the VRLI hostname/IP is correct and reachable). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install jq on the system with `apt-get install jq` (Debian/Ubuntu) or `yum install jq` (RHEL/CentOS). |
     | `bc: command not found` | Install bc with `apt-get install bc` or `yum install bc` to enable floating-point arithmetic comparison. |
 ```bash

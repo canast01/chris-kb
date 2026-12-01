@@ -87,7 +87,7 @@ curl -u "admin:TOKEN" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl or configure proper CA certificates in your environment. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: error (at <stdin>:1): Cannot index string with string "plugins"` | Verify the API endpoint is correct and the response is valid JSON; check that your TOKEN is not expired. |
     | `curl: (401) Unauthorized` | Ensure the admin credentials and TOKEN are correct, and verify the user has API access permissions in Jira. |
 ```bash
@@ -106,7 +106,7 @@ curl -u "admin:TOKEN" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl or configure your system to trust the Jira server's certificate. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"errorMessages":["You do not have permission to administer Jira"]}` | Ensure the admin user account has global administrator permissions and the API token is valid and not expired. |
     | `curl: (7) Failed to connect to jira.corp.example.com port 443: Connection refused` | Verify the Jira hostname and port are correct and the Jira instance is running and accessible from your network. |
 ```bash
@@ -162,7 +162,7 @@ curl -u "admin:TOKEN" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to bypass SSL verification for self-signed certs, or import the certificate into your CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: (null) is not defined at line 1, column 0` | Verify the API token is valid and the endpoint URL is correct; test with `curl -u "admin:TOKEN" https://jira.corp.example.com/rest/api/2/auditing/record -v` to see the actual response. |
     | `401 Unauthorized` | Ensure the API token has audit log read permissions and is not expired; regenerate the token in Jira user settings if needed. |
 ```bash
@@ -251,7 +251,7 @@ curl -u "admin:TOKEN" \
     |---|---|
     | `curl: (7) Failed to connect to jira.corp.example.com port 443: Connection refused` | Verify the Jira instance is running and accessible at the specified hostname/port, or check network/firewall rules. |
     | `{"errorMessages":["You do not have permission to edit the system configuration"],"errors":{}}` | Ensure the admin user has global system administrator permissions in Jira. |
-    | `curl: (35) OpenSSL SSL_connect: SSL: CERTIFICATE_VERIFY_FAILED in connection to jira.corp.example.com:443` | Add `-k` flag to curl to skip SSL verification, or ensure the server's SSL certificate is trusted by the system. |
+    | `curl: (35) OpenSSL SSL_connect: SSL: CERTIFICATE_VERIFY_FAILED in connection to jira.corp.example.com:443` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ```bash
 # /opt/atlassian/jira/bin/setenv.sh — JVM hardening options
 JAVA_OPTS="$JAVA_OPTS -Djava.awt.headless=true"

@@ -86,7 +86,7 @@ curl -s -k \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to curl (already present in the code; if still failing, verify Unisphere SSL certificate is valid or use `--cacert` with the proper CA bundle). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: error (at <stdin>:1): Cannot index null with string "symmetrixId"` | Verify the TOKEN variable was populated successfully by checking authentication credentials and Unisphere connectivity with `echo $TOKEN`. |
     | `curl: (7) Failed to connect to <unisphere_ip> port 8443: Connection refused` | Confirm Unisphere IP address is correct, the service is running (`systemctl status unisphereapi` on the Unisphere host), and port 8443 is accessible from your client. |
 ## Change Readiness

@@ -141,7 +141,7 @@ legacy-app-test | FAILED | Blueprint validation failed: missing required input '
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification, or import the VRA certificate into your system CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install python3-json or use `python3 -m json.tool` instead of piping to jq for JSON formatting. |
     | `Authorization: Bearer $TOKEN: command not found` | Ensure `$TOKEN` variable is set by running `TOKEN=$(curl -sk -u admin:password "https://<vra-fqdn>/iaas/api/login" | grep -o '"token":"[^"]*' | cut -d'"' -f4)` first. |
 ---
@@ -207,7 +207,7 @@ e2b7f5d3 | admin@corp.local | vCenter connection timeout
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification, or import the VRA certificate into your system's trusted CA store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify the `$TOKEN` variable is set correctly with a valid bearer token and the VRA API endpoint is reachable. |
     | `"reason": ""` | Check the request events endpoint for detailed error messages, as some failures only populate the event log rather than the reason field. |
 ---
@@ -403,7 +403,7 @@ post-deployment-webhook | FAILED | Connection refused to https://webhook.example
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification, or import the vRA root CA into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install `jq` with `apt-get install jq` or `yum install jq`, or use the Python JSON parser shown in the example instead. |
     | `Authorization: Bearer $TOKEN: command not found` | Ensure `$TOKEN` is set by running `TOKEN=$(curl -sk ... /api/login)` first, or use explicit token value in quotes. |
 ---

@@ -218,7 +218,7 @@ notAfter=Mar 14 08:22:14 2026 GMT
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification, or import the LCM CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify the LCM API endpoint is accessible and the credentials are correct by testing `curl -sk -u admin:<password> https://<lcm-fqdn>/lcm/api/v1/health` first. |
 Certificate check thresholds:
 
@@ -362,7 +362,7 @@ RTC in local TZ    : No
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification, or import the LCM certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <lcm-fqdn> port 443: Connection refused` | Verify the LCM FQDN is correct and the nginx service is running with `systemctl status nginx`. |
     | `System time offset : 45.234 seconds` | Run `sudo chronyc makestep` to force NTP synchronization, as Aria SSO requires offset under 5 seconds. |
 ---
@@ -439,7 +439,7 @@ aria-staging-env | COMPLETED
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification, or import the LCM server's certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install `python3-json` or use `python3 -m json.tool` instead of piping to `jq`. |
     | `401 Unauthorized` | Verify the admin credentials are correct and URL-encoded if they contain special characters; use `curl -u "admin:$(cat /path/to/password)"`  to avoid shell interpretation issues. |
 ---

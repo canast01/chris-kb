@@ -142,7 +142,7 @@ System Information
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in examples, but ensure it's not removed in production variants). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <vxrail-manager-ip> port 443: Connection refused` | Verify VxRail Manager service is running with `systemctl status vxrail-manager` and confirm the IP/hostname is correct. |
     | `curl: (28) Operation timeout. The timeout was reached` | Increase curl timeout with `--connect-timeout 10 --max-time 30` and verify network connectivity and firewall rules allow HTTPS traffic. |
 ---

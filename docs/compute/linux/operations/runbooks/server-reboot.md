@@ -173,7 +173,7 @@ OK
     | Error | Fix |
     |---|---|
     | `curl: (7) Failed to connect to <app-host> port 443: Connection refused` | Verify the application is running and listening on the correct port with `netstat -tlnp | grep <port>`. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification (`curl -sfk https://<app-host>/health`) or install the CA certificate in your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (28) Operation timeout. The timeout specified operation was not completed in time.` | Increase the timeout with `curl -sf --max-time 10 https://<app-host>/health` or check network connectivity to the host. |
 ## Rollback
 

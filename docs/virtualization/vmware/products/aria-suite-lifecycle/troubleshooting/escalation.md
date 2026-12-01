@@ -126,7 +126,7 @@ root@lcm-prod-01.corp.local:~# systemctl status vrlcm
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self-signed certificate` | Add the `-k` flag to curl to skip certificate verification, or import the LCM certificate into your system's trusted store. |
+    | `curl: (60) SSL certificate problem: self-signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `Connection refused` | Verify the LCM service is running with `systemctl status vrlcm` and check that port 443 is listening with `netstat -tlnp | grep 443`. |
     | `curl: (7) Failed to connect to localhost port 443: Connection refused` | Ensure you are SSH'd directly into the LCM appliance and that the vrlcm service has fully started (check logs with `journalctl -u vrlcm -n 50`). |
 In the LCM UI:
@@ -377,7 +377,7 @@ Swap:          4.0Gi       1.2Gi       2.8Gi
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification (already present in the provided commands). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `Failed to validate product bundle: Invalid checksum detected` | Re-download the product bundle from the VMware repository and verify the SHA checksum matches the release notes. |
     | `Connection timeout to vIDM endpoint` | Verify network connectivity to the vIDM FQDN, confirm the vIDM appliance is running, and check firewall rules allow HTTPS (port 443) from the LCM appliance. |
 ---

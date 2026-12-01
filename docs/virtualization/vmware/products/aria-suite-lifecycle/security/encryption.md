@@ -83,7 +83,7 @@ curl -sk -X POST -H "x-xenon-auth-token: $TOKEN" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification for self-signed certificates (already present; verify TOKEN is set and endpoint is reachable). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Invalid JSON at line 1` | Ensure newlines in PEM files are properly escaped; use `sed 's/$/\\n/g'` instead of awk, or pipe output through `jq -R -s` to validate JSON structure before sending. |
     | `{"errorCode":"INVALID_CERTIFICATE","message":"Certificate chain validation failed"}` | Verify the order of certificates in chain.pem (leaf first, then intermediates, then root) and that all three files are in valid PEM format without extra whitespace. |
 ---
@@ -228,7 +228,7 @@ curl -sk -X PUT -H "x-xenon-auth-token: $TOKEN" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag (already present) or import the LCM root CA into your system trust store with `update-ca-certificates`. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: error (at <stdin>:1): Cannot index null with string "passwords"` | Verify `$TOKEN` is set and valid by running `echo $TOKEN` and confirm the LCM API endpoint is reachable with `curl -sk https://lcm-prod-01.example.local/lcm/locker/api/v2/passwords -H "x-xenon-auth-token: $TOKEN"`. |
 After updating a Locker password, re-validate any product integrations that use the credential (vCenter cloud accounts in Aria Automation, adapter credentials in Aria Operations, etc.).
 

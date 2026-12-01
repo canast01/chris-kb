@@ -95,7 +95,7 @@ curl -sk -u 'admin:<password>' -X POST \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in example, but verify NSX Manager certificate is trusted if removing `-k`). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"httpStatus":401,"error_code":"UNAUTHENTICATED","module_name":"common-services","error_message":"The credentials were invalid"}` | Verify the NSX Manager admin password is correct and URL-encode special characters in the password. |
     | `{"httpStatus":400,"error_code":"INVALID_REQUEST","error_message":"Invalid facility value"}` | Use valid syslog facility values (USER, LOCAL0–LOCAL7, DAEMON, etc.) and verify JSON syntax is valid. |
 For NSX Edge nodes, apply the syslog configuration via a transport node profile or per-edge configuration in NSX-T Manager UI:
@@ -261,7 +261,7 @@ curl -sk -u 'admin:<password>' \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag (already present) or import the CA certificate into your system's trust store with `update-ca-certificates`. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Cannot index string with string "name"` | Verify the API response structure matches your jq filter by running `curl -sk -u 'admin:<password>' "https://vrli-prod-01.example.local/api/v2/alerts?severity=critical&limit=1" | jq '.'` to inspect the raw JSON. |
     | `curl: (401) Unauthorized` | Confirm the admin credentials are correct and the user has API access permissions in Aria Operations for Logs. |
 ## See also

@@ -130,7 +130,7 @@ curl -sk -u "admin:$NSX_PASSWORD" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification (already present; if still failing, verify NSX_URL uses https://). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error_code": 401, "error_message": "Invalid credentials"}` | Ensure NSX_PASSWORD environment variable is set correctly and the admin user has API access permissions. |
     | `{"error_code": 400, "error_message": "Invalid bind_dn or bind_password"}` | Verify the service account credentials and DN path match your Active Directory schema exactly. |
 ## AWS IAM Identity Center Integration
@@ -200,7 +200,7 @@ Mesh-Link-04: UP
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification (already present in example, but verify HCX_MANAGER_IP is correct if error persists). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: error (at <stdin>:1): Cannot index string with string "items"` | Ensure the HCX API endpoint returns valid JSON and the admin credentials are correct; test with `curl -sk -u "admin:$NEW_HCX_PASSWORD" "https://$HCX_MANAGER_IP/hybridity/api/interconnect/links" | head -c 200` first. |
     | `An error occurred (InvalidParameterException) when calling the PutSecretValue operation` | Verify the secret JSON is valid by testing with `echo '{"username":"admin","password":"NEW_PASSWORD"}' | jq .` before passing to AWS Secrets Manager. |
 ## AWS Console MFA Enforcement

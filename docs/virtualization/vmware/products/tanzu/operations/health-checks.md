@@ -103,7 +103,7 @@ workload-ns-staging    Active   8d
     | Error | Fix |
     |---|---|
     | `error: the server has asked for the client to provide credentials` | Verify the username and password are correct, and that the Supervisor API endpoint is accessible from your network. |
-    | `error: x509: certificate signed by unknown authority` | Remove the `--insecure-skip-tls-verify` flag once you have installed the proper CA certificate in your system's trust store, or keep the flag if testing in a lab environment. |
+    | `error: x509: certificate signed by unknown authority` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
     | `error: unable to connect to the server: dial tcp: lookup supervisor.example.local: no such host` | Ensure the Supervisor Cluster FQDN is correct and resolvable via DNS from your client machine. |
 ---
 
@@ -376,7 +376,7 @@ Status: Downloaded newer image for harbor.example.local/library/busybox:test
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip certificate verification, or install Harbor's CA certificate in your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `Error response from daemon: Get "https://harbor.example.local/v2/": dial tcp: lookup harbor.example.local on [IP]: no such host` | Verify Harbor's DNS name resolves correctly with `nslookup harbor.example.local` and check network connectivity to the Harbor registry endpoint. |
     | `Error response from daemon: unauthorized: unauthorized to access repository: library/busybox, action: push` | Ensure the admin user credentials are correct and the `library` project exists in Harbor; create it via the Harbor UI if missing. |
 ---

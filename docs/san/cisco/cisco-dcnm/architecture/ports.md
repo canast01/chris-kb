@@ -78,7 +78,7 @@ sysDescr.0 = STRING: "Cisco NX-OS Software, version 9.4(1), MDS 9148S"
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or import the DCNM CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `ssh: connect to host 10.50.12.45 port 22: Connection refused` | Verify the MDS switch IP is correct and SSH is enabled with `feature ssh` on the switch. |
     | `Timeout: No Response from 10.50.12.50` | Confirm SNMP is enabled on the switch (`snmp-server community <community>`), the community string matches, and the switch IP is reachable via ping. |
 ## See also

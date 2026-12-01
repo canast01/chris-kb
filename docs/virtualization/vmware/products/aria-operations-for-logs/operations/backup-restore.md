@@ -44,7 +44,7 @@ Filesystem     Size  Used Avail Use% Mounted on
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification (already present in example, but verify it's not being removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install jq on the VRLI node with `yum install -y jq` or use `grep` and `sed` to parse JSON if jq is unavailable. |
     | `Permission denied (publickey,password)` | Verify the admin account credentials and SSH key are correct, and confirm the admin user has SSH access enabled in VRLI settings. |
 ```bash
@@ -110,7 +110,7 @@ curl -sk -u 'admin:<password>' \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification (already present in example, but ensure it's not removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Invalid JSON text at line 1` | Verify the API endpoint is correct and the service is responding with valid JSON; check that authentication credentials are valid by testing with `curl -sk -u 'admin:<password>' "https://vrli-prod-01.example.local/api/v2/alerts" | head -20`. |
     | `curl: (401) Unauthorized` | Confirm the admin password is correct and URL-encoded if it contains special characters; test credentials separately with a simpler endpoint like `/api/v2/health`. |
 ## Before you begin

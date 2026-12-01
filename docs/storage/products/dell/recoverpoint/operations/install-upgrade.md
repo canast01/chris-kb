@@ -185,7 +185,7 @@ curl -sk -X POST "https://<vRPA-IP>/api/splitters/trust" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present; if still failing, verify vRPA IP is correct and accessible). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <vRPA-IP> port 443: Connection refused` | Confirm vRPA management interface is running and listening on port 443 with `netstat -tlnp | grep 443` on the vRPA appliance. |
     | `{"status":"error","message":"Invalid credentials"}` | Verify the admin password is correct and URL-encoded if it contains special characters; test with `curl -sk -u admin:password https://<vRPA-IP>/api/health` first. |
 ---

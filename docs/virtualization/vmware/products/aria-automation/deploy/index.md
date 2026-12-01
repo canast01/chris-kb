@@ -92,7 +92,7 @@ Address: 10.20.5.43
     | Error | Fix |
     |---|---|
     | `nslookup: can't resolve 'aac.example.local': No address associated with hostname` | Verify DNS server is reachable and the hostname is registered in your DNS zone; use `nslookup @<dns-ip> aac.example.local` to test a specific server. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag (already present) or import the vIDM certificate into your system's CA bundle with `curl -cacert /path/to/cert.pem https://vidm.example.local/SAAS/auth/heartbeat`. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to vidm.example.local port 443: Connection refused` | Verify vIDM appliance is running and accessible on port 443 using `telnet vidm.example.local 443` or check firewall rules between LCM and vIDM. |
 TLS: generate a SAN cert covering all FQDNs above; upload to LCM Certificate Management before deployment.
 

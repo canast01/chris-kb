@@ -61,7 +61,7 @@ Cluster Certificate Thumbprint: A1:B2:C3:D4:E5:F6:7G:8H:9I:0J:K1:L2:M3:N4:O5:P6:
     |---|---|
     | `Error: Connection refused (Connection refused)` | Verify NSX Manager is running and accessible on the configured IP/hostname and port (default 443). |
     | `Error: Invalid credentials (Unauthorized)` | Ensure your NSX API user account has appropriate role permissions and credentials are correctly configured in your CLI session. |
-    | `Error: Certificate verification failed` | Add the NSX Manager certificate to your trusted store or disable certificate verification if in a lab environment (use `--insecure` flag if available). |
+    | `Error: Certificate verification failed` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
 ## REST API (curl examples)
 
 ```bash
@@ -171,7 +171,7 @@ curl: (7) Failed to connect to nsx-mgr port 443: Name or service not known
     |---|---|
     | `curl: (7) Failed to connect to nsx-mgr port 443: Name or service not known` | Replace `nsx-mgr` with the actual NSX Manager FQDN or IP address (e.g., `https://10.0.0.10`). |
     | `HTTP/1.1 401 Unauthorized` | Verify the admin credentials in the AUTH variable match your NSX Manager user account (reset password in NSX UI if needed). |
-    | `curl: (60) SSL certificate problem: self signed certificate` | The `-k` flag already ignores SSL warnings; if curl still fails, ensure NSX Manager is reachable and not blocked by firewall rules. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ## See also
 
 - [NSX Operations](../../../virtualization/vmware/products/nsx/operations/procedures/)

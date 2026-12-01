@@ -113,7 +113,7 @@ Alerts saved to /tmp/aria-ops-alerts-20240315.json
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to curl to skip SSL verification, or import the aria-ops certificate into your system's CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify the HOST, USER, and PASS variables are correct and the aria-ops API is responding; check curl output by removing the pipe to python3 temporarily. |
     | `curl: (7) Failed to connect to aria-ops.domain.local port 443: Name or service not known` | Ensure aria-ops.domain.local resolves in DNS or update the HOST variable to the correct FQDN or IP address. |
 ---

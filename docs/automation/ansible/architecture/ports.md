@@ -142,7 +142,7 @@ Ethernet adapter Ethernet:
     |---|---|
     | `Permission denied (publickey).` | Verify the ansible user SSH key is in the target host's ~/.ssh/authorized_keys and SSH key permissions are 600. |
     | `HTTPError: 401 Client Error: Unauthorized for url` | Confirm WinRM credentials are correct and the user has local administrator privileges on the Windows host. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Remove the `-k` flag if using a valid certificate, or ensure your CA bundle includes the vCenter certificate. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ---
 
 ## See also

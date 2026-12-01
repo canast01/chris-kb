@@ -475,7 +475,7 @@ Updating application settings...
     | Error | Fix |
     |---|---|
     | `fatal: could not read Username for 'https://gitlab.example.com': No such file or directory` | Ensure SSH key is configured or use `git clone https://...` with embedded credentials instead of SSH. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `--insecure` flag to curl or configure GitLab's certificate in your CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `ActiveRecord::RecordNotFound: Couldn't find Gitlab::Setting` | Verify GitLab is fully initialized by running `sudo gitlab-rake gitlab:check` before attempting to disable maintenance mode. |
 ### Recovery Decision Tree
 

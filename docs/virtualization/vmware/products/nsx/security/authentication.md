@@ -57,7 +57,7 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in the example, but ensure it's included if removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"httpStatus":"UNAUTHORIZED","error_code":401,"module_name":"api-service","error_message":"Invalid credentials"}` | Verify the NSX Manager admin credentials and ensure the user has API access permissions. |
     | `{"httpStatus":"NOT_FOUND","error_code":404,"module_name":"api-service","error_message":"The requested resource could not be found"}` | Confirm the NSX Manager hostname/IP is correct and the `/api/v1/node/aaa/auth-policy` endpoint is available on this NSX version. |
 ```bash
@@ -75,7 +75,7 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification, or use `--cacert /path/to/ca.pem` with a valid CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error_code": 401, "error_message": "Invalid credentials"}` | Verify the NSX Manager admin credentials in the `-u` parameter match the actual configured user and password. |
     | `{"error_code": 400, "error_message": "LDAP search not configured"}` | Configure LDAP integration on the NSX Manager via the UI (System > Users and Roles > LDAP) before attempting LDAP searches. |
 ```bash
@@ -168,7 +168,7 @@ curl -sk -u 'admin:Password123!' \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag (already present) or import the NSX Manager's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to nsx-manager.example.local port 443: Connection refused` | Verify NSX Manager is running and accessible at the hostname/IP, and check firewall rules allow HTTPS access to port 443. |
     | `{"error_code":401,"error_message":"Unauthorized"}` | Confirm the admin credentials are correct and the user account has API access permissions in NSX Manager. |
 ```bash
@@ -201,7 +201,7 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification (already present; verify NSX manager certificate is accessible or use `--cacert` with proper CA bundle). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"httpStatus":"UNAUTHORIZED","error_code":401,"module_error_details":"The credentials supplied to the API were invalid","error_message":"The credentials supplied to the API were invalid"}` | Verify admin username and password are correct and the user has API access permissions in NSX. |
 ```bash
 # Generate client key and CSR
@@ -248,7 +248,7 @@ Output varies by environment; see the NSX 9.1 REST API reference: https://develo
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification, or import the NSX Manager's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error_code":400,"error_message":"Invalid PEM format in pem_encoded field"}` | Ensure the certificate file contains valid PEM-formatted text and the awk command properly escapes newlines; test with `cat nsx-automation.crt | head -2`. |
     | `{"error_code":403,"error_message":"User admin does not have permission to perform this operation"}` | Verify the admin account has the NSX Administrator role and that certificate management permissions are not restricted by role-based access control policies. |
 ```bash

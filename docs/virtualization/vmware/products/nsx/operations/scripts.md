@@ -223,7 +223,7 @@ Audit complete.
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to CURL_OPTS or import the NSX Manager's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` / `python3: command not found` | Install python3 and ensure it is in your PATH, or replace JSON parsing with `jq` if preferred. |
     | `HTTP 401 Unauthorized` | Verify NSX_USER and NSX_PASS environment variables are set correctly and the user has API access permissions. |
 ```bash

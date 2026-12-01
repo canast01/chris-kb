@@ -186,7 +186,7 @@ curl -sk -H "x-xenon-auth-token: $TOKEN" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl commands to skip SSL verification, or import the LCM server's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: (null) is not defined at line 1, column 0` | Verify the authentication token is valid by checking the login response; the API likely returned an error message instead of JSON, so print the raw response before piping it to `jq`. |
 Store these JSON exports alongside the backup job output in a version-controlled location.
 

@@ -49,7 +49,7 @@ cat /tmp/restore-response.json
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to curl to skip SSL verification (already present in the example, but ensure it's not removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` or `python3: command not found` | Install the required JSON parser with `apt-get install python3` or `yum install python3` on the Aria Operations for Networks appliance. |
     | `{"status":"error","message":"Invalid or expired token","code":"AUTH_FAILED"}` | Verify the admin credentials are correct and the authentication endpoint is reachable with `curl -sk https://aon-new.example.local/api/ni/auth/token`. |
 ```bash

@@ -636,7 +636,7 @@ An error occurred (InvalidAccessKeyId) when calling the ListBuckets operation: T
     |---|---|
     | `An error occurred (InvalidAccessKeyId) when calling the ListBuckets operation: The Access Key Id you provided does not exist in our records.` | Verify AWS credentials are configured correctly with `aws configure` and match a valid FlashBlade S3 user account. |
     | `Unable to locate credentials` | Set AWS credentials via environment variables (`export AWS_ACCESS_KEY_ID=...`) or create `~/.aws/credentials` with valid FlashBlade S3 access keys. |
-    | `SSL: CERTIFICATE_VERIFY_FAILED` | Add `--no-verify-ssl` flag to the aws command or configure a trusted CA certificate for the FlashBlade S3 endpoint. |
+    | `SSL: CERTIFICATE_VERIFY_FAILED` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
 ### Bucket Replication
 
 ```bash

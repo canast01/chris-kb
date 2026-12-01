@@ -133,7 +133,7 @@ Connection to esxi01.corp.local 902 port 902 [tcp/opsec-3] succeeded!
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self-signed certificate` | Add `-k` flag to skip certificate verification (already present in example, but ensure it's included if removed). |
+    | `curl: (60) SSL certificate problem: self-signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `nc: getaddrinfo for name/port failed: Name or service not known` | Verify the FQDN is resolvable by running `nslookup dc.corp.local` and confirm DNS is configured on the VCSA. |
     | `Connection refused` | Confirm the ESXi host is powered on and the vCenter management network can reach the ESXi management interface on port 902. |
 ---

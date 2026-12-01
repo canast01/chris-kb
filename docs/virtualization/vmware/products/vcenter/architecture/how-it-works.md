@@ -383,7 +383,7 @@ Output varies by environment and build; see https://developer.broadcom.com/xapis
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present; if error persists, verify vCenter hostname matches certificate CN). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"type":"com.vmware.vapi.std.errors.unauthenticated","value":{"messages":[]}}` | Verify credentials are correct and TOKEN variable is populated; re-run authentication command and check for shell quoting issues with special characters in password. |
     | `curl: (7) Failed to connect to vcenter.example.local port 443: Name or service not known` | Confirm vCenter FQDN is resolvable and accessible from your network; check DNS or use IP address instead. |
 Swagger UI: `https://<vcenter>/apiexplorer`

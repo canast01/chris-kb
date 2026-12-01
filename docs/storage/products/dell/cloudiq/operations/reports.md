@@ -61,7 +61,7 @@ curl -sk -X GET \
     |---|---|
     | `{"error": "INVALID_TOKEN", "message": "Access token has expired or is invalid"}` | Regenerate a fresh access token using Dell CloudIQ authentication endpoint and update the Bearer token. |
     | `{"error": "SYSTEM_NOT_FOUND", "message": "System ID SYS-001-EMC01 not found in your account"}` | Verify system IDs are registered in CloudIQ and match your account's managed systems list. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification or use `--cacert` with a valid CA bundle path. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ## Before you begin
 
 - **Access:** Storage admin credentials (cluster admin or equivalent)

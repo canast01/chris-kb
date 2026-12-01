@@ -122,7 +122,7 @@ curl -s "https://api.pure1.purestorage.com/api/1.x/arrays?filter=model%3D%27Flas
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | Add `-k` flag to skip certificate verification or update your CA bundle with `update-ca-certificates`. |
+    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install `python3-json.tool` or use `python3 -m json.tool` instead of piping to `jq`. |
     | `{"error_code":"401000","message":"Unauthorized"}` | Verify `$TOKEN` is set with a valid Pure1 API token using `echo $TOKEN` and regenerate if expired. |
 ### Subscriptions
@@ -343,7 +343,7 @@ ID: alert-5c3a9f7b
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | Add `-k` flag to skip certificate validation or ensure your CA bundle is current: `curl -sk "https://api.pure1.purestorage.com/..."` |
+    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `Error: Invalid token or insufficient permissions` | Verify the `$TOKEN` environment variable is set and the API token has alert read/write scope in Pure1. |
     | `purealert: command not found` | Install or source the Pure Storage CLI tools, or use the full path to the purealert binary if installed in a non-standard location. |
 ---

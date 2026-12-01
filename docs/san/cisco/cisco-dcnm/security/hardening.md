@@ -165,7 +165,7 @@ https://dcnm-dc1.corp.example.com/
     | Error | Fix |
     |---|---|
     | `curl: (7) Failed to connect to dcnm-dc1.corp.example.com port 80: Connection refused` | Verify the DCNM appliance is running and port 80 is accessible; check firewall rules and network connectivity to the host. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Remove the `-k` flag if you want to validate certificates, or ensure your CA bundle is current; the `-k` flag bypasses this check for self-signed certs. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (6) Could not resolve host name` | Confirm DNS resolution is working and the hostname `dcnm-dc1.corp.example.com` is registered in your DNS or hosts file. |
 ```bash
 # Verify NTP

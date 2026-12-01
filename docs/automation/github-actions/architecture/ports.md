@@ -79,7 +79,7 @@ Output varies: curl prints the HTTP status code; `config.sh --check` prints PASS
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Remove the `-k` flag if testing against a properly signed certificate, or ensure your corporate CA bundle is in the system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `FAIL` in `config.sh --check` output | Read the check's log file in the runner's `_diag/` directory; verify the `--url` path and that the PAT has the `workflow` scope (classic) or workflows read/write (fine-grained). |
     | `nc: connect to 192.168.1.45 port 22 (tcp) failed: Connection refused` | Confirm the SSH service is running on the target host with `systemctl status ssh` and that firewall rules allow inbound port 22. |
 ## See also

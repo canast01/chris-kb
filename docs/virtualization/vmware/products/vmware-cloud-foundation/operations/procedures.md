@@ -486,7 +486,7 @@ curl -sk -u admin@local -X POST \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in example; if error persists, verify SDDC Manager hostname matches certificate CN). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error":"Unauthorized","status":401}` | Ensure credentials are correct and the admin@local user has API permissions; use `-u admin@local:password` with explicit password if needed. |
     | `{"error":"Invalid request","status":400,"message":"port must be between 514 and 65535"}` | Change the port value to a valid syslog port (514 is standard for UDP syslog; use 601 or higher for TCP). |
 **Key audit log fields:**
@@ -546,7 +546,7 @@ curl -sk -u 'admin@local:<password>' -X POST \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification, or import the SDDC Manager's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error":"Unauthorized","message":"Invalid credentials"}` | Verify the admin password is correct and URL-encoded if it contains special characters; use `curl -u 'admin@local:password'` with proper escaping. |
     | `curl: (7) Failed to connect to sddc-manager.example.local port 443: Name or service not known` | Ensure the SDDC Manager hostname resolves correctly by testing with `nslookup sddc-manager.example.local` or update your `/etc/hosts` file. |
 ---
@@ -590,7 +590,7 @@ curl -sk -u 'admin@local:<password>' \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in example, but ensure it's not removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Cannot index number with string "fqdn"` | Verify the API response structure matches your VCF version; use `jq '.'` alone first to inspect the raw JSON response. |
     | `401 Unauthorized` | Confirm the admin@local password is correct and the account has API permissions in SDDC Manager. |
 ---
@@ -643,7 +643,7 @@ curl -sk -u 'admin@local:<password>' \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag (already present) or import the SDDC Manager's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Cannot index string with string "resourceFqdn"` | Verify the API response is valid JSON by running the curl command without the jq filter first; the API endpoint or credentials may be incorrect. |
     | `curl: (401) Unauthorized` | Confirm the password is correct and the `admin@local` user has API access permissions in VCF. |
 ---
@@ -752,7 +752,7 @@ curl -sk -u 'admin:VMware1!' \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification, or import the SDDC Manager's certificate into your system's trusted store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error": "Invalid credentials", "status": 401}` | Verify the admin password is correct and URL-encoded if it contains special characters; use `-u 'admin:VMware1!'` with proper escaping. |
     | `{"error": "Backup file not found", "status": 404}` | Ensure the backup file path in the `backupFile` parameter is absolute and accessible from the SDDC Manager appliance, and verify the file exists with `ls -la <path-to-backup-file>`. |
 The restore process may take 20–60 minutes. SDDC Manager restarts multiple times.
@@ -799,7 +799,7 @@ curl -sk -u 'admin:VMware1!' \
     | Error | Fix |
     |---|---|
     | `curl: (7) Failed to connect to <sddc-manager-ip> port 443: Connection refused` | Verify SDDC Manager service is running with `systemctl status sddc-manager` and check network connectivity to the appliance IP. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | The `-k` flag is already present; if still failing, ensure you're using the correct SDDC Manager IP and that the appliance has completed post-restore initialization. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Invalid JSON text at line 1` | Confirm the API endpoint is accessible and returning valid JSON by testing without jq first: `curl -sk -u 'admin:VMware1!' "https://<sddc-manager-ip>/v1/system/health-summary"`. |
 In the SDDC Manager UI:
 - **Workload Domains** → all domains should be visible and show their current state
@@ -860,7 +860,7 @@ curl -sk -u 'admin:VMware1!' \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in example, but ensure it's not removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Invalid JSON text at line 1` | Verify the API endpoint and task ID are correct; the response may be an error message instead of JSON. |
     | `curl: (401) Unauthorized` | Confirm the SDDC Manager credentials are correct and the user account has API access permissions. |
 ### Step 3 — Decommission from VCF (Remove from Free Pool)

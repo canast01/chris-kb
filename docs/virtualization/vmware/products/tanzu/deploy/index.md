@@ -186,7 +186,7 @@ curl -sk https://<supervisor-VIP>:443/api/ | head -5
     | Error | Fix |
     |---|---|
     | `curl: (7) Failed to connect to <supervisor-VIP> port 443: Connection refused` | Verify the Supervisor VIP is correct and reachable from your workstation by pinging the IP first. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | The `-k` flag should bypass SSL verification; if still failing, ensure you're using lowercase `-sk` and not mixing with other curl options. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (6) Could not resolve host` | Confirm the `<supervisor-VIP>` placeholder was replaced with an actual IP address (e.g., `192.168.1.100`) and is resolvable from your network. |
 ---
 
@@ -263,7 +263,7 @@ workload-staging  Active   22d
     |---|---|
     | `error: Unable to connect to the server: dial tcp: lookup <supervisor-VIP>: no such host` | Replace `<supervisor-VIP>` with the actual Supervisor Cluster IP address (e.g., `10.42.100.15`). |
     | `error: invalid credentials provided` | Verify the vSphere username and password are correct; use `--vsphere-username` with the full UPN format (e.g., `administrator@vsphere.local`). |
-    | `error: x509: certificate signed by unknown authority` | Remove the `--insecure-skip-tls-verify` flag once you have a valid certificate, or ensure your CA certificate is in the system trust store. |
+    | `error: x509: certificate signed by unknown authority` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
 ---
 
 ## Phase 4 — TKG Workload Cluster Provisioning
@@ -434,7 +434,7 @@ prod-cluster-md-0-5d8c4f7b9-n8qvx Ready    <none>          14m   v1.27.5
     | Error | Fix |
     |---|---|
     | `error: unable to connect to the server: dial tcp 10.20.1.50:6443: i/o timeout` | Verify the supervisor-VIP is reachable and the vSphere control plane is healthy; check network connectivity and firewall rules. |
-    | `error: x509: certificate signed by unknown authority` | Remove the `--insecure-skip-tls-verify` flag once a valid certificate is installed, or ensure your CA bundle is properly configured in kubeconfig. |
+    | `error: x509: certificate signed by unknown authority` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
 ---
 
 ## Phase 5 — Harbor Container Registry

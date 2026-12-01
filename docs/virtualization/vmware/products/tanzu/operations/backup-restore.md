@@ -76,7 +76,7 @@ curl -sk -X POST \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present; if still failing, verify VCSA hostname matches certificate CN). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"type":"com.vmware.vapi.std.errors.unauthenticated","value":{"messages":[{"args":[],"default_message":"Invalid credentials"}]}}` | Verify the SSO password is URL-encoded and correct for `administrator@vsphere.local` account. |
     | `{"type":"com.vmware.vapi.std.errors.invalid_argument","value":{"messages":[{"args":["location"],"default_message":"Invalid SFTP location URI"}]}}` | Ensure SFTP server is reachable, credentials are valid, and the backup directory path exists with write permissions for the backupuser account. |
 ---

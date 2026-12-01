@@ -242,7 +242,7 @@ curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl (already present) or import the vROps certificate into your system CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: error (at <stdin>:1): Cannot index null with string "resourceList"` | Verify the token is valid and not expired; re-run the token acquisition step and check for authentication errors in the response. |
     | `"Authorization: vRealizeOpsToken $TOKEN" returned 401 Unauthorized` | Ensure the password in the token request is correct and the admin user account is not locked; check vROps authentication logs. |
 ---
@@ -289,7 +289,7 @@ vc-1847:vm-2156
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to curl to skip SSL verification (already present in the example, but ensure it's not removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: error (at <stdin>:1): Cannot index null with string "resourceList"` | Verify the VM name matches exactly and the resource exists in Aria Operations; check the API response with `| jq '.'` to debug. |
     | `{"error":"Invalid token","errorCode":"INVALID_TOKEN"}` | Re-acquire the token as it may have expired; tokens typically last 24 hours, so run the first curl command again to refresh. |
 Token lifetime is 60 minutes; re-acquire for long-running scripts.
@@ -332,7 +332,7 @@ curl -sk -X POST -H "Authorization: vRealizeOpsToken $TOKEN" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present; if error persists, verify the vROps server certificate is valid). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error":"Invalid or expired token","statusCode":401}` | Regenerate the authentication token using `vRealizeOpsToken` and ensure it's exported as `$TOKEN` before running the command. |
     | `{"error":"Notification rule not found","statusCode":404}` | Verify the `<rule-id>` placeholder is replaced with an actual rule ID from `GET /suite-api/api/notifications/rules`. |
 ---
@@ -565,7 +565,7 @@ curl -sk -u 'admin:password' \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification, or import the Aria Operations CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error":"Invalid resourceId format","statusCode":400}` | Verify the object-id is a valid UUID by checking the resource in Aria Operations UI or via GET /suite-api/api/resources endpoint. |
     | `{"error":"Unauthorized","statusCode":401}` | Confirm credentials are correct and the admin user has API access permissions in Aria Operations role-based access control settings. |
 ### Option B — Suspend Alert Notifications (For Rolling Maintenance)

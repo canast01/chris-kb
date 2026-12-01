@@ -79,7 +79,7 @@ Filesystem     Size  Used  Avail  Use%  Mounted on
     | Error | Fix |
     |---|---|
     | `jq: parse error: Invalid JSON text at line 1` | Verify the LCM token is valid by checking credentials and confirming the LCM service is responding with valid JSON. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to curl (already present) or import the LCM's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <lcm-fqdn> port 443: Connection refused` | Confirm the LCM FQDN is correct, resolvable, and the LCM appliance is running and accessible on port 443. |
 ---
 
@@ -114,7 +114,7 @@ alias,username,description
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to curl (already present) or import the LCM's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Cannot index string with string "token"` | Verify the LCM hostname is correct and the login endpoint is reachable; the response is likely an error message, not JSON. |
     | `curl: (7) Failed to connect to <LCM>: Name or service not known` | Ensure the LCM hostname or IP address is resolvable and the LCM appliance is running and network-accessible. |
 ---
@@ -208,7 +208,7 @@ Monitor: https://lcm.corp.local/lcm/lcmservice/api/v2/requests/req-8f4c2a91-7e3d
     |---|---|
     | `jq: error (at <stdin>:1): Cannot index null with string "token"` | Verify LCM hostname is correct and credentials are valid; check that the login endpoint is accessible. |
     | `jq: error (at <stdin>:1): Cannot index null with string "requestId"` | Confirm the environment ID and product ID exist and the target version is available in the LCM catalog. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | The `-k` flag is already present; if the error persists, verify the LCM server's SSL certificate is trusted or use `curl -sk` with an explicit CA bundle via `--cacert`. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ---
 
 ## See also

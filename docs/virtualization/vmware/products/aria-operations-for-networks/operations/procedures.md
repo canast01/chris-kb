@@ -85,7 +85,7 @@ curl -sk -X POST "${PLATFORM}/api/ni/datasources/vcenter" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification, or import the platform's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error": "Invalid token", "code": 401}` | Verify the TOKEN variable is set correctly and has not expired; regenerate it from the Aria Operations for Networks UI if needed. |
     | `{"error": "Collector not found", "code": 404}` | Confirm the collector_id "collector-001" exists and is registered in the platform by running a datasource list query first. |
 ---
@@ -144,7 +144,7 @@ curl -sk -X POST "${PLATFORM}/api/ni/datasources/nsxt" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present; if still failing, verify PLATFORM variable points to correct HTTPS endpoint). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error": "Invalid token", "code": 401}` | Ensure TOKEN environment variable contains a valid NetworkInsight API token with datasource creation permissions. |
     | `{"error": "Collector not found", "code": 404}` | Verify the collector_id "collector-001" exists and is registered in Aria Operations for Networks before creating the datasource. |
 ---
@@ -291,7 +291,7 @@ curl -sk -X POST "${PLATFORM}/api/ni/datasources/${DS_ID}/sync" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification (already present in example; if error persists, verify `${PLATFORM}` URL is correct). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <host>: Connection refused` | Confirm the Aria Operations for Networks API endpoint is running and accessible at `${PLATFORM}` (default: `https://localhost`). |
     | `jq: parse error: Invalid JSON text at line 1` | Verify the API returned valid JSON by removing the `python3 -m json.tool` pipe temporarily to inspect raw response; check that `${TOKEN}` is valid and not expired. |
 Expected response: `{"status": "sync_triggered"}`.
@@ -341,7 +341,7 @@ WARNING: vRealize-Automation still assigned to this collector
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification (already present in the example, but ensure `${PLATFORM}` uses `https://`). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install `python3-json` or use the provided Python JSON parser instead of piping to `jq`. |
     | `bash: ${PLATFORM}: unbound variable` | Export the `PLATFORM` variable before running the script (e.g., `export PLATFORM="https://aria-ops.example.com"`). |
 Reassign or remove all listed sources before decommissioning the Collector.
@@ -435,7 +435,7 @@ curl -sk -X PUT "${PLATFORM}/api/ni/groups/applications/${APP_ID}/tiers/${TIER_I
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification, or import the platform's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error": "Unauthorized", "message": "Invalid or expired token"}` | Verify the `${TOKEN}` variable is set correctly and has not expired by checking your authentication credentials. |
     | `{"error": "Not Found", "message": "Application application-12345 not found"}` | Confirm the `APP_ID` exists in Aria Operations for Networks by listing applications with a GET request to `/api/ni/groups/applications`. |
 ---
@@ -538,7 +538,7 @@ NSX DS ID: datasource-nsx-t-prod-01
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command (already present) or import the CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install python3-json or use `python3 -m json.tool` instead of piping to jq. |
     | `Authorization header missing or invalid` | Verify `${TOKEN}` variable is set with a valid NetworkInsight API token via `echo $TOKEN`. |
 **Post-push validation:** In NSX-T Manager, navigate to Security → Distributed Firewall → locate the new policy section and confirm rules are present and in the correct order.
@@ -738,7 +738,7 @@ curl -sk -X POST "${PLATFORM}/api/ni/compliance/check" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification (already present in the example, but ensure it's not removed in production without proper CA setup). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `error: Authorization header missing or invalid` | Verify the `${TOKEN}` variable is set correctly with `echo $TOKEN` and regenerate the API token if expired. |
     | `jq: command not found` | Install `python3-json` or use `python3 -m json.tool` as shown; alternatively install `jq` with your package manager if preferred. |
 Expected response includes a `job_id`. Poll the job until `status = completed`, then retrieve the report:
@@ -790,7 +790,7 @@ curl -sk "${PLATFORM}/api/ni/compliance/check/${JOB_ID}" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification, or import the platform's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <PLATFORM>: Name or service not known` | Verify the `${PLATFORM}` variable is set correctly (e.g., `export PLATFORM="https://aria-ops.example.com"`) and the host is reachable. |
     | `jq: parse error: Invalid JSON at line 1` | Ensure the `${TOKEN}` is valid and the API endpoint exists; check the response with `curl -sk "${PLATFORM}/api/ni/compliance/check/${JOB_ID}" -H "Authorization: NetworkInsight ${TOKEN}"` without piping to see the actual error message. |
 ---
@@ -859,7 +859,7 @@ curl -sk -u 'admin@local:password' \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification, or import the platform's certificate into your CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install jq with `apt-get install jq` (Debian/Ubuntu) or `yum install jq` (RHEL/CentOS), or pipe to `grep` instead. |
     | `curl: (401) Unauthorized` | Verify the admin credentials are correct and the user has API access permissions in vRNI. |
 - [ ] Platform shows new version in admin UI

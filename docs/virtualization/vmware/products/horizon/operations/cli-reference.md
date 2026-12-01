@@ -214,7 +214,7 @@ curl -sk -u admin:<password> https://uag-prod-01.corp.example.com:9443/rest/v1/m
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or install the UAG's CA certificate in your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to uag-prod-01.corp.example.com port 9443: Connection refused` | Verify the UAG service is running with `systemctl status vmware-uag` and confirm the hostname/port are correct. |
     | `{"error":"Unauthorized","code":401}` | Ensure the admin credentials are correct and use the format `-u admin:password` without extra spaces or special characters that need escaping. |
 ---

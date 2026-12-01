@@ -132,7 +132,7 @@ ntpq -p
     | Error | Fix |
     |---|---|
     | `curl: (7) Failed to connect to <aria-lc-ip> port 443: Connection refused` | Verify Aria LC is running with `systemctl status aria-lc` and confirm the IP/hostname is correct. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | The `-k` flag should suppress this; if it persists, ensure curl is updated and the certificate chain is valid. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `ntpq: read: Connection refused` | Restart the NTP service with `systemctl restart ntp` or `systemctl restart chrony` depending on your distribution. |
 ---
 

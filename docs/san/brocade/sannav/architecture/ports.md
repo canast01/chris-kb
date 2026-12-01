@@ -125,7 +125,7 @@ SANnav Dashboard — Switches Discovered:
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip certificate verification in lab environments. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `ssh: connect to host 192.168.100.10 port 22: Connection timed out` | Verify switch management IP is reachable and SSH is enabled on the switch with `sshconfig --enable`. |
     | `snmpconfig: command not found` | Run the command from the switch CLI (via SSH or console), not from the SANnav host. |
 ---

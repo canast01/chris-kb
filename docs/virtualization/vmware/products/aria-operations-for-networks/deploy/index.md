@@ -172,7 +172,7 @@ Connected to aon-platform.example.local (192.168.1.45)
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification (already present in the example, but ensure it's included if removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `Connection refused` | Verify the platform VM is running and HTTPS port 443 is accessible; check firewall rules with `sudo ufw status` or equivalent. |
     | `Unit postgres.service not found` | Confirm the correct service name with `sudo systemctl list-units --type=service | grep -i postgres` as it may be named `postgresql` instead. |
 ### Initial Setup Wizard
@@ -245,7 +245,7 @@ aon-collector-dc2 ACTIVE
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification, or import the platform's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install `jq` package (`apt-get install jq` on Ubuntu) or use the provided `python3 -c` JSON parsing instead of piping to jq. |
     | `{"error":"Invalid credentials","code":401}` | Verify the admin@local username and PASSWORD are correct, and that the platform API is accessible at https://aon-platform.example.local. |
 ---
@@ -323,7 +323,7 @@ Arista-Switch-Core ENABLED
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification, or import the platform's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to aon-platform.example.local port 443: Connection refused` | Verify the AON platform hostname/IP is correct, the service is running (`systemctl status aria-operations-networks`), and network connectivity exists to port 443. |
     | `KeyError: 'results'` | Confirm the API token in `${TOKEN}` is valid and has data-source read permissions by testing with `curl -sk "https://aon-platform.example.local/api/ni/data-sources" -H "Authorization: NetworkInsight ${TOKEN}"` directly. |
 ---

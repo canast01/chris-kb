@@ -84,7 +84,7 @@ curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to curl commands to skip SSL verification (already present in the example, but ensure it's not removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Use `python3 -m json.tool` instead of `jq` for JSON formatting, or install jq with `apt-get install jq` / `yum install jq`. |
     | `grep: X-SDS-AUTH-TOKEN: No such file or directory` | Ensure the `-D -` flag is present in the login curl command to write headers to stdout; verify the ECS node hostname/IP is correct and port 4443 is accessible. |
 ## LDAP / Active Directory

@@ -135,7 +135,7 @@ curl -s "https://api.pure1.purestorage.com/api/1.x/subscription-assets?filter=su
     |---|---|
     | `curl: (6) Could not resolve host: api.pure1.purestorage.com` | Verify network connectivity and DNS resolution; check firewall rules blocking HTTPS egress to Pure1 API endpoints. |
     | `{"error_code":"INVALID_TOKEN","message":"Authorization token expired or invalid"}` | Regenerate the API token in Pure1 console and update the `$TOKEN` environment variable. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl to skip certificate verification, or update your system's CA certificate bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ### Capacity: Reserved vs Consumed vs Burst
 
 ```bash

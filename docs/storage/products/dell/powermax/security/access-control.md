@@ -107,7 +107,7 @@ curl -sk -u admin:password \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in example; if error persists, verify Unisphere host is reachable on port 8443). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <unisphere-host>:8443: Connection refused` | Confirm the Unisphere hostname/IP is correct and the REST API service is running with `systemctl status unisphere-api` on the Unisphere appliance. |
     | `jq: parse error: Invalid JSON` | Ensure `python3 -m json.tool` is available; if not, pipe to `jq .` instead or remove the formatter to see raw response for debugging. |
 ### LDAP Group to Role Mapping

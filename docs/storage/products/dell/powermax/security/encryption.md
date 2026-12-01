@@ -100,7 +100,7 @@ Storage Resource Pool (SRP): SRP_002
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification, or import the Unisphere certificate into your system's CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `symcfg: Command not found` | Install the EMC Solutions Enabler (SE) package or ensure the SYMCLI bin directory is in your PATH environment variable. |
     | `Authentication failed: Invalid credentials` | Verify the admin username and password are correct and the account has not been locked after failed login attempts. |
 ### Key Management Modes

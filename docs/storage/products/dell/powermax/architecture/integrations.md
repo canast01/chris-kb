@@ -230,7 +230,7 @@ curl -k -u admin:password -X POST \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification, or import the Unisphere certificate into your system's CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error":"401 Unauthorized"}` | Verify the admin credentials are correct and the user has API access permissions in Unisphere. |
     | `{"error":"404 Not Found","message":"symmetrix <SID> not found"}` | Confirm the SID exists by running the list arrays command first and use the correct symmetrix ID from the output. |
 - API version is included in the URL path (e.g., `91` for v9.1). Increment for newer Unisphere releases.

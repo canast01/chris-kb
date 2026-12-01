@@ -106,7 +106,7 @@ curl -s "https://api.cloudiq.dell.com/cloudiq/rest/v1/alerts?filter=system_id%20
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | Add `-k` flag to curl or configure your CA bundle with `--cacert /path/to/ca-bundle.crt`. |
+    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Cannot index number with string "id"` | Verify the API response is valid JSON and the filter returned results; check that `${TOKEN}` and `${SYSTEM_ID}` variables are set correctly. |
     | `curl: (401) Unauthorized` | Regenerate your API token and ensure it is exported as `TOKEN` environment variable before running the command. |
 ```bash

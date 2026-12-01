@@ -277,7 +277,7 @@ aws s3 ls s3://my-bucket/ \
     | Error | Fix |
     |---|---|
     | `Unable to locate credentials` | Configure AWS credentials via `aws configure` or set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables. |
-    | `SSL: CERTIFICATE_VERIFY_FAILED` | Ensure the `--no-verify-ssl` flag is present, or add the Nutanix Objects certificate to your system's CA bundle. |
+    | `SSL: CERTIFICATE_VERIFY_FAILED` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
     | `An error occurred (InvalidEndpointAddress) when calling the ListBucket operation: Could not connect to the endpoint URL` | Verify the Objects IP is correct, reachable from your client, and that port 443 is open in firewall rules. |
 ---
 

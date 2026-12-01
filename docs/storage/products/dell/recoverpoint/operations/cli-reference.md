@@ -139,7 +139,7 @@ AUTH="-u admin:password --insecure"
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `--insecure` flag to the curl command or import the RecoverPoint certificate into your system's CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to recoverpoint.example.com port 443: Connection refused` | Verify the RecoverPoint appliance is running and accessible at the specified hostname/IP, and confirm port 443 is not blocked by firewall rules. |
 ### Cluster Information
 
@@ -355,7 +355,7 @@ curl -s -X PUT $AUTH "$RP/group/${CG_UID}/test_consistency" | python3 -m json.to
     |---|---|
     | `curl: (7) Failed to connect to 192.168.1.45 port 443: Connection refused` | Verify the RecoverPoint appliance IP in the `$RP` variable and confirm the management interface is reachable and the API service is running. |
     | `"error": "Invalid group UID format"` | Ensure `$CG_UID` is a valid UUID (e.g., `7f8c3a2b-1e9d-4f6a-9c2e-5d3b8a1f4e7c`) and the consistency group exists on the appliance. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to the curl command to skip SSL verification, or import the RecoverPoint appliance certificate into your system's trusted store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ### RPA Health
 
 ```bash

@@ -284,7 +284,7 @@ OCSP Response Data:
     | Error | Fix |
     |---|---|
     | `OCSP response: no response text in server reply` | Verify the server supports OCSP stapling with `openssl s_client -connect <host>:443 -status` and check server configuration (nginx/Apache must have stapling enabled). |
-    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | Add the `-k` flag to curl or ensure your system CA bundle is current with `update-ca-certificates` on Linux. |
+    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `unable to load Issuer certificate` | Verify the intermediate.pem path is correct and contains the actual issuer certificate, not the end-entity cert, using `openssl x509 -in intermediate.pem -noout -subject`. |
 ---
 

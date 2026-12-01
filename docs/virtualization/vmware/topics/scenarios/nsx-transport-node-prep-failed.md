@@ -223,7 +223,7 @@ esxcli system maintenanceMode set --enable true
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Connect-VIServer : Cannot find a valid certificate.` | Ensure vCenter SSL certificate is valid or use `-SkipCertificateCheck` parameter in PowerCLI connection. |
+    | `Connect-VIServer : Cannot find a valid certificate.` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
     | `Error: Unable to parse arguments from inputs: Unknown option --enable` | Verify ESXi version supports the flag syntax; some older versions use `esxcli system maintenanceMode set -e true` instead. |
 Remove NSX-V VIBs:
 

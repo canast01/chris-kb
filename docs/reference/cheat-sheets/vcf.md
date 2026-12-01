@@ -134,7 +134,7 @@ curl -sk -H "$AUTH" $BASE/v1/clusters | python3 -m json.tool         # all clust
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification (already present in example; ensure curl supports `-k` on your system). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ## Password management (SDDC Manager appliance SSH)
 
 ```bash

@@ -724,7 +724,7 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification, or import the Aria Automation CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Cannot index string with string "attributes"` | Verify the API response structure matches your jq filter by running `curl ... | jq '.'` first to inspect the actual JSON format. |
     | `{"error":"Invalid token","error_description":"The access token expired"}` | Regenerate the Bearer token by re-authenticating to Aria Automation's OAuth endpoint before retrying the API call. |
 ---

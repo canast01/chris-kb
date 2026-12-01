@@ -247,7 +247,7 @@ curl -sk "${AWX_URL}/api/v2/jobs/${JOB_ID}/job_events/?page_size=50" \
     |---|---|
     | `curl: (7) Failed to connect to <awx-hostname> port 443: Connection refused` | Verify the AWX_URL is correct and the AWX service is running (for example `kubectl get pods -n awx` on an operator install). |
     | `{"detail":"Invalid token","status_code":401}` | Regenerate the OAuth token in AWX UI (Settings > Users > Tokens) and ensure it has not expired. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Remove the `-k` flag if using a valid certificate, or ensure your CA bundle is current; the `-k` flag bypasses verification for self-signed certs. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ### 4. Collect AWX pod logs (for platform-level failures)
 
 ```bash

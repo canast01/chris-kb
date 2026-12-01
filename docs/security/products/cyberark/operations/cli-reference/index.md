@@ -149,7 +149,7 @@ curl -X POST "https://<pvwa>/PasswordVault/api/accounts/<id>/verify"   -H "Autho
     |---|---|
     | `"ErrorCode":"PASWS002E","ErrorMessage":"Invalid token or token expired"` | Regenerate the authentication token using the login endpoint and update the Authorization header. |
     | `"ErrorCode":"PASWS040E","ErrorMessage":"User does not have permission to retrieve password"` | Verify the user has the "Retrieve Password" permission in the Safe policy for the target account. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to bypass SSL verification in non-production environments, or import the PVWA certificate into your CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ---
 
 ## REST API — Safes

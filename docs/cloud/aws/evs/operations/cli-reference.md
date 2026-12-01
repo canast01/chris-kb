@@ -381,7 +381,7 @@ mgmt_cluster_status: STABLE
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or import the NSX Manager's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Use `python3 -c` with json module (as shown) instead of piping to jq, or install jq with `apt-get install jq` / `yum install jq`. |
     | `curl: (7) Failed to connect to <NSX_MANAGER>: Name or service not known` | Verify the `NSX_MANAGER` environment variable is set correctly with `echo $NSX_MANAGER` and that the hostname/IP is resolvable from your network. |
 ### Transport Nodes
@@ -437,7 +437,7 @@ host-node-esx03.lab.local UP
     |---|---|
     | `curl: (7) Failed to connect to 192.168.1.50 port 443: Connection refused` | Verify NSX_MANAGER variable is set correctly and the NSX appliance is reachable on the network. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Confirm NSX_USER and NSX_PASS credentials are correct; invalid credentials return HTML error pages instead of JSON. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Remove the `-k` flag only if using a trusted certificate, or ensure your CA bundle includes the NSX manager's certificate. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ### Logical Routers
 
 ```bash
@@ -460,7 +460,7 @@ Output varies; see https://docs.aws.amazon.com/evs/latest/userguide/plan-nsx-des
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification (already present in the example, but ensure it's not removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify NSX_MANAGER, NSX_USER, and NSX_PASS environment variables are set correctly and the API endpoint is reachable. |
     | `curl: (7) Failed to connect to <hostname> port 443: Connection refused` | Confirm the NSX Manager hostname/IP is correct and the management cluster is running and accessible from your network. |
 ### Firewall Sections
@@ -492,7 +492,7 @@ Default-Drop                             rules=1    type=LAYER3
     |---|---|
     | `curl: (7) Failed to connect to 192.168.1.50 port 443: Connection refused` | Verify NSX Manager is running and accessible at the hostname/IP specified in `$NSX_MANAGER`, and check network connectivity. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Confirm `$NSX_USER` and `$NSX_PASS` credentials are correct; invalid credentials return HTML error pages instead of JSON. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Remove the `-k` flag only if using a trusted certificate, or ensure your environment accepts self-signed certificates for NSX Manager. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ## HCX API
 
 Set variables before running HCX commands:
@@ -559,7 +559,7 @@ HCX-Link-05 DEGRADED ON_PREMISES
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification (already present in the example, but ensure it's not removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify the HCX_TOKEN and HCX_MANAGER environment variables are set correctly with `echo $HCX_TOKEN` and `echo $HCX_MANAGER`. |
     | `curl: (7) Failed to connect to <manager-ip> port 443: Connection refused` | Confirm the HCX Manager is running and accessible at the specified endpoint with `curl -sk https://${HCX_MANAGER}/hybridity/api/health`. |
 ### Migration Job Status
@@ -588,7 +588,7 @@ vMotion-VM-prod-06 COMPLETED 100 %
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present; if still failing, verify HCX_MANAGER URL is correct). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to <ip>: Connection refused` | Ensure HCX Manager is running and accessible; verify HCX_MANAGER environment variable is set to the correct IP/hostname and port (e.g., `export HCX_MANAGER="https://192.168.1.100:443"`). |
     | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Verify the HCX_TOKEN is valid and not expired; check that the API endpoint returns valid JSON by testing `curl -sk -H "x-hm-authorization: ${HCX_TOKEN}" "${HCX_MANAGER}/hybridity/api/vmotion/jobs"` directly. |
 ### Start a vMotion Migration

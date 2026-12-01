@@ -143,7 +143,7 @@ echo "========================================"
     | Error | Fix |
     |---|---|
     | `curl: (7) Failed to connect to esrs.emc.com port 443: Connection refused` | Verify network connectivity and firewall rules allow outbound HTTPS to Dell endpoints; check `curl -v https://esrs.emc.com` for detailed diagnostics. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | The script uses `-k` flag for local API but not for external endpoints; add proxy/firewall SSL inspection bypass or update corporate CA certificates with `update-ca-certificates`. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `dell-scg systemd service active                        FAIL` | Restart the SCG service with `systemctl restart dell-scg` and verify it started with `systemctl status dell-scg`. |
 ### How to run this script — step by step
 
@@ -581,7 +581,7 @@ Last sync: 2024-01-19 14:32:15 UTC
     | Error | Fix |
     |---|---|
     | `'scg_connection_test.bat' is not recognized as an internal or external command` | Verify the script exists in the current directory with `dir scg_connection_test.bat` and check the filename spelling. |
-    | `SSL: CERTIFICATE_VERIFY_FAILED` | Update your system's root CA certificates or disable SSL verification temporarily with the `--insecure` flag if testing in a lab environment. |
+    | `SSL: CERTIFICATE_VERIFY_FAILED` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
     | `Connection timeout after 30 seconds` | Check firewall rules allow outbound HTTPS on port 8443 and verify the SCG server hostname resolves with `nslookup scg-prod-01.dell.com`. |
 **What you should see**
 

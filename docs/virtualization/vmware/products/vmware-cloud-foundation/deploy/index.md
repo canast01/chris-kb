@@ -332,7 +332,7 @@ curl -sk -u 'admin@local:<password>' \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to the curl command to skip SSL verification (already present in the example, so verify the flag is not accidentally removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to sddc-manager.example.local port 443: Name or service not known` | Replace `sddc-manager.example.local` with the actual FQDN or IP address of your SDDC Manager instance and ensure network connectivity. |
     | `jq: parse error: Invalid JSON text at line 1` | Verify the credentials are correct and the SDDC Manager API is responding; check that the response is valid JSON by running the curl command without the pipe to `python3 -m json.tool`. |
 ---
@@ -412,7 +412,7 @@ curl -sk -u 'admin@local:<password>' \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification, or import the SDDC Manager's CA certificate into your system trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install `python3-json-tool` or use `python3 -m json.tool` instead of piping to `jq`. |
     | `401 Unauthorized` | Verify the admin@local password is correct and the account has not been locked after failed login attempts. |
 ---
@@ -482,7 +482,7 @@ curl -sk -u 'admin@local:<password>' \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification, or import the SDDC Manager certificate into your system's CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (7) Failed to connect to sddc-manager.example.local port 443: Name or service not known` | Verify the SDDC Manager hostname is correct and resolvable from your network (use `nslookup sddc-manager.example.local` to test). |
 ---
 
@@ -569,7 +569,7 @@ curl -sk -u 'admin@local:<password>' \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present; verify the hostname matches the certificate CN). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: command not found` | Install `python3-json-tool` or use `python3 -m json.tool` instead (the example already uses the latter). |
     | `401 Unauthorized` | Verify the admin password is correct and the account has not been locked after failed login attempts. |
 ### Verify LCM Bundle Access
@@ -592,7 +592,7 @@ curl -sk -o /dev/null -w "%{http_code}" https://depot.vmware.com
     | Error | Fix |
     |---|---|
     | `curl: (7) Failed to connect to depot.vmware.com port 443: Connection timed out` | Verify network connectivity and firewall rules allow outbound HTTPS to depot.vmware.com from the SDDC Manager appliance. |
-    | `curl: (60) SSL certificate problem: self signed certificate in certificate chain` | Add the `-k` flag to skip certificate verification, or import the corporate proxy/firewall certificate into the SDDC Manager trust store. |
+    | `curl: (60) SSL certificate problem: self signed certificate in certificate chain` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `000` | Check that SDDC Manager has internet access and DNS can resolve depot.vmware.com; if behind a proxy, configure proxy settings in SDDC Manager networking configuration. |
 ### Post-Deployment Checklist
 

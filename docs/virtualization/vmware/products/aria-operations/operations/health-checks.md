@@ -94,7 +94,7 @@ Collector: collector-prod-01
     | Error | Fix |
     |---|---|
     | `vracli: command not found` | Ensure you are running this command on the vRealize Operations collector/primary node, not a remote system. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or import the vRealize Operations certificate into your system's trusted store. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error":"Invalid token","status":401}` | Regenerate the vRealizeOpsToken in the vRealize Operations UI under Administration → API Tokens and ensure it has not expired. |
 ## Disk and Resource Commands
 
@@ -315,7 +315,7 @@ curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present; if still failing, verify the hostname matches the certificate CN). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: error (at <stdin>:1): Cannot index array with string "alerts"` | Ensure the API response is valid JSON and the endpoint returns an `alerts` array; check that `$TOKEN` is set and the vROps instance is accessible. |
     | `Authorization: vRealizeOpsToken: command not found` | Verify `$TOKEN` environment variable is exported with a valid API token using `echo $TOKEN` before running the curl command. |
 ## Capacity Summary via API
@@ -348,7 +348,7 @@ curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in example, but ensure it's not removed in production URLs). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `jq: parse error: Invalid JSON at line 1` | Verify the vRealizeOps API endpoint is accessible and the TOKEN variable is set correctly with `echo $TOKEN`. |
     | `"error": "Unauthorized"` | Confirm the vRealizeOpsToken is valid and has not expired; regenerate the token in vRealizeOps UI if necessary. |
 Also verify alert definitions are active: **Administration → Alert Settings → Alert Definitions** — confirm no policies are disabled unexpectedly.

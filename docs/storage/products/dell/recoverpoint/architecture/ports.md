@@ -89,7 +89,7 @@ Connection to 192.168.100.45 port 7218 [tcp/*] succeeded!
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or import the RP management certificate into your CA bundle. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `nc: connect to 192.168.100.45 port 11111 (tcp) failed: Connection refused` | Verify the Site B RPA is running, the WAN replication service is enabled, and firewall rules permit traffic on port 11111 between sites. |
 ## See also
 

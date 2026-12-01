@@ -184,7 +184,7 @@ curl -s -X GET "${BASE}/systems/${SYSTEM_ID}/capacity" \
     |---|---|
     | `curl: (6) Could not resolve host: cloudiq.apis.dell.com` | Verify network connectivity and DNS resolution; check if your firewall blocks Dell CloudIQ API endpoints. |
     | `{"error": "401 Unauthorized", "message": "Invalid or expired token"}` | Regenerate your API token in the CloudIQ portal and ensure it has capacity query permissions. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl to skip certificate verification, or update your CA bundle if using a corporate proxy. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ```bash
 # Full SCG connectivity diagnostic sequence
 # Run on the SCG appliance (SSH as admin)

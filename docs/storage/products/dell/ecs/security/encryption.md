@@ -186,7 +186,7 @@ curl -s -k -X POST \
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification (already present in example, but ensure it's not removed). |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `{"error_code":401,"error_message":"Invalid or expired authentication token"}` | Regenerate the authentication token with `curl -s -k -X GET -H "Authorization: Basic $(echo -n 'root:PASSWORD' | base64)" https://<ecs-node>:4443/login` and export it to `$TOKEN`. |
     | `{"error_code":400,"error_message":"Invalid replication group ID"}` | Verify the replication group ID exists by running `curl -s -k -H "X-SDS-AUTH-TOKEN: $TOKEN" https://<ecs-node>:4443/object/replication-groups | python3 -m json.tool` and use a valid `id` from the output. |
 ### Key Management

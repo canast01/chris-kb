@@ -49,7 +49,7 @@ curl -sk -X POST \
     |---|---|
     | `{"error":"Unauthorized","message":"Invalid or expired access token"}` | Regenerate the access token using your CloudIQ API credentials and update the `<access_token>` placeholder. |
     | `{"error":"NotFound","message":"Alert alert-7f3c9e2a-b14d-4821-9f2e-d8c1a5b9e3f1 not found"}` | Verify the `<alertId>` exists and is still active by listing alerts with a GET request to the `/alerts` endpoint. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Remove the `-k` flag if connecting to a trusted endpoint, or ensure your CA bundle is current with `curl --cacert /path/to/ca-bundle.crt`. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ## Common AI Alert Issues
 
 | Issue | Likely Cause | Fix |

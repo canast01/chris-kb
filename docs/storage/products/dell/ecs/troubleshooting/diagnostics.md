@@ -262,7 +262,7 @@ issuer=CN=ECS-CA,O=Dell EMC,C=US
     |---|---|
     | `An error occurred (InvalidAccessKeyId) when calling the ListBuckets operation: The Access Key Id you provided does not exist in our records.` | Verify the AWS profile credentials in ~/.aws/credentials are correct and the ECS user has S3 access permissions. |
     | `An error occurred (NoSuchBucket) when calling the HeadBucket operation: The specified bucket does not exist.` | Confirm the bucket name is spelled correctly and exists in the ECS cluster by listing all buckets first. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `--insecure` flag to curl or import the ECS CA certificate into your system trust store to bypass SSL verification. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ### Workflow: S3 Access Denied
 
 1. Confirm the access key and secret key are correct (secret keys cannot be retrieved from ECS — if lost, rotate)

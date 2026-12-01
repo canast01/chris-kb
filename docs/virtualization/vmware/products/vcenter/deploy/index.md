@@ -237,7 +237,7 @@ curl -sk https://<VCSA-IP>:5480 | grep -i "getting started"
     | Error | Fix |
     |---|---|
     | `curl: (7) Failed to connect to 192.168.1.50 port 5480: Connection refused` | Verify the VCSA VM is powered on and has completed its initial boot sequence (may take 5–10 minutes). |
-    | `curl: (60) SSL certificate problem: self signed certificate` | The `-k` flag is already present in the command; if still failing, ensure you're using `https://` and not `http://`. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (6) Could not resolve host name` | Confirm the VCSA IP address is correct and the appliance has obtained network connectivity via DHCP or static configuration. |
 ---
 
@@ -311,7 +311,7 @@ tmpfs           16G  512M  15G   4% /dev/shm
     |---|---|
     | `ssh: connect to host vcenter.example.local port 22: Connection refused` | Verify VCSA is powered on and SSH is enabled via DCUI, or use the IP address directly if DNS is unresolved. |
     | `service-control: command not found` | Ensure you are logged in as root and the VCSA shell environment is properly initialized; try `source /etc/profile` first. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Remove the `-k` flag if you have a valid certificate, or ensure the hostname matches the certificate CN; the `-k` flag bypasses verification for self-signed certs. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
 ---
 
 ## Phase 4 — Active Directory Integration

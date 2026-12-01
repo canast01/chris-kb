@@ -65,7 +65,7 @@ curl -sk -o /dev/null -w "%{http_code}" https://cloudiq.dell.com/
     | Error | Fix |
     |---|---|
     | `curl: (7) Failed to connect to cloudiq.dell.com port 443: Connection timed out` | Verify the array management network has outbound HTTPS access to cloudiq.dell.com; check firewall rules and proxy settings. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in the example), or update the system CA bundle if using an internal proxy. |
+    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
     | `curl: (35) OpenSSL SSL_connect: Connection reset by peer` | Confirm the array's NTP is synchronized and the system clock is within acceptable range of CloudIQ servers. |
 ## See also
 
