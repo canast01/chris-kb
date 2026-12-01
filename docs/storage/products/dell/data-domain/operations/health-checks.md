@@ -131,41 +131,28 @@ Health Checks reference covering Daily Checks, Weekly Health Check, Health Check
 ![Daily Checks](../../../../../assets/storage-dell-data-domain-hc-daily-checks.svg)
 
 ```d2
-direction: right
+direction: down
 
-A: "Daily Health Check" {shape: rectangle}
-B: "alerts show current\nAny active alerts?" {shape: rectangle}
-C: "Critical or\nhardware alert?" {shape: rectangle}
-D: "disk show state\nenclosure show hardware\nOpen Dell support case" {shape: rectangle}
-E: "filesys show space\nPost-comp < 80%?" {shape: rectangle}
-F: "Capacity\n> 80%?" {shape: rectangle}
-G: "filesys clean start\nPlan capacity expansion" {shape: rectangle}
-H: "replication show\nAll contexts Normal?" {shape: rectangle}
-I: "Context in Error\nor high lag?" {shape: rectangle}
-J: "Record the error\nDon't change replication\nContact Dell Support" {shape: rectangle}
-K: "ddboost show clients\nAll backup servers connected?" {shape: rectangle}
-L: "Client\ndisconnected?" {shape: rectangle}
-M: "ddboost status\nReset credentials if needed" {shape: rectangle}
-N: "All checks passed" {shape: rectangle}
+start: "Check alerts, disks, space,\nreplication and backup connections" {shape: rectangle}
+problem: "Are there any errors, or is space low?" {shape: diamond}
+record: "Record the results" {shape: rectangle}
+keep: "Record the problem\nDon't delete anything, change replication\nor start cleaning" {shape: rectangle}
+cause: "Find the cause with the backup team" {shape: rectangle}
+safe: "Is it fully understood, with an approved fix?" {shape: diamond}
+help: "Contact Dell support\nIf space is low, say it's urgent" {shape: rectangle}
+fix: "Follow the approved fix, then check again" {shape: rectangle}
 
-A -> B
-B -> C
-C -> D
-C -> E
-E -> F
-F -> G
-F -> H
-H -> I
-I -> J
-I -> K
-K -> L
-L -> M
-L -> N
-D -> G
-G -> J
-J -> M
-M -> N
+start -> problem
+problem -> record: "No"
+problem -> keep: "Yes or not sure"
+keep -> cause -> safe
+safe -> help: "No or not sure"
+help -> safe: "Check again with their help"
+safe -> fix: "Yes"
+fix -> start
 ```
+
+*This is a general safety rule, not a Dell procedure.*
 
 ## Run This Routine
 
@@ -305,9 +292,9 @@ System Information:
 
 | Metric | Threshold | Action |
 |---|---|---|
-| Post-comp used | > 80% | Plan expansion or cleaning cycle |
-| MTree quota used | > 85% | Increase quota or expire old data |
-| Cleaning last run | > 7 days | Trigger `filesys clean start` |
+| Post-comp used | > 80% | Find out what changed, plan more space and use [the cleaning checks](procedures.md#running-cleaning) |
+| MTree quota used | > 85% | Find out what changed and check free space with the backup team. Don't expire data just to free space |
+| Cleaning last run | > 7 days | Find out why, then use [the cleaning checks](procedures.md#running-cleaning) |
 | Replication lag | > 4 hours | Investigate network or source load |
 
 ## Replication Health

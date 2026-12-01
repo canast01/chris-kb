@@ -60,8 +60,8 @@ filesystem -> resolution
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| `filesys status: needs cleaning` | DDOS 7.x | Filesystem cleaning has not run for >7 days | Run: `filesys clean start` | N/A |
-| Capacity alarm despite recent expired-file cleanup | DDOS 7.x | Expired files not yet cleaned from filesystem | Filesystem cleaning must run to reclaim space; schedule or run manually | N/A |
+| `filesys status: needs cleaning` | DDOS 7.x | Filesystem cleaning has not run for >7 days | Find out why, then use [the cleaning checks](../operations/procedures.md#running-cleaning) | N/A |
+| Capacity alarm despite recent expired-file cleanup | DDOS 7.x | Expired files not yet cleaned from filesystem | Cleaning reclaims this space. Use [the cleaning checks](../operations/procedures.md#running-cleaning) first | N/A |
 | `ALERT: data collection suspended — filesystem full` | DDOS 7.x | Filesystem at 100% — writes suspended | Expire old backups; run cleaning; or expand filesystem capacity | N/A |
 
 ## See also

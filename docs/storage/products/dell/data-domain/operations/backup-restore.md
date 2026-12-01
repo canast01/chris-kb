@@ -26,29 +26,9 @@ Backup & Restore reference covering Overview, DDBoost Restore (Backup Applicatio
 
 ![Overview](../../../../../assets/storage-dell-data-domain-operations-backup-restore-mermaid-svg.svg)
 
-Resume after the restore completes:
+!!! danger "Don't restart cleaning just because a restore has finished"
+    First, have the data owner check the restored data. Use [the cleaning checks](procedures.md#running-cleaning) first. If the file system is read-only, **don't make it writable to clear an error**. Find out why, and contact Dell support. This is a general safety rule, not a Dell procedure.
 
-```bash
-filesys clean start
-```
-
-
-```text title="Expected output"
-Starting filesystem cleanup on Data Domain system...
-Cleanup job ID: dd-cleanup-20240115-094532
-Phase 1: Scanning filesystem metadata... [████████████████░░] 87%
-Phase 2: Identifying stale snapshots... [██████████████████] 100%
-Phase 3: Reclaiming space from deleted files... [██████████████░░░░] 73%
-Estimated space to be reclaimed: 2.3 TB
-Cleanup process initiated. Monitor progress with: filesys clean status
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `filesys clean start: operation already in progress` | Wait for the current cleanup to complete using `filesys clean status` or cancel it with `filesys clean stop` before starting a new one. |
-    | `filesys clean start: insufficient privileges` | Run the command with administrative credentials or ensure your user account has Data Domain system admin role assigned. |
-    | `filesys clean start: filesystem is in read-only mode` | Bring the filesystem online and into read-write mode using `filesys set rw` before initiating cleanup. |
 ---
 
 ## DDBoost Restore (Backup Application)
@@ -507,7 +487,7 @@ FastCopy is not a substitute for replication — it creates a local copy on the 
 - Enable DD Boost DSP: `ddboost option set distributed-segment-processing enabled`
 - Use multiple concurrent restore streams from the backup application
 - Set NFS MTU to 9000 (jumbo frames) on both the DD and the backup server for NFS restores
-- Stop filesystem cleaning during large restore windows: `filesys clean stop`
+- Check whether cleaning is running. If it might be reclaiming data you need, contact Dell support **right away**. Otherwise, ask the backup team before you stop it
 - For very large restores, check that the LACP bond is active and both links are healthy: `net config bond show`
 
 ---
@@ -523,7 +503,7 @@ FastCopy is not a substitute for replication — it creates a local copy on the 
 | 5 | Initiate restore from backup application | |
 | 6 | Monitor DD throughput during restore (`ddboost show stats` or `ddboost show clients`) | |
 | 7 | Confirm all restored files/VMs are accessible at the destination | |
-| 8 | Restart cleaning if it was stopped (`filesys clean start`) | |
+| 8 | If cleaning was stopped, use [the cleaning checks](procedures.md#running-cleaning) before restarting it | |
 | 9 | Document restore completion time and throughput for future SLA planning | |
 
 ---

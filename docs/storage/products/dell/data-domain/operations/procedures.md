@@ -46,42 +46,31 @@ Verify these items before performing any change on the Data Domain — DDOS upgr
 ## Maintenance Window
 
 ```d2
-direction: right
+direction: down
 
-A: "Start Maintenance" {shape: rectangle}
-B: "Confirm window does not\noverlap backup schedule" {shape: rectangle}
-C: "replication show\nNote context states" {shape: rectangle}
-D: "Any context\nin Error?" {shape: rectangle}
-E: "Resolve replication issue\nbefore proceeding" {shape: rectangle}
-F: "Confirm no active backup sessions\nin backup software" {shape: rectangle}
-G: "DDOS upgrade?" {shape: rectangle}
-H: "filesys clean start\nWait for completion" {shape: rectangle}
-I: "Export config backup\nvia System Manager" {shape: rectangle}
-J: "Perform change\nper approved runbook" {shape: rectangle}
-K: "filesys status\nreplication show\nalerts show current" {shape: rectangle}
-L: "All healthy?" {shape: rectangle}
-M: "Investigate and resolve" {shape: rectangle}
-N: "Run test DDBoost backup\nConfirm job success" {shape: rectangle}
-O: "Close Window" {shape: rectangle}
+plan: "Plan the change with the backup team\nUse an approved change window" {shape: rectangle}
+busy: "Are any backups, restores, replication\nor cleaning still running?" {shape: diamond}
+wait: "Don't start the change\nWait, or get help from the backup team" {shape: rectangle}
+ready: "Are there no unexplained errors, and is the\nconfiguration backed up with a way to go back?" {shape: diamond}
+help: "Don't start the change\nContact Dell support" {shape: rectangle}
+change: "Make the approved change" {shape: rectangle}
+healthy: "Are all the checks healthy,\nand did a test backup and restore work?" {shape: diamond}
+stop: "Stop making changes\nContact Dell support" {shape: rectangle}
+done: "Record the results and close the window" {shape: rectangle}
 
-A -> B
-B -> C
-C -> D
-D -> E
-E -> D
-D -> F
-F -> G
-G -> H
-G -> I
-H -> I
-I -> J
-J -> K
-K -> L
-L -> M
-M -> K
-L -> N
-N -> O
+plan -> busy
+busy -> wait: "Yes or not sure"
+wait -> busy: "Check again"
+busy -> ready: "No"
+ready -> help: "No or not sure"
+help -> ready: "Check again with their help"
+ready -> change: "Yes"
+change -> healthy
+healthy -> stop: "No or not sure"
+healthy -> done: "Yes"
 ```
+
+*This is a general safety rule, not a Dell procedure.*
 
 ### Replication State
 
@@ -230,92 +219,44 @@ Cleaning (garbage collection) reclaims disk space after backup data is expired o
 
 ![Running Cleaning](../../../../../assets/data-domain-proc-running-cleaning.svg)
 
+!!! danger "Before you start: cleaning can make recovery impossible"
+    Cleaning reclaims space from deleted or expired data. **Don't start it if anything was deleted by mistake, might need to be recovered, is under a legal hold, or you aren't sure.** Contact the backup team and Dell support right away. Check that no backups, restores or replication are running that it could slow down, and get approval. If cleaning is already running, don't stop it just to start again. If it might be reclaiming data you need, contact Dell support **right away** about stopping it. If space is low, get help quickly: waiting can fill the system. **Don't delete backups or shorten how long they're kept just to free space.** This is a general safety rule, not a Dell procedure.
+
+Check whether cleaning is already running:
+
 ```bash
-# Start an immediate cleaning cycle
-filesys clean start
-
-# Check cleaning status
 filesys clean status
-
-# Stop cleaning in progress
-filesys clean stop
 ```
-
 
 ```text title="Expected output"
-Starting immediate cleaning cycle...
-Cleaning cycle initiated. Cycle ID: CC-2024-01-15-0847
-Estimated duration: 2 hours 15 minutes
-
-Cleaning Status Report
-======================
-Cycle ID: CC-2024-01-15-0847
-Status: In Progress
-Start Time: 2024-01-15 08:47:23 UTC
-Elapsed Time: 12 minutes 34 seconds
-Progress: 23%
-Filesystems being cleaned: /data/vol1, /data/vol2, /data/vol3
-Estimated completion: 2024-01-15 11:02:57 UTC
-
-Stopping cleaning cycle CC-2024-01-15-0847...
-Cleaning cycle stopped successfully.
-Final progress: 23% complete
-Data integrity check: PASSED
+Output varies by DDOS version.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `filesys clean start: ERROR - Another cleaning cycle is already in progress (Cycle ID: CC-2024-01-15-0701)` | Wait for the current cycle to complete or use `filesys clean stop` to terminate it first. |
-    | `filesys clean status: ERROR - No active cleaning cycle found` | Start a cleaning cycle with `filesys clean start` before checking status. |
-    | `filesys clean stop: ERROR - Insufficient privileges to stop cleaning cycle` | Run the command with appropriate administrative credentials or use the Data Domain management console. |
+Start cleaning only after every check above is done and approved:
+
+```bash
+filesys clean start
+```
+
+```text title="Expected output"
+Output varies by DDOS version.
+```
+
 ### Automatic Cleaning Schedule
 
 ![Automatic Cleaning Schedule](../../../../../assets/data-domain-proc-automatic-cleaning-schedule.svg)
 
 ```bash
-# View scheduled cleaning windows
 filesys clean schedule show
-
-# Set a cleaning schedule (run Tuesdays at 02:00)
-filesys clean schedule set day tue start-time 02:00
-
-# Enable automatic cleaning
-filesys clean schedule enable
-
-# Disable automatic cleaning (manual-only mode)
-filesys clean schedule disable
 ```
-
 
 ```text title="Expected output"
-Cleaning Schedule Configuration
-================================
-Current Schedule Status: ENABLED
-Day of Week: Tuesday
-Start Time: 02:00 (UTC)
-Duration: 4 hours
-Last Run: 2024-01-16 02:00:15
-Next Run: 2024-01-23 02:00:00
-Cleaning Mode: Automatic
-
-Schedule updated successfully.
-Day set to: Tuesday
-Start time set to: 02:00
-
-Automatic cleaning enabled.
-Next scheduled run: Tuesday 02:00 UTC
-
-Automatic cleaning disabled.
-System is now in manual cleaning mode only.
+Output varies by DDOS version.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `filesys clean schedule: command not found` | Verify you are logged into the Data Domain CLI (use `ssh admin@<dd-ip>`) and not a standard Linux shell. |
-    | `Error: Schedule day must be 3-letter abbreviation (mon, tue, wed, etc.)` | Use lowercase three-letter day abbreviations (e.g., `tue` instead of `Tuesday` or `TUE`). |
-    | `Error: Start time must be in HH:MM format (00:00-23:59)` | Correct the time format to 24-hour notation, e.g., `02:00` instead of `2:00 AM`. |
+!!! danger "Schedule change commands removed"
+    They were in one block that ended by turning automatic cleaning **off**, so the system could eventually fill up. If data might need to be recovered, contact Dell support **before the next scheduled run**. Otherwise, agree on any change with the backup team. Record the current schedule first, and use Dell's guide for your version. This is a general safety rule, not a Dell procedure.
+
 ### Monitoring Cleaning Progress
 
 ![Monitoring Cleaning Progress](../../../../../assets/data-domain-proc-monitoring-cleaning-progress.svg)
@@ -518,54 +459,8 @@ Test access from a Windows client by mapping a drive to `\\<dd-hostname>\<share-
 
 ## Run Filesystem Cleaner
 
-Run during a low-activity backup window to reclaim space without impacting throughput.
+**Don't start cleaning from this section.** Use [the cleaning checks](#running-cleaning) first.
 
-```bash
-# Start an immediate cleaning cycle
-filesys clean start
-
-# Monitor progress in real time
-filesys clean watch
-
-# Check cleaning status at any time
-filesys clean status
-```
-
-
-```text title="Expected output"
-Starting immediate cleaning cycle...
-Cleaning cycle initiated successfully. Cycle ID: CC-2024-01-15-0847
-Cleaning started at: 2024-01-15 08:47:23 UTC
-
-Cleaning in progress...
-Phase: Metadata scan
-Progress: 45%
-Estimated time remaining: 12 minutes
-Data processed: 2.3 TB
-Garbage collected: 156 GB
-
-Phase: Block consolidation
-Progress: 78%
-Estimated time remaining: 4 minutes
-Data processed: 5.1 TB
-Garbage collected: 412 GB
-
-Cleaning cycle status:
-Status: RUNNING
-Cycle ID: CC-2024-01-15-0847
-Start time: 2024-01-15 08:47:23 UTC
-Current phase: Block consolidation
-Progress: 78%
-Estimated completion: 2024-01-15 09:01:15 UTC
-Data freed so far: 412 GB
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `filesys clean: command not found` | Verify you are logged into the Data Domain CLI (via SSH or console) and have appropriate administrative privileges. |
-    | `Error: A cleaning cycle is already in progress. Cycle ID: CC-2024-01-15-0801` | Wait for the current cycle to complete or use `filesys clean abort` to stop it before starting a new one. |
-    | `Error: Insufficient free space to start cleaning cycle` | Ensure at least 5% of total capacity is available before initiating a new cleaning cycle. |
 Cleaning reclaims space from expired or deleted backup data. Run `filesys show space` before and after to confirm space was recovered. See also the [Filesystem Cleaning](#filesystem-cleaning) section for scheduling and troubleshooting.
 
 ## Change Replication Throttle

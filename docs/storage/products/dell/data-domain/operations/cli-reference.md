@@ -208,6 +208,10 @@ Client ID: 0x4a2c91f3
     | `DDBoost Service Status: Service is not running` | Start the DDBoost service with `sudo systemctl start ddboost` or equivalent Data Domain management command. |
     | `ddboost: command not found` | Ensure you are logged into the Data Domain system directly (via SSH or console) and that DDBoost CLI tools are in your PATH; check `/opt/ddboost/bin/` exists. |
     | `Connection refused on port 19500` | Verify the DDBoost service is running and listening with `netstat -tlnp | grep 19500` and check firewall rules allow access to port 19500. |
+
+!!! danger "Delete command removed: it could destroy backups"
+    It was in the same block that creates a storage unit, and used the same placeholder name. **Don't rely on a confirmation prompt.** Check the exact name with a second person, what uses it, how long its backups must be kept, and any legal hold. Protect the backups and test a restore. Get approval from the backup and data owners, then contact Dell support. If one was deleted by mistake, contact Dell support **right away** and ask whether cleaning should be stopped. This is a general safety rule, not a Dell procedure.
+
 ```bash
 # List all storage units
 ddboost storage-unit list
@@ -218,9 +222,6 @@ ddboost storage-unit create <storage_unit_name>
 
 # Create with MTree path
 ddboost storage-unit create <name> --user <ddboost_user>
-
-# Delete a storage unit
-ddboost storage-unit delete <storage_unit_name>
 
 # Storage unit usage and quota
 ddboost storage-unit show <name> --verbose
@@ -252,11 +253,6 @@ UUID: 550e8400-e29b-41d4-a716-446655440000
 # ddboost storage-unit create backup-dev-02 --user ddboost_svc
 Storage unit 'backup-dev-02' created successfully with user 'ddboost_svc'
 UUID: 6ba7b810-9dad-11d1-80b4-00c04fd430c8
-
-# ddboost storage-unit delete backup-test-01
-Warning: This will permanently delete storage unit 'backup-test-01' and all associated data.
-Confirm deletion (yes/no): yes
-Storage unit 'backup-test-01' deleted successfully
 
 # ddboost storage-unit show backup-prod-02 --verbose
 Storage Unit: backup-prod-02
@@ -1112,69 +1108,20 @@ Space Usage Breakdown:
     | `filesys: command not found` | Verify you are logged into the Data Domain CLI (SSH to the management IP) and not a standard Linux shell. |
     | `Permission denied` | Ensure your user account has administrative privileges; use `user show` to verify your role is "admin". |
     | `Filesystem is disabled` | Enable the filesystem with `filesys enable` before querying compression and space statistics. |
+
+!!! danger "Commands to turn the file system on and off removed"
+    They were in one block, so pasting it would end by turning the file system off, which stops all reads and writes. **Don't stop jobs so you can turn it off.** If it's off unexpectedly, find out why before you turn it on. Get help from the backup team and Dell support. This is a general safety rule, not a Dell procedure.
+
 ```bash
-# Enable the filesystem (required before accepting backup data)
-filesys enable
-
-# Disable the filesystem (maintenance only — stops all I/O)
-filesys disable
-```
-
-```text title="Expected output"
-filesys enable
-Filesystem enabled successfully.
-Status: ONLINE
-Capacity: 45.2 TB
-Available: 12.8 TB
-
-filesys disable
-WARNING: Disabling filesystem will terminate all active connections.
-Filesystem disabled successfully.
-Status: OFFLINE
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `filesys: command not found` | Ensure you are logged into the Data Domain CLI (via SSH or console) and have administrative privileges; this command is not available in standard bash shells. |
-    | `Error: Filesystem is already enabled` | Check current filesystem status with `filesys status` before attempting to enable; skip the enable command if status shows ONLINE. |
-    | `Error: Active backup jobs detected. Cannot disable filesystem.` | Wait for all running backup jobs to complete or force-abort them with `job abort -all` before disabling the filesystem. |
-```bash
-# Start a cleaning cycle
-filesys clean start
-
-# Show cleaning status
 filesys clean status
-
-# Stop an in-progress clean
-filesys clean stop
 ```
 
 ```text title="Expected output"
-Starting cleaning cycle on /data1...
-Cleaning cycle initiated. Cycle ID: CLEAN-20240115-0847
-Estimated duration: 2 hours 15 minutes
-
-Cleaning Status Report
-======================
-Cycle ID: CLEAN-20240115-0847
-Status: IN_PROGRESS
-Progress: 42%
-Filesystems being cleaned: /data1, /data2
-Estimated time remaining: 1 hour 18 minutes
-Last updated: 2024-01-15 08:52:33 UTC
-
-Stopping cleaning cycle CLEAN-20240115-0847...
-Cleaning cycle stopped successfully.
-Final statistics: 847 GB reclaimed, 12,453 files processed
+Output varies by DDOS version.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `filesys clean start: Error - cleaning cycle already in progress (Cycle ID: CLEAN-20240115-0847)` | Wait for the current cycle to complete or run `filesys clean stop` first. |
-    | `filesys clean status: Error - no active cleaning cycle found` | Start a cleaning cycle with `filesys clean start` before checking status. |
-    | `filesys clean stop: Error - insufficient privileges to stop cleaning cycle` | Run the command with appropriate administrative credentials or use `sudo`. |
+**Don't start or stop cleaning from this page.** Use [the cleaning checks](procedures.md#running-cleaning) first.
+
 ```bash
 # Overall capacity summary
 filesys show space
@@ -1220,46 +1167,10 @@ Total: 50.0TB
     |---|---|
     | `filesys: command not found` | Verify you are logged into the Data Domain CLI (SSH to the management IP) and not a standard Linux shell. |
     | `permission denied` | Ensure your user account has admin or operator privileges; request elevated access from your Data Domain administrator. |
-```bash
-# Expire old backup data (via backup application policy — not DD CLI)
-# Data Domain only deletes data when the backup app marks it expired
 
-# After deletions, run cleaning to reclaim space
-filesys clean start
+!!! danger "Cleaning steps removed: check what was deleted first"
+    Don't start cleaning just because backups were deleted or expired. Use [the cleaning checks](procedures.md#running-cleaning) first. Don't delete backups or shorten how long they're kept just to free space. This is a general safety rule, not a Dell procedure.
 
-# Monitor reclaim progress
-filesys clean status
-filesys show space   # compare before/after
-```
-
-```text title="Expected output"
-Data Domain OS v7.15.1.20 (dd-backup-01)
-Cleaning started at 2024-01-15 14:32:18 UTC
-Cleaning job ID: clean-20240115-143218
-
-filesys clean status
-Status: In Progress
-Start time: 2024-01-15 14:32:18
-Elapsed time: 2m 34s
-Estimated completion: 12m 45s
-Blocks processed: 1,247,856 / 3,892,104 (32%)
-Space reclaimed so far: 847.3 GB
-
-filesys show space
-Filesystem: /data
-Total capacity: 50.0 TB
-Used space: 32.4 TB
-Available space: 17.6 TB
-Compression ratio: 2.8:1
-Deduplication savings: 18.2 TB
-Last cleaning: 2024-01-15 14:32:18
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `filesys clean start: Operation already in progress` | Wait for the current cleaning job to complete using `filesys clean status` before starting a new one. |
-    | `filesys show space: Permission denied` | Ensure your user account has administrative privileges or use `sudo` if available on your Data Domain system. |
 ```bash
 # Check filesystem integrity
 filesys check

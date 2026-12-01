@@ -41,7 +41,7 @@ A: Create MTree: `mtree create /data/col1/newapp`. Set quota if needed: `mtree m
 ## Troubleshooting
 
 **Q: Data Domain shows 'ALERT: file system usage > 80%'. What does it mean?**
-A: Usable space after deduplication is above 80%. Dedup ratio may be declining (more unique data arriving). Review backup retention policies. Clean up expired data: `filesys clean start`. Consider capacity expansion or tiering to DD Cloud Tier.
+A: Usable space after deduplication is above 80%. Dedup ratio may be declining (more unique data arriving). Find out what changed with the backup team. Don't delete backups or shorten how long they're kept just to free space. Use [the cleaning checks](procedures.md#running-cleaning) before you start cleaning. Consider capacity expansion or tiering to DD Cloud Tier.
 
 **Q: Backup throughput to Data Domain is lower than expected — where do I start?**
 A: Check `performance show` for per-interface throughput. Verify DDBoost is enabled (provides 50%+ throughput improvement over NFS). Check network bandwidth. Review `disk show performance` for backend disk I/O.
