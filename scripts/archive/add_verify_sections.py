@@ -124,7 +124,7 @@ ss -tlnp | grep <port>            # service listening on expected port
 ## Verify
 
 - **Job status:** confirm backup job completed with status Success (not Warning)
-- **Recovery test:** restore a single file or VM from the new backup to confirm restorability
+- **Recovery test:** test a restore on a separate, isolated system that can't reach live systems. Never restore over the original as a test. This is a general safety rule
 - **Retention:** verify old recovery points are expiring per the configured retention policy
 """
         # Generic ops

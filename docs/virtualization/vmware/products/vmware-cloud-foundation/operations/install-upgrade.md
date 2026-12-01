@@ -9,12 +9,10 @@ tags:
 *Applies to: VMware vSphere 7.x / 8.x*
 ![VMware Cloud Foundation — Install & Upgrade](../../../../../assets/virtualization-vmware-vmware-cloud-foundation-operations-ins.svg)
 
-```bash
-
 ## Before you begin
 
 - **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
+- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
 - **Dependencies:** no active upgrades or migrations on the same infrastructure
 - **Logging:** capture command output — paste into the change record on completion
 
@@ -23,7 +21,8 @@ tags:
 !!! warning "Host enters maintenance mode"
     ESXi remediation puts hosts into maintenance mode, triggering DRS evacuation. Confirm DRS is Fully Automated and HA admission control is satisfied before starting.
 
-## Run pre-check for a workload domain upgrade
+```bash
+# Run pre-check for a workload domain upgrade
 curl -sk -X POST -u admin:<password> \
   https://localhost/v1/upgrades \
   -H "Content-Type: application/json" \

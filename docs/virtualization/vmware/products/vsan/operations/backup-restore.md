@@ -93,7 +93,7 @@ Zerto provides continuous data protection (CDP) for vSAN-backed VMs. It replicat
 ## Before you begin
 
 - **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
+- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
 - **Dependencies:** no active upgrades or migrations on the same infrastructure
 - **Logging:** capture command output — paste into the change record on completion
 
@@ -206,62 +206,9 @@ If vCenter is lost (and therefore vSAN health monitoring is lost), existing VMs 
 
 If a disk group has been lost due to cache SSD failure:
 
-```bash
-# 1. Verify which disk group is affected
-esxcli vsan storage list | grep -E "naa\.|Is SSD|Disk Group UUID|Is Capacity Tier"
+!!! danger "Rebuild commands removed: one targeted the wrong disk"
+    The step to remove the failed disk group used the **replacement** SSD. Removing the wrong disk group can cause data loss. **Don't use saved copies.** Don't remove any disks. Protect the current data, then contact Broadcom support and use the guide for your exact version. vSAN OSA and ESA use different steps. Have a second person check the host and each disk ID. This is a general safety rule, not a vendor procedure.
 
-# 2. Check object health — expect degraded components
-esxcli vsan debug object list | grep -v healthy
-
-!!! warning "Run only after hardware is replaced and visible to ESXi"
-    Do not remove the failed disk group until the replacement hardware is physically installed and confirmed visible to the ESXi host. Removing before the new hardware is ready leaves the host with no disk group, which may trigger vSAN object degradation if FTT is already reduced.
-
-# 3. Remove the failed disk group (after hardware replacement)
-esxcli vsan storage remove -s <new_ssd_naa>
-
-# 4. Rebuild the disk group with new hardware
-esxcli vsan storage add -s <new_ssd_naa> -d <capacity_naa1> -d <capacity_naa2>
-
-# 5. Monitor resync
-esxcli vsan debug resync summary get
-```
-
-
-```text title="Expected output"
-naa.5001405a1b2c3d4e
-Is SSD: true
-Disk Group UUID: 52d4a8f1-7c9e-4b2a-9f3d-1a5c8e2b4d6f
-Is Capacity Tier: false
-
-naa.5001405a1b2c3d4f
-Is SSD: false
-Disk Group UUID: 52d4a8f1-7c9e-4b2a-9f3d-1a5c8e2b4d6f
-Is Capacity Tier: true
-
-Object: vsan:52d4a8f1-7c9e-4b2a-9f3d-1a5c8e2b4d6f:0x1a2b3c4d
-Health: degraded
-Components: 2/3 present
-
-Object: vsan:52d4a8f1-7c9e-4b2a-9f3d-1a5c8e2b4d6f:0x5e6f7a8b
-Health: degraded
-Components: 1/2 present
-
-Disk group removal successful for naa.5001405a1b2c3d4e
-
-Disk group creation successful
-Disk Group UUID: 52d4a8f1-7c9e-4b2a-9f3d-1a5c8e2b4d6f
-
-Resync Status: In Progress
-Objects pending resync: 47
-Estimated time remaining: 2h 34m
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: The disk group cannot be removed while objects are still present` | Wait for all vSAN objects to migrate off the disk group or reduce FTT before removal. |
-    | `Error: Device naa.5001405a1b2c3d4e not found` | Verify the replacement disk is physically installed, rescanned with `esxcli storage core adapter rescan -A vmhba0`, and visible in `esxcli storage core device list`. |
-    | `Error: Insufficient capacity to add disk group with specified disks` | Ensure at least one SSD and one capacity disk are specified, and that the disks are not already claimed by another disk group. |
 ---
 
 ## Backup Validation and Testing

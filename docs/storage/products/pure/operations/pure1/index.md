@@ -19,7 +19,7 @@ Pure1 is Pure Storage's cloud-based management and monitoring platform. It provi
 ## Before you begin
 
 - **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
+- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
 - **Dependencies:** no active upgrades or migrations on the same infrastructure
 - **Logging:** capture command output — paste into the change record on completion
 

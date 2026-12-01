@@ -1731,6 +1731,20 @@ for _p in all_md():
         if _CODE_BOX.search(_m.group(1)):
             warn(issues, f'{_rel}: d2 diagram box shows only its code -> the label was lost; remove or fix the diagram')
 
+# Found 2026-11-30: 7 pages had a warning inside a code block, so it showed as code
+# beside the risky command. Any !!! or ??? box marker inside a fence is flagged.
+for _p in all_md():
+    _fence = None
+    for _n, _line in enumerate(open(_p, encoding='utf-8'), 1):
+        _m = re.match(r'^\s*(`{3,}|~{3,})(.*)$', _line)
+        if _m:
+            if _fence is None:
+                _fence = _m.group(1)
+            elif _m.group(1)[0] == _fence[0] and len(_m.group(1)) >= len(_fence) and not _m.group(2).strip():
+                _fence = None
+        elif _fence and re.match(r'^\s*(?:!!!|\?\?\?\+?) (?:danger|warning|caution|tip|note|info|success|failure|example|abstract)\b', _line):
+            warn(issues, f'{os.path.relpath(_p, DOCS)}:{_n}: warning box is inside a code block -> move it out of the block')
+
 
 # ── Check 72: stale public TLS certificate lifetime ──────────────────────────
 # Found 2026-11-25: pages stated the 397/398-day public TLS maximum as current.

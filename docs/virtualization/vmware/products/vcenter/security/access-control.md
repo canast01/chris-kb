@@ -168,14 +168,12 @@ New-VIPermission `
     -Role (Get-VIRole "Virtual Machine User") `
     -Propagate:$true
 
-# Remove a permission
-Get-VIPermission -Entity (Get-Datacenter "DC-LON") |
-    Where-Object { $_.Principal -eq "CORP\jsmith" } |
-!!! warning "Removes permission immediately — verify scope before running"
-    This command takes effect immediately with no undo. Run `Get-VIPermission -Entity <entity>` first to confirm the exact permission being removed, and export permissions to CSV as a backup before making bulk changes.
+```
 
-    Remove-VIPermission -Confirm:$false
+!!! danger "Permission removal command removed"
+    Removing a permission can lock people or services out straight away. First export the current permissions and check who uses this one. Make sure another administrator account can sign in, get approval, and have a tested way to put the permission back. This is a general safety rule, not a vendor procedure.
 
+```powershell
 # Create a custom role with specific privileges
 $privs = Get-VIPrivilege -Id "VirtualMachine.Interact.PowerOn",
     "VirtualMachine.Interact.PowerOff",

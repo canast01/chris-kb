@@ -91,7 +91,7 @@ verify -> validate
 ## Before you begin
 
 - **Access:** Provider credentials configured (env vars or credential files; `terraform login` only stores an HCP Terraform / Terraform Enterprise API token)
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
+- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
 - **Dependencies:** no active upgrades or migrations on the same infrastructure
 - **Logging:** capture command output — paste into the change record on completion
 

@@ -211,34 +211,10 @@ If the KMS becomes unreachable:
 
 ### Secure Drive Erase on Disk Removal
 
-With vSAN D@RE enabled, removing a disk from the cluster does not require physical drive shredding. Destroying the DEK cryptographically erases all data on the disk — a process called crypto-erase.
+!!! danger "Erase steps removed: don't rely on them for disk disposal"
+    This page said that removing a disk group destroyed its key and met NIST 800-88. Its sample output had no source and **doesn't prove that any data was erased**. If disks were retired using these steps, tell your security team. Keep any you still have secure until they confirm what to do.
 
-```bash
-!!! danger "Cryptographically destroys all data on disk group — irreversible"
-    This command destroys the Data Encryption Key (DEK) and cryptographically erases all data on the disk group. The data **cannot be recovered** after the DEK is destroyed. Ensure all required snapshots, backups, or replicas exist before running. This satisfies NIST 800-88 crypto-erase.
-
-# Remove a disk group (DEK is destroyed, data is cryptographically erased)
-esxcli vsan storage remove -s <cache_ssd_naa>
-```
-
-
-```text title="Expected output"
-Removing disk group naa.5001b46d8c4a2f1e from vSAN cluster...
-Waiting for rebalance to complete...
-[============================] 100%
-Disk group removed successfully.
-Data Encryption Key (DEK) destroyed.
-All data on disk group cryptographically erased.
-Operation completed in 47 seconds.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Disk group naa.5001b46d8c4a2f1e is not found` | Verify the correct NAA identifier using `esxcli vsan storage list` before running the remove command. |
-    | `Error: Cannot remove disk group while rebalance is in progress` | Wait for any ongoing vSAN rebalance operations to complete using `esxcli vsan cluster get` before attempting removal. |
-    | `Error: Permission denied` | Run the command with root privileges or ensure your vSphere user account has the vSAN administrator role assigned. |
-After DEK destruction, even if the physical drive is accessed directly, the encrypted data cannot be recovered without the DEK. This satisfies NIST 800-88 crypto-erase for drive decommission.
+    Removing a disk group can also cause data loss. Before removing one, protect the data and contact Broadcom support. For disposal, use your security team's approved process and get proof for each disk. This is a general safety rule, not a vendor procedure.
 
 ### Audit and Compliance
 

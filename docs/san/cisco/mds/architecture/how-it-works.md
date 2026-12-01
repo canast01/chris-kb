@@ -127,7 +127,7 @@ Director-class MDS switches (9710, 9718) and high-end fixed switches provide mul
 | Port channelling (ISL) | Multiple physical FC links bundled into one logical ISL; LACP-like frame hashing | Link failure transparent to fabric; no FSPF re-convergence required |
 | FSPF path selection | Link-state routing; each switch floods Link State Records (LSRs) across the fabric | Automatic traffic re-route around a failed ISL within seconds |
 | Graceful link failover | Before a link goes down (planned), traffic is drained to alternate paths | Zero traffic loss during planned maintenance |
-| In-Service Software Upgrade (ISSU) | NX-OS upgrade without supervisor restart; data plane continues forwarding | Upgrade fabric switches during business hours |
+| In-Service Software Upgrade (ISSU) | An NX-OS upgrade method meant to limit disruption | Not every upgrade is non-disruptive. Check Cisco's guide for your exact switch and versions, and use an approved change window |
 | BB credit recovery | Detects and recovers from BB credit stall (credit loss due to link event) without link reset | Prevents fabric-wide credit-starvation from a single link event |
 
 ---

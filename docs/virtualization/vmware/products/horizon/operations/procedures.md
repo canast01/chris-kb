@@ -28,7 +28,7 @@ Get-HVMachine -PoolName "pool-ic-win11" | Group-Object State | Select-Object Nam
 ## Before you begin
 
 - **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
+- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
 - **Dependencies:** no active upgrades or migrations on the same infrastructure
 - **Logging:** capture command output — paste into the change record on completion
 
@@ -391,21 +391,13 @@ Connect-VIServer -Server vcenter.corp.local
 Get-VM | Where-Object { $_.Name -match "ic-win11-00" -and $_.PowerState -ne "PoweredOn" } |
   Select-Object Name, PowerState, Notes
 
-# 3. Attempt force-delete from Horizon (removes from pool and deletes VM in vCenter)
-Get-HVMachine -MachineName "ic-win11-0055" | Remove-HVMachine -DeleteFromDisk $true
+```
 
-# 4. If Remove-HVMachine fails (LDAP lock or API timeout):
-#    Horizon Console → Catalog → Desktop Pools → [pool] → Machines
-#    Select stuck machine → More Commands → Delete → check "Delete from disk"
+!!! danger "Delete commands removed: they permanently deleted desktops"
+    One deleted the VM and its disks without asking for confirmation, and could hit the wrong desktop. First check whether the desktop holds any user data, and protect it. Then check the exact name with a second person, and get help from the Horizon team or Omnissa support. This is a general safety rule, not a vendor procedure.
 
-!!! warning "Permanently deletes VM from disk — no recovery"
-    `Remove-VM -DeletePermanently` deletes the VM and all VMDKs from the datastore with no recycle bin. Only run this after confirming the Horizon delete failed and the VM is a known orphan. Verify the VM name matches the stuck machine before executing.
-
-# 5. Orphan cleanup in vCenter (if VM remains after Horizon delete)
-Get-VM "ic-win11-0055" | Remove-VM -DeletePermanently -Confirm:$false
-
-# 6. Allow Horizon to re-provision — provisioning restarts automatically to meet SpareCount
-#    Monitor until the replacement VM reaches Available state:
+```powershell
+# 3. Check the state of the desktops in the pool:
 Get-HVMachine -PoolName "pool-ic-win11" | Group-Object State | Select-Object Name, Count
 ```
 

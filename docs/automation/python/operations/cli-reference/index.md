@@ -15,7 +15,7 @@ CLI Reference reference covering Python Script Execution Pipeline, Package Manag
 ## Before you begin
 
 - **Access:** a supported Python release (3.11+ as of 2026-11-26) installed on the control host; `pip` or `pipx` available
-- **Timing:** safe to run at any time — all commands below are read-only unless noted
+- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
 - **Dependencies:** virtual environment activated (`source venv/bin/activate`) before running scripts
 
 ---

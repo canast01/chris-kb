@@ -25,7 +25,7 @@ Service restart order for manual recovery:
 ## Before you begin
 
 - **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
+- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
 - **Dependencies:** no active upgrades or migrations on the same infrastructure
 - **Logging:** capture command output — paste into the change record on completion
 
@@ -424,13 +424,10 @@ New-VIPermission -Entity $folder -Principal $principal -Role "VM-Operator" -Prop
 # List permissions on an object
 Get-VIPermission -Entity (Get-Folder "Production-VMs")
 
-!!! warning "Permission removal is immediate — export before deleting"
-    This command removes the permission immediately. Verify the principal and scope before running. Export current permissions first so you can restore if needed: `Get-VIPermission -Entity <entity> | Export-Csv perms-backup.csv`.
-
-# Remove a permission
-Get-VIPermission -Entity (Get-Folder "Production-VMs") -Principal "DOMAIN\vm-operators" |
-    Remove-VIPermission -Confirm:$false
 ```
+
+!!! danger "Permission removal command removed"
+    Removing a permission can lock people or services out straight away. First export the current permissions and check who uses this one. Make sure another administrator account can sign in, get approval, and have a tested way to put the permission back. This is a general safety rule, not a vendor procedure.
 
 **Best practices:**
 - Assign permissions at the lowest scope that satisfies the use case (folder/cluster, not root)

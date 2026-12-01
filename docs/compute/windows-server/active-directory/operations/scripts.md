@@ -16,7 +16,7 @@ PowerShell automation tools for routine Active Directory health checks, auditing
 ## Before you begin
 
 - **Access:** Read access to the domain for audit and reporting scripts; Domain Admin for GPO replication and account provisioning scripts
-- **Timing:** safe to run any time; avoid peak business hours for domain-wide LDAP queries to reduce DC load
+- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule. Domain-wide LDAP queries also add load to domain controllers
 - **Dependencies:** ActiveDirectory PowerShell module (`RSAT-AD-PowerShell` feature or domain-joined Windows Server); service account with least-privilege AD rights stored in a secrets vault
 - **Logging:** all scripts write timestamped output; redirect to a central log share (`\\server\logs\ad-scripts\`) for audit trail
 

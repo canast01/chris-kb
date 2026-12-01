@@ -183,17 +183,8 @@ Address:	192.168.1.53#53
 
 ### Virtual Machine
 
-```powershell
-!!! danger "Permanently deletes VM and all disk files — no recovery"
-    `Remove-VM -DeletePermanently` deletes the VM configuration and all VMDKs from the datastore immediately. Ensure the decommission checklist is complete: data backed up, application decommissioned, CMDB updated, and approval obtained in ServiceNow before running.
-
-# VMware — power off and delete
-Stop-VM -VM "<hostname>" -Confirm:$false
-Remove-VM -VM "<hostname>" -DeletePermanently -Confirm:$false
-
-# Verify datastore space reclaimed
-Get-Datastore -Name "Datastore-01" | Select-Object Name, FreeSpaceGB
-```
+!!! danger "Delete commands removed: deleting a VM can't be undone"
+    They deleted the VM and its disks without asking for confirmation. Before anyone deletes a VM, check its exact name and ID with a second person. Make sure the backup has been test-restored, nothing else uses its disks, no legal hold applies, and the data owner has approved it in writing. This is a general safety rule, not a vendor procedure.
 
 ### Physical Server
 
@@ -210,43 +201,9 @@ shutdown -h now
 
 ### Cloud Instance
 
-```bash
-# AWS
-aws ec2 terminate-instances --instance-ids i-1234567890abcdef0
-aws ec2 release-address --allocation-id eipalloc-12345678
+!!! danger "Delete commands removed: they could delete live systems and data"
+    Some skipped the confirmation, and deleting a cloud instance can delete its disks too. Before anyone deletes one, check its exact ID, account and region or zone with a second person. Make sure its data is backed up and test-restored, no legal hold applies, and the data owner has approved it in writing. This is a general safety rule, not a vendor procedure.
 
-# Azure
-az vm delete --resource-group prod-rg --name <hostname> --yes
-az disk delete --resource-group prod-rg --name <hostname>-osDisk --yes
-
-# GCP
-gcloud compute instances delete <hostname> --zone=europe-west1-b
-```
-
-
-```text title="Expected output"
-# AWS
-An error occurred (InvalidInstanceID.NotFound) when calling the TerminateInstances operation: The instance ID 'i-1234567890abcdef0' does not exist
-(no output — command completes silently)
-
-# Azure
-Command group 'vm delete' is deprecated and will be removed in a future release. Use 'az vm delete' from 'azure-cli-core' instead.
-Are you sure you want to perform this operation? (y/N): y
-- Running ..
-Finished operation: vm delete
-(no output — command completes silently)
-
-# GCP
-ERROR: (gcloud.compute.instances.delete) Could not fetch resource:
- - The resource 'projects/my-project/zones/europe-west1-b/instances/<hostname>' was not found
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (InvalidInstanceID.NotFound) when calling the TerminateInstances operation: The instance ID 'i-1234567890abcdef0' does not exist` | Verify the instance ID is correct and still running with `aws ec2 describe-instances --filters "Name=instance-state-name,Values=running"`. |
-    | `ERROR: (gcloud.compute.instances.delete) Could not fetch resource: The resource 'projects/my-project/zones/europe-west1-b/instances/<hostname>' was not found` | Confirm the hostname and zone match the actual instance with `gcloud compute instances list --zones=europe-west1-b`. |
-    | `ResourceNotFoundError: The Resource 'Microsoft.Compute/disks/<hostname>-osDisk' under resource group 'prod-rg' was not found` | Ensure the disk name and resource group are correct by listing disks with `az disk list --resource-group prod-rg`. |
 ## 8. CMDB and Ansible Cleanup
 
 ```bash

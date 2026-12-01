@@ -32,7 +32,7 @@ verify -> generate_report
 ## Before you begin
 
 - **Access:** Backup admin role on backup server; target system credentials
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
+- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
 - **Dependencies:** no active upgrades or migrations on the same infrastructure
 - **Logging:** capture command output — paste into the change record on completion
 
@@ -90,7 +90,7 @@ Daily CommVault operations begin in the Job Controller (Command Center or Java G
 ## Verify
 
 - **Job status:** confirm backup job completed with status Success (not Warning)
-- **Recovery test:** restore a single file or VM from the new backup to confirm restorability
+- **Recovery test:** test a restore on a separate, isolated system that can't reach live systems. Never restore over the original as a test. This is a general safety rule
 - **Retention:** verify old recovery points are expiring per the configured retention policy
 
 ---

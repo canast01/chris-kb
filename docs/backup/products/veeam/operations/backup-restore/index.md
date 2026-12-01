@@ -14,47 +14,13 @@ Veeam Backup & Replication provides comprehensive recovery options ranging from 
 
 ---
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-participant "Source\n(Veeam)" as SRC
-participant "Backup Engine" as ENG
-participant "Target / Vault" as TGT
-
-SRC -> ENG: Restore Type Decision Tree
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: Full VM Restore
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: File-Level Recovery
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: Application-Item Recovery
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: Veeam DataLabs  Restore Testing
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: Restore Validation Checklist
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-
-@enduml
-```
+!!! warning "Diagram removed: don't use old copies"
+    It showed every restore writing to the backup storage, which is wrong.
 
 ## Before you begin
 
 - **Access:** Backup admin role on backup server; target system credentials
-- **Timing:** safe to run during business hours unless a step is marked ⚠ (causes interruption)
+- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
 - **Dependencies:** no active upgrades or migrations on the same infrastructure
 - **Logging:** capture command output — paste into the change record on completion
 
@@ -82,6 +48,9 @@ Full VM Restore copies the backup to a production datastore. Use for planned rec
 
 Restore individual files from any Windows or Linux guest backup without mounting the full VM.
 
+!!! danger "Don't overwrite live files"
+    Don't choose **Overwrite** or the original location unless the current files are protected and their owner has approved it. If you can, restore to a separate folder and have the owner check the files there. This is a general safety rule, not a vendor procedure.
+
 ```text
 Veeam Console → Home → Restore → Guest Files → Windows / Linux →
   select backup → select restore point → browse guest file system →
@@ -103,6 +72,9 @@ $session = Start-VBRWindowsFileRestore -RestorePoint $rp
 
 ### Exchange Mailbox Recovery
 
+!!! danger "Protect the current mailbox first"
+    Don't restore to the original mailbox without its owner's approval. If you can, restore the items somewhere separate and check them first. This is a general safety rule, not a vendor procedure.
+
 ```text
 Veeam Console → Home → Restore → Microsoft Exchange Items →
   select Exchange server backup → browse mailbox → select items →
@@ -110,6 +82,8 @@ Veeam Console → Home → Restore → Microsoft Exchange Items →
 ```
 
 ### SQL Database Recovery
+
+**Read the warning below before you use this menu.** Restoring to the original location can overwrite the live database.
 
 ```text
 Veeam Console → Home → Restore → Microsoft SQL Server Items →
@@ -121,6 +95,9 @@ Veeam Console → Home → Restore → Microsoft SQL Server Items →
     Protect the current database first. If you can, restore to a **different** server and database name, then have the database owner check the data. Use Veeam's guide for your exact version. This is a general safety rule, not a vendor procedure.
 
 ### Active Directory Object Recovery
+
+!!! danger "An Active Directory restore changes the live directory"
+    Changes can copy to other domain controllers. Get approval from the directory owner, protect the current directory, and have a tested way to undo the change. This is a general safety rule, not a vendor procedure.
 
 ```text
 Veeam Console → Home → Restore → Microsoft Active Directory Items →
@@ -172,7 +149,7 @@ SureBackup boots each VM in the isolated lab and runs application-specific tests
 | Restore fails: no free space | Target datastore full | Free space or select different datastore |
 | Instant recovery VM unresponsive | Network conflict (duplicate IP) | Use isolated network for instant recovery |
 | File-level restore: guest OS not detected | VMware Tools missing | Use volume-level or full VM restore |
-| SQL restore fails: database in use | Active connections | Disconnect users, set single-user mode |
+| SQL restore fails: database in use | The restore may be aimed at a live database | **Stop. Don't disconnect users.** Check the target with the database owner, and protect its current data. If you can, restore to a different server and database name |
 | Exchange restore: mailbox not found | Old backup predates mailbox creation | Use newer restore point |
 | SureBackup: VM fails heartbeat test | Boot time exceeded | Increase boot delay in DataLabs settings |
 
@@ -189,7 +166,7 @@ SureBackup boots each VM in the isolated lab and runs application-specific tests
 ## Verify
 
 - **Job status:** confirm backup job completed with status Success (not Warning)
-- **Recovery test:** restore a single file or VM from the new backup to confirm restorability
+- **Recovery test:** test a restore on a separate, isolated system that can't reach live systems. Never restore over the original as a test. This is a general safety rule
 - **Retention:** verify old recovery points are expiring per the configured retention policy
 
 ---
