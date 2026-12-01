@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FabricOS — Access Control", "url": "https://chrisanastasiadis.com/san/brocade/fabric-os/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "FabricOS access control: RBAC role assignment, userconfig CLI, default account password policy, and chassis-level admin vs. operator permissions.", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FabricOS — Access Control", "url": "https://chrisanastasiadis.com/san/brocade/fabric-os/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "FabricOS access control: RBAC role assignment, userconfig CLI, default account password policy, and chassis-level admin vs. operator permissions.", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7735,11 +7735,7 @@ FabricOS access control: RBAC role assignment, `userconfig` CLI, default account
 <a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Show all defined security policies</span>
 <a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>secpolicyshow
 <a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Activate the security policy database</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>secpolicyactivate
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># Save the security policy database</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>secpolicysave
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># STOP: don't activate it yet. Read the warning under DCC Policy</span>
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Security Policy Configuration: SCC_POLICY
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  Policy Name: SCC_POLICY
@@ -7754,14 +7750,6 @@ FabricOS access control: RBAC role assignment, `userconfig` CLI, default account
 <a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>  1. SCC_POLICY (Switch Certification) - 4 members - Inactive
 <a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>  2. DEFAULT_POLICY (Default) - 12 members - Active
 <a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>  3. FABRIC_SECURE (Custom) - 2 members - Inactive
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>Activating security policy database...
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>Security policy database activated successfully.
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>Timestamp: 2024-01-15 14:33:42
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>Saving security policy database...
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>Configuration saved to persistent storage.
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>Save completed at 2024-01-15 14:33:45
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7779,7 +7767,7 @@ FabricOS access control: RBAC role assignment, `userconfig` CLI, default account
 </tr>
 <tr>
 <td><code>secpolicyactivate: Policy database is locked by another session</code></td>
-<td>Wait a few seconds and retry, or use <code>secpolicyunlock</code> if the lock is stale.</td>
+<td><strong>Don't clear the lock.</strong> Find out who's making the change, and wait until they've finished.</td>
 </tr>
 <tr>
 <td><code>secpolicysave: Permission denied</code></td>
@@ -7789,6 +7777,10 @@ FabricOS access control: RBAC role assignment, `userconfig` CLI, default account
 </table>
 </div>
 <h3 id="dcc-policy-device-connection-control">DCC Policy (Device Connection Control)<a class="headerlink" href="#dcc-policy-device-connection-control" title="Permanent link">&para;</a></h3>
+<div class="admonition danger">
+<p class="admonition-title">Policy activation commands removed: they can block switches or devices</p>
+<p>Activating a policy can block any switch or device that it leaves out. <strong>Don't force it, or clear a lock that may be in use.</strong> Review every pending change on every switch, and save the current settings. Check other paths, and use an approved change window with a tested way to undo it. The two DCC examples below are alternatives, so don't paste both. Use Brocade's guide for your exact version. This is a general safety rule, not a vendor procedure.</p>
+</div>
 <p>DCC restricts which device WWPNs are permitted to log into specific switch ports. This prevents unauthorised devices from connecting to the SAN fabric even if they have physical access to a switch port.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Show current DCC policy</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>secpolicyshow<span class="w"> </span><span class="s2">"DCC_POLICY"</span>
@@ -7798,8 +7790,7 @@ FabricOS access control: RBAC role assignment, `userconfig` CLI, default account
 <a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>secpolicyadd<span class="w"> </span><span class="s2">"DCC_POLICY"</span>,<span class="w"> </span><span class="s2">"&lt;device-wwpn&gt;;*"</span><span class="w">    </span><span class="c1"># Allow on any port</span>
 <a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>secpolicyadd<span class="w"> </span><span class="s2">"DCC_POLICY"</span>,<span class="w"> </span><span class="s2">"&lt;device-wwpn&gt;;&lt;domain-id&gt;,&lt;port&gt;"</span><span class="w">   </span><span class="c1"># Allow on specific port only</span>
 <a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># Activate changes</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>secpolicyactivate
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># STOP: don't activate it yet. Read the warning above</span>
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>DCC_POLICY
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>===========
@@ -7812,9 +7803,6 @@ FabricOS access control: RBAC role assignment, `userconfig` CLI, default account
 <a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>50:00:09:73:00:1a:2b:4c;*
 <a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>50:00:09:73:00:1a:2b:4d;1,3
 <a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>50:00:09:73:00:1a:2b:4e;2,5-6
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>Policy activation completed successfully.
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>Effective immediately on all switches in fabric.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7836,7 +7824,7 @@ FabricOS access control: RBAC role assignment, `userconfig` CLI, default account
 </tr>
 <tr>
 <td><code>secpolicyactivate: Changes pending on other switches in fabric</code></td>
-<td>Run <code>secpolicyactivate</code> on all switches in the fabric or use <code>--force</code> flag to override.</td>
+<td><strong>Stop. Don't force it.</strong> Find out who made each pending change, then review them all with the SAN team.</td>
 </tr>
 </tbody>
 </table>
@@ -8015,7 +8003,7 @@ FabricOS access control: RBAC role assignment, `userconfig` CLI, default account
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 10:28:18 UTC"><span class="timeago" datetime="2026-11-30T10:28:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 10:28:18 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 05:03:26 UTC"><span class="timeago" datetime="2026-12-01T05:03:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 05:03:26 UTC">2026-12-01</span>
   </span>
 
     

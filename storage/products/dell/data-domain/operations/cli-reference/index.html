@@ -10773,42 +10773,14 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-64-1" name="__codelineno-64-1" href="#__codelineno-64-1"></a><span class="c1"># Create an MTree</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-64-1" name="__codelineno-64-1" href="#__codelineno-64-1"></a><span class="c1"># Check that this name isn't already in use</span>
 <a id="__codelineno-64-2" name="__codelineno-64-2" href="#__codelineno-64-2"></a>mtree<span class="w"> </span>create<span class="w"> </span>/data/col1/&lt;mtree_name&gt;
-<a id="__codelineno-64-3" name="__codelineno-64-3" href="#__codelineno-64-3"></a>
-<a id="__codelineno-64-4" name="__codelineno-64-4" href="#__codelineno-64-4"></a><span class="c1"># Delete an MTree (must be empty or use force)</span>
-<a id="__codelineno-64-5" name="__codelineno-64-5" href="#__codelineno-64-5"></a>mtree<span class="w"> </span>delete<span class="w"> </span>/data/col1/&lt;mtree_name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-65-1" name="__codelineno-65-1" href="#__codelineno-65-1"></a>mtree create /data/col1/backup_prod
-<a id="__codelineno-65-2" name="__codelineno-65-2" href="#__codelineno-65-2"></a>MTree /data/col1/backup_prod created successfully
-<a id="__codelineno-65-3" name="__codelineno-65-3" href="#__codelineno-65-3"></a>Capacity: 100.0 TB
-<a id="__codelineno-65-4" name="__codelineno-65-4" href="#__codelineno-65-4"></a>Replication factor: 2
-<a id="__codelineno-65-5" name="__codelineno-65-5" href="#__codelineno-65-5"></a>Status: Active
-<a id="__codelineno-65-6" name="__codelineno-65-6" href="#__codelineno-65-6"></a>
-<a id="__codelineno-65-7" name="__codelineno-65-7" href="#__codelineno-65-7"></a>mtree delete /data/col1/backup_prod
-<a id="__codelineno-65-8" name="__codelineno-65-8" href="#__codelineno-65-8"></a>MTree /data/col1/backup_prod deleted successfully
-<a id="__codelineno-65-9" name="__codelineno-65-9" href="#__codelineno-65-9"></a>Reclaimed space: 100.0 TB
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-65-1" name="__codelineno-65-1" href="#__codelineno-65-1"></a>Output varies by DDOS version.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: MTree /data/col1/backup_prod is not empty</code></td>
-<td>Add the <code>--force</code> flag to delete a non-empty MTree, or manually purge contents first with <code>mtree purge</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Permission denied for operation on /data/col1/backup_prod</code></td>
-<td>Ensure your user account has sysadmin or mtree-admin privileges on the Data Domain system.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">MTree delete steps removed: they could destroy backups</p>
+<p>A mistake could delete every backup in an MTree. If it isn't empty, <strong>stop. Don't force a delete or clear it.</strong> Check the exact name with a second person, what uses it, its retention and any legal hold. Protect the backups and test a restore first. Get approval from the backup and data owners, then contact Dell support. If one was deleted by mistake, contact Dell support <strong>right away</strong> and ask whether cleaning should be paused. This is a general safety rule, not a vendor procedure.</p>
 </div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-66-1" name="__codelineno-66-1" href="#__codelineno-66-1"></a><span class="c1"># View current quotas</span>
 <a id="__codelineno-66-2" name="__codelineno-66-2" href="#__codelineno-66-2"></a>mtree<span class="w"> </span>quota<span class="w"> </span>show
@@ -11752,86 +11724,35 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-102-1" name="__codelineno-102-1" href="#__codelineno-102-1"></a><span class="c1"># Safe shutdown (completes in-progress operations)</span>
-<a id="__codelineno-102-2" name="__codelineno-102-2" href="#__codelineno-102-2"></a>system<span class="w"> </span>shutdown
-<a id="__codelineno-102-3" name="__codelineno-102-3" href="#__codelineno-102-3"></a>
-<a id="__codelineno-102-4" name="__codelineno-102-4" href="#__codelineno-102-4"></a><span class="c1"># Restart the DDOS software (not a full reboot)</span>
-<a id="__codelineno-102-5" name="__codelineno-102-5" href="#__codelineno-102-5"></a>system<span class="w"> </span>restart
-<a id="__codelineno-102-6" name="__codelineno-102-6" href="#__codelineno-102-6"></a>
-<a id="__codelineno-102-7" name="__codelineno-102-7" href="#__codelineno-102-7"></a><span class="c1"># Full reboot</span>
-<a id="__codelineno-102-8" name="__codelineno-102-8" href="#__codelineno-102-8"></a>system<span class="w"> </span>reboot
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-103-1" name="__codelineno-103-1" href="#__codelineno-103-1"></a>system shutdown
-<a id="__codelineno-103-2" name="__codelineno-103-2" href="#__codelineno-103-2"></a>Initiating safe shutdown sequence...
-<a id="__codelineno-103-3" name="__codelineno-103-3" href="#__codelineno-103-3"></a>Waiting for in-progress operations to complete...
-<a id="__codelineno-103-4" name="__codelineno-103-4" href="#__codelineno-103-4"></a>All active jobs completed successfully.
-<a id="__codelineno-103-5" name="__codelineno-103-5" href="#__codelineno-103-5"></a>System will halt in 30 seconds. Press Ctrl+C to cancel.
-<a id="__codelineno-103-6" name="__codelineno-103-6" href="#__codelineno-103-6"></a>Shutdown initiated at 2024-01-15 14:32:18 UTC
-<a id="__codelineno-103-7" name="__codelineno-103-7" href="#__codelineno-103-7"></a>
-<a id="__codelineno-103-8" name="__codelineno-103-8" href="#__codelineno-103-8"></a>system restart
-<a id="__codelineno-103-9" name="__codelineno-103-9" href="#__codelineno-103-9"></a>Restarting DDOS software...
-<a id="__codelineno-103-10" name="__codelineno-103-10" href="#__codelineno-103-10"></a>Stopping DDOS services: [OK]
-<a id="__codelineno-103-11" name="__codelineno-103-11" href="#__codelineno-103-11"></a>Clearing cache and temporary files...
-<a id="__codelineno-103-12" name="__codelineno-103-12" href="#__codelineno-103-12"></a>Restarting DDOS daemon: [OK]
-<a id="__codelineno-103-13" name="__codelineno-103-13" href="#__codelineno-103-13"></a>DDOS software restart completed in 12 seconds.
-<a id="__codelineno-103-14" name="__codelineno-103-14" href="#__codelineno-103-14"></a>
-<a id="__codelineno-103-15" name="__codelineno-103-15" href="#__codelineno-103-15"></a>system reboot
-<a id="__codelineno-103-16" name="__codelineno-103-16" href="#__codelineno-103-16"></a>Initiating full system reboot...
-<a id="__codelineno-103-17" name="__codelineno-103-17" href="#__codelineno-103-17"></a>Syncing filesystems...
-<a id="__codelineno-103-18" name="__codelineno-103-18" href="#__codelineno-103-18"></a>All filesystems synced.
-<a id="__codelineno-103-19" name="__codelineno-103-19" href="#__codelineno-103-19"></a>System will reboot in 60 seconds. Press Ctrl+C to cancel.
-<a id="__codelineno-103-20" name="__codelineno-103-20" href="#__codelineno-103-20"></a>Rebooting at 2024-01-15 14:33:45 UTC
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Cannot shutdown while replication is in progress</code></td>
-<td>Wait for active replication jobs to complete using <code>job status</code> before attempting shutdown.</td>
-</tr>
-<tr>
-<td><code>Error: DDOS restart failed - port 3009 already in use</code></td>
-<td>Kill the existing DDOS process with <code>pkill -f ddos</code> or wait 30 seconds for the port to release, then retry.</td>
-</tr>
-<tr>
-<td><code>Error: Reboot denied - active user sessions detected</code></td>
-<td>Force disconnect users with <code>system session kill all</code> or wait for sessions to end naturally before rebooting.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Shutdown, restart and reboot commands removed</p>
+<p>They were in one block, so pasting it could stop backups and restores. <strong>Don't stop processes or disconnect every user to clear an error.</strong> Check for running backups, restores, replication and cleaning. Use an approved change window, and get help from the backup team and Dell support. This is a general safety rule, not a vendor procedure.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-104-1" name="__codelineno-104-1" href="#__codelineno-104-1"></a><span class="c1"># Create a support bundle (for TAC cases)</span>
-<a id="__codelineno-104-2" name="__codelineno-104-2" href="#__codelineno-104-2"></a>support<span class="w"> </span>bundle<span class="w"> </span>create
-<a id="__codelineno-104-3" name="__codelineno-104-3" href="#__codelineno-104-3"></a>
-<a id="__codelineno-104-4" name="__codelineno-104-4" href="#__codelineno-104-4"></a><span class="c1"># List available bundles</span>
-<a id="__codelineno-104-5" name="__codelineno-104-5" href="#__codelineno-104-5"></a>support<span class="w"> </span>bundle<span class="w"> </span>show
-<a id="__codelineno-104-6" name="__codelineno-104-6" href="#__codelineno-104-6"></a>
-<a id="__codelineno-104-7" name="__codelineno-104-7" href="#__codelineno-104-7"></a><span class="c1"># Transfer to external server</span>
-<a id="__codelineno-104-8" name="__codelineno-104-8" href="#__codelineno-104-8"></a>support<span class="w"> </span>bundle<span class="w"> </span><span class="nb">export</span><span class="w"> </span>scp://user@host:/path/bundle.tar.gz
+<div class="highlight"><pre><span></span><code><a id="__codelineno-102-1" name="__codelineno-102-1" href="#__codelineno-102-1"></a><span class="c1"># Create a support bundle (for TAC cases)</span>
+<a id="__codelineno-102-2" name="__codelineno-102-2" href="#__codelineno-102-2"></a>support<span class="w"> </span>bundle<span class="w"> </span>create
+<a id="__codelineno-102-3" name="__codelineno-102-3" href="#__codelineno-102-3"></a>
+<a id="__codelineno-102-4" name="__codelineno-102-4" href="#__codelineno-102-4"></a><span class="c1"># List available bundles</span>
+<a id="__codelineno-102-5" name="__codelineno-102-5" href="#__codelineno-102-5"></a>support<span class="w"> </span>bundle<span class="w"> </span>show
+<a id="__codelineno-102-6" name="__codelineno-102-6" href="#__codelineno-102-6"></a>
+<a id="__codelineno-102-7" name="__codelineno-102-7" href="#__codelineno-102-7"></a><span class="c1"># Transfer to external server</span>
+<a id="__codelineno-102-8" name="__codelineno-102-8" href="#__codelineno-102-8"></a>support<span class="w"> </span>bundle<span class="w"> </span><span class="nb">export</span><span class="w"> </span>scp://user@host:/path/bundle.tar.gz
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-105-1" name="__codelineno-105-1" href="#__codelineno-105-1"></a>Creating support bundle...
-<a id="__codelineno-105-2" name="__codelineno-105-2" href="#__codelineno-105-2"></a>Bundle creation started. Bundle ID: bundle-20240115-143022
-<a id="__codelineno-105-3" name="__codelineno-105-3" href="#__codelineno-105-3"></a>Gathering system logs... [████████████████████] 100%
-<a id="__codelineno-105-4" name="__codelineno-105-4" href="#__codelineno-105-4"></a>Gathering configuration data... [████████████████████] 100%
-<a id="__codelineno-105-5" name="__codelineno-105-5" href="#__codelineno-105-5"></a>Gathering performance metrics... [████████████████████] 100%
-<a id="__codelineno-105-6" name="__codelineno-105-6" href="#__codelineno-105-6"></a>Bundle created successfully: /var/log/support/bundle-20240115-143022.tar.gz (2.3 GB)
-<a id="__codelineno-105-7" name="__codelineno-105-7" href="#__codelineno-105-7"></a>
-<a id="__codelineno-105-8" name="__codelineno-105-8" href="#__codelineno-105-8"></a>Bundle ID                      Created             Size      Status
-<a id="__codelineno-105-9" name="__codelineno-105-9" href="#__codelineno-105-9"></a>bundle-20240115-143022         2024-01-15 14:30    2.3 GB    Ready
-<a id="__codelineno-105-10" name="__codelineno-105-10" href="#__codelineno-105-10"></a>bundle-20240114-091545         2024-01-14 09:15    2.1 GB    Ready
-<a id="__codelineno-105-11" name="__codelineno-105-11" href="#__codelineno-105-11"></a>bundle-20240113-162203         2024-01-13 16:22    2.4 GB    Ready
-<a id="__codelineno-105-12" name="__codelineno-105-12" href="#__codelineno-105-12"></a>
-<a id="__codelineno-105-13" name="__codelineno-105-13" href="#__codelineno-105-13"></a>Exporting bundle to scp://user@host:/path/bundle.tar.gz...
-<a id="__codelineno-105-14" name="__codelineno-105-14" href="#__codelineno-105-14"></a>Connecting to host... Connected
-<a id="__codelineno-105-15" name="__codelineno-105-15" href="#__codelineno-105-15"></a>Transferring bundle-20240115-143022.tar.gz... [████████████████████] 100%
-<a id="__codelineno-105-16" name="__codelineno-105-16" href="#__codelineno-105-16"></a>Transfer completed successfully. Transferred 2.3 GB in 4m 32s
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-103-1" name="__codelineno-103-1" href="#__codelineno-103-1"></a>Creating support bundle...
+<a id="__codelineno-103-2" name="__codelineno-103-2" href="#__codelineno-103-2"></a>Bundle creation started. Bundle ID: bundle-20240115-143022
+<a id="__codelineno-103-3" name="__codelineno-103-3" href="#__codelineno-103-3"></a>Gathering system logs... [████████████████████] 100%
+<a id="__codelineno-103-4" name="__codelineno-103-4" href="#__codelineno-103-4"></a>Gathering configuration data... [████████████████████] 100%
+<a id="__codelineno-103-5" name="__codelineno-103-5" href="#__codelineno-103-5"></a>Gathering performance metrics... [████████████████████] 100%
+<a id="__codelineno-103-6" name="__codelineno-103-6" href="#__codelineno-103-6"></a>Bundle created successfully: /var/log/support/bundle-20240115-143022.tar.gz (2.3 GB)
+<a id="__codelineno-103-7" name="__codelineno-103-7" href="#__codelineno-103-7"></a>
+<a id="__codelineno-103-8" name="__codelineno-103-8" href="#__codelineno-103-8"></a>Bundle ID                      Created             Size      Status
+<a id="__codelineno-103-9" name="__codelineno-103-9" href="#__codelineno-103-9"></a>bundle-20240115-143022         2024-01-15 14:30    2.3 GB    Ready
+<a id="__codelineno-103-10" name="__codelineno-103-10" href="#__codelineno-103-10"></a>bundle-20240114-091545         2024-01-14 09:15    2.1 GB    Ready
+<a id="__codelineno-103-11" name="__codelineno-103-11" href="#__codelineno-103-11"></a>bundle-20240113-162203         2024-01-13 16:22    2.4 GB    Ready
+<a id="__codelineno-103-12" name="__codelineno-103-12" href="#__codelineno-103-12"></a>
+<a id="__codelineno-103-13" name="__codelineno-103-13" href="#__codelineno-103-13"></a>Exporting bundle to scp://user@host:/path/bundle.tar.gz...
+<a id="__codelineno-103-14" name="__codelineno-103-14" href="#__codelineno-103-14"></a>Connecting to host... Connected
+<a id="__codelineno-103-15" name="__codelineno-103-15" href="#__codelineno-103-15"></a>Transferring bundle-20240115-143022.tar.gz... [████████████████████] 100%
+<a id="__codelineno-103-16" name="__codelineno-103-16" href="#__codelineno-103-16"></a>Transfer completed successfully. Transferred 2.3 GB in 4m 32s
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -11858,42 +11779,42 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-106-1" name="__codelineno-106-1" href="#__codelineno-106-1"></a><span class="c1"># List all local users</span>
-<a id="__codelineno-106-2" name="__codelineno-106-2" href="#__codelineno-106-2"></a>user<span class="w"> </span>list
-<a id="__codelineno-106-3" name="__codelineno-106-3" href="#__codelineno-106-3"></a>
-<a id="__codelineno-106-4" name="__codelineno-106-4" href="#__codelineno-106-4"></a><span class="c1"># User detail (role, last login)</span>
-<a id="__codelineno-106-5" name="__codelineno-106-5" href="#__codelineno-106-5"></a>user<span class="w"> </span>show<span class="w"> </span>&lt;username&gt;
-<a id="__codelineno-106-6" name="__codelineno-106-6" href="#__codelineno-106-6"></a>
-<a id="__codelineno-106-7" name="__codelineno-106-7" href="#__codelineno-106-7"></a><span class="c1"># Add a local user</span>
-<a id="__codelineno-106-8" name="__codelineno-106-8" href="#__codelineno-106-8"></a>user<span class="w"> </span>add<span class="w"> </span>&lt;username&gt;
-<a id="__codelineno-106-9" name="__codelineno-106-9" href="#__codelineno-106-9"></a>
-<a id="__codelineno-106-10" name="__codelineno-106-10" href="#__codelineno-106-10"></a><span class="c1"># Change a user's password</span>
-<a id="__codelineno-106-11" name="__codelineno-106-11" href="#__codelineno-106-11"></a>user<span class="w"> </span>change<span class="w"> </span>password<span class="w"> </span>&lt;username&gt;
-<a id="__codelineno-106-12" name="__codelineno-106-12" href="#__codelineno-106-12"></a>
-<a id="__codelineno-106-13" name="__codelineno-106-13" href="#__codelineno-106-13"></a><span class="c1"># Delete a user</span>
-<a id="__codelineno-106-14" name="__codelineno-106-14" href="#__codelineno-106-14"></a>user<span class="w"> </span>del<span class="w"> </span>&lt;username&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-104-1" name="__codelineno-104-1" href="#__codelineno-104-1"></a><span class="c1"># List all local users</span>
+<a id="__codelineno-104-2" name="__codelineno-104-2" href="#__codelineno-104-2"></a>user<span class="w"> </span>list
+<a id="__codelineno-104-3" name="__codelineno-104-3" href="#__codelineno-104-3"></a>
+<a id="__codelineno-104-4" name="__codelineno-104-4" href="#__codelineno-104-4"></a><span class="c1"># User detail (role, last login)</span>
+<a id="__codelineno-104-5" name="__codelineno-104-5" href="#__codelineno-104-5"></a>user<span class="w"> </span>show<span class="w"> </span>&lt;username&gt;
+<a id="__codelineno-104-6" name="__codelineno-104-6" href="#__codelineno-104-6"></a>
+<a id="__codelineno-104-7" name="__codelineno-104-7" href="#__codelineno-104-7"></a><span class="c1"># Add a local user</span>
+<a id="__codelineno-104-8" name="__codelineno-104-8" href="#__codelineno-104-8"></a>user<span class="w"> </span>add<span class="w"> </span>&lt;username&gt;
+<a id="__codelineno-104-9" name="__codelineno-104-9" href="#__codelineno-104-9"></a>
+<a id="__codelineno-104-10" name="__codelineno-104-10" href="#__codelineno-104-10"></a><span class="c1"># Change a user's password</span>
+<a id="__codelineno-104-11" name="__codelineno-104-11" href="#__codelineno-104-11"></a>user<span class="w"> </span>change<span class="w"> </span>password<span class="w"> </span>&lt;username&gt;
+<a id="__codelineno-104-12" name="__codelineno-104-12" href="#__codelineno-104-12"></a>
+<a id="__codelineno-104-13" name="__codelineno-104-13" href="#__codelineno-104-13"></a><span class="c1"># Delete a user</span>
+<a id="__codelineno-104-14" name="__codelineno-104-14" href="#__codelineno-104-14"></a>user<span class="w"> </span>del<span class="w"> </span>&lt;username&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-107-1" name="__codelineno-107-1" href="#__codelineno-107-1"></a># List all local users
-<a id="__codelineno-107-2" name="__codelineno-107-2" href="#__codelineno-107-2"></a>admin
-<a id="__codelineno-107-3" name="__codelineno-107-3" href="#__codelineno-107-3"></a>sysadmin
-<a id="__codelineno-107-4" name="__codelineno-107-4" href="#__codelineno-107-4"></a>backup_operator
-<a id="__codelineno-107-5" name="__codelineno-107-5" href="#__codelineno-107-5"></a>readonly_user
-<a id="__codelineno-107-6" name="__codelineno-107-6" href="#__codelineno-107-6"></a>support_tech
-<a id="__codelineno-107-7" name="__codelineno-107-7" href="#__codelineno-107-7"></a>
-<a id="__codelineno-107-8" name="__codelineno-107-8" href="#__codelineno-107-8"></a># User detail (role, last login)
-<a id="__codelineno-107-9" name="__codelineno-107-9" href="#__codelineno-107-9"></a>User Name: sysadmin
-<a id="__codelineno-107-10" name="__codelineno-107-10" href="#__codelineno-107-10"></a>Role: sysadmin
-<a id="__codelineno-107-11" name="__codelineno-107-11" href="#__codelineno-107-11"></a>Last Login: 2024-01-15 14:32:18 UTC
-<a id="__codelineno-107-12" name="__codelineno-107-12" href="#__codelineno-107-12"></a>Account Status: Active
-<a id="__codelineno-107-13" name="__codelineno-107-13" href="#__codelineno-107-13"></a>
-<a id="__codelineno-107-14" name="__codelineno-107-14" href="#__codelineno-107-14"></a># Add a local user
-<a id="__codelineno-107-15" name="__codelineno-107-15" href="#__codelineno-107-15"></a>User 'newuser' created successfully.
-<a id="__codelineno-107-16" name="__codelineno-107-16" href="#__codelineno-107-16"></a>
-<a id="__codelineno-107-17" name="__codelineno-107-17" href="#__codelineno-107-17"></a># Change a user's password
-<a id="__codelineno-107-18" name="__codelineno-107-18" href="#__codelineno-107-18"></a>Password for user 'newuser' changed successfully.
-<a id="__codelineno-107-19" name="__codelineno-107-19" href="#__codelineno-107-19"></a>
-<a id="__codelineno-107-20" name="__codelineno-107-20" href="#__codelineno-107-20"></a># Delete a user
-<a id="__codelineno-107-21" name="__codelineno-107-21" href="#__codelineno-107-21"></a>User 'newuser' deleted successfully.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-105-1" name="__codelineno-105-1" href="#__codelineno-105-1"></a># List all local users
+<a id="__codelineno-105-2" name="__codelineno-105-2" href="#__codelineno-105-2"></a>admin
+<a id="__codelineno-105-3" name="__codelineno-105-3" href="#__codelineno-105-3"></a>sysadmin
+<a id="__codelineno-105-4" name="__codelineno-105-4" href="#__codelineno-105-4"></a>backup_operator
+<a id="__codelineno-105-5" name="__codelineno-105-5" href="#__codelineno-105-5"></a>readonly_user
+<a id="__codelineno-105-6" name="__codelineno-105-6" href="#__codelineno-105-6"></a>support_tech
+<a id="__codelineno-105-7" name="__codelineno-105-7" href="#__codelineno-105-7"></a>
+<a id="__codelineno-105-8" name="__codelineno-105-8" href="#__codelineno-105-8"></a># User detail (role, last login)
+<a id="__codelineno-105-9" name="__codelineno-105-9" href="#__codelineno-105-9"></a>User Name: sysadmin
+<a id="__codelineno-105-10" name="__codelineno-105-10" href="#__codelineno-105-10"></a>Role: sysadmin
+<a id="__codelineno-105-11" name="__codelineno-105-11" href="#__codelineno-105-11"></a>Last Login: 2024-01-15 14:32:18 UTC
+<a id="__codelineno-105-12" name="__codelineno-105-12" href="#__codelineno-105-12"></a>Account Status: Active
+<a id="__codelineno-105-13" name="__codelineno-105-13" href="#__codelineno-105-13"></a>
+<a id="__codelineno-105-14" name="__codelineno-105-14" href="#__codelineno-105-14"></a># Add a local user
+<a id="__codelineno-105-15" name="__codelineno-105-15" href="#__codelineno-105-15"></a>User 'newuser' created successfully.
+<a id="__codelineno-105-16" name="__codelineno-105-16" href="#__codelineno-105-16"></a>
+<a id="__codelineno-105-17" name="__codelineno-105-17" href="#__codelineno-105-17"></a># Change a user's password
+<a id="__codelineno-105-18" name="__codelineno-105-18" href="#__codelineno-105-18"></a>Password for user 'newuser' changed successfully.
+<a id="__codelineno-105-19" name="__codelineno-105-19" href="#__codelineno-105-19"></a>
+<a id="__codelineno-105-20" name="__codelineno-105-20" href="#__codelineno-105-20"></a># Delete a user
+<a id="__codelineno-105-21" name="__codelineno-105-21" href="#__codelineno-105-21"></a>User 'newuser' deleted successfully.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -11920,33 +11841,33 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-108-1" name="__codelineno-108-1" href="#__codelineno-108-1"></a><span class="c1"># Show available roles</span>
-<a id="__codelineno-108-2" name="__codelineno-108-2" href="#__codelineno-108-2"></a>user<span class="w"> </span>role<span class="w"> </span>show
-<a id="__codelineno-108-3" name="__codelineno-108-3" href="#__codelineno-108-3"></a>
-<a id="__codelineno-108-4" name="__codelineno-108-4" href="#__codelineno-108-4"></a><span class="c1"># List all roles</span>
-<a id="__codelineno-108-5" name="__codelineno-108-5" href="#__codelineno-108-5"></a>role<span class="w"> </span>list
-<a id="__codelineno-108-6" name="__codelineno-108-6" href="#__codelineno-108-6"></a>
-<a id="__codelineno-108-7" name="__codelineno-108-7" href="#__codelineno-108-7"></a><span class="c1"># Assign a role to a user</span>
-<a id="__codelineno-108-8" name="__codelineno-108-8" href="#__codelineno-108-8"></a>user<span class="w"> </span>modify<span class="w"> </span>&lt;username&gt;<span class="w"> </span>--role<span class="w"> </span>&lt;role_name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-106-1" name="__codelineno-106-1" href="#__codelineno-106-1"></a><span class="c1"># Show available roles</span>
+<a id="__codelineno-106-2" name="__codelineno-106-2" href="#__codelineno-106-2"></a>user<span class="w"> </span>role<span class="w"> </span>show
+<a id="__codelineno-106-3" name="__codelineno-106-3" href="#__codelineno-106-3"></a>
+<a id="__codelineno-106-4" name="__codelineno-106-4" href="#__codelineno-106-4"></a><span class="c1"># List all roles</span>
+<a id="__codelineno-106-5" name="__codelineno-106-5" href="#__codelineno-106-5"></a>role<span class="w"> </span>list
+<a id="__codelineno-106-6" name="__codelineno-106-6" href="#__codelineno-106-6"></a>
+<a id="__codelineno-106-7" name="__codelineno-106-7" href="#__codelineno-106-7"></a><span class="c1"># Assign a role to a user</span>
+<a id="__codelineno-106-8" name="__codelineno-106-8" href="#__codelineno-106-8"></a>user<span class="w"> </span>modify<span class="w"> </span>&lt;username&gt;<span class="w"> </span>--role<span class="w"> </span>&lt;role_name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-109-1" name="__codelineno-109-1" href="#__codelineno-109-1"></a>Available Roles:
-<a id="__codelineno-109-2" name="__codelineno-109-2" href="#__codelineno-109-2"></a>  admin
-<a id="__codelineno-109-3" name="__codelineno-109-3" href="#__codelineno-109-3"></a>  operator
-<a id="__codelineno-109-4" name="__codelineno-109-4" href="#__codelineno-109-4"></a>  backup_admin
-<a id="__codelineno-109-5" name="__codelineno-109-5" href="#__codelineno-109-5"></a>  security_admin
-<a id="__codelineno-109-6" name="__codelineno-109-6" href="#__codelineno-109-6"></a>  readonly
-<a id="__codelineno-109-7" name="__codelineno-109-7" href="#__codelineno-109-7"></a>
-<a id="__codelineno-109-8" name="__codelineno-109-8" href="#__codelineno-109-8"></a>Role List:
-<a id="__codelineno-109-9" name="__codelineno-109-9" href="#__codelineno-109-9"></a>  Role Name          Description                    Permissions
-<a id="__codelineno-109-10" name="__codelineno-109-10" href="#__codelineno-109-10"></a>  admin              Full administrative access     All
-<a id="__codelineno-109-11" name="__codelineno-109-11" href="#__codelineno-109-11"></a>  operator           Standard operations            Read, Write, Execute
-<a id="__codelineno-109-12" name="__codelineno-109-12" href="#__codelineno-109-12"></a>  backup_admin       Backup management              Backup, Restore, Schedule
-<a id="__codelineno-109-13" name="__codelineno-109-13" href="#__codelineno-109-13"></a>  security_admin     Security configuration         Security, Audit, Policy
-<a id="__codelineno-109-14" name="__codelineno-109-14" href="#__codelineno-109-14"></a>  readonly           Read-only access               Read
-<a id="__codelineno-109-15" name="__codelineno-109-15" href="#__codelineno-109-15"></a>
-<a id="__codelineno-109-16" name="__codelineno-109-16" href="#__codelineno-109-16"></a>User 'jsmith' modified successfully.
-<a id="__codelineno-109-17" name="__codelineno-109-17" href="#__codelineno-109-17"></a>  Role assigned: backup_admin
-<a id="__codelineno-109-18" name="__codelineno-109-18" href="#__codelineno-109-18"></a>  Effective immediately
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-107-1" name="__codelineno-107-1" href="#__codelineno-107-1"></a>Available Roles:
+<a id="__codelineno-107-2" name="__codelineno-107-2" href="#__codelineno-107-2"></a>  admin
+<a id="__codelineno-107-3" name="__codelineno-107-3" href="#__codelineno-107-3"></a>  operator
+<a id="__codelineno-107-4" name="__codelineno-107-4" href="#__codelineno-107-4"></a>  backup_admin
+<a id="__codelineno-107-5" name="__codelineno-107-5" href="#__codelineno-107-5"></a>  security_admin
+<a id="__codelineno-107-6" name="__codelineno-107-6" href="#__codelineno-107-6"></a>  readonly
+<a id="__codelineno-107-7" name="__codelineno-107-7" href="#__codelineno-107-7"></a>
+<a id="__codelineno-107-8" name="__codelineno-107-8" href="#__codelineno-107-8"></a>Role List:
+<a id="__codelineno-107-9" name="__codelineno-107-9" href="#__codelineno-107-9"></a>  Role Name          Description                    Permissions
+<a id="__codelineno-107-10" name="__codelineno-107-10" href="#__codelineno-107-10"></a>  admin              Full administrative access     All
+<a id="__codelineno-107-11" name="__codelineno-107-11" href="#__codelineno-107-11"></a>  operator           Standard operations            Read, Write, Execute
+<a id="__codelineno-107-12" name="__codelineno-107-12" href="#__codelineno-107-12"></a>  backup_admin       Backup management              Backup, Restore, Schedule
+<a id="__codelineno-107-13" name="__codelineno-107-13" href="#__codelineno-107-13"></a>  security_admin     Security configuration         Security, Audit, Policy
+<a id="__codelineno-107-14" name="__codelineno-107-14" href="#__codelineno-107-14"></a>  readonly           Read-only access               Read
+<a id="__codelineno-107-15" name="__codelineno-107-15" href="#__codelineno-107-15"></a>
+<a id="__codelineno-107-16" name="__codelineno-107-16" href="#__codelineno-107-16"></a>User 'jsmith' modified successfully.
+<a id="__codelineno-107-17" name="__codelineno-107-17" href="#__codelineno-107-17"></a>  Role assigned: backup_admin
+<a id="__codelineno-107-18" name="__codelineno-107-18" href="#__codelineno-107-18"></a>  Effective immediately
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -11969,38 +11890,38 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-110-1" name="__codelineno-110-1" href="#__codelineno-110-1"></a><span class="c1"># Show authentication configuration (local, LDAP, AD)</span>
-<a id="__codelineno-110-2" name="__codelineno-110-2" href="#__codelineno-110-2"></a>auth<span class="w"> </span>show
-<a id="__codelineno-110-3" name="__codelineno-110-3" href="#__codelineno-110-3"></a>
-<a id="__codelineno-110-4" name="__codelineno-110-4" href="#__codelineno-110-4"></a><span class="c1"># Enable LDAP authentication</span>
-<a id="__codelineno-110-5" name="__codelineno-110-5" href="#__codelineno-110-5"></a>auth<span class="w"> </span>add<span class="w"> </span>ldap<span class="w"> </span>server<span class="w"> </span>&lt;ldap_ip&gt;<span class="w"> </span>bind-dn<span class="w"> </span>&lt;dn&gt;<span class="w"> </span>bind-password<span class="w"> </span>&lt;pass&gt;<span class="w"> </span>base-dn<span class="w"> </span>&lt;base_dn&gt;
-<a id="__codelineno-110-6" name="__codelineno-110-6" href="#__codelineno-110-6"></a>
-<a id="__codelineno-110-7" name="__codelineno-110-7" href="#__codelineno-110-7"></a><span class="c1"># Enable Active Directory</span>
-<a id="__codelineno-110-8" name="__codelineno-110-8" href="#__codelineno-110-8"></a>auth<span class="w"> </span>add<span class="w"> </span>active-directory<span class="w"> </span>&lt;domain&gt;
-<a id="__codelineno-110-9" name="__codelineno-110-9" href="#__codelineno-110-9"></a>
-<a id="__codelineno-110-10" name="__codelineno-110-10" href="#__codelineno-110-10"></a><span class="c1"># Test LDAP authentication</span>
-<a id="__codelineno-110-11" name="__codelineno-110-11" href="#__codelineno-110-11"></a>auth<span class="w"> </span><span class="nb">test</span><span class="w"> </span>ldap<span class="w"> </span>server<span class="w"> </span>&lt;ldap_ip&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-108-1" name="__codelineno-108-1" href="#__codelineno-108-1"></a><span class="c1"># Show authentication configuration (local, LDAP, AD)</span>
+<a id="__codelineno-108-2" name="__codelineno-108-2" href="#__codelineno-108-2"></a>auth<span class="w"> </span>show
+<a id="__codelineno-108-3" name="__codelineno-108-3" href="#__codelineno-108-3"></a>
+<a id="__codelineno-108-4" name="__codelineno-108-4" href="#__codelineno-108-4"></a><span class="c1"># Enable LDAP authentication</span>
+<a id="__codelineno-108-5" name="__codelineno-108-5" href="#__codelineno-108-5"></a>auth<span class="w"> </span>add<span class="w"> </span>ldap<span class="w"> </span>server<span class="w"> </span>&lt;ldap_ip&gt;<span class="w"> </span>bind-dn<span class="w"> </span>&lt;dn&gt;<span class="w"> </span>bind-password<span class="w"> </span>&lt;pass&gt;<span class="w"> </span>base-dn<span class="w"> </span>&lt;base_dn&gt;
+<a id="__codelineno-108-6" name="__codelineno-108-6" href="#__codelineno-108-6"></a>
+<a id="__codelineno-108-7" name="__codelineno-108-7" href="#__codelineno-108-7"></a><span class="c1"># Enable Active Directory</span>
+<a id="__codelineno-108-8" name="__codelineno-108-8" href="#__codelineno-108-8"></a>auth<span class="w"> </span>add<span class="w"> </span>active-directory<span class="w"> </span>&lt;domain&gt;
+<a id="__codelineno-108-9" name="__codelineno-108-9" href="#__codelineno-108-9"></a>
+<a id="__codelineno-108-10" name="__codelineno-108-10" href="#__codelineno-108-10"></a><span class="c1"># Test LDAP authentication</span>
+<a id="__codelineno-108-11" name="__codelineno-108-11" href="#__codelineno-108-11"></a>auth<span class="w"> </span><span class="nb">test</span><span class="w"> </span>ldap<span class="w"> </span>server<span class="w"> </span>&lt;ldap_ip&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-111-1" name="__codelineno-111-1" href="#__codelineno-111-1"></a>Authentication Configuration:
-<a id="__codelineno-111-2" name="__codelineno-111-2" href="#__codelineno-111-2"></a>  Local Authentication: enabled
-<a id="__codelineno-111-3" name="__codelineno-111-3" href="#__codelineno-111-3"></a>  LDAP Authentication: disabled
-<a id="__codelineno-111-4" name="__codelineno-111-4" href="#__codelineno-111-4"></a>  Active Directory: disabled
-<a id="__codelineno-111-5" name="__codelineno-111-5" href="#__codelineno-111-5"></a>
-<a id="__codelineno-111-6" name="__codelineno-111-6" href="#__codelineno-111-6"></a>LDAP server added successfully.
-<a id="__codelineno-111-7" name="__codelineno-111-7" href="#__codelineno-111-7"></a>  Server: 10.45.12.8
-<a id="__codelineno-111-8" name="__codelineno-111-8" href="#__codelineno-111-8"></a>  Bind DN: cn=svc-ddboost,ou=service-accounts,dc=corp,dc=local
-<a id="__codelineno-111-9" name="__codelineno-111-9" href="#__codelineno-111-9"></a>  Base DN: ou=users,dc=corp,dc=local
-<a id="__codelineno-111-10" name="__codelineno-111-10" href="#__codelineno-111-10"></a>  Status: configured
-<a id="__codelineno-111-11" name="__codelineno-111-11" href="#__codelineno-111-11"></a>
-<a id="__codelineno-111-12" name="__codelineno-111-12" href="#__codelineno-111-12"></a>Active Directory domain added successfully.
-<a id="__codelineno-111-13" name="__codelineno-111-13" href="#__codelineno-111-13"></a>  Domain: corp.local
-<a id="__codelineno-111-14" name="__codelineno-111-14" href="#__codelineno-111-14"></a>  Status: configured
-<a id="__codelineno-111-15" name="__codelineno-111-15" href="#__codelineno-111-15"></a>
-<a id="__codelineno-111-16" name="__codelineno-111-16" href="#__codelineno-111-16"></a>Testing LDAP authentication...
-<a id="__codelineno-111-17" name="__codelineno-111-17" href="#__codelineno-111-17"></a>  Server: 10.45.12.8
-<a id="__codelineno-111-18" name="__codelineno-111-18" href="#__codelineno-111-18"></a>  Connection: successful
-<a id="__codelineno-111-19" name="__codelineno-111-19" href="#__codelineno-111-19"></a>  Bind test: passed
-<a id="__codelineno-111-20" name="__codelineno-111-20" href="#__codelineno-111-20"></a>  Base DN search: passed
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-109-1" name="__codelineno-109-1" href="#__codelineno-109-1"></a>Authentication Configuration:
+<a id="__codelineno-109-2" name="__codelineno-109-2" href="#__codelineno-109-2"></a>  Local Authentication: enabled
+<a id="__codelineno-109-3" name="__codelineno-109-3" href="#__codelineno-109-3"></a>  LDAP Authentication: disabled
+<a id="__codelineno-109-4" name="__codelineno-109-4" href="#__codelineno-109-4"></a>  Active Directory: disabled
+<a id="__codelineno-109-5" name="__codelineno-109-5" href="#__codelineno-109-5"></a>
+<a id="__codelineno-109-6" name="__codelineno-109-6" href="#__codelineno-109-6"></a>LDAP server added successfully.
+<a id="__codelineno-109-7" name="__codelineno-109-7" href="#__codelineno-109-7"></a>  Server: 10.45.12.8
+<a id="__codelineno-109-8" name="__codelineno-109-8" href="#__codelineno-109-8"></a>  Bind DN: cn=svc-ddboost,ou=service-accounts,dc=corp,dc=local
+<a id="__codelineno-109-9" name="__codelineno-109-9" href="#__codelineno-109-9"></a>  Base DN: ou=users,dc=corp,dc=local
+<a id="__codelineno-109-10" name="__codelineno-109-10" href="#__codelineno-109-10"></a>  Status: configured
+<a id="__codelineno-109-11" name="__codelineno-109-11" href="#__codelineno-109-11"></a>
+<a id="__codelineno-109-12" name="__codelineno-109-12" href="#__codelineno-109-12"></a>Active Directory domain added successfully.
+<a id="__codelineno-109-13" name="__codelineno-109-13" href="#__codelineno-109-13"></a>  Domain: corp.local
+<a id="__codelineno-109-14" name="__codelineno-109-14" href="#__codelineno-109-14"></a>  Status: configured
+<a id="__codelineno-109-15" name="__codelineno-109-15" href="#__codelineno-109-15"></a>
+<a id="__codelineno-109-16" name="__codelineno-109-16" href="#__codelineno-109-16"></a>Testing LDAP authentication...
+<a id="__codelineno-109-17" name="__codelineno-109-17" href="#__codelineno-109-17"></a>  Server: 10.45.12.8
+<a id="__codelineno-109-18" name="__codelineno-109-18" href="#__codelineno-109-18"></a>  Connection: successful
+<a id="__codelineno-109-19" name="__codelineno-109-19" href="#__codelineno-109-19"></a>  Bind test: passed
+<a id="__codelineno-109-20" name="__codelineno-109-20" href="#__codelineno-109-20"></a>  Base DN search: passed
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -12027,28 +11948,28 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-112-1" name="__codelineno-112-1" href="#__codelineno-112-1"></a><span class="c1"># View password policy</span>
-<a id="__codelineno-112-2" name="__codelineno-112-2" href="#__codelineno-112-2"></a>user<span class="w"> </span>password-policy<span class="w"> </span>show
-<a id="__codelineno-112-3" name="__codelineno-112-3" href="#__codelineno-112-3"></a>
-<a id="__codelineno-112-4" name="__codelineno-112-4" href="#__codelineno-112-4"></a><span class="c1"># Set minimum password length</span>
-<a id="__codelineno-112-5" name="__codelineno-112-5" href="#__codelineno-112-5"></a>user<span class="w"> </span>password-policy<span class="w"> </span><span class="nb">set</span><span class="w"> </span>min-length<span class="w"> </span><span class="m">12</span>
-<a id="__codelineno-112-6" name="__codelineno-112-6" href="#__codelineno-112-6"></a>
-<a id="__codelineno-112-7" name="__codelineno-112-7" href="#__codelineno-112-7"></a><span class="c1"># Set maximum password age (days)</span>
-<a id="__codelineno-112-8" name="__codelineno-112-8" href="#__codelineno-112-8"></a>user<span class="w"> </span>password-policy<span class="w"> </span><span class="nb">set</span><span class="w"> </span>max-age<span class="w"> </span><span class="m">90</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-110-1" name="__codelineno-110-1" href="#__codelineno-110-1"></a><span class="c1"># View password policy</span>
+<a id="__codelineno-110-2" name="__codelineno-110-2" href="#__codelineno-110-2"></a>user<span class="w"> </span>password-policy<span class="w"> </span>show
+<a id="__codelineno-110-3" name="__codelineno-110-3" href="#__codelineno-110-3"></a>
+<a id="__codelineno-110-4" name="__codelineno-110-4" href="#__codelineno-110-4"></a><span class="c1"># Set minimum password length</span>
+<a id="__codelineno-110-5" name="__codelineno-110-5" href="#__codelineno-110-5"></a>user<span class="w"> </span>password-policy<span class="w"> </span><span class="nb">set</span><span class="w"> </span>min-length<span class="w"> </span><span class="m">12</span>
+<a id="__codelineno-110-6" name="__codelineno-110-6" href="#__codelineno-110-6"></a>
+<a id="__codelineno-110-7" name="__codelineno-110-7" href="#__codelineno-110-7"></a><span class="c1"># Set maximum password age (days)</span>
+<a id="__codelineno-110-8" name="__codelineno-110-8" href="#__codelineno-110-8"></a>user<span class="w"> </span>password-policy<span class="w"> </span><span class="nb">set</span><span class="w"> </span>max-age<span class="w"> </span><span class="m">90</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-113-1" name="__codelineno-113-1" href="#__codelineno-113-1"></a>Password Policy Configuration
-<a id="__codelineno-113-2" name="__codelineno-113-2" href="#__codelineno-113-2"></a>==============================
-<a id="__codelineno-113-3" name="__codelineno-113-3" href="#__codelineno-113-3"></a>Minimum length: 8
-<a id="__codelineno-113-4" name="__codelineno-113-4" href="#__codelineno-113-4"></a>Maximum age: 180 days
-<a id="__codelineno-113-5" name="__codelineno-113-5" href="#__codelineno-113-5"></a>Minimum uppercase: 1
-<a id="__codelineno-113-6" name="__codelineno-113-6" href="#__codelineno-113-6"></a>Minimum lowercase: 1
-<a id="__codelineno-113-7" name="__codelineno-113-7" href="#__codelineno-113-7"></a>Minimum digits: 1
-<a id="__codelineno-113-8" name="__codelineno-113-8" href="#__codelineno-113-8"></a>Minimum special characters: 0
-<a id="__codelineno-113-9" name="__codelineno-113-9" href="#__codelineno-113-9"></a>Password history: 5
-<a id="__codelineno-113-10" name="__codelineno-113-10" href="#__codelineno-113-10"></a>
-<a id="__codelineno-113-11" name="__codelineno-113-11" href="#__codelineno-113-11"></a>(no output — command completes silently)
-<a id="__codelineno-113-12" name="__codelineno-113-12" href="#__codelineno-113-12"></a>
-<a id="__codelineno-113-13" name="__codelineno-113-13" href="#__codelineno-113-13"></a>(no output — command completes silently)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-111-1" name="__codelineno-111-1" href="#__codelineno-111-1"></a>Password Policy Configuration
+<a id="__codelineno-111-2" name="__codelineno-111-2" href="#__codelineno-111-2"></a>==============================
+<a id="__codelineno-111-3" name="__codelineno-111-3" href="#__codelineno-111-3"></a>Minimum length: 8
+<a id="__codelineno-111-4" name="__codelineno-111-4" href="#__codelineno-111-4"></a>Maximum age: 180 days
+<a id="__codelineno-111-5" name="__codelineno-111-5" href="#__codelineno-111-5"></a>Minimum uppercase: 1
+<a id="__codelineno-111-6" name="__codelineno-111-6" href="#__codelineno-111-6"></a>Minimum lowercase: 1
+<a id="__codelineno-111-7" name="__codelineno-111-7" href="#__codelineno-111-7"></a>Minimum digits: 1
+<a id="__codelineno-111-8" name="__codelineno-111-8" href="#__codelineno-111-8"></a>Minimum special characters: 0
+<a id="__codelineno-111-9" name="__codelineno-111-9" href="#__codelineno-111-9"></a>Password history: 5
+<a id="__codelineno-111-10" name="__codelineno-111-10" href="#__codelineno-111-10"></a>
+<a id="__codelineno-111-11" name="__codelineno-111-11" href="#__codelineno-111-11"></a>(no output — command completes silently)
+<a id="__codelineno-111-12" name="__codelineno-111-12" href="#__codelineno-111-12"></a>
+<a id="__codelineno-111-13" name="__codelineno-111-13" href="#__codelineno-111-13"></a>(no output — command completes silently)
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -12071,35 +11992,35 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-114-1" name="__codelineno-114-1" href="#__codelineno-114-1"></a><span class="c1"># Show authorized SSH keys for a user</span>
-<a id="__codelineno-114-2" name="__codelineno-114-2" href="#__codelineno-114-2"></a>user<span class="w"> </span>ssh-keys<span class="w"> </span>show<span class="w"> </span>&lt;username&gt;
-<a id="__codelineno-114-3" name="__codelineno-114-3" href="#__codelineno-114-3"></a>
-<a id="__codelineno-114-4" name="__codelineno-114-4" href="#__codelineno-114-4"></a><span class="c1"># Add an SSH public key</span>
-<a id="__codelineno-114-5" name="__codelineno-114-5" href="#__codelineno-114-5"></a>user<span class="w"> </span>ssh-keys<span class="w"> </span>add<span class="w"> </span>&lt;username&gt;<span class="w"> </span>key<span class="w"> </span><span class="s2">"&lt;public_key_string&gt;"</span>
-<a id="__codelineno-114-6" name="__codelineno-114-6" href="#__codelineno-114-6"></a>
-<a id="__codelineno-114-7" name="__codelineno-114-7" href="#__codelineno-114-7"></a><span class="c1"># Remove an SSH key</span>
-<a id="__codelineno-114-8" name="__codelineno-114-8" href="#__codelineno-114-8"></a>user<span class="w"> </span>ssh-keys<span class="w"> </span>del<span class="w"> </span>&lt;username&gt;<span class="w"> </span>key<span class="w"> </span>&lt;key_id&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-112-1" name="__codelineno-112-1" href="#__codelineno-112-1"></a><span class="c1"># Show authorized SSH keys for a user</span>
+<a id="__codelineno-112-2" name="__codelineno-112-2" href="#__codelineno-112-2"></a>user<span class="w"> </span>ssh-keys<span class="w"> </span>show<span class="w"> </span>&lt;username&gt;
+<a id="__codelineno-112-3" name="__codelineno-112-3" href="#__codelineno-112-3"></a>
+<a id="__codelineno-112-4" name="__codelineno-112-4" href="#__codelineno-112-4"></a><span class="c1"># Add an SSH public key</span>
+<a id="__codelineno-112-5" name="__codelineno-112-5" href="#__codelineno-112-5"></a>user<span class="w"> </span>ssh-keys<span class="w"> </span>add<span class="w"> </span>&lt;username&gt;<span class="w"> </span>key<span class="w"> </span><span class="s2">"&lt;public_key_string&gt;"</span>
+<a id="__codelineno-112-6" name="__codelineno-112-6" href="#__codelineno-112-6"></a>
+<a id="__codelineno-112-7" name="__codelineno-112-7" href="#__codelineno-112-7"></a><span class="c1"># Remove an SSH key</span>
+<a id="__codelineno-112-8" name="__codelineno-112-8" href="#__codelineno-112-8"></a>user<span class="w"> </span>ssh-keys<span class="w"> </span>del<span class="w"> </span>&lt;username&gt;<span class="w"> </span>key<span class="w"> </span>&lt;key_id&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-115-1" name="__codelineno-115-1" href="#__codelineno-115-1"></a># Show authorized SSH keys for a user
-<a id="__codelineno-115-2" name="__codelineno-115-2" href="#__codelineno-115-2"></a>user ssh-keys show admin
-<a id="__codelineno-115-3" name="__codelineno-115-3" href="#__codelineno-115-3"></a>Key ID: 1
-<a id="__codelineno-115-4" name="__codelineno-115-4" href="#__codelineno-115-4"></a>  Fingerprint: SHA256:AbCdEfGhIjKlMnOpQrStUvWxYz1234567890abcd
-<a id="__codelineno-115-5" name="__codelineno-115-5" href="#__codelineno-115-5"></a>  Comment: admin@workstation-01
-<a id="__codelineno-115-6" name="__codelineno-115-6" href="#__codelineno-115-6"></a>  Created: 2024-01-15 09:23:44 UTC
-<a id="__codelineno-115-7" name="__codelineno-115-7" href="#__codelineno-115-7"></a>
-<a id="__codelineno-115-8" name="__codelineno-115-8" href="#__codelineno-115-8"></a>Key ID: 2
-<a id="__codelineno-115-9" name="__codelineno-115-9" href="#__codelineno-115-9"></a>  Fingerprint: SHA256:XyZ9876543210fedcbaZyXwVuTsRqPoNmLkJiHg
-<a id="__codelineno-115-10" name="__codelineno-115-10" href="#__codelineno-115-10"></a>  Comment: admin@backup-server
-<a id="__codelineno-115-11" name="__codelineno-115-11" href="#__codelineno-115-11"></a>  Created: 2024-02-03 14:51:12 UTC
-<a id="__codelineno-115-12" name="__codelineno-115-12" href="#__codelineno-115-12"></a>
-<a id="__codelineno-115-13" name="__codelineno-115-13" href="#__codelineno-115-13"></a># Add an SSH public key
-<a id="__codelineno-115-14" name="__codelineno-115-14" href="#__codelineno-115-14"></a>user ssh-keys add admin key "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDk7vN2x8q9pL..."
-<a id="__codelineno-115-15" name="__codelineno-115-15" href="#__codelineno-115-15"></a>SSH key added successfully.
-<a id="__codelineno-115-16" name="__codelineno-115-16" href="#__codelineno-115-16"></a>Key ID: 3
-<a id="__codelineno-115-17" name="__codelineno-115-17" href="#__codelineno-115-17"></a>
-<a id="__codelineno-115-18" name="__codelineno-115-18" href="#__codelineno-115-18"></a># Remove an SSH key
-<a id="__codelineno-115-19" name="__codelineno-115-19" href="#__codelineno-115-19"></a>user ssh-keys del admin key 2
-<a id="__codelineno-115-20" name="__codelineno-115-20" href="#__codelineno-115-20"></a>SSH key removed successfully.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-113-1" name="__codelineno-113-1" href="#__codelineno-113-1"></a># Show authorized SSH keys for a user
+<a id="__codelineno-113-2" name="__codelineno-113-2" href="#__codelineno-113-2"></a>user ssh-keys show admin
+<a id="__codelineno-113-3" name="__codelineno-113-3" href="#__codelineno-113-3"></a>Key ID: 1
+<a id="__codelineno-113-4" name="__codelineno-113-4" href="#__codelineno-113-4"></a>  Fingerprint: SHA256:AbCdEfGhIjKlMnOpQrStUvWxYz1234567890abcd
+<a id="__codelineno-113-5" name="__codelineno-113-5" href="#__codelineno-113-5"></a>  Comment: admin@workstation-01
+<a id="__codelineno-113-6" name="__codelineno-113-6" href="#__codelineno-113-6"></a>  Created: 2024-01-15 09:23:44 UTC
+<a id="__codelineno-113-7" name="__codelineno-113-7" href="#__codelineno-113-7"></a>
+<a id="__codelineno-113-8" name="__codelineno-113-8" href="#__codelineno-113-8"></a>Key ID: 2
+<a id="__codelineno-113-9" name="__codelineno-113-9" href="#__codelineno-113-9"></a>  Fingerprint: SHA256:XyZ9876543210fedcbaZyXwVuTsRqPoNmLkJiHg
+<a id="__codelineno-113-10" name="__codelineno-113-10" href="#__codelineno-113-10"></a>  Comment: admin@backup-server
+<a id="__codelineno-113-11" name="__codelineno-113-11" href="#__codelineno-113-11"></a>  Created: 2024-02-03 14:51:12 UTC
+<a id="__codelineno-113-12" name="__codelineno-113-12" href="#__codelineno-113-12"></a>
+<a id="__codelineno-113-13" name="__codelineno-113-13" href="#__codelineno-113-13"></a># Add an SSH public key
+<a id="__codelineno-113-14" name="__codelineno-113-14" href="#__codelineno-113-14"></a>user ssh-keys add admin key "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDk7vN2x8q9pL..."
+<a id="__codelineno-113-15" name="__codelineno-113-15" href="#__codelineno-113-15"></a>SSH key added successfully.
+<a id="__codelineno-113-16" name="__codelineno-113-16" href="#__codelineno-113-16"></a>Key ID: 3
+<a id="__codelineno-113-17" name="__codelineno-113-17" href="#__codelineno-113-17"></a>
+<a id="__codelineno-113-18" name="__codelineno-113-18" href="#__codelineno-113-18"></a># Remove an SSH key
+<a id="__codelineno-113-19" name="__codelineno-113-19" href="#__codelineno-113-19"></a>user ssh-keys del admin key 2
+<a id="__codelineno-113-20" name="__codelineno-113-20" href="#__codelineno-113-20"></a>SSH key removed successfully.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -12126,20 +12047,20 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-116-1" name="__codelineno-116-1" href="#__codelineno-116-1"></a><span class="c1"># Active login sessions</span>
-<a id="__codelineno-116-2" name="__codelineno-116-2" href="#__codelineno-116-2"></a>user<span class="w"> </span>login<span class="w"> </span>show
-<a id="__codelineno-116-3" name="__codelineno-116-3" href="#__codelineno-116-3"></a>
-<a id="__codelineno-116-4" name="__codelineno-116-4" href="#__codelineno-116-4"></a><span class="c1"># Terminate a specific session</span>
-<a id="__codelineno-116-5" name="__codelineno-116-5" href="#__codelineno-116-5"></a>user<span class="w"> </span>login<span class="w"> </span>terminate<span class="w"> </span>&lt;session_id&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-114-1" name="__codelineno-114-1" href="#__codelineno-114-1"></a><span class="c1"># Active login sessions</span>
+<a id="__codelineno-114-2" name="__codelineno-114-2" href="#__codelineno-114-2"></a>user<span class="w"> </span>login<span class="w"> </span>show
+<a id="__codelineno-114-3" name="__codelineno-114-3" href="#__codelineno-114-3"></a>
+<a id="__codelineno-114-4" name="__codelineno-114-4" href="#__codelineno-114-4"></a><span class="c1"># Terminate a specific session</span>
+<a id="__codelineno-114-5" name="__codelineno-114-5" href="#__codelineno-114-5"></a>user<span class="w"> </span>login<span class="w"> </span>terminate<span class="w"> </span>&lt;session_id&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-117-1" name="__codelineno-117-1" href="#__codelineno-117-1"></a>Active login sessions:
-<a id="__codelineno-117-2" name="__codelineno-117-2" href="#__codelineno-117-2"></a>Session ID    User         Login Time           Source IP        Session Type
-<a id="__codelineno-117-3" name="__codelineno-117-3" href="#__codelineno-117-3"></a>1             admin        2024-01-15 09:23:14  192.168.1.50     SSH
-<a id="__codelineno-117-4" name="__codelineno-117-4" href="#__codelineno-117-4"></a>2             backup_user  2024-01-15 08:45:22  10.20.30.100     SSH
-<a id="__codelineno-117-5" name="__codelineno-117-5" href="#__codelineno-117-5"></a>3             monitor      2024-01-15 07:12:08  172.16.0.25      Web
-<a id="__codelineno-117-6" name="__codelineno-117-6" href="#__codelineno-117-6"></a>4             sysadmin     2024-01-14 22:18:45  192.168.1.75     SSH
-<a id="__codelineno-117-7" name="__codelineno-117-7" href="#__codelineno-117-7"></a>
-<a id="__codelineno-117-8" name="__codelineno-117-8" href="#__codelineno-117-8"></a>Session 2 terminated successfully.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-115-1" name="__codelineno-115-1" href="#__codelineno-115-1"></a>Active login sessions:
+<a id="__codelineno-115-2" name="__codelineno-115-2" href="#__codelineno-115-2"></a>Session ID    User         Login Time           Source IP        Session Type
+<a id="__codelineno-115-3" name="__codelineno-115-3" href="#__codelineno-115-3"></a>1             admin        2024-01-15 09:23:14  192.168.1.50     SSH
+<a id="__codelineno-115-4" name="__codelineno-115-4" href="#__codelineno-115-4"></a>2             backup_user  2024-01-15 08:45:22  10.20.30.100     SSH
+<a id="__codelineno-115-5" name="__codelineno-115-5" href="#__codelineno-115-5"></a>3             monitor      2024-01-15 07:12:08  172.16.0.25      Web
+<a id="__codelineno-115-6" name="__codelineno-115-6" href="#__codelineno-115-6"></a>4             sysadmin     2024-01-14 22:18:45  192.168.1.75     SSH
+<a id="__codelineno-115-7" name="__codelineno-115-7" href="#__codelineno-115-7"></a>
+<a id="__codelineno-115-8" name="__codelineno-115-8" href="#__codelineno-115-8"></a>Session 2 terminated successfully.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -12162,19 +12083,19 @@
 </tbody>
 </table>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-118-1" name="__codelineno-118-1" href="#__codelineno-118-1"></a><span class="c1"># View authentication audit log</span>
-<a id="__codelineno-118-2" name="__codelineno-118-2" href="#__codelineno-118-2"></a>log<span class="w"> </span>view<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"login\|auth\|failed"</span>
-<a id="__codelineno-118-3" name="__codelineno-118-3" href="#__codelineno-118-3"></a>
-<a id="__codelineno-118-4" name="__codelineno-118-4" href="#__codelineno-118-4"></a><span class="c1"># Export audit events</span>
-<a id="__codelineno-118-5" name="__codelineno-118-5" href="#__codelineno-118-5"></a>log<span class="w"> </span>dump<span class="w"> </span>system<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>auth
+<div class="highlight"><pre><span></span><code><a id="__codelineno-116-1" name="__codelineno-116-1" href="#__codelineno-116-1"></a><span class="c1"># View authentication audit log</span>
+<a id="__codelineno-116-2" name="__codelineno-116-2" href="#__codelineno-116-2"></a>log<span class="w"> </span>view<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"login\|auth\|failed"</span>
+<a id="__codelineno-116-3" name="__codelineno-116-3" href="#__codelineno-116-3"></a>
+<a id="__codelineno-116-4" name="__codelineno-116-4" href="#__codelineno-116-4"></a><span class="c1"># Export audit events</span>
+<a id="__codelineno-116-5" name="__codelineno-116-5" href="#__codelineno-116-5"></a>log<span class="w"> </span>dump<span class="w"> </span>system<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>auth
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-119-1" name="__codelineno-119-1" href="#__codelineno-119-1"></a>2024-01-15 09:23:47 UTC [admin] LOGIN SUCCESS from 192.168.1.50
-<a id="__codelineno-119-2" name="__codelineno-119-2" href="#__codelineno-119-2"></a>2024-01-15 09:24:12 UTC [backup_user] AUTH_TOKEN_GENERATED duration=3600s
-<a id="__codelineno-119-3" name="__codelineno-119-3" href="#__codelineno-119-3"></a>2024-01-15 09:45:33 UTC [svc_account] LOGIN FAILED - Invalid credentials from 10.0.2.15
-<a id="__codelineno-119-4" name="__codelineno-119-4" href="#__codelineno-119-4"></a>2024-01-15 10:12:05 UTC [admin] LOGIN SUCCESS from 192.168.1.50
-<a id="__codelineno-119-5" name="__codelineno-119-5" href="#__codelineno-119-5"></a>2024-01-15 10:15:22 UTC [replication] AUTH_REFRESH success
-<a id="__codelineno-119-6" name="__codelineno-119-6" href="#__codelineno-119-6"></a>2024-01-15 11:03:44 UTC [guest] LOGIN FAILED - Account locked from 172.16.0.8
-<a id="__codelineno-119-7" name="__codelineno-119-7" href="#__codelineno-119-7"></a>2024-01-15 11:45:18 UTC [admin] LOGOUT from 192.168.1.50
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-117-1" name="__codelineno-117-1" href="#__codelineno-117-1"></a>2024-01-15 09:23:47 UTC [admin] LOGIN SUCCESS from 192.168.1.50
+<a id="__codelineno-117-2" name="__codelineno-117-2" href="#__codelineno-117-2"></a>2024-01-15 09:24:12 UTC [backup_user] AUTH_TOKEN_GENERATED duration=3600s
+<a id="__codelineno-117-3" name="__codelineno-117-3" href="#__codelineno-117-3"></a>2024-01-15 09:45:33 UTC [svc_account] LOGIN FAILED - Invalid credentials from 10.0.2.15
+<a id="__codelineno-117-4" name="__codelineno-117-4" href="#__codelineno-117-4"></a>2024-01-15 10:12:05 UTC [admin] LOGIN SUCCESS from 192.168.1.50
+<a id="__codelineno-117-5" name="__codelineno-117-5" href="#__codelineno-117-5"></a>2024-01-15 10:15:22 UTC [replication] AUTH_REFRESH success
+<a id="__codelineno-117-6" name="__codelineno-117-6" href="#__codelineno-117-6"></a>2024-01-15 11:03:44 UTC [guest] LOGIN FAILED - Account locked from 172.16.0.8
+<a id="__codelineno-117-7" name="__codelineno-117-7" href="#__codelineno-117-7"></a>2024-01-15 11:45:18 UTC [admin] LOGOUT from 192.168.1.50
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -12241,7 +12162,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 05:03:26 UTC"><span class="timeago" datetime="2026-12-01T05:03:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 05:03:26 UTC">2026-12-01</span>
   </span>
 
     
