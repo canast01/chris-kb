@@ -23,17 +23,20 @@ Health Checks reference covering Daily Checks, Health Check Commands, Change Rea
 
 ## Run This Routine
 
+!!! danger "Missing or old data isn't a pass"
+    Compare the systems with **your own list**. Dell says that systems with expired contracts are removed from the other standard views. A gray score with a number means there's a connection problem. If anything is missing, out of date, gray or unclear, **check the storage system itself**. See [why the scripts were removed](../scripts/).
+
 1. **Overall health score:** CloudIQ dashboard → Health Score — note current score and trend
-2. **Active alerts:** CloudIQ → Alerts — review all Critical/High severity items
+2. **Active alerts:** read **every** open alert and health issue, not just the critical ones
 3. **Storage system connectivity:** CloudIQ → Systems — all systems Connected and reporting
 4. **Capacity forecast:** CloudIQ → Capacity → flag any system projected to run out in <90 days
 5. **Performance anomalies:** CloudIQ → Performance → check for detected anomalies
 6. **Proactive recommendations:** CloudIQ → Recommendations — review and action outstanding items
-7. **Sensor data freshness:** verify last data collection timestamp is within 1 hour for all systems
+7. **Data freshness:** check each system's **Last Contact Time**. Some data updates more often than other data. For example, Dell says that Unity XT alerts update every 5 minutes, and capacity updates every hour
 
 ## Change Readiness
 
-- [ ] No active CRITICAL alerts on the affected system in CloudIQ
+- [ ] **Every** open alert and health issue has been read, and the storage system itself has been checked. Dell AIOps can't approve a change
 - [ ] SCG connectivity status for the affected system shows CONNECTED
 - [ ] Record the current health score as a pre-change baseline
 - [ ] Confirm CloudIQ alert notifications are routing to the correct email or webhook destination
@@ -41,7 +44,7 @@ Health Checks reference covering Daily Checks, Health Check Commands, Change Rea
 
 | Item | Status | Notes |
 |---|---|---|
-| No active CRITICAL alerts on target system | | |
+| All alerts and the storage system itself checked | | |
 | SCG connectivity: CONNECTED | | |
 | Pre-change health score recorded | | |
 | Alert notification routing confirmed | | |
@@ -72,8 +75,8 @@ Health Checks reference covering Daily Checks, Health Check Commands, Change Rea
 
 ![Post-Change Validation](../../../../../assets/storage-dell-cloudiq-hc-post-change-validation.svg)
 
-- [ ] System health score has returned to the pre-change baseline (or improved)
-- [ ] No new CRITICAL or WARNING alerts have been generated on the affected system
+- [ ] The storage system itself has been checked, and any problems from before the change have been looked at again. **The same score as before isn't a pass**
+- [ ] **Every** alert and health issue has been read, and the Last Contact Time is after the change
 - [ ] SCG connectivity for the system shows CONNECTED in CloudIQ
 - [ ] Capacity forecast is unchanged or improved (no unexpected capacity consumption)
 - [ ] Alert notification routing is confirmed active — no suppression window left open
@@ -86,7 +89,7 @@ Health Checks reference covering Daily Checks, Health Check Commands, Change Rea
 |---|---|---|
 | System shows grey in CloudIQ | Phone-home disconnected | Verify SRS/ESRS gateway, check firewall |
 | Health score drops unexpectedly | New hardware alert generated | Check Alerts tab, drill into component detail |
-| Component status stale | Delayed telemetry | Last contact > 1 hour indicates connectivity issue |
+| Component status stale | Delayed telemetry | Check the Last Contact Time and Dell's update times, then check the storage system itself |
 | Drive predictive failure alert | Vendor analysis from telemetry | Open support case — proactive replacement |
 | Replication link health degraded | WAN latency or packet loss | Check network path between replication endpoints |
 
@@ -94,39 +97,53 @@ Health Checks reference covering Daily Checks, Health Check Commands, Change Rea
 
 ## API Health Check
 
-Query the CloudIQ REST API to confirm connectivity and retrieve system health scores:
+!!! danger "API health check removed"
+    It didn't check whether the request had failed, or whether any systems were missing. Its command wasn't checked against a Dell API guide. **Blank results don't mean the systems are healthy.** Use the routine above, and check the storage systems too.
+
+## Find Missing Systems
+
+Save your own list of systems as `expected.txt`, and the names you can see in Dell AIOps today as `found.txt`. Put one name on each line, spelled the same way in both files, including capital letters. Run this in Bash from the folder with both files. It doesn't connect to anything, and **it only looks for missing names. It doesn't check health.**
 
 ```bash
-# Set your CloudIQ API token (generate in CloudIQ → Settings → API Keys)
-export CLOUDIQ_TOKEN="<your-api-token>"
+#!/bin/bash
+# Compare your own list of systems with the names shown in Dell AIOps.
+# Both files need one name per line. This doesn't connect to anything.
+# It only looks for missing names. It doesn't check health.
+expected="expected.txt"   # your own up-to-date list
+found="found.txt"         # the names you can see in Dell AIOps today
 
-# List all storage systems and their health scores
-curl -s -X GET "https://cloudiq.apis.dell.com/cloudiq/rest/v1/storage-systems" \
-  -H "Authorization: Bearer $CLOUDIQ_TOKEN" \
-  -H "Content-Type: application/json" | \
-  jq '.results[] | {name, model, health_score, connectivity_status}'
+unknown() { echo "UNKNOWN: $1. This isn't a pass."; exit 3; }
+clean() { tr -d '\r' < "$1" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | grep -v '^$' | sort -u; }
+
+for file in "$expected" "$found"; do
+  [[ -f "$file" && -r "$file" ]] || unknown "can't read $file"
+done
+want=$(clean "$expected")
+have=$(clean "$found")
+[[ -n "$want" ]] || unknown "$expected has no names"
+[[ -n "$have" ]] || unknown "$found has no names"
+
+missing=0
+while IFS= read -r name; do
+  if ! grep -Fxq -- "$name" <<< "$have"; then
+    echo "MISSING: $name"
+    missing=1
+  fi
+done <<< "$want"
+
+if [[ "$missing" -eq 1 ]]; then
+  echo "Check every missing system directly."
+  exit 2
+fi
+echo "Every name on your list was found. This doesn't mean the systems are healthy."
 ```
 
 ```text title="Expected output"
-{
-  "name": "PowerStore-01",
-  "model": "PowerStore 1000T",
-  "health_score": 97,
-  "connectivity_status": "connected"
-}
-{
-  "name": "PowerMax-01",
-  "model": "PowerMax 2500",
-  "health_score": 100,
-  "connectivity_status": "connected"
-}
+MISSING: b
+Check every missing system directly.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `401 Unauthorized` | Token expired or invalid; regenerate in CloudIQ → Settings → API Keys and update `$CLOUDIQ_TOKEN`. |
-    | `curl: (6) Could not resolve host` | Verify network access to `cloudiq.apis.dell.com` and that outbound HTTPS (port 443) is permitted from the management host. |
+This output came from an offline test with made-up names. If you see `UNKNOWN` or any other error, **it isn't a pass**. Make both lists again and rerun it. If you still can't get a clear result, check every system by hand.
 
 ---
 

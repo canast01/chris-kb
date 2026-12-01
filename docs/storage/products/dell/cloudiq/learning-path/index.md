@@ -56,9 +56,9 @@ S4 -> S5
 **Read in this order**:
 - [Health Checks](../operations/health-checks/) — run the routine first on every shift; covers overall fleet health score, systems with degraded or critical health, active anomaly alerts, and capacity headroom forecast.
 - [CLI Reference](../operations/cli-reference/) — CloudIQ REST API endpoints for health score queries, capacity data export, alert retrieval, and system inventory listing.
-- [Procedures](../operations/procedures/) — Acknowledging and resolving alerts, customising health score thresholds, configuring capacity forecast notification rules, adding new systems, and exporting monthly health reports.
+- [Procedures](../operations/procedures/) — Acknowledging and resolving alerts, configuring capacity forecast notification rules, adding new systems, and exporting monthly health reports.
 - [Backup & Restore](../operations/backup-restore/) — CloudIQ configuration backup (notification settings, thresholds), re-onboarding systems after SCG replacement, and alert history export for audit.
-- [Scripts](../operations/scripts/) — Automation: daily health score polling via REST API, capacity threshold alerting to Slack, and fleet health report generation for management dashboards.
+- [Scripts](../operations/scripts/) — Why the scripts were removed, and how to check Dell AIOps by hand.
 - [Alerts](../operations/alerts/) — Alert type taxonomy (predictive, threshold, anomaly), alert severity mapping, and alert routing rules.
 - [Recommendations](../operations/recommendations/) — How CloudIQ generates remediation recommendations and how to evaluate and act on them.
 - [Capacity](../operations/capacity/) — Capacity forecast dashboard interpretation, trend analysis, and how to export capacity data for capacity planning tools.

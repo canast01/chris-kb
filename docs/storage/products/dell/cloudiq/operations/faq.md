@@ -24,8 +24,8 @@ A: `CloudIQ UI → Help → About`
 
 ## Configuration
 
-**Q: What is the default health score threshold for alerts?**
-A: CloudIQ generates alerts when health score drops below 80 (default). Customise thresholds per system type under Settings → Alerting. Set email or webhook notifications for score drops below your defined threshold.
+**Q: Which health issues send an email by default?**
+A: *Dell AIOps: A Detailed Review* (H15691.13, September 2026) says that health issue emails only cover issues worth **-30 points or worse** by default. It doesn't say that they start below a score of 80. Smaller issues may not send an email, and filters, daily limits or summaries can hide or delay some. Check your settings, test that emails arrive, and set up alerts on the storage systems too, where they support it.
 
 **Q: How do I enable CloudIQ for a new Dell storage system?**
 A: Ensure SupportAssist (formerly Secure Remote Services) is active on the system. In CloudIQ, go to Settings → Connected Systems → Add. The system must have outbound HTTPS (443) connectivity to CloudIQ SaaS endpoints.

@@ -50,7 +50,7 @@ Dell CloudIQ is a cloud-native AIOps SaaS platform hosted by Dell. It receives t
 4. Users access results via the CloudIQ web dashboard or the REST API
 5. Notifications are sent via email or webhook based on configured notification rules
 
-CloudIQ health scores range from 0 to 100. Scores below 80 indicate a condition requiring attention; scores below 60 are typically active hardware or configuration alerts.
+Health scores range from 0 to 100. *Dell AIOps: A Detailed Review* (H15691.13, September 2026) uses these ranges: **95–100 is Good, 71–94 is Fair and 0–70 is Poor**. A **gray score with a number** means there's a connection problem, so the score is uncertain. A blue dash means a new system doesn't have a score yet. A good score doesn't rule out a fault, so read the alerts and health issues too.
 
 ## Supported Platforms
 

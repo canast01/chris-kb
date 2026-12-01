@@ -162,14 +162,18 @@ Apply at minimum three tags per system: site, environment, and platform. This en
 
 ## Health Score Thresholds
 
-Health scores run from 0–100. The following thresholds drive operational response.
+!!! danger "The old score table was removed. Don't use it to decide how urgent a fault is"
+    Under the old table, a score of 60–70 could wait 48 hours. Dell calls that **Poor**. Judge each fault by its alerts, health issues and impact, not just its score. A serious fault needs action straight away, **whatever the score**.
 
-| Health Score | Status | Action Required |
-|---|---|---|
-| 90–100 | Healthy | Normal monitoring |
-| 80–89 | Needs Attention | Review in next weekly ops meeting |
-| 60–79 | At Risk | Investigate within 48 hours; raise in daily stand-up |
-| Below 60 | Critical | Raise incident in ServiceNow; investigate same business day |
+| Health score | What Dell says it means |
+|---|---|
+| 95–100 (green) | Good |
+| 71–94 (yellow) | Fair |
+| 0–70 (red) | Poor |
+| Gray with a number | Connection problem, so the score is uncertain |
+| Blue dash | New system without a score yet |
+
+**Source:** *Dell AIOps: A Detailed Review* (H15691.13, September 2026). The advice on urgency is general safety guidance.
 
 ## Alert Notification Routing
 

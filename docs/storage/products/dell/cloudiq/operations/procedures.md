@@ -44,25 +44,14 @@ configure_thresholdbased_notificatio -> review_performance_anomaly
 
 ## Maintenance Window
 
+!!! danger "Command that turns off alerts removed"
+    It used the CloudIQ API to turn off a system's alerts, so you could miss a real fault. It wasn't checked against a Dell API guide. If you used it, check that the alerts are back on, then send a test alert. This is general safety guidance.
+
 1. Before the window: note the current health score for all affected systems as a baseline
-2. Suppress CloudIQ alerts for the duration of the maintenance window via REST API:
-   ```bash
-   # Create a maintenance window (suppresses alerts for the specified system)
-   curl -s -X POST \
-     -H "Authorization: Bearer ${CLOUDIQ_TOKEN}" \
-     -H "Content-Type: application/json" \
-     -d '{
-       "resource_id": "<system_object_id>",
-       "resource_type": "STORAGE_SYSTEM",
-       "start_time": "2026-05-06T20:00:00Z",
-       "end_time": "2026-05-06T23:00:00Z",
-       "description": "Planned maintenance window"
-     }' \
-     "${CLOUDIQ_BASE}/maintenance-windows"
-   ```
+2. **Plan how you'll spot faults during the work.** Don't turn off every alert. If some must be paused, get approval, write down which ones and when they'll be turned back on, and make sure someone watches the storage system
 3. Perform the planned maintenance on the storage system
-4. After the window: remove or allow the maintenance window to expire
-5. Re-verify that alert notifications resume (send a test or wait for the next scheduled health poll)
+4. Turn every paused alert back on, then check that none are still paused
+5. **Send a test alert and make sure it reaches the right person.** If it doesn't, keep checking by hand until it's fixed
 6. Confirm the system reconnects and health score is visible in the dashboard
 
 ---
