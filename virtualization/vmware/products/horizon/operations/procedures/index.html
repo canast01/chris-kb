@@ -9550,19 +9550,16 @@ Day-2 Horizon procedures — managing desktop and RDS pools, user entitlements, 
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c"># Find active sessions for a user</span>
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nb">Get-HVLocalSession</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">NamesData</span><span class="p">.</span><span class="n">UserName</span> <span class="o">-eq</span> <span class="s2">"jsmith"</span> <span class="p">}</span> <span class="p">|</span>
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  <span class="nb">Select-Object</span> <span class="n">Id</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'Desktop'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">NamesData</span><span class="p">.</span><span class="n">MachineOrRDSServerDNS</span><span class="p">}},</span> <span class="n">SessionState</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c"># Force logoff a specific session</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nb">Get-HVLocalSession</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">NamesData</span><span class="p">.</span><span class="n">UserName</span> <span class="o">-eq</span> <span class="s2">"jsmith"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>  <span class="nb">Invoke-HVSessionLogoff</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c"># Reset (hard reboot) a stuck desktop</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="nb">Get-HVMachine</span> <span class="n">-MachineName</span> <span class="s2">"ic-win11-0042"</span> <span class="p">|</span> <span class="nb">Reset-HVMachine</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="c"># Disconnect without logoff (session persists, user can reconnect)</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="nb">Get-HVLocalSession</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">NamesData</span><span class="p">.</span><span class="n">UserName</span> <span class="o">-eq</span> <span class="s2">"jsmith"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>  <span class="nb">Invoke-HVSessionDisconnect</span>
 </code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">Logoff, reset and disconnect commands removed</p>
+<p>Logging a user off or resetting a desktop can lose unsaved work, and some of these commands affected <strong>every</strong> session they found. Check the exact user, desktop and session. Ask the user to save their work and sign out. If you can't reach them, get approval from the service owner first. This is a general safety rule, not a vendor procedure.</p>
+</div>
 <h2 id="recompose-an-instant-clone-pool">Recompose an Instant Clone Pool<a class="headerlink" href="#recompose-an-instant-clone-pool" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">This can end user sessions and rebuild every desktop in the pool</p>
+<p>Unsaved work and anything stored on those desktops can be lost. Use an approved change window, protect user data, and ask users to save their work and sign out. Test the new image on a small pool first, and have a tested way to go back. If any desktops fail, stop and get help. This is a general safety rule, not a vendor procedure.</p>
+</div>
 <p>Recompose pushes a new golden image snapshot to all desktops in the pool. Sessions are terminated; desktops are rebuilt from the new parent.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Connect-HVServer</span> <span class="n">-Server</span> <span class="n">horizon-cs</span><span class="p">-</span><span class="n">01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
@@ -9629,6 +9626,10 @@ Day-2 Horizon procedures — managing desktop and RDS pools, user entitlements, 
 </code></pre></div>
 <p>Event data is retained per the configured purge schedule (default 30 days). Increase for compliance requirements.</p>
 <h2 id="push-a-golden-image-update-to-an-instant-clone-pool">Push a Golden Image Update to an Instant Clone Pool<a class="headerlink" href="#push-a-golden-image-update-to-an-instant-clone-pool" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">This can end user sessions and rebuild every desktop in the pool</p>
+<p>Unsaved work and anything stored on those desktops can be lost. Use an approved change window, protect user data, and ask users to save their work and sign out. Test the new image on a small pool first, and have a tested way to go back. If any desktops fail, stop and get help. This is a general safety rule, not a vendor procedure.</p>
+</div>
 <p>Update the parent VM with patches or application changes, take a new snapshot, then push it to all instant clone desktops in the pool. Existing sessions are terminated during the push.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nb">Connect-HVServer</span> <span class="n">-Server</span> <span class="n">horizon-cs</span><span class="p">-</span><span class="n">01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
@@ -9652,13 +9653,11 @@ Day-2 Horizon procedures — managing desktop and RDS pools, user entitlements, 
 <a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>
 <a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="c"># 4. Monitor progress — states cycle: Maintenance → Deleting → Provisioning → Available</span>
 <a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a><span class="nb">Get-HVMachine</span> <span class="n">-PoolName</span> <span class="s2">"pool-ic-win11"</span> <span class="p">|</span> <span class="nb">Group-Object</span> <span class="n">State</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Count</span>
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>
-<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a><span class="c"># 5. Handle stuck VMs that do not leave Provisioning state</span>
-<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a><span class="nb">Get-HVMachine</span> <span class="n">-PoolName</span> <span class="s2">"pool-ic-win11"</span> <span class="p">|</span>
-<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Base</span><span class="p">.</span><span class="n">BasicState</span> <span class="o">-eq</span> <span class="s2">"PROVISIONING_ERROR"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a>  <span class="nb">Remove-HVMachine</span> <span class="n">-DeleteFromDisk</span> <span class="nv">$true</span>
-<a id="__codelineno-8-28" name="__codelineno-8-28" href="#__codelineno-8-28"></a><span class="c"># Horizon re-provisions replacement VMs automatically to meet SpareCount</span>
 </code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">Delete command removed: it deleted every desktop with a provisioning error</p>
+<p>It deleted them from disk. Don't delete desktops to clear an error. Keep them and the logs, and find the cause first: if it also stops new desktops from being created, the pool could be left with none. Check whether any desktop holds user data, and protect it. Then get help from the Horizon team or Omnissa support, and approval from the data owner. This is a general safety rule, not a vendor procedure.</p>
+</div>
 <p>After the push completes, log in to a new desktop and confirm the OS patch level and installed applications match the updated snapshot.</p>
 <h2 id="add-a-new-connection-server-replica">Add a New Connection Server Replica<a class="headerlink" href="#add-a-new-connection-server-replica" title="Permanent link">&para;</a></h2>
 <p>A replica Connection Server joins an existing pod to increase capacity and availability. All replicas share the same LDAP configuration database replicated from the primary.</p>
@@ -9853,83 +9852,50 @@ Day-2 Horizon procedures — managing desktop and RDS pools, user entitlements, 
 </code></pre></div>
 <p>Migration policies are one-time per user per OS transition. The migration stamp is written to the user's profile store; to force a re-run, delete the stamp entry in the DEM profile store folder for that user.</p>
 <h2 id="decommission-a-desktop-pool">Decommission a Desktop Pool<a class="headerlink" href="#decommission-a-desktop-pool" title="Permanent link">&para;</a></h2>
-<p>Safely remove a pool from production by draining sessions, notifying users, removing entitlements, and deleting VMs in the correct order.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="nb">Connect-HVServer</span> <span class="n">-Server</span> <span class="n">horizon-cs</span><span class="p">-</span><span class="n">01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="c"># 1. Disable provisioning to stop new VM creation immediately</span>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="nv">$pool</span> <span class="p">=</span> <span class="nb">Get-HVPool</span> <span class="n">-PoolName</span> <span class="s2">"pool-ic-win11-old"</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="nb">Set-HVPool</span> <span class="n">-PoolId</span> <span class="nv">$pool</span><span class="p">.</span><span class="n">Id</span> <span class="n">-Disable</span>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="c"># 2. Send advance warning to all active sessions (repeat daily during notice period)</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="nb">Get-HVLocalSession</span> <span class="p">|</span>
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">NamesData</span><span class="p">.</span><span class="n">DesktopPoolCN</span> <span class="o">-eq</span> <span class="s2">"pool-ic-win11-old"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>  <span class="nb">Send-HVSessionMessage</span> <span class="n">-MessageType</span> <span class="n">WARNING</span> <span class="p">`</span>
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>    <span class="n">-Message</span> <span class="s2">"This pool is being decommissioned on 2026-07-01. Please save work and migrate to pool-ic-win11-v2."</span>
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>
-<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="c"># 3. Monitor session drain</span>
-<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a><span class="nb">Get-HVLocalSession</span> <span class="p">|</span>
-<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">NamesData</span><span class="p">.</span><span class="n">DesktopPoolCN</span> <span class="o">-eq</span> <span class="s2">"pool-ic-win11-old"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a>  <span class="nb">Select-Object</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'User'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">NamesData</span><span class="p">.</span><span class="n">UserName</span><span class="p">}},</span> <span class="n">SessionState</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'Idle'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">IdleDuration</span><span class="p">}}</span>
-<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a>
-<a id="__codelineno-16-18" name="__codelineno-16-18" href="#__codelineno-16-18"></a><span class="c"># 4. Force-logoff remaining sessions after the drain deadline</span>
-<a id="__codelineno-16-19" name="__codelineno-16-19" href="#__codelineno-16-19"></a><span class="nb">Get-HVLocalSession</span> <span class="p">|</span>
-<a id="__codelineno-16-20" name="__codelineno-16-20" href="#__codelineno-16-20"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">NamesData</span><span class="p">.</span><span class="n">DesktopPoolCN</span> <span class="o">-eq</span> <span class="s2">"pool-ic-win11-old"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-16-21" name="__codelineno-16-21" href="#__codelineno-16-21"></a>  <span class="nb">Invoke-HVSessionLogoff</span>
-<a id="__codelineno-16-22" name="__codelineno-16-22" href="#__codelineno-16-22"></a>
-<a id="__codelineno-16-23" name="__codelineno-16-23" href="#__codelineno-16-23"></a><span class="c"># 5. Remove all entitlements from the pool</span>
-<a id="__codelineno-16-24" name="__codelineno-16-24" href="#__codelineno-16-24"></a><span class="nb">Get-HVEntitlement</span> <span class="n">-ResourceType</span> <span class="n">Desktop</span> <span class="n">-ResourceName</span> <span class="s2">"pool-ic-win11-old"</span> <span class="p">|</span>
-<a id="__codelineno-16-25" name="__codelineno-16-25" href="#__codelineno-16-25"></a>  <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="nb">Remove-HVEntitlement</span> <span class="n">-Id</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Id</span> <span class="p">}</span>
-<a id="__codelineno-16-26" name="__codelineno-16-26" href="#__codelineno-16-26"></a>
-<a id="__codelineno-16-27" name="__codelineno-16-27" href="#__codelineno-16-27"></a><span class="c"># 6. Delete the pool and all VMs</span>
-<a id="__codelineno-16-28" name="__codelineno-16-28" href="#__codelineno-16-28"></a><span class="c">#    Horizon Console → Catalog → Desktop Pools → [pool] → Delete</span>
-<a id="__codelineno-16-29" name="__codelineno-16-29" href="#__codelineno-16-29"></a><span class="c">#    Check "Delete all virtual machines from disk" → confirm</span>
-<a id="__codelineno-16-30" name="__codelineno-16-30" href="#__codelineno-16-30"></a><span class="c">#    Or via PowerCLI:</span>
-<a id="__codelineno-16-31" name="__codelineno-16-31" href="#__codelineno-16-31"></a><span class="nb">Remove-HVPool</span> <span class="n">-PoolId</span> <span class="nv">$pool</span><span class="p">.</span><span class="n">Id</span> <span class="n">-DeleteFromDisk</span> <span class="nv">$true</span>
-<a id="__codelineno-16-32" name="__codelineno-16-32" href="#__codelineno-16-32"></a>
-<a id="__codelineno-16-33" name="__codelineno-16-33" href="#__codelineno-16-33"></a><span class="c"># 7. Verify no orphaned VMs remain in vCenter</span>
-<a id="__codelineno-16-34" name="__codelineno-16-34" href="#__codelineno-16-34"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span>
-<a id="__codelineno-16-35" name="__codelineno-16-35" href="#__codelineno-16-35"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span> <span class="o">-match</span> <span class="s2">"ic-win11-old"</span> <span class="p">}</span>
-</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">Pool deletion steps removed: they could delete user data</p>
+<p>They forced users to log off, removed their access, then deleted the pool and its VMs from disk. <strong>Don't use saved copies, or the console option to delete all VMs from disk.</strong> First list every user, assigned desktop and place where user data is kept. Back up that data, test a restore, and check for legal holds. Have a second person check the exact pool. Then agree on a plan with the Horizon team and data owner, and contact Omnissa support if you aren't sure. This is a general safety rule, not a vendor procedure.</p>
+</div>
 <p>Retain the parent VM and its snapshots for 30 days post-decommission before permanent deletion, in case a rollback or compliance audit is required.</p>
 <h2 id="create-an-instant-clone-desktop-pool">Create an Instant Clone Desktop Pool<a class="headerlink" href="#create-an-instant-clone-desktop-pool" title="Permanent link">&para;</a></h2>
 <p>Create a new instant clone pool from a prepared parent (golden image) VM. Instant clones are provisioned in seconds by forking a running parent VM.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="nb">Connect-HVServer</span> <span class="n">-Server</span> <span class="n">horizon-cs</span><span class="p">-</span><span class="n">01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="nb">Connect-VIServer</span>  <span class="n">-Server</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="c"># 1. Prepare the golden image VM</span>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="c">#    Install VMware Horizon Agent on the parent VM</span>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="c">#      — select "Instant Clone" feature during agent install wizard</span>
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="c">#    Run VMware OS Optimization Tool (OSOT) to disable unnecessary services</span>
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="c">#    Shut down VM; take baseline snapshot:</span>
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="nb">New-Snapshot</span> <span class="n">-VM</span> <span class="s2">"GoldenImage-Win11-v2"</span> <span class="n">-Name</span> <span class="s2">"Snap-2026-06-Baseline"</span> <span class="p">`</span>
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>             <span class="n">-Description</span> <span class="s2">"Initial pool creation baseline"</span>
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a><span class="nb">Stop-VM</span> <span class="n">-Name</span> <span class="s2">"GoldenImage-Win11-v2"</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>   <span class="c"># parent must be powered off</span>
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>
-<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a><span class="c"># 2. Create the pool via Horizon Console:</span>
-<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a><span class="c">#    Catalog → Desktop Pools → Add</span>
-<a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a><span class="c">#    Type: Automated Desktop Pool</span>
-<a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a><span class="c">#    User assignment: Floating (or Dedicated for persistent desktops)</span>
-<a id="__codelineno-17-17" name="__codelineno-17-17" href="#__codelineno-17-17"></a><span class="c">#    vCenter Server: vcenter.corp.local</span>
-<a id="__codelineno-17-18" name="__codelineno-17-18" href="#__codelineno-17-18"></a><span class="c">#    Desktop type: Instant Clone</span>
-<a id="__codelineno-17-19" name="__codelineno-17-19" href="#__codelineno-17-19"></a><span class="c">#    Parent VM:   GoldenImage-Win11-v2</span>
-<a id="__codelineno-17-20" name="__codelineno-17-20" href="#__codelineno-17-20"></a><span class="c">#    Snapshot:    Snap-2026-06-Baseline</span>
-<a id="__codelineno-17-21" name="__codelineno-17-21" href="#__codelineno-17-21"></a><span class="c">#    VM folder / cluster / datastore: target vSphere objects</span>
-<a id="__codelineno-17-22" name="__codelineno-17-22" href="#__codelineno-17-22"></a><span class="c">#    Naming pattern:  ic-win11-{n:fixed=4}   → produces ic-win11-0001, ic-win11-0002 ...</span>
-<a id="__codelineno-17-23" name="__codelineno-17-23" href="#__codelineno-17-23"></a><span class="c">#    Minimum machines: 10  |  Maximum: 50  |  Spare (headroom): 5</span>
-<a id="__codelineno-17-24" name="__codelineno-17-24" href="#__codelineno-17-24"></a><span class="c">#    Domain join OU: OU=VDI-Desktops,OU=Computers,DC=corp,DC=local</span>
-<a id="__codelineno-17-25" name="__codelineno-17-25" href="#__codelineno-17-25"></a>
-<a id="__codelineno-17-26" name="__codelineno-17-26" href="#__codelineno-17-26"></a><span class="c"># 3. Entitle an AD group to the new pool</span>
-<a id="__codelineno-17-27" name="__codelineno-17-27" href="#__codelineno-17-27"></a><span class="nv">$pool</span>  <span class="p">=</span> <span class="nb">Get-HVPool</span> <span class="n">-PoolName</span> <span class="s2">"pool-ic-win11-v2"</span>
-<a id="__codelineno-17-28" name="__codelineno-17-28" href="#__codelineno-17-28"></a><span class="nv">$group</span> <span class="p">=</span> <span class="nb">Get-HVQueryResult</span> <span class="n">-EntityType</span> <span class="n">ADUserOrGroupSummaryView</span> <span class="p">|</span>
-<a id="__codelineno-17-29" name="__codelineno-17-29" href="#__codelineno-17-29"></a>           <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Base</span><span class="p">.</span><span class="n">Name</span> <span class="o">-eq</span> <span class="s2">"VDI-Users"</span> <span class="p">}</span>
-<a id="__codelineno-17-30" name="__codelineno-17-30" href="#__codelineno-17-30"></a><span class="nb">New-HVEntitlement</span> <span class="n">-ResourceType</span> <span class="n">Desktop</span> <span class="n">-ResourceId</span> <span class="nv">$pool</span><span class="p">.</span><span class="n">Id</span> <span class="n">-UserOrGroupId</span> <span class="nv">$group</span><span class="p">.</span><span class="n">Id</span>
-<a id="__codelineno-17-31" name="__codelineno-17-31" href="#__codelineno-17-31"></a>
-<a id="__codelineno-17-32" name="__codelineno-17-32" href="#__codelineno-17-32"></a><span class="c"># 4. Verify pool provisioning</span>
-<a id="__codelineno-17-33" name="__codelineno-17-33" href="#__codelineno-17-33"></a><span class="nb">Get-HVMachine</span> <span class="n">-PoolName</span> <span class="s2">"pool-ic-win11-v2"</span> <span class="p">|</span> <span class="nb">Group-Object</span> <span class="n">State</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Count</span>
-<a id="__codelineno-17-34" name="__codelineno-17-34" href="#__codelineno-17-34"></a><span class="c"># Expected progression: Provisioning → Customizing → Available</span>
-<a id="__codelineno-17-35" name="__codelineno-17-35" href="#__codelineno-17-35"></a>
-<a id="__codelineno-17-36" name="__codelineno-17-36" href="#__codelineno-17-36"></a><span class="c"># 5. Test: log in as a member of VDI-Users and confirm the desktop launches,</span>
-<a id="__codelineno-17-37" name="__codelineno-17-37" href="#__codelineno-17-37"></a><span class="c">#    OS version is correct, and Horizon Agent shows Connected in the Console</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="nb">Connect-HVServer</span> <span class="n">-Server</span> <span class="n">horizon-cs</span><span class="p">-</span><span class="n">01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="nb">Connect-VIServer</span>  <span class="n">-Server</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c"># 1. Prepare the golden image VM</span>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="c">#    Install VMware Horizon Agent on the parent VM</span>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="c">#      — select "Instant Clone" feature during agent install wizard</span>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="c">#    Run VMware OS Optimization Tool (OSOT) to disable unnecessary services</span>
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="c">#    Shut down VM; take baseline snapshot:</span>
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="nb">New-Snapshot</span> <span class="n">-VM</span> <span class="s2">"GoldenImage-Win11-v2"</span> <span class="n">-Name</span> <span class="s2">"Snap-2026-06-Baseline"</span> <span class="p">`</span>
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>             <span class="n">-Description</span> <span class="s2">"Initial pool creation baseline"</span>
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a><span class="nb">Stop-VM</span> <span class="n">-Name</span> <span class="s2">"GoldenImage-Win11-v2"</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>   <span class="c"># parent must be powered off</span>
+<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>
+<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="c"># 2. Create the pool via Horizon Console:</span>
+<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a><span class="c">#    Catalog → Desktop Pools → Add</span>
+<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a><span class="c">#    Type: Automated Desktop Pool</span>
+<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a><span class="c">#    User assignment: Floating (or Dedicated for persistent desktops)</span>
+<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a><span class="c">#    vCenter Server: vcenter.corp.local</span>
+<a id="__codelineno-16-18" name="__codelineno-16-18" href="#__codelineno-16-18"></a><span class="c">#    Desktop type: Instant Clone</span>
+<a id="__codelineno-16-19" name="__codelineno-16-19" href="#__codelineno-16-19"></a><span class="c">#    Parent VM:   GoldenImage-Win11-v2</span>
+<a id="__codelineno-16-20" name="__codelineno-16-20" href="#__codelineno-16-20"></a><span class="c">#    Snapshot:    Snap-2026-06-Baseline</span>
+<a id="__codelineno-16-21" name="__codelineno-16-21" href="#__codelineno-16-21"></a><span class="c">#    VM folder / cluster / datastore: target vSphere objects</span>
+<a id="__codelineno-16-22" name="__codelineno-16-22" href="#__codelineno-16-22"></a><span class="c">#    Naming pattern:  ic-win11-{n:fixed=4}   → produces ic-win11-0001, ic-win11-0002 ...</span>
+<a id="__codelineno-16-23" name="__codelineno-16-23" href="#__codelineno-16-23"></a><span class="c">#    Minimum machines: 10  |  Maximum: 50  |  Spare (headroom): 5</span>
+<a id="__codelineno-16-24" name="__codelineno-16-24" href="#__codelineno-16-24"></a><span class="c">#    Domain join OU: OU=VDI-Desktops,OU=Computers,DC=corp,DC=local</span>
+<a id="__codelineno-16-25" name="__codelineno-16-25" href="#__codelineno-16-25"></a>
+<a id="__codelineno-16-26" name="__codelineno-16-26" href="#__codelineno-16-26"></a><span class="c"># 3. Entitle an AD group to the new pool</span>
+<a id="__codelineno-16-27" name="__codelineno-16-27" href="#__codelineno-16-27"></a><span class="nv">$pool</span>  <span class="p">=</span> <span class="nb">Get-HVPool</span> <span class="n">-PoolName</span> <span class="s2">"pool-ic-win11-v2"</span>
+<a id="__codelineno-16-28" name="__codelineno-16-28" href="#__codelineno-16-28"></a><span class="nv">$group</span> <span class="p">=</span> <span class="nb">Get-HVQueryResult</span> <span class="n">-EntityType</span> <span class="n">ADUserOrGroupSummaryView</span> <span class="p">|</span>
+<a id="__codelineno-16-29" name="__codelineno-16-29" href="#__codelineno-16-29"></a>           <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Base</span><span class="p">.</span><span class="n">Name</span> <span class="o">-eq</span> <span class="s2">"VDI-Users"</span> <span class="p">}</span>
+<a id="__codelineno-16-30" name="__codelineno-16-30" href="#__codelineno-16-30"></a><span class="nb">New-HVEntitlement</span> <span class="n">-ResourceType</span> <span class="n">Desktop</span> <span class="n">-ResourceId</span> <span class="nv">$pool</span><span class="p">.</span><span class="n">Id</span> <span class="n">-UserOrGroupId</span> <span class="nv">$group</span><span class="p">.</span><span class="n">Id</span>
+<a id="__codelineno-16-31" name="__codelineno-16-31" href="#__codelineno-16-31"></a>
+<a id="__codelineno-16-32" name="__codelineno-16-32" href="#__codelineno-16-32"></a><span class="c"># 4. Verify pool provisioning</span>
+<a id="__codelineno-16-33" name="__codelineno-16-33" href="#__codelineno-16-33"></a><span class="nb">Get-HVMachine</span> <span class="n">-PoolName</span> <span class="s2">"pool-ic-win11-v2"</span> <span class="p">|</span> <span class="nb">Group-Object</span> <span class="n">State</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Count</span>
+<a id="__codelineno-16-34" name="__codelineno-16-34" href="#__codelineno-16-34"></a><span class="c"># Expected progression: Provisioning → Customizing → Available</span>
+<a id="__codelineno-16-35" name="__codelineno-16-35" href="#__codelineno-16-35"></a>
+<a id="__codelineno-16-36" name="__codelineno-16-36" href="#__codelineno-16-36"></a><span class="c"># 5. Test: log in as a member of VDI-Users and confirm the desktop launches,</span>
+<a id="__codelineno-16-37" name="__codelineno-16-37" href="#__codelineno-16-37"></a><span class="c">#    OS version is correct, and Horizon Agent shows Connected in the Console</span>
 </code></pre></div>
 <p>Set the minimum machine count to cover expected peak concurrency plus the spare headroom count. Provisioning 50 instant clones typically completes within 10-15 minutes on a well-resourced vSAN cluster.</p>
 <hr />
@@ -10114,7 +10080,7 @@ Day-2 Horizon procedures — managing desktop and RDS pools, user entitlements, 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 03:22:11 UTC"><span class="timeago" datetime="2026-12-01T03:22:11+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 03:22:11 UTC">2026-12-01</span>
   </span>
 
     
