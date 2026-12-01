@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/storage/products/dell/powerscale/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-30", "datePublished": "2026-06-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/storage/products/dell/powerscale/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-01", "datePublished": "2026-06-06"}</script>
   
 
   
@@ -9118,52 +9118,22 @@
 <ol>
 <li>Join the cluster to Active Directory:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>isi<span class="w"> </span>auth<span class="w"> </span>ads<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>CORP.EXAMPLE.COM<span class="w"> </span>--user<span class="w"> </span>Administrator<span class="w"> </span>--password<span class="w"> </span>&lt;password&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Creating Active Directory provider...
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>Active Directory provider 'CORP.EXAMPLE.COM' created successfully.
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>Provider ID: 12345678-90ab-cdef-1234-567890abcdef
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>Status: online
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>Domain: corp.example.com
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>Joined: true
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Authentication failed for user 'Administrator'</code></td>
-<td>Verify the password is correct and the user account has sufficient privileges to join the domain.</td>
-</tr>
-<tr>
-<td><code>Error: Cannot resolve domain 'CORP.EXAMPLE.COM'</code></td>
-<td>Ensure DNS is configured correctly on the PowerScale cluster and can resolve the Active Directory domain name.</td>
-</tr>
-<tr>
-<td><code>Error: Active Directory provider 'CORP.EXAMPLE.COM' already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Command to join Active Directory removed</p>
+<p>It put an administrator password in the command, so the password could be saved in the command history. Plan this step with the storage, Active Directory, DNS and security teams. Use Dell's guide for your version, and a way to enter the password that <strong>doesn't put it in the command</strong>. Use an approved account with only the access it needs. Before you join, check DNS and time, and make sure a local administrator can sign in <strong>without Active Directory</strong>. If a real password was used in the old command, tell the security team. If the join fails, <strong>don't keep retrying, or delete the cluster's account</strong>. Keep the logs, and contact the Active Directory team and Dell support. This is general safety guidance.</p>
 </div>
 <ol>
 <li>Verify AD join:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>isi<span class="w"> </span>auth<span class="w"> </span>ads<span class="w"> </span>list
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>isi<span class="w"> </span>auth<span class="w"> </span>ads<span class="w"> </span>list
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Name                    Status          Domain
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>----                    ------          ------
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>CORP.EXAMPLE.COM        connected       corp.example.com
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>LAB.INTERNAL            connected       lab.internal
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>LEGACY.DOMAIN           disconnected    legacy.domain
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>----
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>3 ADS configurations found
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Name                    Status          Domain
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>----                    ------          ------
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>CORP.EXAMPLE.COM        connected       corp.example.com
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>LAB.INTERNAL            connected       lab.internal
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>LEGACY.DOMAIN           disconnected    legacy.domain
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>----
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>3 ADS configurations found
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9194,7 +9164,7 @@
 <li>Permissions: add AD groups with appropriate read/write access</li>
 <li>From a Windows client:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>net use Z: \\pscale.example.com\data01 /persistent:yes
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>net use Z: \\pscale.example.com\data01 /persistent:yes
 </code></pre></div>
 <hr />
 <h2 id="configure-synciq-for-replication">Configure SyncIQ for Replication<a class="headerlink" href="#configure-synciq-for-replication" title="Permanent link">&para;</a></h2>
@@ -9212,18 +9182,18 @@
 <li>Click <strong>Create Policy</strong>.</li>
 </ol>
 <p><strong>Run the first sync manually:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>isi<span class="w"> </span>sync<span class="w"> </span>policies<span class="w"> </span>run<span class="w"> </span>replicate_data01
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>isi<span class="w"> </span>sync<span class="w"> </span>policies<span class="w"> </span>run<span class="w"> </span>replicate_data01
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>Job ID: 1234567890
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>Policy: replicate_data01
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>State: RUNNING
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>Progress: 0%
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>Started: 2024-01-15T09:23:47Z
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>Source Path: /ifs/data/prod
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>Target Path: 192.168.1.50:/ifs/backup
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>Estimated Time Remaining: 2h 15m
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>Bytes Processed: 0 B
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>Bytes Remaining: 847.3 GB
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>Job ID: 1234567890
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>Policy: replicate_data01
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>State: RUNNING
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>Progress: 0%
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>Started: 2024-01-15T09:23:47Z
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>Source Path: /ifs/data/prod
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>Target Path: 192.168.1.50:/ifs/backup
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>Estimated Time Remaining: 2h 15m
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>Bytes Processed: 0 B
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>Bytes Remaining: 847.3 GB
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9251,15 +9221,15 @@
 </table>
 </div>
 <p><strong>Monitor sync progress:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>isi<span class="w"> </span>sync<span class="w"> </span><span class="nb">jobs</span><span class="w"> </span>list
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="c1"># Shows the running job, bytes transferred, ETA</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>isi<span class="w"> </span>sync<span class="w"> </span><span class="nb">jobs</span><span class="w"> </span>list
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="c1"># Shows the running job, bytes transferred, ETA</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>ID    State      Policy Name              Progress  Bytes Transferred  ETA
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>1     running    daily-backup-prod        45%       2.3 TB             2h 15m
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>2     running    archive-tier2            12%       847 GB             5h 42m
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>3     completed  weekly-full-sync         100%      5.6 TB             —
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>4     paused     disaster-recovery        78%       4.1 TB             paused
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>5     failed     incremental-sync-dr      0%        0 B                failed
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>ID    State      Policy Name              Progress  Bytes Transferred  ETA
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>1     running    daily-backup-prod        45%       2.3 TB             2h 15m
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>2     running    archive-tier2            12%       847 GB             5h 42m
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>3     completed  weekly-full-sync         100%      5.6 TB             —
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>4     paused     disaster-recovery        78%       4.1 TB             paused
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>5     failed     incremental-sync-dr      0%        0 B                failed
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9287,13 +9257,13 @@
 </table>
 </div>
 <p><strong>On the target cluster</strong>, verify the directory is populated:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>ls<span class="w"> </span>/ifs/replica/data
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>ls<span class="w"> </span>/ifs/replica/data
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>drwxr-xr-x  4 root  wheel   4096 Nov 15 10:23 backup_001
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>drwxr-xr-x  3 root  wheel   4096 Nov 14 08:45 backup_002
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>drwxr-xr-x  5 root  wheel   4096 Nov 13 16:12 archive
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>drwxr-xr-x  2 root  wheel   4096 Nov 12 22:33 temp_sync
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>-rw-r--r--  1 root  wheel 2147483648 Nov 15 09:18 dataset.tar.gz
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>drwxr-xr-x  4 root  wheel   4096 Nov 15 10:23 backup_001
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>drwxr-xr-x  3 root  wheel   4096 Nov 14 08:45 backup_002
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>drwxr-xr-x  5 root  wheel   4096 Nov 13 16:12 archive
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>drwxr-xr-x  2 root  wheel   4096 Nov 12 22:33 temp_sync
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>-rw-r--r--  1 root  wheel 2147483648 Nov 15 09:18 dataset.tar.gz
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9321,18 +9291,18 @@
 <ol>
 <li>Confirm all nodes are healthy:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>isi<span class="w"> </span>status
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="c1"># All nodes should show "Healthy" — no errors or warnings</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>isi<span class="w"> </span>status
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="c1"># All nodes should show "Healthy" — no errors or warnings</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>Cluster Name: isilon-prod-01
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>Cluster Health: Healthy
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>Node 1 (192.168.1.101): Healthy
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>Node 2 (192.168.1.102): Healthy
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>Node 3 (192.168.1.103): Healthy
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>Node 4 (192.168.1.104): Healthy
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>Node 5 (192.168.1.105): Healthy
-<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>Cluster Status: All nodes operational
-<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a>Last Updated: 2024-01-15 14:32:18 UTC
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>Cluster Name: isilon-prod-01
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>Cluster Health: Healthy
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>Node 1 (192.168.1.101): Healthy
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>Node 2 (192.168.1.102): Healthy
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>Node 3 (192.168.1.103): Healthy
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>Node 4 (192.168.1.104): Healthy
+<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>Node 5 (192.168.1.105): Healthy
+<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>Cluster Status: All nodes operational
+<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>Last Updated: 2024-01-15 14:32:18 UTC
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9362,18 +9332,18 @@
 <ol>
 <li>Check the cluster's drive health:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>isi<span class="w"> </span>devices<span class="w"> </span>drive<span class="w"> </span>list
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="c1"># All drives should show status "HEALTHY"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>isi<span class="w"> </span>devices<span class="w"> </span>drive<span class="w"> </span>list
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="c1"># All drives should show status "HEALTHY"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>Drive ID          Slot  Status    Capacity  Model                Serial Number
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>1.1               1     HEALTHY   10.9 TB   SEAGATE ST12000NM0007  Z4G1ABCD
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>1.2               2     HEALTHY   10.9 TB   SEAGATE ST12000NM0007  Z4G1ABCE
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>1.3               3     HEALTHY   10.9 TB   SEAGATE ST12000NM0007  Z4G1ABCF
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>1.4               4     HEALTHY   10.9 TB   SEAGATE ST12000NM0007  Z4G1ABCG
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>1.5               5     HEALTHY   10.9 TB   SEAGATE ST12000NM0007  Z4G1ABCH
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a>1.6               6     HEALTHY   10.9 TB   SEAGATE ST12000NM0007  Z4G1ABCI
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>1.7               7     HEALTHY   10.9 TB   SEAGATE ST12000NM0007  Z4G1ABCJ
-<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>1.8               8     HEALTHY   10.9 TB   SEAGATE ST12000NM0007  Z4G1ABCK
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>Drive ID          Slot  Status    Capacity  Model                Serial Number
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>1.1               1     HEALTHY   10.9 TB   SEAGATE ST12000NM0007  Z4G1ABCD
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>1.2               2     HEALTHY   10.9 TB   SEAGATE ST12000NM0007  Z4G1ABCE
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>1.3               3     HEALTHY   10.9 TB   SEAGATE ST12000NM0007  Z4G1ABCF
+<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>1.4               4     HEALTHY   10.9 TB   SEAGATE ST12000NM0007  Z4G1ABCG
+<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>1.5               5     HEALTHY   10.9 TB   SEAGATE ST12000NM0007  Z4G1ABCH
+<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>1.6               6     HEALTHY   10.9 TB   SEAGATE ST12000NM0007  Z4G1ABCI
+<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>1.7               7     HEALTHY   10.9 TB   SEAGATE ST12000NM0007  Z4G1ABCJ
+<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a>1.8               8     HEALTHY   10.9 TB   SEAGATE ST12000NM0007  Z4G1ABCK
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9400,11 +9370,11 @@
 <li>Verify NFS mounts from multiple clients to confirm SmartConnect is distributing connections across nodes.</li>
 <li>Run a write test to confirm throughput meets expectations:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>dd<span class="w"> </span><span class="k">if</span><span class="o">=</span>/dev/zero<span class="w"> </span><span class="nv">of</span><span class="o">=</span>/mnt/pscale_nfs/test.bin<span class="w"> </span><span class="nv">bs</span><span class="o">=</span>1M<span class="w"> </span><span class="nv">count</span><span class="o">=</span><span class="m">10240</span><span class="w"> </span><span class="nv">oflag</span><span class="o">=</span>direct
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>dd<span class="w"> </span><span class="k">if</span><span class="o">=</span>/dev/zero<span class="w"> </span><span class="nv">of</span><span class="o">=</span>/mnt/pscale_nfs/test.bin<span class="w"> </span><span class="nv">bs</span><span class="o">=</span>1M<span class="w"> </span><span class="nv">count</span><span class="o">=</span><span class="m">10240</span><span class="w"> </span><span class="nv">oflag</span><span class="o">=</span>direct
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>10240+0 records in
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>10240+0 records out
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>10737418240 bytes (10 GB, 10 GiB) copied, 45.2341 s, 237 MB/s
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>10240+0 records in
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>10240+0 records out
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>10737418240 bytes (10 GB, 10 GiB) copied, 45.2341 s, 237 MB/s
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9471,7 +9441,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 10:54:18 UTC"><span class="timeago" datetime="2026-11-30T10:54:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 10:54:18 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 10:26:41 UTC"><span class="timeago" datetime="2026-12-01T10:26:41+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 10:26:41 UTC">2026-12-01</span>
   </span>
 
     

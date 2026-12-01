@@ -11934,159 +11934,31 @@ Commonly used `isi` commands for managing Dell PowerScale (formerly Isilon) scal
 <hr />
 <h2 id="access-zones-authentication">Access Zones &amp; Authentication<a class="headerlink" href="#access-zones-authentication" title="Permanent link">&para;</a></h2>
 <h3 id="access-zones_1">Access Zones<a class="headerlink" href="#access-zones_1" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-64-1" name="__codelineno-64-1" href="#__codelineno-64-1"></a><span class="c1"># List zones</span>
+<div class="admonition danger">
+<p class="admonition-title">Commands that change access zones removed</p>
+<p>The old block listed zones, then created, <strong>deleted</strong> and changed them. <strong>The OneFS 9.13 administration guide says that deleting a zone also deletes its SMB shares, NFS exports and HDFS paths.</strong> The folders and files stay, but people could lose access. <code>--force</code> skips the confirmation step. A wrong zone change could stop people signing in or opening their files. If someone used the old block, check every zone, its sign-in services, shares, exports and file access. <strong>Don't delete or recreate a zone to undo it.</strong> Keep the logs, and contact Dell support.</p>
+<p>Before a zone change, find everything that uses the zone. Then get approval from the storage, Active Directory, network and app teams, and have a tested way to recover. Use Dell's guide for your version. This is general safety guidance.</p>
+</div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-64-1" name="__codelineno-64-1" href="#__codelineno-64-1"></a><span class="c1"># List access zones, then show one</span>
 <a id="__codelineno-64-2" name="__codelineno-64-2" href="#__codelineno-64-2"></a>isi<span class="w"> </span>zone<span class="w"> </span>zones<span class="w"> </span>list
-<a id="__codelineno-64-3" name="__codelineno-64-3" href="#__codelineno-64-3"></a>isi<span class="w"> </span>zone<span class="w"> </span>zones<span class="w"> </span>view<span class="w"> </span>&lt;zone_name&gt;
-<a id="__codelineno-64-4" name="__codelineno-64-4" href="#__codelineno-64-4"></a>
-<a id="__codelineno-64-5" name="__codelineno-64-5" href="#__codelineno-64-5"></a><span class="c1"># Create / delete zone</span>
-<a id="__codelineno-64-6" name="__codelineno-64-6" href="#__codelineno-64-6"></a>isi<span class="w"> </span>zone<span class="w"> </span>zones<span class="w"> </span>create<span class="w"> </span>&lt;zone_name&gt;<span class="w"> </span>--path<span class="w"> </span>/ifs/&lt;path&gt;
-<a id="__codelineno-64-7" name="__codelineno-64-7" href="#__codelineno-64-7"></a>isi<span class="w"> </span>zone<span class="w"> </span>zones<span class="w"> </span>delete<span class="w"> </span>&lt;zone_name&gt;
-<a id="__codelineno-64-8" name="__codelineno-64-8" href="#__codelineno-64-8"></a>
-<a id="__codelineno-64-9" name="__codelineno-64-9" href="#__codelineno-64-9"></a><span class="c1"># Modify zone</span>
-<a id="__codelineno-64-10" name="__codelineno-64-10" href="#__codelineno-64-10"></a>isi<span class="w"> </span>zone<span class="w"> </span>zones<span class="w"> </span>modify<span class="w"> </span>&lt;zone_name&gt;<span class="w"> </span>--add-auth-providers<span class="w"> </span>&lt;provider&gt;
+<a id="__codelineno-64-3" name="__codelineno-64-3" href="#__codelineno-64-3"></a>isi<span class="w"> </span>zone<span class="w"> </span>zones<span class="w"> </span>view<span class="w"> </span>&lt;zone&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-65-1" name="__codelineno-65-1" href="#__codelineno-65-1"></a># List zones
-<a id="__codelineno-65-2" name="__codelineno-65-2" href="#__codelineno-65-2"></a>Name                    Path                    Protocols
-<a id="__codelineno-65-3" name="__codelineno-65-3" href="#__codelineno-65-3"></a>default                 /ifs                    nfs,smb,hdfs
-<a id="__codelineno-65-4" name="__codelineno-65-4" href="#__codelineno-65-4"></a>finance_data            /ifs/finance            nfs,smb
-<a id="__codelineno-65-5" name="__codelineno-65-5" href="#__codelineno-65-5"></a>archive_zone            /ifs/archive            nfs
-<a id="__codelineno-65-6" name="__codelineno-65-6" href="#__codelineno-65-6"></a>research_collab         /ifs/research           nfs,smb,hdfs
-<a id="__codelineno-65-7" name="__codelineno-65-7" href="#__codelineno-65-7"></a>backup_tier             /ifs/backup             nfs
-<a id="__codelineno-65-8" name="__codelineno-65-8" href="#__codelineno-65-8"></a>
-<a id="__codelineno-65-9" name="__codelineno-65-9" href="#__codelineno-65-9"></a># Zone details for 'finance_data'
-<a id="__codelineno-65-10" name="__codelineno-65-10" href="#__codelineno-65-10"></a>Name:                   finance_data
-<a id="__codelineno-65-11" name="__codelineno-65-11" href="#__codelineno-65-11"></a>Path:                   /ifs/finance
-<a id="__codelineno-65-12" name="__codelineno-65-12" href="#__codelineno-65-12"></a>Protocols:              nfs,smb
-<a id="__codelineno-65-13" name="__codelineno-65-13" href="#__codelineno-65-13"></a>Auth Providers:         local,ldap
-<a id="__codelineno-65-14" name="__codelineno-65-14" href="#__codelineno-65-14"></a>Snapshot Policy:        default
-<a id="__codelineno-65-15" name="__codelineno-65-15" href="#__codelineno-65-15"></a>Created:                2024-01-15T09:22:14Z
-<a id="__codelineno-65-16" name="__codelineno-65-16" href="#__codelineno-65-16"></a>
-<a id="__codelineno-65-17" name="__codelineno-65-17" href="#__codelineno-65-17"></a># Create zone
-<a id="__codelineno-65-18" name="__codelineno-65-18" href="#__codelineno-65-18"></a>Zone 'sales_data' created successfully at path /ifs/sales
-<a id="__codelineno-65-19" name="__codelineno-65-19" href="#__codelineno-65-19"></a>
-<a id="__codelineno-65-20" name="__codelineno-65-20" href="#__codelineno-65-20"></a># Delete zone
-<a id="__codelineno-65-21" name="__codelineno-65-21" href="#__codelineno-65-21"></a>Zone 'old_archive' deleted successfully
-<a id="__codelineno-65-22" name="__codelineno-65-22" href="#__codelineno-65-22"></a>
-<a id="__codelineno-65-23" name="__codelineno-65-23" href="#__codelineno-65-23"></a># Modify zone
-<a id="__codelineno-65-24" name="__codelineno-65-24" href="#__codelineno-65-24"></a>Zone 'finance_data' modified: added auth provider 'ad'
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-65-1" name="__codelineno-65-1" href="#__codelineno-65-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Zone '&lt;zone_name&gt;' does not exist</code></td>
-<td>Verify the zone name with <code>isi zone zones list</code> and use the correct spelling.</td>
-</tr>
-<tr>
-<td><code>Error: Path '/ifs/&lt;path&gt;' already in use by zone '&lt;existing_zone&gt;'</code></td>
-<td>Choose a unique path that is not already assigned to another zone.</td>
-</tr>
-<tr>
-<td><code>Error: Auth provider '&lt;provider&gt;' is not configured</code></td>
-<td>Configure the auth provider first using <code>isi auth providers</code> commands before adding it to the zone.</td>
-</tr>
-</tbody>
-</table>
-</div>
 <h3 id="authentication-users">Authentication &amp; Users<a class="headerlink" href="#authentication-users" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-66-1" name="__codelineno-66-1" href="#__codelineno-66-1"></a><span class="c1"># Auth providers</span>
-<a id="__codelineno-66-2" name="__codelineno-66-2" href="#__codelineno-66-2"></a>isi<span class="w"> </span>auth<span class="w"> </span>providers<span class="w"> </span>list
-<a id="__codelineno-66-3" name="__codelineno-66-3" href="#__codelineno-66-3"></a>isi<span class="w"> </span>auth<span class="w"> </span>providers<span class="w"> </span>ad<span class="w"> </span>list
-<a id="__codelineno-66-4" name="__codelineno-66-4" href="#__codelineno-66-4"></a>isi<span class="w"> </span>auth<span class="w"> </span>providers<span class="w"> </span>ad<span class="w"> </span>view<span class="w"> </span>&lt;provider_name&gt;
-<a id="__codelineno-66-5" name="__codelineno-66-5" href="#__codelineno-66-5"></a>
-<a id="__codelineno-66-6" name="__codelineno-66-6" href="#__codelineno-66-6"></a><span class="c1"># Join AD domain</span>
-<a id="__codelineno-66-7" name="__codelineno-66-7" href="#__codelineno-66-7"></a>isi<span class="w"> </span>auth<span class="w"> </span>ads<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>&lt;domain&gt;<span class="w"> </span>--user<span class="w"> </span>&lt;admin_user&gt;<span class="w"> </span>--password<span class="w"> </span>&lt;password&gt;
-<a id="__codelineno-66-8" name="__codelineno-66-8" href="#__codelineno-66-8"></a>
-<a id="__codelineno-66-9" name="__codelineno-66-9" href="#__codelineno-66-9"></a><span class="c1"># Local users and groups</span>
-<a id="__codelineno-66-10" name="__codelineno-66-10" href="#__codelineno-66-10"></a>isi<span class="w"> </span>auth<span class="w"> </span>users<span class="w"> </span>list
-<a id="__codelineno-66-11" name="__codelineno-66-11" href="#__codelineno-66-11"></a>isi<span class="w"> </span>auth<span class="w"> </span>users<span class="w"> </span>view<span class="w"> </span>&lt;username&gt;
-<a id="__codelineno-66-12" name="__codelineno-66-12" href="#__codelineno-66-12"></a>isi<span class="w"> </span>auth<span class="w"> </span>users<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>&lt;username&gt;<span class="w"> </span>--password<span class="w"> </span>&lt;password&gt;
-<a id="__codelineno-66-13" name="__codelineno-66-13" href="#__codelineno-66-13"></a>isi<span class="w"> </span>auth<span class="w"> </span>users<span class="w"> </span>delete<span class="w"> </span>&lt;username&gt;
-<a id="__codelineno-66-14" name="__codelineno-66-14" href="#__codelineno-66-14"></a>isi<span class="w"> </span>auth<span class="w"> </span>groups<span class="w"> </span>list
-<a id="__codelineno-66-15" name="__codelineno-66-15" href="#__codelineno-66-15"></a>isi<span class="w"> </span>auth<span class="w"> </span>groups<span class="w"> </span>view<span class="w"> </span>&lt;group_name&gt;
-<a id="__codelineno-66-16" name="__codelineno-66-16" href="#__codelineno-66-16"></a>
-<a id="__codelineno-66-17" name="__codelineno-66-17" href="#__codelineno-66-17"></a><span class="c1"># Map rules</span>
-<a id="__codelineno-66-18" name="__codelineno-66-18" href="#__codelineno-66-18"></a>isi<span class="w"> </span>auth<span class="w"> </span>mappings<span class="w"> </span>rules<span class="w"> </span>list
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-67-1" name="__codelineno-67-1" href="#__codelineno-67-1"></a># Auth providers
-<a id="__codelineno-67-2" name="__codelineno-67-2" href="#__codelineno-67-2"></a>Name          Type          Status
-<a id="__codelineno-67-3" name="__codelineno-67-3" href="#__codelineno-67-3"></a>------        ----          ------
-<a id="__codelineno-67-4" name="__codelineno-67-4" href="#__codelineno-67-4"></a>System        local         active
-<a id="__codelineno-67-5" name="__codelineno-67-5" href="#__codelineno-67-5"></a>corp-ad       activedirectory  connected
-<a id="__codelineno-67-6" name="__codelineno-67-6" href="#__codelineno-67-6"></a>
-<a id="__codelineno-67-7" name="__codelineno-67-7" href="#__codelineno-67-7"></a># AD providers
-<a id="__codelineno-67-8" name="__codelineno-67-8" href="#__codelineno-67-8"></a>Name          Domain              Status
-<a id="__codelineno-67-9" name="__codelineno-67-9" href="#__codelineno-67-9"></a>------        ------              ------
-<a id="__codelineno-67-10" name="__codelineno-67-10" href="#__codelineno-67-10"></a>corp-ad       corp.example.com    connected
-<a id="__codelineno-67-11" name="__codelineno-67-11" href="#__codelineno-67-11"></a>
-<a id="__codelineno-67-12" name="__codelineno-67-12" href="#__codelineno-67-12"></a># AD provider details
-<a id="__codelineno-67-13" name="__codelineno-67-13" href="#__codelineno-67-13"></a>Name:                 corp-ad
-<a id="__codelineno-67-14" name="__codelineno-67-14" href="#__codelineno-67-14"></a>Domain:               corp.example.com
-<a id="__codelineno-67-15" name="__codelineno-67-15" href="#__codelineno-67-15"></a>Status:               connected
-<a id="__codelineno-67-16" name="__codelineno-67-16" href="#__codelineno-67-16"></a>Server:               dc01.corp.example.com
-<a id="__codelineno-67-17" name="__codelineno-67-17" href="#__codelineno-67-17"></a>Port:                 389
-<a id="__codelineno-67-18" name="__codelineno-67-18" href="#__codelineno-67-18"></a>Last Sync:            2024-01-15T14:32:18Z
-<a id="__codelineno-67-19" name="__codelineno-67-19" href="#__codelineno-67-19"></a>
-<a id="__codelineno-67-20" name="__codelineno-67-20" href="#__codelineno-67-20"></a># Local users
-<a id="__codelineno-67-21" name="__codelineno-67-21" href="#__codelineno-67-21"></a>Name          UID       Enabled   Home Directory
-<a id="__codelineno-67-22" name="__codelineno-67-22" href="#__codelineno-67-22"></a>------        ---       -------   ---------------
-<a id="__codelineno-67-23" name="__codelineno-67-23" href="#__codelineno-67-23"></a>root          0         yes       /root
-<a id="__codelineno-67-24" name="__codelineno-67-24" href="#__codelineno-67-24"></a>admin         1000      yes       /home/admin
-<a id="__codelineno-67-25" name="__codelineno-67-25" href="#__codelineno-67-25"></a>backup_svc    1001      yes       /home/backup_svc
-<a id="__codelineno-67-26" name="__codelineno-67-26" href="#__codelineno-67-26"></a>
-<a id="__codelineno-67-27" name="__codelineno-67-27" href="#__codelineno-67-27"></a># User details
-<a id="__codelineno-67-28" name="__codelineno-67-28" href="#__codelineno-67-28"></a>Name:         admin
-<a id="__codelineno-67-29" name="__codelineno-67-29" href="#__codelineno-67-29"></a>UID:          1000
-<a id="__codelineno-67-30" name="__codelineno-67-30" href="#__codelineno-67-30"></a>Enabled:      yes
-<a id="__codelineno-67-31" name="__codelineno-67-31" href="#__codelineno-67-31"></a>Home Dir:     /home/admin
-<a id="__codelineno-67-32" name="__codelineno-67-32" href="#__codelineno-67-32"></a>Shell:        /bin/bash
-<a id="__codelineno-67-33" name="__codelineno-67-33" href="#__codelineno-67-33"></a>Groups:       wheel,admins
-<a id="__codelineno-67-34" name="__codelineno-67-34" href="#__codelineno-67-34"></a>
-<a id="__codelineno-67-35" name="__codelineno-67-35" href="#__codelineno-67-35"></a># Groups
-<a id="__codelineno-67-36" name="__codelineno-67-36" href="#__codelineno-67-36"></a>Name          GID       Members
-<a id="__codelineno-67-37" name="__codelineno-67-37" href="#__codelineno-67-37"></a>------        ---       -------
-<a id="__codelineno-67-38" name="__codelineno-67-38" href="#__codelineno-67-38"></a>wheel         10        root,admin
-<a id="__codelineno-67-39" name="__codelineno-67-39" href="#__codelineno-67-39"></a>admins        1100      admin,backup_svc
-<a id="__codelineno-67-40" name="__codelineno-67-40" href="#__codelineno-67-40"></a>operators     1101      backup_svc
-<a id="__codelineno-67-41" name="__codelineno-67-41" href="#__codelineno-67-41"></a>
-<a id="__codelineno-67-42" name="__codelineno-67-42" href="#__codelineno-67-42"></a># Mapping rules
-<a id="__codelineno-67-43" name="__codelineno-67-43" href="#__codelineno-67-43"></a>ID    Source        Target        Enabled
-<a id="__codelineno-67-44" name="__codelineno-67-44" href="#__codelineno-67-44"></a>--    ------        ------        -------
-<a id="__codelineno-67-45" name="__codelineno-67-45" href="#__codelineno-67-45"></a>1     CORP\*        *             yes
-<a id="__codelineno-67-46" name="__codelineno-67-46" href="#__codelineno-67-46"></a>2     corp.example.com\admin  root  yes
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Authentication provider 'corp-ad' not found</code></td>
-<td>Verify the provider name with <code>isi auth providers ad list</code> and ensure the domain is joined.</td>
-</tr>
-<tr>
-<td><code>Error: User 'username' already exists</code></td>
-<td>Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name.</td>
-</tr>
-<tr>
-<td><code>Error: Failed to connect to Active Directory server</code></td>
-<td>Check network connectivity to the AD domain controller and verify credentials with <code>isi auth ads view &lt;provider_name&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Commands that change sign-in settings or users removed</p>
+<p>The old block joined a domain with a <strong>password in the command</strong>. It also created a user with a password in the command, and <strong>deleted a user</strong>. Some of its other commands aren't in the OneFS 9.10 or 9.13 guides. If someone used the old block, check sign-in, users and file access in every zone. <strong>Don't rejoin the domain, or delete, recreate or change accounts to undo it.</strong> If a real password was used, tell the security team. Keep the logs, and contact the Active Directory team and Dell support. See <a href="../../security/authentication/">PowerScale sign-in checks and warnings</a>.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-66-1" name="__codelineno-66-1" href="#__codelineno-66-1"></a><span class="c1"># Show the sign-in services, and which ones are working</span>
+<a id="__codelineno-66-2" name="__codelineno-66-2" href="#__codelineno-66-2"></a>isi<span class="w"> </span>auth<span class="w"> </span>status<span class="w"> </span>--zone<span class="o">=</span>&lt;zone&gt;
+<a id="__codelineno-66-3" name="__codelineno-66-3" href="#__codelineno-66-3"></a>
+<a id="__codelineno-66-4" name="__codelineno-66-4" href="#__codelineno-66-4"></a><span class="c1"># List the Active Directory and LDAP connections</span>
+<a id="__codelineno-66-5" name="__codelineno-66-5" href="#__codelineno-66-5"></a>isi<span class="w"> </span>auth<span class="w"> </span>ads<span class="w"> </span>list
+<a id="__codelineno-66-6" name="__codelineno-66-6" href="#__codelineno-66-6"></a>isi<span class="w"> </span>auth<span class="w"> </span>ldap<span class="w"> </span>list
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-67-1" name="__codelineno-67-1" href="#__codelineno-67-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
 <hr />
 <h2 id="snapshots">Snapshots<a class="headerlink" href="#snapshots" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-68-1" name="__codelineno-68-1" href="#__codelineno-68-1"></a><span class="c1"># List snapshots</span>
@@ -13394,7 +13266,7 @@ Commonly used `isi` commands for managing Dell PowerScale (formerly Isilon) scal
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 05:03:26 UTC"><span class="timeago" datetime="2026-12-01T05:03:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 05:03:26 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 10:26:41 UTC"><span class="timeago" datetime="2026-12-01T10:26:41+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 10:26:41 UTC">2026-12-01</span>
   </span>
 
     
