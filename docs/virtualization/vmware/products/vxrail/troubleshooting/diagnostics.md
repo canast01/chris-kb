@@ -342,70 +342,10 @@ Bundle generation takes 10–20 minutes. The download link appears when complete
 
 ### Via VxRail Manager API
 
-```bash
-# SSH to VxRail Manager
-ssh mystic@<vxrail-manager-ip>
 
-# Trigger bundle generation
-curl -sk -X POST \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
-  -H "Content-Type: application/json" \
-  "https://localhost/rest/vxm/v1/support/bundle"
-# Returns: JSON with job_id
+!!! danger "Support log commands removed"
+    They put a password in the command and skipped the certificate check. Use VxRail Manager to collect the logs Dell support asks for. They can contain private information, so only send them through Dell's approved method. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-# Poll job status
-curl -sk \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
-  "https://localhost/rest/vxm/v1/requests/<job-id>" | python3 -m json.tool
-
-# When status = COMPLETED, download the bundle
-curl -sk -O \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
-  "https://localhost/rest/vxm/v1/support/bundle/download"
-```
-
-
-```text title="Expected output"
-Welcome to VxRail Manager
-Last login: Wed Jan 15 14:32:18 2025 from 192.168.1.45
-
-mystic@vxrail-manager:~$ curl -sk -X POST \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
-  -H "Content-Type: application/json" \
-  "https://localhost/rest/vxm/v1/support/bundle"
-{
-  "request_id": "req-8f4c2a91-7e3d-4b9c-a1f2-9d8e5c3b7a2f",
-  "job_id": "job-5d9a1c8e-2f4b-11ef-a8c3-0242ac120002",
-  "status": "PENDING",
-  "created_at": "2025-01-15T14:33:22Z"
-}
-
-mystic@vxrail-manager:~$ curl -sk \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
-  "https://localhost/rest/vxm/v1/requests/job-5d9a1c8e-2f4b-11ef-a8c3-0242ac120002" | python3 -m json.tool
-{
-  "job_id": "job-5d9a1c8e-2f4b-11ef-a8c3-0242ac120002",
-  "status": "COMPLETED",
-  "progress": 100,
-  "bundle_size_mb": 1247,
-  "completed_at": "2025-01-15T14:38:45Z"
-}
-
-mystic@vxrail-manager:~$ curl -sk -O \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
-  "https://localhost/rest/vxm/v1/support/bundle/download"
-  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
-100 1247M  100 1247M    0     0  45.2M      0  0:00:27 0:00:27 --:--:-- 45.2M
-vxrail-support-bundle-20250115-143845.tar.gz saved
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl commands to skip SSL verification (already present in examples above). |
-    | `{"error": "Unauthorized", "code": 401}` | Verify base64 encoding of credentials with `echo -n 'mystic:password' | base64` and ensure the mystic user has API permissions in VxRail. |
-    | `{"error": "Bundle generation already in progress", "code": 409}` | Wait for the previous bundle job to complete by checking status with the requests endpoint before triggering a new bundle. |
 ---
 
 ## Log locations

@@ -94,7 +94,7 @@ Look for: the specific pre-check name that failed. Common failures and fixes:
 **vSAN health not green:** Navigate to **Cluster → Monitor → vSAN → Skyline Health** and resolve all
 red or yellow items. LCM will not proceed with any vSAN health warning outstanding.
 
-**Host stuck in maintenance mode:** A host manually put into maintenance mode blocks LCM. Exit maintenance mode in vCenter and retry.
+**Host in maintenance mode:** Don't take it out of maintenance mode or retry yet. Find out who put it there and why, and check whether an upgrade is still running. If you can't tell, contact Dell support.
 
 **Unsupported customisation — non-LCM VIBs:** Check for VIBs installed outside of VxRail LCM:
 
@@ -115,7 +115,7 @@ scsi-megaraid-sas                         7.714.06.00-1OEM.700.1.0.15160174  VMw
     |---|---|
     | `grep: (standard input): Permission denied` | Run the command with `sudo` or as root: `sudo esxcli software vib list | grep -v "VMware\|Dell\|Broadcom\|QLogic"` |
     | `esxcli: command not found` | Ensure you are running this command on an ESXi host directly (SSH session) or via vSphere CLI; this command does not work on vCenter Server. |
-Remove any VIBs not in the VxRail approved list before retrying.
+**Don't remove a VIB just because it's in this list.** The filter can also miss some. Removing a driver could disconnect storage or networks. Ask the VxRail team and Dell support first.
 
 **NTP skew:** Check and fix NTP on all nodes — see the
 [NTP Drift Scenario](ntp-drift-sso-certificate.md) for the full procedure. Re-run the
@@ -130,7 +130,7 @@ If the bundle download fails, check proxy and connectivity settings before retry
 - **Proxy settings:** VxRail Manager → **Settings → Proxy**. Confirm the proxy address and credentials are correct and that the proxy allows HTTPS to `downloads.dell.com` and VMware download endpoints.
 - **Manual bundle upload:** Download the bundle from Dell support portal and upload directly to VxRail Manager via **LCM → Upload Bundle**.
 
-After resolving the download issue, retry the upgrade — VxRail Manager resumes from the download phase.
+Before you start again, make sure **no hosts were changed** and nothing is still running. If you can't tell, don't retry. Contact Dell support.
 
 ---
 
@@ -182,120 +182,17 @@ Maintenance mode entry failed: timeout           → VM not evacuated before mai
 
 ## 5. Use REST API to Check Status and Generate Support Bundle
 
-Query VxRail Manager REST API for current upgrade status and generate a support bundle for Dell support.
-
-```bash
-curl -k -u mystic:<password> \
-  https://<vxm-ip>/rest/vxm/v1/lcm/upgrade/bundle/status
-```
+Check the upgrade in VxRail Manager and vCenter. Use VxRail Manager to collect the logs Dell support asks for.
 
 
-```text title="Expected output"
-{
-  "id": "upgrade-bundle-20240115",
-  "status": "READY",
-  "version": "8.0.1",
-  "buildNumber": "21493496",
-  "releaseDate": "2024-01-15T00:00:00Z",
-  "bundleSize": "2847563648",
-  "checksum": "a7f3e9c2d1b4f8e6a9c3d5e7f1b3a5c7",
-  "components": [
-    {
-      "name": "vxrail-manager",
-      "version": "8.0.1",
-      "status": "READY"
-    },
-    {
-      "name": "vcenter-server",
-      "version": "8.0.1",
-      "status": "READY"
-    }
-  ],
-  "lastChecked": "2024-01-16T14:32:18Z"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification, or import the VXM's certificate into your system's CA bundle. |
-    | `curl: (7) Failed to connect to <vxm-ip> port 443: Connection refused` | Verify the VXM IP address is correct and the management interface is reachable on port 443 using `ping` or `nc -zv`. |
-    | `{"error":"Unauthorized","code":401}` | Confirm the username and password are correct; use `curl -k -u mystic:$PASSWORD` with proper credential escaping if special characters are present. |
-```bash
-curl -k -u mystic:<password> \
-  -X POST \
-  https://<vxm-ip>/rest/vxm/v1/system/support-bundle
-```
+!!! danger "VxRail upgrade commands and status checks removed"
+    Dell EMC's *VxRail RESTful API Cookbook* (August 2020, for versions 4.5.3x, 4.7.x and 7.0.x) says that `POST /rest/vxm/v1/lcm/upgrade` **starts an upgrade of the whole system**. It doesn't list a status check on that path. One old block could start an upgrade while someone was only checking its status. Check upgrades in VxRail Manager and vCenter. A failed, blank or unclear result **doesn't mean** nothing is running. If an upgrade is running, or you can't tell, don't cancel it, start another or restart anything. Contact the VxRail team and Dell support. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
 
-```text title="Expected output"
-{
-  "request_id": "req-8f4c2b91-7d3e-4a9e-b2f1-c5e8d9a1f6b3",
-  "status": "INITIATED",
-  "bundle_name": "vxm-support-bundle-20240115-143022.tar.gz",
-  "estimated_size_mb": 2847,
-  "location": "/var/log/vmware/vxm/bundles/vxm-support-bundle-20240115-143022.tar.gz",
-  "created_at": "2024-01-15T14:30:22Z",
-  "message": "Support bundle generation started. Check status with request_id."
-}
-```
+!!! danger "Support log commands removed"
+    They put a password in the command and skipped the certificate check. Use VxRail Manager to collect the logs Dell support asks for. They can contain private information, so only send them through Dell's approved method. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification, or import the VXM's CA certificate into your system trust store. |
-    | `curl: (401) Unauthorized` | Verify the username and password are correct; use `curl -u mystic:password` with the actual password or store credentials in `~/.netrc`. |
-    | `curl: (7) Failed to connect to <vxm-ip> port 443: Connection refused` | Confirm the VXM IP address is correct and the management interface is running; check network connectivity with `ping <vxm-ip>`. |
-Check current cluster and node versions:
-
-```bash
-curl -k -u mystic:<password> \
-  https://<vxm-ip>/rest/vxm/v1/hosts | python3 -m json.tool
-```
-
-
-```text title="Expected output"
-{
-  "hosts": [
-    {
-      "id": "host-42",
-      "name": "esx-prod-01.datacenter.local",
-      "ipAddress": "192.168.1.105",
-      "version": "7.0.3",
-      "status": "ONLINE",
-      "cpuCount": 24,
-      "memoryGB": 512
-    },
-    {
-      "id": "host-43",
-      "name": "esx-prod-02.datacenter.local",
-      "ipAddress": "192.168.1.106",
-      "version": "7.0.3",
-      "status": "ONLINE",
-      "cpuCount": 24,
-      "memoryGB": 512
-    },
-    {
-      "id": "host-44",
-      "name": "esx-prod-03.datacenter.local",
-      "ipAddress": "192.168.1.107",
-      "version": "7.0.2",
-      "status": "MAINTENANCE",
-      "cpuCount": 16,
-      "memoryGB": 256
-    }
-  ],
-  "totalCount": 3
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (7) Failed to connect to <vxm-ip> port 443: Connection refused` | Verify the VXM appliance is running and the IP address is correct with `ping <vxm-ip>`. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | The `-k` flag should bypass this; if persisting, ensure you're using HTTPS and not HTTP. |
-    | `jq: parse error: Invalid JSON at line 1` | Verify the API endpoint is correct and the VXM service is responding; check VXM logs with `ssh <vxm-ip> tail -f /var/log/vmware/vxm/vxm.log`. |
-Look for: bundle status showing `FAILED` with a phase name; support bundle creation returning a bundle ID that you can download and attach to a Dell support case.
+Check every expected host's version and status in VxRail Manager and vCenter. If a host is missing or anything is unclear, don't retry. Contact Dell support.
 
 ---
 
@@ -305,17 +202,16 @@ VxRail LCM does not provide a rollback option for a partially completed upgrade.
 
 1. **Do not manually reinstall ESXi on the node.** Contact Dell support first — a Dell-guided re-image maintains the node's VxRail identity and allows LCM to re-adopt it.
 2. **Collect the LCM support bundle before any re-image.** Required for root cause analysis and warranty support.
-3. **The cluster continues operating on remaining nodes** provided vSAN can maintain object redundancy with the nodes still available.
+3. **Don't assume the other hosts can keep everything running.** Check vSAN and the VMs without changing anything, and tell Dell support about any problems.
 
 ---
 
 ## 7. Retry After Root Cause Is Fixed
 
-Use the Retry function in VxRail Manager once the root cause is resolved.
+!!! danger "Don't retry a failed upgrade until Dell support says it's safe"
+    Hosts may be on different versions, and work may still be running. Don't retry, resume or cancel the upgrade, or restart anything. Keep the logs, and follow the steps Dell support gives you. This is a general safety rule, not a Dell procedure.
 
-**VxRail Manager → LCM → [current upgrade] → Retry Upgrade**
-
-The retry resumes from the failed node and phase — it does not restart from scratch. Verify before retrying:
+These checks don't approve a retry. Share the results with Dell support:
 
 - vSAN health is green (all items)
 - All hosts show "Connected" in vCenter
@@ -348,7 +244,7 @@ The retry resumes from the failed node and phase — it does not restart from sc
 
 - **Retrying the upgrade before fixing the root cause.** LCM runs pre-checks again on retry. If the
   underlying issue is not fixed, the upgrade fails in the same place immediately. Read the log and
-  fix the cause before clicking Retry.
+  ask Dell support before any retry.
 - **Manually upgrading ESXi outside of VxRail LCM.** Installing an ESXi patch or driver directly
   using esxcli or vSphere Lifecycle Manager on a VxRail node places the node outside VxRail's
   validated bundle matrix. Future LCM upgrades may fail or require a re-image to recover.

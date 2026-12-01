@@ -221,57 +221,9 @@ Alert if `UsedPct` exceeds **70%**. vSAN performance degrades above 70% as rebal
 
 In vCenter: **VxRail Plugin → Lifecycle Management → Available Upgrades**
 
-Or via API:
+!!! danger "VxRail upgrade commands and status checks removed"
+    Dell EMC's *VxRail RESTful API Cookbook* (August 2020, for versions 4.5.3x, 4.7.x and 7.0.x) says that `POST /rest/vxm/v1/lcm/upgrade` **starts an upgrade of the whole system**. It doesn't list a status check on that path. One old block could start an upgrade while someone was only checking its status. Check upgrades in VxRail Manager and vCenter. A failed, blank or unclear result **doesn't mean** nothing is running. If an upgrade is running, or you can't tell, don't cancel it, start another or restart anything. Contact the VxRail team and Dell support. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-```bash
-# Check if an upgrade bundle is available
-curl -sk \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
-  "https://<vxm-ip>/rest/vxm/v1/lcm/upgrade" | python3 -m json.tool
-```
-
-
-```text title="Expected output"
-{
-  "id": "upgrade-bundle-20240115",
-  "version": "7.0.500",
-  "releaseDate": "2024-01-15T00:00:00Z",
-  "bundleSize": 8589934592,
-  "bundleSizeGB": 8.0,
-  "status": "available",
-  "releaseNotes": "https://docs.vmware.com/vxrail/7.0.500/release-notes",
-  "components": [
-    {
-      "name": "ESXi",
-      "currentVersion": "7.0.480",
-      "targetVersion": "7.0.500"
-    },
-    {
-      "name": "vCenter",
-      "currentVersion": "7.0.480",
-      "targetVersion": "7.0.500"
-    },
-    {
-      "name": "vSAN",
-      "currentVersion": "7.0.480",
-      "targetVersion": "7.0.500"
-    }
-  ],
-  "prerequisites": [
-    "Minimum 50GB free space on VXM",
-    "All hosts in healthy state",
-    "No active LCM operations"
-  ],
-  "estimatedDowntimeMinutes": 45
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag (already present) or import the VXM certificate into your system's CA bundle; if still failing, verify the VXM hostname matches the certificate CN. |
-    | `jq: parse error: Invalid JSON` | Ensure python3 is installed and the API response is valid JSON; check that the VXM service is running with `curl -sk https://<vxm-ip>/rest/vxm/v1/system/status`. |
-    | `curl: (401) Unauthorized` | Verify the VXM credentials are correct and base64-encoded properly with `echo -n 'mystic:password' | base64`, then confirm the user has LCM API permissions in VXM. |
 If a bundle is available, record it and plan an upgrade in the next maintenance window.
 
 ---
@@ -341,152 +293,16 @@ iDRAC Version=6.10.40.00
 
 ## Run This Routine
 
-Paste this sequence into a PowerCLI session connected to vCenter. It runs all critical daily checks in order and outputs a pass/fail summary.
+!!! danger "The old routine and host script were removed"
+    They could treat a failed upgrade check as normal. The host script could say **"No critical sensors"** when its check had failed. They also used a password in the script and skipped certificate checks. Don't use saved or scheduled copies, or trust their past results. If one is your only alert, set up and test a replacement before you turn it off. Until then, check by hand. This is a general safety rule, not a Dell procedure.
 
-```powershell
-# === VxRail Daily Health Check Routine ===
-# Prerequisites: Connect-VIServer first
-# Also requires: curl access to VxRail Manager IP
+1. In VxRail Manager and vCenter, check whether **any** upgrade or other change is running. If you can't tell, stop.
+2. Check that **every expected host** is listed, connected and healthy. An empty or incomplete list **isn't a pass**.
+3. Check **all** vSAN health results, data that's still syncing, free space and disks in vCenter.
+4. Check alarms, hardware, time, DNS, networks, backups and cluster settings against Dell's guide.
+5. Make sure there are tested backups on a **separate** system. Get approval, and have a plan in case something goes wrong.
+6. If anything is blank, missing, faulty or unclear, **don't start**. Contact the VxRail team and Dell support.
 
-$ClusterName  = "VxRail-Cluster"
-$VxmIp        = "<vxm-ip>"
-$VxmPassword  = "<mystic-password>"
-$VsanDS       = "vsanDatastore"
-$CapacityAlert = 70   # percent
-
-$Auth = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("mystic:$VxmPassword"))
-$Headers = @{ Authorization = "Basic $Auth" }
-
-Write-Host "`n=== VxRail Health Check: $(Get-Date -Format 'yyyy-MM-dd HH:mm') ===" -ForegroundColor Cyan
-
-# 1. VxRail Plugin node status via API
-Write-Host "`n[1] VxRail Node Status" -ForegroundColor Yellow
-try {
-    $hosts = Invoke-RestMethod -Uri "https://$VxmIp/rest/vxm/v1/hosts" `
-        -Headers $Headers -SkipCertificateCheck
-    foreach ($h in $hosts) {
-        $status = $h.health
-        $color  = if ($status -eq "NORMAL") { "Green" } else { "Red" }
-        Write-Host "  $($h.esxi_hostname) — $status" -ForegroundColor $color
-    }
-} catch {
-    Write-Host "  ERROR: Cannot reach VxRail Manager at $VxmIp" -ForegroundColor Red
-}
-
-# 2. vSAN cluster health
-Write-Host "`n[2] vSAN Cluster Health" -ForegroundColor Yellow
-$vsan = Get-VsanClusterHealthSummary -Cluster $ClusterName -ErrorAction SilentlyContinue
-if ($vsan) {
-    $color = if ($vsan.OverallHealth -eq "green") { "Green" } else { "Red" }
-    Write-Host "  Overall Health: $($vsan.OverallHealth)" -ForegroundColor $color
-} else {
-    Write-Host "  ERROR: Cannot get vSAN health" -ForegroundColor Red
-}
-
-# 3. vSAN capacity
-Write-Host "`n[3] vSAN Capacity" -ForegroundColor Yellow
-$ds = Get-Datastore $VsanDS -ErrorAction SilentlyContinue
-if ($ds) {
-    $usedPct = [Math]::Round((1 - $ds.FreeSpaceGB / $ds.CapacityGB) * 100, 1)
-    $color   = if ($usedPct -ge $CapacityAlert) { "Red" } else { "Green" }
-    Write-Host "  $VsanDS — Used: $usedPct% (Total: $([Math]::Round($ds.CapacityGB)) GB, Free: $([Math]::Round($ds.FreeSpaceGB)) GB)" -ForegroundColor $color
-} else {
-    Write-Host "  ERROR: Datastore '$VsanDS' not found" -ForegroundColor Red
-}
-
-# 4. Host version consistency
-Write-Host "`n[4] ESXi Version Consistency" -ForegroundColor Yellow
-$hosts = Get-VMHost | Sort-Object Name
-$versions = $hosts | Select-Object -ExpandProperty Version | Sort-Object -Unique
-$builds   = $hosts | Select-Object -ExpandProperty Build   | Sort-Object -Unique
-if ($versions.Count -eq 1 -and $builds.Count -eq 1) {
-    Write-Host "  All nodes: ESXi $($versions[0]) build $($builds[0])" -ForegroundColor Green
-} else {
-    Write-Host "  VERSION MISMATCH DETECTED:" -ForegroundColor Red
-    $hosts | Select-Object Name, Version, Build | Format-Table -AutoSize
-}
-
-# 5. vCenter alarms
-Write-Host "`n[5] Active vCenter Alarms on Cluster" -ForegroundColor Yellow
-$cluster = Get-Cluster $ClusterName
-$alarms  = $cluster.ExtensionData.TriggeredAlarmState
-if ($alarms.Count -eq 0) {
-    Write-Host "  No active alarms" -ForegroundColor Green
-} else {
-    Write-Host "  $($alarms.Count) alarm(s) active — check vCenter alarms panel" -ForegroundColor Red
-}
-
-# 6. LCM upgrade availability
-Write-Host "`n[6] LCM Upgrade Availability" -ForegroundColor Yellow
-try {
-    $lcm = Invoke-RestMethod -Uri "https://$VxmIp/rest/vxm/v1/lcm/upgrade" `
-        -Headers $Headers -SkipCertificateCheck
-    if ($lcm.state -and $lcm.state -ne "NONE") {
-        Write-Host "  LCM job in state: $($lcm.state)" -ForegroundColor Yellow
-    } else {
-        Write-Host "  No active LCM job" -ForegroundColor Green
-    }
-} catch {
-    Write-Host "  INFO: LCM endpoint returned no active job (expected when idle)" -ForegroundColor Gray
-}
-
-Write-Host "`n=== Health Check Complete ===" -ForegroundColor Cyan
-```
-
-### Companion Bash Snippet (run on any ESXi node)
-
-![Companion Bash Snippet (run on any ESXi node)](../../../../../assets/virtualization-vmware-vxrail-hc-companion-bash-snippet-run-on-any-esxi-node.svg)
-
-```bash
-#!/bin/bash
-# Run on any VxRail ESXi node over SSH
-# Checks vSAN health, resync, and network
-
-echo "=== vSAN Health ==="
-esxcli vsan health cluster get 2>&1 | grep -E "Health|Status|Error"
-
-echo ""
-echo "=== vSAN Resync ==="
-esxcli vsan debug resync list 2>&1 | grep -E "Total|Remaining|Object"
-
-echo ""
-echo "=== vSAN Network Test ==="
-esxcli vsan debug network test 2>&1 | tail -5
-
-echo ""
-echo "=== Hardware Sensors (Critical only) ==="
-esxcli hardware sensor list 2>&1 | grep -i "critical" || echo "No critical sensors"
-```
-
-
-```text title="Expected output"
-=== vSAN Health ===
-Health Status: Healthy
-Cluster Status: Healthy
-Error Count: 0
-
-=== vSAN Resync ===
-Total Objects: 1247
-Remaining Objects: 0
-Resync Status: Complete
-
-=== vSAN Network Test ===
-vmnic0: PASS (latency: 0.42ms)
-vmnic1: PASS (latency: 0.38ms)
-vmnic2: PASS (latency: 0.41ms)
-vmnic3: PASS (latency: 0.39ms)
-Network Status: All links operational
-
-=== Hardware Sensors (Critical only) ===
-No critical sensors
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `vsan health cluster get: Unknown command or namespace` | Verify the ESXi host is vSAN-enabled by running `esxcli vsan cluster get` instead (older ESXi versions use different command syntax). |
-    | `Permission denied` | Ensure you are connected via SSH as root or a user with vSAN admin privileges; use `sudo` or authenticate with elevated credentials. |
-    | `Network test: No such file or directory` | The vSAN debug network test command may not exist on this ESXi version; use `esxcli vsan debug network list` to verify network participation instead. |
 ---
 
 ## See also

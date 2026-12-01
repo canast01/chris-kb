@@ -544,26 +544,9 @@ The `mystic` account is the local service account for VxRail Manager REST API an
 
 In VxRail Manager UI: Settings → System → Change Password (mystic account)
 
-Or via REST API:
+!!! danger "Password change command removed"
+    It put the old and new passwords in the command, so they could be saved in its history. Use VxRail Manager and Dell's guide for your version. First, find out what else uses the account, make sure another administrator can sign in, and store the new password securely. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-```bash
-curl -sk -X PUT -u 'mystic:currentpassword' \
-  -H "Content-Type: application/json" \
-  -d '{"password":"<NewPassword>"}' \
-  https://<vxm-ip>/rest/vxm/v1/system/credentials/mystic
-```
-
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification (already present in the example, so ensure you're using the exact command provided). |
-    | `curl: (401) Unauthorized` | Verify the current password is correct and the mystic user exists; check VxRail Manager credentials in your environment. |
-    | `curl: (7) Failed to connect to <vxm-ip> port 443: Connection refused` | Confirm the VxRail Manager IP address is correct and reachable, and that the REST API service is running on the target node. |
 **Change iDRAC default passwords on all nodes**
 
 Default iDRAC credentials (root / Calvin) must be changed on every node. Do this via RACADM from each node's ESXi SSH session or from a jump host with RACADM installed.

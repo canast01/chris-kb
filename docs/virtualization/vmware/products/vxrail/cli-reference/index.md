@@ -148,78 +148,10 @@ INFO      VXRAIL_ALERT_042      Scheduled maintenance window approaching
     | `curl: (7) Failed to connect to vxrail-mgr.example.com port 443: Connection refused` | Verify the VXM hostname/IP is correct and the management interface is reachable with `ping vxrail-mgr.example.com` and `telnet vxrail-mgr.example.com 443`. |
 ### LCM (Lifecycle Manager) Upgrades
 
-```bash
-# Check available upgrades
-curl -s $AUTH "$VXM/v1/lcm/upgrade/selection" | python3 -m json.tool
 
-# Get the current LCM status
-curl -s $AUTH "$VXM/v1/lcm/upgrade/status" | python3 -m json.tool
+!!! danger "VxRail upgrade commands and status checks removed"
+    Dell EMC's *VxRail RESTful API Cookbook* (August 2020, for versions 4.5.3x, 4.7.x and 7.0.x) says that `POST /rest/vxm/v1/lcm/upgrade` **starts an upgrade of the whole system**. It doesn't list a status check on that path. One old block could start an upgrade while someone was only checking its status. Check upgrades in VxRail Manager and vCenter. A failed, blank or unclear result **doesn't mean** nothing is running. If an upgrade is running, or you can't tell, don't cancel it, start another or restart anything. Contact the VxRail team and Dell support. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-# Initiate an LCM upgrade (replace target_version and vcenter details)
-curl -s -X POST $AUTH "$VXM/v1/lcm/upgrade" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "bundle_file_locator": "/tmp/VxRail-7.0.xxx-bundle.zip",
-    "target_hosts_to_remediate_in_parallel": 1,
-    "vcenter": {
-      "ip": "vcenter.example.com",
-      "username": "administrator@vsphere.local",
-      "password": "vcPassword"
-    }
-  }' | python3 -m json.tool
-
-# Poll LCM upgrade progress
-curl -s $AUTH "$VXM/v1/lcm/upgrade/status" | python3 -c "
-import sys, json
-d = json.load(sys.stdin)
-print(f\"State: {d.get('state','?')}  Progress: {d.get('progress','?')}%\")
-print(f\"Step:  {d.get('step','?')}\")
-"
-```
-
-
-```text title="Expected output"
-{
-  "upgrade_selections": [
-    {
-      "component": "vxrail",
-      "current_version": "7.0.210",
-      "available_versions": [
-        "7.0.220",
-        "7.0.230"
-      ]
-    },
-    {
-      "component": "vcenter",
-      "current_version": "7.0.2.00000",
-      "available_versions": [
-        "7.0.3.00000"
-      ]
-    }
-  ]
-}
-{
-  "state": "IDLE",
-  "progress": 0,
-  "step": "None",
-  "last_upgrade_time": "2024-01-15T08:32:15Z"
-}
-{
-  "request_id": "550e8400-e29b-41d4-a716-446655440000",
-  "state": "RUNNING",
-  "progress": 0,
-  "step": "PRE_UPGRADE_CHECKS"
-}
-State: RUNNING  Progress: 35%
-Step:  UPGRADING_VXRAIL_MANAGER
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (7) Failed to connect to 192.168.1.100 port 443: Connection refused` | Verify the VXM hostname/IP in the $VXM variable and ensure the management interface is reachable and the API service is running. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Confirm the $AUTH variable contains valid credentials (e.g., `-H "Authorization: Bearer $TOKEN"`) and the API endpoint is correct. |
-    | `"error": "Bundle file not found at /tmp/VxRail-7.0.xxx-bundle.zip"` | Download the correct VxRail bundle to the specified path or update the bundle_file_locator path to match the actual file location. |
 ---
 
 ## VxRail Manager SSH CLI
@@ -248,60 +180,9 @@ mystic@vxrail-mgr:~$
     | `ssh: Could not resolve hostname vxrail-mgr.example.com: Name or service not known` | Verify the VxRail Manager hostname or IP address is correct and resolvable from your network. |
     | `Permission denied (publickey,password).` | Confirm the username and password are correct, and that the user account exists on the VxRail Manager. |
     | `ssh: connect to host vxrail-mgr.example.com port 22: Connection refused` | Ensure the VxRail Manager is powered on and SSH service is enabled; check network connectivity to the management interface. |
-Once logged in, run `vxm-cli` commands:
+!!! danger "Service restart commands removed"
+    An upgrade or other change could be running, and a restart could interrupt it. **Don't restart VxRail Manager, its services or any hosts.** Check for running work in VxRail Manager and vCenter if you can. If you can't tell, assume that something is running. Keep the logs, and contact the VxRail team and Dell support. This is a general safety rule, not a Dell procedure.
 
-```bash
-# VxRail Manager version and system status
-mystic@vxrail-mgr:~$ /opt/vmware/marvin/bin/vxm-cli system version
-mystic@vxrail-mgr:~$ /opt/vmware/marvin/bin/vxm-cli cluster health
-mystic@vxrail-mgr:~$ /opt/vmware/marvin/bin/vxm-cli node list
-
-# Check all services within VxRail Manager
-mystic@vxrail-mgr:~$ systemctl list-units --type=service --state=running | grep -i vx
-
-# View VxRail Manager logs
-mystic@vxrail-mgr:~$ journalctl -u marvin -f
-mystic@vxrail-mgr:~$ tail -f /var/log/marvin/marvin.log
-
-# Restart VxRail Manager service (if unresponsive)
-mystic@vxrail-mgr:~$ sudo systemctl restart marvin
-```
-
-
-```text title="Expected output"
-VxRail Manager Version: 7.0.410-28176892
-Build Number: 28176892
-Release Date: 2024-01-15
-
-Cluster Health Status: HEALTHY
-Overall Health: GREEN
-vSAN Health: HEALTHY
-vCenter Health: HEALTHY
-
-Node List:
-  Node 1: vxrail-node1.local (192.168.1.101) - ONLINE
-  Node 2: vxrail-node2.local (192.168.1.102) - ONLINE
-  Node 3: vxrail-node3.local (192.168.1.103) - ONLINE
-  Node 4: vxrail-node4.local (192.168.1.104) - ONLINE
-
-marvin.service                    loaded active running VxRail Manager Service
-marvin-api.service                loaded active running VxRail API Service
-marvin-db.service                 loaded active running VxRail Database Service
-marvin-monitor.service            loaded active running VxRail Monitor Service
-
-Jan 15 14:23:45 vxrail-mgr marvin[2847]: [INFO] Cluster health check completed successfully
-Jan 15 14:23:46 vxrail-mgr marvin[2847]: [INFO] All nodes reporting nominal status
-Jan 15 14:23:47 vxrail-mgr marvin[2847]: [INFO] vSAN capacity: 89.2% utilized
-
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `/opt/vmware/marvin/bin/vxm-cli: command not found` | Verify the VxRail Manager package is installed with `rpm -qa | grep marvin` and check the installation path. |
-    | `Error: Unable to connect to VxRail Manager API (Connection refused)` | Restart the marvin service with `sudo systemctl restart marvin` and wait 30 seconds for it to fully initialize. |
-    | `sudo: systemctl: command not found` | Run the restart command without `sudo` if your user already has systemctl permissions, or check your PATH environment variable. |
 ---
 
 ## PowerCLI + VxRail Module

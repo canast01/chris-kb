@@ -196,51 +196,10 @@ VxRail Manager is a Linux appliance VM deployed on the first VxRail node during 
 
 **Functions:** initial cluster configuration, node health monitoring, node expansion, LCM orchestration, VxRail alarms in vCenter, REST API.
 
-```bash
-# VxRail Manager REST API
-https://<vxrail-manager-ip>/rest/vxm/v1/
 
-# Get cluster summary
-curl -sk -u 'admin:password' \
-  "https://<vxrail-manager-ip>/rest/vxm/v1/cluster" | python3 -m json.tool
+!!! danger "VxRail upgrade commands and status checks removed"
+    Dell EMC's *VxRail RESTful API Cookbook* (August 2020, for versions 4.5.3x, 4.7.x and 7.0.x) says that `POST /rest/vxm/v1/lcm/upgrade` **starts an upgrade of the whole system**. It doesn't list a status check on that path. One old block could start an upgrade while someone was only checking its status. Check upgrades in VxRail Manager and vCenter. A failed, blank or unclear result **doesn't mean** nothing is running. If an upgrade is running, or you can't tell, don't cancel it, start another or restart anything. Contact the VxRail team and Dell support. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-# Get LCM upgrade status
-curl -sk -u 'admin:password' \
-  "https://<vxrail-manager-ip>/rest/vxm/v1/lcm/upgrade" | python3 -m json.tool
-```
-
-
-```text title="Expected output"
-{
-  "id": "cluster-001",
-  "name": "vxrail-prod-cluster",
-  "version": "7.0.540",
-  "health": "Healthy",
-  "nodes": 4,
-  "storage_capacity_gb": 102400,
-  "used_capacity_gb": 67584,
-  "vsan_enabled": true,
-  "stretched_cluster": false,
-  "last_health_check": "2024-01-15T14:32:18Z"
-}
-{
-  "upgrade_status": "Completed",
-  "current_version": "7.0.540",
-  "target_version": "7.0.540",
-  "progress_percentage": 100,
-  "last_upgrade_time": "2024-01-10T08:45:22Z",
-  "nodes_upgraded": 4,
-  "nodes_total": 4,
-  "estimated_time_remaining": 0
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag (already present) or import the VxRail Manager's CA certificate into your system trust store. |
-    | `curl: (7) Failed to connect to <vxrail-manager-ip> port 443: Connection refused` | Verify the VxRail Manager IP address is correct and the REST API service is running with `systemctl status vxrail-rest-api`. |
-    | `jq: parse error: Invalid JSON text at line 1` | Ensure python3 is installed and the API response is valid JSON; test with `curl -sk -u 'admin:password' "https://<vxrail-manager-ip>/rest/vxm/v1/cluster"` without piping to check raw output. |
 | Account | Default Username | Notes |
 |---|---|---|
 | VxRail Manager local admin | `mystic` | Change on first login |

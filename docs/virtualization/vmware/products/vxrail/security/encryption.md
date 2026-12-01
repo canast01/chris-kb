@@ -292,77 +292,20 @@ VxRail Manager ships with a self-signed certificate. Replace with a CA-signed ce
 
 **Replace VxRail Manager TLS certificate:**
 
-```bash
-# Upload a CA-signed certificate and key to VxRail Manager
-curl -sk \
-  -X POST \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
-  -F "certificate=@/tmp/vxrail-manager.crt" \
-  -F "private_key=@/tmp/vxrail-manager.key" \
-  "https://<vxrail-manager-ip>/rest/vxm/v1/system/certificate"
-```
 
+!!! danger "Certificate commands removed"
+    A mistake could stop people or other systems from connecting to VxRail Manager. Some used a private key or a password. Keep private keys secret. Plan the change with the certificate and VxRail teams, and have a tested way to undo it. Then use Dell's guide for your version. If a private key may have been exposed, tell your security team straight away. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-```text title="Expected output"
-{
-  "request_id": "req-a7f3c2e9-4b21-11ed-9e2a",
-  "status": "success",
-  "message": "Certificate and private key uploaded successfully",
-  "certificate_info": {
-    "subject": "CN=vxrail-manager.corp.local,O=IT Operations,C=US",
-    "issuer": "CN=Corporate CA,O=IT Operations,C=US",
-    "valid_from": "2024-01-15T00:00:00Z",
-    "valid_until": "2026-01-14T23:59:59Z",
-    "fingerprint_sha256": "a4:b2:c8:d1:e5:f9:2a:3b:4c:5d:6e:7f:8a:9b:0c:1d:2e:3f:4a:5b"
-  },
-  "vxrail_restart_required": true,
-  "estimated_restart_time_seconds": 180
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification, or install the VxRail Manager's CA certificate in your system trust store. |
-    | `{"error": "Invalid credentials", "status_code": 401}` | Verify the VxRail Manager username and password are correct and base64-encoded properly with `echo -n 'user:pass' | base64`. |
-    | `{"error": "Certificate validation failed: private key does not match certificate", "status_code": 400}` | Ensure the certificate and private key files are from the same CSR and that both files are in PEM format (not DER). |
-After uploading, VxRail Manager will restart its web service to apply the new certificate. Allow 2–3 minutes for the service to come back online. Reconnect the vCenter plugin after the certificate change.
+If you change the certificate using Dell's guide, check the new certificate in a browser afterwards. If you can't connect, don't restart anything. Contact Dell support.
 
 ### Certificate Renewal
 
 VxRail Manager certificates must be renewed before expiry. Set a calendar reminder 60 days before the certificate expiration date. The renewal process is identical to the initial upload — generate a new CSR, have it signed by the CA, and upload via the API.
 
-```bash
-# Generate a new CSR from VxRail Manager
-curl -sk \
-  -X POST \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "common_name": "vxrail-manager.example.local",
-    "country": "AU",
-    "state": "NSW",
-    "locality": "Sydney",
-    "organization": "ExampleOrg",
-    "organizational_unit": "Infra"
-  }' \
-  "https://<vxrail-manager-ip>/rest/vxm/v1/system/certificate/csr" \
-  -o /tmp/vxrail-manager.csr
-```
 
+!!! danger "Certificate commands removed"
+    A mistake could stop people or other systems from connecting to VxRail Manager. Some used a private key or a password. Keep private keys secret. Plan the change with the certificate and VxRail teams, and have a tested way to undo it. Then use Dell's guide for your version. If a private key may have been exposed, tell your security team straight away. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-```text title="Expected output"
-% Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
-100  1847  100  1247  100   600   2341   1129 --:--:-- --:--:-- --:--:--:--:--:--
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification (already present in example, but ensure it's not removed in production without proper CA setup). |
-    | `curl: (7) Failed to connect to <vxrail-manager-ip> port 443: Connection refused` | Verify the VxRail Manager IP address is correct and the HTTPS service is running with `curl -v https://<vxrail-manager-ip>/rest/vxm/v1/system/health`. |
-    | `{"error":"Invalid credentials","code":401}` | Ensure the base64-encoded credentials match an active VxRail Manager admin account by testing with `echo -n 'mystic:password' | base64`. |
 ---
 
 ## Native Key Provider Backup

@@ -35,34 +35,10 @@ VxRail Manager ships with a local admin account named `mystic`. This account is 
 - Store the new credential in a secrets vault (HashiCorp Vault, CyberArk, or equivalent). Do not store in plain text or shared documents.
 - After LDAP/AD integration is configured, disable or restrict the `mystic` account for emergency break-glass use only.
 
-```bash
-# Change mystic password via VxRail Manager API
-curl -sk \
-  -X PUT \
-  -H "Authorization: Basic $(echo -n 'mystic:OldPassword1!' | base64)" \
-  -H "Content-Type: application/json" \
-  -d '{"password": "NewPassword1!"}' \
-  "https://<vxrail-manager-ip>/rest/vxm/v1/system/user/password"
-```
 
+!!! danger "Password change command removed"
+    It put the old and new passwords in the command, so they could be saved in its history. Use VxRail Manager and Dell's guide for your version. First, find out what else uses the account, make sure another administrator can sign in, and store the new password securely. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-```text title="Expected output"
-{
-  "request_id": "550e8400-e29b-41d4-a716-446655440000",
-  "status": "success",
-  "message": "Password updated successfully",
-  "user": "mystic",
-  "timestamp": "2024-01-15T14:32:18.456Z",
-  "effective_immediately": true
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification (already present in the example, but ensure it's not removed in production use with proper CA certificates). |
-    | `{"error": "401 Unauthorized", "message": "Invalid credentials"}` | Verify the base64-encoded credentials are correct by decoding them with `echo 'OldPassword1!' | base64` and confirm the old password matches the current mystic account password. |
-    | `{"error": "400 Bad Request", "message": "Password does not meet complexity requirements"}` | Ensure the new password meets VxRail's policy (minimum 8 characters, uppercase, lowercase, number, and special character). |
 The `mystic` account has full administrative access including LCM trigger, cluster configuration changes, and support uploads. Treat it as a privileged account with corresponding vault and audit controls.
 
 ---

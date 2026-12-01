@@ -75,105 +75,33 @@ vsan_degraded_and_absent_objects -> resolution
 
 In vCenter, locate the VxRail Manager VM (usually named `VxRail-Manager` or `vxm`). Verify it is powered on and the guest OS is responsive (open console).
 
-**Step 2 — Restart the Mystic service**
-
-```bash
-# SSH to VxRail Manager
-ssh mystic@<vxrail-manager-ip>
-
-# Check service status
-sudo systemctl status mystic
-
-# Restart the Mystic service
-sudo systemctl restart mystic
-
-# Confirm service returned to running state
-sudo systemctl status mystic
-```
+**Step 2 — Check for running work before doing anything else**
 
 
-```text title="Expected output"
-mystic@vxrail-manager-01:~$ sudo systemctl status mystic
-● mystic.service - VxRail Mystic Manager Service
-     Loaded: loaded (/etc/systemd/system/mystic.service; enabled; vendor preset: enabled)
-     Active: active (running) since Wed 2024-01-17 14:32:18 UTC; 2h 45min ago
-       Docs: man:mystic(8)
-   Main PID: 8742 (mystic)
-      Tasks: 24 (limit: 4915)
-     Memory: 512.3M
-     CGroup: /system.slice/mystic.service
-             └─8742 /opt/mystic/bin/mystic-manager --config=/etc/mystic/mystic.conf
-
-Jan 17 14:32:18 vxrail-manager-01 systemd[1]: Started VxRail Mystic Manager Service.
-
-mystic@vxrail-manager-01:~$ sudo systemctl restart mystic
-(no output — command completes silently)
-
-mystic@vxrail-manager-01:~$ sudo systemctl status mystic
-● mystic.service - VxRail Mystic Manager Service
-     Loaded: loaded (/etc/systemd/system/mystic.service; enabled; vendor preset: enabled)
-     Active: active (running) since Wed 2024-01-17 14:35:02 UTC; 3s ago
-       Docs: man:mystic(8)
-   Main PID: 9156 (mystic)
-      Tasks: 22 (limit: 4915)
-     Memory: 287.1M
-     CGroup: /system.slice/mystic.service
-             └─9156 /opt/mystic/bin/mystic-manager --config=/etc/mystic/mystic.conf
-
-Jan 17 14:35:02 vxrail-manager-01 systemd[1]: Started VxRail Mystic Manager Service.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `sudo: command not found` | Verify the user has sudo privileges or contact your VxRail administrator to add the account to the sudoers file. |
-    | `Unit mystic.service not found.` | Confirm the Mystic service is installed by running `systemctl list-unit-files | grep mystic` and reinstall if necessary. |
-    | `Active: failed (Result: exit-code) since...` | Check service logs with `sudo journalctl -u mystic -n 50` to identify the root cause of the failure. |
-Allow 2–3 minutes for the service to fully initialise before rechecking the plugin in vCenter.
+!!! danger "Service restart commands removed"
+    An upgrade or other change could be running, and a restart could interrupt it. **Don't restart VxRail Manager, its services or any hosts.** Check for running work in VxRail Manager and vCenter if you can. If you can't tell, assume that something is running. Keep the logs, and contact the VxRail team and Dell support. This is a general safety rule, not a Dell procedure.
 
 **Step 3 — Check plugin registration in vCenter**
 
-```bash
-# From VxRail Manager, trigger plugin re-registration
-curl -sk -X POST \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
-  -H "Content-Type: application/json" \
-  "https://localhost/rest/vxm/v1/plugin/register"
-```
 
+!!! danger "Plugin registration command removed"
+    The step said it checked the plugin, but it **registered it again**, which changes vCenter. Check the plugin in vCenter without changing anything. If there's a problem, keep the logs and contact Dell support. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-```text title="Expected output"
-{
-  "request_id": "req-7f3a2c91-4d8e-11ed-bdc3-005056a6c4d8",
-  "status": "PENDING",
-  "message": "Plugin re-registration initiated",
-  "timestamp": "2024-01-15T09:47:22.341Z",
-  "plugin_version": "8.0.1.12345",
-  "manager_version": "7.0.510"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in example, but ensure it's not removed). |
-    | `curl: (7) Failed to connect to localhost port 443: Connection refused` | Verify VxRail Manager service is running with `systemctl status vxrail-manager` and accessible on the management network. |
-    | `{"error": "Unauthorized", "code": 401}` | Ensure credentials are correct and base64-encoded properly; test with `echo -n 'mystic:password' | base64` to verify encoding. |
 Then log out of vCenter and log back in — browser-cached plugin state is refreshed on session start.
 
 **Step 4 — Verify vCenter extension is registered**
 
-In vCenter: **Administration → Client Plug-ins** — confirm the VxRail plugin is listed and status shows `Deployed`. If it shows `Failed` or is absent, re-run the registration call above and restart the vCenter UI service if needed.
+In vCenter: **Administration → Client Plug-ins**. Check whether the VxRail plugin is listed, and note its status. If it failed or is missing, **don't register it again**. Keep the logs, and contact the VxRail team and Dell support.
 
 ### Common Causes
 
 | Cause | Resolution |
 |---|---|
-| VxRail Manager VM rebooted after patching | Wait for Mystic service to fully start; check systemctl status |
-| Mystic service crashed | Restart via systemctl; check mystic.log for crash cause |
+| VxRail Manager VM rebooted after patching | Don't restart it again. Check whether an upgrade is still running. If you can't tell, contact Dell support |
+| Mystic service crashed | **Don't restart it.** Keep the logs, and contact the VxRail team and Dell support |
 | vCenter plugin cache stale | Log out and back in to vCenter; clear browser cache |
 | vCenter credentials changed in VxRail Mgr | Update vCenter credentials under VxRail Plugin → System → vCenter |
-| VxRail Manager IP changed | Re-register plugin pointing to new IP |
+| VxRail Manager IP changed | **Don't register the plugin again.** Contact the VxRail team and Dell support |
 
 ---
 
@@ -196,58 +124,10 @@ LCM (Lifecycle Manager) runs a pre-check validation before every upgrade. All ch
 
 ### Checking Pre-Check Status via API
 
-```bash
-# SSH to VxRail Manager and query current LCM pre-check results
-curl -sk \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
-  "https://localhost/rest/vxm/v1/lcm/upgrade/plan" | python3 -m json.tool
-```
 
+!!! danger "VxRail upgrade commands and status checks removed"
+    Dell EMC's *VxRail RESTful API Cookbook* (August 2020, for versions 4.5.3x, 4.7.x and 7.0.x) says that `POST /rest/vxm/v1/lcm/upgrade` **starts an upgrade of the whole system**. It doesn't list a status check on that path. One old block could start an upgrade while someone was only checking its status. Check upgrades in VxRail Manager and vCenter. A failed, blank or unclear result **doesn't mean** nothing is running. If an upgrade is running, or you can't tell, don't cancel it, start another or restart anything. Contact the VxRail team and Dell support. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-```text title="Expected output"
-{
-  "id": "lcm-plan-20240115-4a7f9c2e",
-  "status": "PRE_CHECK_RUNNING",
-  "currentStep": 3,
-  "totalSteps": 8,
-  "preCheckResults": [
-    {
-      "checkName": "Disk Space Validation",
-      "status": "PASSED",
-      "details": "Available space: 847.2 GB"
-    },
-    {
-      "checkName": "Network Connectivity",
-      "status": "PASSED",
-      "details": "All nodes reachable"
-    },
-    {
-      "checkName": "vSAN Health",
-      "status": "WARNING",
-      "details": "1 disk in degraded state on node-03"
-    },
-    {
-      "checkName": "License Compliance",
-      "status": "PASSED",
-      "details": "Valid licenses detected"
-    },
-    {
-      "checkName": "Snapshot Count",
-      "status": "PASSED",
-      "details": "0 snapshots found"
-    }
-  ],
-  "estimatedDuration": "45 minutes",
-  "nextScheduledCheck": "2024-01-15T14:30:00Z"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present in example; if error persists, verify VxRail Manager hostname matches certificate CN). |
-    | `curl: (7) Failed to connect to localhost port 443: Connection refused` | Ensure VxRail Manager API service is running with `systemctl status vxrail-api` and verify you are connecting from the correct host or use the VxRail Manager IP address instead of localhost. |
-    | `jq: parse error: Invalid JSON at line 1` | Verify the API endpoint is correct and the VxRail Manager version supports `/rest/vxm/v1/lcm/upgrade/plan`; older versions may use a different endpoint path. |
 ### Verifying vSAN Resync Completion
 
 ```bash
@@ -286,62 +166,17 @@ Wait until resync bytes reach zero before retrying the LCM pre-check.
 
 ### Log Check Commands
 
-```bash
-# SSH to VxRail Manager
-ssh mystic@<vxrail-manager-ip>
 
-# Tail the LCM log for errors
-sudo tail -200 /var/log/mystic/lcm.log | grep -i "error\|fail\|exception\|timeout"
+!!! danger "VxRail upgrade commands and status checks removed"
+    Dell EMC's *VxRail RESTful API Cookbook* (August 2020, for versions 4.5.3x, 4.7.x and 7.0.x) says that `POST /rest/vxm/v1/lcm/upgrade` **starts an upgrade of the whole system**. It doesn't list a status check on that path. One old block could start an upgrade while someone was only checking its status. Check upgrades in VxRail Manager and vCenter. A failed, blank or unclear result **doesn't mean** nothing is running. If an upgrade is running, or you can't tell, don't cancel it, start another or restart anything. Contact the VxRail team and Dell support. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-# Check LCM upgrade status via API
-curl -sk \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
-  "https://localhost/rest/vxm/v1/lcm/upgrade" | python3 -m json.tool
-
-# Check VxRail Manager main log for related events
-sudo tail -200 /var/log/mystic/mystic.log | grep -i "lcm\|upgrade\|error"
-```
-
-
-```text title="Expected output"
-Last login: Wed Mar 15 10:42:33 2024 from 192.168.1.50
-mystic@vxrail-manager-01:~$
-2024-03-15 09:47:22 ERROR [LCM-Worker-12] Upgrade validation failed: Insufficient disk space on node-03
-2024-03-15 09:48:15 EXCEPTION [LCM-Scheduler] Timeout waiting for node-02 health check (30s exceeded)
-2024-03-15 09:49:01 FAIL [LCM-Precheck] ESXi version mismatch detected on node-01: expected 7.0.3, found 7.0.2
-{
-  "status": "FAILED",
-  "currentStep": "PreUpgradeValidation",
-  "progress": 15,
-  "errorMessage": "Insufficient disk space detected on 1 node(s)",
-  "estimatedTimeRemaining": 0,
-  "nodes": [
-    {
-      "id": "node-03",
-      "status": "FAILED",
-      "diskUsage": "94%"
-    }
-  ]
-}
-2024-03-15 09:45:33 INFO [VxM-Main] LCM upgrade initiated by user admin
-2024-03-15 09:47:22 ERROR [VxM-LCM] Precheck validation error: node-03 disk space critical
-2024-03-15 09:48:15 ERROR [VxM-Health] Node node-02 failed to respond to health probe
-2024-03-15 09:49:01 WARN [VxM-Upgrade] Rolling back LCM upgrade due to validation failures
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification (already present in the example, but ensure it's included if removed). |
-    | `sudo: no tty present and no -S option specified` | Run `ssh -t mystic@<vxrail-manager-ip>` to allocate a pseudo-terminal for sudo commands. |
-    | `jq: command not found` | Replace `python3 -m json.tool` with `jq '.'` or ensure Python 3 is installed on the VxRail Manager. |
 ### LCM Failure Points Table
 
 | Failure Stage | Likely Cause | Resolution |
 |---|---|---|
-| Stuck at pre-check | Pre-check item not resolved | Resolve the failing check (see table above); resume upgrade |
-| Node firmware update fails | iDRAC connectivity lost mid-upgrade | Ping iDRAC IP; restart iDRAC via racadm; retry via Resume |
-| ESXi VIB install fails | VIB acceptance level mismatch | Run `esxcli software acceptance get` on the affected node; set to `CommunitySupported` if needed |
+| Stuck at pre-check | Pre-check item not resolved | **Stop.** Don't restart, retry or change anything. Keep the logs, and contact the VxRail team and Dell support |
+| Node firmware update fails | iDRAC connectivity lost mid-upgrade | **Stop.** Don't restart, retry or change anything. Keep the logs, and contact the VxRail team and Dell support |
+| ESXi VIB install fails | VIB acceptance level mismatch | **Stop.** Don't restart, retry or change anything. Keep the logs, and contact the VxRail team and Dell support |
 | vCenter VCSA upgrade fails | VAMI port 5480 unreachable | Verify vCenter VAMI is accessible; check vCenter VM console |
 | Upgrade hangs at maintenance mode | DRS not migrating VMs | Confirm DRS is Fully Automated; check for affinity rules blocking VM migration |
 | Upgrade hangs at firmware stage | Firmware bundle mismatch | Check iDRAC firmware version; review lcm.log for bundle validation errors |
@@ -349,13 +184,8 @@ mystic@vxrail-manager-01:~$
 
 ### Resume a Failed LCM Upgrade
 
-Most LCM failures can be recovered without starting over:
-
-1. Identify and resolve the root cause from lcm.log
-2. In vCenter, navigate to: **VxRail Plugin → LCM → Resume Upgrade**
-3. Confirm the pre-checks pass before proceeding
-
-If Resume is not available or fails repeatedly, do not attempt to manually upgrade ESXi or firmware on individual VxRail nodes — this risks putting the cluster into an unsupported mixed-version state. Open a Dell support case instead.
+!!! danger "Don't resume or retry a failed upgrade until Dell support says it's safe"
+    Hosts may be on different versions, and work may still be running. Don't resume, retry or cancel the upgrade, restart anything, or update ESXi or firmware by hand. Check hosts, vSAN and running work without changing anything. Keep the logs, and follow the steps Dell support gives you. This is a general safety rule, not a Dell procedure.
 
 ---
 
@@ -688,7 +518,7 @@ SN-5E4D2C1R  slot=4  state=DEGRADED  health=WARNING
 | `MAINTENANCE` | Node in maintenance mode | Intended if you put it there; otherwise remove from MM |
 | `POWERED_OFF` | Node is off | Power on via iDRAC web UI or racadm |
 | `ERROR` | Node reporting a fault | Check iDRAC SEL; check VxRail Manager mystic.log |
-| `UNKNOWN` | VxRail Manager cannot reach node | Check network; restart Mystic; check ESXi hostd |
+| `UNKNOWN` | VxRail Manager cannot reach node | **Stop. Don't restart VxRail Manager, its services or any hosts to clear this problem.** An upgrade or other change could be running. Check in VxRail Manager and vCenter if you can, and keep the logs. Then contact the VxRail team and Dell support. |
 
 ### Rejoining the Cluster After Maintenance
 

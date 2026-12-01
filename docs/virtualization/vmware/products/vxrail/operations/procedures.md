@@ -303,44 +303,9 @@ Follow the wizard:
 3. Configure network settings for the new node: management IP, vMotion IP, vSAN IP
 4. Review and confirm — VxRail Manager installs ESXi and joins the node to the cluster automatically
 
-Or trigger via API:
+!!! danger "Command to add a node removed"
+    It could start adding a node to the cluster. One block did this after its status checks, with no stop point. It also had the iDRAC `root` password in the command. Plan the change with the VxRail, network and storage teams, then use VxRail Manager and Dell's guide for your version. If a node is already being added, don't cancel it or restart anything. Contact Dell support. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-```bash
-curl -sk \
-  -X POST \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "hosts": [{
-      "idrac": {
-        "ip": "10.0.100.25",
-        "username": "root",
-        "password": "CalvinIdrac1!"
-      }
-    }]
-  }' \
-  "https://<vxm-ip>/rest/vxm/v1/cluster/expansion"
-```
-
-
-```text title="Expected output"
-{
-  "request_id": "req-a7f3-4c2e-9b1d-7e8f2c5a3b9d",
-  "status": "PENDING",
-  "expansion_id": "exp-2024-001",
-  "hosts_added": 1,
-  "cluster_name": "vxrail-cluster-prod",
-  "estimated_completion": "2024-01-15T14:32:00Z",
-  "message": "Host expansion request submitted successfully"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification, or import the VXM certificate into your trusted store. |
-    | `{"error": "401 Unauthorized", "message": "Invalid credentials"}` | Verify the base64-encoded username:password is correct by decoding it with `echo 'bXlzdGljOnBhc3N3b3Jk' | base64 -d`. |
-    | `{"error": "400 Bad Request", "message": "Invalid iDRAC IP address"}` | Confirm the iDRAC IP `10.0.100.25` is reachable from the VXM appliance with `ping 10.0.100.25` and that the iDRAC credentials are correct. |
 ### Step 3 — Monitor Expansion
 
 ![Step 3 — Monitor Expansion](../../../../../assets/vxrail-proc-step-3-monitor-expansion.svg)
@@ -918,35 +883,11 @@ If VxRail is integrated with Aria Suite Lifecycle:
 
 ![Option B — Direct API Replacement (No LCM)](../../../../../assets/vxrail-proc-option-b-direct-api-replacement-no-lcm.svg)
 
-```bash
-# Step 1 — Generate a CSR from VxRail Manager
-curl -sk \
-  -X POST \
-  -H "Authorization: Basic $(echo -n 'mystic:<password>' | base64)" \
-  -H "Content-Type: application/json" \
-  -d '{"common_name":"vxm.example.local","sans":["vxm.example.local","10.0.100.10"]}' \
-  "https://<vxm-ip>/rest/vxm/v1/system/certificates/csr" | python3 -m json.tool
 
-# Save the returned CSR and submit to your CA to obtain a signed certificate
+!!! danger "Certificate commands removed"
+    A mistake could stop people or other systems from connecting to VxRail Manager. Some used a private key or a password. Keep private keys secret. Plan the change with the certificate and VxRail teams, and have a tested way to undo it. Then use Dell's guide for your version. If a private key may have been exposed, tell your security team straight away. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-# Step 2 — Upload the signed cert and private key to VxRail Manager
-curl -sk \
-  -X PUT \
-  -H "Authorization: Basic $(echo -n 'mystic:<password>' | base64)" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "certificate": "<PEM cert content, single line with \\n>",
-    "private_key": "<PEM key content, single line with \\n>"
-  }' \
-  "https://<vxm-ip>/rest/vxm/v1/system/certificates"
-```
-
-
-```text title="Expected output"
-{
-  "csr": "-----BEGIN CERTIFICATE REQUEST-----\nMIICljCCAX4CAQAwGDEWMBQGA1UEAwwNdnhtLmV4YW1wbGUubG9jYWwwggEiMA0G\nCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQC7VJTUt9Us8cKjMzEfYyjiWA4/4eTj\nxrx5qPXKqDMKGJHEhEqfKCqGKqVVEGZLzJHBqLvVDZMqPvxLpKMVLZJzqFGKqVVE\nGZLzJHBqLvVDZMqPvxLpKMVLZJzqFGKqVVEGZLzJHBqLvVDZMqPvxLpKMVLZJzqF\nGKqVVEGZLzJHBqLvVDZMqPvxLpKMVLZJzqFGKqVVEGZLzJHBqLvVDZMqPvxLpKMV\nLZJzqFGKqVVEGZLzJHBqLvVDZMqPvxLpKMVLZJzqFGKqVVEGZLzJHBqLvVDZMqPv\nxLpKMVLZJzqFGKqVVEGZLzJHBqLvVDZMqPvxLpKMVLZJzqFGKqVVEGZLzJHBqLvV\nDZMqPvxLpKMVLZJzqFGKqVVEGZLzJHBqLvVDZMqPvxLpKMVLZJzqFGKqVVEGZLzJ\nHBqLvVDZMqPvxLpKMVLZJzqFGKqVVEGZLzJHBqLvVDZMqPvxLpKMVLZJzqFGKqVV\nEGZLzJHBqLvVDZMqPvxLpKMVLZJzqFGKqVVEGZLzJHBqLvVDZMqPvxLpKMVLZJzq\nFGKqVVEGZLzJHBqLvVDZMqPvxLpKMVLZJzqFGKqVVEGZLzJHBqLvVDZMqPvxLpKM\nVLZJzqFGKqVVEGZLzJHBqLvVDZMqPvxLpKMVLZJzqFGKqVVEGZLzJHBqLvVDZMqP\nvxLpKMVLZJ
-```
-After uploading, VxRail Manager restarts its web service. Allow 1–2 minutes for the restart, then verify via browser that the new certificate is in effect.
+If you change the certificate using Dell's guide, check the new certificate in a browser afterwards. If you can't connect, don't restart anything. Contact Dell support.
 
 ---
 

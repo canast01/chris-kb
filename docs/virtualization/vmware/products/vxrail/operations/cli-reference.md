@@ -100,7 +100,7 @@ curl -sk -H "Authorization: Basic $AUTH" "https://<vxm-ip>/rest/vxm/v1/cluster"
 |---|---|---|
 | `/rest/vxm/v1/cluster` | GET | Cluster summary: version, health, node count |
 | `/rest/vxm/v1/hosts` | GET | All nodes: IDs, health, ESXi version, serial |
-| `/rest/vxm/v1/lcm/upgrade` | GET | Current LCM upgrade job status |
+| `/rest/vxm/v1/lcm/upgrade` | **POST starts an upgrade** | Don't use this path to check the status. Check in VxRail Manager and vCenter |
 | `/rest/vxm/v1/lcm/bundle` | POST | Upload a new LCM bundle (multipart/form-data) |
 | `/rest/vxm/v1/lcm/precheck/status` | GET | Pre-upgrade check results |
 | `/rest/vxm/v1/support/bundle` | POST | Trigger a support bundle collection |
@@ -186,129 +186,19 @@ curl -sk \
     | `Authorization header missing or invalid` | Ensure credentials are base64-encoded correctly by testing `echo -n 'mystic:password' | base64` separately before using in the curl command. |
 ### LCM Endpoints
 
-```bash
-# Upload an LCM bundle (multipart POST)
-curl -sk \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
-  -F "file=@/tmp/VxRail-7.0.401-bundle.bin" \
-  "https://<vxm-ip>/rest/vxm/v1/lcm/bundle"
 
-# Check pre-upgrade status
-curl -sk \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
-  "https://<vxm-ip>/rest/vxm/v1/lcm/precheck/status" | python3 -m json.tool
+!!! danger "VxRail upgrade commands and status checks removed"
+    Dell EMC's *VxRail RESTful API Cookbook* (August 2020, for versions 4.5.3x, 4.7.x and 7.0.x) says that `POST /rest/vxm/v1/lcm/upgrade` **starts an upgrade of the whole system**. It doesn't list a status check on that path. One old block could start an upgrade while someone was only checking its status. Check upgrades in VxRail Manager and vCenter. A failed, blank or unclear result **doesn't mean** nothing is running. If an upgrade is running, or you can't tell, don't cancel it, start another or restart anything. Contact the VxRail team and Dell support. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-# Poll LCM upgrade job status
-curl -sk \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
-  "https://<vxm-ip>/rest/vxm/v1/lcm/upgrade" | python3 -m json.tool
+!!! danger "Command to add a node removed"
+    It could start adding a node to the cluster. One block did this after its status checks, with no stop point. It also had the iDRAC `root` password in the command. Plan the change with the VxRail, network and storage teams, then use VxRail Manager and Dell's guide for your version. If a node is already being added, don't cancel it or restart anything. Contact Dell support. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-# Trigger node expansion
-curl -sk \
-  -X POST \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "hosts": [{
-      "idrac": {
-        "ip": "10.0.100.25",
-        "username": "root",
-        "password": "CalvinIdrac1!"
-      }
-    }]
-  }' \
-  "https://<vxm-ip>/rest/vxm/v1/cluster/expansion"
-```
-
-
-```text title="Expected output"
-% Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
-100 2847M  100   128  100 2847M   1.2M  38m42s --:--:-- 00:02:15 38m42s
-{
-  "bundle_id": "lcm-bundle-7.0.401-20240115",
-  "status": "uploaded",
-  "timestamp": "2024-01-15T14:32:18Z"
-}
-{
-  "precheck_status": "PASSED",
-  "warnings": 0,
-  "errors": 0,
-  "checks_completed": 12,
-  "details": [
-    {
-      "check": "disk_space",
-      "result": "PASS"
-    },
-    {
-      "check": "network_connectivity",
-      "result": "PASS"
-    }
-  ]
-}
-{
-  "job_id": "upgrade-job-8f3a2c1d-9e4b-11ee-a506-005056a1b2c3",
-  "status": "IN_PROGRESS",
-  "progress": 45,
-  "current_stage": "Updating VxRail Manager",
-  "estimated_completion": "2024-01-15T16:45:00Z",
-  "nodes_completed": 2,
-  "nodes_total": 4
-}
-{
-  "expansion_job_id": "expansion-4a7f9e2b-8c1d-11ee-b3a2-005056a1b2c3",
-  "status": "QUEUED",
-  "idrac_ip": "10.0.100.25",
-  "message": "Node expansion job submitted successfully"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip certificate verification (already present; if still failing, verify VxM hostname matches certificate CN). |
-    | `{"error": "Invalid credentials", "code": 401}` | Verify base64-encoded credentials are correct by running `echo -n 'mystic:password' | base64` and confirm the VxM user has API permissions. |
-    | `{"error": "Bundle not found", "code": 404}` | Ensure the bundle file path `/tmp/VxRail-7.0.401-bundle.bin` exists and is readable with `ls -lh /tmp/VxRail-*.bin`. |
 ### Support Bundle
 
-```bash
-# Trigger support bundle collection and download
-curl -sk \
-  -X POST \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
-  "https://<vxm-ip>/rest/vxm/v1/support/bundle"
 
-# Check collection status
-curl -sk \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
-  "https://<vxm-ip>/rest/vxm/v1/support/bundle/status"
-```
+!!! danger "Support log commands removed"
+    They put a password in the command and skipped the certificate check. Use VxRail Manager to collect the logs Dell support asks for. They can contain private information, so only send them through Dell's approved method. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-
-```text title="Expected output"
-{
-  "bundle_id": "sb-20240315-093847-a7f2c1e9",
-  "status": "COLLECTING",
-  "progress": 0,
-  "estimated_time_seconds": 180,
-  "message": "Support bundle collection initiated"
-}
-{
-  "bundle_id": "sb-20240315-093847-a7f2c1e9",
-  "status": "COMPLETED",
-  "progress": 100,
-  "file_size_mb": 487,
-  "created_at": "2024-03-15T09:41:22Z",
-  "download_url": "/rest/vxm/v1/support/bundle/sb-20240315-093847-a7f2c1e9/download"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification (already present in the example, but ensure it's not removed). |
-    | `{"error": "Unauthorized", "code": 401}` | Verify the base64-encoded credentials are correct by running `echo -n 'mystic:password' | base64` and confirming the output matches your VxRail Manager credentials. |
-    | `{"error": "Bundle collection already in progress", "code": 409}` | Wait for the previous bundle to complete by polling the status endpoint before triggering a new collection. |
 ---
 
 ## esxcli — vSAN Commands

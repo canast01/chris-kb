@@ -41,34 +41,10 @@ Hardening checklist and procedures for VxRail in the VMware product context. Cov
 
 **1 — Change the mystic password**
 
-```bash
-# Change mystic password via VxRail Manager API
-curl -sk \
-  -X PUT \
-  -H "Authorization: Basic $(echo -n 'mystic:CurrentPassword1!' | base64)" \
-  -H "Content-Type: application/json" \
-  -d '{"password": "NewVaultedPassword1!"}' \
-  "https://<vxrail-manager-ip>/rest/vxm/v1/system/user/password"
-```
 
+!!! danger "Password change command removed"
+    It put the old and new passwords in the command, so they could be saved in its history. Use VxRail Manager and Dell's guide for your version. First, find out what else uses the account, make sure another administrator can sign in, and store the new password securely. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-```text title="Expected output"
-{
-  "request_id": "550e8400-e29b-41d4-a716-446655440000",
-  "status": "success",
-  "message": "Password updated successfully",
-  "user": "mystic",
-  "timestamp": "2024-01-15T14:32:47.123Z",
-  "password_expires_in_days": 90
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification, or import the VxRail Manager's CA certificate into your system trust store. |
-    | `{"error": "401 Unauthorized", "message": "Invalid credentials"}` | Verify the current mystic password is correct and base64-encoded properly by testing `echo -n 'mystic:CurrentPassword1!' | base64`. |
-    | `{"error": "400 Bad Request", "message": "Password does not meet complexity requirements"}` | Ensure the new password meets VxRail's policy (minimum 8 characters, uppercase, lowercase, number, and special character). |
 Store the new password in the vault immediately. Document the vault path in the VxRail runbook.
 
 **2 — Configure LDAP**

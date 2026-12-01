@@ -3,12 +3,12 @@ tags:
   - operations
   - vmware
   - vxrail
-description: "PowerCLI and bash scripts for VxRail automation. Includes vSAN health summary, cluster capacity report, pre-upgrade validation, node firmware version..."
+description: "Why the VxRail scripts were removed, and what to check before an upgrade."
 ---
 # VxRail Appliance — Scripts
 
 <div class="kb-summary">
-PowerCLI and bash scripts for VxRail automation. Includes vSAN health summary, cluster capacity report, pre-upgrade validation, node firmware version report, and a configurable vSAN capacity alert script.
+Why the VxRail scripts were removed, and what to check before an upgrade.
 
 *Applies to: VxRail 7.x / 8.x*
 </div>
@@ -18,410 +18,73 @@ PowerCLI and bash scripts for VxRail automation. Includes vSAN health summary, c
 
 ## Before you begin
 
-- **Access:** vCenter Administrator; ESXi SSH access; iDRAC credentials for hardware health scripts
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** VMware.PowerCLI module installed; active vCenter connection (`Connect-VIServer`); iDRAC management network reachable for hardware query scripts
-- **Logging:** redirect output to a timestamped log file (`Tee-Object -FilePath "vxrail-$(Get-Date -f yyyyMMdd).log"`); attach to the change record on completion
+- **People:** involve the VxRail, storage and network teams, and the app owners
+- **Access:** sign in to VxRail Manager and vCenter with your own account. View-only access is enough for most of these checks
+- **Guide:** have Dell's guide and release notes for your exact version
+- **Stop if:** anything is blank, missing, faulty or unclear. Don't start or continue a change
 
 ---
 
-## Prerequisites
+## Why the scripts were removed
 
-All PowerCLI scripts require the VMware.PowerCLI module and an active vCenter connection:
+!!! danger "All five scripts on this page were removed. Don't use saved or scheduled copies"
+    We tested the two upgrade checks on the VxRail script pages. We used **fake** commands that couldn't connect to any system. The other scripts weren't tested, so they were removed too. **Turn off automation that uses them to approve an upgrade, and don't trust past results.** If one is your only alert, set up and test a replacement before you turn it off. Until then, check by hand.
 
-```powershell
-# Install PowerCLI (run once)
-Install-Module -Name VMware.PowerCLI -Scope CurrentUser -Force
+| Test result | What happened |
+|---|---|
+| No hosts, or an empty host list | **Both checks passed when VxRail Manager returned an empty list.** One also passed when vCenter found no hosts |
+| The check for a running upgrade failed | One said it was **safe to upgrade**. The other didn't check for a running upgrade |
+| vSAN health | One never checked it, but could still say **"Ready to upgrade"** |
+| Host health values | One only accepted `NORMAL`, and the other only accepted `Healthy`. Examples in Dell EMC's *VxRail RESTful API Cookbook* (August 2020, for versions 4.5.3x, 4.7.x and 7.0.x) include `Healthy`, `Error` and `Critical`, but not `NORMAL` |
 
-# Suppress certificate warning for lab/self-signed certs
-Set-PowerCLIConfiguration -InvalidCertificateAction Ignore -Confirm:$false
+Both checks caught an unhealthy host in our tests, and one caught a running upgrade. These tests used sample data, not a real system. Some of the removed scripts also put passwords in commands or settings, or skipped security checks. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it.
 
-# Connect to vCenter
-Connect-VIServer -Server vcenter.example.local -Credential (Get-Credential)
+## Before an upgrade
+
+```d2
+direction: down
+
+plan: "Read Dell's guide and release notes\nfor the exact versions" {shape: rectangle}
+busy: "Are any upgrades or other changes\nstill running?" {shape: diamond}
+leave: "Don't start, stop or restart anything\nGet help if you aren't sure" {shape: rectangle}
+health: "Are all expected hosts, vSAN and\nalarms checked and healthy?" {shape: diamond}
+backup: "Are there tested backups on a separate system,\nand has the plan been approved?" {shape: diamond}
+stop: "Don't start\nGet help from the VxRail team and Dell support" {shape: rectangle}
+go: "Start from VxRail Manager, using Dell's guide\nWatch it until it finishes" {shape: rectangle}
+after: "Check everything again\nHave the owners check their systems" {shape: rectangle}
+
+plan -> busy
+busy -> leave: "Yes or not sure"
+leave -> busy: "Check again"
+busy -> health: "No"
+health -> stop: "No or not sure"
+health -> backup: "Yes"
+backup -> stop: "No or not sure"
+backup -> go: "Yes"
+go -> after
 ```
 
----
+*This is a general safety rule, not a Dell procedure.*
+
+1. In VxRail Manager and vCenter, check whether **any** upgrade or other change is running. If you can't tell, stop.
+2. Check that **every expected host** is listed, connected and healthy. An empty or incomplete list **isn't a pass**.
+3. Check **all** vSAN health results, data that's still syncing, free space and disks in vCenter.
+4. Check alarms, hardware, time, DNS, networks, backups and cluster settings against Dell's guide.
+5. Make sure there are tested backups on a **separate** system. Get approval, and have a plan in case something goes wrong.
+6. If anything is blank, missing, faulty or unclear, **don't start**. Contact the VxRail team and Dell support.
+
+**If an upgrade is already running,** don't cancel it, start another or restart anything, including VxRail Manager. Contact the VxRail team and Dell support if you aren't sure.
+
+## If you write your own checks
+
+- Treat **UNKNOWN** as a problem and return an error code. Use it for failed commands, timeouts, and blank, missing or unexpected results.
+- Check that you got **every expected host**. Only accept health values listed in Dell's guide for your version.
+- Include vSAN, alarms and running upgrades. **A failed check never means that nothing is running.**
+- Never put passwords in scripts or commands, or turn off certificate or SSH key checks.
+- Don't send `POST`, `PUT`, `PATCH` or `DELETE` requests from a check.
+- Test healthy, failed, blank, incomplete and faulty results. Then test it safely on a real system with your version.
+- A script can't approve an upgrade. Someone must check the results.
 
-## Script 1 — vSAN Health Summary
-
-Loops all health check groups and outputs per-check results. Flags any non-green checks with red output.
-
-```powershell
-# === vSAN Health Summary ===
-# Outputs all vSAN health checks grouped by category
-# Prerequisites: Connect-VIServer
-
-param(
-    [string]$ClusterName = "VxRail-Cluster"
-)
-
-Write-Host "`n=== vSAN Health Summary: $ClusterName ($(Get-Date -Format 'yyyy-MM-dd HH:mm')) ===" -ForegroundColor Cyan
-
-$summary = Get-VsanClusterHealthSummary -Cluster $ClusterName -ErrorAction Stop
-
-$overallColor = switch ($summary.OverallHealth) {
-    "green"  { "Green" }
-    "yellow" { "Yellow" }
-    default  { "Red" }
-}
-Write-Host "Overall Health: $($summary.OverallHealth.ToUpper())" -ForegroundColor $overallColor
-
-foreach ($group in ($summary.Groups | Sort-Object GroupName)) {
-    $groupColor = switch ($group.GroupHealth) {
-        "green"  { "Green" }
-        "yellow" { "Yellow" }
-        default  { "Red" }
-    }
-    Write-Host "`n  [$($group.GroupHealth.ToUpper())] $($group.GroupName)" -ForegroundColor $groupColor
-
-    foreach ($check in ($group.GroupChecks | Sort-Object TestName)) {
-        $checkColor = switch ($check.TestHealth) {
-            "green"  { "Green" }
-            "yellow" { "Yellow" }
-            default  { "Red" }
-        }
-        $icon = if ($check.TestHealth -eq "green") { "  [OK]   " } else { "  [FAIL] " }
-        Write-Host "$icon $($check.TestName)" -ForegroundColor $checkColor
-    }
-}
-
-Write-Host "`n=== End of vSAN Health Summary ===" -ForegroundColor Cyan
-```
-
----
-
-## Script 2 — Cluster Capacity Report
-
-Reports used percentage and free GB for all datastores in the cluster, highlighting those above the alert threshold.
-
-```powershell
-# === Cluster Capacity Report ===
-# Reports capacity for all datastores; flags datastores above threshold
-# Prerequisites: Connect-VIServer
-
-param(
-    [string]$ClusterName      = "VxRail-Cluster",
-    [int]   $AlertThresholdPct = 70
-)
-
-Write-Host "`n=== Cluster Capacity Report: $ClusterName ($(Get-Date -Format 'yyyy-MM-dd HH:mm')) ===" -ForegroundColor Cyan
-Write-Host "Alert threshold: $AlertThresholdPct%`n"
-
-$cluster = Get-Cluster $ClusterName
-$hosts   = Get-VMHost -Location $cluster
-$datastores = Get-Datastore -RelatedObject $cluster | Sort-Object Name
-
-$report = foreach ($ds in $datastores) {
-    $usedPct = if ($ds.CapacityGB -gt 0) {
-        [Math]::Round((1 - $ds.FreeSpaceGB / $ds.CapacityGB) * 100, 1)
-    } else { 0 }
-
-    [PSCustomObject]@{
-        Datastore  = $ds.Name
-        TotalGB    = [Math]::Round($ds.CapacityGB)
-        UsedGB     = [Math]::Round($ds.CapacityGB - $ds.FreeSpaceGB)
-        FreeGB     = [Math]::Round($ds.FreeSpaceGB)
-        "Used%"    = $usedPct
-        Alert      = if ($usedPct -ge $AlertThresholdPct) { "ALERT" } else { "OK" }
-    }
-}
-
-$report | Sort-Object "Used%" -Descending | ForEach-Object {
-    $color = if ($_.Alert -eq "ALERT") { "Red" } else { "Green" }
-    Write-Host (
-        "  {0,-35} {1,8} GB total  {2,8} GB used  {3,6}%  [{4}]" -f `
-        $_.Datastore, $_.TotalGB, $_.UsedGB, $_."Used%", $_.Alert
-    ) -ForegroundColor $color
-}
-
-Write-Host "`n=== End of Capacity Report ===" -ForegroundColor Cyan
-```
-
----
-
-## Script 3 — Pre-Upgrade Validation
-
-Checks all pre-conditions required before an LCM upgrade. Outputs PASS/FAIL for each condition. All conditions must pass before starting LCM.
-
-```powershell
-# === Pre-Upgrade Validation Script ===
-# Checks all conditions required before a VxRail LCM upgrade
-# Prerequisites: Connect-VIServer + network access to VxRail Manager
-
-param(
-    [string]$ClusterName  = "VxRail-Cluster",
-    [string]$VxmIp        = "<vxm-ip>",
-    [string]$VxmPassword  = "<mystic-password>",
-    [string]$VsanDS       = "vsanDatastore"
-)
-
-$Auth    = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("mystic:$VxmPassword"))
-$Headers = @{ Authorization = "Basic $Auth" }
-$AllPass = $true
-
-function Check {
-    param([string]$Label, [bool]$Result, [string]$Detail = "")
-    if ($Result) {
-        Write-Host "  [PASS] $Label" -ForegroundColor Green
-    } else {
-        Write-Host "  [FAIL] $Label $Detail" -ForegroundColor Red
-        $script:AllPass = $false
-    }
-}
-
-Write-Host "`n=== VxRail Pre-Upgrade Validation: $(Get-Date -Format 'yyyy-MM-dd HH:mm') ===" -ForegroundColor Cyan
-Write-Host "  Cluster: $ClusterName`n"
-
-# 1. vSAN overall health
-$vsan = Get-VsanClusterHealthSummary -Cluster $ClusterName -ErrorAction SilentlyContinue
-Check "vSAN health is green" ($vsan -and $vsan.OverallHealth -eq "green") `
-    "(current: $($vsan.OverallHealth))"
-
-# 2. All nodes connected
-$cluster      = Get-Cluster $ClusterName
-$allHosts     = Get-VMHost -Location $cluster
-$disconnected = $allHosts | Where-Object {$_.ConnectionState -ne "Connected"}
-Check "All ESXi hosts connected" ($disconnected.Count -eq 0) `
-    "($($disconnected.Count) disconnected)"
-
-# 3. DRS fully automated
-$drsMode = $cluster.DrsMode
-Check "DRS is FullyAutomated" ($drsMode -eq "FullyAutomated") `
-    "(current: $drsMode)"
-
-# 4. No active vCenter alarms on cluster
-$alarmCount = $cluster.ExtensionData.TriggeredAlarmState.Count
-Check "No active vCenter alarms on cluster" ($alarmCount -eq 0) `
-    "($alarmCount active alarm(s))"
-
-# 5. vSAN datastore capacity < 80%
-$ds = Get-Datastore $VsanDS -ErrorAction SilentlyContinue
-if ($ds) {
-    $usedPct = [Math]::Round((1 - $ds.FreeSpaceGB / $ds.CapacityGB) * 100, 1)
-    Check "vSAN capacity < 80%" ($usedPct -lt 80) "(current: $usedPct%)"
-} else {
-    Check "vSAN capacity check" $false "(datastore '$VsanDS' not found)"
-}
-
-# 6. VxRail Manager reachable
-try {
-    $clusterInfo = Invoke-RestMethod -Uri "https://$VxmIp/rest/vxm/v1/cluster" `
-        -Headers $Headers -SkipCertificateCheck -TimeoutSec 10
-    Check "VxRail Manager reachable" ($null -ne $clusterInfo)
-} catch {
-    Check "VxRail Manager reachable" $false "(exception: $($_.Exception.Message))"
-}
-
-# 7. All VxRail hosts healthy via API
-try {
-    $vxmHosts   = Invoke-RestMethod -Uri "https://$VxmIp/rest/vxm/v1/hosts" `
-        -Headers $Headers -SkipCertificateCheck -TimeoutSec 10
-    $unhealthy  = $vxmHosts | Where-Object {$_.health -ne "NORMAL"}
-    Check "All VxRail hosts NORMAL in VxRail Manager" ($unhealthy.Count -eq 0) `
-        "($($unhealthy.Count) unhealthy)"
-} catch {
-    Check "VxRail host health check" $false "(API error)"
-}
-
-# 8. No active LCM job
-try {
-    $lcm = Invoke-RestMethod -Uri "https://$VxmIp/rest/vxm/v1/lcm/upgrade" `
-        -Headers $Headers -SkipCertificateCheck -TimeoutSec 10
-    $lcmActive = $lcm.state -and $lcm.state -notin @("NONE","COMPLETED","")
-    Check "No active LCM job" (-not $lcmActive) "(current state: $($lcm.state))"
-} catch {
-    Write-Host "  [INFO] LCM endpoint returned no active job (expected)" -ForegroundColor Gray
-}
-
-# Summary
-Write-Host ""
-if ($AllPass) {
-    Write-Host "=== ALL CHECKS PASSED — safe to proceed with LCM upgrade ===" -ForegroundColor Green
-} else {
-    Write-Host "=== VALIDATION FAILED — resolve all FAIL items before starting LCM ===" -ForegroundColor Red
-}
-Write-Host ""
-```
-
----
-
-## Script 4 — Node Firmware Version Report
-
-Reports ESXi version, build number, iDRAC firmware version, and BIOS version for every node in the cluster. Requires SSH access to each node's iDRAC.
-
-```powershell
-# === Node Firmware Version Report ===
-# Reports ESXi version + build per host, iDRAC and BIOS versions via RACADM
-# Prerequisites: Connect-VIServer + SSH access to iDRAC IPs
-# Requires: Posh-SSH module  (Install-Module -Name Posh-SSH)
-
-param(
-    [string]$ClusterName  = "VxRail-Cluster",
-    [string]$IpmiNetwork  = "10.0.100.",  # OOB management network prefix
-    [string]$IdracUser    = "root",
-    [string]$IdracPass    = "<idrac-root-password>"
-)
-
-Write-Host "`n=== Node Firmware Version Report: $(Get-Date -Format 'yyyy-MM-dd HH:mm') ===" -ForegroundColor Cyan
-
-$cluster  = Get-Cluster $ClusterName
-$allHosts = Get-VMHost -Location $cluster | Sort-Object Name
-
-foreach ($vmhost in $allHosts) {
-    Write-Host "`n  Host: $($vmhost.Name)" -ForegroundColor Yellow
-    Write-Host "    ESXi Version : $($vmhost.Version)"
-    Write-Host "    ESXi Build   : $($vmhost.Build)"
-
-    # Derive iDRAC IP from host annotation or known OOB mapping
-    # Adjust this to match your iDRAC IP addressing convention
-    $shortName = $vmhost.Name.Split('.')[0]
-    $idracIp   = $null
-
-    # Try to get iDRAC IP from host custom attributes (if set)
-    $attr = $vmhost.ExtensionData.CustomValue |
-        Where-Object {$_.Key -eq (
-            ($vmhost.ExtensionData.AvailableField | Where-Object {$_.Name -eq "iDRAC_IP"}).Key
-        )}
-    if ($attr) { $idracIp = $attr.Value }
-
-    if ($idracIp) {
-        try {
-            $cred    = New-Object PSCredential($IdracUser, (ConvertTo-SecureString $IdracPass -AsPlainText -Force))
-            $session = New-SSHSession -ComputerName $idracIp -Credential $cred -AcceptKey $true -ErrorAction Stop
-            $bios    = (Invoke-SSHCommand -SSHSession $session -Command "racadm getversion -f bios").Output -join ""
-            $idrac   = (Invoke-SSHCommand -SSHSession $session -Command "racadm getversion -f idrac").Output -join ""
-            Remove-SSHSession $session | Out-Null
-            Write-Host "    iDRAC IP     : $idracIp"
-            Write-Host "    BIOS Version : $($bios.Trim())"
-            Write-Host "    iDRAC FW     : $($idrac.Trim())"
-        } catch {
-            Write-Host "    iDRAC        : Could not connect to $idracIp — $($_.Exception.Message)" -ForegroundColor Red
-        }
-    } else {
-        Write-Host "    iDRAC        : IP not found in host attributes — set 'iDRAC_IP' custom attribute" -ForegroundColor Gray
-    }
-}
-
-Write-Host "`n=== End of Firmware Report ===" -ForegroundColor Cyan
-```
-
-**Note:** To populate iDRAC IPs, set a custom attribute `iDRAC_IP` on each host in vCenter, or modify the script to use a static mapping hashtable:
-
-```powershell
-# Alternative: static iDRAC IP mapping
-$idracMap = @{
-    "vxrail-node-01" = "10.0.100.21"
-    "vxrail-node-02" = "10.0.100.22"
-    "vxrail-node-03" = "10.0.100.23"
-    "vxrail-node-04" = "10.0.100.24"
-}
-# Then replace the dynamic lookup with:
-$idracIp = $idracMap[$shortName]
-```
-
----
-
-## Script 5 — Alert on vSAN Capacity Threshold
-
-Monitors vSAN datastore capacity and outputs an alert when usage exceeds the configured threshold. Designed to run on a schedule (Windows Task Scheduler or cron via PowerShell on Linux).
-
-```powershell
-# === vSAN Capacity Alert Script ===
-# Checks vSAN datastore usage and alerts when threshold is exceeded
-# Run on schedule: Task Scheduler (Windows) or cron with pwsh (Linux)
-# Prerequisites: Connect-VIServer + optionally configure SMTP for email alerts
-
-param(
-    [string]$VCenterServer    = "vcenter.example.local",
-    [string]$VCenterUser      = "administrator@vsphere.local",
-    [string]$VCenterPass      = "<vcenter-password>",
-    [string]$DatastoreName    = "vsanDatastore",
-    [int]   $WarningThreshold = 70,   # percent — send warning alert
-    [int]   $CriticalThreshold= 80,   # percent — send critical alert
-    [bool]  $SendEmail        = $false,
-    [string]$SmtpServer       = "smtp.example.local",
-    [string]$AlertEmail       = "ops-team@example.local",
-    [string]$FromEmail        = "vxrail-alerts@example.local"
-)
-
-# Connect to vCenter
-$cred = New-Object PSCredential($VCenterUser, (ConvertTo-SecureString $VCenterPass -AsPlainText -Force))
-Connect-VIServer -Server $VCenterServer -Credential $cred -ErrorAction Stop | Out-Null
-
-$ds = Get-Datastore $DatastoreName -ErrorAction SilentlyContinue
-
-if (-not $ds) {
-    Write-Error "Datastore '$DatastoreName' not found"
-    Disconnect-VIServer -Confirm:$false
-    exit 1
-}
-
-$totalGB  = [Math]::Round($ds.CapacityGB, 1)
-$freeGB   = [Math]::Round($ds.FreeSpaceGB, 1)
-$usedGB   = [Math]::Round($totalGB - $freeGB, 1)
-$usedPct  = [Math]::Round((1 - $ds.FreeSpaceGB / $ds.CapacityGB) * 100, 1)
-$timestamp = Get-Date -Format "yyyy-MM-dd HH:mm"
-
-$message = "[$timestamp] vSAN Capacity: $usedPct% used ($usedGB GB / $totalGB GB) — Free: $freeGB GB"
-
-if ($usedPct -ge $CriticalThreshold) {
-    Write-Host "CRITICAL: $message" -ForegroundColor Red
-    if ($SendEmail) {
-        Send-MailMessage -SmtpServer $SmtpServer -From $FromEmail -To $AlertEmail `
-            -Subject "CRITICAL: vSAN capacity $usedPct% on $DatastoreName" `
-            -Body $message -Priority High
-    }
-    $exitCode = 2
-} elseif ($usedPct -ge $WarningThreshold) {
-    Write-Host "WARNING: $message" -ForegroundColor Yellow
-    if ($SendEmail) {
-        Send-MailMessage -SmtpServer $SmtpServer -From $FromEmail -To $AlertEmail `
-            -Subject "WARNING: vSAN capacity $usedPct% on $DatastoreName" `
-            -Body $message
-    }
-    $exitCode = 1
-} else {
-    Write-Host "OK: $message" -ForegroundColor Green
-    $exitCode = 0
-}
-
-Disconnect-VIServer -Confirm:$false
-exit $exitCode
-```
-
-### Schedule with Windows Task Scheduler
-
-```powershell
-# Create a scheduled task to run the capacity alert every 4 hours
-$action  = New-ScheduledTaskAction -Execute "pwsh.exe" `
-    -Argument "-NonInteractive -File C:\scripts\vxrail\vsan-capacity-alert.ps1"
-$trigger = New-ScheduledTaskTrigger -RepetitionInterval (New-TimeSpan -Hours 4) `
-    -Once -At (Get-Date)
-Register-ScheduledTask -TaskName "VxRail-vSAN-Capacity-Alert" `
-    -Action $action -Trigger $trigger -RunLevel Highest -Force
-```
-
-### Schedule with cron (Linux/macOS with PowerShell)
-
-```bash
-# Edit crontab
-crontab -e
-
-# Run capacity alert every 4 hours
-0 */4 * * * /usr/bin/pwsh /opt/scripts/vxrail/vsan-capacity-alert.ps1 >> /var/log/vxrail-capacity.log 2>&1
-```
-
-
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `crontab: no crontab for root` | Run `crontab -e` as the root user or the intended service account, or initialize with `crontab -i` first. |
-    | `command not found: /usr/bin/pwsh` | Install PowerShell Core with `apt-get install -y powershell` (Debian/Ubuntu) or `yum install -y powershell` (RHEL/CentOS). |
-    | `/opt/scripts/vxrail/vsan-capacity-alert.ps1: No such file or directory` | Verify the script path exists and is readable with `ls -la /opt/scripts/vxrail/vsan-capacity-alert.ps1`. |
 ---
 
 ## See also

@@ -96,78 +96,14 @@ In vCenter: **VxRail Plugin → Lifecycle Management → Upload Bundle → Brows
 
 Select the `.bin` file. Upload time depends on storage and network — allow 15–60 minutes for large bundles.
 
-**Option B: VxRail Manager API (for automation or CLI preference)**
-
-```bash
-# Upload via multipart POST to VxRail Manager
-curl -sk \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
-  -F "file=@/tmp/VxRail-7.0.401-bundle.bin" \
-  "https://<vxm-ip>/rest/vxm/v1/lcm/bundle"
-```
+**Option B: command removed. Use VxRail Manager**
 
 
-```text title="Expected output"
-% Total    % Received % Xferd  Average Speed   Time    Current
-                                 Dload  Upload   Total   Spent    Left Speed
-  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--:--
-100  2847M  100  2847M    0     0  18.5M      0 --:--:-- 153s --:--:-- --:--:--
-{"bundle_id":"b7f2c9e1-4a3d-11ed-9e2a-0050569b8d4e","status":"UPLOADING","progress":100,"message":"Bundle uploaded successfully"}
-```
+!!! danger "VxRail upgrade commands and status checks removed"
+    Dell EMC's *VxRail RESTful API Cookbook* (August 2020, for versions 4.5.3x, 4.7.x and 7.0.x) says that `POST /rest/vxm/v1/lcm/upgrade` **starts an upgrade of the whole system**. It doesn't list a status check on that path. One old block could start an upgrade while someone was only checking its status. Check upgrades in VxRail Manager and vCenter. A failed, blank or unclear result **doesn't mean** nothing is running. If an upgrade is running, or you can't tell, don't cancel it, start another or restart anything. Contact the VxRail team and Dell support. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification (already present in example; if error persists, verify the VxM hostname matches the certificate CN). |
-    | `curl: (7) Failed to connect to <vxm-ip> port 443: Connection refused` | Confirm the VxM IP address is correct and the VxRail Manager REST API service is running with `systemctl status vxrail-rest-api`. |
-    | `{"error":"Invalid credentials","code":401}` | Verify the base64-encoded credentials are correct by decoding with `echo 'bXlzdGljOnBhc3N3b3Jk' | base64 -d` and confirm the VxM admin username and password. |
-**Verify the bundle is listed after upload:**
+**Check in VxRail Manager that the bundle is listed after the upload.**
 
-```bash
-curl -sk \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
-  "https://<vxm-ip>/rest/vxm/v1/lcm/upgrade" | python3 -m json.tool
-```
-
-
-```text title="Expected output"
-{
-  "id": "550e8400-e29b-41d4-a716-446655440000",
-  "state": "READY",
-  "currentVersion": "7.0.510",
-  "targetVersion": "7.0.520",
-  "estimatedDuration": 3600,
-  "components": [
-    {
-      "name": "vxrail-manager",
-      "currentVersion": "7.0.510",
-      "targetVersion": "7.0.520",
-      "status": "PENDING"
-    },
-    {
-      "name": "vcenter",
-      "currentVersion": "7.0.200",
-      "targetVersion": "7.0.210",
-      "status": "PENDING"
-    },
-    {
-      "name": "esxi",
-      "currentVersion": "7.0.1",
-      "targetVersion": "7.0.2",
-      "status": "PENDING"
-    }
-  ],
-  "lastUpgradeTime": "2024-01-15T08:30:00Z",
-  "nextScheduledUpgrade": null
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification (already present in the example, but ensure it's not removed). |
-    | `Authorization header missing or invalid` | Verify the base64-encoded credentials are correct by testing `echo -n 'mystic:password' | base64` separately and confirm the VXM API user has proper permissions. |
-    | `curl: (7) Failed to connect to <vxm-ip> port 443: Connection refused` | Confirm the VXM IP address is correct, reachable from your network, and the VXM appliance is running and has completed initialization. |
 ---
 
 ## Step 3 — Run Pre-Upgrade Checks
@@ -269,60 +205,9 @@ After all nodes are done, VxRail Manager and vCenter Server are upgraded (order 
 
 **VxRail Plugin: Lifecycle Management → Upgrade Status**
 
-Or poll via API:
+!!! danger "VxRail upgrade commands and status checks removed"
+    Dell EMC's *VxRail RESTful API Cookbook* (August 2020, for versions 4.5.3x, 4.7.x and 7.0.x) says that `POST /rest/vxm/v1/lcm/upgrade` **starts an upgrade of the whole system**. It doesn't list a status check on that path. One old block could start an upgrade while someone was only checking its status. Check upgrades in VxRail Manager and vCenter. A failed, blank or unclear result **doesn't mean** nothing is running. If an upgrade is running, or you can't tell, don't cancel it, start another or restart anything. Contact the VxRail team and Dell support. If you used a real password in an old command or script, tell your security team. If an upgrade or other change is running, ask Dell support before you change it. The safety advice is general guidance, not a Dell procedure. Other versions weren't checked.
 
-```bash
-# Poll LCM upgrade job status (run repeatedly)
-curl -sk \
-  -H "Authorization: Basic $(echo -n 'mystic:password' | base64)" \
-  "https://<vxm-ip>/rest/vxm/v1/lcm/upgrade" | python3 -m json.tool
-```
-
-
-```text title="Expected output"
-{
-  "id": "upgrade-job-12847",
-  "status": "IN_PROGRESS",
-  "progress": 65,
-  "currentStep": "Upgrading vSAN cluster",
-  "startTime": "2024-01-15T08:32:14Z",
-  "estimatedTimeRemaining": 1847,
-  "nodes": [
-    {
-      "hostname": "vxrail-node-01.lab.local",
-      "status": "COMPLETED",
-      "version": "8.0.210"
-    },
-    {
-      "hostname": "vxrail-node-02.lab.local",
-      "status": "IN_PROGRESS",
-      "version": "8.0.210"
-    },
-    {
-      "hostname": "vxrail-node-03.lab.local",
-      "status": "PENDING",
-      "version": "7.0.510"
-    }
-  ],
-  "warnings": [],
-  "errors": []
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip SSL verification (already present in the example, but ensure it's not removed). |
-    | `curl: (7) Failed to connect to <vxm-ip> port 443: Connection refused` | Verify the VXM IP address is correct and the VXM management interface is reachable on port 443. |
-    | `jq: parse error: Invalid JSON at line 1` | Ensure the VXM API is responding with valid JSON; check authentication credentials and that the endpoint is accessible. |
-Key fields in the API response:
-
-| Field | Meaning |
-|---|---|
-| `state` | `IN_PROGRESS`, `COMPLETED`, `FAILED`, `PAUSED` |
-| `percent_complete` | Overall progress percentage |
-| `current_host` | Node currently being upgraded |
-| `error_message` | Set if state is FAILED |
 
 During upgrade, also watch:
 
