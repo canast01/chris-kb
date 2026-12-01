@@ -126,6 +126,9 @@ svm1:vol_logs  svm2:vol_logs_dp    Snapmirrored  0:12:47   true
     | `Error: Invalid source-path or destination-path specified` | Confirm the exact SVM and volume names with `volume show` and use the format `svm_name:volume_name` for both paths. |
 ### Diagnose and Resync
 
+!!! danger "Abort and resync commands removed: find the cause first"
+    Find the cause first. Don't run `break`, `resync`, `initialize`, `delete`, `release` or `abort` just to clear an error. Some of these can replace or remove data, or leave you without a working DR copy. Keep the data and snapshots at **both** sites. Work out which copy is correct, then contact the storage team and NetApp support. Use [the SnapMirror steps](../../products/netapp/snapmirror/operations/procedures.md#resync-procedure) for your exact situation. This is a general safety rule, not a vendor procedure.
+
 ```bash
 # Check what error caused failure
 snapmirror show -fields last-transfer-error
@@ -134,12 +137,6 @@ snapmirror show -fields last-transfer-error
 # "Transfer aborted: failed to get snapshot lock" → snapshot conflict
 # "Destination volume is full"                    → space issue on destination
 # "Connection refused"                            → network/intercluster LIF issue
-
-# Abort stuck transfer
-snapmirror abort -source-path svm1:vol_app -destination-path svm2:vol_app_dp -foreground true
-
-# Resync (re-establishes relationship from common snapshot baseline)
-snapmirror resync -source-path svm1:vol_app -destination-path svm2:vol_app_dp
 
 # Monitor transfer progress
 snapmirror show -fields transfer-progress, lag-time
@@ -160,9 +157,7 @@ svm1:vol_app                svm2:vol_app_dp             Transfer aborted: failed
 svm1:vol_backup             svm2:vol_backup_dp          Destination volume is full
 svm1:vol_data               svm2:vol_data_dp            (none)
 
-Operation succeeded: SnapMirror relationship for "svm1:vol_app" aborted.
 
-Operation succeeded: SnapMirror relationship for "svm1:vol_app" resynchronized.
 
 Source                      Destination                 Transfer Progress  Lag Time
 ----------------------------  ----------------------------  ----------------  ----------
@@ -230,7 +225,7 @@ get_group_statistics -g PROD-CG-02
 # To address journal full:
 # 1. Check for access policy blocking journal recycling
 # 2. Check if journal volume expansion is possible
-# 3. If acceptable, reduce retention period on the consistency group
+# 3. Don't shorten retention to free space: it could remove recovery points. Contact Dell support
 ```
 
 
@@ -400,7 +395,7 @@ Escalate immediately to DR coordinator / management when:
 - RPO breach confirmed for any **Gold/Tier-1** system exceeding 30 minutes
 - Replication link is down and cannot be restored within the RPO window
 - RecoverPoint journal is >90% full and cannot be extended — replication will pause
-- SnapMirror resync is failing repeatedly (>3 attempts) on a critical volume
+- SnapMirror transfers keep failing on a critical volume. **Don't keep trying a resync**
 - Both primary site and DR replication paths are simultaneously degraded (dual failure)
 - Disaster scenario confirmed at primary site — initiate DR runbook immediately
 - Any situation where last known good replication point is older than the RPO objective

@@ -255,6 +255,7 @@ sequenceDiagram
     participant DstCluster as Destination Cluster
     participant DRHosts as DR Hosts
 
+    Note over Admin,SrcCluster: Confirm the source is stopped, or cut off from users and storage.<br/>Get approval for any data that will be lost. If unsure, stop.
     Admin->>DstCluster: snapmirror show (check lag)
     DstCluster-->>Admin: lag-time, last-transfer-end
     Admin->>DstCluster: snapmirror quiesce
@@ -278,48 +279,9 @@ sequenceDiagram
     **newer data could be missing from the destination**. If the source is down, use the
     unplanned failover steps on that page.
 
-```bash
-# 1. Confirm the relationship state and last successful transfer
-snapmirror show -destination-path <dest_svm>:<dest_vol> \
-    -fields source-path,destination-path,lag-time,healthy,last-transfer-end-timestamp
+!!! danger "Failover commands removed: both copies could be used at once"
+    They didn't check that the source was stopped or cut off. Losing contact with it **doesn't prove** it's off. Follow the [failover steps](../../snapmirror/operations/procedures.md#failover-procedure) in order, and stop if you aren't sure. This is a general safety rule, not a vendor procedure.
 
-# 2. Quiesce the relationship (stop new transfers, allow current to complete)
-snapmirror quiesce -destination-path <dest_svm>:<dest_vol>
-
-# 3. Break the relationship — destination volume becomes writable
-snapmirror break -destination-path <dest_svm>:<dest_vol>
-
-# 4. Mount or present the destination volume to DR hosts
-volume mount -vserver <dest_svm> -volume <dest_vol> -junction-path /<dest_vol>
-
-# 5. Create NFS exports or CIFS shares on the DR SVM as needed
-```
-
-
-```text title="Expected output"
-Source Path: cluster1_svm:prod_vol
-                                  Destination Path: cluster2_svm:prod_vol_dr
-                                         Lag Time: 00:00:15
-                                           Healthy: true
-                        Last Transfer End Timestamp: 2024-01-15 14:32:47 +00:00
-
-Operation succeeded: SnapMirror relationship quiesced.
-Waiting for current transfer to complete...
-Transfer completed successfully.
-
-Operation succeeded: SnapMirror relationship broken.
-Destination volume cluster2_svm:prod_vol_dr is now writable.
-
-Volume mount: Mount operation completed successfully.
-Volume cluster2_svm:prod_vol_dr mounted at junction path /prod_vol_dr
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: relationship does not exist` | Verify the destination path syntax matches exactly (SVM:volume format) and the relationship exists with `snapmirror show`. |
-    | `Error: command failed: destination volume is not in a SnapMirror relationship` | Confirm the SnapMirror relationship is initialized and healthy before attempting to break it. |
-    | `Error: command failed: junction path already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 ### Resync After Primary Recovery
 
 !!! danger "Resync can delete newer data"
@@ -333,55 +295,9 @@ Follow the [SnapMirror resync and failback steps](../../../snapmirror/operations
 
 SVM DR replicates the entire SVM configuration — namespace, NFS exports, CIFS shares, LIF configuration, and data volumes — to a destination SVM. This enables full site failover including protocol configuration, not just volume data.
 
-```bash
-# Show SVM DR relationships
-snapmirror show -type DP -fields source-path,destination-path,lag-time,healthy
+!!! danger "SVM failover command removed: it left out important steps"
+    It ran `break` on its own. SVM failover uses a **different order** from a volume, and both SVMs could be active. Follow the [SVM disaster recovery steps](../../snapmirror/operations/procedures.md#svm-disaster-recovery) and NetApp's guide for your version. If you aren't sure, stop and contact NetApp support.
 
-# Activate the destination SVM (failover)
-snapmirror break -destination-path <dest_svm>:
-
-# Check SVM state on destination
-vserver show -vserver <dest_svm>
-
-# Verify volumes and LIFs were activated
-volume show -vserver <dest_svm>
-network interface show -vserver <dest_svm>
-```
-
-
-```text title="Expected output"
-Source                    Destination               Lag Time       Healthy
-========================  ========================  =============  =======
-source_svm:               dest_svm:                 00:00:15       true
-source_svm:vol_data       dest_svm:vol_data         00:00:12       true
-source_svm:vol_logs       dest_svm:vol_logs         00:00:18       true
-
-Operation succeeded: SnapMirror relationship broken for destination-path "dest_svm:".
-
-                                   Admin      Operational Root
-Vserver     Type    Subtype        State      State       Volume  Aggregate
-=========== ======= ============== ========== ========== ======== ===========
-dest_svm    data    default        running    running     vol_root aggr1
-
-Vserver     Volume       Aggregate    State      Type       Size
-=========== ============ ============ ========== ========== ==========
-dest_svm    vol_data     aggr1        online     DP         500GB
-dest_svm    vol_logs     aggr1        online     DP         250GB
-dest_svm    vol_root     aggr1        online     RW         20GB
-
-Vserver     Interface       IP              Status      Is Home
-=========== =============== =============== =========== ==========
-dest_svm    data_lif_01     192.168.1.45    up          true
-dest_svm    data_lif_02     192.168.1.46    up          true
-dest_svm    mgmt_lif        192.168.1.50    up          true
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: SnapMirror relationship is not in a quiesced state` | Run `snapmirror quiesce -destination-path <dest_svm>:` before attempting to break the relationship. |
-    | `Error: There is no data Vserver with name "<dest_svm>"` | Verify the destination SVM name is correct and exists on the destination cluster using `vserver show`. |
-    | `Error: SnapMirror relationship does not exist` | Confirm the DP relationship is initialized and healthy by checking `snapmirror show -type DP` output before breaking it. |
 ---
 
 ## SnapVault (Long-Term Retention)
@@ -514,34 +430,9 @@ vault_svm vault_vol hourly.2024-11-15_1200 856MB valid SVM
     | `Error: command failed: access denied. Insufficient privileges for snapmirror update` | Ensure your ONTAP user role includes the "snapmirror" capability or request admin credentials. |
 ### Restoring from SnapVault
 
-To restore from a SnapVault destination, use `snapmirror restore` to copy a specific snapshot back to the source (or a new recovery volume):
+!!! danger "Restore command removed: it wrote to the live source volume"
+    It could replace newer data. Protect the current data, and restore to a **new, separate** volume if you can. Have the data owner check it. Use the [restore steps](../../snapmirror/operations/backup-restore.md), and get approval before anything is written to a live volume. This is a general safety rule, not a vendor procedure.
 
-```bash
-# Restore a specific snapshot from SnapVault back to the source volume
-snapmirror restore \
-    -source-path <vault_svm>:<vault_vol> \
-    -destination-path <src_svm>:<src_vol> \
-    -source-snapshot <snap_name>
-```
-
-
-```text title="Expected output"
-[Job 123] Job is queued
-[Job 123] Executing SnapMirror restore
-[Job 123] Transfer starting for relationship SnapVault_prod_backup
-[Job 123] Transferring snapshot: hourly.2024-01-15_0200
-[Job 123] 45% Completed (2.3 GB of 5.1 GB transferred)
-[Job 123] 100% Completed (5.1 GB transferred)
-[Job 123] Finalizing restore operation
-[Job 123] Job succeeded: Restore of snapshot 'hourly.2024-01-15_0200' completed successfully
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: source-path "<vault_svm>:<vault_vol>" does not exist` | Verify the vault SVM and volume names match the SnapVault destination using `snapmirror show -destination-path`. |
-    | `Error: Snapshots with name "<snap_name>" do not exist on source` | List available snapshots on the vault volume with `volume snapshot show -vserver <vault_svm> -volume <vault_vol>` and use the correct snapshot name. |
-    | `Error: SnapMirror relationship does not exist for destination-path "<src_svm>:<src_vol>"` | Confirm the SnapVault relationship is initialized and healthy using `snapmirror show -destination-path <src_svm>:<src_vol>`. |
 ---
 
 ## SnapCenter Integration

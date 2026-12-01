@@ -146,41 +146,18 @@ Check Veeam Hardened Repository: confirm immutability lock is active and unexpir
 
 | Option | RPO | Complexity | When to Use |
 |---|---|---|---|
-| Pure SafeMode snapshot restore | Hours | Low | Storage-level encryption detected |
+| Pure SafeMode snapshot restore | Depends on the snapshot | High | Only with approval from the security team, to a **new, isolated** volume |
 | Veeam Hardened Repo restore | Hours | Medium | VM-level encryption |
-| VM snapshot revert | Minutes | Low | Limited scope, clean snapshot exists |
+| VM snapshot revert | Depends on the snapshot | High | **Not for an affected VM until evidence is safe.** It discards newer data. Get approval from security and the data owner |
 | Rebuild from template | Zero | High | Patient zero VMs with no clean snapshot |
 
 ### Option A — Pure SafeMode Restore
 
-```bash
-# List available immutable snapshots
-puresnapshot list --pgrouplist <pgroup>
+!!! danger "Overwrite command removed: it could destroy evidence and current data"
+    **Don't use saved copies, or overwrite any volume.** A snapshot from before the first symptom **isn't proof that it's clean**. Protect the evidence and every copy. With approval from the security team and data owner, contact Pure support and restore to a **new** volume on an isolated system. Have security scan it and the data owner check it before it's used.
 
-# Restore volume from clean snapshot
-purevol copy <pgroup>.<snapshot>.<vol> <restore-vol-name> --overwrite
-```
+    Replication may have copied the damage. Don't force an update, fail over or resync until security has checked both copies. This is a general safety rule, not a vendor procedure.
 
-
-```text title="Expected output"
-Name                           Created                  Serial                   Pgrouplist
-pgrouplist-prod-01.2024-01-15  2024-01-15 14:32:18 UTC  8a3f9c2e-b741-4d2a-9e1b  pgrouplist-prod-01
-pgrouplist-prod-01.2024-01-14  2024-01-14 14:32:18 UTC  7b2e8d1f-a630-3c1b-8d0a  pgrouplist-prod-01
-pgrouplist-prod-01.2024-01-13  2024-01-13 14:32:18 UTC  6c1d7c0e-9f52-2b0a-7c9f  pgrouplist-prod-01
-pgrouplist-prod-01.2024-01-12  2024-01-12 14:32:18 UTC  5d0c6b9d-8e41-1a9f-6b8e  pgrouplist-prod-01
-pgrouplist-prod-01.2024-01-11  2024-01-11 14:32:18 UTC  4e9b5a8c-7d30-0f8e-5a7d  pgrouplist-prod-01
-
-Volume copy started: restore-vol-prod-01
-Copy progress: 100%
-Volume restore-vol-prod-01 created successfully from pgrouplist-prod-01.2024-01-15.database-vol
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Protection group '<pgroup>' not found` | Verify the protection group name with `pureprotectiongroup list` and ensure it exists on the array. |
-    | `Error: Snapshot '<snapshot>' does not exist in protection group` | Confirm the snapshot name is correct and hasn't been purged by checking the full snapshot list output above. |
-    | `Error: Volume '<restore-vol-name>' already exists` | **Don't delete or overwrite a volume during an incident.** It may be evidence or a recovery copy. Involve your security team, and restore to a new volume with a different name. |
 ### Option B — Veeam Restore from Hardened Repository
 
 1. Veeam Console → Home → Backups → Disk

@@ -833,16 +833,11 @@ snapmirror create \
     -destination-path <dest_svm>:<dest_vol> \
     -type DP \
     -policy MirrorAllSnapshots
-snapmirror delete -destination-path <svm>:<vol>
-snapmirror release -source-path <svm>:<vol> -destination-path <svm>:<vol>
 
 # Operations
-snapmirror initialize -destination-path <svm>:<vol>    # baseline transfer
 snapmirror update -destination-path <svm>:<vol>        # manual sync
 snapmirror quiesce -destination-path <svm>:<vol>       # pause
-snapmirror break -destination-path <svm>:<vol>         # make destination writable (failover)
-snapmirror resync -destination-path <svm>:<vol>        # re-establish after break
-snapmirror abort -destination-path <svm>:<vol>
+# The other commands were removed. Read the warning below.
 
 # Monitoring (lag is the lag-time field of snapmirror show)
 snapmirror show-history -destination-path <svm>:<vol>
@@ -869,12 +864,15 @@ https://docs.netapp.com/us-en/ontap-cli/snapmirror-show-history.html
 https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html
 ```
 
+!!! danger "Don't run SnapMirror changes from a command list"
+    Find the cause first. Don't run `break`, `resync`, `initialize`, `delete`, `release` or `abort` just to clear an error. Some of these can replace or remove data, or leave you without a working DR copy. Keep the data and snapshots at **both** sites. Work out which copy is correct, then contact the storage team and NetApp support. Use [the SnapMirror steps](../../snapmirror/operations/procedures.md#resync-procedure) for your exact situation. This is a general safety rule, not a vendor procedure.
+
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
     | `Error: command failed: Relationship does not exist` | Verify the destination path exists and the SnapMirror relationship has been created with `snapmirror create`. |
     | `Error: command failed: Destination volume is not a DP volume` | Ensure the destination volume was created with type `DP` (Data Protection) before creating the SnapMirror relationship. |
-    | `Error: command failed: Transfer is in progress` | Wait for the current transfer to complete or use `snapmirror abort -destination-path <svm>:<vol>` before attempting another operation. |
+    | `Error: command failed: Transfer is in progress` | **Stop. Don't resync, break or abort to clear this error.** Find the cause, keep the data at both sites, and contact the storage team or NetApp support. |
 ---
 
 ## Quotas

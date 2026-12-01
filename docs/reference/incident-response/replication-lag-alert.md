@@ -20,31 +20,6 @@ Response procedure for SnapMirror lag exceeding RPO targets, SRM replication ale
 
 > **Severity: P2** (lag increasing) → **P1** (RPO breached). Escalate immediately on RPO breach.
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "Responder" as A
-participant "Incident Response System" as B
-participant "Dependent System" as C
-
-A -> B: Symptoms
-B --> A: OK
-A -> B: Triage  Identify Scope and Severity
-B --> A: OK
-A -> B: Diagnose Root Cause
-B --> A: OK
-A -> B: Fix  Option A Force Immediate Update
-B --> A: OK
-A -> B: Fix  Option B Remove Throttle for Catch-Up
-B --> A: OK
-A -> B: Fix  Option C Expand Destination Volume
-B --> A: OK
-
-@enduml
-```
-
 ## Symptoms
 
 - ONTAP SnapMirror alert: lag time exceeds configured threshold
@@ -149,35 +124,12 @@ svm_src:vol_prod_01 svm_dr:vol_dr_mirror SnapMirrored In-Sync 0s 100% 847.2GB
     |---|---|
     | `Error: command not found: snapmirror` | Verify you are connected to the correct cluster with `cluster show` and that SnapMirror is licensed with `system license show`. |
     | `Error: There is no data to display` | Confirm the volume name is correct and exists in the specified SVM using `volume show -vserver <dstsvm>`. |
-## Fix — Option A: Force Immediate Update
+## Before You Change Replication
 
-Use when lag is recoverable and bandwidth is available:
+!!! danger "Forced update removed: it could copy damaged data to DR"
+    Before you start an update or speed up replication, check the source for ransomware, corruption and accidental deletes. If you find any, or you aren't sure, **don't update the DR copy**. Protect both copies and involve the security team and data owner. Find the cause first. Don't run `break`, `resync`, `initialize`, `delete`, `release` or `abort` just to clear an error. Some of these can replace or remove data, or leave you without a working DR copy. Keep the data and snapshots at **both** sites. Work out which copy is correct, then contact the storage team and NetApp support. Use [the SnapMirror steps](../../storage/products/netapp/snapmirror/operations/procedures.md#resync-procedure) for your exact situation. This is a general safety rule, not a vendor procedure.
 
-```bash
-# Trigger immediate update
-snapmirror update -source-path <svm:vol> -destination-path <dstsvm:dstvol>
-
-# Monitor progress
-snapmirror show -fields transfer-progress,bytes-transferred
-```
-
-
-```text title="Expected output"
-Operation is queued: snapmirror transfer with id "4f3c8b92-1a2e-11ee-9c4a-005056b3d3f1" for pair "cluster1:svm_prod:vol_data" -> "cluster2:svm_dr:vol_data_mirror"
-
-Source Destination Status Progress
-cluster1:svm_prod:vol_data cluster2:svm_dr:vol_data_mirror transferring 45% 2.3GB/5.1GB
-cluster1:svm_prod:vol_logs cluster2:svm_dr:vol_logs_mirror idle - -
-cluster1:svm_prod:vol_config cluster2:svm_dr:vol_config_mirror idle - -
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: "snapmirror update" command requires source and destination paths in the format svm:volume` | Verify both source and destination paths follow the exact format `<svm_name>:<volume_name>` with no extra spaces or special characters. |
-    | `Error: SnapMirror relationship does not exist for source-path <svm:vol>` | Initialize the SnapMirror relationship first using `snapmirror create -source-path <svm:vol> -destination-path <dstsvm:dstvol> -type XDP` before attempting an update. |
-    | `Error: Transfer already in progress for this relationship` | Wait for the current transfer to complete or abort it with `snapmirror abort -source-path <svm:vol> -destination-path <dstsvm:dstvol>` before issuing a new update command. |
-## Fix — Option B: Remove Throttle for Catch-Up
+## Fix — Option A: Remove Throttle for Catch-Up
 
 Use when throttle is limiting catch-up speed:
 
@@ -200,7 +152,7 @@ Operation succeeded: SnapMirror of "cluster2://svm_dr:vol_backup" is now unthrot
     |---|---|
     | `Error: command failed: Invalid destination path format` | Ensure the destination path follows the format `cluster-name://svm-name:volume-name` with proper colons and slashes. |
     | `Error: This operation is not permitted on the source of an active SnapMirror relationship` | Run the command on the destination cluster/SVM, not the source. |
-## Fix — Option C: Expand Destination Volume
+## Fix — Option B: Expand Destination Volume
 
 Use when destination is full and blocking replication:
 
@@ -230,7 +182,7 @@ prod-svm    data_vol    487.6GB
 
 1. **Notify DR owner and IT management** — document breach start time and cause
 2. **Assess exposure** — how much data is unprotected if a failover occurred right now?
-3. **Force update immediately** and monitor to completion
+3. **Don't force an update yet.** Check that the source data is good, and find out why replication is late
 4. **Open change request** for root-cause fix (bandwidth, schedule, destination capacity)
 5. **Document** breach in incident log: start time, end time, lag peak, cause, resolution
 

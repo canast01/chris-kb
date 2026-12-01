@@ -409,31 +409,9 @@ Start-VBRRestoreVMFiles -RestorePoint $restorePoint `
 
 **If SnapVault initialisation fails:**
 
-```bash
-# Delete the failed relationship and retry
-snapmirror delete -destination-path svm_vault:vol_vault_vmware
-snapmirror release -source-path svm_vmware:vol_nfs_ds01 -destination-path svm_vault:vol_vault_vmware
+!!! danger "Delete and retry steps removed: they could remove a backup relationship"
+    Find the cause first. Don't run `break`, `resync`, `initialize`, `delete`, `release` or `abort` just to clear an error. Some of these can replace or remove data, or leave you without a working DR copy. Keep the data and snapshots at **both** sites. Work out which copy is correct, then contact the storage team and NetApp support. Use [the SnapMirror steps](../products/netapp/snapmirror/operations/procedures.md#resync-procedure) for your exact situation. This is a general safety rule, not a vendor procedure.
 
-# Re-create from scratch after fixing network/peering issues
-snapmirror create -source-path svm_vmware:vol_nfs_ds01 \
-  -destination-path svm_vault:vol_vault_vmware \
-  -policy vault_policy_daily -type XDP
-snapmirror initialize -destination-path svm_vault:vol_vault_vmware
-```
-
-
-```text title="Expected output"
-Operation succeeded: SnapMirror relationship deleted.
-Operation succeeded: SnapMirror relationship released.
-Operation succeeded: SnapMirror relationship created with UUID 550e8400-e29b-41d4-a716-446655440000.
-Operation succeeded: SnapMirror initialize started on destination "svm_vault:vol_vault_vmware".
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: Relationship does not exist` | Verify the source and destination paths are correct and the relationship exists before attempting deletion with `snapmirror show`. |
-    | `Error: command failed: Cannot release SnapMirror relationship, transfer in progress` | Wait for the current transfer to complete using `snapmirror show -fields transfer-state` before releasing the relationship. |
 **If Veeam job fails due to storage snapshot errors:**
 
 ```powershell

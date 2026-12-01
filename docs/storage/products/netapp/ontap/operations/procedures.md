@@ -368,7 +368,7 @@ Vserver "svm_prod_01" has been started.
     |---|---|
     | `Error: command failed: Vserver "svm_prod_01" is not in a state that allows this operation` | Verify the SVM is not already stopped or in a transitional state by running `vserver show -vserver svm_prod_01` before attempting the operation. |
     | `Error: command failed: Vserver "svm_prod_01" does not exist` | Confirm the SVM name is correct and exists in the cluster by running `vserver show` to list all available SVMs. |
-    | `Error: command failed: This operation is not permitted: Vserver is in Disaster Recovery relationship` | If the SVM is part of a SnapMirror DR setup, break or quiesce the relationship first using `snapmirror quiesce` or `snapmirror break`. |
+    | `Error: command failed: This operation is not permitted: Vserver is in Disaster Recovery relationship` | **Stop. Don't break or pause replication just to stop the SVM.** Check what uses it and its DR copy, then contact the storage team or NetApp support. |
 ### Delete an SVM
 
 ![Delete an SVM](../../../../../assets/ontap-proc-delete-an-svm.svg)

@@ -9,19 +9,24 @@ description: "Disaster Recovery Runbook reference covering Overview, Activation 
 Disaster Recovery Runbook reference covering Overview, Activation Criteria, Communication Tree, Phased Recovery Procedure, Validation Checklist and 1 more sections.
 </div>
 
+!!! danger "Before any failover or failback, confirm which copy is correct"
+    Make sure the copy you're leaving is stopped, or fully cut off from users and storage. Losing contact with it **doesn't prove** it's off. For ransomware or corruption, have security check **both** copies before anyone fails over. Read the [failover](../failover/index.md) or [failback](../failback/index.md) page first. If you aren't sure, stop and get help. This is a general safety rule, not a vendor procedure.
+
 ```d2
 direction: down
 
-activation_criteria: "Activation Criteria" {shape: rectangle}
-communication_tree: "Communication Tree" {shape: rectangle}
-phased_recovery_procedure: "Phased Recovery Procedure" {shape: rectangle}
-validation_checklist: "Validation Checklist" {shape: rectangle}
-returntonormal_checklist_failback: "Return-to-Normal Checklist (Failback)" {shape: rectangle}
+declare: "Declare the incident and get the team together" {shape: rectangle}
+protect: "Protect the data at both sites" {shape: rectangle}
+safe: "Is the old site stopped or cut off,\nand is the DR copy checked and approved?" {shape: diamond}
+help: "Don't fail over\nGet help from the incident lead and vendor" {shape: rectangle}
+recover: "Follow the approved recovery steps" {shape: rectangle}
+check: "Have the owners check the apps and data" {shape: rectangle}
 
-activation_criteria -> communication_tree: uses
-communication_tree -> phased_recovery_procedure: uses
-phased_recovery_procedure -> validation_checklist: uses
-validation_checklist -> returntonormal_checklist_failback: uses
+declare -> protect -> safe
+safe -> help: "No or not sure"
+help -> safe: "Check again with their help"
+safe -> recover: "Yes"
+recover -> check
 ```
 
 ## Overview
@@ -87,8 +92,8 @@ Notify in the order below at each phase. Do not skip tiers — escalate if a con
 
 | Step | Action | Owner | Est. Time |
 |---|---|---|---|
-| 2.1 | Assess RPO: check replication lag on RecoverPoint / SRM protection groups | Storage lead | 15 min |
-| 2.2 | Initiate SRM recovery plan or RecoverPoint failover for affected CGs | Storage lead | 30 min |
+| 2.1 | Confirm that the primary site is **stopped or fully cut off**, and the DR copy is **clean and approved**. Record what data will be lost. **If you aren't sure, stop** | Storage lead + Incident Commander | Until confirmed |
+| 2.2 | After step 2.1 is approved, have two people check the exact plan. Then follow the vendor's steps | Storage lead | Varies |
 | 2.3 | Verify datastore mounts at DR site; confirm no VMFS resignaturing required | Storage lead | 15 min |
 | 2.4 | Run Veeam / NetBackup restore for any systems not covered by replication | Storage lead | Variable |
 
@@ -108,7 +113,7 @@ Notify in the order below at each phase. Do not skip tiers — escalate if a con
 |---|---|---|---|
 | 4.1 | Brief all application teams: DR site is now production | Incident Commander | 30 min |
 | 4.2 | Confirm backup jobs are running against DR-site workloads | Storage lead | 15 min |
-| 4.3 | Disable replication from (failed) primary site to avoid data conflicts | Storage lead | 15 min |
+| 4.3 | Check that the old site is still stopped or cut off. **Don't change or reverse replication** without approval and the vendor's steps | Storage lead | Varies |
 | 4.4 | Begin 30-minute status update cadence until primary site recovery is scoped | Incident Commander | Ongoing |
 
 ---
@@ -142,10 +147,10 @@ Only begin failback after the primary site is confirmed healthy and capacity has
 | Step | Action | Owner | Notes |
 |---|---|---|---|
 | F.1 | Confirm primary site infrastructure is fully restored and tested | Infrastructure Director | Do not failback to an untested site |
-| F.2 | Re-enable replication from DR site back to primary (reverse replication) | Storage lead | Use RecoverPoint re-protect or SRM re-protect workflow |
-| F.3 | Allow replication to synchronise; verify lag reaches near-zero | Storage lead | Monitor via `boxmgmt cgs show_lag` or SRM dashboard |
+| F.2 | Work out which copy is correct, protect both, and get approval **before** reversing replication | Storage lead + data owner | Reversing replication can overwrite data at the primary site |
+| F.3 | Let replication catch up and check it for errors | Storage lead | A short lag **doesn't prove** that the latest changes were copied |
 | F.4 | Schedule failback window; notify all application owners and stakeholders | Incident Commander | Treat as a planned maintenance event |
-| F.5 | Execute planned failback (SRM planned migration or RecoverPoint planned failover) | Storage lead | Confirm all VMs gracefully shut down before storage switch |
+| F.5 | Stop **all** access to DR and keep it stopped. Follow the vendor's failback steps in order | Storage lead | Check that the final copy **succeeded** before switching. If not, stop |
 | F.6 | Validate all services at primary site using the Validation Checklist above | App leads | Run full checklist — do not assume success |
 | F.7 | Redirect traffic back to primary site (DNS, load balancers) | Network lead | Verify external resolution before closing the event |
 | F.8 | Re-enable standard backup schedules targeting primary site storage | Storage lead | Confirm first backup job completes successfully |

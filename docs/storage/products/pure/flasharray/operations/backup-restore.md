@@ -209,7 +209,7 @@ prod-oracle-pg.premigration-20240312    1          108.9         512.8        4.
 
 ### Restore a Volume from a Protection Group Snapshot
 
-Use this procedure when recovering from accidental data corruption, application rollback, or logical data loss. Always restore to a clone first for validation before overwriting production.
+Use this procedure when recovering from accidental data corruption, application rollback, or logical data loss. Restore to a **new** volume first and have the data owner check it. Don't change production without reading the warnings below.
 
 **Step 1 — Identify the recovery point:**
 
@@ -256,7 +256,7 @@ purevol copy \
 # Connect the clone to a validation host
 purehost connect validate-host-01 --vol restore-validate-oracle-data-01
 
-# Mount and validate the data on the validation host before overwriting production
+# Mount the copy and have the data owner check it. This is not approval to change production.
 ```
 
 
@@ -280,52 +280,19 @@ Ready for mount and validation on validate-host-01
     |---|---|
     | `Error: Volume 'prod-oracle-pg.premigration-20260501.prod-oracle-data-01' not found` | Verify the snapshot name matches exactly using `purevol list --snap` and check for typos in the source volume name. |
     | `Error: Host 'validate-host-01' not found or not initialized` | Ensure the validation host exists and is registered on the array with `purehost list`, and that its WWNs are properly configured. |
-**Step 3 — Overwrite production volume (disruptive — requires host quiesce):**
+**Step 3 — Stop before changing production**
 
-```bash
-# Quiesce or stop the application on the host before proceeding
-# Disconnect the production volume from the host
-purehost disconnect prod-oracle-01 --vol prod-oracle-data-01
+!!! danger "Overwrite command removed: it could lose newer data"
+    It replaced the live volume without first protecting its current data. **Don't use saved copies, and never force a disconnect.** Protect the current data first, then restore to a **new** volume and have the data owner check it. Make sure nothing is still using the live volume. Before anything replaces it, check the exact volume with a second person, get approval, and use Pure's guide for your version or contact Pure support. This is a general safety rule, not a vendor procedure.
 
-# Overwrite production volume with snapshot content
-purevol copy \
-    prod-oracle-pg.premigration-20260501.prod-oracle-data-01 \
-    --overwrite \
-    prod-oracle-data-01
-
-# Reconnect to the host
-purehost connect prod-oracle-01 --vol prod-oracle-data-01
-
-# Rescan HBA on the host; mount filesystem; validate at application layer
-```
-
-
-```text title="Expected output"
-Disconnecting volume prod-oracle-data-01 from host prod-oracle-01...
-Volume prod-oracle-data-01 successfully disconnected from host prod-oracle-01
-Copying snapshot prod-oracle-pg.premigration-20260501.prod-oracle-data-01 to prod-oracle-data-01 with overwrite...
-Copy job started: job-id 8f4a2c1b-9e7d-4d2a-b1c3-5a8f9e2d3c4b
-Copy job completed successfully in 47 seconds
-Volume prod-oracle-data-01 overwritten with snapshot content
-Connecting volume prod-oracle-data-01 to host prod-oracle-01...
-Volume prod-oracle-data-01 successfully connected to host prod-oracle-01
-Connection details:
-  LUN: 42
-  WWN: 600144588f4a2c1b9e7d4d2ab1c35a8f
-  iSCSI IQN: iqn.2010-06.com.purestorage:flasharray.prod-oracle-01.42
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Volume prod-oracle-data-01 is still connected to 1 host(s). Use --force to disconnect.` | Add the `--force` flag to the disconnect command if the volume must be forcibly unmapped despite active connections. |
-    | `Error: Snapshot prod-oracle-pg.premigration-20260501.prod-oracle-data-01 not found` | Verify the snapshot name matches exactly (check with `purevol list --snap`) and confirm the snapshot has not expired or been deleted. |
-    | `Error: Cannot overwrite volume prod-oracle-data-01: insufficient space in pod` | Ensure the target volume has sufficient capacity to accommodate the snapshot data, or expand the volume before retrying the copy operation. |
 ---
 
 ### Restore a Volume from a Volume-Level Snapshot
 
 For individual volume snapshots (taken with `purevol snap` or `puresnap create`):
+
+!!! danger "Overwrite command removed: it could lose newer data"
+    It replaced the live volume without first protecting its current data. **Don't use saved copies, and never force a disconnect.** Protect the current data first, then restore to a **new** volume and have the data owner check it. Make sure nothing is still using the live volume. Before anything replaces it, check the exact volume with a second person, get approval, and use Pure's guide for your version or contact Pure support. This is a general safety rule, not a vendor procedure.
 
 ```bash
 # List snapshots for a specific volume
@@ -336,9 +303,7 @@ purevol list prod-oracle-data-01.*
 # Clone to a validation volume first
 purevol copy prod-oracle-data-01.preupgrade-20260501 restore-validate-01
 
-# After validation, overwrite production (disconnect host first)
-purevol copy prod-oracle-data-01.preupgrade-20260501 \
-    --overwrite prod-oracle-data-01
+# Stop here. Read the warning above before changing production.
 ```
 
 
@@ -353,16 +318,12 @@ Volume prod-oracle-data-01.preupgrade-20260501 copied to restore-validate-01
 Copy completed in 47 seconds
 Source: prod-oracle-data-01.preupgrade-20260501 (2.3 TB)
 Destination: restore-validate-01 (2.3 TB)
-
-Volume prod-oracle-data-01.preupgrade-20260501 copied to prod-oracle-data-01 (overwrite)
-Copy completed in 52 seconds
-WARNING: Production volume prod-oracle-data-01 has been overwritten
 ```
 
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `Error: Volume prod-oracle-data-01 is currently connected to host oracle-prod-01` | Disconnect the volume from all hosts using `purevol disconnect prod-oracle-data-01 --host oracle-prod-01` before attempting overwrite. |
+    | `Error: Volume prod-oracle-data-01 is currently connected to host oracle-prod-01` | **Stop. Don't disconnect it to clear this error.** A host may still be using it. Restore to a **new** volume instead. |
     | `Error: Snapshot prod-oracle-data-01.preupgrade-20260501 not found` | Verify the snapshot name exists by running `purevol list prod-oracle-data-01.*` and use the exact name from the output. |
 ---
 
@@ -410,57 +371,8 @@ Host IQN: iqn.1991-05.com.example:dr-oracle-01.storage
 
 ### ActiveDR: Pod Promotion for DR Failover
 
-ActiveDR uses a replica-link between pods on the production and DR arrays. To activate the DR site (promote the DR pod to writable):
-
-```bash
-# On the DR array — check the replica-link status
-purepod replica-link list
-
-# Promote the DR pod to primary (makes volumes writable on DR)
-# This is a planned failover operation — coordinate with the application team
-purepod demote prod-oracle-pod     # On production array (demotes prod pod)
-# OR
-purepod promote dr-oracle-pod      # On DR array (promotes DR pod)
-
-# Verify pod is promoted and volumes are writable
-purepod list dr-oracle-pod
-purevol list dr-oracle-pod::*
-```
-
-
-```text title="Expected output"
-# purepod replica-link list
-Name                  Status      Direction    Lag(ms)    Last_Updated
-prod-oracle-pod       Connected   Inbound      12         2024-01-15T14:32:18Z
-prod-mysql-pod        Connected   Inbound      8          2024-01-15T14:32:19Z
-prod-app-cache-pod    Connected   Inbound      156        2024-01-15T14:32:05Z
-
-# purepod demote prod-oracle-pod
-Demoting pod 'prod-oracle-pod'...
-Pod 'prod-oracle-pod' demoted to secondary. Replication direction reversed.
-
-# purepod promote dr-oracle-pod
-Promoting pod 'dr-oracle-pod' to primary...
-Pod 'dr-oracle-pod' promoted successfully. Volumes are now writable.
-
-# purepod list dr-oracle-pod
-Name              Status    Primary    Mediator      Volumes
-dr-oracle-pod     Online    dr-array   10.20.30.40   12
-
-# purevol list dr-oracle-pod::*
-Name                          Size      Provisioned    Thin    Snapshots
-dr-oracle-pod::ora_data_01    500GB     450GB          Yes     3
-dr-oracle-pod::ora_data_02    500GB     480GB          Yes     2
-dr-oracle-pod::ora_logs       100GB     95GB           Yes     1
-dr-oracle-pod::ora_archive    250GB     210GB          Yes     0
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Pod 'prod-oracle-pod' is not in a replicable state` | Verify the pod exists on the production array and has an active replica-link before attempting demotion. |
-    | `Error: Cannot promote pod 'dr-oracle-pod' — replica-link status is 'Disconnected'` | Check network connectivity between arrays and ensure the replica-link is in 'Connected' state using `purepod replica-link list`. |
-For unplanned failover (production array is offline), promote the DR pod without demoting production first, then reconcile after production is restored.
+!!! danger "Failover commands removed: both copies could become writable"
+    They said to demote the production pod **or** promote the DR pod. Promoting DR while production is still in use can leave two copies with different data. Don't demote or promote either pod from this page. Confirm that production is stopped, or fully cut off from users and storage. Losing contact with it doesn't prove this. Protect both copies, then use Pure's guide for your exact version or contact Pure support. Get approval for any data that will be lost. This is a general safety rule, not a vendor procedure.
 
 ---
 
@@ -503,7 +415,7 @@ Connection established: prod-oracle-01 → prod-oracle-data-01 (LUN 3)
     |---|---|
     | `Error: Volume prod-oracle-data-01 not found in pending eradication queue` | Verify the volume name is correct and check if it has already been eradicated with `purevol list --destroyed`. |
     | `Error: Host prod-oracle-01 not found or offline` | Confirm the host exists and is registered in Pure with `purehost list` before attempting reconnection. |
-    | `Error: Volume prod-oracle-data-01 is already connected to host prod-oracle-01` | Remove the redundant connection attempt or use `purehost disconnect` first if reassigning the volume. |
+    | `Error: Volume prod-oracle-data-01 is already connected to host prod-oracle-01` | **Don't disconnect the host to clear this error.** Find out what's using the volume, and get help from the storage team. |
 > If `purealert list` shows a volume was eradicated (permanent deletion after 24 hours), recovery is not possible from the array. Recovery requires restoring from a protection group snapshot.
 
 ---

@@ -434,44 +434,9 @@ PING 192.168.101.50 (192.168.101.50): 56 data bytes
     | `Error: command failed: Intercluster LIF is not configured` | Create an intercluster LIF on both clusters using `network interface create -vserver <admin_svm> -lif <lif_name> -service-policy default-intercluster -home-node <node> -home-port <port> -address <ip> -netmask <mask>`. |
 ### Resolution
 
-```bash
-# Resume a quiesced relationship
-snapmirror resume -destination-path <dest_svm>:<dest_vol>
+!!! danger "Don't use the old commands: pasting them together could replace the DR copy"
+    Find the cause first. Don't run `break`, `resync`, `initialize`, `delete`, `release` or `abort` just to clear an error. Some of these can replace or remove data, or leave you without a working DR copy. Keep the data and snapshots at **both** sites. Work out which copy is correct, then contact the storage team and NetApp support. Use [the SnapMirror steps](../../snapmirror/operations/procedures.md#resync-procedure) for your exact situation. This is a general safety rule, not a vendor procedure.
 
-# Force a manual update to catch up on lag
-snapmirror update -destination-path <dest_svm>:<dest_vol>
-
-# Abort a stuck transfer and restart
-snapmirror abort -destination-path <dest_svm>:<dest_vol>
-snapmirror update -destination-path <dest_svm>:<dest_vol>
-
-# If relationship is broken-off (after a failover), resync it
-snapmirror resync -destination-path <dest_svm>:<dest_vol>
-
-# Remove a throttle if one is limiting transfer speed
-snapmirror modify -destination-path <dest_svm>:<dest_vol> -throttle unlimited
-
-# Re-initialize from scratch (only if relationship is corrupt — destructive)
-snapmirror initialize -destination-path <dest_svm>:<dest_vol>
-```
-
-
-```text title="Expected output"
-Operation succeeded: SnapMirror relationship for "dr_svm:dr_vol01" resumed.
-Operation succeeded: SnapMirror update started for destination "dr_svm:dr_vol01".
-Operation succeeded: SnapMirror transfer aborted for destination "dr_svm:dr_vol01".
-Operation succeeded: SnapMirror update started for destination "dr_svm:dr_vol01".
-Operation succeeded: SnapMirror relationship for "dr_svm:dr_vol01" resynchronized.
-Operation succeeded: SnapMirror modify operation completed for destination "dr_svm:dr_vol01".
-Operation succeeded: SnapMirror initialize started for destination "dr_svm:dr_vol01".
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: There is no SnapMirror relationship for destination "dr_svm:dr_vol01"` | Verify the destination SVM and volume names are correct using `snapmirror show`. |
-    | `Error: command failed: SnapMirror relationship is in "broken-off" state and cannot be resumed` | Use `snapmirror resync` instead of `snapmirror resume` for broken-off relationships. |
-    | `Error: command failed: Transfer is already in progress for destination "dr_svm:dr_vol01"` | Wait for the current transfer to complete or use `snapmirror abort` before issuing a new update command. |
 ---
 
 ## NFS Mount Hangs / Stale Lock After Failover

@@ -160,29 +160,11 @@ find /vmfs/volumes/<UUID-or-label> -type f -exec du -sh {} \; 2>/dev/null | \
     |---|---|
     | `find: '/vmfs/volumes/<UUID-or-label>': No such file or directory` | Replace `<UUID-or-label>` with the actual datastore name or UUID (e.g., `/vmfs/volumes/datastore1` or `/vmfs/volumes/5a3c8e2f-1b4d-7c9a-e2f1-3d5a8c2b9e4f`). |
     | `Permission denied` | Run the command with `sudo` or as root user since `/vmfs/volumes` requires elevated privileges on ESXi hosts. |
-### Suspend non-critical snapshot schedules
+### Don't Pause Replication to Save Space
 
-In ONTAP, temporarily suspend the SnapMirror schedule on the affected volume to stop growth from replication overhead:
+!!! danger "Pause and resync steps removed"
+    Pausing SnapMirror stops updates to the DR copy. Its snapshots may still have to be kept, so it might not free any space. Don't delete those snapshots. Find the cause first. Don't run `break`, `resync`, `initialize`, `delete`, `release` or `abort` just to clear an error. Some of these can replace or remove data, or leave you without a working DR copy. Keep the data and snapshots at **both** sites. Work out which copy is correct, then contact the storage team and NetApp support. Use [the SnapMirror steps](../../storage/products/netapp/snapmirror/operations/procedures.md#resync-procedure) for your exact situation. This is a general safety rule, not a vendor procedure.
 
-```bash
-snapmirror quiesce -destination-path svm:volume
-```
-
-
-```text title="Expected output"
-Operation succeeded: SnapMirror relationship quiesced.
-Destination: cluster2://svm_dr/vol_backup
-Source: cluster1://svm_prod/vol_data
-Last Transfer Size: 2.1GB
-Last Transfer Duration: 00:04:32
-Quiesce Status: Success
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: Unexpected error from Data ONTAP: entry doesn't exist` | Verify the destination path syntax matches the format `cluster-name://svm-name/volume-name` and that the SnapMirror relationship exists. |
-    | `Error: This operation is not permitted on a broken SnapMirror relationship` | Resynchronize the SnapMirror relationship using `snapmirror resync -destination-path <path>` before attempting to quiesce. |
 ---
 
 ## Diagnose

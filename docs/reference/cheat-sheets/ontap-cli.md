@@ -67,11 +67,11 @@ Essential ONTAP CLI commands for cluster, SVM, volume, aggregate, network, SnapM
 | Command | Description | Example |
 |---|---|---|
 | `snapmirror show` | List all SnapMirror relationships | `snapmirror show` |
-| `snapmirror initialize` | Initialize a SnapMirror relationship | `snapmirror initialize -destination-path svm2:vol1` |
+| `snapmirror initialize` | Copy the baseline. **It can replace data on the destination** | No example: use [the full steps](../../storage/products/netapp/snapmirror/operations/procedures.md) |
 | `snapmirror update` | Trigger an on-demand SnapMirror update | `snapmirror update -destination-path svm2:vol1` |
-| `snapmirror break` | Break a SnapMirror relationship (failover) | `snapmirror break -destination-path svm2:vol1` |
-| `snapmirror resync` | Resync after a break | `snapmirror resync -destination-path svm2:vol1` |
-| `snapmirror delete` | Delete a SnapMirror relationship | `snapmirror delete -destination-path svm2:vol1` |
+| `snapmirror break` | Make the destination writable. **Stop all writes to the source and check the final update first** | No example: use [the full steps](../../storage/products/netapp/snapmirror/operations/procedures.md) |
+| `snapmirror resync` | Restart replication. **It can discard newer data on the destination** | No example: use [the full steps](../../storage/products/netapp/snapmirror/operations/procedures.md) |
+| `snapmirror delete` | Delete a relationship. **You could be left without a working DR copy** | No example: use [the full steps](../../storage/products/netapp/snapmirror/operations/procedures.md) |
 
 ## NFS / iSCSI / FC
 
