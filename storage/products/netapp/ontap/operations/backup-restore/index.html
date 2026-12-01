@@ -9078,7 +9078,7 @@ Backup and restore in ONTAP is built around native snapshot technology. Snapshot
 <p>SnapMirror replicates volumes asynchronously to a destination cluster or SVM. The destination volume is read-only under normal operation. Failover (breaking the relationship) makes it writable for disaster recovery.</p>
 <h3 id="dr-failover-sequence">DR Failover Sequence<a class="headerlink" href="#dr-failover-sequence" title="Permanent link">&para;</a></h3>
 <p>This shows an <strong>unplanned</strong> failover, when the source is down.</p>
-<p><img alt="DR Failover Sequence diagram" src="kroki-generated-579fa83a-3127-3bd8-9f91-036c95684f87.svg" /></p>
+<p><img alt="DR Failover Sequence diagram" src="kroki-generated-5fe60da1-8483-3ea9-87f2-8981671504b1.svg" /></p>
 <h3 id="standard-failover-procedure">Standard Failover Procedure<a class="headerlink" href="#standard-failover-procedure" title="Permanent link">&para;</a></h3>
 <div class="admonition danger">
 <p class="admonition-title">For a planned failover, use the SnapMirror steps</p>
@@ -9088,61 +9088,9 @@ then run a final update and check that it worked <strong>before</strong> the bre
 <strong>newer data could be missing from the destination</strong>. If the source is down, use the
 unplanned failover steps on that page.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># 1. Confirm the relationship state and last successful transfer</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-destination-path<span class="w"> </span>&lt;dest_svm&gt;:&lt;dest_vol&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">    </span>-fields<span class="w"> </span>source-path,destination-path,lag-time,healthy,last-transfer-end-timestamp
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># 2. Quiesce the relationship (stop new transfers, allow current to complete)</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>snapmirror<span class="w"> </span>quiesce<span class="w"> </span>-destination-path<span class="w"> </span>&lt;dest_svm&gt;:&lt;dest_vol&gt;
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1"># 3. Break the relationship — destination volume becomes writable</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>snapmirror<span class="w"> </span><span class="k">break</span><span class="w"> </span>-destination-path<span class="w"> </span>&lt;dest_svm&gt;:&lt;dest_vol&gt;
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="c1"># 4. Mount or present the destination volume to DR hosts</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>volume<span class="w"> </span>mount<span class="w"> </span>-vserver<span class="w"> </span>&lt;dest_svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;dest_vol&gt;<span class="w"> </span>-junction-path<span class="w"> </span>/&lt;dest_vol&gt;
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="c1"># 5. Create NFS exports or CIFS shares on the DR SVM as needed</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Source Path: cluster1_svm:prod_vol
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>                                  Destination Path: cluster2_svm:prod_vol_dr
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>                                         Lag Time: 00:00:15
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>                                           Healthy: true
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>                        Last Transfer End Timestamp: 2024-01-15 14:32:47 +00:00
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>Operation succeeded: SnapMirror relationship quiesced.
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>Waiting for current transfer to complete...
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>Transfer completed successfully.
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>Operation succeeded: SnapMirror relationship broken.
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>Destination volume cluster2_svm:prod_vol_dr is now writable.
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>Volume mount: Mount operation completed successfully.
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>Volume cluster2_svm:prod_vol_dr mounted at junction path /prod_vol_dr
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: relationship does not exist</code></td>
-<td>Verify the destination path syntax matches exactly (SVM:volume format) and the relationship exists with <code>snapmirror show</code>.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: destination volume is not in a SnapMirror relationship</code></td>
-<td>Confirm the SnapMirror relationship is initialized and healthy before attempting to break it.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: junction path already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Failover commands removed: both copies could be used at once</p>
+<p>They didn't check that the source was stopped or cut off. Losing contact with it <strong>doesn't prove</strong> it's off. Follow the <a href="../../../snapmirror/operations/procedures/#failover-procedure">failover steps</a> in order, and stop if you aren't sure. This is a general safety rule, not a vendor procedure.</p>
 </div>
 <h3 id="resync-after-primary-recovery">Resync After Primary Recovery<a class="headerlink" href="#resync-after-primary-recovery" title="Permanent link">&para;</a></h3>
 <div class="admonition danger">
@@ -9154,102 +9102,43 @@ copy has the correct data, and keep a separate backup.</p>
 <p>Follow the <a href="../../../snapmirror/operations/procedures/">SnapMirror resync and failback steps</a>.</p>
 <h3 id="svm-dr-full-svm-failover">SVM DR (Full SVM Failover)<a class="headerlink" href="#svm-dr-full-svm-failover" title="Permanent link">&para;</a></h3>
 <p>SVM DR replicates the entire SVM configuration — namespace, NFS exports, CIFS shares, LIF configuration, and data volumes — to a destination SVM. This enables full site failover including protocol configuration, not just volume data.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Show SVM DR relationships</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-type<span class="w"> </span>DP<span class="w"> </span>-fields<span class="w"> </span>source-path,destination-path,lag-time,healthy
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Activate the destination SVM (failover)</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>snapmirror<span class="w"> </span><span class="k">break</span><span class="w"> </span>-destination-path<span class="w"> </span>&lt;dest_svm&gt;:
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Check SVM state on destination</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>vserver<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;dest_svm&gt;
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="c1"># Verify volumes and LIFs were activated</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;dest_svm&gt;
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;dest_svm&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Source                    Destination               Lag Time       Healthy
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>========================  ========================  =============  =======
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>source_svm:               dest_svm:                 00:00:15       true
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>source_svm:vol_data       dest_svm:vol_data         00:00:12       true
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>source_svm:vol_logs       dest_svm:vol_logs         00:00:18       true
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>Operation succeeded: SnapMirror relationship broken for destination-path "dest_svm:".
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>                                   Admin      Operational Root
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>Vserver     Type    Subtype        State      State       Volume  Aggregate
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>=========== ======= ============== ========== ========== ======== ===========
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>dest_svm    data    default        running    running     vol_root aggr1
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>Vserver     Volume       Aggregate    State      Type       Size
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>=========== ============ ============ ========== ========== ==========
-<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>dest_svm    vol_data     aggr1        online     DP         500GB
-<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>dest_svm    vol_logs     aggr1        online     DP         250GB
-<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>dest_svm    vol_root     aggr1        online     RW         20GB
-<a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a>
-<a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a>Vserver     Interface       IP              Status      Is Home
-<a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a>=========== =============== =============== =========== ==========
-<a id="__codelineno-13-22" name="__codelineno-13-22" href="#__codelineno-13-22"></a>dest_svm    data_lif_01     192.168.1.45    up          true
-<a id="__codelineno-13-23" name="__codelineno-13-23" href="#__codelineno-13-23"></a>dest_svm    data_lif_02     192.168.1.46    up          true
-<a id="__codelineno-13-24" name="__codelineno-13-24" href="#__codelineno-13-24"></a>dest_svm    mgmt_lif        192.168.1.50    up          true
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: SnapMirror relationship is not in a quiesced state</code></td>
-<td>Run <code>snapmirror quiesce -destination-path &lt;dest_svm&gt;:</code> before attempting to break the relationship.</td>
-</tr>
-<tr>
-<td><code>Error: There is no data Vserver with name "&lt;dest_svm&gt;"</code></td>
-<td>Verify the destination SVM name is correct and exists on the destination cluster using <code>vserver show</code>.</td>
-</tr>
-<tr>
-<td><code>Error: SnapMirror relationship does not exist</code></td>
-<td>Confirm the DP relationship is initialized and healthy by checking <code>snapmirror show -type DP</code> output before breaking it.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">SVM failover command removed: it left out important steps</p>
+<p>It ran <code>break</code> on its own. SVM failover uses a <strong>different order</strong> from a volume, and both SVMs could be active. Follow the <a href="../../../snapmirror/operations/procedures/#svm-disaster-recovery">SVM disaster recovery steps</a> and NetApp's guide for your version. If you aren't sure, stop and contact NetApp support.</p>
 </div>
 <hr />
 <h2 id="snapvault-long-term-retention">SnapVault (Long-Term Retention)<a class="headerlink" href="#snapvault-long-term-retention" title="Permanent link">&para;</a></h2>
 <p>SnapVault uses the XDP (Extended Data Protection) relationship type to create independent backup copies with configurable long-term retention policies. Destination snapshots are independent of the source — source snapshots can be deleted without affecting SnapVault copies.</p>
 <h3 id="snapvault-relationship-setup">SnapVault Relationship Setup<a class="headerlink" href="#snapvault-relationship-setup" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Create a SnapVault relationship (XDP type)</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>snapmirror<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">    </span>-source-path<span class="w"> </span>&lt;src_svm&gt;:&lt;src_vol&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">    </span>-destination-path<span class="w"> </span>&lt;vault_svm&gt;:&lt;vault_vol&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="w">    </span>-type<span class="w"> </span>XDP<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="w">    </span>-policy<span class="w"> </span>XDPDefault
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="c1"># Initialize (baseline transfer)</span>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>snapmirror<span class="w"> </span>initialize<span class="w"> </span>-destination-path<span class="w"> </span>&lt;vault_svm&gt;:&lt;vault_vol&gt;
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="c1"># Monitor initialization progress</span>
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-destination-path<span class="w"> </span>&lt;vault_svm&gt;:&lt;vault_vol&gt;<span class="w"> </span>-fields<span class="w"> </span>status,total-progress
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Create a SnapVault relationship (XDP type)</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>snapmirror<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">    </span>-source-path<span class="w"> </span>&lt;src_svm&gt;:&lt;src_vol&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">    </span>-destination-path<span class="w"> </span>&lt;vault_svm&gt;:&lt;vault_vol&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">    </span>-type<span class="w"> </span>XDP<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">    </span>-policy<span class="w"> </span>XDPDefault
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1"># Initialize (baseline transfer)</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>snapmirror<span class="w"> </span>initialize<span class="w"> </span>-destination-path<span class="w"> </span>&lt;vault_svm&gt;:&lt;vault_vol&gt;
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="c1"># Monitor initialization progress</span>
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-destination-path<span class="w"> </span>&lt;vault_svm&gt;:&lt;vault_vol&gt;<span class="w"> </span>-fields<span class="w"> </span>status,total-progress
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Operation succeeded: SnapVault relationship created.
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>Operation succeeded: SnapMirror operation queued.
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>Destination Path: prod_vault_svm:prod_vault_vol
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>Relationship Type: vault
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>Admin State: snapmirrored
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>Mirror State: initializing
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>Unhealthy Reason: -
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>Progress: 45%
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>Elapsed Time: 12m34s
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>Estimated Remaining Time: 15m22s
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>Network Compression Ratio: 1.2:1
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>Snapshot Progress: 8 of 12 snapshots transferred
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>Last Transfer Size: 847.3GB
-<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a>Last Transfer Duration: 8m15s
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Operation succeeded: SnapVault relationship created.
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>Operation succeeded: SnapMirror operation queued.
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>Destination Path: prod_vault_svm:prod_vault_vol
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>Relationship Type: vault
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>Admin State: snapmirrored
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>Mirror State: initializing
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>Unhealthy Reason: -
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>Progress: 45%
+<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>Elapsed Time: 12m34s
+<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>Estimated Remaining Time: 15m22s
+<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>Network Compression Ratio: 1.2:1
+<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>Snapshot Progress: 8 of 12 snapshots transferred
+<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>Last Transfer Size: 847.3GB
+<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>Last Transfer Duration: 8m15s
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9277,38 +9166,38 @@ copy has the correct data, and keep a separate backup.</p>
 </table>
 </div>
 <h3 id="snapvault-policy-configuration">SnapVault Policy Configuration<a class="headerlink" href="#snapvault-policy-configuration" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Show SnapMirror/SnapVault policies</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>snapmirror<span class="w"> </span>policy<span class="w"> </span>show
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># Show retention rules (rule names and keep values) on the default XDP policy</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>snapmirror<span class="w"> </span>policy<span class="w"> </span>show<span class="w"> </span>-policy<span class="w"> </span>XDPDefault<span class="w"> </span>-instance
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="c1"># Create a custom vault policy with 90-day retention</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>snapmirror<span class="w"> </span>policy<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;vault_svm&gt;<span class="w"> </span>-policy<span class="w"> </span>vault-90d<span class="w"> </span>-type<span class="w"> </span>vault
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>snapmirror<span class="w"> </span>policy<span class="w"> </span>add-rule<span class="w"> </span>-vserver<span class="w"> </span>&lt;vault_svm&gt;<span class="w"> </span>-policy<span class="w"> </span>vault-90d<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="w">    </span>-snapmirror-label<span class="w"> </span>daily<span class="w"> </span>-keep<span class="w"> </span><span class="m">90</span>
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a><span class="c1"># Apply custom policy to a SnapVault relationship</span>
-<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a>snapmirror<span class="w"> </span>modify<span class="w"> </span>-destination-path<span class="w"> </span>&lt;vault_svm&gt;:&lt;vault_vol&gt;<span class="w"> </span>-policy<span class="w"> </span>vault-90d
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Show SnapMirror/SnapVault policies</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>snapmirror<span class="w"> </span>policy<span class="w"> </span>show
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Show retention rules (rule names and keep values) on the default XDP policy</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>snapmirror<span class="w"> </span>policy<span class="w"> </span>show<span class="w"> </span>-policy<span class="w"> </span>XDPDefault<span class="w"> </span>-instance
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Create a custom vault policy with 90-day retention</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>snapmirror<span class="w"> </span>policy<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;vault_svm&gt;<span class="w"> </span>-policy<span class="w"> </span>vault-90d<span class="w"> </span>-type<span class="w"> </span>vault
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>snapmirror<span class="w"> </span>policy<span class="w"> </span>add-rule<span class="w"> </span>-vserver<span class="w"> </span>&lt;vault_svm&gt;<span class="w"> </span>-policy<span class="w"> </span>vault-90d<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="w">    </span>-snapmirror-label<span class="w"> </span>daily<span class="w"> </span>-keep<span class="w"> </span><span class="m">90</span>
+<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>
+<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="c1"># Apply custom policy to a SnapVault relationship</span>
+<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>snapmirror<span class="w"> </span>modify<span class="w"> </span>-destination-path<span class="w"> </span>&lt;vault_svm&gt;:&lt;vault_vol&gt;<span class="w"> </span>-policy<span class="w"> </span>vault-90d
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Policy Name                     Type        Comment
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>-------------------------------- ----------- --------------------------------
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>DPDefault                        async-mirror -
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>XDPDefault                       vault       -
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>LocalSync                        sync-mirror -
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>vault-90d                        vault       -
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>SnapMirror Label     Keep  Preserve Warn Schedule Prefix
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>-------------------- ------ --------- ---- -------- ------
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>daily                90     false     false -        -
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>weekly               52     false     false -        -
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>monthly              12     false     false -        -
-<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>
-<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a>Policy "vault-90d" created successfully.
-<a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a>
-<a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a>Rule added to policy "vault-90d".
-<a id="__codelineno-17-17" name="__codelineno-17-17" href="#__codelineno-17-17"></a>
-<a id="__codelineno-17-18" name="__codelineno-17-18" href="#__codelineno-17-18"></a>Operation succeeded: snapmirror modify for destination "svm-dr:vault_prod".
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Policy Name                     Type        Comment
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>-------------------------------- ----------- --------------------------------
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>DPDefault                        async-mirror -
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>XDPDefault                       vault       -
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>LocalSync                        sync-mirror -
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>vault-90d                        vault       -
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>SnapMirror Label     Keep  Preserve Warn Schedule Prefix
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>-------------------- ------ --------- ---- -------- ------
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>daily                90     false     false -        -
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>weekly               52     false     false -        -
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>monthly              12     false     false -        -
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>
+<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>Policy "vault-90d" created successfully.
+<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>
+<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>Rule added to policy "vault-90d".
+<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>
+<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>Operation succeeded: snapmirror modify for destination "svm-dr:vault_prod".
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9336,28 +9225,28 @@ copy has the correct data, and keep a separate backup.</p>
 </table>
 </div>
 <h3 id="manual-snapvault-update">Manual SnapVault Update<a class="headerlink" href="#manual-snapvault-update" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Trigger an immediate backup (manual update)</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>snapmirror<span class="w"> </span>update<span class="w"> </span>-destination-path<span class="w"> </span>&lt;vault_svm&gt;:&lt;vault_vol&gt;
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># Show vault relationship status</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-type<span class="w"> </span>XDP
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="c1"># Show snapshots on the vault destination</span>
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;vault_svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vault_vol&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Trigger an immediate backup (manual update)</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>snapmirror<span class="w"> </span>update<span class="w"> </span>-destination-path<span class="w"> </span>&lt;vault_svm&gt;:&lt;vault_vol&gt;
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Show vault relationship status</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-type<span class="w"> </span>XDP
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Show snapshots on the vault destination</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;vault_svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vault_vol&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Operation is queued: snapmirror update to destination "vault_svm:vault_vol" has been initiated.
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>Source Destination Mirror State Relationship Status Last Transfer Size Last Transfer Time
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>------- ----------- ------ ----- ------------------- -------------------- ------------------
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>prod_svm:data_vol vault_svm:vault_vol XDP Snapmirrored Idle 2.3GB 11/15/2024 14:32:18
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>Vserver Volume Snapshot Size State Owner
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>------- ------ -------- ---- ----- -----
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>vault_svm vault_vol daily.2024-11-15_1400 1.8GB valid SVM
-<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>vault_svm vault_vol daily.2024-11-14_1400 1.7GB valid SVM
-<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>vault_svm vault_vol daily.2024-11-13_1400 1.6GB valid SVM
-<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>vault_svm vault_vol hourly.2024-11-15_1300 892MB valid SVM
-<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>vault_svm vault_vol hourly.2024-11-15_1200 856MB valid SVM
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Operation is queued: snapmirror update to destination "vault_svm:vault_vol" has been initiated.
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>Source Destination Mirror State Relationship Status Last Transfer Size Last Transfer Time
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>------- ----------- ------ ----- ------------------- -------------------- ------------------
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>prod_svm:data_vol vault_svm:vault_vol XDP Snapmirrored Idle 2.3GB 11/15/2024 14:32:18
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>Vserver Volume Snapshot Size State Owner
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>------- ------ -------- ---- ----- -----
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>vault_svm vault_vol daily.2024-11-15_1400 1.8GB valid SVM
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>vault_svm vault_vol daily.2024-11-14_1400 1.7GB valid SVM
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>vault_svm vault_vol daily.2024-11-13_1400 1.6GB valid SVM
+<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>vault_svm vault_vol hourly.2024-11-15_1300 892MB valid SVM
+<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>vault_svm vault_vol hourly.2024-11-15_1200 856MB valid SVM
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9381,46 +9270,9 @@ copy has the correct data, and keep a separate backup.</p>
 </table>
 </div>
 <h3 id="restoring-from-snapvault">Restoring from SnapVault<a class="headerlink" href="#restoring-from-snapvault" title="Permanent link">&para;</a></h3>
-<p>To restore from a SnapVault destination, use <code>snapmirror restore</code> to copy a specific snapshot back to the source (or a new recovery volume):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Restore a specific snapshot from SnapVault back to the source volume</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>snapmirror<span class="w"> </span>restore<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="w">    </span>-source-path<span class="w"> </span>&lt;vault_svm&gt;:&lt;vault_vol&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="w">    </span>-destination-path<span class="w"> </span>&lt;src_svm&gt;:&lt;src_vol&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="w">    </span>-source-snapshot<span class="w"> </span>&lt;snap_name&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>[Job 123] Job is queued
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>[Job 123] Executing SnapMirror restore
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>[Job 123] Transfer starting for relationship SnapVault_prod_backup
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>[Job 123] Transferring snapshot: hourly.2024-01-15_0200
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>[Job 123] 45% Completed (2.3 GB of 5.1 GB transferred)
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>[Job 123] 100% Completed (5.1 GB transferred)
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>[Job 123] Finalizing restore operation
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>[Job 123] Job succeeded: Restore of snapshot 'hourly.2024-01-15_0200' completed successfully
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: source-path "&lt;vault_svm&gt;:&lt;vault_vol&gt;" does not exist</code></td>
-<td>Verify the vault SVM and volume names match the SnapVault destination using <code>snapmirror show -destination-path</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Snapshots with name "&lt;snap_name&gt;" do not exist on source</code></td>
-<td>List available snapshots on the vault volume with <code>volume snapshot show -vserver &lt;vault_svm&gt; -volume &lt;vault_vol&gt;</code> and use the correct snapshot name.</td>
-</tr>
-<tr>
-<td><code>Error: SnapMirror relationship does not exist for destination-path "&lt;src_svm&gt;:&lt;src_vol&gt;"</code></td>
-<td>Confirm the SnapVault relationship is initialized and healthy using <code>snapmirror show -destination-path &lt;src_svm&gt;:&lt;src_vol&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Restore command removed: it wrote to the live source volume</p>
+<p>It could replace newer data. Protect the current data, and restore to a <strong>new, separate</strong> volume if you can. Have the data owner check it. Use the <a href="../../../snapmirror/operations/backup-restore/">restore steps</a>, and get approval before anything is written to a live volume. This is a general safety rule, not a vendor procedure.</p>
 </div>
 <hr />
 <h2 id="snapcenter-integration">SnapCenter Integration<a class="headerlink" href="#snapcenter-integration" title="Permanent link">&para;</a></h2>
@@ -9454,37 +9306,37 @@ copy has the correct data, and keep a separate backup.</p>
 <li>[ ] AutoSupport delivering successfully: <code>system node autosupport history show</code></li>
 </ul>
 <h3 id="restore-test-procedure-flexclone-based">Restore Test Procedure (FlexClone-Based)<a class="headerlink" href="#restore-test-procedure-flexclone-based" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># 1. Identify the most recent snapshot on a production volume</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-fields<span class="w"> </span>create-time<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-k2<span class="w"> </span>-rn<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-3
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="c1"># 2. Create a FlexClone from the most recent snapshot</span>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>volume<span class="w"> </span>clone<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="w">    </span>-flexclone<span class="w"> </span>&lt;vol&gt;-restore-test<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a><span class="w">    </span>-parent-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a><span class="w">    </span>-parent-snapshot<span class="w"> </span>&lt;most_recent_snap&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a><span class="w">    </span>-junction-path<span class="w"> </span>/&lt;vol&gt;-restore-test
-<a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a>
-<a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a><span class="c1"># 3. Mount the clone and verify data</span>
-<a id="__codelineno-22-13" name="__codelineno-22-13" href="#__codelineno-22-13"></a><span class="c1"># (mount from an NFS client or attach to a test host)</span>
-<a id="__codelineno-22-14" name="__codelineno-22-14" href="#__codelineno-22-14"></a>
-<a id="__codelineno-22-15" name="__codelineno-22-15" href="#__codelineno-22-15"></a><span class="c1"># 4. Record the restore test result and timestamp</span>
-<a id="__codelineno-22-16" name="__codelineno-22-16" href="#__codelineno-22-16"></a>
-<a id="__codelineno-22-17" name="__codelineno-22-17" href="#__codelineno-22-17"></a><span class="c1"># 5. Delete the test clone (offline first; a volume must be offline to be deleted)</span>
-<a id="__codelineno-22-18" name="__codelineno-22-18" href="#__codelineno-22-18"></a>volume<span class="w"> </span>unmount<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;-restore-test
-<a id="__codelineno-22-19" name="__codelineno-22-19" href="#__codelineno-22-19"></a>volume<span class="w"> </span>offline<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;-restore-test
-<a id="__codelineno-22-20" name="__codelineno-22-20" href="#__codelineno-22-20"></a>volume<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;-restore-test
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># 1. Identify the most recent snapshot on a production volume</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-fields<span class="w"> </span>create-time<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-k2<span class="w"> </span>-rn<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-3
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># 2. Create a FlexClone from the most recent snapshot</span>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>volume<span class="w"> </span>clone<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="w">    </span>-flexclone<span class="w"> </span>&lt;vol&gt;-restore-test<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="w">    </span>-parent-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="w">    </span>-parent-snapshot<span class="w"> </span>&lt;most_recent_snap&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="w">    </span>-junction-path<span class="w"> </span>/&lt;vol&gt;-restore-test
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>
+<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a><span class="c1"># 3. Mount the clone and verify data</span>
+<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="c1"># (mount from an NFS client or attach to a test host)</span>
+<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a>
+<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a><span class="c1"># 4. Record the restore test result and timestamp</span>
+<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a>
+<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a><span class="c1"># 5. Delete the test clone (offline first; a volume must be offline to be deleted)</span>
+<a id="__codelineno-16-18" name="__codelineno-16-18" href="#__codelineno-16-18"></a>volume<span class="w"> </span>unmount<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;-restore-test
+<a id="__codelineno-16-19" name="__codelineno-16-19" href="#__codelineno-16-19"></a>volume<span class="w"> </span>offline<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;-restore-test
+<a id="__codelineno-16-20" name="__codelineno-16-20" href="#__codelineno-16-20"></a>volume<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;-restore-test
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Vserver   Volume                 Create Time
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>--------- ---------------------- ------------------------
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>prod-svm  prod-data              2024-01-15 14:32:18 +00:00
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>prod-svm  prod-data              2024-01-15 08:15:42 +00:00
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>prod-svm  prod-data              2024-01-14 22:47:09 +00:00
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>Volume clone create: Command completed successfully.
-<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>
-<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a>volume unmount / offline / delete: output varies; see
-<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a>https://docs.netapp.com/us-en/ontap-cli/volume-delete.html
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Vserver   Volume                 Create Time
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>--------- ---------------------- ------------------------
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>prod-svm  prod-data              2024-01-15 14:32:18 +00:00
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>prod-svm  prod-data              2024-01-15 08:15:42 +00:00
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>prod-svm  prod-data              2024-01-14 22:47:09 +00:00
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>Volume clone create: Command completed successfully.
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>
+<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>volume unmount / offline / delete: output varies; see
+<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>https://docs.netapp.com/us-en/ontap-cli/volume-delete.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9596,7 +9448,7 @@ copy has the correct data, and keep a separate backup.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 04:37:09 UTC"><span class="timeago" datetime="2026-12-01T04:37:09+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 04:37:09 UTC">2026-12-01</span>
   </span>
 
     

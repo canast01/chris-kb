@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Replication Failures Troubleshooting", "url": "https://chrisanastasiadis.com/storage/troubleshooting/replication-failures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Replication Failures Troubleshooting reference covering Overview, Replication Technology Classification, Diagnostic Flowchart, ONTAP SnapMirror...", "dateModified": "2026-11-30", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Replication Failures Troubleshooting", "url": "https://chrisanastasiadis.com/storage/troubleshooting/replication-failures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Replication Failures Troubleshooting reference covering Overview, Replication Technology Classification, Diagnostic Flowchart, ONTAP SnapMirror...", "dateModified": "2026-12-01", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -7019,6 +7019,10 @@ your version.</p>
 </table>
 </div>
 <h3 id="diagnose-and-resync">Diagnose and Resync<a class="headerlink" href="#diagnose-and-resync" title="Permanent link">&para;</a></h3>
+<div class="admonition danger">
+<p class="admonition-title">Abort and resync commands removed: find the cause first</p>
+<p>Find the cause first. Don't run <code>break</code>, <code>resync</code>, <code>initialize</code>, <code>delete</code>, <code>release</code> or <code>abort</code> just to clear an error. Some of these can replace or remove data, or leave you without a working DR copy. Keep the data and snapshots at <strong>both</strong> sites. Work out which copy is correct, then contact the storage team and NetApp support. Use <a href="../../products/netapp/snapmirror/operations/procedures/#resync-procedure">the SnapMirror steps</a> for your exact situation. This is a general safety rule, not a vendor procedure.</p>
+</div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check what error caused failure</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>last-transfer-error
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
@@ -7027,21 +7031,15 @@ your version.</p>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># "Destination volume is full"                    → space issue on destination</span>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># "Connection refused"                            → network/intercluster LIF issue</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Abort stuck transfer</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>snapmirror<span class="w"> </span>abort<span class="w"> </span>-source-path<span class="w"> </span>svm1:vol_app<span class="w"> </span>-destination-path<span class="w"> </span>svm2:vol_app_dp<span class="w"> </span>-foreground<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Monitor transfer progress</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>transfer-progress,<span class="w"> </span>lag-time
 <a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># Resync (re-establishes relationship from common snapshot baseline)</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>snapmirror<span class="w"> </span>resync<span class="w"> </span>-source-path<span class="w"> </span>svm1:vol_app<span class="w"> </span>-destination-path<span class="w"> </span>svm2:vol_app_dp
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c1"># Monitor transfer progress</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>transfer-progress,<span class="w"> </span>lag-time
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="c1"># Check intercluster LIF connectivity</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-role<span class="w"> </span>intercluster
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>ping<span class="w"> </span>-lif<span class="w"> </span>intercluster_lif_svm1<span class="w"> </span>-destination<span class="w"> </span><span class="m">192</span>.168.10.20
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="c1"># Check intercluster route</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>network<span class="w"> </span>route<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># Check intercluster LIF connectivity</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-role<span class="w"> </span>intercluster
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>ping<span class="w"> </span>-lif<span class="w"> </span>intercluster_lif_svm1<span class="w"> </span>-destination<span class="w"> </span><span class="m">192</span>.168.10.20
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># Check intercluster route</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>network<span class="w"> </span>route<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Source                      Destination                 Last Transfer Error
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>----------------------------  ----------------------------  ----------------------------------------
@@ -7049,33 +7047,31 @@ your version.</p>
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>svm1:vol_backup             svm2:vol_backup_dp          Destination volume is full
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>svm1:vol_data               svm2:vol_data_dp            (none)
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Operation succeeded: SnapMirror relationship for "svm1:vol_app" aborted.
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
 <a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>Operation succeeded: SnapMirror relationship for "svm1:vol_app" resynchronized.
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>Source                      Destination                 Transfer Progress  Lag Time
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>----------------------------  ----------------------------  ----------------  ----------
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>svm1:vol_app                svm2:vol_app_dp             87%                 45 minutes
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>svm1:vol_backup             svm2:vol_backup_dp          12%                 2 hours
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>svm1:vol_data               svm2:vol_data_dp            -                   0 seconds
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>Vserver     Interface       Address            Netmask        Status
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>----------  --------------  -----------------  --------------  ------
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>svm1        intercluster_1  192.168.10.10      255.255.255.0   up
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>svm1        intercluster_2  192.168.10.11      255.255.255.0   up
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>svm2        intercluster_1  192.168.10.30      255.255.255.0   up
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>PING 192.168.10.20 from 192.168.10.10: 56 data bytes
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>64 bytes from 192.168.10.20: icmp_seq=0 ttl=64 time=2.14 ms
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>64 bytes from 192.168.10.20: icmp_seq=1 ttl=64 time=1.89 ms
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>64 bytes from 192.168.10.20: icmp_seq=2 ttl=64 time=2.03 ms
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>--- 192.168.10.20 statistics ---
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>3 packets transmitted, 3 packets received, 0% packet loss
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>
-<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>Vserver  Destination     Gateway         Metric  Ifgrp
-<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>-------  ---------------  ---------------  ------  ------
-<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>svm1     0.0.0.0/0        192.168.10.1     20      -
-<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>svm1     192.168.10.0/24  0.0.0.0          10      -
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>Source                      Destination                 Transfer Progress  Lag Time
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>----------------------------  ----------------------------  ----------------  ----------
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>svm1:vol_app                svm2:vol_app_dp             87%                 45 minutes
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>svm1:vol_backup             svm2:vol_backup_dp          12%                 2 hours
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>svm1:vol_data               svm2:vol_data_dp            -                   0 seconds
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>Vserver     Interface       Address            Netmask        Status
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>----------  --------------  -----------------  --------------  ------
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>svm1        intercluster_1  192.168.10.10      255.255.255.0   up
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>svm1        intercluster_2  192.168.10.11      255.255.255.0   up
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>svm2        intercluster_1  192.168.10.30      255.255.255.0   up
+<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>
+<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>PING 192.168.10.20 from 192.168.10.10: 56 data bytes
+<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>64 bytes from 192.168.10.20: icmp_seq=0 ttl=64 time=2.14 ms
+<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>64 bytes from 192.168.10.20: icmp_seq=1 ttl=64 time=1.89 ms
+<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>64 bytes from 192.168.10.20: icmp_seq=2 ttl=64 time=2.03 ms
+<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>--- 192.168.10.20 statistics ---
+<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>3 packets transmitted, 3 packets received, 0% packet loss
+<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>
+<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>Vserver  Destination     Gateway         Metric  Ifgrp
+<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>-------  ---------------  ---------------  ------  ------
+<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>svm1     0.0.0.0/0        192.168.10.1     20      -
+<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>svm1     192.168.10.0/24  0.0.0.0          10      -
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -7162,7 +7158,7 @@ your version.</p>
 <a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="c1"># To address journal full:</span>
 <a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="c1"># 1. Check for access policy blocking journal recycling</span>
 <a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="c1"># 2. Check if journal volume expansion is possible</span>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="c1"># 3. If acceptable, reduce retention period on the consistency group</span>
+<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="c1"># 3. Don't shorten retention to free space: it could remove recovery points. Contact Dell support</span>
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>RecoverPoint CLI v8.2.1
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Connected to RPA cluster: rpa01.corp.example.com
@@ -7381,7 +7377,7 @@ your version.</p>
 <li>RPO breach confirmed for any <strong>Gold/Tier-1</strong> system exceeding 30 minutes</li>
 <li>Replication link is down and cannot be restored within the RPO window</li>
 <li>RecoverPoint journal is &gt;90% full and cannot be extended — replication will pause</li>
-<li>SnapMirror resync is failing repeatedly (&gt;3 attempts) on a critical volume</li>
+<li>SnapMirror transfers keep failing on a critical volume. <strong>Don't keep trying a resync</strong></li>
 <li>Both primary site and DR replication paths are simultaneously degraded (dual failure)</li>
 <li>Disaster scenario confirmed at primary site — initiate DR runbook immediately</li>
 <li>Any situation where last known good replication point is older than the RPO objective</li>
@@ -7421,7 +7417,7 @@ your version.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 08:12:54 UTC"><span class="timeago" datetime="2026-11-30T08:12:54+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 08:12:54 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 04:37:09 UTC"><span class="timeago" datetime="2026-12-01T04:37:09+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 04:37:09 UTC">2026-12-01</span>
   </span>
 
     

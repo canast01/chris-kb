@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Disaster Recovery Runbook", "url": "https://chrisanastasiadis.com/backup/dr-operations/runbooks/dr-runbook/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Disaster Recovery Runbook reference covering Overview, Activation Criteria, Communication Tree, Phased Recovery Procedure, Validation Checklist and 1 more...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Disaster Recovery Runbook", "url": "https://chrisanastasiadis.com/backup/dr-operations/runbooks/dr-runbook/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Disaster Recovery Runbook reference covering Overview, Activation Criteria, Communication Tree, Phased Recovery Procedure, Validation Checklist and 1 more...", "dateModified": "2026-12-01", "datePublished": "2026-05-05"}</script>
   
 
   
@@ -7596,7 +7596,11 @@
 Disaster Recovery Runbook reference covering Overview, Activation Criteria, Communication Tree, Phased Recovery Procedure, Validation Checklist and 1 more sections.
 </div>
 
-<p><img alt="Disaster Recovery Runbook diagram: Activation Criteria, Communication Tree, Phased Recovery Procedure, Validation Checklist" src="kroki-generated-65f7cb94-3ad0-30b6-9347-4658057b1c5a.svg" /></p>
+<div class="admonition danger">
+<p class="admonition-title">Before any failover or failback, confirm which copy is correct</p>
+<p>Make sure the copy you're leaving is stopped, or fully cut off from users and storage. Losing contact with it <strong>doesn't prove</strong> it's off. For ransomware or corruption, have security check <strong>both</strong> copies before anyone fails over. Read the <a href="../failover/">failover</a> or <a href="../failback/">failback</a> page first. If you aren't sure, stop and get help. This is a general safety rule, not a vendor procedure.</p>
+</div>
+<p><img alt="Disaster Recovery Runbook diagram: Declare the incident and get the team together, Protect the data at both sites" src="kroki-generated-1a515eee-0bd3-30e1-9662-83482977a61d.svg" /></p>
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
 <p>This runbook defines the activation criteria, phased recovery procedures, communication obligations, and validation requirements for declaring and executing a disaster recovery event. It applies to all infrastructure tiers managed under this platform.</p>
 <hr />
@@ -7799,15 +7803,15 @@ Disaster Recovery Runbook reference covering Overview, Activation Criteria, Comm
 <tbody>
 <tr>
 <td>2.1</td>
-<td>Assess RPO: check replication lag on RecoverPoint / SRM protection groups</td>
-<td>Storage lead</td>
-<td>15 min</td>
+<td>Confirm that the primary site is <strong>stopped or fully cut off</strong>, and the DR copy is <strong>clean and approved</strong>. Record what data will be lost. <strong>If you aren't sure, stop</strong></td>
+<td>Storage lead + Incident Commander</td>
+<td>Until confirmed</td>
 </tr>
 <tr>
 <td>2.2</td>
-<td>Initiate SRM recovery plan or RecoverPoint failover for affected CGs</td>
+<td>After step 2.1 is approved, have two people check the exact plan. Then follow the vendor's steps</td>
 <td>Storage lead</td>
-<td>30 min</td>
+<td>Varies</td>
 </tr>
 <tr>
 <td>2.3</td>
@@ -7891,9 +7895,9 @@ Disaster Recovery Runbook reference covering Overview, Activation Criteria, Comm
 </tr>
 <tr>
 <td>4.3</td>
-<td>Disable replication from (failed) primary site to avoid data conflicts</td>
+<td>Check that the old site is still stopped or cut off. <strong>Don't change or reverse replication</strong> without approval and the vendor's steps</td>
 <td>Storage lead</td>
-<td>15 min</td>
+<td>Varies</td>
 </tr>
 <tr>
 <td>4.4</td>
@@ -8003,15 +8007,15 @@ Disaster Recovery Runbook reference covering Overview, Activation Criteria, Comm
 </tr>
 <tr>
 <td>F.2</td>
-<td>Re-enable replication from DR site back to primary (reverse replication)</td>
-<td>Storage lead</td>
-<td>Use RecoverPoint re-protect or SRM re-protect workflow</td>
+<td>Work out which copy is correct, protect both, and get approval <strong>before</strong> reversing replication</td>
+<td>Storage lead + data owner</td>
+<td>Reversing replication can overwrite data at the primary site</td>
 </tr>
 <tr>
 <td>F.3</td>
-<td>Allow replication to synchronise; verify lag reaches near-zero</td>
+<td>Let replication catch up and check it for errors</td>
 <td>Storage lead</td>
-<td>Monitor via <code>boxmgmt cgs show_lag</code> or SRM dashboard</td>
+<td>A short lag <strong>doesn't prove</strong> that the latest changes were copied</td>
 </tr>
 <tr>
 <td>F.4</td>
@@ -8021,9 +8025,9 @@ Disaster Recovery Runbook reference covering Overview, Activation Criteria, Comm
 </tr>
 <tr>
 <td>F.5</td>
-<td>Execute planned failback (SRM planned migration or RecoverPoint planned failover)</td>
+<td>Stop <strong>all</strong> access to DR and keep it stopped. Follow the vendor's failback steps in order</td>
 <td>Storage lead</td>
-<td>Confirm all VMs gracefully shut down before storage switch</td>
+<td>Check that the final copy <strong>succeeded</strong> before switching. If not, stop</td>
 </tr>
 <tr>
 <td>F.6</td>
@@ -8098,7 +8102,7 @@ Disaster Recovery Runbook reference covering Overview, Activation Criteria, Comm
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 04:37:09 UTC"><span class="timeago" datetime="2026-12-01T04:37:09+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 04:37:09 UTC">2026-12-01</span>
   </span>
 
     

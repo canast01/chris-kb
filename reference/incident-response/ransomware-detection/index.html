@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "INC-003: Ransomware / Crypto Attack Detected", "url": "https://chrisanastasiadis.com/reference/incident-response/ransomware-detection/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "P0 incident response for ransomware or crypto-locker activity detected on infrastructure. Priority: isolate, preserve evidence, recover from immutable...", "dateModified": "2026-11-30", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "INC-003: Ransomware / Crypto Attack Detected", "url": "https://chrisanastasiadis.com/reference/incident-response/ransomware-detection/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "P0 incident response for ransomware or crypto-locker activity detected on infrastructure. Priority: isolate, preserve evidence, recover from immutable...", "dateModified": "2026-12-01", "datePublished": "2026-06-21"}</script>
   
 
   
@@ -7138,9 +7138,9 @@ NSX Manager → Security → Distributed Firewall → Add rule: Block ALL from a
 <tbody>
 <tr>
 <td>Pure SafeMode snapshot restore</td>
-<td>Hours</td>
-<td>Low</td>
-<td>Storage-level encryption detected</td>
+<td>Depends on the snapshot</td>
+<td>High</td>
+<td>Only with approval from the security team, to a <strong>new, isolated</strong> volume</td>
 </tr>
 <tr>
 <td>Veeam Hardened Repo restore</td>
@@ -7150,9 +7150,9 @@ NSX Manager → Security → Distributed Firewall → Add rule: Block ALL from a
 </tr>
 <tr>
 <td>VM snapshot revert</td>
-<td>Minutes</td>
-<td>Low</td>
-<td>Limited scope, clean snapshot exists</td>
+<td>Depends on the snapshot</td>
+<td>High</td>
+<td><strong>Not for an affected VM until evidence is safe.</strong> It discards newer data. Get approval from security and the data owner</td>
 </tr>
 <tr>
 <td>Rebuild from template</td>
@@ -7163,47 +7163,10 @@ NSX Manager → Security → Distributed Firewall → Add rule: Block ALL from a
 </tbody>
 </table>
 <h3 id="option-a-pure-safemode-restore">Option A — Pure SafeMode Restore<a class="headerlink" href="#option-a-pure-safemode-restore" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># List available immutable snapshots</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>puresnapshot<span class="w"> </span>list<span class="w"> </span>--pgrouplist<span class="w"> </span>&lt;pgroup&gt;
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Restore volume from clean snapshot</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>purevol<span class="w"> </span>copy<span class="w"> </span>&lt;pgroup&gt;.&lt;snapshot&gt;.&lt;vol&gt;<span class="w"> </span>&lt;restore-vol-name&gt;<span class="w"> </span>--overwrite
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Name                           Created                  Serial                   Pgrouplist
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>pgrouplist-prod-01.2024-01-15  2024-01-15 14:32:18 UTC  8a3f9c2e-b741-4d2a-9e1b  pgrouplist-prod-01
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>pgrouplist-prod-01.2024-01-14  2024-01-14 14:32:18 UTC  7b2e8d1f-a630-3c1b-8d0a  pgrouplist-prod-01
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>pgrouplist-prod-01.2024-01-13  2024-01-13 14:32:18 UTC  6c1d7c0e-9f52-2b0a-7c9f  pgrouplist-prod-01
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>pgrouplist-prod-01.2024-01-12  2024-01-12 14:32:18 UTC  5d0c6b9d-8e41-1a9f-6b8e  pgrouplist-prod-01
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>pgrouplist-prod-01.2024-01-11  2024-01-11 14:32:18 UTC  4e9b5a8c-7d30-0f8e-5a7d  pgrouplist-prod-01
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>Volume copy started: restore-vol-prod-01
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>Copy progress: 100%
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>Volume restore-vol-prod-01 created successfully from pgrouplist-prod-01.2024-01-15.database-vol
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Protection group '&lt;pgroup&gt;' not found</code></td>
-<td>Verify the protection group name with <code>pureprotectiongroup list</code> and ensure it exists on the array.</td>
-</tr>
-<tr>
-<td><code>Error: Snapshot '&lt;snapshot&gt;' does not exist in protection group</code></td>
-<td>Confirm the snapshot name is correct and hasn't been purged by checking the full snapshot list output above.</td>
-</tr>
-<tr>
-<td><code>Error: Volume '&lt;restore-vol-name&gt;' already exists</code></td>
-<td><strong>Don't delete or overwrite a volume during an incident.</strong> It may be evidence or a recovery copy. Involve your security team, and restore to a new volume with a different name.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Overwrite command removed: it could destroy evidence and current data</p>
+<p><strong>Don't use saved copies, or overwrite any volume.</strong> A snapshot from before the first symptom <strong>isn't proof that it's clean</strong>. Protect the evidence and every copy. With approval from the security team and data owner, contact Pure support and restore to a <strong>new</strong> volume on an isolated system. Have security scan it and the data owner check it before it's used.</p>
+<p>Replication may have copied the damage. Don't force an update, fail over or resync until security has checked both copies. This is a general safety rule, not a vendor procedure.</p>
 </div>
 <h3 id="option-b-veeam-restore-from-hardened-repository">Option B — Veeam Restore from Hardened Repository<a class="headerlink" href="#option-b-veeam-restore-from-hardened-repository" title="Permanent link">&para;</a></h3>
 <ol>
@@ -7213,14 +7176,14 @@ NSX Manager → Security → Distributed Firewall → Add rule: Block ALL from a
 <li>Restore to isolated network first, validate, then reconnect</li>
 </ol>
 <h2 id="communication-template">Communication Template<a class="headerlink" href="#communication-template" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Subject: [P0 INCIDENT] Ransomware Activity Detected — [Date/Time]
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>Status: Contained / Investigating / Recovering
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>Affected systems: [list]
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>Impact: [describe user/service impact]
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>Actions taken: [isolation steps, backup assessment, recovery plan]
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>Next update: [time]
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>Incident commander: [name/channel]
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Subject: [P0 INCIDENT] Ransomware Activity Detected — [Date/Time]
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Status: Contained / Investigating / Recovering
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>Affected systems: [list]
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>Impact: [describe user/service impact]
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>Actions taken: [isolation steps, backup assessment, recovery plan]
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>Next update: [time]
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>Incident commander: [name/channel]
 </code></pre></div>
 <h2 id="post-incident">Post-Incident<a class="headerlink" href="#post-incident" title="Permanent link">&para;</a></h2>
 <p>After recovery is confirmed and validated:</p>
@@ -7260,7 +7223,7 @@ NSX Manager → Security → Distributed Firewall → Add rule: Block ALL from a
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 10:28:18 UTC"><span class="timeago" datetime="2026-11-30T10:28:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 10:28:18 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 04:37:09 UTC"><span class="timeago" datetime="2026-12-01T04:37:09+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 04:37:09 UTC">2026-12-01</span>
   </span>
 
     
