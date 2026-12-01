@@ -9484,53 +9484,24 @@ ESXi Access Control reference covering Exception Users, Local Account Management
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 </code></pre></div>
 <h3 id="set-root-password">Set Root Password<a class="headerlink" href="#set-root-password" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Interactively</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>passwd<span class="w"> </span>root
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Via PowerCLI (across all hosts)</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>Get-VMHost<span class="w"> </span><span class="p">|</span><span class="w"> </span>ForEach-Object<span class="w"> </span><span class="o">{</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">    </span><span class="nv">$hostObj</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">$_</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">    </span><span class="nv">$spec</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>New-Object<span class="w"> </span>VMware.Vim.HostAccountSpec
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">    </span><span class="nv">$spec</span>.id<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"root"</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">    </span><span class="nv">$spec</span>.password<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"NewRootPassword!!"</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">    </span><span class="nv">$hostObj</span>.ExtensionData.ConfigManager.AccountManager.UpdateUser<span class="o">(</span><span class="nv">$spec</span><span class="o">)</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">    </span>Write-Host<span class="w"> </span><span class="s2">"Root password updated: </span><span class="k">$(</span><span class="nv">$hostObj</span>.Name<span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="o">}</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Changing password for user root.
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>New password: 
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>Retype new password: 
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>passwd: password updated successfully
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>Root password updated: esx-prod-01.lab.local
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>Root password updated: esx-prod-02.lab.local
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>Root password updated: esx-prod-03.lab.local
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>passwd: Authentication token manipulation error</code></td>
-<td>Ensure the root account is unlocked with <code>pam_unix(passwd:chauthtok): authentication token lock busy</code> and retry after a few seconds.</td>
-</tr>
-<tr>
-<td><code>You do not have permission to run this command</code></td>
-<td>Verify your PowerCLI session has Administrator privileges on the vCenter Server with <code>Get-VIPrivilege -Role Admin</code>.</td>
-</tr>
-<tr>
-<td><code>Unable to cast object of type 'System.String' to type 'VMware.Vim.HostAccountSpec'</code></td>
-<td>Ensure you are connected to vCenter with <code>Connect-VIServer</code> before running the ForEach-Object loop.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Command that changed every root password removed</p>
+<p>The old command set the <strong>same public example password on every host it found</strong>. If PowerCLI was connected to more than one vCenter by default, that could include hosts in all of them. It didn't ask first or test the new password. If it failed partway through, hosts could have different passwords. <strong>If someone used it, contact the VMware and security teams straight away. Don't include the password.</strong> Say which vCenters and hosts may be affected, and when it was run. The teams should check every host, who could reach it and who signed in. <strong>If someone may have got in without permission, treat it as a security incident.</strong> Keep working vCenter, host and console sessions open, and check approved emergency access. <strong>Don't run it again or change every password at once.</strong> Don't restart or disconnect hosts, or put them in maintenance mode. Have the teams quickly agree on a tested change for one host at a time. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
 </div>
+<p><strong>To change a root password safely:</strong></p>
+<ol>
+<li>Check the exact vCenter, host and owner with a second person. Find everything that uses the account, including backup, monitoring, automation and support tools.</li>
+<li>Get approval. Keep an admin session open, and test approved console and emergency access. Check whether lockdown mode is on, and plan how to recover.</li>
+<li>Create a <strong>unique password for each host</strong> in approved secure storage. Never put it in a command, script, file, ticket or chat.</li>
+<li>Sign in to one host the approved way. Run the command below and type the password <strong>only when asked</strong>.</li>
+<li>Before you close the first session, test the new password from a <strong>separate</strong> session. Check host management, backups, monitoring and emergency access too.</li>
+<li>If anything fails, stop. Keep the working session open and contact Broadcom support. <strong>Don't start the next host until every check passes.</strong></li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Run on one approved host only. Type the password when asked</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>passwd<span class="w"> </span>root
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
 <hr />
 <h2 id="vcenter-role-based-access-control">vCenter Role-Based Access Control<a class="headerlink" href="#vcenter-role-based-access-control" title="Permanent link">&para;</a></h2>
 <p>Roles assigned in vCenter propagate to ESXi hosts — this is the primary access control mechanism for day-to-day operations.</p>
@@ -9928,7 +9899,7 @@ ESXi Access Control reference covering Exception Users, Local Account Management
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 20:20:46 UTC"><span class="timeago" datetime="2026-12-01T20:20:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 20:20:46 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 23:16:58 UTC"><span class="timeago" datetime="2026-12-01T23:16:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 23:16:58 UTC">2026-12-01</span>
   </span>
 
     
