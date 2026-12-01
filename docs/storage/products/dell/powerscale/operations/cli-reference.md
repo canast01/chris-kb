@@ -1497,132 +1497,41 @@ External Settings:
 
 ### Access Zones
 
+
+!!! danger "Commands that change access zones removed"
+    The old block listed zones, then created, **deleted** and changed them. **The OneFS 9.13 administration guide says that deleting a zone also deletes its SMB shares, NFS exports and HDFS paths.** The folders and files stay, but people could lose access. `--force` skips the confirmation step. A wrong zone change could stop people signing in or opening their files. If someone used the old block, check every zone, its sign-in services, shares, exports and file access. **Don't delete or recreate a zone to undo it.** Keep the logs, and contact Dell support.
+
+    Before a zone change, find everything that uses the zone. Then get approval from the storage, Active Directory, network and app teams, and have a tested way to recover. Use Dell's guide for your version. This is general safety guidance.
+
 ```bash
-# List zones
+# List access zones, then show one
 isi zone zones list
-isi zone zones view <zone_name>
-
-# Create / delete zone
-isi zone zones create <zone_name> --path /ifs/<path>
-isi zone zones delete <zone_name>
-
-# Modify zone
-isi zone zones modify <zone_name> --add-auth-providers <provider>
+isi zone zones view <zone>
 ```
-
 
 ```text title="Expected output"
-# List zones
-Name                    Path                    Protocols
-default                 /ifs                    nfs,smb,hdfs
-finance_data            /ifs/finance            nfs,smb
-archive_zone            /ifs/archive            nfs
-research_collab         /ifs/research           nfs,smb,hdfs
-backup_tier             /ifs/backup             nfs
-
-# Zone details for 'finance_data'
-Name:                   finance_data
-Path:                   /ifs/finance
-Protocols:              nfs,smb
-Auth Providers:         local,ldap
-Snapshot Policy:        default
-Created:                2024-01-15T09:22:14Z
-
-# Create zone
-Zone 'sales_data' created successfully at path /ifs/sales
-
-# Delete zone
-Zone 'old_archive' deleted successfully
-
-# Modify zone
-Zone 'finance_data' modified: added auth provider 'ad'
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Zone '<zone_name>' does not exist` | Verify the zone name with `isi zone zones list` and use the correct spelling. |
-    | `Error: Path '/ifs/<path>' already in use by zone '<existing_zone>'` | Choose a unique path that is not already assigned to another zone. |
-    | `Error: Auth provider '<provider>' is not configured` | Configure the auth provider first using `isi auth providers` commands before adding it to the zone. |
 ### Authentication & Users
 
+
+!!! danger "Commands that change sign-in settings or users removed"
+    The old block joined a domain with a **password in the command**. It also created a user with a password in the command, and **deleted a user**. Some of its other commands aren't in the OneFS 9.10 or 9.13 guides. If someone used the old block, check sign-in, users and file access in every zone. **Don't rejoin the domain, or delete, recreate or change accounts to undo it.** If a real password was used, tell the security team. Keep the logs, and contact the Active Directory team and Dell support. See [PowerScale sign-in checks and warnings](../../security/authentication/).
+
 ```bash
-# Auth providers
-isi auth providers list
-isi auth providers ad list
-isi auth providers ad view <provider_name>
+# Show the sign-in services, and which ones are working
+isi auth status --zone=<zone>
 
-# Join AD domain
-isi auth ads create --name <domain> --user <admin_user> --password <password>
-
-# Local users and groups
-isi auth users list
-isi auth users view <username>
-isi auth users create --name <username> --password <password>
-isi auth users delete <username>
-isi auth groups list
-isi auth groups view <group_name>
-
-# Map rules
-isi auth mappings rules list
+# List the Active Directory and LDAP connections
+isi auth ads list
+isi auth ldap list
 ```
-
 
 ```text title="Expected output"
-# Auth providers
-Name          Type          Status
-------        ----          ------
-System        local         active
-corp-ad       activedirectory  connected
-
-# AD providers
-Name          Domain              Status
-------        ------              ------
-corp-ad       corp.example.com    connected
-
-# AD provider details
-Name:                 corp-ad
-Domain:               corp.example.com
-Status:               connected
-Server:               dc01.corp.example.com
-Port:                 389
-Last Sync:            2024-01-15T14:32:18Z
-
-# Local users
-Name          UID       Enabled   Home Directory
-------        ---       -------   ---------------
-root          0         yes       /root
-admin         1000      yes       /home/admin
-backup_svc    1001      yes       /home/backup_svc
-
-# User details
-Name:         admin
-UID:          1000
-Enabled:      yes
-Home Dir:     /home/admin
-Shell:        /bin/bash
-Groups:       wheel,admins
-
-# Groups
-Name          GID       Members
-------        ---       -------
-wheel         10        root,admin
-admins        1100      admin,backup_svc
-operators     1101      backup_svc
-
-# Mapping rules
-ID    Source        Target        Enabled
---    ------        ------        -------
-1     CORP\*        *             yes
-2     corp.example.com\admin  root  yes
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Authentication provider 'corp-ad' not found` | Verify the provider name with `isi auth providers ad list` and ensure the domain is joined. |
-    | `Error: User 'username' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
-    | `Error: Failed to connect to Active Directory server` | Check network connectivity to the AD domain controller and verify credentials with `isi auth ads view <provider_name>`. |
 ---
 
 ## Snapshots

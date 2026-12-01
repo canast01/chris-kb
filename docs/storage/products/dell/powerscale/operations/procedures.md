@@ -844,38 +844,22 @@ After failback, trigger a manual run with `isi sync policies run DR-Policy` and 
 
 Access zones isolate client namespaces and authentication providers, enabling multi-tenancy on a single cluster.
 
+
+!!! danger "Commands that change access zones removed"
+    The old block created a zone and changed its sign-in services. A wrong zone change could stop people signing in or opening their files. If someone used the old block, check every zone, its sign-in services, shares, exports and file access. **Don't delete or recreate a zone to undo it.** Keep the logs, and contact Dell support.
+
+    Before a zone change, find everything that uses the zone. Then get approval from the storage, Active Directory, network and app teams, and have a tested way to recover. Use Dell's guide for your version. This is general safety guidance.
+
 ```bash
-# Create a new access zone with a dedicated root path
-isi zone zones create --name=Zone-DMZ --path=/ifs/dmz --create-path
-
-# Add an authentication provider to the zone
-isi zone zones modify Zone-DMZ --add-auth-providers=lsa-local-provider:System
-
-# View the zone configuration
-isi zone zones view Zone-DMZ
+# List access zones, then show one
+isi zone zones list
+isi zone zones view <zone>
 ```
-
 
 ```text title="Expected output"
-Created zone 'Zone-DMZ'
-Modified zone 'Zone-DMZ'
-Zone: Zone-DMZ
-  Path: /ifs/dmz
-  Auth Providers: lsa-local-provider:System
-  Protocols: nfs, smb, ftp, hdfs
-  Groupnet: groupnet0
-  Created: 2024-01-15T09:42:18Z
-  Modified: 2024-01-15T09:42:22Z
-  SMB Shares: 0
-  NFS Exports: 0
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: zone 'Zone-DMZ' already exists` | Use `isi zone zones view Zone-DMZ` to verify the zone exists, then skip creation or use a different zone name. |
-    | `Error: path '/ifs/dmz' does not exist and --create-path not specified` | Add the `--create-path` flag to the create command to automatically create the directory structure. |
-    | `Error: authentication provider 'lsa-local-provider:System' not found` | Verify the provider name with `isi auth providers list` and use the exact provider name from the output. |
 After creating the zone, create a dedicated IP pool and SmartConnect zone scoped to `Zone-DMZ` so that clients connecting to the zone's IP are isolated from other zones. Verify NFS exports and SMB shares in the zone are reachable from the correct client subnet.
 
 ### Node Pool and Tier Management

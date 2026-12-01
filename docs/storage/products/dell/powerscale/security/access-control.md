@@ -63,48 +63,22 @@ Modified role 'ReadOnlyMonitor'
 
 Access zones partition the cluster into separate namespaces — each with its own NFS exports, SMB shares, and authentication providers:
 
+
+!!! danger "Commands that change access zones removed"
+    The old block listed zones, then created one and changed its sign-in services. A wrong zone change could stop people signing in or opening their files. If someone used the old block, check every zone, its sign-in services, shares, exports and file access. **Don't delete or recreate a zone to undo it.** Keep the logs, and contact Dell support.
+
+    Before a zone change, find everything that uses the zone. Then get approval from the storage, Active Directory, network and app teams, and have a tested way to recover. Use Dell's guide for your version. This is general safety guidance.
+
 ```bash
-# List zones
+# List access zones, then show one
 isi zone zones list
-isi zone zones view <zone_name>
-
-# Create a zone
-isi zone zones create <zone_name> --path /ifs/<path>
-
-# Assign auth providers to a zone
-isi zone zones modify <zone_name> --add-auth-providers <provider>
+isi zone zones view <zone>
 ```
-
 
 ```text title="Expected output"
-# List zones
-Name                    Path                    Auth Providers
-default                 /ifs                    local
-secure-data             /ifs/secure             local,ldap-corp
-archive-zone            /ifs/archive            local,ad-prod
-backup-tier             /ifs/backup             local
-
-# View zone details
-Zone: secure-data
-Path: /ifs/secure
-Auth Providers: local, ldap-corp
-Groupnet: groupnet0
-Access Zone ID: 2
-
-# Create a zone
-Created access zone 'prod-zone' with path '/ifs/prod-zone'
-
-# Assign auth providers
-Modified access zone 'prod-zone'
-Added auth providers: ad-prod
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Access zone '<zone_name>' does not exist` | Verify the zone name with `isi zone zones list` and ensure it is spelled correctly. |
-    | `Error: Path '/ifs/<path>' already exists and is in use by another zone` | Choose a unique path that is not already assigned to another access zone. |
-    | `Error: Auth provider '<provider>' is not configured` | Configure the auth provider first using `isi auth providers` commands before assigning it to a zone. |
 ## Audit Logging
 
 ```bash

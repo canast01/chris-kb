@@ -301,26 +301,10 @@ pscale.example.com:/ifs/data/nfs_share01  50T   12T   38T  24% /mnt/pscale_nfs
 
 1. Join the cluster to Active Directory:
 
-```bash
-isi auth ads create --name CORP.EXAMPLE.COM --user Administrator --password <password>
-```
 
+!!! danger "Command to join Active Directory removed"
+    It put an administrator password in the command, so the password could be saved in the command history. Plan this step with the storage, Active Directory, DNS and security teams. Use Dell's guide for your version, and a way to enter the password that **doesn't put it in the command**. Use an approved account with only the access it needs. Before you join, check DNS and time, and make sure a local administrator can sign in **without Active Directory**. If a real password was used in the old command, tell the security team. If the join fails, **don't keep retrying, or delete the cluster's account**. Keep the logs, and contact the Active Directory team and Dell support. This is general safety guidance.
 
-```text title="Expected output"
-Creating Active Directory provider...
-Active Directory provider 'CORP.EXAMPLE.COM' created successfully.
-Provider ID: 12345678-90ab-cdef-1234-567890abcdef
-Status: online
-Domain: corp.example.com
-Joined: true
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Authentication failed for user 'Administrator'` | Verify the password is correct and the user account has sufficient privileges to join the domain. |
-    | `Error: Cannot resolve domain 'CORP.EXAMPLE.COM'` | Ensure DNS is configured correctly on the PowerScale cluster and can resolve the Active Directory domain name. |
-    | `Error: Active Directory provider 'CORP.EXAMPLE.COM' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
 2. Verify AD join:
 
 ```bash

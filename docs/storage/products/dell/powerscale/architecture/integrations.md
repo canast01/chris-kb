@@ -54,45 +54,23 @@ NFS datastore tuning for VMware:
 
 PowerScale access zones each have their own authentication providers:
 
+
+!!! danger "Commands that change sign-in settings or users removed"
+    The old block joined a domain with a **password in the command**, and added an LDAP connection. If someone used the old block, check sign-in, users and file access in every zone. **Don't rejoin the domain, or delete, recreate or change accounts to undo it.** If a real password was used, tell the security team. Keep the logs, and contact the Active Directory team and Dell support. See [PowerScale sign-in checks and warnings](../../security/authentication/).
+
 ```bash
-# Join an Active Directory domain for an access zone
-isi auth ads create --name EXAMPLE.COM --user Administrator --password <pw> --zone <zone-name>
+# Show the sign-in services, and which ones are working
+isi auth status --zone=<zone>
 
-# Verify AD join status
-isi auth ads list --zone <zone-name>
-
-# Add an LDAP provider for a zone
-isi auth ldap create --name ldap-prod --server ldap://ldap.example.com \
-  --base-dn "dc=example,dc=com" --zone <zone-name>
-
-# List all auth providers for a zone
-isi auth providers list --zone <zone-name>
+# List the Active Directory and LDAP connections
+isi auth ads list
+isi auth ldap list
 ```
-
 
 ```text title="Expected output"
-Creating Active Directory domain EXAMPLE.COM for zone System...
-Successfully joined domain EXAMPLE.COM
-ID                  Name            Status      Domain Controller
---                  ----            ------      -----------------
-1                   EXAMPLE.COM     online      dc01.example.com (192.168.1.50)
-
-Name            Type    Server                          Status
-----            ----    ------                          ------
-EXAMPLE.COM     ads     dc01.example.com                online
-ldap-prod       ldap    ldap.example.com                online
-
-ID    Name            Type      Server                    Zone
---    ----            ----      ------                    ----
-1     EXAMPLE.COM     ads       dc01.example.com          System
-2     ldap-prod       ldap      ldap.example.com          System
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Failed to join domain EXAMPLE.COM: Authentication failed` | Verify the Administrator credentials are correct and the account has sufficient permissions to join computers to the domain. |
-    | `Error: LDAP server ldap://ldap.example.com is unreachable` | Confirm network connectivity to the LDAP server and that the URI scheme and port are correct (typically ldap:// on port 389 or ldaps:// on port 636). |
 - Use a dedicated service account for AD join; avoid domain admin credentials.
 - For multi-protocol (NFS + SMB) environments, configure both AD (for Windows SIDs) and LDAP/NIS (for Unix UIDs/GIDs) on the same zone, and enable identity mapping.
 
