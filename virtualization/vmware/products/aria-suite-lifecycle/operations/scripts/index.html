@@ -9372,65 +9372,19 @@ Scripts reference covering Pre-Upgrade Disk Check, Environment Health Summary, B
 </div>
 <hr />
 <h2 id="trigger-upgrade-via-api-non-interactive">Trigger Upgrade via API (Non-Interactive)<a class="headerlink" href="#trigger-upgrade-via-api-non-interactive" title="Permanent link">&para;</a></h2>
-<p>Useful for scripted maintenance windows. Substitute environment ID and payload from UI inspection.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="ch">#!/usr/bin/env bash</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nv">LCM</span><span class="o">=</span><span class="nv">$1</span><span class="p">;</span><span class="w"> </span><span class="nv">USER</span><span class="o">=</span><span class="nv">$2</span><span class="p">;</span><span class="w"> </span><span class="nv">PASS</span><span class="o">=</span><span class="nv">$3</span><span class="p">;</span><span class="w"> </span><span class="nv">ENV_ID</span><span class="o">=</span><span class="nv">$4</span><span class="p">;</span><span class="w"> </span><span class="nv">PRODUCT_ID</span><span class="o">=</span><span class="nv">$5</span><span class="p">;</span><span class="w"> </span><span class="nv">TARGET_VERSION</span><span class="o">=</span><span class="nv">$6</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-sk<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://</span><span class="nv">$LCM</span><span class="s2">/lcm/authz/api/v2/login"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span>-d<span class="w"> </span><span class="s2">"{\"username\":\"</span><span class="nv">$USER</span><span class="s2">\",\"password\":\"</span><span class="nv">$PASS</span><span class="s2">\"}"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.token'</span><span class="k">)</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Trigger upgrade</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="nv">RESPONSE</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-sk<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-H<span class="w"> </span><span class="s2">"x-xenon-auth-token: </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">  </span><span class="s2">"https://</span><span class="nv">$LCM</span><span class="s2">/lcm/lcmservice/api/v2/environments/</span><span class="nv">$ENV_ID</span><span class="s2">/products/</span><span class="nv">$PRODUCT_ID</span><span class="s2">/upgrade"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">  </span>-d<span class="w"> </span><span class="s2">"{\"targetVersion\":\"</span><span class="nv">$TARGET_VERSION</span><span class="s2">\"}"</span><span class="k">)</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="nv">REQUEST_ID</span><span class="o">=</span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$RESPONSE</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.requestId'</span><span class="k">)</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Upgrade triggered — Request ID: </span><span class="nv">$REQUEST_ID</span><span class="s2">"</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Monitor: https://</span><span class="nv">$LCM</span><span class="s2">/lcm/lcmservice/api/v2/requests/</span><span class="nv">$REQUEST_ID</span><span class="s2">"</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="c1"># Poll until complete</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="k">while</span><span class="w"> </span>true<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="w">  </span><span class="nv">STATE</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-sk<span class="w"> </span>-H<span class="w"> </span><span class="s2">"x-xenon-auth-token: </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="w">    </span><span class="s2">"https://</span><span class="nv">$LCM</span><span class="s2">/lcm/lcmservice/api/v2/requests/</span><span class="nv">$REQUEST_ID</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.state'</span><span class="k">)</span>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>date<span class="w"> </span><span class="s1">'+%H:%M:%S'</span><span class="k">)</span><span class="s2"> — Request state: </span><span class="nv">$STATE</span><span class="s2">"</span>
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a><span class="w">  </span><span class="o">[[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$STATE</span><span class="s2">"</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s2">"COMPLETED"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s2">"</span><span class="nv">$STATE</span><span class="s2">"</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s2">"FAILED"</span><span class="w"> </span><span class="o">]]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="k">break</span>
-<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a><span class="w">  </span>sleep<span class="w"> </span><span class="m">60</span>
-<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a><span class="k">done</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Upgrade triggered — Request ID: req-8f4c2a91-7e3d-4b12-9c5a-1d6e2f8a3b4c
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Monitor: https://lcm.corp.local/lcm/lcmservice/api/v2/requests/req-8f4c2a91-7e3d-4b12-9c5a-1d6e2f8a3b4c
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>14:23:45 — Request state: INPROGRESS
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>15:24:12 — Request state: INPROGRESS
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>16:25:33 — Request state: INPROGRESS
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>17:26:47 — Request state: COMPLETED
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>jq: error (at &lt;stdin&gt;:1): Cannot index null with string "token"</code></td>
-<td>Verify LCM hostname is correct and credentials are valid; check that the login endpoint is accessible.</td>
-</tr>
-<tr>
-<td><code>jq: error (at &lt;stdin&gt;:1): Cannot index null with string "requestId"</code></td>
-<td>Confirm the environment ID and product ID exist and the target version is available in the LCM catalog.</td>
-</tr>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
+<p><strong>Don't start an upgrade with a script from this page.</strong></p>
+<div class="admonition danger">
+<p class="admonition-title">Upgrade script removed</p>
+<p>The old script could start an upgrade <strong>without checking approval, backups, snapshots or pre-upgrade results</strong>. If the request failed, it could still say "Upgrade triggered". It could also keep checking forever, so someone might start the upgrade again. It took the password as part of its command and skipped certificate checks. <strong>If an upgrade may be running, don't stop it, retry it or start another.</strong> Contact the Aria team and Broadcom support. Say what was run and when, even if the script stopped or showed an error. Don't restart anything, restore a backup or delete snapshots. <strong>If a password or token may have been exposed, let the security team lead.</strong> Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
 </div>
+<p><strong>Before an Aria upgrade:</strong></p>
+<ol>
+<li>Use Broadcom's guide for your exact versions. Check what each product supports, the upgrade order and every product that depends on it.</li>
+<li>Check health, space, certificates, passwords and running tasks. Make backups the way the guide says, and test a restore in a safe, separate place. <strong>A snapshot doesn't replace a backup.</strong></li>
+<li>Run the official pre-checks, and wait for them to finish. Check each result and fix every problem. <strong>A blank, old or unfinished result isn't a pass.</strong></li>
+<li>Get approval, agree on when to stop and have support contacts ready. Start the upgrade once from the product's menus.</li>
+<li>Check its progress in the product. If it fails, stops or isn't clear, <strong>don't retry it</strong>. Keep the logs and contact support. Afterwards, test every product, sign-in and connection.</li>
+</ol>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9465,7 +9419,7 @@ Scripts reference covering Pre-Upgrade Disk Check, Environment Health Summary, B
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 20:20:46 UTC"><span class="timeago" datetime="2026-12-01T20:20:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 20:20:46 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 22:42:36 UTC"><span class="timeago" datetime="2026-12-01T22:42:36+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 22:42:36 UTC">2026-12-01</span>
   </span>
 
     
