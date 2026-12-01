@@ -229,12 +229,11 @@ Get-HVDesktop | Where-Object { $_.Base.BasicState -eq "ERROR" } |
   Select-Object -ExpandProperty Base | 
   Select-Object Name, BasicState, DesktopSummaryData
 
-## Delete error-state desktops (they will be reprovisioned automatically)
-
-![Delete error-state desktops (they will be reprovisioned automatically)](../../../../../assets/virtualization-vmware-horizon-hc-delete-error-state-desktops-they-will-be-re.svg)
-Get-HVDesktop | Where-Object { $_.Base.BasicState -eq "ERROR" } |
-  Remove-HVDesktop -Confirm:$false
 ```
+
+!!! danger "Bulk delete removed: it deleted failed desktops in every pool"
+    It didn't ask for confirmation. Don't delete desktops to clear an error. Keep them and the logs, and find the cause first: if it also stops new desktops from being created, the pool could be left with none. Check whether any desktop holds user data, and protect it. Then get help from the Horizon team or Omnissa support, and approval from the data owner. This is a general safety rule, not a vendor procedure.
+
 ## External Connectivity Port Check
 
 ![External Connectivity Port Check](../../../../../assets/virtualization-vmware-horizon-hc-external-connectivity-port-check.svg)

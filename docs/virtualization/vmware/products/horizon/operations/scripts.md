@@ -40,11 +40,10 @@ $stale = Get-HVLocalSession | Where-Object {
 
 Write-Host "Stale disconnected sessions: $($stale.Count)"
 
-$stale | ForEach-Object {
-    Write-Host "Logging off: $($_.NamesData.UserName) on $($_.NamesData.MachineOrRDSServerName)"
-    Invoke-HVSessionLogoff -HVSession $_ -Force
-}
 ```
+
+!!! danger "Logoff, reset and disconnect commands removed"
+    Logging a user off or resetting a desktop can lose unsaved work, and some of these commands affected **every** session they found. Check the exact user, desktop and session. Ask the user to save their work and sign out. If you can't reach them, get approval from the service owner first. This is a general safety rule, not a vendor procedure.
 
 ---
 
@@ -67,23 +66,8 @@ if ($errors.Count -gt 0) {
 
 ## Rebalance Instant Clone Pool
 
-Force the pool to reprovision desktops evenly across ESXi hosts:
-
-```powershell
-# Get pool
-$pool = Get-HVPool -PoolName "pool-win10-float"
-
-# Get all available (unassigned) desktops in the pool
-$available = Get-HVDesktop -PoolName "pool-win10-float" |
-    Where-Object { $_.Base.BasicState -eq "AVAILABLE" }
-
-# Delete available desktops (pool will reprovision them fresh, spreading across hosts)
-$available | ForEach-Object {
-    Write-Host "Removing for rebalance: $($_.Base.Name)"
-    Remove-HVDesktop -VMName $_.Base.Name -Confirm:$false
-}
-# Pool provisioning picks up the missing desktops automatically
-```
+!!! danger "Script removed: it deleted every available desktop in the pool"
+    It didn't ask for confirmation, so users could be left with no desktops. Don't delete desktops to clear an error. Keep them and the logs, and find the cause first: if it also stops new desktops from being created, the pool could be left with none. Check whether any desktop holds user data, and protect it. Then get help from the Horizon team or Omnissa support, and approval from the data owner. This is a general safety rule, not a vendor procedure.
 
 ---
 

@@ -75,11 +75,8 @@ app_volumes_appstack_fails_to_mount -> resolution
    ```powershell
    Get-HVDesktop -PoolName "pool-win10-float" | 
      Group-Object { $_.Base.BasicState } | Select Name, Count
-   # If all are ERROR: bulk-delete and let pool reprovision
-   Get-HVDesktop -PoolName "pool-win10-float" | 
-     Where-Object { $_.Base.BasicState -eq "ERROR" } | 
-     Remove-HVDesktop -Confirm:$false
    ```
+   **Don't bulk-delete these desktops.** Keep them and the logs, and find the cause first. If it also stops new desktops from being created, deleting these could leave the pool with none. Check for user data and protect it, then get help from the Horizon team or Omnissa support. This is a general safety rule, not a vendor procedure.
 
 3. **Entitlement missing:** User is not entitled to the pool
    ```text
@@ -98,8 +95,8 @@ app_volumes_appstack_fails_to_mount -> resolution
    $desktop = Get-HVDesktop -VMName "win10-042"
    # Get the VM IP, then check remotely:
    Get-Service -ComputerName <desktop-ip> -Name "VMware Horizon View Agent"
-   # If stopped: reset the desktop (reboot)
-   Reset-HVMachine -HVMachineName "win10-042"
+   # If it's stopped, don't reset the desktop yet: the user could lose unsaved work.
+   # Check with the user and get help from the Horizon team.
    ```
 
 2. **Display protocol (Blast/PCoIP) port blocked:** Check NSG or firewall rules between Horizon Client and the UAG/Connection Server

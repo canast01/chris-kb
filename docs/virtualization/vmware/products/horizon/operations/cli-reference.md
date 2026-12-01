@@ -33,8 +33,7 @@ vdmadmin.exe -L -desktops -poolid LON-KW-W11-IC | findstr /i "error"
 :: Reset a specific desktop (hard reset)
 vdmadmin.exe -D -m <machine-name>
 
-:: Remove a desktop from a pool (deletes the VM)
-vdmadmin.exe -D -m <machine-name> -delete
+:: Desktop delete command removed. Protect user data and get help from the Horizon team first.
 ```
 
 ### Entitlement Management
@@ -56,8 +55,7 @@ vdmadmin.exe -R -entitlement -group "CN=VDI-LON-KW-Users,OU=Groups,DC=corp,DC=ex
 :: List assigned desktops for a user (Full Clone or persistent assignment)
 vdmadmin.exe -L -assignments -u domain\username
 
-:: Release a persistent desktop assignment (frees desktop for another user)
-vdmadmin.exe -A -release -u domain\username -poolid LON-PW-W11-FC
+:: Release command removed: the next user might see the first user's files. Protect and check the data first.
 
 :: Unlock a user account locked by too many failed logon attempts
 vdmadmin.exe -N -unlock -u domain\username
@@ -280,15 +278,15 @@ Get-HVMachine -PoolName "LON-KW-W11-IC" | Where-Object { $_.Base.BasicState -eq 
 # Get desktop by name
 Get-HVMachine -MachineName "LON-KW-001"
 
-# Reset a desktop (power reset)
-$machine = Get-HVMachine -MachineName "LON-KW-001"
-Reset-HVMachine -MachineId $machine.Id
-
-# Delete a desktop from pool (and delete VM)
-Remove-HVMachine -MachineId $machine.Id -DeleteFromDisk $true
 ```
 
+!!! danger "Reset and delete commands removed"
+    Resetting a desktop can lose unsaved work, and the delete command removed the VM from disk. Don't delete desktops to clear an error. Keep them and the logs, and find the cause first: if it also stops new desktops from being created, the pool could be left with none. Check whether any desktop holds user data, and protect it. Then get help from the Horizon team or Omnissa support, and approval from the data owner. This is a general safety rule, not a vendor procedure.
+
 ### Session Operations
+
+!!! danger "Logoff, reset and disconnect commands removed"
+    Logging a user off or resetting a desktop can lose unsaved work, and some of these commands affected **every** session they found. Check the exact user, desktop and session. Ask the user to save their work and sign out. If you can't reach them, get approval from the service owner first. This is a general safety rule, not a vendor procedure.
 
 ```powershell
 # List all active sessions
@@ -302,17 +300,6 @@ Get-HVSession | Where-Object { $_.NamesData.DesktopName -eq "LON-KW-W11-IC" }
 
 # List disconnected sessions
 Get-HVSession | Where-Object { $_.SessionData.SessionState -eq "DISCONNECTED" }
-
-# Force logoff a session
-$session = Get-HVSession | Where-Object { $_.NamesData.UserName -eq "CORP\jsmith" }
-Send-HVSessionLogoff -HvSession $session
-
-# Logoff all disconnected sessions older than 2 hours
-$cutoff = (Get-Date).AddHours(-2)
-Get-HVSession | Where-Object {
-  $_.SessionData.SessionState -eq "DISCONNECTED" -and
-  $_.SessionData.DisconnectTime -lt $cutoff
-} | ForEach-Object { Send-HVSessionLogoff -HvSession $_ }
 
 # Send message to all users in a pool
 Get-HVSession | Where-Object { $_.NamesData.DesktopName -eq "LON-KW-W11-IC" } |
@@ -365,41 +352,10 @@ $sessions | Select-Object id,
   @{N="State";E={$_.session_state}} | Format-Table
 ```
 
-### Force Logoff via REST
+### Logoff, Rebalance and Refresh
 
-```powershell
-# Single session logoff
-$sessionId = "session-id-from-list"
-Invoke-RestMethod -Uri "$csUrl/rest/inventory/v1/sessions/$sessionId/action/logoff" `
-  -Method POST -Headers $headers
-
-# Bulk logoff (POST array of session IDs)
-$body = @($sessionId1, $sessionId2) | ConvertTo-Json
-Invoke-RestMethod -Uri "$csUrl/rest/inventory/v1/sessions/action/logoff" `
-  -Method POST -Headers $headers -Body $body -ContentType "application/json"
-```
-
-### Rebalance Instant Clone Pool
-
-```powershell
-# Trigger a rebalance of Instant Clone desktops across datastores
-$poolId = "pool-id-from-list"
-Invoke-RestMethod -Uri "$csUrl/rest/inventory/v1/desktop-pools/$poolId/action/rebalance" `
-  -Method POST -Headers $headers
-```
-
-### Refresh Pool (Push New Image)
-
-```powershell
-# Refresh all Instant Clone desktops — they will refresh on next logoff
-$body = @{
-  logoff_policy = "FORCE_LOGOFF_AFTER_TIMEOUT"
-  stop_on_first_error = $false
-} | ConvertTo-Json
-
-Invoke-RestMethod -Uri "$csUrl/rest/inventory/v1/desktop-pools/$poolId/action/refresh" `
-  -Method POST -Headers $headers -Body $body -ContentType "application/json"
-```
+!!! danger "REST commands removed: they could affect many users at once"
+    One refreshed every desktop in the pool and could force users to log off. Another logged off several sessions at once. Users could lose unsaved work or anything stored on their desktops. Check the exact pool and sessions, protect user data, warn users, and use an approved change window. If you aren't sure, contact the Horizon team or Omnissa support. This is a general safety rule, not a vendor procedure.
 
 ### List Farms (RDS)
 

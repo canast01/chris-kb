@@ -87,19 +87,15 @@ Connect-HVServer -Server horizon-cs-01.corp.local -Credential (Get-Credential)
 Get-HVLocalSession | Where-Object { $_.NamesData.UserName -eq "jsmith" } |
   Select-Object Id, @{N='Desktop';E={$_.NamesData.MachineOrRDSServerDNS}}, SessionState
 
-# Force logoff a specific session
-Get-HVLocalSession | Where-Object { $_.NamesData.UserName -eq "jsmith" } |
-  Invoke-HVSessionLogoff
-
-# Reset (hard reboot) a stuck desktop
-Get-HVMachine -MachineName "ic-win11-0042" | Reset-HVMachine
-
-# Disconnect without logoff (session persists, user can reconnect)
-Get-HVLocalSession | Where-Object { $_.NamesData.UserName -eq "jsmith" } |
-  Invoke-HVSessionDisconnect
 ```
 
+!!! danger "Logoff, reset and disconnect commands removed"
+    Logging a user off or resetting a desktop can lose unsaved work, and some of these commands affected **every** session they found. Check the exact user, desktop and session. Ask the user to save their work and sign out. If you can't reach them, get approval from the service owner first. This is a general safety rule, not a vendor procedure.
+
 ## Recompose an Instant Clone Pool
+
+!!! danger "This can end user sessions and rebuild every desktop in the pool"
+    Unsaved work and anything stored on those desktops can be lost. Use an approved change window, protect user data, and ask users to save their work and sign out. Test the new image on a small pool first, and have a tested way to go back. If any desktops fail, stop and get help. This is a general safety rule, not a vendor procedure.
 
 Recompose pushes a new golden image snapshot to all desktops in the pool. Sessions are terminated; desktops are rebuilt from the new parent.
 
@@ -183,6 +179,9 @@ Event data is retained per the configured purge schedule (default 30 days). Incr
 
 ## Push a Golden Image Update to an Instant Clone Pool
 
+!!! danger "This can end user sessions and rebuild every desktop in the pool"
+    Unsaved work and anything stored on those desktops can be lost. Use an approved change window, protect user data, and ask users to save their work and sign out. Test the new image on a small pool first, and have a tested way to go back. If any desktops fail, stop and get help. This is a general safety rule, not a vendor procedure.
+
 Update the parent VM with patches or application changes, take a new snapshot, then push it to all instant clone desktops in the pool. Existing sessions are terminated during the push.
 
 ```powershell
@@ -209,12 +208,10 @@ Update-HVPool -PoolId $pool.Id -SnapshotPath $snapshot.SnapshotPath
 # 4. Monitor progress — states cycle: Maintenance → Deleting → Provisioning → Available
 Get-HVMachine -PoolName "pool-ic-win11" | Group-Object State | Select-Object Name, Count
 
-# 5. Handle stuck VMs that do not leave Provisioning state
-Get-HVMachine -PoolName "pool-ic-win11" |
-  Where-Object { $_.Base.BasicState -eq "PROVISIONING_ERROR" } |
-  Remove-HVMachine -DeleteFromDisk $true
-# Horizon re-provisions replacement VMs automatically to meet SpareCount
 ```
+
+!!! danger "Delete command removed: it deleted every desktop with a provisioning error"
+    It deleted them from disk. Don't delete desktops to clear an error. Keep them and the logs, and find the cause first: if it also stops new desktops from being created, the pool could be left with none. Check whether any desktop holds user data, and protect it. Then get help from the Horizon team or Omnissa support, and approval from the data owner. This is a general safety rule, not a vendor procedure.
 
 After the push completes, log in to a new desktop and confirm the OS patch level and installed applications match the updated snapshot.
 
@@ -444,45 +441,8 @@ Migration policies are one-time per user per OS transition. The migration stamp 
 
 ## Decommission a Desktop Pool
 
-Safely remove a pool from production by draining sessions, notifying users, removing entitlements, and deleting VMs in the correct order.
-
-```powershell
-Connect-HVServer -Server horizon-cs-01.corp.local -Credential (Get-Credential)
-
-# 1. Disable provisioning to stop new VM creation immediately
-$pool = Get-HVPool -PoolName "pool-ic-win11-old"
-Set-HVPool -PoolId $pool.Id -Disable
-
-# 2. Send advance warning to all active sessions (repeat daily during notice period)
-Get-HVLocalSession |
-  Where-Object { $_.NamesData.DesktopPoolCN -eq "pool-ic-win11-old" } |
-  Send-HVSessionMessage -MessageType WARNING `
-    -Message "This pool is being decommissioned on 2026-07-01. Please save work and migrate to pool-ic-win11-v2."
-
-# 3. Monitor session drain
-Get-HVLocalSession |
-  Where-Object { $_.NamesData.DesktopPoolCN -eq "pool-ic-win11-old" } |
-  Select-Object @{N='User';E={$_.NamesData.UserName}}, SessionState, @{N='Idle';E={$_.IdleDuration}}
-
-# 4. Force-logoff remaining sessions after the drain deadline
-Get-HVLocalSession |
-  Where-Object { $_.NamesData.DesktopPoolCN -eq "pool-ic-win11-old" } |
-  Invoke-HVSessionLogoff
-
-# 5. Remove all entitlements from the pool
-Get-HVEntitlement -ResourceType Desktop -ResourceName "pool-ic-win11-old" |
-  ForEach-Object { Remove-HVEntitlement -Id $_.Id }
-
-# 6. Delete the pool and all VMs
-#    Horizon Console → Catalog → Desktop Pools → [pool] → Delete
-#    Check "Delete all virtual machines from disk" → confirm
-#    Or via PowerCLI:
-Remove-HVPool -PoolId $pool.Id -DeleteFromDisk $true
-
-# 7. Verify no orphaned VMs remain in vCenter
-Connect-VIServer -Server vcenter.corp.local
-Get-VM | Where-Object { $_.Name -match "ic-win11-old" }
-```
+!!! danger "Pool deletion steps removed: they could delete user data"
+    They forced users to log off, removed their access, then deleted the pool and its VMs from disk. **Don't use saved copies, or the console option to delete all VMs from disk.** First list every user, assigned desktop and place where user data is kept. Back up that data, test a restore, and check for legal holds. Have a second person check the exact pool. Then agree on a plan with the Horizon team and data owner, and contact Omnissa support if you aren't sure. This is a general safety rule, not a vendor procedure.
 
 Retain the parent VM and its snapshots for 30 days post-decommission before permanent deletion, in case a rollback or compliance audit is required.
 
