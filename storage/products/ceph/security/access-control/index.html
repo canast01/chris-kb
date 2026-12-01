@@ -7911,65 +7911,16 @@ CephX user accounts, capability syntax for granular permissions, per-pool access
 <p>The old block showed the RGW service's <strong>key</strong> and created an S3 user with a sample secret. It also gave that user more access. <code>radosgw-admin user info</code>, <code>user create</code> and <code>key create</code> can <strong>show S3 secret keys</strong>, even when you only want to check an account. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, <strong>let them lead straight away</strong>. Check that user and its access, and <strong>never use the sample secret</strong>. See <a href="../authentication/">Ceph keys and permissions</a>. This is general safety guidance. Use the guide for your exact Ceph version.</p>
 </div>
 <h2 id="rook-kubernetes-keyring-access">Rook / Kubernetes Keyring Access<a class="headerlink" href="#rook-kubernetes-keyring-access" title="Permanent link">&para;</a></h2>
-<p>Rook stores all cephx keyrings as Kubernetes Secrets in the <code>rook-ceph</code> namespace. Never copy them manually; retrieve via <code>oc get secret</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List cephx-related secrets</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>oc<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>-n<span class="w"> </span>rook-ceph<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>keyring
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Retrieve admin keyring (base64-encoded)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>oc<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>-n<span class="w"> </span>rook-ceph<span class="w"> </span>rook-ceph-admin-keyring<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.keyring}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-d
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Retrieve OSD keyring for a specific OSD</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>oc<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>-n<span class="w"> </span>rook-ceph<span class="w"> </span>rook-ceph-osd-&lt;id&gt;-keyring<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.keyring}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-d
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Create a custom keyring secret for an application</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>oc<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>ceph-app-keyring<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span>--from-file<span class="o">=</span><span class="nv">keyring</span><span class="o">=</span>/etc/ceph/ceph.client.myapp.keyring<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span>-n<span class="w"> </span>rook-ceph
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>rook-ceph-admin-keyring                          Opaque                                1      45d
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>rook-ceph-mon-keyring                            Opaque                                1      45d
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>rook-ceph-osd-0-keyring                          Opaque                                1      45d
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>rook-ceph-osd-1-keyring                          Opaque                                1      45d
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>rook-ceph-rgw-keyring                            Opaque                                1      45d
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>[client.admin]
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    key = AQC7vOdlK3+PHRAAj8Z1Z2K5vZ8K9mL3Z5K8Zg==
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    caps mon = "allow *"
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    caps osd = "allow *"
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    caps mds = "allow *"
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>[client.osd.0]
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    key = AQDvwOdlL4+QIRAAk9a2a3L6wa9L0nM4a6L9ah==
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>    caps mon = "allow profile osd"
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>    caps osd = "allow *"
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>secret/ceph-app-keyring created
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: the server doesn't have a resource type "secret" in group "" in the namespace "rook-ceph"</code></td>
-<td>Verify the rook-ceph namespace exists with <code>oc get ns rook-ceph</code> and that the Rook operator is deployed.</td>
-</tr>
-<tr>
-<td><code>error: resource name may not be empty</code></td>
-<td>Replace <code>&lt;id&gt;</code> with the actual OSD number (e.g., <code>rook-ceph-osd-0-keyring</code>) in the OSD keyring retrieval command.</td>
-</tr>
-<tr>
-<td><code>error: no such file or directory</code></td>
-<td>Ensure the keyring file exists at <code>/etc/ceph/ceph.client.myapp.keyring</code> before creating the secret, or use <code>--from-literal=keyring=&lt;key-content&gt;</code> instead.</td>
-</tr>
-</tbody>
-</table>
+<p>Rook can store Ceph keys as Kubernetes secrets. Limit who can read them, and <strong>don't fetch a key just to check that it exists</strong>.</p>
+<div class="admonition danger">
+<p class="admonition-title">Commands that showed Ceph keys removed</p>
+<p>The old block showed the <strong>main Ceph admin key</strong> and a storage device (OSD) key. Adding <code>base64 -d</code> <strong>shows the key as readable text</strong>. Base64 isn't encryption, so Kubernetes secrets still need strict access limits. If a secret may have been exposed, <strong>contact the security team straight away and let them lead</strong>. Keep the logs, and don't copy or share it. <strong>Don't replace or delete it</strong> until they know what uses it and have a tested plan. Bring in the Ceph and OpenShift teams. <strong>Don't show, copy or save these keys.</strong> Use Rook's guide for your version, and give each app its own account with only the access it needs. See <a href="../authentication/">Ceph keys and permissions</a>. This is general safety guidance.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List secret names only (this doesn't show what's in them)</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>oc<span class="w"> </span>get<span class="w"> </span>secrets<span class="w"> </span>-n<span class="w"> </span>rook-ceph<span class="w"> </span>-o<span class="w"> </span>name
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+</code></pre></div>
 <h2 id="capability-audit">Capability Audit<a class="headerlink" href="#capability-audit" title="Permanent link">&para;</a></h2>
 <p>Regularly audit which entities exist and what capabilities they hold. Remove unused entities; tighten capabilities that are wider than needed.</p>
 <div class="admonition danger">
@@ -8087,7 +8038,7 @@ CephX user accounts, capability syntax for granular permissions, per-pool access
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 12:53:08 UTC"><span class="timeago" datetime="2026-12-01T12:53:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 12:53:08 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 13:28:49 UTC"><span class="timeago" datetime="2026-12-01T13:28:49+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 13:28:49 UTC">2026-12-01</span>
   </span>
 
     
