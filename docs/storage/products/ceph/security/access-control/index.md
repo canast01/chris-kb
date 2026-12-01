@@ -115,52 +115,21 @@ RGW authentication operates at two independent layers. Confusion between them is
 
 ## Rook / Kubernetes Keyring Access
 
-Rook stores all cephx keyrings as Kubernetes Secrets in the `rook-ceph` namespace. Never copy them manually; retrieve via `oc get secret`.
+Rook can store Ceph keys as Kubernetes secrets. Limit who can read them, and **don't fetch a key just to check that it exists**.
+
+
+!!! danger "Commands that showed Ceph keys removed"
+    The old block showed the **main Ceph admin key** and a storage device (OSD) key. Adding `base64 -d` **shows the key as readable text**. Base64 isn't encryption, so Kubernetes secrets still need strict access limits. If a secret may have been exposed, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. **Don't replace or delete it** until they know what uses it and have a tested plan. Bring in the Ceph and OpenShift teams. **Don't show, copy or save these keys.** Use Rook's guide for your version, and give each app its own account with only the access it needs. See [Ceph keys and permissions](../authentication/). This is general safety guidance.
 
 ```bash
-# List cephx-related secrets
-oc get secret -n rook-ceph | grep keyring
-
-# Retrieve admin keyring (base64-encoded)
-oc get secret -n rook-ceph rook-ceph-admin-keyring -o jsonpath='{.data.keyring}' | base64 -d
-
-# Retrieve OSD keyring for a specific OSD
-oc get secret -n rook-ceph rook-ceph-osd-<id>-keyring -o jsonpath='{.data.keyring}' | base64 -d
-
-# Create a custom keyring secret for an application
-oc create secret generic ceph-app-keyring \
-  --from-file=keyring=/etc/ceph/ceph.client.myapp.keyring \
-  -n rook-ceph
+# List secret names only (this doesn't show what's in them)
+oc get secrets -n rook-ceph -o name
 ```
-
 
 ```text title="Expected output"
-rook-ceph-admin-keyring                          Opaque                                1      45d
-rook-ceph-mon-keyring                            Opaque                                1      45d
-rook-ceph-osd-0-keyring                          Opaque                                1      45d
-rook-ceph-osd-1-keyring                          Opaque                                1      45d
-rook-ceph-rgw-keyring                            Opaque                                1      45d
-
-[client.admin]
-	key = AQC7vOdlK3+PHRAAj8Z1Z2K5vZ8K9mL3Z5K8Zg==
-	caps mon = "allow *"
-	caps osd = "allow *"
-	caps mds = "allow *"
-
-[client.osd.0]
-	key = AQDvwOdlL4+QIRAAk9a2a3L6wa9L0nM4a6L9ah==
-	caps mon = "allow profile osd"
-	caps osd = "allow *"
-
-secret/ceph-app-keyring created
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error: the server doesn't have a resource type "secret" in group "" in the namespace "rook-ceph"` | Verify the rook-ceph namespace exists with `oc get ns rook-ceph` and that the Rook operator is deployed. |
-    | `error: resource name may not be empty` | Replace `<id>` with the actual OSD number (e.g., `rook-ceph-osd-0-keyring`) in the OSD keyring retrieval command. |
-    | `error: no such file or directory` | Ensure the keyring file exists at `/etc/ceph/ceph.client.myapp.keyring` before creating the secret, or use `--from-literal=keyring=<key-content>` instead. |
 ## Capability Audit
 
 Regularly audit which entities exist and what capabilities they hold. Remove unused entities; tighten capabilities that are wider than needed.

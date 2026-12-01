@@ -56,40 +56,10 @@ step_6_check_abx_action_failures -> resolution
 
 ## Step 1 — Get an API token
 
-```bash
-# Authenticate to vRA via vIDM (standard method)
-TOKEN=$(curl -sk -X POST "https://<vra-fqdn>/csp/gateway/am/api/login" \
-  -H "Content-Type: application/json" \
-  -d '{"username":"<admin-user>","password":"<password>","domain":"vsphere.local"}' \
-  | python3 -c "import json,sys; print(json.load(sys.stdin)['cspAuthToken'])")
 
-echo $TOKEN
-# Expected: long JWT string; empty = auth failed
+!!! danger "Sign-in commands that printed a token removed"
+    The old block **printed the full token**, so it could be saved in terminal history, logs or recordings. It also put a **password in the command** and skipped the certificate check, so a fake server could have captured it. If a real password was used, tell the security team. Whoever has a token may be able to use the account **without its password**, until the token expires or is cancelled. If a secret may have been exposed, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. **Don't replace or delete it** until they know what uses it and have a tested plan. Don't print a token, or part of one, to check sign-in. **Getting a token doesn't prove that it works.** Use the product's guide, a secure way to enter passwords, and a trusted certificate. Check the result **without printing any sign-in data**. Later commands on this page may still use a token. **Stop if you don't have one you got securely.** This is general safety guidance.
 
-# Verify the token works
-curl -sk -H "Authorization: Bearer $TOKEN" \
-  "https://<vra-fqdn>/iaas/api/about" | python3 -m json.tool
-# Expected: version info JSON with buildNumber and controllerVersion
-```
-
-
-```text title="Expected output"
-eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbkB2c3BoZXJlLmxvY2FsIiwiaWF0IjoxNjk4NzY1NDMyLCJleHAiOjE2OTg3NjkwMzIsImlzcyI6Imh0dHBzOi8vdnJhLWZxZG4uY29ycC5sb2NhbC9jc3AvZ2F0ZXdheSIsImF1ZCI6WyJjc3AiXX0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c
-{
-  "buildNumber": "8.10.1.0-20231031",
-  "controllerVersion": "8.10.1",
-  "productName": "VMware Aria Automation",
-  "releaseVersion": "8.10.1",
-  "timestamp": "2023-10-31T14:23:45.123Z"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification (already present in example; if error persists, verify vRA appliance certificate is valid). |
-    | `jq: error (at <stdin>:0): Cannot index object with string "cspAuthToken"` | Verify credentials are correct and domain is set to `vsphere.local`; check vIDM is reachable and user account is not locked. |
-    | `curl: (7) Failed to connect to <vra-fqdn> port 443: Connection refused` | Confirm vRA FQDN is correct and vRA appliance is running; check network connectivity and firewall rules allow port 443. |
 ---
 
 ## Step 2 — Check failed deployments

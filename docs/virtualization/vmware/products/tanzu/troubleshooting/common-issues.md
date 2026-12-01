@@ -142,11 +142,13 @@ verify_resolution -> resolution
    Fix: add Harbor CA cert to cluster trust (cluster config: `TKG_CUSTOM_IMAGE_REPOSITORY_CA_CERTIFICATE`)
 
 2. **Wrong imagePullSecret or credentials expired**:
+   **Don't show the saved login or put a password in a command.** The old commands could do both. If either was used, contact the security team straight away. Check that the secret exists without showing what's in it:
+
    ```bash
-   kubectl get secret harbor-pull-secret -n production -o yaml | base64 -d
-   # Verify credentials are current
-   docker login harbor.example.local -u <user> -p <password>  # Test credentials
+   kubectl get secret harbor-pull-secret -n production -o name
    ```
+
+   This doesn't prove that the login works. Have the registry and security teams test it safely. **Don't replace it** until they know what uses it.
 
 ---
 

@@ -325,7 +325,7 @@ kubectl get pods -n harbor
 # All pods should be Running
 
 # Test image push/pull
-docker login harbor.example.local -u admin -p <password>
+docker login harbor.example.local -u admin   # enter the password when asked
 docker pull busybox && docker tag busybox harbor.example.local/library/busybox:test
 docker push harbor.example.local/library/busybox:test
 docker pull harbor.example.local/library/busybox:test

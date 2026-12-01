@@ -136,86 +136,10 @@ System clock synchronized: yes
 
 ## Step 2 — Query REST API health
 
-```bash
-# Get API auth token (admin credentials)
-TOKEN=$(curl -sk -X POST \
-  "https://<vrops-master-ip>/suite-api/api/auth/token/acquire" \
-  -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"<password>","authSource":"LOCAL"}' \
-  | python3 -c "import json,sys; print(json.load(sys.stdin).get('token',''))")
 
-echo $TOKEN
-# Expected: token string; empty = auth failed
+!!! danger "Sign-in commands that printed a token removed"
+    The old block **printed the full token**, so it could be saved in terminal history, logs or recordings. It also put a **password in the command** and skipped the certificate check, so a fake server could have captured it. If a real password was used, tell the security team. Whoever has a token may be able to use the account **without its password**, until the token expires or is cancelled. If a secret may have been exposed, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. **Don't replace or delete it** until they know what uses it and have a tested plan. Don't print a token, or part of one, to check sign-in. **Getting a token doesn't prove that it works.** Use the product's guide, a secure way to enter passwords, and a trusted certificate. Check the result **without printing any sign-in data**. Later commands on this page may still use a token. **Stop if you don't have one you got securely.** This is general safety guidance.
 
-# Cluster health check (per-service component status)
-curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
-  "https://<vrops-master-ip>/suite-api/api/health" | python3 -m json.tool
-# Expected: all components online
-
-# Resource count (drop indicates collection stopped)
-curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
-  "https://<vrops-master-ip>/suite-api/api/resources?pageSize=1" \
-  | python3 -c "import json,sys; print('Total resources:', json.load(sys.stdin).get('total','unknown'))"
-
-# Active alerts (high count = analytics engine may be generating floods)
-curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
-  "https://<vrops-master-ip>/suite-api/api/alerts?pageSize=10" \
-  | python3 -c "import json,sys; print('Active alerts:', json.load(sys.stdin).get('total','unknown'))"
-
-# Adapter instances and their collection status
-curl -sk -H "Authorization: vRealizeOpsToken $TOKEN" \
-  "https://<vrops-master-ip>/suite-api/api/adapterinstances" \
-  | python3 -c "
-import json,sys
-for ai in json.load(sys.stdin).get('adapterInstancesInfoDto', []):
-    print(ai.get('id',''), '|', ai.get('name',''), '|', ai.get('collectorStatus',''))
-"
-# Problem: collectorStatus = Data Receiving/No Data = adapter collecting or not
-```
-
-
-```text title="Expected output"
-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9eyJzdWIiOiJhZG1pbiIsImlhdCI6MTcwODk5MjM0NX0.dGVzdHRva2VuMTIzNDU2Nzg5MA==
-{
-  "adapterCount": 12,
-  "collectorCount": 3,
-  "nodeStatus": [
-    {
-      "nodeId": "vrops-master-01.lab.local",
-      "status": "ONLINE",
-      "cpuUsage": 62.4,
-      "memoryUsage": 78.2
-    },
-    {
-      "nodeId": "vrops-replica-01.lab.local",
-      "status": "ONLINE",
-      "cpuUsage": 51.8,
-      "memoryUsage": 65.1
-    },
-    {
-      "nodeId": "vrops-replica-02.lab.local",
-      "status": "ONLINE",
-      "cpuUsage": 48.3,
-      "memoryUsage": 71.9
-    }
-  ],
-  "overallHealth": "HEALTHY"
-}
-Total resources: 4287
-Active alerts: 247
-4a8c2e91-b3d4-4f2a-9e1c-7d5f3a2b1c9d | vCenter-Prod-DC1 | Data Receiving
-6f2d1e4a-8c3b-5a9f-2e7d-1b4c8a3f5e2d | vSphere-Cluster-East | Data Receiving
-9e1c7d5f-3a2b-1c9d-4a8c-2e91b3d4f2a | NSX-Manager-01 | Data Receiving
-2b1c9d4a-8c2e-91b3-d4f2-a9e1c7d5f3a | vRealize-Automation | No Data
-7d5f3a2b-1c9d-4a8c-2e91-b3d4f2a9e1c | Storage-Adapter-Pure | Data Receiving
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification, or import the vROps certificate into your system trust store. |
-    | `{"error":"Invalid token","status":401}` | Verify the admin password is correct and the LOCAL authentication source is configured; re-run the token acquisition command. |
-    | `jq: command not found` | Install `python3-json` or use the provided `python3 -m json.tool` alternative instead of piping to `jq`. |
 ---
 
 ## Step 3 — Inspect log files

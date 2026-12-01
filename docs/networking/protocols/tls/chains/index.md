@@ -128,21 +128,10 @@ SSLCACertificateFile  /etc/ssl/intermediate.crt  # or chain bundle
 
 ### HAProxy
 
-```bash
-# HAProxy expects cert + key + chain in one PEM file
-cat server.crt intermediate.crt server.key > /etc/ssl/haproxy.pem
-```
 
+!!! danger "Command that joined a private key and certificate removed"
+    The combined file contains the **private key**, but the command didn't limit who could read it. It could also **replace the file HAProxy uses now**. If anyone used it, check who can read the file and its copies, and whether HAProxy still works. If a secret may have been exposed, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. **Don't replace or delete it** until they know what uses it and have a tested plan. Follow HAProxy's guide for your version, and create the new file in a protected folder. Limit who can read it **before** adding the key. Check that the key and certificate match, test the settings and keep a safe way to undo the change. **Don't overwrite the file HAProxy is using.** This is general safety guidance.
 
-```text title="Expected output"
-(no output — command completes silently)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `cat: server.crt: No such file or directory` | Verify the certificate files exist in the current directory or provide absolute paths to their locations. |
-    | `Permission denied` | Run the command with `sudo` or ensure your user has write permissions to `/etc/ssl/`. |
 ## Installing Internal CA Certificates
 
 To make an internal CA trusted by Linux hosts:

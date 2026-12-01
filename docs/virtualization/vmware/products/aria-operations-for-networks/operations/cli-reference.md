@@ -356,49 +356,10 @@ listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
 
 ## REST API — Authentication
 
-```bash
-AON="https://aon.corp.local"
 
-# Authenticate and store token
-TOKEN=$(curl -sk -X POST "${AON}/api/ni/auth/token" \
-  -H "Content-Type: application/json" \
-  -d '{"username":"admin@local","password":"<password>"}' \
-  | python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
+!!! danger "Sign-in commands that printed a token removed"
+    The old block **printed the start of a token, and could print a **full long-lived token****, so it could be saved in terminal history, logs or recordings. It also put a **password in the command** and skipped the certificate check, so a fake server could have captured it. If a real password was used, tell the security team. Whoever has a token may be able to use the account **without its password**, until the token expires or is cancelled. If a secret may have been exposed, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. **Don't replace or delete it** until they know what uses it and have a tested plan. Don't print a token, or part of one, to check sign-in. **Getting a token doesn't prove that it works.** Use the product's guide, a secure way to enter passwords, and a trusted certificate. Check the result **without printing any sign-in data**. Later commands on this page may still use a token. **Stop if you don't have one you got securely.** This is general safety guidance.
 
-echo "Token acquired: ${TOKEN:0:20}..."
-
-# Export for use in subsequent commands
-export AON_TOKEN="$TOKEN"
-export AON_URL="$AON"
-
-# Create a long-lived service account token
-curl -sk -X POST "${AON}/api/ni/auth/token" \
-  -H "Content-Type: application/json" \
-  -d '{"username":"svc-monitoring@local","password":"<password>"}' \
-  | python3 -m json.tool
-
-# Revoke a token
-curl -sk -X DELETE "${AON}/api/ni/auth/token" \
-  -H "Authorization: NetworkInsight ${AON_TOKEN}"
-```
-
-
-```text title="Expected output"
-Token acquired: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-{
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdmMtbW9uaXRvcmluZ0Bsb2NhbCIsImlhdCI6MTcwNDY3MjAwMCwiZXhwIjoxNzA0NzU4NDAwfQ.a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0",
-  "username": "svc-monitoring@local",
-  "expiresAt": "2024-01-08T16:00:00Z",
-  "tokenType": "Bearer"
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl to skip certificate verification, or install the AON CA certificate in your system trust store. |
-    | `json.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify the AON API endpoint is reachable and responding with valid JSON; check credentials and network connectivity to `aon.corp.local`. |
-    | `curl: (7) Failed to connect to aon.corp.local port 443: Connection refused` | Confirm the AON appliance is running and the hostname resolves correctly with `nslookup aon.corp.local` or `ping aon.corp.local`. |
 ---
 
 ## REST API — Data Sources

@@ -21,7 +21,11 @@ TOKEN=$(curl -s -X POST "${TOKEN_URL}" \
   -d "client_secret=${CLIENT_SECRET}" \
   | python3 -c "import sys,json; print(json.load(sys.stdin)['access_token'])")
 
-echo "Token: ${TOKEN:0:40}..."   # Print first 40 chars to confirm success
+if [[ -n "$TOKEN" && "$TOKEN" != "null" && "$TOKEN" != "None" ]]; then
+  echo "A token was returned. This doesn't prove that it works."
+else
+  echo "UNKNOWN: no token was returned. Stop here."
+fi
 
 # --- Reusable header for all subsequent calls ---
 AUTH="Authorization: Bearer ${TOKEN}"
@@ -30,7 +34,7 @@ BASE="https://cloudiq.apis.dell.com/rest/v1"
 
 
 ```text title="Expected output"
-Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9eyJzdWIiOi...
+A token was returned. This doesn't prove that it works.
 ```
 
 !!! warning "Common errors"

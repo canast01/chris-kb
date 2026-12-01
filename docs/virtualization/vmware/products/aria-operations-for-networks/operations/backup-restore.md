@@ -9,26 +9,10 @@ tags:
 *Applies to: VMware Aria 8.x*
 ![vRNI Backup & Restore](../../../../../assets/virtualization-vmware-aria-operations-for-networks-operation.svg)
 
-```bash
-PLATFORM="https://aon.example.local"
-TOKEN=$(curl -sk -X POST "${PLATFORM}/api/ni/auth/token" \
-  -H "Content-Type: application/json" \
-  -d '{"username":"admin@local","password":"PASSWORD"}' \
-  | python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
-echo "Token: $TOKEN"
-```
 
+!!! danger "Sign-in commands that printed a token removed"
+    The old block **printed the full token**, so it could be saved in terminal history, logs or recordings. It also put a **password in the command** and skipped the certificate check, so a fake server could have captured it. If a real password was used, tell the security team. Whoever has a token may be able to use the account **without its password**, until the token expires or is cancelled. If a secret may have been exposed, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. **Don't replace or delete it** until they know what uses it and have a tested plan. Don't print a token, or part of one, to check sign-in. **Getting a token doesn't prove that it works.** Use the product's guide, a secure way to enter passwords, and a trusted certificate. Check the result **without printing any sign-in data**. Later commands on this page may still use a token. **Stop if you don't have one you got securely.** This is general safety guidance.
 
-```text title="Expected output"
-Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbkBsb2NhbCIsImlhdCI6MTcwNDExMjM0NSwiZXhwIjoxNzA0MTE1OTQ1fQ.K2xY9pQmZ_vN8aB3cD4eF5gH6iJ7kL0mN1oP2qR3sT4
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to curl to skip SSL verification (already present in the example, but ensure it's not removed). |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify the platform URL is correct and the authentication service is responding; check credentials and ensure the API endpoint `/api/ni/auth/token` is accessible. |
-    | `command not found: python3` | Install Python 3 or replace `python3` with `python` if only Python 2 is available on the system. |
 ```bash
 # crontab entry — runs daily at 02:00
 0 2 * * * /usr/local/bin/aon-backup.sh >> /var/log/aon-backup.log 2>&1

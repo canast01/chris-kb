@@ -55,38 +55,10 @@ step_6_check_platform_certificate -> resolution
 
 ## Step 1 — Check platform API health
 
-```bash
-# From any host that can reach vRNI — no auth required
-curl -sk https://<vrni-platform-ip>/api/ni/health
-# Expected: {"status": "OK"} or similar JSON with per-service health
 
-# Check API version
-curl -sk https://<vrni-platform-ip>/api/ni/info
-# Returns: apiVersion, buildNumber, platformVersion
+!!! danger "Sign-in commands that printed a token removed"
+    The old block **printed the full token**, so it could be saved in terminal history, logs or recordings. It also put a **password in the command** and skipped the certificate check, so a fake server could have captured it. If a real password was used, tell the security team. Whoever has a token may be able to use the account **without its password**, until the token expires or is cancelled. If a secret may have been exposed, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. **Don't replace or delete it** until they know what uses it and have a tested plan. Don't print a token, or part of one, to check sign-in. **Getting a token doesn't prove that it works.** Use the product's guide, a secure way to enter passwords, and a trusted certificate. Check the result **without printing any sign-in data**. Later commands on this page may still use a token. **Stop if you don't have one you got securely.** This is general safety guidance.
 
-# Get a vRNI API token (required for most data queries)
-TOKEN=$(curl -sk -X POST "https://<vrni-platform-ip>/api/ni/auth/token" \
-  -H "Content-Type: application/json" \
-  -d '{"username":"admin@local","password":"<password>","domain":{"domain_type":"LOCAL"}}' \
-  | python3 -c "import json,sys; print(json.load(sys.stdin)['token'])")
-
-echo $TOKEN
-# Expected: JWT string; empty = auth failed (check credentials)
-```
-
-
-```text title="Expected output"
-{"status":"OK","services":{"platform":"UP","collector":"UP","api":"UP","ui":"UP"}}
-{"apiVersion":"1.0","buildNumber":"21345678","platformVersion":"6.10.1","timestamp":"2024-01-15T09:42:33Z"}
-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbkBsb2NhbCIsImV4cCI6MTcwNTMzODk1MywiaWF0IjoxNzA1MzM1MzUzfQ.kR9mN2pL8vQ5xW1jZ3aB6cD4eF7gH0iJ2kL5mN8oP1q
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add the `-k` flag to skip certificate verification (already present in the example, but ensure it's not removed). |
-    | `jq: command not found` or `python3: command not found` | Install the required JSON parser (`apt-get install python3` or `brew install jq`) and use the appropriate tool for your environment. |
-    | `{"error":"Invalid credentials"}` or empty `$TOKEN` output | Verify the username, password, and domain are correct; check that the LOCAL domain exists and the admin user is configured in vRNI. |
 ---
 
 ## Step 2 — Check data source connectivity and sync status

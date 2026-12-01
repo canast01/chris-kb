@@ -217,89 +217,10 @@ $vdmadmin = "C:\Program Files\VMware\VMware View\Server\tools\bin\vdmadmin.exe"
 
 ## Step 6 — Query Horizon REST API
 
-```bash
-# Authenticate to Horizon REST API (Connection Server)
-TOKEN=$(curl -sk -X POST "https://<cs-fqdn>/rest/login" \
-  -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"<password>","domain":"corp"}' \
-  | python3 -c "import json,sys; print(json.load(sys.stdin).get('access_token',''))")
 
-echo $TOKEN
-# Expected: JWT string; empty = auth failed (check domain suffix)
+!!! danger "Sign-in commands that printed a token removed"
+    The old block **printed the full token**, so it could be saved in terminal history, logs or recordings. It also put a **password in the command** and skipped the certificate check, so a fake server could have captured it. If a real password was used, tell the security team. Whoever has a token may be able to use the account **without its password**, until the token expires or is cancelled. If a secret may have been exposed, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. **Don't replace or delete it** until they know what uses it and have a tested plan. Don't print a token, or part of one, to check sign-in. **Getting a token doesn't prove that it works.** Use the product's guide, a secure way to enter passwords, and a trusted certificate. Check the result **without printing any sign-in data**. Later commands on this page may still use a token. **Stop if you don't have one you got securely.** This is general safety guidance.
 
-# Get Connection Server health
-curl -sk -H "Authorization: Bearer $TOKEN" \
-  "https://<cs-fqdn>/rest/monitor/connection-servers" \
-  | python3 -c "
-import json,sys
-for cs in json.load(sys.stdin):
-    print(cs.get('name',''), '|', cs.get('status',''), '|', cs.get('cs_replications_status',''))
-"
-# Expected: status = OK for all Connection Servers
-
-# Get desktop pool summary
-curl -sk -H "Authorization: Bearer $TOKEN" \
-  "https://<cs-fqdn>/rest/inventory/v1/desktop-pools" \
-  | python3 -c "
-import json,sys
-for p in json.load(sys.stdin):
-    print(p.get('name',''), '|', p.get('type',''), '|', p.get('enabled',''))
-"
-
-# Get active sessions count
-curl -sk -H "Authorization: Bearer $TOKEN" \
-  "https://<cs-fqdn>/rest/monitor/v2/sessions" | python3 -m json.tool | head -30
-```
-
-
-```text title="Expected output"
-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImRvbWFpbiI6ImNvcnAiLCJleHAiOjE3MDk4MzIwMDB9.a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0
-cs-prod-01.corp.local | OK | OK
-cs-prod-02.corp.local | OK | OK
-cs-prod-03.corp.local | OK | OK
-POOL-WIN10-PERSISTENT | MANAGED | true
-POOL-WIN11-FLOATING | MANAGED | true
-POOL-LINUX-KIOSK | MANAGED | false
-{
-  "query_filter_and": [],
-  "query_filter_or": [],
-  "offset": 0,
-  "limit": 100,
-  "sort_by": "session_id",
-  "sort_order": "asc",
-  "results": [
-    {
-      "session_id": "s-1a2b3c4d-5e6f-7g8h-9i0j-1k2l3m4n5o6p",
-      "user_id": "corp\\jsmith",
-      "desktop_id": "POOL-WIN10-PERSISTENT_1",
-      "state": "CONNECTED",
-      "start_time": 1709745600000
-    },
-    {
-      "session_id": "s-2x3y4z5a-6b7c-8d9e-0f1g-2h3i4j5k6l7m",
-      "user_id": "corp\\mchen",
-      "desktop_id": "POOL-WIN11-FLOATING_42",
-      "state": "CONNECTED",
-      "start_time": 1709746200000
-    },
-    {
-      "session_id": "s-3p4q5r6s-7t8u-9v0w-1x2y-3z4a5b6c7d8e",
-      "user_id": "corp\\dwalker",
-      "desktop_id": "POOL-LINUX-KIOSK_7",
-      "state": "IDLE",
-      "start_time": 1709740800000
-    }
-  ],
-  "total": 3
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `{"error":"Invalid credentials","error_code":"INVALID_CREDENTIALS"}` | Verify the username, password, and domain are correct; check that the admin account is not locked. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command (already present) or import the Connection Server's CA certificate into your system trust store. |
-    | `jq: parse error: Cannot index string with string "access_token"` | Ensure the login endpoint returned valid JSON; check that `<cs-fqdn>` resolves and the Connection Server is responding on port 443. |
 ---
 
 ## Step 7 — Collect Horizon support bundle

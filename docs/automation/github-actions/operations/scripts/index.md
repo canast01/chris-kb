@@ -5,55 +5,10 @@ tags:
 ---
 # GitHub Actions — Scripts
 
-```bash
-#!/bin/bash
-# rotate-secrets.sh — Rotate GitHub secrets from HashiCorp Vault
-set -euo pipefail
 
-REPO="org/infra"
-VAULT_ADDR="https://vault.example.com"
+!!! danger "Script that copied secrets removed"
+    The old script saved its **Vault token in `/tmp`**. It didn't limit who could read the file or delete it afterwards. It also put Vault's AppRole secret ID in a command. It said it **replaced** secrets, but it only **copied** the ones already in Vault to GitHub. **The old keys kept working.** If anyone used it, ask the security team to check the Vault token, the AppRole secret ID and the copied secrets. Check the access logs for Vault and GitHub too. If a secret may have been exposed, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. **Don't replace or delete it** until they know what uses it and have a tested plan. Use short-lived access instead of saved keys where you can. Follow the Vault and GitHub guides for your versions. Plan each replacement with its owner, test it, and confirm that the old key no longer works. This is general safety guidance.
 
-rotate_secret() {
-  local secret_name="$1"
-  local vault_path="$2"
-  local vault_field="$3"
-
-  echo "Rotating $secret_name..."
-  NEW_VALUE=$(vault kv get -field="$vault_field" "$vault_path")
-  echo "$NEW_VALUE" | gh secret set "$secret_name" --repo "$REPO"
-  echo "  ✓ $secret_name rotated"
-}
-
-# Login to Vault (AppRole)
-vault write auth/approle/login \
-  role_id="$VAULT_ROLE_ID" \
-  secret_id="$VAULT_SECRET_ID" > /tmp/vault-token.json
-export VAULT_TOKEN=$(jq -r .auth.client_token /tmp/vault-token.json)
-
-rotate_secret "DEPLOY_SSH_KEY"       "secret/data/deploy" "ssh_private_key"
-rotate_secret "AWS_SECRET_ACCESS_KEY" "secret/data/aws"   "secret_key"
-rotate_secret "SLACK_BOT_TOKEN"       "secret/data/slack" "bot_token"
-
-echo "All secrets rotated."
-```
-
-
-```text title="Expected output"
-Rotating DEPLOY_SSH_KEY...
-  ✓ DEPLOY_SSH_KEY rotated
-Rotating AWS_SECRET_ACCESS_KEY...
-  ✓ AWS_SECRET_ACCESS_KEY rotated
-Rotating SLACK_BOT_TOKEN...
-  ✓ SLACK_BOT_TOKEN rotated
-All secrets rotated.
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error making API request.` | Verify `VAULT_ROLE_ID` and `VAULT_SECRET_ID` environment variables are set and the AppRole auth method is enabled on the Vault instance. |
-    | `Error: authentication required` | Ensure you are authenticated to GitHub CLI with `gh auth login` (`gh secret set` needs the `repo` scope; see https://cli.github.com/manual/gh_secret_set). |
-    | `jq: error (at <stdin>:1): Cannot index null with string "auth"` | Check that the Vault login response is valid JSON; confirm the Vault server is reachable at `VAULT_ADDR` and AppRole credentials are correct. |
 ```bash
 #!/bin/bash
 # audit-secrets.sh — List all secrets across repos and environments

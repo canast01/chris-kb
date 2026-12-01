@@ -585,7 +585,7 @@ persistentvolumeclaim "pvc-test" deleted
 
 ```bash
 # Docker login with robot account credentials
-docker login harbor.example.local -u 'robot$ci-pipeline' -p <robot-token>
+docker login harbor.example.local -u 'robot$ci-pipeline'   # enter the token when asked
 
 # Tag and push a test image
 docker pull alpine:latest

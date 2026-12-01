@@ -425,64 +425,10 @@ Configure session idle timeout in **Unisphere → Settings → Security → Sess
 
 For programmatic access to the Unisphere REST API, use session tokens rather than passing credentials in every request:
 
-```bash
-# Obtain a session token (POST to /session endpoint)
-TOKEN=$(curl -sk -X POST \
-  -H "Content-Type: application/json" \
-  -u "admin:password" \
-  https://<unisphere-host>:8443/univmax/restapi/system/Version \
-  -c /tmp/pmx_session_cookies.txt \
-  -o /dev/null -w "%{http_code}")
 
-echo "HTTP Status: $TOKEN"
+!!! danger "Sign-in commands that exposed passwords and session data removed"
+    The old block put a **password in the command and script**, and skipped certificate checks. It also saved **session cookies in `/tmp`** without limiting who could read them. `TOKEN` was only a status code, so a result of 200 **didn't prove that the commands got a token**. If anyone used it, check for exposed passwords, cookies and copies. If a secret may have been exposed, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. **Don't replace or delete it** until they know what uses it and have a tested plan. Use Dell's guide for your Unisphere version, a trusted certificate and a secure way to enter passwords. Use an account with only the access it needs, and keep session files private. This is general safety guidance.
 
-# Use session cookie for subsequent requests
-curl -sk -b /tmp/pmx_session_cookies.txt \
-  https://<unisphere-host>:8443/univmax/restapi/100/system/symmetrix \
-  | python3 -m json.tool
-
-# PyU4V (Python library) — handles token management automatically
-pip install PyU4V
-
-python3 <<'EOF'
-import PyU4V
-conn = PyU4V.PyU4V(username="admin", password="password",
-                   server_ip="unisphere-host", port=8443, verify=False,
-                   array_id="000123456789")
-arrays = conn.common.get_array_list()
-print(arrays)
-conn.close_session()
-EOF
-```
-
-
-```text title="Expected output"
-HTTP Status: 200
-{
-  "symmetrixId": [
-    "000123456789",
-    "000987654321",
-    "000456789012"
-  ],
-  "symmetrixCapabilities": [
-    "REPLICATION",
-    "SNAPSHOTS",
-    "THIN_PROVISIONING"
-  ]
-}
-Collecting PyU4V
-  Downloading PyU4V-9.2.1.0-py3-none-any.whl (156 kB)
-Installing collected packages: PyU4V
-Successfully installed PyU4V-9.2.1.0
-['000123456789', '000987654321', '000456789012']
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification (already present in example, but verify it's not being overridden by environment variables). |
-    | `curl: (7) Failed to connect to <unisphere-host>:8443: Name or service not known` | Verify the Unisphere hostname is resolvable and reachable; check DNS or use the IP address directly instead of hostname. |
-    | `ModuleNotFoundError: No module named 'PyU4V'` | Install PyU4V in the correct Python environment using `pip3 install PyU4V` or ensure the virtual environment is activated before running the script. |
 ## Certificate Management
 
 **Don't use the old certificate example.** It saved an unencrypted private key in `/tmp`.

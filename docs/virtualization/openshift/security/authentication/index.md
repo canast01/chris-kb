@@ -112,6 +112,9 @@ oc create secret generic htpass-secret --from-file=htpasswd=users.htpasswd --dry
 Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/configuring-identity-providers
 ```
 
+!!! danger "Protect the password file"
+    **`users.htpasswd` contains password hashes, so keep it private.** Test sign-in, and make sure another administrator can sign in. Then store it in an approved, protected place or delete it safely. This is general safety guidance.
+
 !!! warning "Removing someone takes three steps"
     After you replace the secret, also delete their `User` and `Identity` objects.
     **Otherwise, they can keep using a token until it expires.**

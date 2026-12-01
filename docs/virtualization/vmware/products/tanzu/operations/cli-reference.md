@@ -333,7 +333,7 @@ Synced 2 directories successfully
 
 ```bash
 # Push an image to Harbor
-docker login harbor.example.local -u admin -p <password>
+docker login harbor.example.local -u admin   # enter the password when asked
 docker tag myapp:v1.0 harbor.example.local/myproject/myapp:v1.0
 docker push harbor.example.local/myproject/myapp:v1.0
 

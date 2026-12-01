@@ -131,7 +131,7 @@ spec:
 
 ```bash
 # Harbor local admin
-docker login harbor.example.local -u admin -p <password>
+docker login harbor.example.local -u admin   # enter the password when asked
 
 # Harbor with LDAP: configure in Harbor UI
 # Administration → Configuration → Authentication

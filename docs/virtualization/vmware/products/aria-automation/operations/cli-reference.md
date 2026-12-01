@@ -413,37 +413,10 @@ pod "aria-automation-api-7d4f9c2b1" deleted
 
 All REST operations require a bearer token obtained from the identity service.
 
-```bash
-# Authenticate and get a token (store in TOKEN variable)
-TOKEN=$(curl -s -X POST \
-  "https://<aria-auto>/csp/gateway/am/api/login" \
-  -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"<pass>","domain":"System Domain"}' \
-  | jq -r '.cspAuthToken')
 
-echo "Token: ${TOKEN:0:20}..."
+!!! danger "Sign-in commands that printed a token removed"
+    The old block **printed the start of the token**, so it could be saved in terminal history, logs or recordings. It also put a **password in the command**. If a real password was used, tell the security team. Whoever has a token may be able to use the account **without its password**, until the token expires or is cancelled. If a secret may have been exposed, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. **Don't replace or delete it** until they know what uses it and have a tested plan. Don't print a token, or part of one, to check sign-in. **Getting a token doesn't prove that it works.** Use the product's guide, a secure way to enter passwords, and a trusted certificate. Check the result **without printing any sign-in data**. Later commands on this page may still use a token. **Stop if you don't have one you got securely.** This is general safety guidance.
 
-# Helper function — use in scripts
-get_token() {
-  curl -s -X POST \
-    "https://${VRA_HOST}/csp/gateway/am/api/login" \
-    -H "Content-Type: application/json" \
-    -d "{\"username\":\"${VRA_USER}\",\"password\":\"${VRA_PASS}\",\"domain\":\"System Domain\"}" \
-    | jq -r '.cspAuthToken'
-}
-```
-
-
-```text title="Expected output"
-Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (7) Failed to connect to <aria-auto> port 443: Connection refused` | Verify the Aria Automation hostname/IP in the URL and ensure the appliance is running and network accessible. |
-    | `jq: error (at <stdin>:1): Cannot index null with string "cspAuthToken"` | Check that credentials are correct and the CSP gateway is responding; verify the JSON response contains `cspAuthToken` field using `curl -s ... | jq '.'` to inspect the full response. |
-    | `bash: jq: command not found` | Install jq on the system with `apt-get install jq` (Debian/Ubuntu) or `yum install jq` (RHEL/CentOS). |
 ---
 
 ## REST API — Deployments
