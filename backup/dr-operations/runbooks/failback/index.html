@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="DR failback procedure: confirm production site healthy, reverse-resync storage replication, redirect hosts back to production, restore daily and weekly...">
+        <meta name="description" content="What to check before moving back from the DR site, when to stop, and which steps to follow.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DR Failback Procedure", "url": "https://chrisanastasiadis.com/backup/dr-operations/runbooks/failback/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "DR failback procedure: confirm production site healthy, reverse-resync storage replication, redirect hosts back to production, restore daily and weekly...", "dateModified": "2026-07-13", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DR Failback Procedure", "url": "https://chrisanastasiadis.com/backup/dr-operations/runbooks/failback/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What to check before moving back from the DR site, when to stop, and which steps to follow.", "dateModified": "2026-12-01", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="DR Failback Procedure - Chris KB" />
-<meta property="og:description" content="DR failback procedure: confirm production site healthy, reverse-resync storage replication, redirect hosts back to production, restore daily and weekly..." />
+<meta property="og:description" content="What to check before moving back from the DR site, when to stop, and which steps to follow." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/dr-operations/runbooks/failback/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/dr-operations/runbooks/failback/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="DR Failback Procedure - Chris KB" />
-<meta property="twitter:description" content="DR failback procedure: confirm production site healthy, reverse-resync storage replication, redirect hosts back to production, restore daily and weekly..." />
+<meta property="twitter:description" content="What to check before moving back from the DR site, when to stop, and which steps to follow." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/dr-operations/runbooks/failback/index.png" />
 </head>
   
@@ -7593,12 +7593,21 @@
 
 <h1 id="dr-failback-procedure">DR Failback Procedure<a class="headerlink" href="#dr-failback-procedure" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-DR failback procedure: confirm production site healthy, reverse-resync storage replication, redirect hosts back to production, restore daily and weekly backup schedules on production, and validate that retention-compliant backups exist before decommissioning DR workloads.
+What to check before moving back from the DR site, when to stop, and which steps to follow.
 
 *Applies to: all products with DR replication*
 </div>
 
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Confirm primary storage arrays healthy</span>
+<h2 id="before-a-failback">Before a Failback<a class="headerlink" href="#before-a-failback" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">The old steps were removed: they could lose data</p>
+<p>They broke replication <strong>before</strong> stopping the DR VM, so its latest changes weren't copied back. They later resynced onto the DR copy without comparing the data, which could erase the only copy of those changes. <strong>Don't use saved or printed copies.</strong> This is a general safety rule, not a vendor procedure.</p>
+</div>
+<p><img alt="Before a Failback diagram: A switch between sites is needed, Follow the approved guide Have the owners check the data, No or not sure, Yes" src="kroki-generated-a3673621-7f0d-3d49-ab5d-5dea709dfc84.svg" /></p>
+<p><em>This is a general safety rule, not a vendor procedure.</em></p>
+<h2 id="check-the-primary-site">Check the Primary Site<a class="headerlink" href="#check-the-primary-site" title="Permanent link">&para;</a></h2>
+<p>These checks <strong>don't prove</strong> that it's safe to move back.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check the primary storage arrays</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># ONTAP</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>system<span class="w"> </span>health<span class="w"> </span>status<span class="w"> </span>show
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>storage<span class="w"> </span>disk<span class="w"> </span>show<span class="w"> </span>-broken
@@ -7661,132 +7670,18 @@ DR failback procedure: confirm production site healthy, reverse-resync storage r
 </tbody>
 </table>
 </div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># ONTAP — confirm lag is zero before breaking</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-destination-path<span class="w"> </span>&lt;primary-svm&gt;:&lt;primary-vol&gt;<span class="w"> </span>-fields<span class="w"> </span>lag-time
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># lag-time should be 00:00:00 or very small</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Break mirror — primary volume becomes writable</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>snapmirror<span class="w"> </span><span class="k">break</span><span class="w"> </span>-destination-path<span class="w"> </span>&lt;primary-svm&gt;:&lt;primary-vol&gt;
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Shut down VM at DR</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Stop-VM</span> <span class="n">-VM</span> <span class="s2">"&lt;vm-name&gt;"</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c"># Power on at primary (VM should already be registered from original config)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">Start-VM</span> <span class="n">-VM</span> <span class="s2">"&lt;vm-name&gt;"</span> <span class="n">-Server</span> <span class="p">&lt;</span><span class="n">primary-vcenter</span><span class="p">&gt;</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Storage visible at primary hosts</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>multipath<span class="w"> </span>-ll
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>lsblk
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>df<span class="w"> </span>-h
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Application services</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>systemctl<span class="w"> </span>start<span class="w"> </span>&lt;service&gt;
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>systemctl<span class="w"> </span>status<span class="w"> </span>&lt;service&gt;
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Application health</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>curl<span class="w"> </span>-vk<span class="w"> </span>https://&lt;primary-app-url&gt;/health
-</code></pre></div></p>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>mpatha (36001405a1b2c3d4e5f6g7h8i9j0k1l2m) dm-0 NETAPP,LUN C-Mode
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>size=500G features='3 queue_if_no_path pg_init_retries 50' hwhandler='1 alua' wp=rw
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>`-+- policy='service-time 0' prio=50 status=active
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  |- 2:0:0:0 sda 8:0  active ready running
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  `- 3:0:0:0 sdb 8:16 active ready running
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINT
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>sda      8:0    0  500G  0 disk
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>├─sda1   8:1    0  512M  0 part /boot
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>└─sda2   8:2    0 99.5G  0 part /
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>sdb      8:16   0  500G  0 disk /mnt/data
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>Filesystem     Size  Used Avail Use% Mounted on
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>/dev/sda2       100G   45G   55G  45% /
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>/dev/sdb       500G  320G  180G  64% /mnt/data
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>tmpfs          7.8G     0  7.8G   0% /dev/shm
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>Created symlink /etc/systemd/system/multi-user.target.wants/app-service.service → /etc/systemd/system/app-service.service.
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>● app-service.service - Application Service
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>     Loaded: loaded (/etc/systemd/system/app-service.service; enabled; vendor preset: disabled)
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>     Active: active (running) since Mon 2024-01-15 14:32:18 UTC; 2s ago
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>   Main PID: 8742 (java)
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>*   Trying 10.42.18.105:443...
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>* Connected to primary-app-01.prod.local (10.42.18.105) port 443 (#0)
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>&gt; GET /health HTTP/1.1
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>&lt; HTTP/1.1 200 OK
-<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a>&lt; Content-Type: application/json
-<a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a>{"status":"UP","timestamp":"2024-01-15T14:32:45Z","version":"8.2.1-build.4521"}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Unit app-service.service not found.</code></td>
-<td>Verify the service file exists at <code>/etc/systemd/system/app-service.service</code> and run <code>systemctl daemon-reload</code> before starting.</td>
-</tr>
-<tr>
-<td><code>curl: (7) Failed to connect to primary-app-01.prod.local port 443: Connection refused</code></td>
-<td>Confirm the application service is listening on port 443 and firewall rules allow inbound HTTPS traffic to the primary host.</td>
-</tr>
-<tr>
-<td><code>Device or resource busy</code></td>
-<td>Ensure no other processes are accessing the multipath devices and that the failback operation has fully completed before attempting to remount storage.</td>
-</tr>
-</tbody>
-</table>
+<h2 id="failback-steps">Failback Steps<a class="headerlink" href="#failback-steps" title="Permanent link">&para;</a></h2>
+<p>Stop <strong>all</strong> access to the DR copy before the final update, and keep it stopped. Wait for the update to <strong>succeed</strong>, then follow the rest of the steps for your tool in order:</p>
+<ul>
+<li><strong>SRM:</strong> <a href="../../../../virtualization/vmware/products/srm/operations/procedures/#planned-migration">planned migration</a>, <a href="../../../../virtualization/vmware/products/srm/operations/procedures/#run-a-disaster-recovery-protected-site-down">disaster recovery</a>, <a href="../../../../virtualization/vmware/products/srm/operations/procedures/#reprotect">reprotect</a>, <a href="../../../../virtualization/vmware/products/srm/operations/procedures/#failback">failback</a> and <a href="../../../../virtualization/vmware/products/srm/operations/procedures/#resolve-a-failed-recovery-plan-step">failed steps</a>. If SRM manages the storage, don't run the replication commands yourself unless support tells you to.</li>
+<li><strong>SnapMirror:</strong> <a href="../../../../storage/products/netapp/snapmirror/operations/procedures/#failover-procedure">failover</a> and <a href="../../../../storage/products/netapp/snapmirror/operations/procedures/#failback">failback</a>. <a href="../../../../storage/products/netapp/snapmirror/operations/procedures/#svm-disaster-recovery">SVM disaster recovery</a> uses a <strong>different order</strong>.</li>
+<li><strong>SRDF:</strong> <a href="../../../../storage/products/dell/srdf-a/operations/procedures/#before-any-srdf-change">read the safety steps first</a>.</li>
+<li><strong>Anything else:</strong> use the vendor's guide for your exact version, or contact the vendor.</li>
+</ul>
+<div class="admonition danger">
+<p class="admonition-title">If something has already gone wrong, stop</p>
+<p>Don't run another break, resync, restore, reprotect or cleanup. Don't cancel a running recovery plan without help from support. Keep the data and snapshots at <strong>both</strong> sites. Record what has switched, then contact the storage team, data owners and vendor. This is a general safety rule, not a vendor procedure.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># PostgreSQL</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>psql<span class="w"> </span>-U<span class="w"> </span>&lt;user&gt;<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT pg_database_size('&lt;db&gt;');"</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># MSSQL (PowerShell)</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>Invoke-Sqlcmd<span class="w"> </span>-Query<span class="w"> </span><span class="s2">"DBCC CHECKDB('&lt;db&gt;') WITH NO_INFOMSGS"</span><span class="w"> </span>-ServerInstance<span class="w"> </span>&lt;primary-sql&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>pg_database_size 
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>------------------
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a> 5368709120
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>(1 row)
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>Checking database integrity for database 'production_db'.
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>DBCC execution completed. If DBCC printed error messages, review and correct the reported problems.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>psql: error: connection to server at "localhost" (127.0.0.1), port 5432 failed</code></td>
-<td>Verify the PostgreSQL service is running and the hostname/port in your connection string is correct.</td>
-</tr>
-<tr>
-<td><code>Login failed for user '&lt;user&gt;'. Reason: Could not find a login matching the name provided.</code></td>
-<td>Ensure the SQL Server account exists and has appropriate permissions on the target instance.</td>
-</tr>
-<tr>
-<td><code>DBCC CHECKDB statement not recognized</code></td>
-<td>Confirm you are running the Invoke-Sqlcmd command on a Windows system with SQL Server PowerShell module installed (Install-Module SqlServer).</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># ONTAP — resync back to original direction</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>snapmirror<span class="w"> </span>resync<span class="w"> </span>-source-path<span class="w"> </span>&lt;primary-svm&gt;:&lt;primary-vol&gt;<span class="w"> </span>-destination-path<span class="w"> </span>&lt;dr-svm&gt;:&lt;dr-vol&gt;
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Confirm</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-destination-path<span class="w"> </span>&lt;dr-svm&gt;:&lt;dr-vol&gt;
-</code></pre></div>
-<p><img alt="DR Failback Procedure diagram: Component A, Component B, Component C" src="kroki-generated-7c3d3c22-3fbf-3d83-9263-85adc0371f1a.svg" /></p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../">DR Runbooks</a></li>
@@ -7817,7 +7712,7 @@ DR failback procedure: confirm production site healthy, reverse-resync storage r
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 04:12:10 UTC"><span class="timeago" datetime="2026-12-01T04:12:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 04:12:10 UTC">2026-12-01</span>
   </span>
 
     
