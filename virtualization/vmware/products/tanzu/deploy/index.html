@@ -9381,70 +9381,31 @@ End-to-end deployment guide for VMware Tanzu Kubernetes Grid on vSphere. Covers 
 <a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a><span class="c1"># → Save</span>
 </code></pre></div>
 <h3 id="create-projects-and-robot-accounts">Create Projects and Robot Accounts<a class="headerlink" href="#create-projects-and-robot-accounts" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="c1"># Create project via Harbor API</span>
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin:&lt;password&gt;<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"project_name":"team-prod","public":false}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a><span class="w">  </span>https://harbor.example.local/api/v2.0/projects
-<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>
-<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a><span class="c1"># Create robot account for CI/CD pipeline</span>
-<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>curl<span class="w"> </span>-u<span class="w"> </span>admin:&lt;password&gt;<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"name":"ci-pipeline","description":"CI push account","permissions":[{"kind":"project","namespace":"team-prod","access":[{"resource":"repository","action":"push"},{"resource":"repository","action":"pull"}]}]}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a><span class="w">  </span>https://harbor.example.local/api/v2.0/robots
-<a id="__codelineno-25-12" name="__codelineno-25-12" href="#__codelineno-25-12"></a>
-<a id="__codelineno-25-13" name="__codelineno-25-13" href="#__codelineno-25-13"></a><span class="c1"># Enable Trivy vulnerability scanning</span>
-<a id="__codelineno-25-14" name="__codelineno-25-14" href="#__codelineno-25-14"></a><span class="c1"># Administration → Interrogation Services → Trivy → Edit → Enable</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>{"project_id":100,"project_name":"team-prod","public":false,"creation_time":"2024-01-15T09:42:33.521Z","update_time":"2024-01-15T09:42:33.521Z"}
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>{"id":23,"name":"ci-pipeline","description":"CI push account","secret":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...","creation_time":"2024-01-15T09:43:12.847Z","expires_at":-1}
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>{"errors":[{"code":"CONFLICT","message":"Project name already exists"}]}</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-<tr>
-<td><code>{"errors":[{"code":"UNAUTHORIZED","message":"Unauthorized"}]}</code></td>
-<td>Verify the admin password is correct and URL is accessible; test connectivity with <code>curl -k https://harbor.example.local/api/v2.0/health</code>.</td>
-</tr>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td>Add the <code>-k</code> flag to skip certificate verification for self-signed certs, or import the Harbor CA certificate into your system trust store.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Harbor setup commands removed</p>
+<p>The old block put the <strong>Harbor admin password in commands</strong>. Creating the robot account could also <strong>print its secret</strong>, and the sample account had <code>expires_at: -1</code>. We haven't confirmed what that means, so <strong>check whether the secret ever expires</strong>. If a real password was used, tell the security team. If a token or secret may have been shown, saved or shared, <strong>contact the security team straight away and let them lead</strong>. Keep the logs, and don't copy or share it. <strong>Don't delete the account or its access</strong> until they know what uses it, unless they need to act straight away. Follow Harbor's guide for your version. Give each robot account only the access it needs, set an end date where you can, and store its secret securely <strong>without showing it in logs</strong>. This is general safety guidance. It wasn't checked against a vendor guide.</p>
 </div>
 <hr />
 <h2 id="phase-6-end-to-end-validation">Phase 6 — End-to-End Validation<a class="headerlink" href="#phase-6-end-to-end-validation" title="Permanent link">&para;</a></h2>
 <p><strong>Exit criterion:</strong> All checks pass. Hand off to operations team.</p>
 <h3 id="cluster-node-health">Cluster Node Health<a class="headerlink" href="#cluster-node-health" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>kubectl<span class="w"> </span>config<span class="w"> </span>use-context<span class="w"> </span>prod-cluster
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>kubectl<span class="w"> </span>get<span class="w"> </span>nodes<span class="w"> </span>-o<span class="w"> </span>wide
-<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a><span class="c1"># All nodes: Ready, correct Kubernetes version</span>
-<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>
-<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-A<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>Running<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>Completed
-<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a><span class="c1"># No pods in CrashLoopBackOff or Pending state</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>kubectl<span class="w"> </span>config<span class="w"> </span>use-context<span class="w"> </span>prod-cluster
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>kubectl<span class="w"> </span>get<span class="w"> </span>nodes<span class="w"> </span>-o<span class="w"> </span>wide
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="c1"># All nodes: Ready, correct Kubernetes version</span>
+<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>
+<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-A<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>Running<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>Completed
+<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a><span class="c1"># No pods in CrashLoopBackOff or Pending state</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>Switched to context "prod-cluster".
-<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>NAME                    STATUS   ROLES           AGE   VERSION        INTERNAL-IP      EXTERNAL-IP   OS-IMAGE
-<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>prod-worker-01          Ready    worker          45d   v1.28.4         10.20.15.42      &lt;none&gt;        VMware Photon OS/Linux
-<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a>prod-worker-02          Ready    worker          45d   v1.28.4         10.20.15.43      &lt;none&gt;        VMware Photon OS/Linux
-<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>prod-worker-03          Ready    worker          44d   v1.28.4         10.20.15.44      &lt;none&gt;        VMware Photon OS/Linux
-<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a>prod-control-plane-01   Ready    control-plane   45d   v1.28.4         10.20.15.40      &lt;none&gt;        VMware Photon OS/Linux
-<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a>prod-control-plane-02   Ready    control-plane   45d   v1.28.4         10.20.15.41      &lt;none&gt;        VMware Photon OS/Linux
-<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a>NAMESPACE     NAME                                    READY   STATUS      RESTARTS   AGE
-<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a>kube-system   coredns-5d78c0869f-2k8xm               1/1     Completed   0          45d
-<a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a>kube-system   etcd-prod-control-plane-01             1/1     Running     2          45d
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>Switched to context "prod-cluster".
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>NAME                    STATUS   ROLES           AGE   VERSION        INTERNAL-IP      EXTERNAL-IP   OS-IMAGE
+<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>prod-worker-01          Ready    worker          45d   v1.28.4         10.20.15.42      &lt;none&gt;        VMware Photon OS/Linux
+<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a>prod-worker-02          Ready    worker          45d   v1.28.4         10.20.15.43      &lt;none&gt;        VMware Photon OS/Linux
+<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>prod-worker-03          Ready    worker          44d   v1.28.4         10.20.15.44      &lt;none&gt;        VMware Photon OS/Linux
+<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>prod-control-plane-01   Ready    control-plane   45d   v1.28.4         10.20.15.40      &lt;none&gt;        VMware Photon OS/Linux
+<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a>prod-control-plane-02   Ready    control-plane   45d   v1.28.4         10.20.15.41      &lt;none&gt;        VMware Photon OS/Linux
+<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>NAMESPACE     NAME                                    READY   STATUS      RESTARTS   AGE
+<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>kube-system   coredns-5d78c0869f-2k8xm               1/1     Completed   0          45d
+<a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a>kube-system   etcd-prod-control-plane-01             1/1     Running     2          45d
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9468,30 +9429,30 @@ End-to-end deployment guide for VMware Tanzu Kubernetes Grid on vSphere. Covers 
 </table>
 </div>
 <h3 id="pvc-provisioning-test">PVC Provisioning Test<a class="headerlink" href="#pvc-provisioning-test" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>cat<span class="w"> </span>&gt;<span class="w"> </span>pvc-test.yaml<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a><span class="s">apiVersion: v1</span>
-<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a><span class="s">kind: PersistentVolumeClaim</span>
-<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a><span class="s">metadata:</span>
-<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a><span class="s">  name: pvc-test</span>
-<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a><span class="s">  namespace: default</span>
-<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a><span class="s">spec:</span>
-<a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a><span class="s">  accessModes:</span>
-<a id="__codelineno-29-9" name="__codelineno-29-9" href="#__codelineno-29-9"></a><span class="s">  - ReadWriteOnce</span>
-<a id="__codelineno-29-10" name="__codelineno-29-10" href="#__codelineno-29-10"></a><span class="s">  storageClassName: vsan-default</span>
-<a id="__codelineno-29-11" name="__codelineno-29-11" href="#__codelineno-29-11"></a><span class="s">  resources:</span>
-<a id="__codelineno-29-12" name="__codelineno-29-12" href="#__codelineno-29-12"></a><span class="s">    requests:</span>
-<a id="__codelineno-29-13" name="__codelineno-29-13" href="#__codelineno-29-13"></a><span class="s">      storage: 5Gi</span>
-<a id="__codelineno-29-14" name="__codelineno-29-14" href="#__codelineno-29-14"></a><span class="s">EOF</span>
-<a id="__codelineno-29-15" name="__codelineno-29-15" href="#__codelineno-29-15"></a>
-<a id="__codelineno-29-16" name="__codelineno-29-16" href="#__codelineno-29-16"></a>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>pvc-test.yaml
-<a id="__codelineno-29-17" name="__codelineno-29-17" href="#__codelineno-29-17"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pvc<span class="w"> </span>pvc-test
-<a id="__codelineno-29-18" name="__codelineno-29-18" href="#__codelineno-29-18"></a><span class="c1"># Expected: STATUS = Bound (CSI provisioning confirmed)</span>
-<a id="__codelineno-29-19" name="__codelineno-29-19" href="#__codelineno-29-19"></a>kubectl<span class="w"> </span>delete<span class="w"> </span>pvc<span class="w"> </span>pvc-test
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>cat<span class="w"> </span>&gt;<span class="w"> </span>pvc-test.yaml<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="s">apiVersion: v1</span>
+<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a><span class="s">kind: PersistentVolumeClaim</span>
+<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a><span class="s">metadata:</span>
+<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a><span class="s">  name: pvc-test</span>
+<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a><span class="s">  namespace: default</span>
+<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a><span class="s">spec:</span>
+<a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a><span class="s">  accessModes:</span>
+<a id="__codelineno-27-9" name="__codelineno-27-9" href="#__codelineno-27-9"></a><span class="s">  - ReadWriteOnce</span>
+<a id="__codelineno-27-10" name="__codelineno-27-10" href="#__codelineno-27-10"></a><span class="s">  storageClassName: vsan-default</span>
+<a id="__codelineno-27-11" name="__codelineno-27-11" href="#__codelineno-27-11"></a><span class="s">  resources:</span>
+<a id="__codelineno-27-12" name="__codelineno-27-12" href="#__codelineno-27-12"></a><span class="s">    requests:</span>
+<a id="__codelineno-27-13" name="__codelineno-27-13" href="#__codelineno-27-13"></a><span class="s">      storage: 5Gi</span>
+<a id="__codelineno-27-14" name="__codelineno-27-14" href="#__codelineno-27-14"></a><span class="s">EOF</span>
+<a id="__codelineno-27-15" name="__codelineno-27-15" href="#__codelineno-27-15"></a>
+<a id="__codelineno-27-16" name="__codelineno-27-16" href="#__codelineno-27-16"></a>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>pvc-test.yaml
+<a id="__codelineno-27-17" name="__codelineno-27-17" href="#__codelineno-27-17"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pvc<span class="w"> </span>pvc-test
+<a id="__codelineno-27-18" name="__codelineno-27-18" href="#__codelineno-27-18"></a><span class="c1"># Expected: STATUS = Bound (CSI provisioning confirmed)</span>
+<a id="__codelineno-27-19" name="__codelineno-27-19" href="#__codelineno-27-19"></a>kubectl<span class="w"> </span>delete<span class="w"> </span>pvc<span class="w"> </span>pvc-test
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>persistentvolumeclaim/pvc-test created
-<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>NAME       STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   AGE
-<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>pvc-test   Bound    pvc-1a2b3c4d-5e6f-7g8h-9i0j-1k2l3m4n5o6p   5Gi        RWO            vsan-default   2s
-<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a>persistentvolumeclaim "pvc-test" deleted
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>persistentvolumeclaim/pvc-test created
+<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>NAME       STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   AGE
+<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>pvc-test   Bound    pvc-1a2b3c4d-5e6f-7g8h-9i0j-1k2l3m4n5o6p   5Gi        RWO            vsan-default   2s
+<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a>persistentvolumeclaim "pvc-test" deleted
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9519,26 +9480,26 @@ End-to-end deployment guide for VMware Tanzu Kubernetes Grid on vSphere. Covers 
 </table>
 </div>
 <h3 id="harbor-pushpull-test">Harbor Push/Pull Test<a class="headerlink" href="#harbor-pushpull-test" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="c1"># Docker login with robot account credentials</span>
-<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>docker<span class="w"> </span>login<span class="w"> </span>harbor.example.local<span class="w"> </span>-u<span class="w"> </span><span class="s1">'robot$ci-pipeline'</span><span class="w">   </span><span class="c1"># enter the token when asked</span>
-<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>
-<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a><span class="c1"># Tag and push a test image</span>
-<a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a>docker<span class="w"> </span>pull<span class="w"> </span>alpine:latest
-<a id="__codelineno-31-6" name="__codelineno-31-6" href="#__codelineno-31-6"></a>docker<span class="w"> </span>tag<span class="w"> </span>alpine:latest<span class="w"> </span>harbor.example.local/team-prod/alpine:test
-<a id="__codelineno-31-7" name="__codelineno-31-7" href="#__codelineno-31-7"></a>docker<span class="w"> </span>push<span class="w"> </span>harbor.example.local/team-prod/alpine:test
-<a id="__codelineno-31-8" name="__codelineno-31-8" href="#__codelineno-31-8"></a>
-<a id="__codelineno-31-9" name="__codelineno-31-9" href="#__codelineno-31-9"></a><span class="c1"># Verify image appears in Harbor UI and scan completes</span>
-<a id="__codelineno-31-10" name="__codelineno-31-10" href="#__codelineno-31-10"></a><span class="c1"># Harbor → Projects → team-prod → Repositories → alpine → test</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="c1"># Docker login with robot account credentials</span>
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>docker<span class="w"> </span>login<span class="w"> </span>harbor.example.local<span class="w"> </span>-u<span class="w"> </span><span class="s1">'robot$ci-pipeline'</span><span class="w">   </span><span class="c1"># enter the token when asked</span>
+<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>
+<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a><span class="c1"># Tag and push a test image</span>
+<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>docker<span class="w"> </span>pull<span class="w"> </span>alpine:latest
+<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a>docker<span class="w"> </span>tag<span class="w"> </span>alpine:latest<span class="w"> </span>harbor.example.local/team-prod/alpine:test
+<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a>docker<span class="w"> </span>push<span class="w"> </span>harbor.example.local/team-prod/alpine:test
+<a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a>
+<a id="__codelineno-29-9" name="__codelineno-29-9" href="#__codelineno-29-9"></a><span class="c1"># Verify image appears in Harbor UI and scan completes</span>
+<a id="__codelineno-29-10" name="__codelineno-29-10" href="#__codelineno-29-10"></a><span class="c1"># Harbor → Projects → team-prod → Repositories → alpine → test</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>Login Succeeded
-<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>latest: Pulling from library/alpine
-<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>Digest: sha256:eece025e432126ce23f223450a0326fbebde39cba518d143f6b05a849d08ce1f
-<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a>Status: Downloaded newer image for alpine:latest
-<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a>(no output — command completes silently)
-<a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a>(no output — command completes silently)
-<a id="__codelineno-32-7" name="__codelineno-32-7" href="#__codelineno-32-7"></a>The push refers to repository [harbor.example.local/team-prod/alpine]
-<a id="__codelineno-32-8" name="__codelineno-32-8" href="#__codelineno-32-8"></a>test: digest: sha256:9c6e40b8664f8e1f4b3d7a2c9e5f1d8a4b6c2e9f1a3d5b7c9e2f4a6b8d0e1f3 size: 528
-<a id="__codelineno-32-9" name="__codelineno-32-9" href="#__codelineno-32-9"></a>Digest: sha256:9c6e40b8664f8e1f4b3d7a2c9e5f1d8a4b6c2e9f1a3d5b7c9e2f4a6b8d0e1f3
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>Login Succeeded
+<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>latest: Pulling from library/alpine
+<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>Digest: sha256:eece025e432126ce23f223450a0326fbebde39cba518d143f6b05a849d08ce1f
+<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a>Status: Downloaded newer image for alpine:latest
+<a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a>(no output — command completes silently)
+<a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a>(no output — command completes silently)
+<a id="__codelineno-30-7" name="__codelineno-30-7" href="#__codelineno-30-7"></a>The push refers to repository [harbor.example.local/team-prod/alpine]
+<a id="__codelineno-30-8" name="__codelineno-30-8" href="#__codelineno-30-8"></a>test: digest: sha256:9c6e40b8664f8e1f4b3d7a2c9e5f1d8a4b6c2e9f1a3d5b7c9e2f4a6b8d0e1f3 size: 528
+<a id="__codelineno-30-9" name="__codelineno-30-9" href="#__codelineno-30-9"></a>Digest: sha256:9c6e40b8664f8e1f4b3d7a2c9e5f1d8a4b6c2e9f1a3d5b7c9e2f4a6b8d0e1f3
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9566,27 +9527,27 @@ End-to-end deployment guide for VMware Tanzu Kubernetes Grid on vSphere. Covers 
 </table>
 </div>
 <h3 id="network-policy-test">Network Policy Test<a class="headerlink" href="#network-policy-test" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="c1"># Confirm Antrea/NSX CNI is running</span>
-<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>kube-system<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'antrea|ncp'</span>
-<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>
-<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a><span class="c1"># Verify Supervisor API still reachable from within cluster</span>
-<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a>kubectl<span class="w"> </span>run<span class="w"> </span>nettest<span class="w"> </span>--image<span class="o">=</span>alpine<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a><span class="w">  </span>wget<span class="w"> </span>-qO-<span class="w"> </span>https://&lt;supervisor-VIP&gt;:443/api/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="c1"># Confirm Antrea/NSX CNI is running</span>
+<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>kube-system<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'antrea|ncp'</span>
+<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>
+<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a><span class="c1"># Verify Supervisor API still reachable from within cluster</span>
+<a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a>kubectl<span class="w"> </span>run<span class="w"> </span>nettest<span class="w"> </span>--image<span class="o">=</span>alpine<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-31-6" name="__codelineno-31-6" href="#__codelineno-31-6"></a><span class="w">  </span>wget<span class="w"> </span>-qO-<span class="w"> </span>https://&lt;supervisor-VIP&gt;:443/api/
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>NAME                                    READY   STATUS    RESTARTS   AGE
-<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>antrea-agent-2k8xj                      2/2     Running   0          14d
-<a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a>antrea-agent-5lmqp                      2/2     Running   0          14d
-<a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a>antrea-agent-9vwkl                      2/2     Running   0          14d
-<a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a>antrea-controller-0                     1/1     Running   0          14d
-<a id="__codelineno-34-6" name="__codelineno-34-6" href="#__codelineno-34-6"></a>antrea-controller-1                     1/1     Running   0          14d
-<a id="__codelineno-34-7" name="__codelineno-34-7" href="#__codelineno-34-7"></a>antrea-controller-2                     1/1     Running   0          14d
-<a id="__codelineno-34-8" name="__codelineno-34-8" href="#__codelineno-34-8"></a>pod/nettest created
-<a id="__codelineno-34-9" name="__codelineno-34-9" href="#__codelineno-34-9"></a>{
-<a id="__codelineno-34-10" name="__codelineno-34-10" href="#__codelineno-34-10"></a>  "kind": "APIVersions",
-<a id="__codelineno-34-11" name="__codelineno-34-11" href="#__codelineno-34-11"></a>  "versions": ["v1"],
-<a id="__codelineno-34-12" name="__codelineno-34-12" href="#__codelineno-34-12"></a>  "serverAddressByClientCIDRs": [{"clientCIDR": "0.0.0.0/0", "serverAddress": "192.168.1.50:443"}]
-<a id="__codelineno-34-13" name="__codelineno-34-13" href="#__codelineno-34-13"></a>}
-<a id="__codelineno-34-14" name="__codelineno-34-14" href="#__codelineno-34-14"></a>pod "nettest" deleted
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>NAME                                    READY   STATUS    RESTARTS   AGE
+<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>antrea-agent-2k8xj                      2/2     Running   0          14d
+<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>antrea-agent-5lmqp                      2/2     Running   0          14d
+<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a>antrea-agent-9vwkl                      2/2     Running   0          14d
+<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a>antrea-controller-0                     1/1     Running   0          14d
+<a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a>antrea-controller-1                     1/1     Running   0          14d
+<a id="__codelineno-32-7" name="__codelineno-32-7" href="#__codelineno-32-7"></a>antrea-controller-2                     1/1     Running   0          14d
+<a id="__codelineno-32-8" name="__codelineno-32-8" href="#__codelineno-32-8"></a>pod/nettest created
+<a id="__codelineno-32-9" name="__codelineno-32-9" href="#__codelineno-32-9"></a>{
+<a id="__codelineno-32-10" name="__codelineno-32-10" href="#__codelineno-32-10"></a>  "kind": "APIVersions",
+<a id="__codelineno-32-11" name="__codelineno-32-11" href="#__codelineno-32-11"></a>  "versions": ["v1"],
+<a id="__codelineno-32-12" name="__codelineno-32-12" href="#__codelineno-32-12"></a>  "serverAddressByClientCIDRs": [{"clientCIDR": "0.0.0.0/0", "serverAddress": "192.168.1.50:443"}]
+<a id="__codelineno-32-13" name="__codelineno-32-13" href="#__codelineno-32-13"></a>}
+<a id="__codelineno-32-14" name="__codelineno-32-14" href="#__codelineno-32-14"></a>pod "nettest" deleted
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9695,7 +9656,7 @@ End-to-end deployment guide for VMware Tanzu Kubernetes Grid on vSphere. Covers 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 13:28:49 UTC"><span class="timeago" datetime="2026-12-01T13:28:49+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 13:28:49 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 15:15:58 UTC"><span class="timeago" datetime="2026-12-01T15:15:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 15:15:58 UTC">2026-12-01</span>
   </span>
 
     
