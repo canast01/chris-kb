@@ -199,7 +199,6 @@ myCert                True       2025-06-15 08:30:00 2023-06-15 08:30:00 2024-01
     |---|---|
     | `KeyVaultErrorException: (BadParameter) The certificate file is invalid or corrupted.` | Verify the PFX/PEM file is valid and not corrupted by testing it locally with `openssl x509 -in mycert.pem -text -noout`. |
     | `ResourceNotFound: The vault 'myKeyVault' does not exist or you do not have permission to access it.` | Ensure the Key Vault name is correct and your Azure account has the `Microsoft.KeyVault/vaults/certificates/create` permission on that vault. |
-    **`BadParameter: The password
 ## Certificate Versions and Rotation
 
 Each update to a certificate creates a new version. The current version is the default unless a specific version is referenced.

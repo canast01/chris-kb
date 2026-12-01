@@ -391,8 +391,6 @@ aws ssm get-inventory-schema
 }
 ```
 
-!!! warning "Common errors"
-    **`An error occurred (InvalidInstanceId) when calling the ListInventoryEntries operation: The instance ID
 ## OpsItems
 
 ```bash

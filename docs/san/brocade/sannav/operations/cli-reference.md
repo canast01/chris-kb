@@ -127,8 +127,6 @@ Jan 15 14:35:11 sannav-prod sannav[2847]: Fabric discovery completed
 Jan 15 14:36:55 sannav-prod sannav[2847]: Event processing: queue depth 234
 ```
 
-!!! warning "Common errors"
-    **`cat: /opt/sannav/logs/upgrade.log: No such
 ```bash
 # Disk usage
 df -h

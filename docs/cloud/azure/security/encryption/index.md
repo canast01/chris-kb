@@ -141,7 +141,6 @@ az keyvault network-rule list --name <kv-name>
     | Error | Fix |
     |---|---|
     | `The operation failed because the Key Vault name 'kv-name' is not globally unique.` | Replace `<kv-name>` with a globally unique name (e.g., `kv-prod-sec-001-$(date +%s)`). |
-    **`Principal object ID not
 ### Key Vault Operations
 
 ```bash

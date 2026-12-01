@@ -357,7 +357,6 @@ dev-temp: Enabled
     |---|---|
     | `An error occurred (InvalidParameterValue) when calling the DescribeVolumes operation: The filter 'status' does not exist` | Use `--filters Name=status,Values=error` without the `status` prefix in the filter name, or verify the correct filter name for your AWS CLI version. |
     | `Unable to locate credentials` | Configure AWS credentials using `aws configure` or set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables. |
-    **`(InvalidParameterValue) when calling the ListBackupJobs operation: 1 validation error detected: Value at '
 ---
 
 ## IAM and Security

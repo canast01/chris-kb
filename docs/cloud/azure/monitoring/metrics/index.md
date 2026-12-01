@@ -214,7 +214,6 @@ az monitor metrics alert create \
     | Error | Fix |
     |---|---|
     | `(ResourceNotFound) The resource '/subscriptions/<sub-id>/resourceGroups/myRG/providers/Microsoft.Compute/virtualMachines/myVM' could not be found.` | Verify the VM exists in the specified resource group and subscription using `az vm list -g myRG`. |
-    **`
 ## Dimension Filtering
 
 Many metrics support dimensions — additional labels that let you filter or split data (e.g., per disk, per backend pool).

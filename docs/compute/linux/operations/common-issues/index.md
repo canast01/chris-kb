@@ -420,8 +420,6 @@ Jan 10 14:32:19 ip-172-31-42-18 kernel: [    0.234567] MCE: CPU0: Thermal monito
    5 | 01/10/2025 | 14:37:21 | System Board Temp Sensor | Normal | Asserted
 ```
 
-!!! warning "Common errors"
-    **`ipmitool: Error: Unable to
 ## Useful One-Liners
 
 ```bash

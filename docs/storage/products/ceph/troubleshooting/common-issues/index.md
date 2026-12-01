@@ -266,7 +266,6 @@ Output varies. See: https://docs.ceph.com/en/latest/rados/troubleshooting/troubl
     |---|---|
     | `Error ENOENT: pg 1.5a not found` | Verify the PG ID exists with `ceph pg stat` and use the correct hexadecimal format (e.g., `1.5a` not `1.90`). |
     | `Error EPERM: you do not have permission to perform this operation` | Run the command with appropriate Ceph admin privileges or use `sudo` if the client is not in the ceph group. |
-    **`Error EINVAL: invalid min_size
 ## Clock Skew
 
 ```bash

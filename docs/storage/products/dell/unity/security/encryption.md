@@ -321,7 +321,6 @@ Nmap done at Thu Jan 16 14:32:18 2024; 1 IP address (1 host up) scanned in 2.34s
     | Error | Fix |
     |---|---|
     | `connect: Connection refused` | Verify the SP IP address is correct and port 443 is reachable with `ping` and `telnet <sp-ip> 443`. |
-    **`error:1409442E:SSL routines:ssl3
 Expected result after hardening: TLS 1.0 and 1.1 connections refused; TLS 1.2 and 1.3 accepted; no weak ciphers (RC4, 3DES, NULL) in the cipher list.
 
 ## iSCSI CHAP Authentication

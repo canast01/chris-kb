@@ -201,7 +201,6 @@ vmhba2 (lpfc821)
     |---|---|
     | `esxcli: command not found` | Verify you are running this command directly on the ESXi host via SSH or DCUI console, not from vCenter. |
     **`State: dead` for all paths to a LUN** — Check SAN switch port status, FC cable connections, and storage array LUN masking for the ESXi host's WWN.
-    **`LinkState: link
 ---
 
 ## Step 3 — Check network state

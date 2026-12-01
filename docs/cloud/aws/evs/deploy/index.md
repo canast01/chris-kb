@@ -128,8 +128,6 @@ aws ec2 attach-internet-gateway --internet-gateway-id igw-xxx --vpc-id vpc-xxx
 Output varies; see https://docs.aws.amazon.com/cli/latest/reference/ec2/create-dhcp-options.html
 ```
 
-!!! warning "Common errors"
-    **`An error occurred (InvalidVpcID.NotFound) when calling the ModifyVpcAttribute operation: The vpc ID 'vpc-xxx' does
 ### Direct Connect Prerequisites
 
 HCX requires low-latency connectivity between on-premises and EVS. EVS requires a transit gateway for on-premises connectivity: use a transit VIF to a Direct Connect gateway associated with the transit gateway (a private VIF or VGW on the EVS VPC is not supported), and add static TGW routes for the NSX overlay networks. Test connectivity from on-premises to the EVS management subnet before proceeding.

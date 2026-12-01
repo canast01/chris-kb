@@ -233,7 +233,6 @@ Jan 15 14:33:02 aria-lcm-01 lcm[2847]: Health check passed: all services operati
     |---|---|
     | `tail: cannot open '/var/log/lcm/lcm-app.log' for reading: No such file or directory` | Verify the LCM application is installed and running with `systemctl status lcm`, or check the correct log path in `/var/log/lcm/`. |
     | `vracli: command not found` | Ensure the vRealize Automation CLI is installed and in your PATH by running `which vracli` or sourcing the vRA environment setup script. |
-    **`journal
 ---
 
 ## See also

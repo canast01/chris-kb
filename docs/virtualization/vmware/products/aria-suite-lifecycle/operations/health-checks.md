@@ -258,7 +258,6 @@ total 2847
     | Error | Fix |
     |---|---|
     | `tail: cannot open '/var/log/vmware/vrlcm/lcm-app.log' for reading: No such file or directory` | Verify the vrlcm service is installed and running with `systemctl status vrlcm`, or check the correct log path with `find /var/log -name "*lcm*" -type f`. |
-    **`tail: cannot open '/var/log/vmware/vrlc
 ---
 
 ## Environment Deployment Health

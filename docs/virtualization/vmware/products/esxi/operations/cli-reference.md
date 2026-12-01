@@ -160,7 +160,6 @@ IPv4 Address      Netmask         Gateway
     |---|---|
     | `Error: The object or property on the specified object does not exist.` | Verify the interface name (vmk0, vmk1) or vSwitch name exists with `esxcli network vswitch standard list` before attempting modifications. |
     | `Error: The specified parameter is not a valid IP address.` | Ensure the IP address, netmask, and gateway parameters are in valid dotted-decimal notation (e.g., 192.168.1.10, not 192.168.1). |
-    **`Error: The specified virtual switch
 ## Storage — Devices & Paths
 
 ```bash

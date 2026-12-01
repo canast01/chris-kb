@@ -521,7 +521,6 @@ grep -i "H:0x0 D:0x2\|reservation" /var/log/vmkernel.log | tail -20
     | Error | Fix |
     |---|---|
     | `grep: /var/log/vmkernel.log: No such file or directory` | Verify the ESXi host is running and check the correct log path with `ls -la /var/log/ | grep vmkernel`. |
-    **`grep: (standard input): binary file
 ## Capacity and Performance
 
 ![Capacity and Performance](../../../../../assets/virtualization-vmware-esxi-hc-capacity-and-performance.svg)

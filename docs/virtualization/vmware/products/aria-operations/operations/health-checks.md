@@ -455,7 +455,6 @@ admin@vrops-prod-01:~$ grep -i "error\|exception" /storage/db/cassandra/logs/sys
     |---|---|
     | `su: user vcops-svc does not exist` | Verify the Cassandra service account exists with `id vcops-svc` and create it if missing using the vRealize Operations installer documentation. |
     | `Permission denied` | Ensure the admin user has passwordless sudo access or use `sudo su -s /bin/bash vcops-svc -c` instead of plain `su`. |
-    **`/storage/db/cassandra/logs/system.log:
 If a node shows `DN`: check VM power state → if powered on, check service: `systemctl status vmware-vcops-cassandra` → if service is stopped, start it and monitor rejoining (nodetool status transitions `DN → UJ → UN` over 10–30 minutes).
 
 ---

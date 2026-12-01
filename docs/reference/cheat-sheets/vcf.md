@@ -135,7 +135,6 @@ curl -sk -H "$AUTH" $BASE/v1/clusters | python3 -m json.tool         # all clust
     | Error | Fix |
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification (already present in example; ensure curl supports `-k` on your system). |
-    **`jq: parse error
 ## Password management (SDDC Manager appliance SSH)
 
 ```bash

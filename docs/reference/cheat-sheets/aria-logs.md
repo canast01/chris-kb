@@ -66,7 +66,6 @@ cat /var/log/liagent.log | tail -50            # recent agent log
     | Error | Fix |
     |---|---|
     | `Job for liagent.service failed because the control process exited with error code.` | Check `/var/log/liagent.log` for the root cause and verify `/etc/liagent.ini` has correct hostname and port settings. |
-    **`Connection refused (111) to loginsight.lab.
 ## REST API
 
 ```bash

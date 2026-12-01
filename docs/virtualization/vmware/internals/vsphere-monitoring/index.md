@@ -405,8 +405,6 @@ esxcli system process list | grep -i log
   2489    wsman                                    2052    0.2%   0.1%
 ```
 
-!!! warning "Common errors"
-    **`tail
 ---
 
 ## Log Bundle Generation

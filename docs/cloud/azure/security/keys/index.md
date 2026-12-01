@@ -224,8 +224,6 @@ Rotation policy updated successfully.
 }
 ```
 
-!!! warning "Common errors"
-    **`The user, group or application 'appid=<id>;oid=<oid>;iss=https://sts.windows.net/<tenant>/' does not have permissions to perform action 'Microsoft.KeyVault/vaults/keys/rotate/action' on resource '/
 ## Key Versions
 
 Each rotation or import creates a new key version. Azure services using a CMK can be configured to auto-update to the latest version or pin to a specific version.

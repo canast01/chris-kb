@@ -112,7 +112,6 @@ aws lambda delete-event-source-mapping --uuid <mapping-uuid>
     |---|---|
     | `ResourceNotFoundException: Event source mapping not found` | Verify the UUID is correct and the mapping exists using `aws lambda list-event-source-mappings --function-name <name>`. |
     | `InvalidParameterValueException: The role is invalid or does not have permission to access the event source` | Ensure the Lambda execution role has `sqs:ReceiveMessage` or `kinesis:GetRecords` permissions for the event source ARN. |
-    **`Resource
 ## Layers
 
 ```bash

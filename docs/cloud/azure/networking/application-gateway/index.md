@@ -201,7 +201,6 @@ az network application-gateway http-listener create \
     |---|---|
     | `(ResourceNotFound) The Resource 'Microsoft.Network/applicationGateways/myAppGW' under resource group 'myRG' was not found.` | Verify the application gateway name and resource group exist using `az network application-gateway list --resource-group myRG`. |
     | `(InvalidArgument) The certificate file 'cert.pfx' does not exist or is not readable.` | Ensure the PFX certificate file is in the current working directory and readable with `ls -la cert.pfx`. |
-    **`(BadRequest)
 ## Backend Pools and Health Probes
 
 ```bash
@@ -292,8 +291,6 @@ az network application-gateway http-settings create \
 }
 ```
 
-!!! warning "Common errors"
-    **`The resource 'Microsoft.Network/applicationGateways/my
 ## SSL Termination and TLS Policy
 
 ```bash

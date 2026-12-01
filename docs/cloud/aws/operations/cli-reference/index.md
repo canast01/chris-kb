@@ -302,7 +302,6 @@ aws ec2 describe-security-group-rules \
     | Error | Fix |
     |---|---|
     | `An error occurred (UnauthorizedOperation) when calling the DescribeVpcs operation: You are not authorized to perform: ec2:DescribeVpcs on resource` | Ensure your IAM user/role has the `ec2:Describe*` permissions attached via an appropriate policy. |
-    **`An error occurred (InvalidParameterValue
 ---
 
 ## EKS

@@ -113,8 +113,6 @@ sandbox-rg-exemption                  <approved reason for the exemption>       
 (no output — command completes silently)
 ```
 
-!!! warning "Common errors"
-    **`The policy assignment '/subscriptions/<sub-id>/providers/Microsoft.Authorization/policyAss
 ## Waiver vs Mitigated
 
 The exemption category communicates the rationale for the exemption and is important for audit purposes.

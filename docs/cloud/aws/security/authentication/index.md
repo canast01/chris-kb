@@ -91,7 +91,6 @@ marcus.thompson,arn:aws:iam::123456789012:user/marcus.thompson,2023-11-03T16:55:
     |---|---|
     | `An error occurred (NoSuchEntity) when calling the PutGroupPolicy operation: The group with name Operators cannot be found.` | Create the IAM group first using `aws iam create-group --group-name Operators` before attaching the policy. |
     | `An error occurred (MalformedPolicyDocument) when calling the PutGroupPolicy operation: Invalid principal in policy: "NotAction"` | Use `"Action"` instead of `"NotAction"` in the Deny statement, or restructure the policy to explicitly list denied actions. |
-    **`The
 ```bash
 # Create OIDC provider for GitHub
 aws iam create-open-id-connect-provider \

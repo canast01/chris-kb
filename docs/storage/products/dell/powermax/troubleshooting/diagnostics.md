@@ -147,8 +147,6 @@ FA-1D:1   50:00:14:40:1a:2b:3c:4e   Online    2
 FA-2D:0   50:00:14:40:1a:2b:3c:4f   Online    6
 ```
 
-!!! warning "Common errors"
-    **`SYMCFG-00001
 ## Log Locations
 
 | Log | Location | Notes |

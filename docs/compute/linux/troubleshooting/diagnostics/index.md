@@ -109,7 +109,6 @@ Archived and volatile journals take up 1.2G on disk.
     |---|---|
     | `journalctl: command not found` | Install systemd-journal or verify systemd is running with `systemctl status systemd-journald`. |
     | `Failed to get realtime timestamp: Cannot assign requested address` | Ensure system time is synchronized with `timedatectl set-ntp true` or manually set the date. |
-    **`Vacuuming journal files... Deleted archived
 ---
 
 ## Step 2 — Read dmesg for kernel and hardware events

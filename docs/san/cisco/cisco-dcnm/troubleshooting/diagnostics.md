@@ -198,7 +198,6 @@ pmdb=> \q
     |---|---|
     | `psql: error: could not translate host name "localhost" to address: Name or service not known` | Verify PostgreSQL service is running with `systemctl status postgresql` and check `/etc/postgresql/*/main/postgresql.conf` for listen_addresses setting. |
     | `ERROR: permission denied for schema public` | Ensure the postgres user has proper schema permissions by running `psql -U postgres -c "GRANT ALL ON SCHEMA public TO postgres;"`. |
-    **`
 ---
 
 ## Step 4 — Test switch connectivity

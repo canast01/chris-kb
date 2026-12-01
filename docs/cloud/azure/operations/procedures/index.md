@@ -423,7 +423,6 @@ Output varies. See: https://learn.microsoft.com/en-us/cli/azure/automation
     |---|---|
     | `ResourceNotFound: The resource 'Microsoft.Automation/automationAccounts/<aa-name>' was not found.` | Verify the automation account name and resource group name are correct and exist in your subscription. |
     | `BadRequest: Invalid runbook name '<runbook-name>'. The runbook does not exist.` | Confirm the runbook name matches exactly (case-sensitive) and is published in the automation account. |
-    **`AuthorizationFailed: The client '<user-id>' with object id '<object-id>' does not have authorization to perform
 ### Update Management (retired)
 
 Automation Update Management retired on August 31, 2024. Use Azure Update Manager. See the [migration overview](https://learn.microsoft.com/en-us/azure/update-manager/migration-overview).

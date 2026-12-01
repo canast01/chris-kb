@@ -215,7 +215,6 @@ Bucket: prod-bucket-01
     |---|---|
     | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip SSL verification, or import the ECS certificate into your system CA bundle. |
     | `jq: command not found` | Install `python3-json.tool` or `jq` package; the script uses `python3 -m json.tool` for JSON formatting. |
-    **`The AWS Access Key Id you provided does not exist in our records.
 ## Node-Level Diagnostic Checks
 
 ![Node-Level Diagnostic Checks](../../../../../assets/storage-dell-ecs-hc-node-level-diagnostic-checks.svg)

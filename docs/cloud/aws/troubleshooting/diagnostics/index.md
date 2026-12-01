@@ -280,7 +280,6 @@ RolePolicies:
     |---|---|
     | `An error occurred (NoSuchEntity) when calling the SimulatePrincipalPolicy operation: The role with name MyRole cannot be found.` | Verify the role name is correct and exists in the current AWS account using `aws iam list-roles`. |
     | `An error occurred (InvalidInput) when calling the SimulatePrincipalPolicy operation: Invalid context key name: aws:RequestedRegion` | Use valid context key names from AWS documentation (e.g., `aws:username`, `aws:SourceIp`) and ensure ContextKeyType matches the value format. |
-    **`An error occurred (AccessDenied) when calling the SimulatePrincipalPolicy operation: User: arn:aws:iam::123456789012:user/admin
 ---
 
 ## Step 4 — Diagnose EC2 instance health

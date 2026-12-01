@@ -146,7 +146,6 @@ service@vplex-vms-01:~> vplexcli -q -e "ll /clusters/*/exports/storage-views/"
     |---|---|
     | `Connection refused` | Verify VMS IP address is correct and SSH service is running on the VMS with `systemctl status ssh`. |
     | `vplexcli: command not found` | Ensure you are logged in as the `service` user and the VPLEX CLI environment is sourced with `source /opt/vplex/bin/env.sh`. |
-    **`Permission denied (publickey,
 Record the output of each command with a timestamp before making any changes.
 
 ---

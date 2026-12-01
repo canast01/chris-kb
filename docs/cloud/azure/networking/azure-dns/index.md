@@ -185,7 +185,6 @@ api     CNAME   3600   myRG
     | Error | Fix |
     |---|---|
     | `ResourceGroupNotFound: Resource group 'myRG' could not be found.` | Verify the resource group exists with `az group list` and use the correct name. |
-    **`DnsZ
 ## Alias Records
 
 Alias records are Azure-native and allow a DNS record to point to an Azure resource (e.g., Public IP, Traffic Manager, Front Door) rather than a static IP. The alias resolves the current IP of the target resource automatically.

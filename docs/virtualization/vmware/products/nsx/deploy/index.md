@@ -727,7 +727,6 @@ Neighbor        V    AS MsgRcvd MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd
     |---|---|
     | `ping: sendmsg: Operation not permitted` | Verify the VM has network connectivity to the segment and check NSX firewall rules are not blocking ICMP traffic. |
     | `get bgp neighbor summary: command not found` | Ensure you are in the NSX Edge CLI context (not NSX Manager); SSH directly to the Edge node IP and retry. |
-    **`0.0.0.0/0 route missing
 ### Post-Deployment Checklist
 
 | Check | Command / Location | Pass Criterion |

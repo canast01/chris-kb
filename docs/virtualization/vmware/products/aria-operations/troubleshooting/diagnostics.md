@@ -131,7 +131,6 @@ System clock synchronized: yes
     | Error | Fix |
     |---|---|
     | `cluster-mgmt-cli: command not found` | Verify you are logged into the vROps master node and the cluster management tools are installed in the PATH, or use the full path `/opt/vmware/vcops/bin/cluster-mgmt-cli`. |
-    **`systemctl status vmware-vcops` returns `inactive (dead
 ---
 
 ## Step 2 — Query REST API health

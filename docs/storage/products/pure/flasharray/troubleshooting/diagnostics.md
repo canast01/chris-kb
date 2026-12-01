@@ -432,8 +432,6 @@ CT1.ETH0 192.168.1.11   255.255.255.0   1500   online
 CT1.ETH1 10.20.30.41    255.255.255.0   9000   online
 ```
 
-!!! warning "Common errors"
-    **`pureport:
 **FC port troubleshooting flow:**
 
 ```text

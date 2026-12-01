@@ -468,7 +468,6 @@ FA-7E:0 Logins
     |---|---|
     | `SYMCLI_ERROR_DB (191): Could not open the database file` | Ensure Symmetrix Metadata Server (SMD) is running and accessible with `sudo service emc-smd status`. |
     | `Error: Masking View '<view_name>' not found` | Verify the masking view name spelling and that you are querying the correct SID with `symcfg list -sid <SID>`. |
-    **`SYMCLI_ERROR_
 ### Removing Access
 
 !!! danger "PowerMax command removed"

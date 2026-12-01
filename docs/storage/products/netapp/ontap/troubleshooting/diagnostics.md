@@ -881,7 +881,6 @@ cluster2    ic_lif_02      intercluster up      tcp
     | Error | Fix |
     |---|---|
     | `Error: command failed: No SnapMirror relationships found.` | Verify relationships exist with `snapmirror show` and confirm source and destination SVMs are initialized. |
-    **`Error: command failed: Intercluster L
 ---
 
 ## Step 8 — Performance diagnostics

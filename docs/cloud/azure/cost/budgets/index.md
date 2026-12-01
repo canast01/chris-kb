@@ -88,7 +88,6 @@ Output varies. See: https://learn.microsoft.com/en-us/cli/azure/consumption/budg
     |---|---|
     | `ERROR: (InvalidRequest) Invalid scope format. Scope must be a valid resource ID.` | Replace `<subscription-id>` with your actual subscription ID (e.g., `a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d`). |
     | `ERROR: (AuthorizationFailed) The client 'user@example.com' with object id 'xxx' does not have authorization to perform action 'Microsoft.Consumption/budgets/write' over scope '/subscriptions/xxx'.` | Ensure your user account has the Cost Management Contributor role assigned on the subscription. |
-    **`ERROR: (BadRequest) Invalid JSON in notifications parameter: Unexpected character in JSON at position 45.
 ## Scope Options
 
 Budgets can target different scopes. Use the narrowest scope that makes sense for the use case.

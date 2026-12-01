@@ -306,8 +306,6 @@ cc (Debian 11.2.0-19) 11.2.0, 64-bit
 Diagnostic snapshot saved to: /tmp/pg-diag-2024-01-15-1425.txt
 ```
 
-!!! warning "Common errors"
-    **`psql: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: FATAL: Ident authentication failed for user
 ---
 
 ## Log locations

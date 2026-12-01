@@ -113,8 +113,6 @@ aws rds start-db-instance --db-instance-identifier <db-id>
 }
 ```
 
-!!! warning "Common errors"
-    **`An error occurred (DBInstanceNotFound) when calling the DescribeDBInstances operation: DBInstance
 ---
 
 ```d2

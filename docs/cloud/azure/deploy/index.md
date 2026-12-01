@@ -666,7 +666,6 @@ az network bastion create \
     |---|---|
     | `(ResourceNotFound) Resource 'Microsoft.Network/virtualNetworks/vnet-hub-prod' under resource group 'rg-platform-network' was not found.` | Verify the virtual network name and resource group exist using `az network vnet list --resource-group rg-platform-network`. |
     | `(InvalidResourceReference) The subnet 'AzureBastionSubnet' does not exist in virtual network 'vnet-hub-prod'.` | Create the required AzureBastionSubnet with address prefix /26 or larger using `az network vnet subnet create --resource-group rg-platform-network --vnet-name vnet-hub-prod --name AzureBastionSubnet --address-prefixes 10.0.1.0/26`. |
-    **`(AuthorizationFailed) The client 'user@contoso.com' with object id 'a1b2c3d4-e5f6-4g7h-8i9j-0k1l2m3n4o5p' does not have permission to perform action 'Microsoft.Network/bastionHosts/write' over scope '/subscriptions/12345678-1234-1234-1234-123456789
 ---
 
 ## Enable Azure Backup Vault

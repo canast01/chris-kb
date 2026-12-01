@@ -227,7 +227,6 @@ ResourceId                                                                      
     |---|---|
     | `The policy definition with ID '9daedab3-fb2d-461e-b861-71790eead4f6' could not be found.` | Verify the policy definition ID exists in your subscription or use `az policy definition list` to find the correct ID. |
     | `The scope '/providers/Microsoft.Management/managementGroups/mg-production' is invalid or you do not have access to this management group.` | Confirm the management group name is correct and you have Reader or higher permissions on it using `az account management-group show --name mg-production`. |
-    **`Operation failed with status: 'Forbidden'. The client 'user@contoso.com' with object id 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 ### Policy Assignment Hierarchy
 
 | Level Assigned | Applies To |
@@ -290,8 +289,6 @@ c9h5e4g3-1d6f-49g0-d8h4-3e7f0c1g5h4d    Owner                 /providers/Microso
 d0i6f5h4-2e7g-50h1-e9i5-4f8g1d2h6i5e    Contributor           /providers/Microsoft.Management/managementGroups/mg-platform
 ```
 
-!!! warning "Common errors"
-    **`The provided object identifier <group-object-id
 ## Management Group Design Principles
 
 | Principle | Guidance |

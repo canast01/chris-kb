@@ -138,7 +138,6 @@ az monitor scheduled-query create \
     | Error | Fix |
     |---|---|
     | `(InvalidResourceId) : The provided resource id '<resource-id>' is invalid.` | Verify the subscription ID and resource path are correct by running `az resource list --resource-group myRG` to confirm the exact resource ID. |
-    **`(ResourceNotFound) : The resource 'Microsoft.Insights/actionGroups/ops-
 ## Action Groups
 
 Action groups define the notification channels and automation triggered when an alert fires.

@@ -355,8 +355,6 @@ az rest \
 }
 ```
 
-!!! warning "Common errors"
-    **`Authorization_RequestD
 ---
 
 ## Service Principal Authentication

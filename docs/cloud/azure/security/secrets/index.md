@@ -132,8 +132,6 @@ db-password          True       c9h8i7j6k5l4m3n2o1p0q9r8s7t6u5v4    2025-01-07
 }
 ```
 
-!!! warning "Common errors"
-    **`The user, group or application 'appid=12345678-1234-1234-1234-123456789012;oid=87654321-4321-4321-4321-210987654321' does not have secrets set permission on key vault
 ## Secret References in Azure Services
 
 ### App Service — Key Vault Reference

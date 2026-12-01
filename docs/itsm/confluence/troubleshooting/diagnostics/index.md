@@ -113,7 +113,6 @@ java     1923  0.1  2.1 1024567 678234     ?  Sl   14:25   0:12 /usr/lib/jvm/jav
     | Error | Fix |
     |---|---|
     | `curl: (7) Failed to connect to localhost port 8090: Connection refused` | Verify Confluence service is running with `systemctl status confluence` and check if the port binding changed in `confluence.cfg.xml`. |
-    **`grep: /var/atlassian/application-
 ---
 
 ## Step 2 — JVM heap analysis
