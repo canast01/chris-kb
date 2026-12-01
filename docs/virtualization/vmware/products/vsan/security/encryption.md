@@ -172,18 +172,32 @@ Regular key rotation limits exposure if keys are compromised. Routine rotation i
 
 ### Rotate KEKs
 
+!!! danger "Rekey commands removed"
+    The old command started a shallow rekey without any safety checks. The page also gave a command for a deep rekey. **If a rekey is running, or you aren't sure, contact the VMware storage and security teams and Broadcom support straight away.** Say which cluster it is, what was run and when. **Don't start another rekey, or try to cancel it yourself.** Until support says it's safe, don't restart hosts, vCenter or services. Don't put hosts in maintenance mode, remove disks, turn encryption off, or change or delete any keys or key providers. Keep the key provider and its backups available, and keep the logs. If data or VMs aren't available, treat it as an emergency. The command options were checked for our [PowerCLI encryption page](../../powercli/security/encryption.md). The rest is general safety guidance.
+
 ```powershell
-# Trigger KEK rotation (shallow rekey) on the cluster
-$cluster = Get-Cluster "VSAN-LON-01"
-Start-VsanEncryptionConfiguration -Cluster $cluster -ShallowRekey
+# View only. Connect to the right vCenter first, and use your exact cluster name
+$conn = Connect-VIServer -Server '<vcenter>' -NotDefault -ErrorAction Stop
+$cluster = @(Get-Cluster -Name '<cluster>' -Server $conn | Where-Object Name -eq '<cluster>')
+if ($cluster.Count -ne 1) { throw "Found $($cluster.Count) clusters" }
+Get-VsanClusterConfiguration -Cluster $cluster[0] -Server $conn | Format-List *
+Get-Help Start-VsanEncryptionConfiguration -Full
 ```
 
-**From vCenter UI:**
-Cluster → Configure → vSAN → Services → Data Services → Rekey
+```text title="Expected output"
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
+```
 
-In a shallow rekey only the key encryption key (KEK) is changed and the data encryption keys (DEKs) are rewrapped with the new KEK; data is not re-encrypted.
+**Before any rekey:**
 
-**Deep rekey (DEK rotation):** `Start-VsanEncryptionConfiguration -Cluster $cluster -DeepRekey` re-encrypts all disks with new data encryption keys and takes a long time to finish. Only perform a deep rekey if DEKs are suspected to be compromised, and schedule an extended maintenance window.
+1. Have the security team choose **one** type. A shallow rekey changes the key encryption key and rewraps the data keys. A deep rekey **re-encrypts every disk** and can take a long time. **Never run both as one task, or repeat a rekey in another tool.**
+2. Check vSAN health, free space, every host and all resyncing. **Don't start if there's a problem or any data is still resyncing.**
+3. Check that every host and vCenter can reach the key provider. Check its backups, certificates and recovery plan. **Keep the old keys available.** Only the security team and support should decide when they're no longer needed.
+4. Back up the VMs to a **separate** system, and test a restore. Check that the backups don't depend on the same keys.
+5. Check the exact vCenter and cluster with a second person. Follow Broadcom's guide for your version. Get approval, agree when to stop, and have support contacts ready.
+6. Follow the task until it finishes. Then check vSAN health, resyncing, **every host and disk**, the key provider and the VMs. One "encrypted" result doesn't prove that the rekey finished. **If anything fails or stops, contact support. Don't retry it.**
+
+**Don't run a deep rekey as routine maintenance.** If keys may have been exposed, **let the security team lead straight away**, and plan the change with Broadcom support.
 
 ---
 

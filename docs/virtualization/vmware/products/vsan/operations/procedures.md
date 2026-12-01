@@ -1760,43 +1760,31 @@ Expected duration: several hours. Do not add or remove hosts during encryption e
 
 ![Rotate Encryption Keys](../../../../../assets/vsan-proc-rotate-encryption-keys.svg)
 
-**Step 1 — Initiate key rotation via vCenter UI**
-
-**From vCenter UI:**
-Cluster → Configure → vSAN → Services → Data-at-Rest Encryption → Rekey
-
-**Step 2 — Initiate via PowerCLI**
+!!! danger "Rekey commands removed"
+    The old steps started a rekey in vCenter. They then used PowerCLI to start a **shallow rekey and a deep rekey**. Anyone who followed every step **could have started three key changes**. A deep rekey re-encrypts every disk. The steps didn't check the key provider, vSAN health, free space or backups first. The last check **didn't prove that every host and disk had finished**. **If a rekey is running, or you aren't sure, contact the VMware storage and security teams and Broadcom support straight away.** Say which cluster it is, what was run and when. **Don't start another rekey, or try to cancel it yourself.** Until support says it's safe, don't restart hosts, vCenter or services. Don't put hosts in maintenance mode, remove disks, turn encryption off, or change or delete any keys or key providers. Keep the key provider and its backups available, and keep the logs. If data or VMs aren't available, treat it as an emergency. The command options were checked for our [PowerCLI encryption page](../../powercli/security/encryption.md). The rest is general safety guidance.
 
 ```powershell
-# Shallow rekey: new key encryption key (KEK)
-Start-VsanEncryptionConfiguration -Cluster (Get-Cluster "VSAN-LON-01") -ShallowRekey
-# Deep rekey: all disks re-encrypted with new data encryption keys (DEKs)
-Start-VsanEncryptionConfiguration -Cluster (Get-Cluster "VSAN-LON-01") -DeepRekey
+# View only. Connect to the right vCenter first, and use your exact cluster name
+$conn = Connect-VIServer -Server '<vcenter>' -NotDefault -ErrorAction Stop
+$cluster = @(Get-Cluster -Name '<cluster>' -Server $conn | Where-Object Name -eq '<cluster>')
+if ($cluster.Count -ne 1) { throw "Found $($cluster.Count) clusters" }
+Get-VsanClusterConfiguration -Cluster $cluster[0] -Server $conn | Format-List *
+Get-Help Start-VsanEncryptionConfiguration -Full
 ```
-
-A shallow rekey changes only the key encryption key (KEK) and rewraps the DEKs; a deep rekey re-encrypts all disks with new DEKs and takes a long time to finish.
-
-**Step 3 — Verify rekey completed**
-
-```bash
-esxcli vsan storage list | grep -i encrypt
-```
-
 
 ```text title="Expected output"
-Encryption Enabled: true
-Encryption Algorithm: AES-256
-Encryption Key Provider: Native Key Provider
-Encryption Status: Operational
-Rekey Operation: None
-Last Rekey Time: 2024-01-15 14:32:18
+Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unknown command or namespace vsan` | Verify VSAN is licensed and enabled on the host by running `esxcli vsan cluster get`. |
-    | `grep: (standard input) has no matches` | VSAN encryption is not enabled; this is normal if encryption was never configured, so verify with `esxcli vsan encryption info get`. |
+**Before any rekey:**
+
+1. Have the security team choose **one** type. A shallow rekey changes the key encryption key and rewraps the data keys. A deep rekey **re-encrypts every disk** and can take a long time. **Never run both as one task, or repeat a rekey in another tool.**
+2. Check vSAN health, free space, every host and all resyncing. **Don't start if there's a problem or any data is still resyncing.**
+3. Check that every host and vCenter can reach the key provider. Check its backups, certificates and recovery plan. **Keep the old keys available.** Only the security team and support should decide when they're no longer needed.
+4. Back up the VMs to a **separate** system, and test a restore. Check that the backups don't depend on the same keys.
+5. Check the exact vCenter and cluster with a second person. Follow Broadcom's guide for your version. Get approval, agree when to stop, and have support contacts ready.
+6. Follow the task until it finishes. Then check vSAN health, resyncing, **every host and disk**, the key provider and the VMs. One "encrypted" result doesn't prove that the rekey finished. **If anything fails or stops, contact support. Don't retry it.**
+
 ### Verify Encryption Status
 
 ![Verify Encryption Status](../../../../../assets/vsan-proc-verify-encryption-status.svg)
