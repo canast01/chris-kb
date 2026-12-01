@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX Microsegmentation Rollout", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/nsx-microsegmentation-rollout/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Microsegmentation applies DFW firewall rules to east-west VM traffic at the hypervisor level — without requiring network re-architecture or physical...", "dateModified": "2026-07-13", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX Microsegmentation Rollout", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/nsx-microsegmentation-rollout/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Microsegmentation applies DFW firewall rules to east-west VM traffic at the hypervisor level — without requiring network re-architecture or physical...", "dateModified": "2026-12-01", "datePublished": "2026-06-03"}</script>
   
 
   
@@ -2585,10 +2585,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-define-dfw-policy-in-monitor-mode" class="md-nav__link">
+  <a href="#5-test-the-rules-safely" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Define DFW Policy in Monitor Mode
+        5. Test the Rules Safely
       
     </span>
   </a>
@@ -2596,10 +2596,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-review-monitor-mode-logs-phase-2-1-2-weeks" class="md-nav__link">
+  <a href="#6-check-what-the-tests-missed" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. Review Monitor Mode Logs (Phase 2: 1-2 Weeks)
+        6. Check What the Tests Missed
       
     </span>
   </a>
@@ -2607,10 +2607,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#7-import-aria-networks-recommended-rules" class="md-nav__link">
+  <a href="#7-review-aria-networks-suggestions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7. Import Aria Networks Recommended Rules
+        7. Review Aria Networks Suggestions
       
     </span>
   </a>
@@ -2618,10 +2618,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#8-switch-to-enforce-mode" class="md-nav__link">
+  <a href="#8-make-one-small-change-at-a-time" class="md-nav__link">
     <span class="md-ellipsis">
       
-        8. Switch to Enforce Mode
+        8. Make One Small Change at a Time
       
     </span>
   </a>
@@ -9416,15 +9416,20 @@
 <div class="kb-summary">
 Microsegmentation applies DFW firewall rules to east-west VM traffic at the hypervisor level —
 without requiring network re-architecture or physical firewall changes. The rollout follows a
-learn-then-enforce pattern: observe real traffic flows with Aria Networks first, then apply rules
-in monitor mode to catch gaps, then switch to enforce. Skipping the observation phase and going
-straight to enforce is the most common cause of application outages during microsegmentation
-projects.
+safe order: watch real traffic without changing the rules, and ask every owner what's missing.
+Test the rules in a separate test area. Then change one small approved group at a time.
+**Watching traffic doesn't prove that a rule is safe.**
 
 *Applies to: vSphere 7.x / 8.x*
 </div>
 
-<p><img alt="NSX Microsegmentation Rollout diagram: Products Involved, 1. Enable IPFIX Flow Collection, 2. Observe Traffic Flows (Phase 1: 2-4 Weeks)" src="kroki-generated-178b0181-4363-3eea-825d-083bc1b57ee7.svg" /></p>
+<div class="admonition danger">
+<p class="admonition-title">Don't rely on the old monitor mode steps</p>
+<p><strong>We couldn't confirm that NSX has a "Monitor" mode for a whole firewall policy.</strong> The old steps relied on it when adding a rule that blocked all other traffic. <strong>If that mode doesn't exist, publishing the rule could block live traffic straight away.</strong> The log check and rollback relied on it too, and <strong>a blank result could look like a pass</strong>. The page also promised to restore access in seconds. That hasn't been confirmed either.</p>
+<p><strong>If someone used these steps, contact the network and security teams, app owners and Broadcom support straight away.</strong> If people or services have lost access, <strong>treat it as an emergency</strong>. Say what was changed and when. Keep any working admin session open, and use only approved emergency access. Don't make more changes, add an Any-to-Any rule, turn off the firewall, or restart systems. Let the teams use a tested plan. Keep the logs. <strong>If protection was removed or someone may have got in without permission, let the security team lead.</strong> Even if everything seems to work, check the rules and test every app. Include access that should be blocked. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
+</div>
+<p><img alt="NSX Microsegmentation Rollout diagram: Test allow and block rules in a separate test area, Did every test and owner check pass?" src="kroki-generated-56916ede-f3ae-3d8d-9abb-b1397e5864e4.svg" /></p>
+<p><em>This is a general safety plan, not a Broadcom procedure.</em></p>
 <h2 id="products-involved">Products Involved<a class="headerlink" href="#products-involved" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -9459,7 +9464,7 @@ projects.
 <p>Look for: flows appearing in Aria Networks → <strong>Network Map</strong> → VM group → <strong>Flows</strong> tab within 15 minutes. Allow at least 24 hours before analysis to separate regular traffic from noise.</p>
 <hr />
 <h2 id="2-observe-traffic-flows-phase-1-2-4-weeks">2. Observe Traffic Flows (Phase 1: 2-4 Weeks)<a class="headerlink" href="#2-observe-traffic-flows-phase-1-2-4-weeks" title="Permanent link">&para;</a></h2>
-<p>Document every observed east-west and north-south flow pattern from Aria Networks before writing any rules.</p>
+<p>Record the traffic you see, but <strong>don't allow it just because you saw it</strong>. It may be unsafe. Check each connection with its owner and the security team, and ask them about connections you didn't see.</p>
 <p>Aria Networks → <strong>Network Map</strong> → select the application or VM group being segmented → <strong>Flows</strong>.</p>
 <p>Document every observed flow pattern:</p>
 <table>
@@ -9503,10 +9508,10 @@ projects.
 </tr>
 </tbody>
 </table>
-<p>The 2–4 week window captures infrequent but legitimate flows: month-end batch jobs, weekly backup agents, quarterly maintenance scripts — rules built from a single day's data will block these when they next run.</p>
+<p><strong>Even several weeks of data can miss rare traffic</strong>, such as quarterly jobs, failover and recovery. Ask every owner, and include management, DNS, sign-ins, backups, storage and monitoring.</p>
 <hr />
 <h2 id="3-create-nsx-security-groups">3. Create NSX Security Groups<a class="headerlink" href="#3-create-nsx-security-groups" title="Permanent link">&para;</a></h2>
-<p>Create one group per application tier using dynamic membership so new VMs automatically inherit the correct group.</p>
+<p><strong>Group changes can change live access.</strong> First, find every rule that uses each group. Check its members with the owners, and get approval. If VMs join automatically, plan how to spot mistakes.</p>
 <p>NSX → <strong>Security</strong> → <strong>Inventory</strong> → <strong>Groups</strong> → <strong>Add Group</strong>.</p>
 <p>Preferred membership criteria (in order of preference):</p>
 <table>
@@ -9546,182 +9551,103 @@ projects.
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Group: DBTier        — Membership: VM Tag = "Tier:DB"
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Group: Monitoring    — Membership: VM Tag = "Role:Monitoring"
 </code></pre></div>
-<p>Expected: each group → <strong>Members</strong> shows the correct VMs. A misconfigured group that excludes VMs will produce unexpected DFW blocks when enforce mode is enabled.</p>
+<p>Check each group by name. <strong>Every expected VM must be there, with no unexpected ones.</strong> Missing VMs could be blocked, and unexpected ones could get access they shouldn't have.</p>
 <hr />
 <h2 id="4-tag-vms-in-vcenter">4. Tag VMs in vCenter<a class="headerlink" href="#4-tag-vms-in-vcenter" title="Permanent link">&para;</a></h2>
-<p>Apply vCenter tags to VMs so NSX security groups have members before any rules are evaluated.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Create tag categories and tags in vCenter</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">New-TagCategory</span> <span class="n">-Name</span> <span class="s2">"Tier"</span> <span class="n">-Cardinality</span> <span class="n">Single</span> <span class="n">-EntityType</span> <span class="n">VirtualMachine</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">New-Tag</span> <span class="n">-Name</span> <span class="s2">"Web"</span> <span class="n">-Category</span> <span class="p">(</span><span class="nb">Get-TagCategory</span> <span class="s2">"Tier"</span><span class="p">)</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">New-Tag</span> <span class="n">-Name</span> <span class="s2">"App"</span> <span class="n">-Category</span> <span class="p">(</span><span class="nb">Get-TagCategory</span> <span class="s2">"Tier"</span><span class="p">)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">New-Tag</span> <span class="n">-Name</span> <span class="s2">"DB"</span>  <span class="n">-Category</span> <span class="p">(</span><span class="nb">Get-TagCategory</span> <span class="s2">"Tier"</span><span class="p">)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># Apply tags to VMs</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">Get-VM</span> <span class="s2">"web-vm-01"</span><span class="p">,</span> <span class="s2">"web-vm-02"</span> <span class="p">|</span> <span class="nb">New-TagAssignment</span> <span class="n">-Tag</span> <span class="p">(</span><span class="nb">Get-Tag</span> <span class="s2">"Web"</span><span class="p">)</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="nb">Get-VM</span> <span class="s2">"app-vm-01"</span><span class="p">,</span> <span class="s2">"app-vm-02"</span> <span class="p">|</span> <span class="nb">New-TagAssignment</span> <span class="n">-Tag</span> <span class="p">(</span><span class="nb">Get-Tag</span> <span class="s2">"App"</span><span class="p">)</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="nb">Get-VM</span> <span class="s2">"db-vm-01"</span>               <span class="p">|</span> <span class="nb">New-TagAssignment</span> <span class="n">-Tag</span> <span class="p">(</span><span class="nb">Get-Tag</span> <span class="s2">"DB"</span><span class="p">)</span>
-</code></pre></div>
-<p>Expected: NSX group membership updates in near-real-time — return to NSX and verify the groups show the correct VMs.</p>
+<p><strong>Adding a tag can put a VM in a live firewall group straight away.</strong></p>
+<ol>
+<li>Check each VM's exact name, ID, owner, tags and groups with a second person. Find every rule that uses them.</li>
+<li>Save the current settings. Plan how to undo each change, and get approval.</li>
+<li>Test one VM that isn't in use. Check its exact groups and rules.</li>
+<li><strong>Stop if a VM is missing, unexpected or in more than one group.</strong> Test access that should work <strong>and</strong> access that should be blocked after each change.</li>
+</ol>
 <hr />
-<h2 id="5-define-dfw-policy-in-monitor-mode">5. Define DFW Policy in Monitor Mode<a class="headerlink" href="#5-define-dfw-policy-in-monitor-mode" title="Permanent link">&para;</a></h2>
-<p>Create the DFW policy in monitor mode so rules log violations without blocking traffic — the safety net that prevents outages during rollout.</p>
-<p>NSX → <strong>Security</strong> → <strong>Distributed Firewall</strong> → <strong>Add Policy</strong> → set mode to <strong>Monitor</strong> before adding any rules.</p>
-<p>Add rules based on the flows documented in Phase 1:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Rule 1: Allow WebTier  → AppTier    TCP 8080   Action: Allow
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Rule 2: Allow AppTier  → DBTier     TCP 3306   Action: Allow
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Rule 3: Allow Monitoring → Any      TCP 5672   Action: Allow
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>Rule 4: Allow Any      → AD-servers TCP 389    Action: Allow
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>Rule 5: Allow Any      → DNS        UDP 53     Action: Allow
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>Rule 6: Default catch-all           Any        Action: Drop (log)
-</code></pre></div>
-<p>The default Drop rule at the bottom is required — without it the implicit DFW default (allow) applies and the policy has no enforcement effect.</p>
+<h2 id="5-test-the-rules-safely">5. Test the Rules Safely<a class="headerlink" href="#5-test-the-rules-safely" title="Permanent link">&para;</a></h2>
+<p><strong>Don't put draft rules on a live system, even if they look like they'll only watch traffic.</strong></p>
+<ol>
+<li>Check which options your exact NSX version supports. <strong>Don't assume that a saved, disabled or new rule can't affect traffic.</strong></li>
+<li>In a separate test area, test the exact groups, services, scope and rule order. Check every other rule that could apply first, and the built-in default rule.</li>
+<li>Test every needed connection <strong>and</strong> ones that should be blocked. Include admin access, DNS, sign-ins, backups, storage, monitoring, failover and recovery.</li>
+<li>Test emergency access and the plan for undoing the change from a <strong>separate</strong> session.</li>
+<li>Get the owners and the security team to approve every result. <strong>Don't use wide rules such as "Any" to every sign-in server.</strong> Use only the exact systems and services that need access.</li>
+</ol>
 <hr />
-<h2 id="6-review-monitor-mode-logs-phase-2-1-2-weeks">6. Review Monitor Mode Logs (Phase 2: 1-2 Weeks)<a class="headerlink" href="#6-review-monitor-mode-logs-phase-2-1-2-weeks" title="Permanent link">&para;</a></h2>
-<p>Review the DFW packet log on each host to find traffic that the default Drop rule would block, then add missing allow rules.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>cat<span class="w"> </span>/var/log/dfwpktlogs.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"MONITOR DROP"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-50
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>2024-01-15T09:23:47.123Z [MONITOR DROP] src=192.168.1.45 dst=10.0.0.8 proto=tcp port=443 reason=policy_deny
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>2024-01-15T09:24:12.456Z [MONITOR DROP] src=172.16.5.22 dst=10.0.0.9 proto=udp port=53 reason=rate_limit
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>2024-01-15T09:25:03.789Z [MONITOR DROP] src=192.168.2.100 dst=10.0.0.10 proto=tcp port=22 reason=blacklist
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>2024-01-15T09:26:15.234Z [MONITOR DROP] src=10.1.1.5 dst=10.0.0.11 proto=icmp reason=protocol_blocked
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>2024-01-15T09:27:44.567Z [MONITOR DROP] src=203.0.113.77 dst=10.0.0.12 proto=tcp port=3306 reason=policy_deny
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>2024-01-15T09:28:22.891Z [MONITOR DROP] src=192.168.3.15 dst=10.0.0.13 proto=tcp port=8080 reason=anomaly_detected
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>2024-01-15T09:29:01.345Z [MONITOR DROP] src=172.31.45.88 dst=10.0.0.14 proto=udp port=5353 reason=rate_limit
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>2024-01-15T09:30:18.678Z [MONITOR DROP] src=198.51.100.42 dst=10.0.0.15 proto=tcp port=445 reason=malware_signature
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>cat: /var/log/dfwpktlogs.log: No such file or directory</code></td>
-<td>Verify the DFW (Distributed Firewall) logging is enabled in vSphere and check the correct log path for your ESXi version.</td>
-</tr>
-<tr>
-<td><code>grep: (standard input): Permission denied</code></td>
-<td>Run the command with <code>sudo</code> or as root to access protected log files on the ESXi host.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Look for: MONITOR DROP entries with legitimate source/destination pairs. For each entry, either add an allow rule or confirm it is traffic that should be blocked. Common legitimate flows frequently missed:</p>
-<ul>
-<li>Windows activation (TCP 1688)</li>
-<li>SNMP polling from monitoring (UDP 161)</li>
-<li>Backup agent communication (vendor-specific ports)</li>
-<li>Kerberos (TCP/UDP 88)</li>
-<li>RPC dynamic ports (TCP 49152-65535) for Windows services</li>
-</ul>
-<p>Also run: Aria Networks → <strong>Security</strong> → <strong>Security Groups</strong> → <strong>Recommended Rules</strong> as a second validation pass against the manually created rules.</p>
+<h2 id="6-check-what-the-tests-missed">6. Check What the Tests Missed<a class="headerlink" href="#6-check-what-the-tests-missed" title="Permanent link">&para;</a></h2>
+<p><strong>A blank log or a zero count doesn't prove that nothing is missing.</strong> Logging may be off, the search may be wrong, or the connection may not have happened yet.</p>
+<ol>
+<li>Check that the right rules and hosts are logging. Use a <strong>known test connection</strong> to make sure the log records it.</li>
+<li>Match each test to the right rule and time on every host that can run the VMs.</li>
+<li>Ask every owner about jobs that run rarely, backups, failover and recovery.</li>
+<li><strong>If a result is old, blank, incomplete or unexpected, the test failed.</strong> Find out why before any live change.</li>
+<li>Don't add an allow rule just to clear a log entry. Check whether the security team wants that traffic blocked.</li>
+</ol>
 <hr />
-<h2 id="7-import-aria-networks-recommended-rules">7. Import Aria Networks Recommended Rules<a class="headerlink" href="#7-import-aria-networks-recommended-rules" title="Permanent link">&para;</a></h2>
-<p>Export Aria Networks rule recommendations to NSX and reconcile them against manually created rules before enforcing.</p>
-<p>Aria Networks → <strong>Security</strong> → select the application → <strong>Recommended Rules</strong> → <strong>Export to NSX</strong>.</p>
-<p>Expected: Aria Networks rule set covers all observed IPFIX flows; any gaps versus manually created rules are resolved before switching to enforce mode.</p>
+<h2 id="7-review-aria-networks-suggestions">7. Review Aria Networks Suggestions<a class="headerlink" href="#7-review-aria-networks-suggestions" title="Permanent link">&para;</a></h2>
+<p><strong>Don't export suggested rules straight to a live system.</strong> They're based on traffic that was seen, so they can allow unsafe access or miss rare connections.</p>
+<ol>
+<li>Check the exact source, destination, service, scope and order of each suggestion with its owner and the security team.</li>
+<li>Test approved rules in a separate test area. Include access that should be blocked.</li>
+<li>Check whether an export publishes rules or changes existing ones. <strong>If you aren't sure, don't export them.</strong></li>
+<li>Get approval for each live change.</li>
+</ol>
 <hr />
-<h2 id="8-switch-to-enforce-mode">8. Switch to Enforce Mode<a class="headerlink" href="#8-switch-to-enforce-mode" title="Permanent link">&para;</a></h2>
-<p>Switch to enforce mode only after monitor mode produces zero unexpected MONITOR DROP events for at least 5 business days.</p>
-<p>NSX → <strong>Security</strong> → <strong>Distributed Firewall</strong> → select the policy → <strong>Edit</strong> → change mode from <strong>Monitor</strong> to <strong>Enforce</strong> → <strong>Save</strong>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Immediately after switching — check for unexpected real DFW blocks</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>cat<span class="w"> </span>/var/log/dfwpktlogs.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"DROP"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"MONITOR"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-50
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>2024-01-15T09:42:31.245Z [DROP] SRC=192.168.1.105 DST=10.0.0.50 PROTO=TCP DPORT=443 RULE=default-deny-egress
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>2024-01-15T09:42:35.612Z [DROP] SRC=172.16.5.20 DST=8.8.8.8 PROTO=UDP DPORT=53 RULE=default-deny-dns
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>2024-01-15T09:42:41.089Z [DROP] SRC=192.168.1.110 DST=10.20.0.1 PROTO=TCP DPORT=3306 RULE=db-access-restricted
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>2024-01-15T09:42:48.334Z [DROP] SRC=10.0.0.75 DST=203.0.113.45 PROTO=TCP DPORT=22 RULE=ssh-outbound-blocked
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>2024-01-15T09:42:52.901Z [DROP] SRC=172.16.8.88 DST=192.0.2.100 PROTO=ICMP RULE=ping-blocked-prod
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>2024-01-15T09:43:01.567Z [DROP] SRC=192.168.1.200 DST=10.50.0.10 PROTO=TCP DPORT=5432 RULE=postgres-restricted
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>2024-01-15T09:43:15.223Z [DROP] SRC=10.0.0.99 DST=198.51.100.5 PROTO=TCP DPORT=8080 RULE=app-port-blocked
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>...
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>cat: /var/log/dfwpktlogs.log: No such file or directory</code></td>
-<td>Verify the DFW logging path is correct for your vSphere version (check <code>/etc/vmware/vdfw/</code> for active config) or enable packet logging in the Distributed Firewall settings.</td>
-</tr>
-<tr>
-<td><code>grep: (standard input): Permission denied</code></td>
-<td>Run the command with <code>sudo</code> or as root to access the DFW packet log file.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Expected: no application-breaking DROP entries. Have an application owner verify functionality within 15 minutes. If an unexpected break occurs, revert to monitor mode immediately — this restores full connectivity in under 30 seconds.</p>
+<h2 id="8-make-one-small-change-at-a-time">8. Make One Small Change at a Time<a class="headerlink" href="#8-make-one-small-change-at-a-time" title="Permanent link">&para;</a></h2>
+<p><strong>Keep allow rules and block rules in separate changes.</strong></p>
+<ol>
+<li>Get approval for one small group. Have the app, network and security teams ready, with Broadcom support contacts.</li>
+<li>Save the exact rules and order. Make sure the team can reach the tested recovery plan if the network fails.</li>
+<li>Follow Broadcom's guide for your exact version. Add the allow rules, then confirm that they're active and tested. <strong>Don't add a block rule yet.</strong></li>
+<li>Get separate approval for a limited block rule with an exact scope. <strong>Never use an Any-to-Any rule to test or undo a change.</strong></li>
+<li>Test every app, admin access and needed service, plus access that should be blocked. If anything is blank, unexpected or wrong, <strong>stop and follow only the tested plan</strong>.</li>
+<li><strong>Don't promise how quickly access will return.</strong> Keep watching, and don't start the next group until every owner agrees.</li>
+</ol>
 <hr />
 <h2 id="post-task-validation">Post-Task Validation<a class="headerlink" href="#post-task-validation" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Check</th>
-<th>Location</th>
-<th>Expected Result</th>
+<th>What must be true</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>DFW policy mode</td>
-<td>NSX → Security → DFW</td>
-<td>Enforce</td>
+<td>Rules</td>
+<td>The exact approved rules, order, groups, services and scope are active on every host</td>
 </tr>
 <tr>
-<td>Group membership correct</td>
-<td>NSX → Security → Inventory → Groups</td>
-<td>All expected VMs present</td>
+<td>Groups</td>
+<td>Every expected VM is included, and no unexpected VMs are</td>
 </tr>
 <tr>
-<td>No unexpected DFW blocks</td>
-<td><code>/var/log/dfwpktlogs.log</code></td>
-<td>No application-breaking DROP entries</td>
+<td>Apps</td>
+<td>Each owner has tested the app, including scheduled jobs, backups and failover</td>
 </tr>
 <tr>
-<td>Application health</td>
-<td>Aria Operations</td>
-<td>No new critical alerts</td>
+<td>Admin access</td>
+<td>Normal and emergency access work from a separate session</td>
 </tr>
 <tr>
-<td>Aria Networks security alerts</td>
-<td>Aria Networks → Security</td>
-<td>No unexpected exposed ports</td>
+<td>Security</td>
+<td>Access that should be blocked is blocked by the <strong>right rule</strong></td>
 </tr>
 <tr>
-<td>DFW rule hit counts</td>
-<td>NSX → Security → DFW → Rules</td>
-<td>Allow rules show traffic; Drop rule count stable</td>
+<td>Logs</td>
+<td>A recent, known test appears on each host that should log it</td>
 </tr>
 </tbody>
 </table>
+<p><strong>A total, a hit count, a health score or a blank log isn't enough.</strong> If any check is missing or unclear, get help before making another change.</p>
 <hr />
 <h2 id="common-mistakes">Common Mistakes<a class="headerlink" href="#common-mistakes" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Skipping monitor mode and going straight to enforce.</strong> Even well-researched rule sets miss
-  edge-case traffic. Monitor mode is the only reliable way to discover missing rules without
-  causing an outage.</li>
-<li><strong>Using static group membership.</strong> New VMs spun up for the application do not inherit DFW rules
-  and operate outside the segmentation boundary. Dynamic tag-based membership is the correct
-  approach.</li>
-<li><strong>Not reviewing DFW logs during monitor mode.</strong> The monitoring phase is only useful if the logs
-  are reviewed. An unreviewed monitor phase produces false confidence — the same flows that were
-  never looked at will cause blocks when enforce mode is enabled.</li>
-<li><strong>Not having a rollback plan.</strong> When switching to enforce, always have the NSX console open and
-  ready to revert the policy to monitor mode. Switching back takes under 30 seconds and restores
-  connectivity immediately.</li>
+<li><strong>Trusting a setting you haven't checked.</strong> Make sure it exists in your version, and test what it does in a separate test area.</li>
+<li><strong>Allowing everything you see.</strong> Traffic may be unsafe, and rare connections may be missing.</li>
+<li><strong>Letting VMs join groups automatically without checking.</strong> One wrong tag can open or block access. A missing one can leave a VM without the right protection.</li>
+<li><strong>Adding allow and block rules together.</strong> If the allow rules fail, a block rule could still cause an outage.</li>
+<li><strong>Treating a blank log as a pass.</strong> Use a known test to check that logging works.</li>
+<li><strong>Relying on an untested rollback.</strong> Test recovery and emergency access before every change.</li>
 </ul>
-<hr />
 <hr />
 <h2 id="key-terms">Key Terms<a class="headerlink" href="#key-terms" title="Permanent link">&para;</a></h2>
 <table>
@@ -9750,11 +9676,7 @@ projects.
 </tr>
 <tr>
 <td>Dynamic membership</td>
-<td>NSX group membership criteria that evaluates VMs continuously — when a VM receives a matching vCenter tag it is added to the group in near-real-time without manual intervention</td>
-</tr>
-<tr>
-<td>Monitor mode vs enforce mode</td>
-<td>Monitor mode evaluates DFW rules and logs would-be violations but does not block traffic; enforce mode actively blocks traffic that matches no allow rule</td>
+<td>Adds or removes VMs from a group when they match, or stop matching, its settings. This can change live access straight away</td>
 </tr>
 <tr>
 <td>Policy priority</td>
@@ -9774,11 +9696,11 @@ projects.
 </tr>
 <tr>
 <td>Rule recommendation</td>
-<td>An Aria Networks feature that generates DFW allow rules derived directly from observed IPFIX flows; exported to NSX to supplement or validate manually created rules</td>
+<td>A suggestion based on traffic that was seen. It can miss rare traffic or include unsafe access, so it must be reviewed and tested</td>
 </tr>
 <tr>
 <td>dfwpktlogs</td>
-<td>The DFW packet log file on each ESXi host (<code>/var/log/dfwpktlogs.log</code>) that records flows matching logged DFW rules; MONITOR DROP entries identify missing allow rules during the monitor phase</td>
+<td>A firewall log on ESXi hosts. Only use it after a known test shows that the right rule is being logged</td>
 </tr>
 </tbody>
 </table>
@@ -9818,7 +9740,7 @@ projects.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 07:08:12 UTC"><span class="timeago" datetime="2026-07-13T07:08:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 07:08:12 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 21:47:27 UTC"><span class="timeago" datetime="2026-12-01T21:47:27+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 21:47:27 UTC">2026-12-01</span>
   </span>
 
     
