@@ -47,6 +47,17 @@ what_not_to_do -> resolution
 useful_commands_for_case_updates -> resolution
 ```
 
+!!! danger "Check for secrets before you share anything with support"
+    Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
+
+    1. Only collect what support asks for. Save it somewhere private, and check **all** of it before you share it.
+    2. If you find a secret, **don't send the file, or copy or share the secret. Contact the security team straight away.** Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.
+    3. Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain **before** you send one.
+    4. Get approval to share it. Only use the vendor's **official secure upload**, and check that you have the right case. Don't use email, chat or public links.
+    5. **Never put passwords or tokens in commands, cases or screenshots.**
+
+    **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
+
 ## Before you begin
 
 - **Access required:** SSH root access to the LCM appliance; LCM UI admin access; Broadcom support account at support.broadcom.com with active Aria Suite Lifecycle entitlement
@@ -130,7 +141,7 @@ Every LCM operation (deploy, upgrade, certificate rotation) generates a unique R
 1. In LCM UI: click **Lifecycle Operations** → **Requests**.
 2. Find the failed operation and note the **Request ID** (a UUID).
 3. Click the request to see the failed step and the error message.
-4. Screenshot the request detail — paste the error text into the case description.
+4. Screenshot the request detail — **check it for secrets first**, then share it using the secure upload.
 
 The Request ID is the key that lets GSS find the specific log entries for your failure.
 
@@ -298,7 +309,7 @@ Step 6 — For Sev1 with LCM down and multiple products affected, unresolved aft
 ## Useful Commands for Case Updates
 
 ```bash
-# SSH to LCM appliance as root — paste these into every case update
+# SSH to LCM appliance as root — check for secrets first, then use the secure upload
 
 # LCM service status
 systemctl status vrlcm

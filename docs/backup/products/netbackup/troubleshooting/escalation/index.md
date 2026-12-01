@@ -35,6 +35,17 @@ SUP --> ENG: Case / resolution path
 @enduml
 ```
 
+!!! danger "Check for secrets before you share anything with support"
+    Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
+
+    1. Only collect what support asks for. Save it somewhere private, and check **all** of it before you share it.
+    2. If you find a secret, **don't send the file, or copy or share the secret. Contact the security team straight away.** Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.
+    3. Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain **before** you send one.
+    4. Get approval to share it. Only use the vendor's **official secure upload**, and check that you have the right case. Don't use email, chat or public links.
+    5. **Never put passwords or tokens in commands, cases or screenshots.**
+
+    **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
+
 ## Before you begin
 
 - **Access:** NetBackup admin account on the master server; root/Administrator on master and affected media servers
@@ -229,7 +240,7 @@ NetBackup is now a Cohesity product; open cases through the Cohesity support por
 ## Useful Commands for Case Updates
 
 ```bash
-# Current daemon status — paste into every case update
+# Current daemon status — check for secrets first, then use the secure upload
 bpps -x 2>&1
 # Backup status report for the last 24 hours
 bperror -backstat -hoursago 24 -U

@@ -46,6 +46,17 @@ escalation_path -> resolution
 what_not_to_do -> resolution
 ```
 
+!!! danger "Check for secrets before you share anything with support"
+    Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
+
+    1. Only collect what support asks for. Save it somewhere private, and check **all** of it before you share it.
+    2. If you find a secret, **don't send the file, or copy or share the secret. Contact the security team straight away.** Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.
+    3. Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain **before** you send one.
+    4. Get approval to share it. Only use the vendor's **official secure upload**, and check that you have the right case. Don't use email, chat or public links.
+    5. **Never put passwords or tokens in commands, cases or screenshots.**
+
+    **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
+
 ## Before you begin
 
 - **Access required:** MySQL `root` user or an account with `SUPER`, `REPLICATION CLIENT`, and `PROCESS` privileges; root or `sudo` on the Linux host; Oracle My Oracle Support (MOS) account (for Oracle MySQL Enterprise) or Percona account (for Percona support)
@@ -359,7 +370,7 @@ Blast radius: db-prod-02 out of sync since 06:30 UTC; RPO window: 30 minutes if 
 ## Useful Commands for Case Updates
 
 ```bash
-# Paste these into every case update (as root on the MySQL host)
+# Before you share this output, check for secrets first, then use the secure upload (as root on the MySQL host)
 
 # MySQL version
 mysql -u root -p -e "SELECT VERSION(), @@hostname;"

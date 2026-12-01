@@ -18,8 +18,6 @@ How to escalate NSX networking issues to Broadcom support: what data to collect,
 ![NSX — Escalation](../../../../../assets/virtualization-vmware-nsx-troubleshooting-escalation.svg)
 
 
-
-
 ---
 
 ```d2
@@ -48,6 +46,17 @@ what_not_to_do -> resolution
 useful_commands_for_case_updates -> resolution
 ```
 
+!!! danger "Check for secrets before you share anything with support"
+    Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
+
+    1. Only collect what support asks for. Save it somewhere private, and check **all** of it before you share it.
+    2. If you find a secret, **don't send the file, or copy or share the secret. Contact the security team straight away.** Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.
+    3. Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain **before** you send one.
+    4. Get approval to share it. Only use the vendor's **official secure upload**, and check that you have the right case. Don't use email, chat or public links.
+    5. **Never put passwords or tokens in commands, cases or screenshots.**
+
+    **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
+
 ## Before you begin
 
 - **Access required:** SSH to each NSX Manager node; NSX Manager API access (admin credentials); Broadcom support account with entitlement to NSX
@@ -64,7 +73,7 @@ Run these before opening the SR. Many NSX issues are resolvable without Broadcom
 | Check | What to do | Expected result |
 |---|---|---|
 | Manager cluster health | NSX Manager UI → System → Overview | All nodes show green |
-| Manager cluster API | `curl -sk -u admin:<pw> https://<mgr>/api/v1/cluster/status` | `"control_cluster_status": "STABLE"` |
+| Manager cluster | Check in NSX Manager, or sign in securely and run `get cluster status` | Every expected manager is listed and healthy. **A blank result isn't a pass** |
 | Transport nodes | NSX Manager UI → Fabric → Nodes → Transport Nodes | All nodes Connected |
 | TEP reachability | SSH to ESXi: `vmkping -I vmk10 <remote-tep-ip> -d -s 1500` | Replies received; increase to 8972 for jumbo |
 | BGP sessions | SSH to Edge: `get bgp neighbor summary` | All peers in Established state |
@@ -80,155 +89,40 @@ Run all of these before opening the SR.
 
 ### 1. Get the NSX version and build number
 
+
+!!! danger "Command with a password in it removed"
+    The old commands put a **password in the command**. It could be saved in terminal history or seen by others on that computer. If a real password was used, **tell the security team**. They also skipped the certificate check, so a fake server could have captured the password. Use the NSX Manager command line instead, or check in NSX Manager. This is general safety guidance. The commands weren't checked against a vendor guide.
+
 ```bash
-# SSH to any NSX Manager node
-ssh admin@<nsx-manager>
-
-# Get version via CLI
+# Run on an NSX Manager after you sign in securely
 get version
-
-# Or via API
-curl -sk -u admin:<password> https://<nsx-manager>/api/v1/node/version
-# Note: include build number in the SR, not just the release version
 ```
-
 
 ```text title="Expected output"
-admin@nsx-manager-01.lab.local's password: 
-NSX Manager> get version
-Product: NSX
-Version: 3.2.1.0
-Build: 21150547
-Release Date: 2024-01-15
-
-NSX Manager> exit
-Connection to nsx-manager-01.lab.local closed.
-
-$ curl -sk -u admin:MyP@ssw0rd https://nsx-manager-01.lab.local/api/v1/node/version
-{
-  "product_name": "NSX",
-  "product_version": "3.2.1.0",
-  "build_number": "21150547",
-  "release_date": "2024-01-15T00:00:00Z",
-  "node_id": "a7f2c9e1-4b6d-11ee-b56e-005056a1e2c4"
-}
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Permission denied (publickey,password).` | Verify the admin account credentials and ensure SSH is enabled on the NSX Manager node. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | Remove the `-k` flag if using a trusted certificate, or ensure the NSX Manager hostname matches the certificate CN. |
-    | `NSX Manager> get version: command not found` | Exit the NSX CLI shell first with `exit`, then use the API call instead, or verify you are connected to an NSX Manager node (not a controller). |
 ### 2. Capture the Manager cluster status
 
+
+!!! danger "Commands with a password in them removed"
+    The old commands put a **password in the command**. It could be saved in terminal history or seen by others on that computer. If a real password was used, **tell the security team**. They also skipped the certificate check, so a fake server could have captured the password. **A blank result doesn't prove that everything is healthy.** The check may have failed. The alarm check only showed **critical** alarms. In NSX Manager, check **every** manager, host, Edge node and open alarm. This is general safety guidance. The commands weren't checked against a vendor guide.
+
 ```bash
-# Full cluster status — paste this into the SR description
-curl -sk -u admin:<password> https://<nsx-manager>/api/v1/cluster/status | python3 -m json.tool
-
-# Control and management cluster nodes
-curl -sk -u admin:<password> https://<nsx-manager>/api/v1/cluster/nodes | python3 -m json.tool
-
-# Transport node status — shows all hosts and edges
-curl -sk -u admin:<password> "https://<nsx-manager>/api/v1/transport-nodes/status?status=DOWN" | python3 -m json.tool
-
-# Active alarms
-curl -sk -u admin:<password> "https://<nsx-manager>/api/v1/alarms?status=OPEN&severity=CRITICAL" | python3 -m json.tool
+# Run on an NSX Manager after you sign in securely
+get cluster status
 ```
-
 
 ```text title="Expected output"
-{
-  "cluster_status": "STABLE",
-  "cluster_id": "550e8400-e29b-41d4-a716-446655440000",
-  "node_count": 3,
-  "control_cluster_status": "STABLE",
-  "mgmt_cluster_status": "STABLE",
-  "last_updated": "2024-01-15T14:32:18.445Z"
-}
-{
-  "result_count": 3,
-  "results": [
-    {
-      "id": "550e8400-e29b-41d4-a716-446655440001",
-      "fqdn": "nsx-mgr-01.lab.local",
-      "ip_address": "192.168.1.10",
-      "status": "UP",
-      "role": "MANAGER",
-      "version": "3.2.1.0.0.20456789"
-    },
-    {
-      "id": "550e8400-e29b-41d4-a716-446655440002",
-      "fqdn": "nsx-mgr-02.lab.local",
-      "ip_address": "192.168.1.11",
-      "status": "UP",
-      "role": "CONTROL_MANAGER",
-      "version": "3.2.1.0.0.20456789"
-    },
-    {
-      "id": "550e8400-e29b-41d4-a716-446655440003",
-      "fqdn": "nsx-mgr-03.lab.local",
-      "ip_address": "192.168.1.12",
-      "status": "UP",
-      "role": "CONTROL_MANAGER",
-      "version": "3.2.1.0.0.20456789"
-    }
-  ]
-}
-{
-  "result_count": 2,
-  "results": [
-    {
-      "transport_node_id": "tn-edge-01",
-      "display_name": "edge-01.lab.local",
-      "status": "DOWN",
-      "status_detail": "Connection lost",
-      "last_heartbeat": "2024-01-15T13:45:22.000Z"
-    },
-    {
-      "transport_node_id": "tn-host-07",
-      "display_name": "esx-host-07.lab.local",
-      "status": "DOWN",
-      "status_detail": "Agent timeout",
-      "last_heartbeat": "2024-01-15T12:18:55.000Z"
-    }
-  ]
-}
-{
-  "result_count": 1,
-  "results": [
-    {
-      "id": "alarm-550e8400-e29b-41d4-a716-446655440099",
-      "title": "Control Cluster Node Disconnected",
-      "severity": "CRITICAL",
-      "status": "OPEN",
-      "entity_id": "550e8400-e29b-41d4-a716-446655440002",
-      "created_time": "2024-01-15T14:15:33.000Z",
-      "description": "Control cluster node nsx-mgr-02 is
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
+
 ### 3. Generate the NSX support bundle (takes 10–30 minutes)
 
-```bash
-# Trigger support bundle collection via API for the listed node UUIDs.
-# The response body is the bundle archive (application/octet-stream).
-curl -sk -u admin:<password> \
-  -X POST \
-  -H "Content-Type: application/json" \
-  -d '{"nodes": ["<node-uuid-1>", "<node-uuid-2>"], "log_age_limit": 2}' \
-  -o nsx_support_archive.tar \
-  "https://<nsx-manager>/api/v1/administration/support-bundles?action=collect"
-```
 
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
-```
+!!! danger "Support file command removed"
+    The old commands put a **password in the command**. It could be saved in terminal history or seen by others on that computer. If a real password was used, **tell the security team**. They also skipped the certificate check, so a fake server could have captured the password. Follow Broadcom support's steps for your version. Ask what's in the support file, get approval, and only use Broadcom's official secure upload. This is general safety guidance. The commands weren't checked against a vendor guide.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to skip SSL verification (already included in the example, but ensure it's present if you remove it). |
-    | `{"error":"Invalid credentials","status":401}` | Verify the NSX Manager admin password is correct and URL is reachable with `ping <nsx-manager>`. |
-    | `{"error":"Bundle generation failed","status":"FAILED","reason":"Insufficient disk space"}` | Free up disk space on the NSX Manager node or reduce log_age parameter to collect fewer days of logs. |
 ### 4. Run Traceflow (for traffic drop or DFW issues)
 
 In NSX Manager UI:
@@ -341,43 +235,38 @@ Step 6 — For complete network outage, data loss risk, or 24h+ with no resoluti
 
 ## Useful Commands for Case Updates
 
-Paste these into case replies to show Broadcom the current state.
+These outputs show Broadcom the current state. **Check them for secrets first**, then share them using the secure upload.
+
+
+!!! danger "Commands with a password in them removed"
+    The old commands put a **password in the command**. It could be saved in terminal history or seen by others on that computer. If a real password was used, **tell the security team**. They also skipped the certificate check, so a fake server could have captured the password. **A blank result doesn't prove that everything is healthy.** The check may have failed. In NSX Manager, check **every** manager, host, Edge node, alarm and Tier-0 gateway. This is general safety guidance. The commands weren't checked against a vendor guide.
 
 ```bash
-# NSX Manager CLI (SSH to any Manager node: ssh admin@<mgr>)
-nsxcli
+# Run on an NSX Manager after you sign in securely
 get cluster status
 get managers
 get services
-
-# Transport node status
 get transport-nodes status
+```
 
-# Edge node CLI (SSH to each Edge: ssh admin@<edge-ip>)
+```text title="Expected output"
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+```
+
+```bash
+# Run on each Edge node after you sign in securely
 get version
 get services
 get bgp neighbor summary
 get edge-cluster status
 get interfaces
 get bfd-sessions
-
-# From NSX Manager API (curl from management workstation)
-# Manager cluster
-curl -sk -u admin:<pw> https://<mgr>/api/v1/cluster/status | python3 -m json.tool
-
-# Transport nodes in DOWN state
-curl -sk -u admin:<pw> "https://<mgr>/api/v1/transport-nodes/status?status=DOWN" | python3 -m json.tool
-
-# All active alarms
-curl -sk -u admin:<pw> "https://<mgr>/api/v1/alarms?status=OPEN" | python3 -m json.tool
-
-# Tier-0 gateways (for BGP/routing issues)
-curl -sk -u admin:<pw> "https://<mgr>/policy/api/v1/infra/tier-0s" | python3 -m json.tool
 ```
 
 ```text title="Expected output"
-Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
+
 ---
 
 ## Support Portal and SLA Reference
@@ -404,5 +293,5 @@ Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broad
 - All Transport Nodes show Connected in Fabric → Nodes
 - Run Traceflow for the same source/destination that was failing — confirm packet reaches destination
 - BGP sessions restored: SSH to Edge → `get bgp neighbor summary` → all peers Established
-- Run `curl -sk -u admin:<pw> https://<mgr>/api/v1/alarms?status=OPEN&severity=CRITICAL` and confirm zero active critical alarms
+- In NSX Manager, check **every** open alarm, not just the critical ones. **A blank result or failed check isn't a pass**
 - Monitor NSX Manager Alarms page for 15 minutes and confirm no new alerts

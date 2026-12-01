@@ -21,6 +21,17 @@ How to collect host details safely and open a Dell support case for APEX storage
     that isn't clear: [customer-managed block storage](https://www.dell.com/support/manuals/en-us/apex-data-storage-service/roles_response_cust_mgmd_adss_pub/block-storage-activities?guid=guid-657a6276-bae2-4a82-8f73-4f2f9c2f7051&lang=en-us) or
     [Dell-managed system management](https://www.dell.com/support/manuals/en-in/apex-data-storage-service/roles_responsibilities_adss_colo_onprem_pub/system-management-activities?guid=guid-232c6c9c-5697-4e6a-b0eb-b57fd180829e&lang=en-us).
 
+!!! danger "Check for secrets before you share anything with support"
+    Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
+
+    1. Only collect what support asks for. Save it somewhere private, and check **all** of it before you share it.
+    2. If you find a secret, **don't send the file, or copy or share the secret. Contact the security team straight away.** Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.
+    3. Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain **before** you send one.
+    4. Get approval to share it. Only use the vendor's **official secure upload**, and check that you have the right case. Don't use email, chat or public links.
+    5. **Never put passwords or tokens in commands, cases or screenshots.**
+
+    **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
+
 ## Before you begin
 
 - **Access:** use your own account, with only the access you need

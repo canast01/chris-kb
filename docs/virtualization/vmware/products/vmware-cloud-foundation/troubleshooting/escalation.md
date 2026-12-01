@@ -17,8 +17,6 @@ How to open a Broadcom support case for VMware Cloud Foundation: what data to co
 ![VCF Troubleshooting — Escalation](../../../../../assets/virtualization-vmware-vmware-cloud-foundation-troubleshootin.svg)
 
 
-
-
 ---
 
 ```d2
@@ -46,6 +44,17 @@ escalation_path -> resolution
 what_not_to_do -> resolution
 useful_commands_for_case_updates -> resolution
 ```
+
+!!! danger "Check for secrets before you share anything with support"
+    Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
+
+    1. Only collect what support asks for. Save it somewhere private, and check **all** of it before you share it.
+    2. If you find a secret, **don't send the file, or copy or share the secret. Contact the security team straight away.** Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.
+    3. Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain **before** you send one.
+    4. Get approval to share it. Only use the vendor's **official secure upload**, and check that you have the right case. Don't use email, chat or public links.
+    5. **Never put passwords or tokens in commands, cases or screenshots.**
+
+    **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
 
 ## Before you begin
 
@@ -227,7 +236,7 @@ Bundle size: 487 MB
     | `Insufficient disk space available (required: 2GB, available: 512MB)` | Free up space on the root filesystem or mount a larger volume before generating the bundle. |
 ### 5. Collect the failed task ID
 
-In the SDDC Manager UI: go to **Lifecycle** → **Tasks** (or **Administration** → **Tasks** depending on VCF version). Find the failed task. Copy the Task ID (a long UUID string like `d2c8a4f1-...`). Paste it into your SR description.
+In the SDDC Manager UI: go to **Lifecycle** → **Tasks** (or **Administration** → **Tasks** depending on VCF version). Find the failed task. Copy the Task ID (a long UUID string like `d2c8a4f1-...`). **Check the details for secrets first**, then share them using the secure upload.
 
 ### 6. Write the timeline
 
@@ -333,72 +342,21 @@ These actions make the situation worse and will be the first thing Broadcom asks
 
 ## Useful Commands for Case Updates
 
-Paste these outputs into case updates to show Broadcom the current state.
+These outputs show Broadcom the current state. **Check them for secrets first**, then share them using the secure upload.
+
+
+!!! danger "Commands that exposed passwords removed"
+    The old commands put a **password in the command**. It could be saved in terminal history or seen by others on that computer. If a real password was used, **tell the security team**. They also skipped the certificate check, so a fake server could have captured the password. The old sample output also had what looked like a **token**. The block didn't say to check its logs for secrets before sharing them. In SDDC Manager, check failed and running tasks. Check NSX and vSAN in their own tools. Only collect the logs support asks for, and check them for secrets before you share them. This is general safety guidance. The commands weren't checked against a vendor guide.
 
 ```bash
-# SDDC Manager service status — paste into every case update
-systemctl status operationsmanager lcm domainmanager sddc-manager-svc 2>&1
-
-# Recent SDDC Manager logs (last 200 lines)
-journalctl -u operationsmanager -n 200 --no-pager 2>&1
-
-# VCF task status via API (get bearer token first)
-TOKEN=$(curl -sk -X POST https://sddc-mgr.local/v1/tokens \
-  -H 'Content-Type: application/json' \
-  -d '{"username":"administrator@vsphere.local","password":"<pass>"}' \
-  | python3 -c "import sys,json; print(json.load(sys.stdin)['accessToken'])")
-
-# List failed tasks
-curl -sk -X GET "https://sddc-mgr.local/v1/tasks?status=FAILED" \
-  -H "Authorization: Bearer $TOKEN" | python3 -m json.tool
-
-# vSAN health summary (run from vCenter shell or PowerCLI)
-# In vSphere Client: Monitor → vSAN → Health — screenshot and attach
-
-# NSX Manager cluster status
-curl -sk -u admin:<password> https://nsx-mgr.local/api/v1/cluster/status \
-  | python3 -m json.tool
+# Show the status of the SDDC Manager services
+systemctl status operationsmanager lcm domainmanager sddc-manager-svc
 ```
-
 
 ```text title="Expected output"
-● operationsmanager.service - VMware SDDC Manager Operations Manager
-     Loaded: loaded (/etc/systemd/system/operationsmanager.service; enabled; vendor preset: disabled)
-     Active: active (running) since Wed 2024-01-17 14:32:18 UTC; 2 days ago
-   Main PID: 4521 (java)
-      Tasks: 47 (limit: 4915)
-     Memory: 2.3G
-        CPU: 18min 42.123s
-     CGroup: /system.slice/operationsmanager.service
-             └─4521 /usr/lib/jvm/java-11-openjdk-11.0.18.0.10-1.el7_9.x86_64/bin/java
-
-● lcm.service - VMware Lifecycle Manager
-     Loaded: loaded (/etc/systemd/system/lcm.service; enabled; vendor preset: disabled)
-     Active: active (running) since Wed 2024-01-17 14:33:05 UTC; 2 days ago
-   Main PID: 5847 (java)
-      Memory: 1.8G
-
-● domainmanager.service - VMware Domain Manager
-     Loaded: loaded (/etc/systemd/system/domainmanager.service; enabled; vendor preset: disabled)
-     Active: active (running) since Wed 2024-01-17 14:33:42 UTC; 2 days ago
-   Main PID: 6123 (java)
-      Memory: 1.5G
-
-● sddc-manager-svc.service - SDDC Manager Service
-     Loaded: loaded (/etc/systemd/system/sddc-manager-svc.service; enabled; vendor preset: disabled)
-     Active: active (running) since Wed 2024-01-17 14:34:10 UTC; 2 days ago
-   Main PID: 6891 (java)
-      Memory: 3.1G
-
-2024-01-19T09:47:32.156Z INFO  [OperationsManager] Task 8f4c2a91-7d3e-4b5f-a2c1-9e8d7f6c5b4a completed successfully
-2024-01-19T09:46:18.423Z WARN  [OperationsManager] Retrying connection to vCenter vcenter.sddc.local (attempt 2/5)
-2024-01-19T09:45:02.891Z INFO  [OperationsManager] Cluster validation passed for domain-1
-2024-01-19T09:44:15.567Z DEBUG [OperationsManager] NSX Manager heartbeat received from 192.168.1.45
-2024-01-19T09:43:44.234Z INFO  [OperationsManager] Backup job scheduled for 2024-01-20 02:00:00 UTC
-
-{
-  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbmlzdHJhdG9yQHZzcGhlcmUubG9jYWwiLCJleHAiOjE3MDU2NzY
+Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
+
 ---
 
 ## Support Portal and SLA Reference

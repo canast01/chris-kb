@@ -16,8 +16,6 @@ AWS support escalation for EVS: severity levels, required data for support cases
 ![Amazon EVS — Escalation](../../../../assets/cloud-aws-evs-troubleshooting-escalation.svg)
 
 
-
-
 ```d2
 direction: down
 
@@ -43,6 +41,17 @@ vmware_support_case_requirements -> resolution
 tam_and_account_team_escalation -> resolution
 escalation_path -> resolution
 ```
+
+!!! danger "Check for secrets before you share anything with support"
+    Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
+
+    1. Only collect what support asks for. Save it somewhere private, and check **all** of it before you share it.
+    2. If you find a secret, **don't send the file, or copy or share the secret. Contact the security team straight away.** Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.
+    3. Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain **before** you send one.
+    4. Get approval to share it. Only use the vendor's **official secure upload**, and check that you have the right case. Don't use email, chat or public links.
+    5. **Never put passwords or tokens in commands, cases or screenshots.**
+
+    **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
 
 ## Before you begin
 
@@ -227,53 +236,10 @@ aws directconnect describe-connections \
     | `An error occurred (InvalidSubnetID.NotFound) when calling the DescribeNetworkInterfaces operation: The subnet ID 'subnet-xxx' does not exist` | Confirm the subnet ID in `$EVS_MGMT_SUBNET_ID` exists in the correct region with `aws ec2 describe-subnets --region <region>`. |
 ## VMware Support Case Requirements
 
-```bash
-# Always gather before calling VMware support
 
-# 1. NSX-T support bundle
-curl -sk -u "admin:$NSX_PASSWORD" \
-  -X POST "$NSX_URL/api/v1/support-bundles?action=collect" \
-  -H "Content-Type: application/json" -d '{}' | python3 -m json.tool
+!!! danger "Support file commands removed"
+    The old commands put a **password in the command**. It could be saved in terminal history or seen by others on that computer. If a real password was used, **tell the security team**. They also skipped the certificate check, so a fake server could have captured the password. Follow the official guides for your exact versions. Ask Broadcom and AWS support what they need, and **what's in each file**. Get approval, and only use each vendor's official secure upload. This is general safety guidance. The commands weren't checked against a vendor guide.
 
-# 2. vCenter log bundle
-# vCenter UI → Administration → Support → Create Support Bundle
-# Or SFTP: /var/log/vmware/support/*.zip on vCenter appliance
-
-# 3. SDDC Manager bundle
-curl -sk -u "$SDDC_USER:$SDDC_PASS" \
-  -X POST "https://sddc-manager.vcf.internal/v1/support-bundles" \
-  -H "Content-Type: application/json" | python3 -m json.tool
-
-# 4. vSAN Health XML export
-# vCenter → Cluster → vSAN → Skyline Health → Export Health Data
-```
-
-
-```text title="Expected output"
-{
-  "resource_type": "SupportBundle",
-  "id": "support-bundle-20240115-093847",
-  "status": "COLLECTING",
-  "bundle_size": 0,
-  "created_time": "2024-01-15T09:38:47.123Z",
-  "estimated_completion": "2024-01-15T09:48:47.123Z"
-}
-{
-  "id": "support-bundle-sddc-2024-01-15-093852",
-  "status": "IN_PROGRESS",
-  "progress_percentage": 0,
-  "created_at": "2024-01-15T09:38:52Z",
-  "bundle_location": "/var/log/sddc-manager/support-bundles/",
-  "estimated_size_mb": 450
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | Add `-k` flag to curl command to skip certificate verification (already present; verify NSX_URL and NSX_PASSWORD environment variables are set correctly). |
-    | `jq: command not found` | Install python3-json or use `python3 -m json.tool` instead of piping to `jq` for JSON formatting. |
-    | `curl: (7) Failed to connect to sddc-manager.vcf.internal port 443: Name or service not known` | Verify SDDC Manager hostname resolves and is reachable from the management network; check `/etc/hosts` or DNS configuration. |
 Additional data for VMware support cases:
 
 ```powershell

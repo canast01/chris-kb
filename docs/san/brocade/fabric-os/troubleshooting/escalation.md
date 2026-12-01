@@ -46,6 +46,17 @@ what_not_to_do -> resolution
 useful_commands_for_case_updates -> resolution
 ```
 
+!!! danger "Check for secrets before you share anything with support"
+    Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
+
+    1. Only collect what support asks for. Save it somewhere private, and check **all** of it before you share it.
+    2. If you find a secret, **don't send the file, or copy or share the secret. Contact the security team straight away.** Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.
+    3. Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain **before** you send one.
+    4. Get approval to share it. Only use the vendor's **official secure upload**, and check that you have the right case. Don't use email, chat or public links.
+    5. **Never put passwords or tokens in commands, cases or screenshots.**
+
+    **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
+
 ## Before you begin
 
 - **Access required:** SSH access to each Brocade switch (admin credentials); Broadcom support account with the switch serial numbers registered
@@ -173,7 +184,7 @@ Port Error Summary:
     | `fabricshow: command not found` | Verify you are logged into the Brocade switch CLI (not the host OS) by checking the prompt shows `switch>` or `switch#`. |
     | `Access denied: insufficient privileges` | Ensure your user account has admin or read-only permissions; use `userconfig --show` to verify role assignments. |
     | `ISL port offline or isolated` | Check physical cable connections and run `portshow <port>` to diagnose link state; verify switch firmware versions match across the fabric. |
-Copy the full output of each command into a text file. Paste this into the TAC case description — it gives TAC an immediate view of the fabric state at the time of the issue.
+Copy the full output of each command into a text file. **Check it for secrets first**, then share it with TAC using the secure upload — it gives TAC an immediate view of the fabric state at the time of the issue.
 
 ### 3. Run supportsave on each affected switch (takes 2–5 minutes per switch)
 
@@ -215,7 +226,7 @@ Run supportsave on **every** switch in the affected fabric, not just the one tha
 ### 4. Capture the error log (timeline of events)
 
 ```bash
-# Switch event log — last 100 entries; paste into TAC case
+# Switch event log — last 100 entries; check for secrets first, then use the secure upload
 errshow | head -100
 
 # For long-running incidents, save the full errshow to a file
@@ -342,7 +353,7 @@ Blast radius: 12 hosts on fabric A cannot see storage; VMs on those hosts have I
 
 ## Useful Commands for Case Updates
 
-Paste these into case replies to show TAC the current state.
+These outputs show TAC the current state. **Check them for secrets first**, then share them using the secure upload.
 
 ```bash
 # Fabric topology (paste after every significant change or update)

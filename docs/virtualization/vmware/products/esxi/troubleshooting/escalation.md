@@ -48,6 +48,17 @@ what_not_to_do -> resolution
 useful_commands_for_case_updates -> resolution
 ```
 
+!!! danger "Check for secrets before you share anything with support"
+    Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
+
+    1. Only collect what support asks for. Save it somewhere private, and check **all** of it before you share it.
+    2. If you find a secret, **don't send the file, or copy or share the secret. Contact the security team straight away.** Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.
+    3. Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain **before** you send one.
+    4. Get approval to share it. Only use the vendor's **official secure upload**, and check that you have the right case. Don't use email, chat or public links.
+    5. **Never put passwords or tokens in commands, cases or screenshots.**
+
+    **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
+
 ## Before you begin
 
 - **Access required:** SSH access to the ESXi host (root or equivalent); vSphere Client read access; Broadcom support account with entitlement to vSphere
@@ -273,7 +284,7 @@ Free: 549755813888
     | `TransportState: error` | Check HBA driver logs with `esxcli system syslog config get` and verify Fibre Channel switch port status and SFP transceiver health. |
 ### 6. Write the timeline
 
-Create a plain text file with this structure and paste it into the SR description:
+Create a plain text file with this structure and **check it for secrets first**. Then share it using the secure upload:
 
 ```text
 ESXi version: 8.0.2 build 23305546
@@ -374,7 +385,7 @@ Step 6 — For data loss risk, PSOD in production, or 24h+ with no resolution:
 
 ## Useful Commands for Case Updates
 
-Paste these into case replies to show Broadcom the current state.
+These outputs show Broadcom the current state. **Check them for secrets first**, then share them using the secure upload.
 
 ```bash
 # ESXi service status
