@@ -218,9 +218,9 @@ openssl s_client -connect <ecs-node>:9021 </dev/null 2>/dev/null \
 openssl s_client -connect <ecs-node>:9021 </dev/null 2>/dev/null \
   | openssl x509 -noout -enddate
 
-# Confirm management API is not accessible from outside the management network
-# (Run this from an application VLAN host — should time out or be refused)
-curl --max-time 5 https://<ecs-node>:4443/login && echo "ACCESSIBLE — REMEDIATE" || echo "Blocked — OK"
+# Management API access: don't use a failed curl command as proof that the port is blocked.
+# A certificate error also makes curl fail, even when the port is open.
+# Ask the network team to check the firewall rules and test the port from every other network.
 
 # List all namespaces and verify quotas are set
 ecscli namespace list
@@ -239,7 +239,6 @@ Protocol  : TLSv1.2
 issuer=CN=InternalCA-01,O=Acme Corp,C=US
 issuer=CN=InternalCA-01,O=Acme Corp,C=US
 notAfter=Mar 15 09:42:17 2025 GMT
-Blocked — OK
 Namespace: ns-prod-01
   Quota: 10737418240
 Namespace: ns-dev-02
