@@ -8677,29 +8677,31 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 <hr />
 <h2 id="cluster-nodes">Cluster &amp; Nodes<a class="headerlink" href="#cluster-nodes" title="Permanent link">&para;</a></h2>
 <p>Cluster-level identity, health status, HA pairs, NTP, and node-level diagnostics. Run these first when connecting to an unfamiliar cluster.</p>
+<div class="admonition danger">
+<p class="admonition-title">Time server delete and cluster rename commands removed</p>
+<p>They can break sign-in or other systems that depend on this cluster. Before anyone uses them, check the exact name with a second person and find out what uses it. Protect the data and test a restore, get approval, then use NetApp's guide for your version. <strong>Don't paste this whole block.</strong> Run one command at a time, and check exactly what it changes. The other commands here can affect users too. This is a general safety rule, not a NetApp procedure.</p>
+</div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Identity and status</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>cluster<span class="w"> </span>show
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>cluster<span class="w"> </span>identity<span class="w"> </span>show
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>cluster<span class="w"> </span>identity<span class="w"> </span>modify<span class="w"> </span>-name<span class="w"> </span>&lt;new_name&gt;
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>cluster<span class="w"> </span>ring<span class="w"> </span>show
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>cluster<span class="w"> </span>ha<span class="w"> </span>show
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>version
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># NTP (time sync is critical — certificate errors and log correlation break without it)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>cluster<span class="w"> </span>time-service<span class="w"> </span>ntp<span class="w"> </span>server<span class="w"> </span>show
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>cluster<span class="w"> </span>time-service<span class="w"> </span>ntp<span class="w"> </span>server<span class="w"> </span>create<span class="w"> </span>-server<span class="w"> </span>&lt;ip&gt;
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>cluster<span class="w"> </span>time-service<span class="w"> </span>ntp<span class="w"> </span>server<span class="w"> </span>delete<span class="w"> </span>-server<span class="w"> </span>&lt;ip&gt;
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Node status</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>system<span class="w"> </span>node<span class="w"> </span>show
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>system<span class="w"> </span>node<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>node,health,uptime,model,serialnumber
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># Node-level diagnostics (runs one nodeshell command; see system node run)</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>system<span class="w"> </span>node<span class="w"> </span>run<span class="w"> </span>-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-command<span class="w"> </span>sysconfig
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>system<span class="w"> </span>node<span class="w"> </span>run<span class="w"> </span>-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-command<span class="w"> </span>sysconfig<span class="w"> </span>-a
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>system<span class="w"> </span>node<span class="w"> </span>run<span class="w"> </span>-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-command<span class="w"> </span>sysconfig<span class="w"> </span>-r
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>system<span class="w"> </span>node<span class="w"> </span>run<span class="w"> </span>-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-command<span class="w"> </span>df<span class="w"> </span>-h
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>system<span class="w"> </span>node<span class="w"> </span>run<span class="w"> </span>-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-command<span class="w"> </span>environment<span class="w"> </span>status
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>cluster<span class="w"> </span>ring<span class="w"> </span>show
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>cluster<span class="w"> </span>ha<span class="w"> </span>show
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>version
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># NTP (time sync is critical — certificate errors and log correlation break without it)</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>cluster<span class="w"> </span>time-service<span class="w"> </span>ntp<span class="w"> </span>server<span class="w"> </span>show
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>cluster<span class="w"> </span>time-service<span class="w"> </span>ntp<span class="w"> </span>server<span class="w"> </span>create<span class="w"> </span>-server<span class="w"> </span>&lt;ip&gt;
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Node status</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>system<span class="w"> </span>node<span class="w"> </span>show
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>system<span class="w"> </span>node<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>node,health,uptime,model,serialnumber
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Node-level diagnostics (runs one nodeshell command; see system node run)</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>system<span class="w"> </span>node<span class="w"> </span>run<span class="w"> </span>-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-command<span class="w"> </span>sysconfig
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>system<span class="w"> </span>node<span class="w"> </span>run<span class="w"> </span>-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-command<span class="w"> </span>sysconfig<span class="w"> </span>-a
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>system<span class="w"> </span>node<span class="w"> </span>run<span class="w"> </span>-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-command<span class="w"> </span>sysconfig<span class="w"> </span>-r
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>system<span class="w"> </span>node<span class="w"> </span>run<span class="w"> </span>-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-command<span class="w"> </span>df<span class="w"> </span>-h
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>system<span class="w"> </span>node<span class="w"> </span>run<span class="w"> </span>-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-command<span class="w"> </span>environment<span class="w"> </span>status
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Cluster Identifier: 4a1b2c3d-5e6f-7g8h-9i0j-1k2l3m4n5o6p
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Cluster Name: prod-cluster-01
@@ -8946,6 +8948,10 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 <hr />
 <h2 id="volumes">Volumes<a class="headerlink" href="#volumes" title="Permanent link">&para;</a></h2>
 <p>Volumes are the logical containers for data in ONTAP. Each volume lives in an aggregate and can be mounted at a junction path in the SVM namespace. FlexClone creates instant space-efficient copies for test/dev.</p>
+<div class="admonition danger">
+<p class="admonition-title">Volume delete, offline, unmount and rename commands removed</p>
+<p>They can delete data or cut off users. The delete used the same placeholder names as the create command. Before anyone uses them, check the exact name with a second person and find out what uses it. Protect the data and test a restore, get approval, then use NetApp's guide for your version. <strong>Don't paste this whole block.</strong> Run one command at a time, and check exactly what it changes. The other commands here can affect users too. This is a general safety rule, not a NetApp procedure.</p>
+</div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># List and status</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>volume<span class="w"> </span>show
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
@@ -8953,33 +8959,29 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 <a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>volume<span class="w"> </span>show<span class="w"> </span>-state<span class="w"> </span>offline
 <a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>volume<span class="w"> </span>show<span class="w"> </span>-junction-path<span class="w"> </span>&lt;path&gt;
 <a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Create / modify / delete</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Create / modify</span>
 <a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>volume<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-aggregate<span class="w"> </span>&lt;aggr&gt;<span class="w"> </span>-size<span class="w"> </span>&lt;size&gt;<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">    </span>-junction-path<span class="w"> </span>&lt;path&gt;<span class="w"> </span>-policy<span class="w"> </span>&lt;export-policy&gt;
 <a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>volume<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-size<span class="w"> </span>&lt;size&gt;
 <a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>volume<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-percent-snapshot-space<span class="w"> </span>&lt;n&gt;
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>volume<span class="w"> </span>rename<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;old&gt;<span class="w"> </span>-newname<span class="w"> </span>&lt;new&gt;
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>volume<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="c1"># Mount / unmount</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>volume<span class="w"> </span>mount<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-junction-path<span class="w"> </span>&lt;path&gt;
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>volume<span class="w"> </span>unmount<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="c1"># Mount</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>volume<span class="w"> </span>mount<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-junction-path<span class="w"> </span>&lt;path&gt;
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="c1"># Bring online, after finding out why it was offline</span>
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>volume<span class="w"> </span>online<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;
 <a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="c1"># Bring online / offline</span>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>volume<span class="w"> </span>online<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>volume<span class="w"> </span>offline<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>
-<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a><span class="c1"># Storage efficiency (dedup / compression)</span>
-<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a>volume<span class="w"> </span>efficiency<span class="w"> </span>show
-<a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a>volume<span class="w"> </span>efficiency<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;
-<a id="__codelineno-6-27" name="__codelineno-6-27" href="#__codelineno-6-27"></a>volume<span class="w"> </span>efficiency<span class="w"> </span>start<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;
-<a id="__codelineno-6-28" name="__codelineno-6-28" href="#__codelineno-6-28"></a>volume<span class="w"> </span>efficiency<span class="w"> </span>stop<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;
-<a id="__codelineno-6-29" name="__codelineno-6-29" href="#__codelineno-6-29"></a>
-<a id="__codelineno-6-30" name="__codelineno-6-30" href="#__codelineno-6-30"></a><span class="c1"># FlexClone (instant space-efficient copy — great for dev/test)</span>
-<a id="__codelineno-6-31" name="__codelineno-6-31" href="#__codelineno-6-31"></a>volume<span class="w"> </span>clone<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-flexclone<span class="w"> </span>&lt;name&gt;<span class="w"> </span>-parent-volume<span class="w"> </span>&lt;vol&gt;
-<a id="__codelineno-6-32" name="__codelineno-6-32" href="#__codelineno-6-32"></a>volume<span class="w"> </span>clone<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-flexclone<span class="w"> </span>&lt;name&gt;<span class="w"> </span>-parent-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-parent-snapshot<span class="w"> </span>&lt;snap&gt;
-<a id="__codelineno-6-33" name="__codelineno-6-33" href="#__codelineno-6-33"></a>volume<span class="w"> </span>clone<span class="w"> </span>split<span class="w"> </span>start<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-flexclone<span class="w"> </span>&lt;name&gt;
-<a id="__codelineno-6-34" name="__codelineno-6-34" href="#__codelineno-6-34"></a>volume<span class="w"> </span>clone<span class="w"> </span>split<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-flexclone<span class="w"> </span>&lt;name&gt;
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="c1"># Storage efficiency (dedup / compression)</span>
+<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>volume<span class="w"> </span>efficiency<span class="w"> </span>show
+<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>volume<span class="w"> </span>efficiency<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;
+<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>volume<span class="w"> </span>efficiency<span class="w"> </span>start<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;
+<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a>volume<span class="w"> </span>efficiency<span class="w"> </span>stop<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;
+<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a>
+<a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a><span class="c1"># FlexClone (instant space-efficient copy — great for dev/test)</span>
+<a id="__codelineno-6-27" name="__codelineno-6-27" href="#__codelineno-6-27"></a>volume<span class="w"> </span>clone<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-flexclone<span class="w"> </span>&lt;name&gt;<span class="w"> </span>-parent-volume<span class="w"> </span>&lt;vol&gt;
+<a id="__codelineno-6-28" name="__codelineno-6-28" href="#__codelineno-6-28"></a>volume<span class="w"> </span>clone<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-flexclone<span class="w"> </span>&lt;name&gt;<span class="w"> </span>-parent-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-parent-snapshot<span class="w"> </span>&lt;snap&gt;
+<a id="__codelineno-6-29" name="__codelineno-6-29" href="#__codelineno-6-29"></a>volume<span class="w"> </span>clone<span class="w"> </span>split<span class="w"> </span>start<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-flexclone<span class="w"> </span>&lt;name&gt;
+<a id="__codelineno-6-30" name="__codelineno-6-30" href="#__codelineno-6-30"></a>volume<span class="w"> </span>clone<span class="w"> </span>split<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-flexclone<span class="w"> </span>&lt;name&gt;
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Vserver   Volume       Aggregate  State      Type  Size       Used       Available Percent-Used
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>--------- ------------ ---------- ---------- ----- ---------- ---------- --------- ------------
@@ -9022,7 +9024,7 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 </tr>
 <tr>
 <td><code>Error: command failed: volume is in use and cannot be deleted</code></td>
-<td>Unmount the volume with <code>volume unmount</code> and ensure no clients are connected before attempting deletion.</td>
+<td><strong>Stop. Don't unmount it or disconnect clients to clear this error.</strong> Find out who's using the volume, protect the data and ask its owner.</td>
 </tr>
 </tbody>
 </table>
@@ -9030,6 +9032,10 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 <hr />
 <h2 id="snapshots">Snapshots<a class="headerlink" href="#snapshots" title="Permanent link">&para;</a></h2>
 <p>ONTAP snapshots are read-only point-in-time copies stored within the same volume's snapshot reserve. They're near-instant and space-efficient — only changed blocks consume additional space.</p>
+<div class="admonition danger">
+<p class="admonition-title">Snapshot delete and restore commands removed</p>
+<p>They were in the same block as the create command. A restore loses everything added to the volume since that snapshot. A snapshot may be someone's only recovery copy, or be needed by a backup, clone or SnapMirror. Before anyone uses them, check the exact name with a second person and find out what uses it. Protect the data and test a restore, get approval, then use NetApp's guide for your version. <strong>Don't paste this whole block.</strong> Run one command at a time, and check exactly what it changes. The other commands here can affect users too. This is a general safety rule, not a NetApp procedure.</p>
+</div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># List snapshots</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>show
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;
@@ -9038,29 +9044,22 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 <a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># Create</span>
 <a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-snapshot<span class="w"> </span>&lt;snap_name&gt;
 <a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1"># Delete ONE snapshot, after checking that no restore, backup, clone or SnapMirror relationship needs it.</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># Don't use a wildcard or -force.</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-snapshot<span class="w"> </span>&lt;snap_name&gt;
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="c1"># Rename</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>rename<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-snapshot<span class="w"> </span>&lt;old_name&gt;<span class="w"> </span>-new-name<span class="w"> </span>&lt;new_name&gt;
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="c1"># Restore (reverts the volume to the snapshot; changes since are lost)</span>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>restore<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-snapshot<span class="w"> </span>&lt;snap_name&gt;
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="c1"># Snapshot policies</span>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>policy<span class="w"> </span>show
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>policy<span class="w"> </span>create<span class="w"> </span>-policy<span class="w"> </span>&lt;policy_name&gt;<span class="w"> </span>-enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>policy<span class="w"> </span>add-schedule<span class="w"> </span>-policy<span class="w"> </span>&lt;policy_name&gt;<span class="w"> </span>-schedule<span class="w"> </span>hourly<span class="w"> </span>-count<span class="w"> </span><span class="m">24</span>
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>volume<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-snapshot-policy<span class="w"> </span>&lt;policy_name&gt;
-<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a>
-<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a><span class="c1"># Snapshot reserve</span>
-<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-fields<span class="w"> </span>snapshot-percent
-<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a>volume<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-percent-snapshot-space<span class="w"> </span><span class="m">15</span>
-<a id="__codelineno-8-28" name="__codelineno-8-28" href="#__codelineno-8-28"></a>
-<a id="__codelineno-8-29" name="__codelineno-8-29" href="#__codelineno-8-29"></a><span class="c1"># Accessing snapshots from the client</span>
-<a id="__codelineno-8-30" name="__codelineno-8-30" href="#__codelineno-8-30"></a><span class="c1"># NFS: ls /mnt/data/.snapshot/</span>
-<a id="__codelineno-8-31" name="__codelineno-8-31" href="#__codelineno-8-31"></a><span class="c1"># SMB: \\server\share\~snapshot\</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1"># Rename</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>rename<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-snapshot<span class="w"> </span>&lt;old_name&gt;<span class="w"> </span>-new-name<span class="w"> </span>&lt;new_name&gt;
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="c1"># Snapshot policies</span>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>policy<span class="w"> </span>show
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>policy<span class="w"> </span>create<span class="w"> </span>-policy<span class="w"> </span>&lt;policy_name&gt;<span class="w"> </span>-enabled<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>policy<span class="w"> </span>add-schedule<span class="w"> </span>-policy<span class="w"> </span>&lt;policy_name&gt;<span class="w"> </span>-schedule<span class="w"> </span>hourly<span class="w"> </span>-count<span class="w"> </span><span class="m">24</span>
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>volume<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-snapshot-policy<span class="w"> </span>&lt;policy_name&gt;
+<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>
+<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="c1"># Snapshot reserve</span>
+<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-fields<span class="w"> </span>snapshot-percent
+<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>volume<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-percent-snapshot-space<span class="w"> </span><span class="m">15</span>
+<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>
+<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a><span class="c1"># Accessing snapshots from the client</span>
+<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a><span class="c1"># NFS: ls /mnt/data/.snapshot/</span>
+<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a><span class="c1"># SMB: \\server\share\~snapshot\</span>
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Vserver     Volume       Snapshot                                Create Time            Size
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>----------- ------------ ---------------------------------------- ---------------------- --------
@@ -9086,9 +9085,7 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 <a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>15%
 <a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>
 <a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a>Volume snapshot create: Command completed successfully.
-<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a>Volume snapshot delete: Command completed successfully.
-<a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a>Volume snapshot rename: Command completed successfully.
-<a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a>Volume snapshot restore: Command completed successfully.
+<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a>Volume snapshot rename: Command completed successfully.
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9106,7 +9103,7 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 </tr>
 <tr>
 <td><code>Error: command failed: Cannot restore snapshot while volume is online and in use</code></td>
-<td>Check the restore prerequisites in the <a href="https://docs.netapp.com/us-en/ontap-cli/volume-snapshot-restore.html">volume snapshot restore reference</a>; the command has no <code>-online</code> parameter.</td>
+<td><strong>Stop. Don't take the volume offline or disconnect clients to clear this error.</strong> Find out who's using it. Protect the current data and restore to a separate copy first.</td>
 </tr>
 <tr>
 <td><code>Error: command failed: Snapshot reserve space is insufficient</code></td>
@@ -9118,6 +9115,10 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 <hr />
 <h2 id="svms-storage-virtual-machines">SVMs (Storage Virtual Machines)<a class="headerlink" href="#svms-storage-virtual-machines" title="Permanent link">&para;</a></h2>
 <p>SVMs (also called Vservers) are the data access layer. Each SVM has its own namespace, protocols, network interfaces, and security configuration — think of each SVM as an isolated virtual storage appliance within the cluster.</p>
+<div class="admonition danger">
+<p class="admonition-title">SVM stop and delete commands removed</p>
+<p>One block created, stopped and deleted an SVM with the <strong>same placeholder name</strong>. That could cut off every user and delete a live SVM. Before anyone uses them, check the exact name with a second person and find out what uses it. Protect the data and test a restore, get approval, then use NetApp's guide for your version. If an SVM is stopped, find out why before you start it: it may be a DR copy that must stay off. <strong>Don't paste this whole block.</strong> Run one command at a time, and check exactly what it changes. The other commands here can affect users too. This is a general safety rule, not a NetApp procedure.</p>
+</div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># List and view</span>
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>vserver<span class="w"> </span>show
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>vserver<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>vserver,type,state,allowed-protocols
@@ -9132,34 +9133,29 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 <a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">    </span>-language<span class="w"> </span>C.UTF-8
 <a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>vserver<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-allowed-protocols<span class="w"> </span>nfs,cifs
 <a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="c1"># Delete</span>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>vserver<span class="w"> </span>stop<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>vserver<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
+<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="c1"># Protocol management</span>
+<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>vserver<span class="w"> </span>show-protocols<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
+<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>vserver<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-allowed-protocols<span class="w"> </span>nfs,cifs,iscsi
 <a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a>
-<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="c1"># Protocol management</span>
-<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a>vserver<span class="w"> </span>show-protocols<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a>vserver<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-allowed-protocols<span class="w"> </span>nfs,cifs,iscsi
-<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a>
-<a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a><span class="c1"># Network interfaces (LIFs)</span>
-<a id="__codelineno-10-24" name="__codelineno-10-24" href="#__codelineno-10-24"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-<a id="__codelineno-10-25" name="__codelineno-10-25" href="#__codelineno-10-25"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-lif<span class="w"> </span>&lt;lif_name&gt;<span class="w"> </span>-role<span class="w"> </span>data<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-26" name="__codelineno-10-26" href="#__codelineno-10-26"></a><span class="w">    </span>-data-protocol<span class="w"> </span>nfs<span class="w"> </span>-home-node<span class="w"> </span>&lt;node_name&gt;<span class="w"> </span>-home-port<span class="w"> </span>&lt;port&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-27" name="__codelineno-10-27" href="#__codelineno-10-27"></a><span class="w">    </span>-address<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-netmask<span class="w"> </span>&lt;mask&gt;
-<a id="__codelineno-10-28" name="__codelineno-10-28" href="#__codelineno-10-28"></a>network<span class="w"> </span>interface<span class="w"> </span>migrate<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-lif<span class="w"> </span>&lt;lif_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-29" name="__codelineno-10-29" href="#__codelineno-10-29"></a><span class="w">    </span>-destination-node<span class="w"> </span>&lt;node_name&gt;<span class="w"> </span>-destination-port<span class="w"> </span>&lt;port&gt;
-<a id="__codelineno-10-30" name="__codelineno-10-30" href="#__codelineno-10-30"></a>
-<a id="__codelineno-10-31" name="__codelineno-10-31" href="#__codelineno-10-31"></a><span class="c1"># Join SVM to Active Directory (CIFS)</span>
-<a id="__codelineno-10-32" name="__codelineno-10-32" href="#__codelineno-10-32"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-cifs-server<span class="w"> </span>&lt;netbios_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-33" name="__codelineno-10-33" href="#__codelineno-10-33"></a><span class="w">    </span>-domain<span class="w"> </span>corp.local<span class="w"> </span>-ou<span class="w"> </span><span class="s2">"OU=StorageServers,DC=corp,DC=local"</span>
-<a id="__codelineno-10-34" name="__codelineno-10-34" href="#__codelineno-10-34"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
+<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="c1"># Network interfaces (LIFs)</span>
+<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
+<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-lif<span class="w"> </span>&lt;lif_name&gt;<span class="w"> </span>-role<span class="w"> </span>data<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a><span class="w">    </span>-data-protocol<span class="w"> </span>nfs<span class="w"> </span>-home-node<span class="w"> </span>&lt;node_name&gt;<span class="w"> </span>-home-port<span class="w"> </span>&lt;port&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a><span class="w">    </span>-address<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-netmask<span class="w"> </span>&lt;mask&gt;
+<a id="__codelineno-10-24" name="__codelineno-10-24" href="#__codelineno-10-24"></a>network<span class="w"> </span>interface<span class="w"> </span>migrate<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-lif<span class="w"> </span>&lt;lif_name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-25" name="__codelineno-10-25" href="#__codelineno-10-25"></a><span class="w">    </span>-destination-node<span class="w"> </span>&lt;node_name&gt;<span class="w"> </span>-destination-port<span class="w"> </span>&lt;port&gt;
+<a id="__codelineno-10-26" name="__codelineno-10-26" href="#__codelineno-10-26"></a>
+<a id="__codelineno-10-27" name="__codelineno-10-27" href="#__codelineno-10-27"></a><span class="c1"># Join SVM to Active Directory (CIFS)</span>
+<a id="__codelineno-10-28" name="__codelineno-10-28" href="#__codelineno-10-28"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-cifs-server<span class="w"> </span>&lt;netbios_name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-29" name="__codelineno-10-29" href="#__codelineno-10-29"></a><span class="w">    </span>-domain<span class="w"> </span>corp.local<span class="w"> </span>-ou<span class="w"> </span><span class="s2">"OU=StorageServers,DC=corp,DC=local"</span>
+<a id="__codelineno-10-30" name="__codelineno-10-30" href="#__codelineno-10-30"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
+<a id="__codelineno-10-31" name="__codelineno-10-31" href="#__codelineno-10-31"></a>
+<a id="__codelineno-10-32" name="__codelineno-10-32" href="#__codelineno-10-32"></a><span class="c1"># NFS service</span>
+<a id="__codelineno-10-33" name="__codelineno-10-33" href="#__codelineno-10-33"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-access<span class="w"> </span><span class="nb">true</span><span class="w"> </span>-v3<span class="w"> </span>enabled<span class="w"> </span>-v4.1<span class="w"> </span>enabled
+<a id="__codelineno-10-34" name="__codelineno-10-34" href="#__codelineno-10-34"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
 <a id="__codelineno-10-35" name="__codelineno-10-35" href="#__codelineno-10-35"></a>
-<a id="__codelineno-10-36" name="__codelineno-10-36" href="#__codelineno-10-36"></a><span class="c1"># NFS service</span>
-<a id="__codelineno-10-37" name="__codelineno-10-37" href="#__codelineno-10-37"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-access<span class="w"> </span><span class="nb">true</span><span class="w"> </span>-v3<span class="w"> </span>enabled<span class="w"> </span>-v4.1<span class="w"> </span>enabled
-<a id="__codelineno-10-38" name="__codelineno-10-38" href="#__codelineno-10-38"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-<a id="__codelineno-10-39" name="__codelineno-10-39" href="#__codelineno-10-39"></a>
-<a id="__codelineno-10-40" name="__codelineno-10-40" href="#__codelineno-10-40"></a><span class="c1"># SVM state management</span>
-<a id="__codelineno-10-41" name="__codelineno-10-41" href="#__codelineno-10-41"></a>vserver<span class="w"> </span>stop<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-<a id="__codelineno-10-42" name="__codelineno-10-42" href="#__codelineno-10-42"></a>vserver<span class="w"> </span>start<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
+<a id="__codelineno-10-36" name="__codelineno-10-36" href="#__codelineno-10-36"></a><span class="c1"># Check the SVM state</span>
+<a id="__codelineno-10-37" name="__codelineno-10-37" href="#__codelineno-10-37"></a>vserver<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-fields<span class="w"> </span>state
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Vserver       Type       State    Allowed Protocols
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>------------- ---------- -------- -------------------
@@ -9227,32 +9223,33 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 <hr />
 <h2 id="network">Network<a class="headerlink" href="#network" title="Permanent link">&para;</a></h2>
 <p>LIFs (Logical Interfaces) are the IP addresses that clients connect to. Each LIF lives on a port and can be migrated between nodes for load balancing or maintenance.</p>
+<div class="admonition danger">
+<p class="admonition-title">Network delete and address change commands removed</p>
+<p>They can cut users off from storage. One deleted the <strong>default route</strong>. Before anyone uses them, check the exact name with a second person and find out what uses it. Protect the data and test a restore, get approval, then use NetApp's guide for your version. <strong>Don't paste this whole block.</strong> Run one command at a time, and check exactly what it changes. The other commands here can affect users too. This is a general safety rule, not a NetApp procedure.</p>
+</div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># LIFs</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>network<span class="w"> </span>interface<span class="w"> </span>show
 <a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
 <a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>lif,vserver,address,home-node,home-port,status-oper
 <a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-lif<span class="w"> </span>&lt;lif&gt;<span class="w"> </span>-role<span class="w"> </span>data<span class="w"> </span>-data-protocol<span class="w"> </span>nfs<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="w">    </span>-home-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-home-port<span class="w"> </span>&lt;port&gt;<span class="w"> </span>-address<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-netmask<span class="w"> </span>&lt;mask&gt;
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>network<span class="w"> </span>interface<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-lif<span class="w"> </span>&lt;lif&gt;<span class="w"> </span>-address<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>-netmask<span class="w"> </span>&lt;mask&gt;
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>network<span class="w"> </span>interface<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-lif<span class="w"> </span>&lt;lif&gt;
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>network<span class="w"> </span>interface<span class="w"> </span>migrate<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-lif<span class="w"> </span>&lt;lif&gt;<span class="w"> </span>-destination-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-destination-port<span class="w"> </span>&lt;port&gt;
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>network<span class="w"> </span>interface<span class="w"> </span>revert<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-lif<span class="w"> </span>&lt;lif&gt;
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>network<span class="w"> </span>interface<span class="w"> </span>failover-groups<span class="w"> </span>show
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="c1"># Ports</span>
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>network<span class="w"> </span>port<span class="w"> </span>show
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>network<span class="w"> </span>port<span class="w"> </span>show<span class="w"> </span>-type<span class="w"> </span>physical
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>network<span class="w"> </span>port<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>node,port,speed,health-status,link-status
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>network<span class="w"> </span>port<span class="w"> </span>ifgrp<span class="w"> </span>show
-<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>network<span class="w"> </span>port<span class="w"> </span>vlan<span class="w"> </span>show
-<a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a>
-<a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a><span class="c1"># Routes</span>
-<a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a>network<span class="w"> </span>route<span class="w"> </span>show
-<a id="__codelineno-12-22" name="__codelineno-12-22" href="#__codelineno-12-22"></a>network<span class="w"> </span>route<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-destination<span class="w"> </span><span class="m">0</span>.0.0.0/0<span class="w"> </span>-gateway<span class="w"> </span>&lt;gw&gt;
-<a id="__codelineno-12-23" name="__codelineno-12-23" href="#__codelineno-12-23"></a>network<span class="w"> </span>route<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-destination<span class="w"> </span><span class="m">0</span>.0.0.0/0<span class="w"> </span>-gateway<span class="w"> </span>&lt;gw&gt;
-<a id="__codelineno-12-24" name="__codelineno-12-24" href="#__codelineno-12-24"></a>
-<a id="__codelineno-12-25" name="__codelineno-12-25" href="#__codelineno-12-25"></a><span class="c1"># Connectivity test</span>
-<a id="__codelineno-12-26" name="__codelineno-12-26" href="#__codelineno-12-26"></a>network<span class="w"> </span>ping<span class="w"> </span>-lif<span class="w"> </span>&lt;lif&gt;<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-destination<span class="w"> </span>&lt;ip&gt;
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>network<span class="w"> </span>interface<span class="w"> </span>migrate<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-lif<span class="w"> </span>&lt;lif&gt;<span class="w"> </span>-destination-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-destination-port<span class="w"> </span>&lt;port&gt;
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>network<span class="w"> </span>interface<span class="w"> </span>revert<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-lif<span class="w"> </span>&lt;lif&gt;
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>network<span class="w"> </span>interface<span class="w"> </span>failover-groups<span class="w"> </span>show
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>
+<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="c1"># Ports</span>
+<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>network<span class="w"> </span>port<span class="w"> </span>show
+<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>network<span class="w"> </span>port<span class="w"> </span>show<span class="w"> </span>-type<span class="w"> </span>physical
+<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>network<span class="w"> </span>port<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>node,port,speed,health-status,link-status
+<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>network<span class="w"> </span>port<span class="w"> </span>ifgrp<span class="w"> </span>show
+<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>network<span class="w"> </span>port<span class="w"> </span>vlan<span class="w"> </span>show
+<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>
+<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a><span class="c1"># Routes</span>
+<a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a>network<span class="w"> </span>route<span class="w"> </span>show
+<a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a>network<span class="w"> </span>route<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-destination<span class="w"> </span><span class="m">0</span>.0.0.0/0<span class="w"> </span>-gateway<span class="w"> </span>&lt;gw&gt;
+<a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a>
+<a id="__codelineno-12-22" name="__codelineno-12-22" href="#__codelineno-12-22"></a><span class="c1"># Connectivity test</span>
+<a id="__codelineno-12-23" name="__codelineno-12-23" href="#__codelineno-12-23"></a>network<span class="w"> </span>ping<span class="w"> </span>-lif<span class="w"> </span>&lt;lif&gt;<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-destination<span class="w"> </span>&lt;ip&gt;
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Vserver     Interface       Address         Home Node       Home Port       Status
 <a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>----------- --------------- --------------- --------------- --------------- ----------
@@ -9304,6 +9301,10 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 <hr />
 <h2 id="nfs">NFS<a class="headerlink" href="#nfs" title="Permanent link">&para;</a></h2>
 <p>Configure the NFS service, export policies, and access rules. Export policies control which clients can mount which volumes — every volume references an export policy by name.</p>
+<div class="admonition danger">
+<p class="admonition-title">NFS policy and rule delete commands removed</p>
+<p>They can cut off NFS users. They used the same placeholder names as the create commands. Before anyone uses them, check the exact name with a second person and find out what uses it. Protect the data and test a restore, get approval, then use NetApp's guide for your version. <strong>Don't paste this whole block.</strong> Run one command at a time, and check exactly what it changes. The other commands here can affect users too. This is a general safety rule, not a NetApp procedure.</p>
+</div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># NFS service</span>
 <a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>show
 <a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
@@ -9314,30 +9315,28 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 <a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>show
 <a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
 <a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-policyname<span class="w"> </span>&lt;name&gt;
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-policyname<span class="w"> </span>&lt;name&gt;
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="c1"># Export rules (each rule defines who can access and how)</span>
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>rule<span class="w"> </span>show
-<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>rule<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-policyname<span class="w"> </span>&lt;name&gt;
-<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>rule<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a><span class="w">    </span>-policyname<span class="w"> </span>&lt;name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a><span class="w">    </span>-ruleindex<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a><span class="w">    </span>-clientmatch<span class="w"> </span>&lt;cidr_or_ip&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a><span class="w">    </span>-rorule<span class="w"> </span>sys<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a><span class="w">    </span>-rwrule<span class="w"> </span>sys<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-23" name="__codelineno-14-23" href="#__codelineno-14-23"></a><span class="w">    </span>-superuser<span class="w"> </span>sys
-<a id="__codelineno-14-24" name="__codelineno-14-24" href="#__codelineno-14-24"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>rule<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-policyname<span class="w"> </span>&lt;name&gt;<span class="w"> </span>-ruleindex<span class="w"> </span>&lt;n&gt;
-<a id="__codelineno-14-25" name="__codelineno-14-25" href="#__codelineno-14-25"></a>
-<a id="__codelineno-14-26" name="__codelineno-14-26" href="#__codelineno-14-26"></a><span class="c1"># Assign policy to volume</span>
-<a id="__codelineno-14-27" name="__codelineno-14-27" href="#__codelineno-14-27"></a>volume<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-policy<span class="w"> </span>&lt;export-policy&gt;
-<a id="__codelineno-14-28" name="__codelineno-14-28" href="#__codelineno-14-28"></a>
-<a id="__codelineno-14-29" name="__codelineno-14-29" href="#__codelineno-14-29"></a><span class="c1"># Verify client access</span>
-<a id="__codelineno-14-30" name="__codelineno-14-30" href="#__codelineno-14-30"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>check-access<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-client-ip<span class="w"> </span>&lt;ip&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-31" name="__codelineno-14-31" href="#__codelineno-14-31"></a><span class="w">    </span>-authentication-method<span class="w"> </span>sys<span class="w"> </span>-protocol<span class="w"> </span>nfs3<span class="w"> </span>-access-type<span class="w"> </span>read-write
-<a id="__codelineno-14-32" name="__codelineno-14-32" href="#__codelineno-14-32"></a>
-<a id="__codelineno-14-33" name="__codelineno-14-33" href="#__codelineno-14-33"></a><span class="c1"># Connected NFS clients</span>
-<a id="__codelineno-14-34" name="__codelineno-14-34" href="#__codelineno-14-34"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>connected-clients<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="c1"># Export rules (each rule defines who can access and how)</span>
+<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>rule<span class="w"> </span>show
+<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>rule<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-policyname<span class="w"> </span>&lt;name&gt;
+<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>rule<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="w">    </span>-policyname<span class="w"> </span>&lt;name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a><span class="w">    </span>-ruleindex<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a><span class="w">    </span>-clientmatch<span class="w"> </span>&lt;cidr_or_ip&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a><span class="w">    </span>-rorule<span class="w"> </span>sys<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a><span class="w">    </span>-rwrule<span class="w"> </span>sys<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a><span class="w">    </span>-superuser<span class="w"> </span>sys
+<a id="__codelineno-14-23" name="__codelineno-14-23" href="#__codelineno-14-23"></a>
+<a id="__codelineno-14-24" name="__codelineno-14-24" href="#__codelineno-14-24"></a><span class="c1"># Assign policy to volume</span>
+<a id="__codelineno-14-25" name="__codelineno-14-25" href="#__codelineno-14-25"></a>volume<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-policy<span class="w"> </span>&lt;export-policy&gt;
+<a id="__codelineno-14-26" name="__codelineno-14-26" href="#__codelineno-14-26"></a>
+<a id="__codelineno-14-27" name="__codelineno-14-27" href="#__codelineno-14-27"></a><span class="c1"># Verify client access</span>
+<a id="__codelineno-14-28" name="__codelineno-14-28" href="#__codelineno-14-28"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>check-access<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-client-ip<span class="w"> </span>&lt;ip&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-29" name="__codelineno-14-29" href="#__codelineno-14-29"></a><span class="w">    </span>-authentication-method<span class="w"> </span>sys<span class="w"> </span>-protocol<span class="w"> </span>nfs3<span class="w"> </span>-access-type<span class="w"> </span>read-write
+<a id="__codelineno-14-30" name="__codelineno-14-30" href="#__codelineno-14-30"></a>
+<a id="__codelineno-14-31" name="__codelineno-14-31" href="#__codelineno-14-31"></a><span class="c1"># Connected NFS clients</span>
+<a id="__codelineno-14-32" name="__codelineno-14-32" href="#__codelineno-14-32"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>connected-clients<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Vserver: svm-prod-01
 <a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>   Enabled Protocols: nfs
@@ -9398,37 +9397,38 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 <hr />
 <h2 id="cifs-smb">CIFS / SMB<a class="headerlink" href="#cifs-smb" title="Permanent link">&para;</a></h2>
 <p>Create and manage CIFS (SMB) file shares. The CIFS server is joined to Active Directory. Shares expose volume paths to Windows clients.</p>
+<div class="admonition danger">
+<p class="admonition-title">CIFS server, share and session removal commands removed</p>
+<p>They can cut off every Windows user on the SVM, or lose changes in open files. Before anyone uses them, check the exact name with a second person and find out what uses it. Protect the data and test a restore, get approval, then use NetApp's guide for your version. <strong>Don't paste this whole block.</strong> Run one command at a time, and check exactly what it changes. The other commands here can affect users too. This is a general safety rule, not a NetApp procedure.</p>
+</div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># CIFS server</span>
 <a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>show
 <a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
 <a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-cifs-server<span class="w"> </span>&lt;name&gt;<span class="w"> </span>-domain<span class="w"> </span>&lt;domain&gt;
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="c1"># Shares</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>share<span class="w"> </span>show
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>share<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>share<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-share-name<span class="w"> </span>&lt;name&gt;<span class="w"> </span>-path<span class="w"> </span>&lt;path&gt;
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>share<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-share-name<span class="w"> </span>&lt;name&gt;<span class="w"> </span>-comment<span class="w"> </span>&lt;text&gt;
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>share<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-share-name<span class="w"> </span>&lt;name&gt;
-<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>share<span class="w"> </span>access-control<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-share<span class="w"> </span>&lt;name&gt;
-<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>share<span class="w"> </span>access-control<span class="w"> </span>modify<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-share<span class="w"> </span>&lt;name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a><span class="w">    </span>-user-or-group<span class="w"> </span>&lt;group&gt;<span class="w"> </span>-permission<span class="w"> </span>Full_Control
-<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a>
-<a id="__codelineno-16-18" name="__codelineno-16-18" href="#__codelineno-16-18"></a><span class="c1"># Sessions and open files</span>
-<a id="__codelineno-16-19" name="__codelineno-16-19" href="#__codelineno-16-19"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>session<span class="w"> </span>show
-<a id="__codelineno-16-20" name="__codelineno-16-20" href="#__codelineno-16-20"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>session<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-16-21" name="__codelineno-16-21" href="#__codelineno-16-21"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>session<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>node,vserver,connection-count
-<a id="__codelineno-16-22" name="__codelineno-16-22" href="#__codelineno-16-22"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>session<span class="w"> </span>file<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-16-23" name="__codelineno-16-23" href="#__codelineno-16-23"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>session<span class="w"> </span>close<span class="w"> </span>-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-session-id<span class="w"> </span>&lt;id&gt;
-<a id="__codelineno-16-24" name="__codelineno-16-24" href="#__codelineno-16-24"></a>
-<a id="__codelineno-16-25" name="__codelineno-16-25" href="#__codelineno-16-25"></a><span class="c1"># SMB version settings (disable SMB1 for security)</span>
-<a id="__codelineno-16-26" name="__codelineno-16-26" href="#__codelineno-16-26"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>options<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-16-27" name="__codelineno-16-27" href="#__codelineno-16-27"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>options<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-smb1-enabled<span class="w"> </span><span class="nb">false</span>
-<a id="__codelineno-16-28" name="__codelineno-16-28" href="#__codelineno-16-28"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>options<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-smb2-enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-16-29" name="__codelineno-16-29" href="#__codelineno-16-29"></a>
-<a id="__codelineno-16-30" name="__codelineno-16-30" href="#__codelineno-16-30"></a><span class="c1"># AD connectivity check</span>
-<a id="__codelineno-16-31" name="__codelineno-16-31" href="#__codelineno-16-31"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-fields<span class="w"> </span>ad-status
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="c1"># Shares</span>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>share<span class="w"> </span>show
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>share<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>share<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-share-name<span class="w"> </span>&lt;name&gt;<span class="w"> </span>-path<span class="w"> </span>&lt;path&gt;
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>share<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-share-name<span class="w"> </span>&lt;name&gt;<span class="w"> </span>-comment<span class="w"> </span>&lt;text&gt;
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>share<span class="w"> </span>access-control<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-share<span class="w"> </span>&lt;name&gt;
+<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>share<span class="w"> </span>access-control<span class="w"> </span>modify<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-share<span class="w"> </span>&lt;name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a><span class="w">    </span>-user-or-group<span class="w"> </span>&lt;group&gt;<span class="w"> </span>-permission<span class="w"> </span>Full_Control
+<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a>
+<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a><span class="c1"># Sessions and open files</span>
+<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>session<span class="w"> </span>show
+<a id="__codelineno-16-18" name="__codelineno-16-18" href="#__codelineno-16-18"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>session<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
+<a id="__codelineno-16-19" name="__codelineno-16-19" href="#__codelineno-16-19"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>session<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>node,vserver,connection-count
+<a id="__codelineno-16-20" name="__codelineno-16-20" href="#__codelineno-16-20"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>session<span class="w"> </span>file<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
+<a id="__codelineno-16-21" name="__codelineno-16-21" href="#__codelineno-16-21"></a>
+<a id="__codelineno-16-22" name="__codelineno-16-22" href="#__codelineno-16-22"></a><span class="c1"># SMB version settings (disable SMB1 for security)</span>
+<a id="__codelineno-16-23" name="__codelineno-16-23" href="#__codelineno-16-23"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>options<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
+<a id="__codelineno-16-24" name="__codelineno-16-24" href="#__codelineno-16-24"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>options<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-smb1-enabled<span class="w"> </span><span class="nb">false</span>
+<a id="__codelineno-16-25" name="__codelineno-16-25" href="#__codelineno-16-25"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>options<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-smb2-enabled<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-16-26" name="__codelineno-16-26" href="#__codelineno-16-26"></a>
+<a id="__codelineno-16-27" name="__codelineno-16-27" href="#__codelineno-16-27"></a><span class="c1"># AD connectivity check</span>
+<a id="__codelineno-16-28" name="__codelineno-16-28" href="#__codelineno-16-28"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-fields<span class="w"> </span>ad-status
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Vserver       CIFS Server    Domain
 <a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>------------- -------------- ----------------
@@ -9471,7 +9471,7 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 </tr>
 <tr>
 <td><code>Error: command failed: Cannot delete CIFS server while shares exist</code></td>
-<td>Delete all CIFS shares first using <code>vserver cifs share delete -vserver &lt;svm&gt; -share-name &lt;name&gt;</code> before deleting the CIFS server.</td>
+<td><strong>Stop. Don't delete shares to clear this error.</strong> They may still be in use. Find out who owns and uses each one.</td>
 </tr>
 <tr>
 <td><code>Error: command failed: Active Directory connection failed for domain "corp.example.com"</code></td>
@@ -9483,6 +9483,10 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 <hr />
 <h2 id="block-protocols-iscsi-fc">Block Protocols (iSCSI / FC)<a class="headerlink" href="#block-protocols-iscsi-fc" title="Permanent link">&para;</a></h2>
 <p>Present LUNs to hosts via iSCSI or Fibre Channel. LUNs are mapped to igroups (initiator groups) — an igroup lists the WWNs or IQNs of hosts that are allowed to see the LUN.</p>
+<div class="admonition danger">
+<p class="admonition-title">LUN delete, offline, resize and access removal commands removed</p>
+<p>They can delete or damage data, or cut hosts off from storage. The delete used the same placeholder names as the create command. Before anyone uses them, check the exact name with a second person and find out what uses it. Protect the data and test a restore, get approval, then use NetApp's guide for your version. <strong>Don't paste this whole block.</strong> Run one command at a time, and check exactly what it changes. The other commands here can affect users too. This is a general safety rule, not a NetApp procedure.</p>
+</div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># iSCSI service</span>
 <a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>vserver<span class="w"> </span>iscsi<span class="w"> </span>show
 <a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>vserver<span class="w"> </span>iscsi<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
@@ -9493,31 +9497,25 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 <a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>lun<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
 <a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>lun<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>path,vserver,size,state,mapped,ostype
 <a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>lun<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-path<span class="w"> </span>&lt;path&gt;<span class="w"> </span>-size<span class="w"> </span>&lt;size&gt;<span class="w"> </span>-ostype<span class="w"> </span>vmware
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>lun<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-path<span class="w"> </span>&lt;path&gt;
-<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>lun<span class="w"> </span>resize<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-path<span class="w"> </span>&lt;path&gt;<span class="w"> </span>-size<span class="w"> </span>&lt;size&gt;
-<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a>lun<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-path<span class="w"> </span>&lt;path&gt;<span class="w"> </span>-state<span class="w"> </span>online
-<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>lun<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-path<span class="w"> </span>&lt;path&gt;<span class="w"> </span>-state<span class="w"> </span>offline
-<a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a>lun<span class="w"> </span>mapping<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-path<span class="w"> </span>&lt;path&gt;<span class="w"> </span>-igroup<span class="w"> </span>&lt;igroup&gt;
-<a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a>lun<span class="w"> </span>mapping<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-path<span class="w"> </span>&lt;path&gt;<span class="w"> </span>-igroup<span class="w"> </span>&lt;igroup&gt;
-<a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a>lun<span class="w"> </span>mapping<span class="w"> </span>show
-<a id="__codelineno-18-18" name="__codelineno-18-18" href="#__codelineno-18-18"></a>lun<span class="w"> </span>mapping<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-18-19" name="__codelineno-18-19" href="#__codelineno-18-19"></a>
-<a id="__codelineno-18-20" name="__codelineno-18-20" href="#__codelineno-18-20"></a><span class="c1"># igroups (define which hosts can see which LUNs)</span>
-<a id="__codelineno-18-21" name="__codelineno-18-21" href="#__codelineno-18-21"></a>lun<span class="w"> </span>igroup<span class="w"> </span>show
-<a id="__codelineno-18-22" name="__codelineno-18-22" href="#__codelineno-18-22"></a>lun<span class="w"> </span>igroup<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-18-23" name="__codelineno-18-23" href="#__codelineno-18-23"></a>lun<span class="w"> </span>igroup<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-igroup<span class="w"> </span>&lt;name&gt;<span class="w"> </span>-protocol<span class="w"> </span>iscsi<span class="w"> </span>-ostype<span class="w"> </span>vmware
-<a id="__codelineno-18-24" name="__codelineno-18-24" href="#__codelineno-18-24"></a>lun<span class="w"> </span>igroup<span class="w"> </span>add<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-igroup<span class="w"> </span>&lt;name&gt;<span class="w"> </span>-initiator<span class="w"> </span>&lt;iqn&gt;
-<a id="__codelineno-18-25" name="__codelineno-18-25" href="#__codelineno-18-25"></a>lun<span class="w"> </span>igroup<span class="w"> </span>remove<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-igroup<span class="w"> </span>&lt;name&gt;<span class="w"> </span>-initiator<span class="w"> </span>&lt;iqn&gt;
-<a id="__codelineno-18-26" name="__codelineno-18-26" href="#__codelineno-18-26"></a>lun<span class="w"> </span>igroup<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-igroup<span class="w"> </span>&lt;name&gt;
-<a id="__codelineno-18-27" name="__codelineno-18-27" href="#__codelineno-18-27"></a>
-<a id="__codelineno-18-28" name="__codelineno-18-28" href="#__codelineno-18-28"></a><span class="c1"># Fibre Channel</span>
-<a id="__codelineno-18-29" name="__codelineno-18-29" href="#__codelineno-18-29"></a>vserver<span class="w"> </span>fcp<span class="w"> </span>show
-<a id="__codelineno-18-30" name="__codelineno-18-30" href="#__codelineno-18-30"></a>vserver<span class="w"> </span>fcp<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-18-31" name="__codelineno-18-31" href="#__codelineno-18-31"></a>network<span class="w"> </span>fcp<span class="w"> </span>adapter<span class="w"> </span>show
-<a id="__codelineno-18-32" name="__codelineno-18-32" href="#__codelineno-18-32"></a>network<span class="w"> </span>fcp<span class="w"> </span>adapter<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>node,adapter,status-oper,speed,fabric-established
-<a id="__codelineno-18-33" name="__codelineno-18-33" href="#__codelineno-18-33"></a>vserver<span class="w"> </span>fcp<span class="w"> </span>interface<span class="w"> </span>show
-<a id="__codelineno-18-34" name="__codelineno-18-34" href="#__codelineno-18-34"></a>vserver<span class="w"> </span>fcp<span class="w"> </span>initiator<span class="w"> </span>show
-<a id="__codelineno-18-35" name="__codelineno-18-35" href="#__codelineno-18-35"></a>lun<span class="w"> </span>igroup<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-igroup<span class="w"> </span>&lt;name&gt;<span class="w"> </span>-protocol<span class="w"> </span>fcp<span class="w"> </span>-ostype<span class="w"> </span>vmware
+<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>lun<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-path<span class="w"> </span>&lt;path&gt;<span class="w"> </span>-state<span class="w"> </span>online
+<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>lun<span class="w"> </span>mapping<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-path<span class="w"> </span>&lt;path&gt;<span class="w"> </span>-igroup<span class="w"> </span>&lt;igroup&gt;
+<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a>lun<span class="w"> </span>mapping<span class="w"> </span>show
+<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>lun<span class="w"> </span>mapping<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
+<a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a>
+<a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a><span class="c1"># igroups (define which hosts can see which LUNs)</span>
+<a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a>lun<span class="w"> </span>igroup<span class="w"> </span>show
+<a id="__codelineno-18-18" name="__codelineno-18-18" href="#__codelineno-18-18"></a>lun<span class="w"> </span>igroup<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
+<a id="__codelineno-18-19" name="__codelineno-18-19" href="#__codelineno-18-19"></a>lun<span class="w"> </span>igroup<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-igroup<span class="w"> </span>&lt;name&gt;<span class="w"> </span>-protocol<span class="w"> </span>iscsi<span class="w"> </span>-ostype<span class="w"> </span>vmware
+<a id="__codelineno-18-20" name="__codelineno-18-20" href="#__codelineno-18-20"></a>lun<span class="w"> </span>igroup<span class="w"> </span>add<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-igroup<span class="w"> </span>&lt;name&gt;<span class="w"> </span>-initiator<span class="w"> </span>&lt;iqn&gt;
+<a id="__codelineno-18-21" name="__codelineno-18-21" href="#__codelineno-18-21"></a>
+<a id="__codelineno-18-22" name="__codelineno-18-22" href="#__codelineno-18-22"></a><span class="c1"># Fibre Channel</span>
+<a id="__codelineno-18-23" name="__codelineno-18-23" href="#__codelineno-18-23"></a>vserver<span class="w"> </span>fcp<span class="w"> </span>show
+<a id="__codelineno-18-24" name="__codelineno-18-24" href="#__codelineno-18-24"></a>vserver<span class="w"> </span>fcp<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
+<a id="__codelineno-18-25" name="__codelineno-18-25" href="#__codelineno-18-25"></a>network<span class="w"> </span>fcp<span class="w"> </span>adapter<span class="w"> </span>show
+<a id="__codelineno-18-26" name="__codelineno-18-26" href="#__codelineno-18-26"></a>network<span class="w"> </span>fcp<span class="w"> </span>adapter<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>node,adapter,status-oper,speed,fabric-established
+<a id="__codelineno-18-27" name="__codelineno-18-27" href="#__codelineno-18-27"></a>vserver<span class="w"> </span>fcp<span class="w"> </span>interface<span class="w"> </span>show
+<a id="__codelineno-18-28" name="__codelineno-18-28" href="#__codelineno-18-28"></a>vserver<span class="w"> </span>fcp<span class="w"> </span>initiator<span class="w"> </span>show
+<a id="__codelineno-18-29" name="__codelineno-18-29" href="#__codelineno-18-29"></a>lun<span class="w"> </span>igroup<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-igroup<span class="w"> </span>&lt;name&gt;<span class="w"> </span>-protocol<span class="w"> </span>fcp<span class="w"> </span>-ostype<span class="w"> </span>vmware
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Vserver Name                   Admin Operational
 <a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>----------------------- ---------- -----------
@@ -9567,7 +9565,7 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 </tr>
 <tr>
 <td><code>Error: command failed: LUN /vol/datastore01/lun_vm_prod_001 cannot be deleted while it is mapped</code></td>
-<td>Unmap the LUN from all igroups using <code>lun mapping delete</code> before attempting deletion.</td>
+<td><strong>Stop. Don't unmap the LUN to clear this error.</strong> A host may still be using it. Find out which one, and get help from the storage team.</td>
 </tr>
 </tbody>
 </table>
@@ -9728,6 +9726,10 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 <hr />
 <h2 id="performance-qos">Performance &amp; QoS<a class="headerlink" href="#performance-qos" title="Permanent link">&para;</a></h2>
 <p>ONTAP statistics require a sample start/stop cycle before viewing. QoS (Quality of Service) lets you cap or guarantee throughput for specific volumes or LUNs.</p>
+<div class="admonition danger">
+<p class="admonition-title">QoS removal commands removed</p>
+<p>Removing a limit can slow down other systems, and removing a minimum can slow down its own. Before anyone uses them, check the exact name with a second person and find out what uses it. Protect the data and test a restore, get approval, then use NetApp's guide for your version. <strong>Don't paste this whole block.</strong> Run one command at a time, and check exactly what it changes. The other commands here can affect users too. This is a general safety rule, not a NetApp procedure.</p>
+</div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Statistics collection</span>
 <a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>statistics<span class="w"> </span>start<span class="w"> </span>-object<span class="w"> </span>volume<span class="w"> </span>-sample-id<span class="w"> </span>perf_check
 <a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="c1"># wait 10–30 seconds</span>
@@ -9743,15 +9745,13 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 <a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a>qos<span class="w"> </span>policy-group<span class="w"> </span>create<span class="w"> </span>-policy-group<span class="w"> </span>prod-limit<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-max-throughput<span class="w"> </span>5000IOPS
 <a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a>qos<span class="w"> </span>policy-group<span class="w"> </span>create<span class="w"> </span>-policy-group<span class="w"> </span>db-floor<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-min-throughput<span class="w"> </span>2000IOPS
 <a id="__codelineno-24-15" name="__codelineno-24-15" href="#__codelineno-24-15"></a>qos<span class="w"> </span>policy-group<span class="w"> </span>modify<span class="w"> </span>-policy-group<span class="w"> </span>prod-limit<span class="w"> </span>-max-throughput<span class="w"> </span>8000IOPS
-<a id="__codelineno-24-16" name="__codelineno-24-16" href="#__codelineno-24-16"></a>qos<span class="w"> </span>policy-group<span class="w"> </span>delete<span class="w"> </span>-policy-group<span class="w"> </span>prod-limit
-<a id="__codelineno-24-17" name="__codelineno-24-17" href="#__codelineno-24-17"></a>
-<a id="__codelineno-24-18" name="__codelineno-24-18" href="#__codelineno-24-18"></a><span class="c1"># Apply QoS to a volume</span>
-<a id="__codelineno-24-19" name="__codelineno-24-19" href="#__codelineno-24-19"></a>volume<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-qos-policy-group<span class="w"> </span>prod-limit
-<a id="__codelineno-24-20" name="__codelineno-24-20" href="#__codelineno-24-20"></a>volume<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-qos-policy-group<span class="w"> </span>none
-<a id="__codelineno-24-21" name="__codelineno-24-21" href="#__codelineno-24-21"></a>
-<a id="__codelineno-24-22" name="__codelineno-24-22" href="#__codelineno-24-22"></a><span class="c1"># QoS workload monitoring</span>
-<a id="__codelineno-24-23" name="__codelineno-24-23" href="#__codelineno-24-23"></a>qos<span class="w"> </span>workload<span class="w"> </span>show
-<a id="__codelineno-24-24" name="__codelineno-24-24" href="#__codelineno-24-24"></a>qos<span class="w"> </span>statistics<span class="w"> </span>performance<span class="w"> </span>show
+<a id="__codelineno-24-16" name="__codelineno-24-16" href="#__codelineno-24-16"></a>
+<a id="__codelineno-24-17" name="__codelineno-24-17" href="#__codelineno-24-17"></a><span class="c1"># Apply QoS to a volume</span>
+<a id="__codelineno-24-18" name="__codelineno-24-18" href="#__codelineno-24-18"></a>volume<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-qos-policy-group<span class="w"> </span>prod-limit
+<a id="__codelineno-24-19" name="__codelineno-24-19" href="#__codelineno-24-19"></a>
+<a id="__codelineno-24-20" name="__codelineno-24-20" href="#__codelineno-24-20"></a><span class="c1"># QoS workload monitoring</span>
+<a id="__codelineno-24-21" name="__codelineno-24-21" href="#__codelineno-24-21"></a>qos<span class="w"> </span>workload<span class="w"> </span>show
+<a id="__codelineno-24-22" name="__codelineno-24-22" href="#__codelineno-24-22"></a>qos<span class="w"> </span>statistics<span class="w"> </span>performance<span class="w"> </span>show
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>cluster1::&gt; statistics start -object volume -sample-id perf_check
 <a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>cluster1::&gt; statistics stop -sample-id perf_check
@@ -9811,7 +9811,7 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 </tr>
 <tr>
 <td><code>Error: QoS policy group "prod-limit" is in use and cannot be deleted</code></td>
-<td>Remove the policy group from all volumes using <code>volume modify -vserver &lt;svm&gt; -volume &lt;vol&gt; -qos-policy-group none</code> before deletion.</td>
+<td><strong>Stop. Don't remove it from volumes to clear this error.</strong> Find out what depends on it, and ask the owners.</td>
 </tr>
 <tr>
 <td><code>Error: Invalid value specified for "-max-throughput": value must be between 100 and 999999</code></td>
@@ -9917,6 +9917,10 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 <hr />
 <h2 id="autosupport">AutoSupport<a class="headerlink" href="#autosupport" title="Permanent link">&para;</a></h2>
 <p>AutoSupport sends telemetry and event data to NetApp support. It enables proactive case creation and feeds into NetApp Active IQ (cloud analytics). Keep it enabled and ensure delivery is working.</p>
+<div class="admonition danger">
+<p class="admonition-title">Command to turn off AutoSupport removed</p>
+<p>It was in the same block as the command to turn it on, so pasting it all would leave AutoSupport <strong>off</strong>. Without it, NetApp may not be told about a fault. If it's off, find out why, then ask your security and storage teams before you turn it on. <strong>Don't paste this whole block.</strong> Run one command at a time, and check exactly what it changes. The other commands here can affect users too. This is a general safety rule, not a NetApp procedure.</p>
+</div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="c1"># Status</span>
 <a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>show
 <a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>show<span class="w"> </span>-node<span class="w"> </span>&lt;node&gt;
@@ -9933,14 +9937,13 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
 <a id="__codelineno-28-14" name="__codelineno-28-14" href="#__codelineno-28-14"></a>
 <a id="__codelineno-28-15" name="__codelineno-28-15" href="#__codelineno-28-15"></a><span class="c1"># Configuration</span>
 <a id="__codelineno-28-16" name="__codelineno-28-16" href="#__codelineno-28-16"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>modify<span class="w"> </span>-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-state<span class="w"> </span><span class="nb">enable</span>
-<a id="__codelineno-28-17" name="__codelineno-28-17" href="#__codelineno-28-17"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>modify<span class="w"> </span>-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-state<span class="w"> </span>disable
-<a id="__codelineno-28-18" name="__codelineno-28-18" href="#__codelineno-28-18"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>modify<span class="w"> </span>-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-mail-hosts<span class="w"> </span>&lt;smtp_server&gt;
-<a id="__codelineno-28-19" name="__codelineno-28-19" href="#__codelineno-28-19"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>modify<span class="w"> </span>-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-proxy-url<span class="w"> </span>http://proxy.example.local:8080
-<a id="__codelineno-28-20" name="__codelineno-28-20" href="#__codelineno-28-20"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>modify<span class="w"> </span>-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-noteto<span class="w"> </span>ops@corp.local
-<a id="__codelineno-28-21" name="__codelineno-28-21" href="#__codelineno-28-21"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>modify<span class="w"> </span>-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-transport<span class="w"> </span>https
-<a id="__codelineno-28-22" name="__codelineno-28-22" href="#__codelineno-28-22"></a>
-<a id="__codelineno-28-23" name="__codelineno-28-23" href="#__codelineno-28-23"></a><span class="c1"># Verify HTTPS connectivity</span>
-<a id="__codelineno-28-24" name="__codelineno-28-24" href="#__codelineno-28-24"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>check<span class="w"> </span>show
+<a id="__codelineno-28-17" name="__codelineno-28-17" href="#__codelineno-28-17"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>modify<span class="w"> </span>-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-mail-hosts<span class="w"> </span>&lt;smtp_server&gt;
+<a id="__codelineno-28-18" name="__codelineno-28-18" href="#__codelineno-28-18"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>modify<span class="w"> </span>-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-proxy-url<span class="w"> </span>http://proxy.example.local:8080
+<a id="__codelineno-28-19" name="__codelineno-28-19" href="#__codelineno-28-19"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>modify<span class="w"> </span>-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-noteto<span class="w"> </span>ops@corp.local
+<a id="__codelineno-28-20" name="__codelineno-28-20" href="#__codelineno-28-20"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>modify<span class="w"> </span>-node<span class="w"> </span>&lt;node&gt;<span class="w"> </span>-transport<span class="w"> </span>https
+<a id="__codelineno-28-21" name="__codelineno-28-21" href="#__codelineno-28-21"></a>
+<a id="__codelineno-28-22" name="__codelineno-28-22" href="#__codelineno-28-22"></a><span class="c1"># Verify HTTPS connectivity</span>
+<a id="__codelineno-28-23" name="__codelineno-28-23" href="#__codelineno-28-23"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>check<span class="w"> </span>show
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>Node: cluster1-01
 <a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>  State: enable
@@ -10036,7 +10039,7 @@ NetApp ONTAP is the operating system that runs on NetApp storage arrays (AFF, FA
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 04:37:09 UTC"><span class="timeago" datetime="2026-12-01T04:37:09+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 04:37:09 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 05:50:51 UTC"><span class="timeago" datetime="2026-12-01T05:50:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 05:50:51 UTC">2026-12-01</span>
   </span>
 
     

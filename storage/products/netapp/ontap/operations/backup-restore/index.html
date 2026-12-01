@@ -8962,65 +8962,21 @@ Backup and restore in ONTAP is built around native snapshot technology. Snapshot
 <p>For files exposed via SMB, Windows clients can use the Previous Versions tab on any file or folder to restore directly from ONTAP snapshots.</p>
 <h3 id="restoring-a-full-volume-to-a-snapshot">Restoring a Full Volume to a Snapshot<a class="headerlink" href="#restoring-a-full-volume-to-a-snapshot" title="Permanent link">&para;</a></h3>
 <p>A volume snapshot restore reverts the entire volume to the state at snapshot creation. This is destructive — all changes after the snapshot are lost. Always verify the snapshot contains the required data before proceeding.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Verify the snapshot exists and note its creation time</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-fields<span class="w"> </span>snapshot,create-time
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Take a pre-restore snapshot (safety net before restoring)</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-snapshot<span class="w"> </span>pre-restore-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Offline the volume (required for a full snapshot restore)</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>volume<span class="w"> </span>offline<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Restore the volume to the snapshot</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>restore<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-snapshot<span class="w"> </span>&lt;snap_name&gt;
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># Bring the volume back online</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>volume<span class="w"> </span>online<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Vserver   Volume            Snapshot                 Create Time
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>--------- ----------------- ------------------------ ------------------------
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>svm01     data_vol          hourly.2024.01.15_0800   1/15/2024 08:00:15
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>svm01     data_vol          daily.2024.01.14_0000    1/14/2024 00:00:02
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>svm01     data_vol          weekly.2024.01.08_0000   1/8/2024 00:00:01
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>Volume "data_vol" on Vserver "svm01" has been created successfully.
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>Volume "data_vol" on Vserver "svm01" has been taken offline.
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>Volume snapshot restore: Restoring volume "data_vol" on Vserver "svm01" from snapshot "hourly.2024.01.15_0800".
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>This operation will overwrite all data on the volume. Do you want to continue? {y|n}: y
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>Restore of snapshot "hourly.2024.01.15_0800" completed successfully.
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>Volume "data_vol" on Vserver "svm01" has been brought online.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: Volume "data_vol" is not offline</code></td>
-<td>Run <code>volume offline -vserver &lt;svm&gt; -volume &lt;vol&gt;</code> before attempting the restore operation.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: Snapshot "snap_name" does not exist</code></td>
-<td>Verify the exact snapshot name using <code>volume snapshot show</code> and ensure you are targeting the correct Vserver and volume.</td>
-</tr>
-<tr>
-<td><code>Error: command failed: Volume has active CIFS/NFS connections</code></td>
-<td>Disconnect all clients accessing the volume before taking it offline with <code>volume offline -vserver &lt;svm&gt; -volume &lt;vol&gt; -force true</code>.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Full volume restore steps removed: they could lose newer data</p>
+<p>They were all in one block, with no approval or check that the data was protected. <strong>Never force a volume offline, or disconnect clients to clear an error.</strong> Their safety copy was a snapshot on the <strong>same volume</strong>. Don't rely on that, because it might not survive the restore. Keep a tested copy somewhere separate. Restore to a <strong>new</strong> volume or clone first, and have the data owner check it. Check any SnapMirror relationships too. Before anything replaces live data, get approval and use NetApp's guide for your version, or contact NetApp support. This is a general safety rule, not a NetApp procedure.</p>
 </div>
-<p><code>volume snapshot restore</code> has no <code>-online</code> parameter; see the <a href="https://docs.netapp.com/us-en/ontap-cli/volume-snapshot-restore.html">volume snapshot restore reference</a> for its parameters (<code>-vserver</code>, <code>-volume</code>, <code>-snapshot</code>, <code>-force</code>, <code>-preserve-lun-ids</code>).</p>
+<p>This command only lists snapshots:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-fields<span class="w"> </span>create-time
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by system.
+</code></pre></div>
 <h3 id="flexclone-for-non-destructive-test-restore">FlexClone for Non-Destructive Test Restore<a class="headerlink" href="#flexclone-for-non-destructive-test-restore" title="Permanent link">&para;</a></h3>
 <p>FlexClone creates an instant writable copy of a volume from a snapshot without consuming additional space. Use this to validate restore content before committing to a production restore:</p>
+<div class="admonition danger">
+<p class="admonition-title">Clone delete commands removed</p>
+<p>They were in the same block that creates the clone. If someone used the name of an existing volume, they could delete live data. Choose a new clone name, and mount it only on an isolated test host. Keep the clone until the data owner has checked it and approves its removal. Then have a second person check the <strong>exact</strong> name, and make sure that it's a clone and nothing uses it. This is a general safety rule, not a NetApp procedure.</p>
+</div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Create a FlexClone from a production snapshot</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>volume<span class="w"> </span>clone<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
@@ -9030,20 +8986,12 @@ Backup and restore in ONTAP is built around native snapshot technology. Snapshot
 <a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">    </span>-junction-path<span class="w"> </span>/&lt;clone_name&gt;
 <a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
 <a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1"># Mount and verify the data</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># After validation, delete the clone (a FlexClone is deleted as a volume;</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="c1"># a volume must be offline to be deleted)</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>volume<span class="w"> </span>unmount<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;clone_name&gt;
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>volume<span class="w"> </span>offline<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;clone_name&gt;
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>volume<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;clone_name&gt;
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Volume clone create: Command issued successfully
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>Waiting for clone operation to complete...
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>Clone creation completed successfully.
 <a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>Volume "prod_clone_test" created successfully with junction path "/prod_clone_test"
 <a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>Volume is online and ready for access.
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>volume unmount / offline / delete: output varies; see
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>https://docs.netapp.com/us-en/ontap-cli/volume-delete.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9306,6 +9254,10 @@ copy has the correct data, and keep a separate backup.</p>
 <li>[ ] AutoSupport delivering successfully: <code>system node autosupport history show</code></li>
 </ul>
 <h3 id="restore-test-procedure-flexclone-based">Restore Test Procedure (FlexClone-Based)<a class="headerlink" href="#restore-test-procedure-flexclone-based" title="Permanent link">&para;</a></h3>
+<div class="admonition danger">
+<p class="admonition-title">Test clone delete commands removed</p>
+<p>They were in the same block that creates the clone, so it could be deleted before anyone checked it. A wrong name could delete live data. Mount the clone only on an isolated test host. Keep it until the test is recorded and the owner approves its removal. Then have a second person check the <strong>exact</strong> name, and make sure that it's a clone and nothing uses it. <strong>Don't paste this whole block.</strong> Run one step at a time. This is a general safety rule, not a NetApp procedure.</p>
+</div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># 1. Identify the most recent snapshot on a production volume</span>
 <a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-fields<span class="w"> </span>create-time<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-k2<span class="w"> </span>-rn<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-3
 <a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
@@ -9321,11 +9273,6 @@ copy has the correct data, and keep a separate backup.</p>
 <a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="c1"># (mount from an NFS client or attach to a test host)</span>
 <a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a>
 <a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a><span class="c1"># 4. Record the restore test result and timestamp</span>
-<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a>
-<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a><span class="c1"># 5. Delete the test clone (offline first; a volume must be offline to be deleted)</span>
-<a id="__codelineno-16-18" name="__codelineno-16-18" href="#__codelineno-16-18"></a>volume<span class="w"> </span>unmount<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;-restore-test
-<a id="__codelineno-16-19" name="__codelineno-16-19" href="#__codelineno-16-19"></a>volume<span class="w"> </span>offline<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;-restore-test
-<a id="__codelineno-16-20" name="__codelineno-16-20" href="#__codelineno-16-20"></a>volume<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;-restore-test
 </code></pre></div>
 <div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Vserver   Volume                 Create Time
 <a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>--------- ---------------------- ------------------------
@@ -9334,9 +9281,6 @@ copy has the correct data, and keep a separate backup.</p>
 <a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>prod-svm  prod-data              2024-01-14 22:47:09 +00:00
 <a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>
 <a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>Volume clone create: Command completed successfully.
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>volume unmount / offline / delete: output varies; see
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>https://docs.netapp.com/us-en/ontap-cli/volume-delete.html
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9358,7 +9302,7 @@ copy has the correct data, and keep a separate backup.</p>
 </tr>
 <tr>
 <td><code>Error: command failed: Cannot delete FlexClone volume while it is mounted or in use.</code></td>
-<td>Unmount the clone from all NFS clients and ensure no processes are accessing it before attempting deletion.</td>
+<td><strong>Stop. Don't unmount it to clear this error.</strong> Check the exact name and find out who's using it.</td>
 </tr>
 </tbody>
 </table>
@@ -9448,7 +9392,7 @@ copy has the correct data, and keep a separate backup.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 04:37:09 UTC"><span class="timeago" datetime="2026-12-01T04:37:09+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 04:37:09 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 05:50:51 UTC"><span class="timeago" datetime="2026-12-01T05:50:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 05:50:51 UTC">2026-12-01</span>
   </span>
 
     

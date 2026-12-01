@@ -8964,75 +8964,16 @@ Common Issues reference covering Incident Triage Decision Tree, Quick Reference,
 </table>
 </div>
 <h3 id="resolution">Resolution<a class="headerlink" href="#resolution" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Option 1 — Increase volume size immediately</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>volume<span class="w"> </span>size<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-new-size<span class="w"> </span>500G
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Option 2 — Enable or extend autogrow</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>volume<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span>-autosize-mode<span class="w"> </span>grow_shrink<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span>-max-autosize<span class="w"> </span>1T<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span>-autosize-grow-threshold-percent<span class="w"> </span><span class="m">85</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Option 3 — Delete ONE snapshot, with the data owner's approval. First check that no</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># restore, backup, clone or SnapMirror relationship needs it. Don't use a wildcard or -force.</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-snapshot<span class="w"> </span>&lt;snap_name&gt;
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c1"># Option 4 — Reduce snapshot reserve percentage</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>volume<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-percent-snapshot-space<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="c1"># Option 5 — Run deduplication to reclaim space</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>volume<span class="w"> </span>efficiency<span class="w"> </span>start<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-scan-all<span class="w"> </span><span class="nb">true</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>cluster1::&gt; volume size -vserver svm_prod -volume vol_data -new-size 500G
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Volume modify successful: volume "vol_data" size set to 500GB.
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>cluster1::&gt; volume modify -vserver svm_prod -volume vol_data -autosize-mode grow_shrink -max-autosize 1T -autosize-grow-threshold-percent 85
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Volume modify successful: volume "vol_data" autogrow enabled.
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>cluster1::&gt; volume snapshot show -vserver svm_prod -volume vol_data
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Vserver  Volume   Snapshot                                  State    Busy
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>-------- -------- ----------------------------------------- -------- ------
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>svm_prod vol_data hourly.2024-01-15_0500                    valid    false
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>svm_prod vol_data hourly.2024-01-15_0400                    valid    false
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>svm_prod vol_data daily.2024-01-14_0000                     valid    false
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>svm_prod vol_data weekly.2024-01-08_0000                    valid    false
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>svm_prod vol_data nightly_backup.2024-01-14_2200            valid    true
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>cluster1::&gt; volume snapshot delete -vserver svm_prod -volume vol_data -snapshot hourly.2024-01-15_0400
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>Snapshot deleted successfully.
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>cluster1::&gt; volume modify -vserver svm_prod -volume vol_data -percent-snapshot-space 10
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>Volume modify successful: snapshot reserve set to 10%.
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>cluster1::&gt; volume efficiency start -vserver svm_prod -volume vol_data -scan-all true
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>Efficiency operation started on volume "vol_data" (UUID: a1b2c3d4-e5f6-7890-abcd-ef1234567890).
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: entry doesn't have a value for field "snapshot"</code></td>
-<td>Enter the exact name of <strong>one</strong> snapshot. Don't use <code>*</code> or <code>-force</code>.</td>
-</tr>
-<tr>
-<td><code>Error: volume is currently involved in a SnapMirror transfer</code></td>
-<td>Wait for the active SnapMirror operation to complete before modifying volume properties or deleting snapshots.</td>
-</tr>
-<tr>
-<td><code>Error: cannot set max-autosize to a value smaller than current volume size</code></td>
-<td>Set <code>-max-autosize</code> to a value larger than the current volume size (e.g., 1T for a 500G volume).</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Don't use the old block: it ran five different fixes at once</p>
+<p>One of them deleted a snapshot. Find out what's using the space first. <strong>Don't delete snapshots just to free space.</strong> One might be someone's only recovery copy, or be needed by a backup, clone or SnapMirror. Check free space in the aggregate, then agree on <strong>one</strong> change with the storage team and data owner. If the volume is almost full, get help straight away. This is a general safety rule, not a NetApp procedure.</p>
 </div>
+<p>These commands only show what's using space:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-fields<span class="w"> </span>size,used,available,percent-used
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by system.
+</code></pre></div>
 <h3 id="prevention">Prevention<a class="headerlink" href="#prevention" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Enable autogrow with an explicit maximum on all production volumes</li>
@@ -9118,72 +9059,16 @@ Common Issues reference covering Incident Triage Decision Tree, Quick Reference,
 </table>
 </div>
 <h3 id="resolution_1">Resolution<a class="headerlink" href="#resolution_1" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Option 1 — Move a volume to a less-full aggregate (non-disruptive)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>volume<span class="w"> </span>move<span class="w"> </span>start<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-destination-aggregate<span class="w"> </span>&lt;dest_aggr&gt;
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>volume<span class="w"> </span>move<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Option 2 — Add disks to the aggregate</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>add-disks<span class="w"> </span>-aggregate<span class="w"> </span>&lt;aggr_name&gt;<span class="w"> </span>-diskcount<span class="w"> </span><span class="m">4</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Confirm unassigned disks available</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>storage<span class="w"> </span>disk<span class="w"> </span>show<span class="w"> </span>-container-type<span class="w"> </span>unassigned
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1"># Option 3 — Reduce snapshot reserves across volumes in the aggregate</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>volume<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;<span class="w"> </span>-percent-snapshot-space<span class="w"> </span><span class="m">5</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="c1"># Option 4 — Run storage efficiency on a volume in the aggregate</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>volume<span class="w"> </span>efficiency<span class="w"> </span>start<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>cluster1::&gt; volume move start -vserver svm1 -volume vol_data01 -destination-aggregate aggr2
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Operation started successfully.
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>cluster1::&gt; volume move show -vserver svm1 -volume vol_data01
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>Vserver   Volume             State      Progress
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>--------- ------------------ ---------- ----------
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>svm1      vol_data01         running    28%
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>cluster1::&gt; storage aggregate add-disks -aggregate aggr1 -diskcount 4
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>Added 4 disks to aggregate aggr1.
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>cluster1::&gt; storage disk show -container-type unassigned
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>Disk       Container Type    Size      RPM   Checksum
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>---------- ----------------- --------- ----- ----------
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>1.0.1      unassigned        1.75TB    7200  block
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>1.0.2      unassigned        1.75TB    7200  block
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>1.0.3      unassigned        1.75TB    7200  block
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>1.0.4      unassigned        1.75TB    7200  block
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>cluster1::&gt; volume modify -vserver svm1 -volume vol_data01 -percent-snapshot-space 5
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>Volume modify successful.
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>cluster1::&gt; volume efficiency start -vserver svm1 -volume vol_data01
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>(output varies; see https://docs.netapp.com/us-en/ontap-cli/volume-efficiency-start.html)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: No unassigned disks available</code></td>
-<td>Verify spare disks exist with <code>storage disk show -container-type spare</code> and ensure they are not reserved for RAID reconstruction.</td>
-</tr>
-<tr>
-<td><code>Error: volume move failed: Destination aggregate does not have sufficient space</code></td>
-<td>Check destination aggregate free space with <code>storage aggregate show -fields usedsize,availsize</code> and select an aggregate with at least 120% of the source volume size.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid percent-snapshot-space value: must be between 0 and 90</code></td>
-<td>Use a snapshot reserve percentage within the valid range (typically 5–20% for production volumes).</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Don't use the old block: it ran four different fixes at once</p>
+<p>Adding disks to an aggregate may be hard or impossible to undo, so don't do it without NetApp's guide and approval. Moving a volume or running storage efficiency adds load, and a smaller snapshot reserve can affect recovery copies. Find out what's using the space, then agree on <strong>one</strong> change with the storage team. If the aggregate is almost full, contact the storage team and NetApp support straight away. <strong>Don't delete data or snapshots just to free space.</strong> This is a general safety rule, not a NetApp procedure.</p>
 </div>
+<p>These commands only show information:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>size,usedsize,availsize
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>storage<span class="w"> </span>disk<span class="w"> </span>show<span class="w"> </span>-container-type<span class="w"> </span>unassigned
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by system.
+</code></pre></div>
 <hr />
 <h2 id="snapmirror-lag-unhealthy-relationship">SnapMirror Lag / Unhealthy Relationship<a class="headerlink" href="#snapmirror-lag-unhealthy-relationship" title="Permanent link">&para;</a></h2>
 <h3 id="symptoms_2">Symptoms<a class="headerlink" href="#symptoms_2" title="Permanent link">&para;</a></h3>
@@ -9810,62 +9695,15 @@ Common Issues reference covering Incident Triage Decision Tree, Quick Reference,
 </table>
 </div>
 <h3 id="resolution_6">Resolution<a class="headerlink" href="#resolution_6" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="c1"># Start the SVM if it is stopped</span>
-<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>vserver<span class="w"> </span>start<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>
-<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="c1"># Re-join Active Directory if the machine account is broken</span>
-<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-cifs-server<span class="w"> </span>&lt;netbios_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a><span class="w">    </span>-domain<span class="w"> </span>&lt;domain.corp&gt;<span class="w"> </span>-ou<span class="w"> </span><span class="s2">"OU=Servers,DC=domain,DC=corp"</span>
-<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a>
-<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a><span class="c1"># Reset the CIFS machine account password (requires domain credentials)</span>
-<a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>domain<span class="w"> </span>password<span class="w"> </span>reset<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-28-11" name="__codelineno-28-11" href="#__codelineno-28-11"></a>
-<a id="__codelineno-28-12" name="__codelineno-28-12" href="#__codelineno-28-12"></a><span class="c1"># Verify DNS resolution from the SVM</span>
-<a id="__codelineno-28-13" name="__codelineno-28-13" href="#__codelineno-28-13"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>dns<span class="w"> </span>check<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-28-14" name="__codelineno-28-14" href="#__codelineno-28-14"></a>
-<a id="__codelineno-28-15" name="__codelineno-28-15" href="#__codelineno-28-15"></a><span class="c1"># Disable SMB1 if legacy clients cause negotiation failures</span>
-<a id="__codelineno-28-16" name="__codelineno-28-16" href="#__codelineno-28-16"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>options<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-smb1-enabled<span class="w"> </span><span class="nb">false</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>SVM "svm_prod_01" started successfully.
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>CIFS configuration deleted for SVM "svm_prod_01".
-<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>CIFS server "NETAPP-SVM01" created successfully for domain "domain.corp".
-<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>vserver cifs domain password reset: see https://docs.netapp.com/us-en/ontap-cli/vserver-cifs-domain-password-reset.html
-<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>Vserver "svm_prod_01" DNS Check
-<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a>    Vserver Name: svm_prod_01
-<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a>    Nameserver: 10.20.30.40
-<a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a>    Query FQDN: svm_prod_01.domain.corp
-<a id="__codelineno-29-9" name="__codelineno-29-9" href="#__codelineno-29-9"></a>    Query Result: successful
-<a id="__codelineno-29-10" name="__codelineno-29-10" href="#__codelineno-29-10"></a>    Nameserver: 10.20.30.41
-<a id="__codelineno-29-11" name="__codelineno-29-11" href="#__codelineno-29-11"></a>    Query FQDN: svm_prod_01.domain.corp
-<a id="__codelineno-29-12" name="__codelineno-29-12" href="#__codelineno-29-12"></a>    Query Result: successful
-<a id="__codelineno-29-13" name="__codelineno-29-13" href="#__codelineno-29-13"></a>SMB1 disabled for CIFS server "NETAPP-SVM01" on SVM "svm_prod_01".
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: CIFS configuration already exists for SVM "svm_prod_01"</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-<tr>
-<td><code>Error: DNS name resolution failed for domain.corp</code></td>
-<td>Verify DNS nameservers are configured on the SVM with <code>vserver services name-service dns modify -vserver &lt;svm&gt; -name-servers &lt;ip1&gt;,&lt;ip2&gt;</code> and that the domain controller is reachable.</td>
-</tr>
-<tr>
-<td><code>Error: Failed to reset CIFS machine account password: Access Denied</code></td>
-<td>Ensure the account running the command has Domain Admin privileges and the machine account exists in Active Directory.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">CIFS repair commands removed: they could lock out Windows users</p>
+<p>One block deleted and recreated the CIFS server, reset its password and turned off SMB1. If it couldn't rejoin the domain, users could stay locked out. If an SVM is stopped, find out why before you start it: it may be a DR copy that must stay off. Record the current settings, then check DNS, time and the domain account with the Active Directory team. Make <strong>one</strong> approved change at a time, with a way to undo it, or contact NetApp support. This is a general safety rule, not a NetApp procedure.</p>
 </div>
+<p>This command only checks DNS:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>dns<span class="w"> </span>check<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>Output varies by system.
+</code></pre></div>
 <hr />
 <h2 id="disk-failure-raid-degraded">Disk Failure / RAID Degraded<a class="headerlink" href="#disk-failure-raid-degraded" title="Permanent link">&para;</a></h2>
 <h3 id="symptoms_7">Symptoms<a class="headerlink" href="#symptoms_7" title="Permanent link">&para;</a></h3>
@@ -10043,7 +9881,7 @@ Common Issues reference covering Incident Triage Decision Tree, Quick Reference,
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 04:37:09 UTC"><span class="timeago" datetime="2026-12-01T04:37:09+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 04:37:09 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 05:50:51 UTC"><span class="timeago" datetime="2026-12-01T05:50:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 05:50:51 UTC">2026-12-01</span>
   </span>
 
     

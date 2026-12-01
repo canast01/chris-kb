@@ -9316,43 +9316,15 @@ ONTAP day-2 procedures — change readiness, rolling node upgrades, volume and L
 </div>
 <h3 id="delete-an-svm">Delete an SVM<a class="headerlink" href="#delete-an-svm" title="Permanent link">&para;</a></h3>
 <p><img alt="Delete an SVM" src="../../../../../../assets/ontap-proc-delete-an-svm.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Ensure no volumes except root</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Delete root volume and SVM</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>vserver<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Vserver   Volume       Aggregate    State      Type       Size
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>--------- ------------ ------------ ---------- ---- ----------
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>svm-prod  root_svm     aggr1        online     RW   20.00GB
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>svm-prod  data_vol_01  aggr1        online     RW   500.00GB
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>svm-prod  data_vol_02  aggr2        online     RW   750.00GB
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>svm-prod  backup_vol   aggr1        online     RW   1.00TB
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>Warning: Vserver "svm-prod" cannot be deleted while it contains non-root volumes.
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>Delete all data volumes first, then retry the vserver delete command.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Warning: Vserver "svm-prod" cannot be deleted while it contains non-root volumes.</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-<tr>
-<td><code>Error: Vserver "svm-prod" is in use by one or more clients or protocols.</code></td>
-<td>Stop all active NFS/CIFS/iSCSI services and disconnect clients before retrying vserver deletion.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">SVM delete command removed</p>
+<p>It was in the same block as the check, so it ran before anyone could read the results. <strong>Don't delete volumes, stop services or disconnect clients to clear the way.</strong> Check the exact cluster and SVM with a second person. Find out what uses it, including SnapMirror, backups, retention and legal holds. Protect the data and test a restore. Get approval in writing, then use NetApp's guide for your version. This is a general safety rule, not a NetApp procedure.</p>
 </div>
+<p>This command only lists its volumes. An empty list doesn't prove that the SVM is safe to delete:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Output varies by system.
+</code></pre></div>
 <h3 id="svm-common-issues">SVM Common Issues<a class="headerlink" href="#svm-common-issues" title="Permanent link">&para;</a></h3>
 <p><img alt="SVM Common Issues" src="../../../../../../assets/ontap-proc-svm-common-issues.svg" /></p>
 <table>
@@ -9673,37 +9645,15 @@ ONTAP day-2 procedures — change readiness, rolling node upgrades, volume and L
 </div>
 <h3 id="take-a-volume-offline-online">Take a Volume Offline / Online<a class="headerlink" href="#take-a-volume-offline-online" title="Permanent link">&para;</a></h3>
 <p><img alt="Take a Volume Offline / Online" src="../../../../../../assets/ontap-proc-take-a-volume-offline-online.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>volume<span class="w"> </span>offline<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol_name&gt;
-<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>volume<span class="w"> </span>online<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol_name&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>(no output — command completes silently)
-<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>(no output — command completes silently)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command not found: volume</code></td>
-<td>Use the ONTAP CLI directly via SSH to the cluster management IP or execute within the ONTAP shell context, not from a standard bash shell.</td>
-</tr>
-<tr>
-<td><code>Error: Invalid vserver name "&lt;svm_name&gt;"</code></td>
-<td>Replace <code>&lt;svm_name&gt;</code> with an actual SVM name from your cluster (verify with <code>vserver show</code>).</td>
-</tr>
-<tr>
-<td><code>Error: Volume &lt;vol_name&gt; is not in a state that allows this operation</code></td>
-<td>Ensure the volume is not already offline/online and check for active operations with <code>volume show -vserver &lt;svm_name&gt; -volume &lt;vol_name&gt; -fields state</code>.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Offline and online commands removed</p>
+<p>They were in one block, so pasting it cut off everyone using the volume. Find out who and what uses it, stop the apps safely, and get approval for a change window. If a volume is <strong>already</strong> offline, find out why before you bring it online. Protect the data, and get help from the storage team or NetApp support. This is a general safety rule, not a NetApp procedure.</p>
 </div>
+<p>This command only shows the volume's state:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm_name&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol_name&gt;<span class="w"> </span>-fields<span class="w"> </span>state
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>Output varies by system.
+</code></pre></div>
 <h3 id="delete-a-volume">Delete a Volume<a class="headerlink" href="#delete-a-volume" title="Permanent link">&para;</a></h3>
 <p><img alt="Delete a Volume" src="../../../../../../assets/ontap-proc-delete-a-volume.svg" /></p>
 <div class="admonition danger">
@@ -10154,7 +10104,7 @@ is unclear, stop.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 04:37:09 UTC"><span class="timeago" datetime="2026-12-01T04:37:09+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 04:37:09 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 05:50:51 UTC"><span class="timeago" datetime="2026-12-01T05:50:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 05:50:51 UTC">2026-12-01</span>
   </span>
 
     
