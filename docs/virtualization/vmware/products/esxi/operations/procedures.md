@@ -884,11 +884,8 @@ In vCenter: right-click the host → **Remove from Inventory**
 
 If the host is in a cluster: right-click → **Disconnect**, then right-click the disconnected host → **Remove from Inventory**
 
-```powershell
-# PowerCLI
-$host = Get-VMHost "esxi-host-04.example.local"
-Remove-VMHost -VMHost $host -Confirm:$false
-```
+!!! danger "Command removed: it removed the host without asking for confirmation"
+    Before using the vCenter steps above, check that no VMs, including powered-off ones, are left on this host. If it uses vSAN, also check that full data migration finished **without errors**, that no vSAN data is left on this host, and that every object is healthy. An empty resync queue doesn't prove this. If you aren't sure, stop and contact Broadcom support. Have a second person check the host name, and get approval. This is a general safety rule, not a vendor procedure.
 
 ### Step 5 — Clean Up DNS and IPAM
 

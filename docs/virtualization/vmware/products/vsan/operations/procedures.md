@@ -27,7 +27,23 @@ Operational how-to guides for day-to-day vSAN management. Each section covers a 
 
 ### Replace a Failed Capacity Disk
 
-![Replace a Failed Capacity Disk](../../../../../assets/vsan-proc-replace-a-failed-capacity-disk.svg)
+```d2
+direction: down
+
+failed: "A vSAN disk may have failed" {shape: rectangle}
+stop: "Don't remove, pull out or replace any disk" {shape: rectangle}
+record: "Record the host, disk ID and object health" {shape: rectangle}
+protect: "Protect the current data\nand contact Broadcom support" {shape: rectangle}
+sure: "Has support confirmed the exact disk and that\nit's safe to remove, and has the data owner approved?" {shape: diamond}
+wait: "Leave the disk in place\nKeep working with support" {shape: rectangle}
+plan: "Follow the plan from support\nfor your exact version" {shape: rectangle}
+
+failed -> stop -> record -> protect -> sure
+sure -> wait: "No or not sure"
+wait -> sure: "Check again with support"
+sure -> plan: "Yes"
+```
+*This is a general safety rule, not a vendor procedure.*
 
 A capacity disk failure causes all components on that disk to go absent. vSAN waits for the `clomRepairDelay` timer (default 60 minutes) before triggering a rebuild on another host. Treat this as P1 if FTT=1 — one more failure before rebuild completes means data loss.
 
@@ -62,99 +78,32 @@ Resync: 0%
     |---|---|
     | `vsan cluster is not enabled on this host` | Run `esxcli vsan cluster get` to verify vSAN is enabled; if not, enable it via vCenter or `esxcli vsan cluster new`. |
     | `No such file or directory` | Ensure you are connected to an ESXi host with vSAN installed; verify with `esxcli system version get`. |
-!!! warning "Destructive — triggers vSAN data rebuild"
-    Removing a disk from a disk group triggers a full rebuild of all affected objects across the remaining nodes. Ensure `FTT` (Failures To Tolerate) policy allows the current loss before proceeding. If cluster resilience is already reduced, do not remove until the rebuild from the previous failure completes.
+!!! danger "Stop here: the disk removal and replacement steps were removed"
+    The old steps continued even when the sample output showed an inaccessible object. In Broadcom's esxcli 9.0 reference, `esxcli vsan storage remove` uses **`noAction`** unless you set `-m`. That means vSAN data **isn't moved off** before the disk is removed. With `-s`, it removes the cache SSD and **every capacity disk** behind it. We haven't checked other versions. Source: [Broadcom esxcli reference](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html).
 
-**Step 2 — Remove the disk from its disk group**
-
-=== "vCenter UI"
-    Cluster → Configure → vSAN → Disk Management → select host → select failed disk → **Remove Disk**
-
-=== "ESXi CLI"
-    ```bash
-    esxcli vsan storage remove -d <failed_capacity_naa>
-    ```
-
-**Step 3 — Replace the physical disk**
-
-Follow the vendor hardware replacement procedure (Dell iDRAC guided removal or HPE iLO). Do not power off the host — hot-swap where supported.
-
-**Step 4 — Verify the new disk is visible to ESXi**
-
-```bash
-esxcli storage core device list | grep <new_naa>
-```
-
-
-```text title="Expected output"
-naa.6001405a1b2c3d4e5f6g7h8i9j0k1l2m
-   Display Name: VMware Disk naa.6001405a1b2c3d4e5f6g7h8i9j0k1l2m
-   Has Settable Display Name: true
-   Size: 1048576
-   Device Type: SSD
-   Multipath Plugin: NMP
-   Devfs Path: /vmfs/devices/disks/naa.6001405a1b2c3d4e5f6g7h8i9j0k1l2m
-   Vendor: SAMSUNG
-   Model: PM1735
-   Revision: GXA7405Q
-   Serial: S6XNNA0R900001
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `grep: (standard input): No such file or directory` | Verify the NAA ID is correct and the device exists on the host using `esxcli storage core device list` without grep first. |
-    | `Device not found in vSAN cluster` | Ensure the disk has been claimed by vSAN and run `esxcli vsan storage list` to confirm the device is visible to vSAN. |
-**Step 5 — Add the new disk to the existing disk group**
-
-=== "vCenter UI"
-    Cluster → Configure → vSAN → Disk Management → select host → Claim Disk → assign capacity role
-
-=== "ESXi CLI"
-    ```bash
-    esxcli vsan storage add -s <existing_cache_ssd_naa> -d <new_capacity_naa>
-    ```
-
-**Step 6 — Monitor resync to completion**
-
-```bash
-watch -n 30 "esxcli vsan debug resync summary get"
-```
-
-
-```text title="Expected output"
-Every 30.0s: esxcli vsan debug resync summary get                 esx-node-04.lab.local: Wed Jan 15 14:23:47 2025
-
-Resync Summary
-==============
-  Cluster UUID: 52d4a8f1-c4e2-4a9c-b2e1-7f3a9c8d2e1b
-  Cluster Status: Healthy
-  
-  Resync Objects: 12
-  Resync Data (MB): 2048
-  Estimated Time Remaining (minutes): 45
-  
-  Per-Disk Group Status:
-    Disk Group 1 (naa.5001405a1b2c3d4e): 8 objects, 1536 MB
-    Disk Group 2 (naa.5001405a1b2c3d4f): 4 objects, 512 MB
-  
-  Network Throughput (MB/s): 38.2
-  Resync Rate: 95% complete
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Could not connect to the host. The host may not be running, or the login credentials may be invalid.` | Verify the ESXi host is reachable and your vSphere credentials are correctly configured in your SSH session. |
-    | `vsan is not enabled on this host` | Ensure vSAN is enabled on the cluster and the host is a vSAN participant; check vSAN cluster status in vSphere Client. |
-    | `Permission denied` | Run the command with appropriate privileges or use an account with vSAN administrator role permissions. |
-Do not remove any additional disks until `Active resyncing components = 0`. Expected duration: several hours for a multi-TB disk.
+    Don't remove a disk if any object is degraded, absent or inaccessible, or if you aren't sure. Protect the current data first, then contact Broadcom support. Use the guide for your exact version, and check whether the cluster uses vSAN OSA or ESA. Have a second person check the host and disk ID, and get approval from the data owner. Don't pull the disk out until support has confirmed which one it is and that it's safe. This is a general safety rule, not a vendor procedure.
 
 ---
 
 ### Replace a Failed Cache SSD
 
-![Replace a Failed Cache SSD](../../../../../assets/vsan-proc-replace-a-failed-cache-ssd.svg)
+```d2
+direction: down
+
+failed: "A vSAN disk may have failed" {shape: rectangle}
+stop: "Don't remove, pull out or replace any disk" {shape: rectangle}
+record: "Record the host, disk ID and object health" {shape: rectangle}
+protect: "Protect the current data\nand contact Broadcom support" {shape: rectangle}
+sure: "Has support confirmed the exact disk and that\nit's safe to remove, and has the data owner approved?" {shape: diamond}
+wait: "Leave the disk in place\nKeep working with support" {shape: rectangle}
+plan: "Follow the plan from support\nfor your exact version" {shape: rectangle}
+
+failed -> stop -> record -> protect -> sure
+sure -> wait: "No or not sure"
+wait -> sure: "Check again with support"
+sure -> plan: "Yes"
+```
+*This is a general safety rule, not a vendor procedure.*
 
 A failed cache SSD takes the entire disk group offline. All components on all capacity disks in that group become absent simultaneously — this is higher risk than a single capacity disk failure.
 
@@ -187,90 +136,10 @@ Health: absent
     |---|---|
     | `vsan storage list: Unknown command or namespace` | Verify VSAN is enabled on the cluster and you are running this command on a VSAN-enabled ESXi host. |
     | `grep: (standard input) is empty` | Check that VSAN objects exist in the cluster; if no unhealthy objects are found, the second command will return nothing, which is actually a healthy state. |
-**Step 2 — Remove the failed disk group**
+!!! danger "Stop here: the disk group removal and rebuild steps were removed"
+    The old steps continued even when the sample output showed an inaccessible object. In Broadcom's esxcli 9.0 reference, `esxcli vsan storage remove` uses **`noAction`** unless you set `-m`. That means vSAN data **isn't moved off** before the disk is removed. With `-s`, it removes the cache SSD and **every capacity disk** behind it. We haven't checked other versions. Source: [Broadcom esxcli reference](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html).
 
-!!! warning "All components on this disk group become absent immediately"
-    Removing a disk group takes all capacity disk components offline at once. If FTT=1 and another host already has a degraded object, removal will move objects into an **absent** state with no redundancy. Verify `Active resyncing components = 0` on all other hosts before proceeding, and ensure cluster FTT compliance allows the loss.
-
-Removing the cache SSD removes the entire group. vSAN will start rebuilding all affected components on other hosts once the group is removed.
-
-=== "vCenter UI"
-    Cluster → Configure → vSAN → Disk Management → select host → select disk group → Remove Disk Group (use Migrate Data if other hosts have capacity)
-
-=== "CLI"
-    ```bash
-    esxcli vsan storage remove -s <failed_cache_ssd_naa>
-    ```
-
-**Step 3 — Replace the physical cache SSD**
-
-Follow vendor hardware replacement procedure. Confirm the new SSD model is on the vSAN HCL.
-
-**Step 4 — Verify the new SSD is visible**
-
-```bash
-esxcli storage core device list | grep <new_naa>
-```
-
-
-```text title="Expected output"
-naa.6001405a1b2c3d4e5f6a7b8c9d0e1f2a
-   Display Name: VMware Disk naa.6001405a1b2c3d4e5f6a7b8c9d0e1f2a
-   Has Settable Display Name: true
-   Size: 1398101 MB
-   Device Type: SSD
-   Multipath Plugin: NMP
-   Devfs Path: /vmfs/devices/disks/naa.6001405a1b2c3d4e5f6a7b8c9d0e1f2a
-   Vendor: NETAPP
-   Model: LUN
-   Revision: 8.2
-   Serial Number: 6001405a1b2c3d4e5f6a7b8c9d0e1f2a
-   Is SSD: true
-   Is Local: false
-   Other UIDs: vml.012345678901234567890123456789012345678901234567890123456789
-   Paths: vmhba3:C0:T0:L0
-   States: Active
-   Supported Guard Types: T10
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `grep: (standard input): No such device or address` | Verify the NAA identifier is correctly formatted and the device exists on the ESXi host using `esxcli storage core device list` without filtering. |
-    | `(empty output)` | Confirm the device has been properly presented to the ESXi host and rescan storage adapters with `esxcli storage core adapter rescan --adapter=vmhbaX`. |
-**Step 5 — Recreate the disk group**
-
-=== "vCenter UI"
-    Cluster → Configure → vSAN → Disk Management → select host → Create Disk Group → assign cache and capacity roles
-
-=== "CLI"
-    ```bash
-    esxcli vsan storage add -s <new_cache_ssd_naa> -d <capacity_naa1> -d <capacity_naa2>
-    ```
-
-**Step 6 — Monitor resync to completion**
-
-```bash
-watch -n 30 "esxcli vsan debug resync summary get"
-```
-
-
-```text title="Expected output"
-Every 30.0s: esxcli vsan debug resync summary get                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                resync-status: In Progress
-resync-objects: 2847
-resync-bytes: 1.2 TB
-resync-rate: 42.3 MB/s
-estimated-time-remaining: 8h 14m
-cluster-status: Healthy
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Could not connect to the host. The host may not be running or the network may be down.` | Verify ESXi host connectivity and ensure vSAN is running with `esxcli vsan cluster get`. |
-    | `Unknown command or namespace vsan debug resync summary get` | Confirm vSAN is enabled on the cluster and the ESXi host has vSAN capability with `esxcli vsan cluster get`. |
-    | `Permission denied` | Run the command with root privileges or ensure your user account has vSAN administrator permissions. |
-All objects that had components on this disk group must rebuild. Do not perform any other cluster maintenance until `Active resyncing components = 0`.
+    Don't remove a disk if any object is degraded, absent or inaccessible, or if you aren't sure. Protect the current data first, then contact Broadcom support. Use the guide for your exact version, and check whether the cluster uses vSAN OSA or ESA. Have a second person check the host and disk ID, and get approval from the data owner. Don't pull the SSD out until support has confirmed which one it is and that it's safe. This is a general safety rule, not a vendor procedure.
 
 ### Put a Host in Maintenance Mode
 
@@ -1680,40 +1549,10 @@ Last update: 2025-01-15T14:23:45Z
     | `Error: Could not connect to the host` | Verify the ESXi host is reachable and vSAN is properly initialized with `esxcli vsan cluster get`. |
     | `Error: vSAN is not enabled on this host` | Enable vSAN on the host through vCenter or run `esxcli vsan cluster new` if setting up a new cluster. |
     | `Error: Permission denied` | Ensure your account has vSAN administrator privileges or run the command with appropriate credentials via SSH. |
-!!! danger "Data migration required before removing disk groups"
-    Removing disk groups evacuates all vSAN objects from the host to other nodes. If the cluster lacks sufficient free capacity to absorb the migrated data, the operation will fail mid-way and leave objects in a degraded state. Verify free capacity ≥ 25% and FTT compliance before proceeding.
+!!! danger "Stop here: the disk group and host removal steps were removed"
+    The old steps didn't check that this host was empty, and only looked for damaged objects **after** removing it. An empty resync queue doesn't prove that the host is empty. In Broadcom's esxcli 9.0 reference, `esxcli vsan storage remove` uses **`noAction`** unless you set `-m`. That means vSAN data **isn't moved off** before the disk is removed. With `-s`, it removes the cache SSD and **every capacity disk** behind it. We haven't checked other versions. Source: [Broadcom esxcli reference](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html).
 
-**Step 2 — Remove Disk Groups**
-
-=== "vCenter UI"
-    Cluster → Configure → vSAN → Disk Management → select host → Remove Disk Groups
-
-=== "CLI"
-    ```bash
-    esxcli vsan storage remove -s <cache_ssd_naa>
-    ```
-
-**Step 3 — Remove Host from Cluster**
-
-=== "vCenter UI"
-    Right-click host → Remove from Inventory (or Move to another datacenter)
-
-=== "PowerCLI"
-    ```powershell
-    Remove-VMHost -VMHost (Get-VMHost esxi-decom.example.com) -Confirm:$false
-    ```
-
-**Step 4 — Verify No Orphaned Objects**
-
-```bash
-esxcli vsan debug object list | grep -iv healthy
-```
-
-```powershell
-Get-SpbmEntityConfiguration | Where-Object { $_.ComplianceStatus -ne "compliant" }
-```
-
-Both commands should return no output.
+    Before anything is removed, check that full data migration finished **without errors**, that no vSAN data is left on this host, and that every object is healthy. Don't remove a disk if any object is degraded, absent or inaccessible, or if you aren't sure. Protect the current data first, then contact Broadcom support. Use the guide for your exact version, and check whether the cluster uses vSAN OSA or ESA. Have a second person check the host and disk ID, and get approval from the data owner. This is a general safety rule, not a vendor procedure.
 
 ---
 

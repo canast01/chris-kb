@@ -40,7 +40,7 @@ Commonly used ESXi shell and PowerCLI commands for managing and troubleshooting 
 | Network performance test (PowerCLI) | `Test-VsanNetworkPerformance -Cluster <cluster>` |
 | MTU jumbo frame test | `vmkping -I vmk2 -d -s 8972 <peer_vmk_ip>` |
 | Add disk group | `esxcli vsan storage add -s <ssd_naa> -d <cap_naa>` |
-| Remove disk group | `esxcli vsan storage remove -s <ssd_naa>` |
+| Remove disk group | No command shown. Read [this warning](#evacuate-before-removal) first |
 | Performance service status | `esxcli vsan perf get` |
 | Per-VMDK performance stats | `esxcli vsan debug vmdk list` |
 | Per-disk vSAN detail (health, capacity) | `esxcli vsan debug disk list` |
@@ -249,64 +249,21 @@ vSAN rebalancing initiated.
     | `Error: Disk group does not exist or SSD is not a valid cache device` | Confirm the SSD NAA is correct and the disk group UUID exists by running `esxcli vsan storage list`. |
 ### Evacuate Before Removal
 
-Always evacuate data before removing a disk — otherwise object components go absent. `esxcli` has no standalone evacuate command: check the impact with the evacuation pre-check, then evacuate as part of the removal with `-m evacuateAllData`:
+!!! danger "Removing a disk doesn't move its data first by default"
+    In Broadcom's esxcli 9.0 reference, `esxcli vsan storage remove` uses **`noAction`** unless you set `-m`. That means vSAN data **isn't moved off** before the disk is removed. With `-s`, it removes the cache SSD and **every capacity disk** behind it. We haven't checked other versions. Source: [Broadcom esxcli reference](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html).
+
+    This page used to say that vSAN moved the data first. **That was wrong, so don't use saved copies of the removal commands.** Don't remove a disk if any object is degraded, absent or inaccessible, or if you aren't sure. Protect the current data first, then contact Broadcom support. Use the guide for your exact version, and check whether the cluster uses vSAN OSA or ESA. Have a second person check the host and disk ID, and get approval from the data owner. This is a general safety rule, not a vendor procedure.
+
+This command only shows what moving the data would involve. It doesn't move any data, and its result doesn't prove that it's safe to remove a disk:
 
 ```bash
-# Pre-check: what it takes to evacuate this disk, disk group or host
 esxcli vsan debug evacuation precheck -e <device_naa>
-
-# Remove the disk and evacuate all of its data first
-esxcli vsan storage remove -d <device_naa> -m evacuateAllData
-
-# Check resync progress during evacuation
-esxcli vsan debug resync list
-
-# Confirm no remaining data on disk
-esxcli vsan storage list | grep <device_naa>
 ```
-
 
 ```text
 Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Device naa.5001405a1b2c3d4e is not a vSAN disk` | Verify the device NAA identifier is correct by running `esxcli vsan storage list` and matching the exact device name. |
-    | `Error: Evacuation failed — insufficient free space on cluster` | Ensure the cluster has at least 30% free capacity before evacuating; add hosts or expand existing disks if needed. |
-    | `Error: Device is in use by another operation` | Wait for any ongoing rebalancing or maintenance operations to complete, or check `esxcli vsan debug resync list` for blocking tasks. |
-!!! danger "Removes entire disk group — triggers rebuild"
-    `esxcli vsan storage remove -s` removes the cache SSD and all associated capacity disks as a unit. All vSAN objects on that disk group are evacuated to other nodes before removal. Do not run if the cluster has degraded objects or insufficient free space (< 25%). Always verify with `esxcli vsan health cluster list` before proceeding.
-
-### Remove a Disk Group
-
-```bash
-# Remove a cache SSD (removes entire disk group — evacuate first)
-esxcli vsan storage remove -s <ssd_naa>
-
-# Remove a single capacity disk from a group
-esxcli vsan storage remove -d <capacity_naa>
-```
-
-
-```text title="Expected output"
-Removing disk group with cache SSD naa.5001b1c58d2e4f9a...
-Evacuation in progress: 45% complete
-Disk group removal initiated successfully
-VSAN cluster rebalancing started
-
-Removing capacity disk naa.5001b1c58d2e4f9b from disk group...
-Capacity disk removal initiated successfully
-Resyncing remaining disks in group
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Disk group is not empty. Please evacuate data before removal.` | Run `esxcli vsan debug evacuation precheck -e <ssd_naa>`, then remove with `esxcli vsan storage remove -s <ssd_naa> -m evacuateAllData`. |
-    | `Error: Invalid NAA identifier <ssd_naa>. Disk not found.` | Verify the correct NAA ID using `esxcli vsan storage list` and ensure you're using the full naa.* format. |
-    | `Error: Cannot remove capacity disk while rebalancing is in progress.` | Wait for the current rebalancing operation to complete using `esxcli vsan cluster get` before attempting removal. |
 ### Disk Group Health
 
 ```bash
